@@ -134,6 +134,9 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             add(p)
     if script.suffix == ".py" and "system_run" in script.read_text():
         add(ORACLES / "system_run.py")
+    if script.stem in {"jgrapht_oracle", "io_formats_jgrapht_oracle"}:
+        add(ORACLES / "system" / "fetch_jars.sh")
+        add(ORACLES / "system" / "fetch_jars.py")
     for d in (HERE / "fixtures", HERE / "derived"):
         for p in sorted(d.rglob("*")):
             # Bytecode caches are written when a script or check imports
