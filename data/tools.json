@@ -541,12 +541,12 @@
   "name": "signnet",
   "library": "signnet",
   "language": "R",
-  "version_tested": "",
+  "version_tested": "1.1.0",
   "license": "MIT",
   "homepage": "https://cran.r-project.org/package=signnet",
   "citation_key": "tool_signnet",
-  "role": "documented-only",
-  "how_run": "Not run. Capabilities are taken from the documentation.",
+  "role": "checked",
+  "how_run": "Called from R on the signed simple graph of each fixture; installed into a private library for the run.",
   "api_listing": null
  },
  {
