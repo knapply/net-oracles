@@ -1,6 +1,15 @@
 # graphblas-algorithms oracle (graphblas_oracle.py); NetworkX only dispatches
-graphblas-algorithms
-networkx>=3.2,<3.3
-numpy
-scipy
-pyyaml
+# Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
+cffi==2.1.1
+donfig==0.8.1.post1
+graphblas-algorithms==2023.10.0
+llvmlite==0.50.0
+networkx==3.2.1
+numba==0.68.1
+numpy==2.5.5
+pycparser==3.12
+python-graphblas==2026.11.0
+PyYAML==6.0.4
+scipy==1.18.1
+suitesparse-graphblas==10.5.2.0

@@ -32,6 +32,41 @@ def matrix(fx, *, weighted=False, loops="once", simple=False):
                                                 simple=simple), dtype=float))
 
 
+def spectral_pairs(e: dict, fx):
+    """graph_eigenvectors' normalized-Laplacian pairs 2 and 3 from
+    Spectral (random-walk decomposition, no regularization, no row
+    normalization): the eigenvalues are 1 minus its eigenvalues_, the
+    eigenvectors its embedding times sqrt(degree), scaled to length 1 and
+    signed by their largest entry (the sign rule of graph_eigenvectors)."""
+    from sknetwork.embedding import Spectral
+    n = fx.n
+    a = matrix(fx, weighted=bool(e.get("weighted")))
+    d = np.asarray(a.sum(axis=1)).ravel()
+    if n < 3 or (d == 0).any():
+        return None
+    k = int(e.get("count", 3)) - int(e.get("skip", 0))
+    s = Spectral(n_components=k, regularization=0, normalized=False)
+    emb = s.fit_transform(a)
+    values = [float(1 - x) for x in s.eigenvalues_]
+    # Simplicity from the whole spectrum of the normalized Laplacian.
+    h = 1 / np.sqrt(d)
+    dense = np.eye(n) - h[:, None] * a.toarray() * h[None, :]
+    spectrum = np.linalg.eigvalsh(dense)
+    tol = 1e-8 * max(1.0, float(np.abs(dense).sum(axis=1).max()))
+    simple = [0 if sum(abs(spectrum - x) <= tol) > 1 else 1 for x in values]
+    out = values + [float(f) for f in simple]
+    for j in range(k):
+        if not simple[j]:
+            out += [-999.0] * n
+            continue
+        v = emb[:, j] * np.sqrt(d)
+        v = v / np.linalg.norm(v)
+        largest = np.abs(v).max()
+        first = int(np.nonzero(np.abs(v) >= largest * (1 - 1e-6))[0][0])
+        out += [float(x) for x in (-v if v[first] < 0 else v)]
+    return out
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -39,6 +74,8 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     if n == 0:
         return None
+    if fn == "graph_eigenvectors":
+        return spectral_pairs(e, fx)
     if fn == "pagerank" and e.get("directed", True) \
             and not e.get("dangling"):
         a = matrix(fx, weighted=wt)

@@ -1,3 +1,5 @@
 # python: 3.12
+# Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
 pynauty==2.8.8.1
-pyyaml
+PyYAML==6.0.4

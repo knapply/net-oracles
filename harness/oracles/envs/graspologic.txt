@@ -1,6 +1,44 @@
 # python: 3.12
 # graspologic oracle (graspologic_oracle.py); graspologic needs Python < 3.13
-graspologic
-networkx
-numpy
-pyyaml
+# Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
+anytree==2.13.0
+autograd==1.9.1
+beartype==0.18.5
+cloudpickle==3.1.3
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.68.0
+future==1.0.0
+gensim==4.4.0
+graspologic-native==1.3.1
+graspologic==3.4.4
+hyppo==0.5.2
+joblib==1.6.0
+kiwisolver==1.5.1
+llvmlite==0.50.0
+matplotlib==3.11.2
+narwhals==2.29.0
+networkx==3.7
+numba==0.68.1
+numpy==1.26.4
+packaging==26.3
+pandas==3.0.6
+patsy==1.0.3
+pillow==13.0.0
+POT==0.9.7.post1
+pynndescent==0.7.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+PyYAML==6.0.4
+scikit-learn==1.9.1
+scipy==1.17.1
+seaborn==0.13.2
+smart_open==10.0.0
+statsmodels==0.14.6
+threadpoolctl==3.8.0
+tqdm==4.70.1
+typing_extensions==4.16.0
+tzdata==2026.6
+umap-learn==0.5.12
+wrapt==2.5.2

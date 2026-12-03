@@ -1,7 +1,19 @@
 # powerlaw oracle (graph_theory_powerlaw_oracle.py)
-powerlaw
-numpy
-scipy
-mpmath
-matplotlib
-pyyaml
+# Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+mpmath==1.4.1
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+powerlaw==2.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+PyYAML==6.0.4
+scipy==1.18.1
+tqdm==4.70.1
+tzdata==2026.6

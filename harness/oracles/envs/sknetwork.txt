@@ -1,5 +1,7 @@
 # scikit-network oracle (sknetwork_oracle.py)
-scikit-network
-numpy
-scipy
-pyyaml
+# Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
+numpy==2.5.5
+PyYAML==6.0.4
+scikit-network==0.33.5
+scipy==1.18.1

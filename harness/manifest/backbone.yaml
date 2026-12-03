@@ -1,0 +1,158 @@
+# Weighted network backbones, the measure `weighted_backbone`: a p-value per
+# edge under the disparity filter (Serrano, Boguna and Vespignani 2009),
+# locally adaptive network sparsification (LANS; Foti, Hughes and Rockmore
+# 2011) and the marginal likelihood filter (MLF; Dianati 2016), and the
+# edges below alpha. Format: see ../README.md; runner and encoding in
+# ../bindings/backbone.py, definition oracle backbone_definition_oracle.py
+# (exact fractions for the disparity filter and LANS, an exact binomial sum
+# for MLF), NetworKit (networkit_oracle.py: MultiscaleScore, which is 1 -
+# the disparity p-value) and the R package backbone (r_backbone.R:
+# backbone_from_weighted with each model, its p-values).
+#
+# Encoding: one value per input edge, in edge order: its p-value (stat
+# pvalues) or 1 when it is kept at alpha, else 0 (stat kept); -999 for a
+# self-loop's p-value (none). Nothing when the engine reports an error
+# (MLF on weights that are not whole numbers).
+#
+# Conventions. Self-loops are not part of any node's strength or degree
+# and have no p-value. Parallel edges are separate edges (each counts in
+# the degree and strength of its ends). An edge's p-value is the smaller of
+# its two ends': undirected, at both endpoints; directed, at the source
+# among its out-edges and at the target among its in-edges. A node of
+# degree 1 gives p-value 1 (the disparity filter is not applied there).
+# LANS: 1 - F(w), the share of the node's edges heavier than the edge (Foti
+# et al.'s empirical distribution; the heaviest edge of a node gets 0).
+# MLF: P(X >= w), X binomial with T = sum of the weights trials and
+# probability s_u s_v / (2 T^2) (undirected; s_u^out s_v^in / T^2 directed).
+#
+# The R package backbone reads an adjacency matrix: parallel edges are
+# summed there, so multigraphs differ; it drops self-loops.
+#
+# Engine options:
+#   fn     weighted_backbone
+#   model  disparity | lans | mlf
+#   alpha  significance level (default 0.05)
+#   stat   runner only: pvalues (default) | kept
+
+bb_disparity:
+  params: {fn: weighted_backbone, model: disparity}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions"
+    networkit:
+      call: "1 - nk.sparsification.MultiscaleScore(G, weights).scores(), per input edge"
+      differs_when: [multi_edges, loops]
+      reason: >-
+        NetworKit's graph keeps loops in a node's degree and strength and
+        indexes parallel edges by node pair; the engine leaves loops out and
+        scores each parallel edge on its own.
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values at each edge's node pair"
+      differs_when: [multi_edges]
+      reason: >-
+        backbone reads the weighted adjacency matrix, where parallel edges
+        are summed into one entry; the engine scores each edge on its own.
+
+bb_disparity_kept:
+  params: {fn: weighted_backbone, model: disparity, alpha: 0.2, stat: kept}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "1 where the disparity p-value is below 0.2"
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'disparity', alpha = 0.2): 1 where the backbone keeps the pair"
+      differs_when: [multi_edges]
+      reason: >-
+        backbone reads the weighted adjacency matrix, where parallel edges
+        are summed into one entry.
+
+bb_disparity_directed:
+  params: {fn: weighted_backbone, model: disparity}
+  applies_to: directed
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "min of the source's out-edge and the target's in-edge disparity p-values"
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values, directed"
+      differs_when: [multi_edges]
+      reason: >-
+        backbone reads the weighted adjacency matrix, where parallel edges
+        are summed into one entry.
+
+bb_lans:
+  params: {fn: weighted_backbone, model: lans}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "min over the ends of the share of the node's edges heavier than w"
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values"
+      differs_when: [multi_edges]
+      reason: >-
+        backbone reads the weighted adjacency matrix, where parallel edges
+        are summed into one entry.
+
+bb_lans_directed:
+  params: {fn: weighted_backbone, model: lans}
+  applies_to: directed
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "min of the shares at the source's out-edges and the target's in-edges"
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values, directed"
+      differs_on: [real_weights_dir, weighted_dir]
+      reason: >-
+        backbone's directed LANS tests an edge only among its source's
+        out-edges (its p-values equal the source-side share on every edge of
+        both fixtures); the engine also tests it among its target's in-edges
+        and keeps the smaller p-value, as the directed disparity filter does
+        (Serrano et al.), where backbone agrees with the engine.
+
+bb_mlf:
+  params: {fn: weighted_backbone, model: mlf}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions; nothing for fractional weights"
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values"
+      undefined_when: [fractional_weights]
+      undefined_reason: >-
+        the marginal likelihood filter is a binomial model of whole-number
+        weights; the engine refuses other weights.
+      differs_when: [multi_edges]
+      reason: >-
+        backbone reads the weighted adjacency matrix, where parallel edges
+        are summed into one entry.
+
+bb_mlf_directed:
+  params: {fn: weighted_backbone, model: mlf}
+  applies_to: directed
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), exact; nothing for fractional weights"
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
+      undefined_when: [fractional_weights]
+      undefined_reason: >-
+        the marginal likelihood filter is a binomial model of whole-number
+        weights; the engine refuses other weights.
+      differs_when: [multi_edges]
+      reason: >-
+        backbone reads the weighted adjacency matrix, where parallel edges
+        are summed into one entry.

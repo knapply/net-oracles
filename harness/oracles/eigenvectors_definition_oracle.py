@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Golden values for `graph_eigenvectors` from the definitions: the dense
+matrix written down entry by entry from the fixture's edges, every
+eigenpair from numpy's LAPACK solver (`eigh`), the requested end kept, each
+eigenvector scaled to length 1 and signed by its largest entry. Shares no
+code with the engine. Encoding: see manifest/eigenvectors.yaml.
+
+    python3 oracles/eigenvectors_definition_oracle.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
+                    load_fixture, write_values, write_version)
+
+ORACLE = "definition"
+MAX_NODES = 400
+GAP = 1e-8
+SIGN_TIE = 1e-6
+
+
+def matrix(fx, kind: str, weighted: bool) -> np.ndarray | None:
+    n = fx.n
+    a = np.zeros((n, n))
+    ws = fx.weights if (weighted and fx.weights is not None) else [1.0] * len(fx.src)
+    for u, v, w in zip(fx.src, fx.tgt, ws):
+        if u == v:
+            a[u, u] += w  # an undirected loop is one diagonal entry
+        else:
+            a[u, v] += w
+            a[v, u] += w
+    d = a.sum(axis=1)
+    if kind == "adjacency":
+        return a
+    if kind == "laplacian":
+        return np.diag(d) - a
+    if kind == "signless_laplacian":
+        return np.diag(d) + a
+    if kind == "normalized_laplacian":
+        if (d < 0).any():
+            return None
+        h = np.array([1 / np.sqrt(x) if x > 0 else 0.0 for x in d])
+        m = np.diag((d > 0).astype(float)) - h[:, None] * a * h[None, :]
+        return m
+    if kind == "modularity":
+        total = d.sum()
+        if total == 0:
+            return None
+        return a - np.outer(d, d) / total
+    raise ValueError(kind)
+
+
+def signed(v: np.ndarray) -> np.ndarray:
+    v = v / np.linalg.norm(v)
+    largest = np.abs(v).max()
+    first = int(np.nonzero(np.abs(v) >= largest * (1 - SIGN_TIE))[0][0])
+    return -v if v[first] < 0 else v
+
+
+def eigenpairs(fx, e) -> list[float] | None:
+    m = matrix(fx, e["kind"], bool(e.get("weighted")))
+    if m is None:
+        return []
+    n = fx.n
+    if n == 0:
+        return []
+    count = min(int(e.get("count", 2)), n)
+    vals, vecs = np.linalg.eigh(m)
+    order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
+    # Gershgorin bound of the matrix, the scale of the gap test.
+    scale = max(1.0, float(np.abs(m).sum(axis=1).max()))
+    tol = GAP * scale
+    chosen = order[:count]
+    values = [float(vals[i]) for i in chosen]
+    simple = []
+    for i in chosen:
+        others = [vals[j] for j in range(n) if j != i]
+        simple.append(0 if any(abs(vals[i] - o) <= tol for o in others) else 1)
+    skip = int(e.get("skip", 0))
+    out = values[skip:] + [float(s) for s in simple[skip:]]
+    for slot in range(skip, count):
+        if simple[slot]:
+            out += [float(x) for x in signed(vecs[:, chosen[slot]])]
+        else:
+            out += [-999.0] * n
+    return out
+
+
+def main() -> None:
+    spec = load_area("eigenvectors")
+    count = 0
+    for fixture in fixture_names():
+        fx = load_fixture(fixture)
+        if fx.n > MAX_NODES:
+            continue
+        for variant, v in spec.items():
+            if ORACLE not in v["oracles"] or not applies(v, fx):
+                continue
+            values = eigenpairs(fx, v["params"])
+            if values is None:
+                continue
+            write_values(ORACLE, fixture, variant, values)
+            count += 1
+    write_version(ORACLE, DEFINITION_VERSION)
+    print(f"definition (eigenvectors): wrote {count} golden files")
+
+
+if __name__ == "__main__":
+    main()

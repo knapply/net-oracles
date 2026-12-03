@@ -17,6 +17,11 @@ adjacency term, the partition prior, the edge-count prior, and (degree
 corrected) the degree prior with the uniform kind, which is the engine's.
 A move's change is the entropy of the state after the move minus before,
 each built afresh from the partition.
+
+Epidemics (manifest/epidemics.yaml, discrete entries): the
+SIState, SISState, SIRState and SIRSState processes from the entry's
+source node, iterate_sync() once per step, the mean share of nodes in each
+compartment over EPIDEMIC_RUNS runs (states S = 0, I = 1, R = 2).
 """
 
 from __future__ import annotations
@@ -78,8 +83,46 @@ def fit_length(fx, dc):
     return best
 
 
+EPIDEMIC_RUNS = 10000
+
+
+def epidemic_curve(e, fx):
+    import numpy as np
+    model = e["model"]
+    if e.get("time", "discrete") != "discrete" or model not in ("si", "sis", "sir", "sirs"):
+        return None
+    g = gt.Graph(directed=fx.directed)
+    g.add_vertex(fx.n)
+    g.add_edge_list(list(zip(fx.src, fx.tgt)))
+    gt.seed_rng(20261202)
+    np.random.seed(20261202)
+    code = {"S": 0, "I": 1, "R": 2}
+    letters = [code[x] for x in e["compartments"]]
+    steps = int(e["steps"])
+    sums = np.zeros((steps + 1, len(letters)))
+    args = {"beta": e.get("beta", 0.1), "r": e.get("spontaneous", 0.0)}
+    if model != "si":
+        args["gamma"] = e.get("gamma", 0.1)
+    if model == "sirs":
+        args["mu"] = e.get("mu", 0.0)
+    kind = {"si": gt.SIState, "sis": gt.SISState, "sir": gt.SIRState, "sirs": gt.SIRSState}[model]
+    for _ in range(EPIDEMIC_RUNS):
+        s = g.new_vp("int32_t")
+        s.a[int(e["source"])] = 1
+        state = kind(g, s=s, **args)
+        for t in range(steps + 1):
+            a = state.get_state().a
+            for j, x in enumerate(letters):
+                sums[t, j] += float((a == x).mean())
+            if t < steps:
+                state.iterate_sync()
+    return [float(x) for x in (sums / EPIDEMIC_RUNS).ravel()]
+
+
 def compute(variant, spec, fx):
     e = spec["params"]
+    if e["fn"] == "epidemic_simulate":
+        return epidemic_curve(e, fx)
     if fx.n < 2 or not fx.src:
         return None
     if e["fn"] == "sbm_fit":

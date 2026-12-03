@@ -62,6 +62,52 @@ def lambda_max(a) -> float:
     return float(max(abs(np.linalg.eigvals(np.array(a)))))
 
 
+GAP = 1e-8
+SIGN_TIE = 1e-6
+
+
+def signed(v) -> list[float]:
+    """Unit length, the entry of largest magnitude (the first within a
+    relative 1e-6 of it) positive: the sign rule of graph_eigenvectors."""
+    v = np.asarray(v, dtype=float).real
+    v = v / np.linalg.norm(v)
+    largest = np.abs(v).max()
+    first = int(np.nonzero(np.abs(v) >= largest * (1 - SIGN_TIE))[0][0])
+    return [float(x) for x in (-v if v[first] < 0 else v)]
+
+
+def eigenpairs(e: dict, fx):
+    """graph_eigenvectors through algebraic.adjacencyEigenvectors and
+    laplacianEigenvectors, in the encoding of the eigenvectors manifest.
+    Simplicity is judged from the full spectrum of NetworKit's own matrix."""
+    kind, end = e["kind"], e.get("end", "smallest")
+    n = fx.n
+    if kind not in ("adjacency", "laplacian") or n == 0:
+        return None
+    count = min(int(e.get("count", 2)), n)
+    g = build(fx, weighted=bool(e.get("weighted")))
+    reverse = end == "smallest"
+    if kind == "adjacency":
+        vals, vecs = nk.algebraic.adjacencyEigenvectors(g, cutoff=count - 1, reverse=reverse)
+        full = nk.algebraic.adjacencyMatrix(g).toarray()
+    else:
+        vals, vecs = nk.algebraic.laplacianEigenvectors(g, cutoff=count - 1, reverse=reverse)
+        full = nk.algebraic.laplacianMatrix(g)
+        full = full.toarray() if hasattr(full, "toarray") else np.asarray(full)
+    pairs = sorted(zip([float(x) for x in vals], range(len(vals))))
+    if not reverse:
+        pairs = pairs[::-1]
+    pairs = pairs[:count]
+    spectrum = np.linalg.eigvalsh(full)
+    tol = GAP * max(1.0, float(np.abs(full).sum(axis=1).max()))
+    values = [p[0] for p in pairs]
+    simple = [0 if sum(abs(spectrum - x) <= tol) > 1 else 1 for x in values]
+    out = values + [float(x) for x in simple]
+    for (value, index), flag in zip(pairs, simple):
+        out += signed(vecs[index]) if flag else [-999.0] * n
+    return out
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -75,6 +121,20 @@ def compute(variant: str, spec: dict, fx):
     # the loop and parallel-edge, directed and degenerate cases below.
     if fn in ("katz", "eigenvector", "assortativity_degree"):
         return None
+    if fn == "graph_eigenvectors":
+        return eigenpairs(e, fx)
+    if fn == "weighted_backbone":
+        if e.get("model", "disparity") != "disparity" or e.get("stat", "pvalues") != "pvalues":
+            return None
+        g = build(fx, weighted=True)
+        attribute = [0.0] * g.upperEdgeIdBound()
+        for a, b, w in zip(fx.src, fx.tgt, weights(fx)):
+            attribute[g.edgeId(a, b)] = w
+        score = nk.sparsification.MultiscaleScore(g, attribute)
+        score.run()
+        values = score.scores()
+        return [-999.0 if a == b else 1.0 - float(values[g.edgeId(a, b)])
+                for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         return None  # edge ids are ambiguous for parallel edges
     if messy and (fn in ("betweenness", "cx_laplacian", "modularity", "max_cliques", "coreness")

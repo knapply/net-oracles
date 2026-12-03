@@ -1,4 +1,7 @@
 # python-igraph oracle (pyigraph_oracle.py)
-igraph
-numpy
-pyyaml
+# Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
+igraph==1.0.0
+numpy==2.5.5
+PyYAML==6.0.4
+texttable==1.7.3
