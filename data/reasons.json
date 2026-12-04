@@ -2264,16 +2264,6 @@
  },
  {
   "measure": "blockmodel_search",
-  "tool": "blockmodeling",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. blockmodeling 1.1.8 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's documentation (R package blockmodeling: exported functions and help titles); API names: optParC; optRandomParC.",
-  "short": "Not run: listed in the tool's documentation; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "R package blockmodeling: exported functions and help titles"
- },
- {
-  "measure": "blockmodel_search",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.",
@@ -4681,26 +4671,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "cat_binomial_tree",
-  "tool": "networkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworkX 3.7 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (networkx public API (algorithms, generators, linalg, readwrite)); API names: binomial_tree.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "networkx public API (algorithms, generators, linalg, readwrite)"
- },
- {
-  "measure": "cat_binomial_tree",
-  "tool": "rustworkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: binomial_tree_graph; directed_binomial_tree_graph.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "rustworkx public functions and generators"
  },
  {
   "measure": "cat_bipartite",
@@ -9751,16 +9721,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "RSiena exported functions and help titles; effects from getEffects()"
- },
- {
-  "measure": "cat_interval",
-  "tool": "networkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworkX 3.7 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (networkx public API (algorithms, generators, linalg, readwrite)); API names: interval_graph.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "networkx public API (algorithms, generators, linalg, readwrite)"
  },
  {
   "measure": "cat_interval",
@@ -15303,7 +15263,7 @@
   },
   "comparisons": {
    "agreeing": 34,
-   "differing": 19
+   "differing": 17
   },
   "variants": [
    {
@@ -15428,16 +15388,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "css_accuracy",
-  "tool": "sna",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. sna 2.8 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package sna: exported functions and help titles); API names: consensus.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "R package sna: exported functions and help titles"
  },
  {
   "measure": "css_accuracy",
@@ -19005,7 +18955,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 68,
+   "agreeing": 64,
    "differing": 1
   },
   "variants": [
@@ -22071,7 +22021,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 86,
+   "agreeing": 82,
    "differing": 20
   },
   "variants": [
@@ -22151,7 +22101,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 84,
+   "agreeing": 80,
    "differing": 12
   },
   "variants": [
@@ -22581,16 +22531,6 @@
   "documentation": "published help pages and program documentation"
  },
  {
-  "measure": "io_adjacency",
-  "tool": "pyigraph",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Read_Adjacency.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "python-igraph Graph methods and module functions"
- },
- {
   "measure": "io_binaryedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -22611,16 +22551,6 @@
   "documentation": "NetworKit public classes and functions"
  },
  {
-  "measure": "io_csv",
-  "tool": "jgrapht",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. JGraphT 1.5.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)); API names: CSVEventDrivenImporter; CSVExporter; CSVImporter; VisioExporter.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
- },
- {
   "measure": "io_dimacs",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -22629,16 +22559,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
- },
- {
-  "measure": "io_dimacs",
-  "tool": "pyigraph",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Read_DIMACS; write_dimacs.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "python-igraph Graph methods and module functions"
  },
  {
   "measure": "io_dl",
@@ -22659,26 +22579,6 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
- },
- {
-  "measure": "io_edgelist",
-  "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: EdgeListReader; EdgeListWriter.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
- },
- {
-  "measure": "io_edgelist",
-  "tool": "networkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworkX 3.7 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (networkx public API (algorithms, generators, linalg, readwrite)); API names: generate_adjlist; generate_edgelist; parse_adjlist; parse_edgelist; read_adjlist; read_edgelist; write_adjlist; write_edgelist.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "networkx public API (algorithms, generators, linalg, readwrite)"
  },
  {
   "measure": "io_edgelist",
@@ -22791,16 +22691,6 @@
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
-  "measure": "io_graph6",
-  "tool": "networkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworkX 3.7 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (networkx public API (algorithms, generators, linalg, readwrite)); API names: from_graph6_bytes; from_sparse6_bytes; read_graph6; read_sparse6; to_graph6_bytes; to_sparse6_bytes; write_graph6; write_sparse6.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "networkx public API (algorithms, generators, linalg, readwrite)"
- },
- {
   "measure": "io_graphdb",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -22861,16 +22751,6 @@
   "documentation": "rustworkx public functions and generators"
  },
  {
-  "measure": "io_graphtoolbinary",
-  "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: GraphToolBinaryReader; GraphToolBinaryWriter.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
- },
- {
   "measure": "io_graphviz",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -22911,36 +22791,6 @@
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
-  "measure": "io_konect",
-  "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: KONECTGraphReader.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
- },
- {
-  "measure": "io_leda",
-  "tool": "networkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworkX 3.7 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (networkx public API (algorithms, generators, linalg, readwrite)); API names: parse_leda; read_leda.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "networkx public API (algorithms, generators, linalg, readwrite)"
- },
- {
-  "measure": "io_leda",
-  "tool": "pyigraph",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: write_leda.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "python-igraph Graph methods and module functions"
- },
- {
   "measure": "io_lemon",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -22949,16 +22799,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
- },
- {
-  "measure": "io_lgl",
-  "tool": "pyigraph",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Read_Lgl; write_lgl.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "python-igraph Graph methods and module functions"
  },
  {
   "measure": "io_matlab",
@@ -22989,36 +22829,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
- },
- {
-  "measure": "io_metis",
-  "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: METISGraphReader; METISGraphWriter.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
- },
- {
-  "measure": "io_mtx",
-  "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: MTXGraphReader.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
- },
- {
-  "measure": "io_ncol",
-  "tool": "pyigraph",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Read_Ncol; write_ncol.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "python-igraph Graph methods and module functions"
  },
  {
   "measure": "io_networkitbinary",
@@ -23081,16 +22891,6 @@
   "documentation": "NetworKit public classes and functions"
  },
  {
-  "measure": "io_snap",
-  "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: SNAPGraphReader; SNAPGraphWriter.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
- },
- {
   "measure": "io_snapedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -23129,16 +22929,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
- },
- {
-  "measure": "io_tsplib",
-  "tool": "jgrapht",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. JGraphT 1.5.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)); API names: TSPLIBImporter.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
   "measure": "io_ucinet_binary",
@@ -24163,16 +23953,6 @@
  },
  {
   "measure": "layout_random",
-  "tool": "boost",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. Boost Graph Library 1.90 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits); API names: random_graph_layout.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits"
- },
- {
-  "measure": "layout_random",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (R) 2.3.4 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package igraph: exported functions and help titles); API names: layout_randomly.",
@@ -24180,16 +23960,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
- },
- {
-  "measure": "layout_random",
-  "tool": "rustworkx",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: digraph_random_layout; graph_random_layout; random_layout.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "rustworkx public functions and generators"
  },
  {
   "measure": "layout_simple",
@@ -25024,12 +24794,95 @@
  {
   "measure": "lr_qap",
   "tool": "sna",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. sna 2.8 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package sna: exported functions and help titles); API names: netlogit.",
-  "short": "Not run: listed in the tool's public API listing; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "R package sna: exported functions and help titles"
+  "state": "checked-convention",
+  "reason": "sna 2.8 was run and its value differs from the reference value by convention on the fixtures cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, path10, real_weights_dir, real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir and weighted_und. sna 2.8's netlogit gives for nullhyp = 'qapy' exactly the p-values it gives for 'qapspp' with the same seed (the golden files of lr_qap_y_p and lr_qap_p are identical), so it reports no Y-permutation test; the reference value's Y-permutation is checked exactly against the definition oracle's enumeration (lr_qap_y_exact). Tolerance: abs 0.1, rel 0 (0 means exact equality). 20 comparisons differ and 49 agree.",
+  "short": "Differs by convention: sna 2.8's netlogit gives for nullhyp = 'qapy' exactly the p-values it gives for 'qapspp' with the same seed (the golden files of lr_qap_y_p and lr_qap_p are...",
+  "reason_incomplete": true,
+  "missing": "the sources do not name the convention class of the difference.",
+  "tool_version": "2.8",
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "cycle7_dir",
+     "davis_twomode",
+     "florentine",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "path10",
+     "real_weights_dir",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "two_triangles_isolate",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": [
+     "complete5_dir",
+     "complete6",
+     "empty",
+     "pair",
+     "single_node"
+    ]
+   }
+  },
+  "comparisons": {
+   "agreeing": 49,
+   "differing": 20
+  },
+  "variants": [
+   {
+    "variant": "lr_qap_y_p",
+    "outcome": "differs",
+    "reason": "sna 2.8's netlogit gives for nullhyp = 'qapy' exactly the p-values it gives for 'qapspp' with the same seed (the golden files of lr_qap_y_p and lr_qap_p are identical), so it reports no Y-permutation test; the reference value's Y-permutation is checked exactly against the definition oracle's enumeration (lr_qap_y_exact).",
+    "tolerance": {
+     "abs": 0.1,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "cycle7_dir",
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "kite",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "path10",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "star8",
+      "two_triangles_isolate",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   }
+  ]
  },
  {
   "measure": "lr_qap",
@@ -26061,12 +25914,163 @@
  {
   "measure": "network_autocorrelation",
   "tool": "sna",
-  "state": "reported-in-docs",
-  "reason": "Not run for this measure. sna 2.8 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's documentation (R package sna: exported functions and help titles); API names: lnam; nacf.",
-  "short": "Not run: listed in the tool's documentation; no comparison set up for this measure yet.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "R package sna: exported functions and help titles"
+  "state": "checked-convention",
+  "reason": "sna 2.8 was run and its value differs from the reference value by convention on the fixtures complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8 and two_triangles_isolate. A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0. Tolerance: abs 1e-12, rel 1e-12 (0 means exact equality). 40 comparisons differ and 86 agree.",
+  "short": "Differs by convention: A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0.",
+  "reason_incomplete": true,
+  "missing": "the sources do not name the convention class of the difference.",
+  "tool_version": "2.8",
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete5_dir",
+     "complete6",
+     "empty",
+     "gnp_dir_dense",
+     "gnp_und_dense",
+     "pair",
+     "star8",
+     "two_triangles_isolate"
+    ]
+   },
+   "no_value": {
+    "tags": [
+     "one_node"
+    ],
+    "named": []
+   }
+  },
+  "comparisons": {
+   "agreeing": 86,
+   "differing": 40
+  },
+  "variants": [
+   {
+    "variant": "network_autocorrelation_moran",
+    "outcome": "differs",
+    "reason": "A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "empty",
+      "gnp_dir_dense",
+      "gnp_und_dense",
+      "pair",
+      "star8",
+      "two_triangles_isolate"
+     ]
+    }
+   },
+   {
+    "variant": "network_autocorrelation_geary",
+    "outcome": "differs",
+    "reason": "A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "empty",
+      "gnp_dir_dense",
+      "gnp_und_dense",
+      "pair",
+      "star8",
+      "two_triangles_isolate"
+     ]
+    }
+   },
+   {
+    "variant": "network_autocorrelation_correlation",
+    "outcome": "differs",
+    "reason": "A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "empty",
+      "gnp_dir_dense",
+      "gnp_und_dense",
+      "pair",
+      "star8",
+      "two_triangles_isolate"
+     ]
+    }
+   },
+   {
+    "variant": "network_autocorrelation_covariance",
+    "outcome": "differs",
+    "reason": "A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "empty",
+      "gnp_dir_dense",
+      "gnp_und_dense",
+      "pair",
+      "star8",
+      "two_triangles_isolate"
+     ]
+    }
+   },
+   {
+    "variant": "network_autocorrelation_moran_in",
+    "outcome": "differs",
+    "reason": "A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "empty",
+      "gnp_dir_dense",
+      "pair"
+     ]
+    }
+   },
+   {
+    "variant": "network_autocorrelation_geary_total",
+    "outcome": "differs",
+    "reason": "A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small network) has no value: S0 = 0. the reference value and the definition oracle give NaN, sna's nacf gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "empty",
+      "gnp_dir_dense",
+      "pair"
+     ]
+    }
+   }
+  ]
  },
  {
   "measure": "network_autocorrelation",
@@ -27400,7 +27404,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 274,
+   "agreeing": 262,
    "differing": 7
   },
   "findings": [
@@ -28212,12 +28216,88 @@
  {
   "measure": "pn_centrality",
   "tool": "signnet",
-  "state": "reported-in-docs",
-  "reason": "Not run. signnet (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: its documentation.",
-  "short": "Not run: signnet is documented-only in this survey; listed in its documentation.",
+  "state": "checked-convention",
+  "reason": "signnet 1.1.0 was run and its value differs from the reference value by convention (direction) on inputs tagged directed. signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes did not enter; the reference value and the exact rational solve of the definition oracle agree. Undirected graphs match. Tolerance: abs 1e-12, rel 1e-10 (0 means exact equality). 20 comparisons differ and 43 agree.",
+  "short": "Differs by convention (direction): signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett and Borgatti (2014, eq.",
   "reason_incomplete": false,
-  "why_not_run": "documented-only-tool",
-  "documentation": "Not run. Capabilities are taken from the documentation."
+  "tool_version": "1.1.0",
+  "convention": [
+   "direction"
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [
+     "directed"
+    ],
+    "named": []
+   },
+   "no_value": {
+    "tags": [
+     "one_node"
+    ],
+    "named": []
+   }
+  },
+  "comparisons": {
+   "agreeing": 43,
+   "differing": 20
+  },
+  "variants": [
+   {
+    "variant": "pn_centrality",
+    "outcome": "differs",
+    "reason": "signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes did not enter; the reference value and the exact rational solve of the definition oracle agree. Undirected graphs match.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-10
+    },
+    "convention": [
+     "direction"
+    ],
+    "differs_inputs": {
+     "tags": [
+      "directed"
+     ],
+     "named": []
+    }
+   },
+   {
+    "variant": "pn_centrality_signed",
+    "outcome": "differs",
+    "reason": "signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes did not enter; the reference value and the exact rational solve of the definition oracle agree. Undirected graphs match.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-10
+    },
+    "convention": [
+     "direction"
+    ],
+    "differs_inputs": {
+     "tags": [
+      "directed"
+     ],
+     "named": []
+    }
+   },
+   {
+    "variant": "pn_centrality_signed_in",
+    "outcome": "differs",
+    "reason": "signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes did not enter; the reference value and the exact rational solve of the definition oracle agree. Undirected graphs match.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-10
+    },
+    "convention": [
+     "direction"
+    ],
+    "differs_inputs": {
+     "tags": [
+      "directed"
+     ],
+     "named": []
+    }
+   }
+  ]
  },
  {
   "measure": "pn_centrality",
@@ -30405,7 +30485,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 47,
+   "agreeing": 45,
    "differing": 6
   },
   "variants": [

@@ -20,7 +20,7 @@ Navigable small-world graph. Entries grouped here: Navigable small world graph; 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_navigable_small_world">Navigable small world graph</a></td><td><code>cat_navigable_small_world</code></td><td>1</td></tr><tr><td><a href="#gen_navigable_small_world">Navigable small-world generator</a></td><td><code>gen_navigable_small_world</code></td><td>1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_navigable_small_world">Navigable small world graph</a></td><td><code>cat_navigable_small_world</code></td><td>1</td></tr><tr><td><a href="#gen_navigable_small_world">Navigable small-world generator</a></td><td><code>gen_navigable_small_world</code></td><td>2</td></tr></tbody></table></div>
 
 ## Navigable small world graph {#cat_navigable_small_world}
 
@@ -46,11 +46,11 @@ Measure id: `gen_navigable_small_world`. Original family: Generators and rewirin
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-gen_navigable_small_world-jgrapht">details</a></td><td><code>KleinbergSmallWorldGraphGenerator</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-gen_navigable_small_world-jgrapht">details</a></td><td><code>KleinbergSmallWorldGraphGenerator</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-gen_navigable_small_world-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. JGraphT 1.5.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*)); API names: KleinbergSmallWorldGraphGenerator.
 
-**Tools cited:** [michail2020jgrapht](../../references.html#michail2020jgrapht)
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 {% endraw %}
