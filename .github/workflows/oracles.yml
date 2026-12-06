@@ -153,11 +153,22 @@ jobs:
           tar -czf "out/outputs-$GROUP.tar.gz" --ignore-failed-read -T out/paths.txt 2>/dev/null || true
           mv "report-$GROUP.json" "compare-$GROUP.json" out/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
+        id: upload
         if: always()
         with:
           name: oracles-${{ matrix.group }}
           path: out/
           retention-days: 14
+      - name: Artifact digest
+        if: always()
+        env:
+          NAME: oracles-${{ matrix.group }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Result
         if: ${{ steps.run.outcome != 'success' || steps.compare.outcome != 'success' }}

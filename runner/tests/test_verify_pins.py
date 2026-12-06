@@ -144,5 +144,91 @@ class PinTests(unittest.TestCase):
         self.assertEqual(verify.load_pins(p), {"karate/deg/igraph": {"relation": "differs", "values": None}})
 
 
+class LongPinTests(unittest.TestCase):
+    """A vector of more than PIN_MAX_VALUES values (or PIN_MAX_BYTES bytes written out) is pinned by
+    its length and the sha256 of its exact encoding: any change, one ulp included, is drift; a short
+    vector keeps the tolerance comparison."""
+    META = {"decl": "undefined", "special": None, "has_golden": False, "waiver": None}
+
+    def long_vector(self):
+        return [1.0 + i / 7 for i in range(verify.PIN_MAX_VALUES + 1)]
+
+    def write_and_load(self, pins):
+        p = os.path.join(tempfile.mkdtemp(), "pins.tsv")
+        verify.write_pins(p, pins)
+        with open(p) as f:
+            text = f.read()
+        return verify.load_pins(p), text
+
+    def test_threshold(self):
+        self.assertFalse(verify.pin_is_long([1.0] * verify.PIN_MAX_VALUES))
+        self.assertTrue(verify.pin_is_long([1.0] * (verify.PIN_MAX_VALUES + 1)))
+        # fewer values, but more bytes written out than the cap
+        many_digits = [0.1 + i * 1e-17 for i in range(4000)]
+        self.assertGreater(len(verify._pin_values_text(many_digits)), verify.PIN_MAX_BYTES)
+        self.assertTrue(verify.pin_is_long(many_digits))
+
+    def test_long_row_written_as_digest(self):
+        vals = self.long_vector()
+        got, text = self.write_and_load({"g/enum/x": {"relation": "noref", "values": vals}})
+        self.assertIn(f"g/enum/x\tnoref\tsha256\t{len(vals)}:{verify.exact_digest(vals)}\n", text)
+        self.assertLess(len(text), 2000)
+        self.assertEqual(got["g/enum/x"], {"relation": "noref", "values": None, "length": len(vals),
+                                           "digest": verify.exact_digest(vals)})
+
+    def test_long_row_unchanged_passes(self):
+        vals = self.long_vector()
+        got, _ = self.write_and_load({"r": {"relation": "noref", "values": vals}})
+        self.assertEqual(verify.settle(self.META, list(vals), [], TOL9, got["r"], None)[0], Outcome.undefined)
+        # the same, read in memory before writing (what --pin settles right after it writes)
+        self.assertEqual(verify.settle(self.META, list(vals), [], TOL9, {"relation": "noref", "values": vals},
+                                       None)[0], Outcome.undefined)
+
+    def test_long_row_one_ulp_drifts(self):
+        vals = self.long_vector()
+        got, _ = self.write_and_load({"r": {"relation": "noref", "values": vals}})
+        ours = list(vals)
+        ours[1234] = math.nextafter(ours[1234], math.inf)
+        # within the row's tolerance, so a short pin would hold it the same
+        self.assertTrue(verify.same_as_pin(ours, vals, TOL9)[0])
+        out, detail, _ = verify.settle(self.META, ours, [], TOL9, got["r"], None)
+        self.assertEqual(out, verify.DRIFT)
+        self.assertIn("(exact)", detail)
+        self.assertEqual(verify.settle(self.META, ours, [], TOL9, {"relation": "noref", "values": vals}, None)[0],
+                         verify.DRIFT)
+        out, detail, _ = verify.settle(self.META, ours[:-1], [], TOL9, got["r"], None)
+        self.assertEqual(out, verify.DRIFT)
+        self.assertIn(f"length {len(vals) - 1}, pinned {len(vals)}", detail)
+
+    def test_short_row_keeps_tolerance(self):
+        vals = [1.0 + i / 7 for i in range(100)]
+        got, text = self.write_and_load({"r": {"relation": "noref", "values": vals}})
+        self.assertIn("\tvalues\t", text)
+        ours = list(vals)
+        ours[5] = math.nextafter(ours[5], math.inf)
+        self.assertEqual(verify.settle(self.META, ours, [], TOL9, got["r"], None)[0], Outcome.undefined)
+        ours[5] = vals[5] * (1 + 1e-6)
+        self.assertEqual(verify.settle(self.META, ours, [], TOL9, got["r"], None)[0], verify.DRIFT)
+
+    def test_both_forms_read_back_together(self):
+        short, long_ = [0.5, NAN, -INF], self.long_vector()
+        got, _ = self.write_and_load({"a": {"relation": "differs", "values": short},
+                                      "b": {"relation": "noref", "values": long_}})
+        self.assertEqual([float.hex(x) for x in got["a"]["values"]], [float.hex(x) for x in short])
+        self.assertEqual((got["b"]["length"], got["b"]["digest"]), (len(long_), verify.exact_digest(long_)))
+        # a long pin read back is written back unchanged (pins kept from outside a run)
+        again, _ = self.write_and_load(got)
+        self.assertEqual(again["b"], got["b"])
+        self.assertEqual([float.hex(x) for x in again["a"]["values"]], [float.hex(x) for x in short])
+
+    def test_exact_digest_encoding(self):
+        d = verify.exact_digest
+        self.assertEqual(len(d([1.0])), 64)
+        self.assertEqual(d([-0.0]), d([0.0]))
+        self.assertNotEqual(d([1.0]), d([math.nextafter(1.0, 2.0)]))
+        self.assertNotEqual(d([]), d([NAN]))
+        self.assertEqual(d([1.0, 2.0])[:16], verify.value_digest([1.0, 2.0], TOL9))
+
+
 if __name__ == "__main__":
     unittest.main()
