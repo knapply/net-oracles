@@ -14,9 +14,17 @@ name: fuzz
 #        summary. The pack is a workflow artifact. The run fails when a known key
 #        is contradicted or a known-key case does not reproduce; new keys are
 #        listed as warnings for triage.
+#
+# A push that changes the fuzz itself runs it with the defaults (a workflow can be
+# dispatched only once it is on the default branch).
 on:
   schedule:
     - cron: "37 5 * * *"
+  push:
+    paths:
+      - "fuzz/**"
+      - "scripts/fuzzpack.py"
+      - ".github/workflows/fuzz.yml"
   workflow_dispatch:
     inputs:
       seed:
@@ -68,7 +76,7 @@ jobs:
           SMALL: ${{ github.event.inputs.small || '2' }}
           MEDIUM: ${{ github.event.inputs.medium || '1' }}
           LARGE: ${{ github.event.inputs.large || '4' }}
-          CASES: ${{ github.event_name == 'schedule' || github.event.inputs.cases == 'true' }}
+          CASES: ${{ github.event.inputs.cases != 'false' }}
           WANT: ${{ github.event.inputs.groups }}
         run: |
           set -euo pipefail
