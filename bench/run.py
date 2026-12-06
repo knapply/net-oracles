@@ -233,7 +233,7 @@ def main():
                 elif row is None and any(k in err for k in ("ModuleNotFoundError", "ImportError", "PackageNotFoundError", "there is no package called", "No such file or directory")):
                     status, row = "unsupported", {"tool": tool}  # the tool is not installed: no row
                 elif row is None:
-                    status, row = "error", {"tool": tool, "tool_version": "", "threads": a.threads, "note": (err or out)[-200:]}
+                    status, row = "error", {"tool": tool, "tool_version": "", "threads": a.threads, "note": (err or out)[-200:] or f"exit code {rc}, no output"}
                 else:
                     status = {"ok": "ok", "timeout": "over-budget", "unsupported": "unsupported"}.get(row.get("status"), "error")
                 secs = row.get("seconds") if isinstance(row.get("seconds"), list) else []

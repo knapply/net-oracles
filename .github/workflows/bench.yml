@@ -86,7 +86,7 @@ jobs:
         with:
           environment-name: gt
           create-args: python=3.12 graph-tool numpy
-          cache-environment: true
+          cache-environment: false
       - name: Install
         run: bash bench/install.sh ${{ matrix.tool }}
       - name: Smoke test
@@ -119,9 +119,11 @@ jobs:
         with:
           environment-name: gt
           create-args: python=3.12 graph-tool numpy
-          cache-environment: true
+          cache-environment: false
       - name: Install every timing tool
-        run: bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel igraph sna
+        run: |
+          bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel igraph sna
+          "$MAMBA_ROOT_PREFIX/envs/gt/bin/python" -c "import graph_tool; print('graph-tool', graph_tool.__version__)"
       - name: Interleaved rounds
         run: |
           export GRAPH_TOOL_PY="$MAMBA_ROOT_PREFIX/envs/gt/bin/python"

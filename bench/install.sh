@@ -27,6 +27,9 @@ if [ ${#apt[@]} -gt 0 ]; then
   sudo apt-get install -y -q --no-install-recommends "${apt[@]}"
 fi
 if [ ${#rpk[@]} -gt 0 ]; then
+  # system libraries the CRAN binaries link against (igraph: GLPK, GMP, libxml2)
+  sudo apt-get update -q
+  sudo apt-get install -y -q --no-install-recommends libglpk-dev libgmp-dev libxml2-dev
   pk=$(printf '"%s",' $(printf '%s\n' "${rpk[@]}" | sort -u)); pk="c(${pk%,})"
   Rscript -e "install.packages($pk, Ncpus = 4)"
   Rscript -e "bad <- FALSE; for (p in $pk) tryCatch(loadNamespace(p), error = function(e) { message('cannot load ', p, ': ', conditionMessage(e)); bad <<- TRUE }); if (bad) quit(status = 1)"

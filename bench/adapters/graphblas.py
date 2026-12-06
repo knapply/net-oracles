@@ -17,6 +17,15 @@ class Graphblas(NetworkXBase):
     backend = 'graphblas'
     measures = {"bfs", "pagerank", "triangles"}  # what graphblas-algorithms implements of the measures
 
+    def threads(self, requested):
+        """SuiteSparse:GraphBLAS runs OpenMP threads (every CPU offered by default): set and report them."""
+        import graphblas as gb
+        cfg = gb.ss.config
+        if requested:
+            cfg["nthreads"] = requested
+        n = int(cfg["nthreads"])
+        return n if n > 0 else len(os.sched_getaffinity(0))
+
 
 if __name__ == "__main__":
     main(Graphblas)

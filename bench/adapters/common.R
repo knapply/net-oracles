@@ -18,6 +18,8 @@
   if (!length(l)) return(NA_real_)
   as.numeric(strsplit(trimws(sub(key, "", l[1])), " +")[[1]][1])
 }
+# Wall clock in seconds with microsecond resolution (proc.time() counts milliseconds only).
+.now <- function() as.numeric(Sys.time())
 rss_mb <- function() .status_kb("VmRSS:") / 1024
 peak_mb <- function() .status_kb("VmHWM:") / 1024
 reset_peak <- function() try(cat("5", file = "/proc/self/clear_refs"), silent = TRUE)
@@ -85,7 +87,7 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
         deg <- tabulate(d$edges + 1L, nbins = d$n)
         ctx <- list(n = d$n, directed = d$directed, edges = d$edges, sources = src, threads = used, graph = req$path)
         invisible(gc()); base <- rss_mb()
-        t <- proc.time()[["elapsed"]]; G <- load(ctx); dt <- proc.time()[["elapsed"]] - t
+        t <- .now(); G <- load(ctx); dt <- .now() - t
         ctx$edges <- NULL; rm(d); invisible(gc())
         list(op = op, ok = TRUE, threads = used, seconds = list(dt), graph_megabytes = round(max(rss_mb() - base, 0), 1),
              n = ctx$n, m = m, deg_sq = sum(as.numeric(deg)^2), deg_max = if (length(deg)) max(deg) else 0)
@@ -94,7 +96,7 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
         if (!(mid %in% names(calls))) list(op = op, status = "unsupported", seconds = list(), note = "not implemented by the adapter")
         else {
           reps <- max(as.integer(if (is.null(req$repeats)) 1 else req$repeats), 1L); times <- numeric(); r <- NULL
-          for (i in seq_len(reps)) { t <- proc.time()[["elapsed"]]; r <- calls[[mid]](G, ctx); times <- c(times, proc.time()[["elapsed"]] - t) }
+          for (i in seq_len(reps)) { t <- .now(); r <- calls[[mid]](G, ctx); times <- c(times, .now() - t) }
           out <- list(op = op, status = "ok", seconds = as.list(round(times, 6)), threads = used)
           if (isTRUE(req$keep)) { k <- k + 1L; results[[as.character(k)]] <- r; out$handle <- as.character(k) }
           out
@@ -103,7 +105,7 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
         h <- as.character(req$handle); r <- results[[h]]; results[[h]] <- NULL
         list(op = op, ok = TRUE, digest = .digest_of(r))
       } else if (identical(op, "calib")) {
-        t <- proc.time()[["elapsed"]]; list(op = op, ok = TRUE, seconds = list(proc.time()[["elapsed"]] - t))
+        t <- .now(); list(op = op, ok = TRUE, seconds = list(.now() - t))
       } else if (identical(op, "quit")) {
         emit(list(op = op, ok = TRUE)); return(invisible())
       } else list(op = op, ok = FALSE, error = "unknown op")
@@ -138,8 +140,8 @@ bench_main <- function(tool, version, load, calls, threads = function(t) 1L, not
     if (measure == "load") {
       reset_peak()
       for (r in seq_len(reps)) {
-        t <- proc.time()[["elapsed"]]; G <- load(ctx); invisible(gc())
-        times <- c(times, proc.time()[["elapsed"]] - t)
+        t <- .now(); G <- load(ctx); invisible(gc())
+        times <- c(times, .now() - t)
         if (r == 1) { row$peak_megabytes <- round(max(peak_mb() - base, 0), 1); row$graph_megabytes <- round(max(rss_mb() - base, 0), 1) }
         if (budget > 0 && sum(times) > budget / 2) break
         if (r < reps) { rm(G); invisible(gc()) }
@@ -147,8 +149,8 @@ bench_main <- function(tool, version, load, calls, threads = function(t) 1L, not
     } else {
       G <- load(ctx); ctx$edges <- NULL; rm(d); invisible(gc()); reset_peak()
       for (r in seq_len(reps)) {
-        t <- proc.time()[["elapsed"]]; digest <- calls[[measure]](G, ctx)
-        times <- c(times, proc.time()[["elapsed"]] - t)
+        t <- .now(); digest <- calls[[measure]](G, ctx)
+        times <- c(times, .now() - t)
         if (budget > 0 && sum(times) > budget / 2) break
       }
       digest <- .digest_of(digest)

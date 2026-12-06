@@ -86,7 +86,7 @@ class Subject:
             self.failure = ("not-installed" if h and "ModuleNotFound" in str(h.get("note", "")) else "error",
                             (h or {}).get("note") or (h or {}).get("error") or self.s.dead or "no answer to hello")
             if not h:
-                self.failure = ("error", "no answer to hello: " + self.s.stderr_tail(200))
+                self.failure = ("error", f"no answer to hello ({self.s.dead}, exit code {self.s.p.poll()}): " + self.s.stderr_tail(200))
             return False
         self.hello = h
         self.work = {**self.work, **(h.get("work") or {})}

@@ -21,8 +21,9 @@ Checks per cell (flags; a flagged cell gets no ratio):
 Ratio = median time of the subject / median time of the class reference, from the same job (same
 machine, interleaved rounds), with a 95% bootstrap interval that resamples rounds (paired). The A/A
 pair (the control tool run as two subjects) gives the job's own noise. The band of a job is the larger
-of 10% and the median A/A half-width; a ratio whose interval half-width exceeds the band is
-`unresolved`; otherwise `slower` or `faster` when the interval clears the band, else `within band`.
+of 10% and the median A/A half-width. A ratio is `faster` or `slower` when its whole interval clears
+the band (marked "wide interval" when the interval is wider than the band on a log scale), `within
+band` when its whole interval lies inside the band, and `unresolved` otherwise.
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ import argparse
 import collections
 import csv
 import json
+import math
 import os
 import random
 import statistics
@@ -215,13 +217,17 @@ def analyse(jobs, cells, meas):
 
 
 def classify(r, lo, hi, band):
-    if halfwidth(r, lo, hi) > band:
-        return "unresolved"
-    if lo > 1 + band:
-        return "slower"
+    """faster / slower when the whole interval clears the band (with "wide interval" when the interval,
+    on a log scale, is wider than the band); within band when the whole interval lies inside it;
+    otherwise unresolved."""
+    wide = math.log(hi / lo) / 2 > math.log(1 + band) if lo > 0 else True
     if hi < 1 / (1 + band):
-        return "faster"
-    return "within band"
+        return "faster" + (" (wide interval)" if wide else "")
+    if lo > 1 + band:
+        return "slower" + (" (wide interval)" if wide else "")
+    if lo >= 1 / (1 + band) and hi <= 1 + band:
+        return "within band"
+    return "unresolved"
 
 
 # ---- outputs ---------------------------------------------------------------------------------------

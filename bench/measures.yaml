@@ -62,6 +62,9 @@ measures:
         pyigraph: "PRPACK direct solve, damping 0.85"
         igraph: "PRPACK direct solve, damping 0.85"
         networkit: "power iteration, damping 0.85, tolerance 1e-6, dangling mass not redistributed"
+        # graph-tool stops when the total change is below 1e-6; NetworkX's tol stops at n x 1e-6 (looser):
+        # the digests differ by more than 1e-3 on the g12 graphs, so graph-tool does more iterations
+        graphtool: "power iteration, damping 0.85, total change below 1e-6, at most 100 iterations"
         gapbs: "the suite's iteration, tolerance 1e-4, at most 20 iterations"
       check: {max: 0.001}
     calls:
