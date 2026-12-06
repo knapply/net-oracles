@@ -71,3 +71,27 @@ tool = "definition"
 class = "oracle_bug"
 group = "O4"
 what = "The definition oracle of nx_girvan_newman disagrees with NetworkX (tie rule of the removed edge)"
+
+[[key]]
+entry = "krackhardt_lubness"
+tool = "sna"
+class = "oracle_bug"
+group = "O2"
+when = ["zero_weights"]
+what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
+
+[[key]]
+entry = "clustering_barrat"
+tool = "tnet"
+class = "oracle_bug"
+group = "O5"
+when = ["zero_weights"]
+what = "r_tnet.R hands tnet only the ties whose summed weight is not 0, so a zero-weight tie disappears"
+
+[[key]]
+entry = "cx_cbc"
+tool = "networkx"
+class = "oracle_bug"
+group = "O6"
+when = ["zero_weights"]
+what = "The script passes the weighted graph; NetworkX builds the matrix from the weights and keeps the nonzero entries, so a zero-weight edge disappears"

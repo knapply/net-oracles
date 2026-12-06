@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "cx_percolation_weighted",
+ "group": "C22",
+ "tool": "*"
+}

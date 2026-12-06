@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "assort_degree",
+ "group": "H1",
+ "tool": "networkx"
+}

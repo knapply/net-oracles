@@ -211,7 +211,7 @@ entry = "twomode_eigenvector"
 tool = "igraph"
 class = "convention"
 group = "C13"
-what = "Negative weights: outside the measure's domain"
+what = "The leading eigenvalue is repeated (two components of equal spectral radius), so the eigenvector is not unique"
 
 [[key]]
 entry = "kpp_distance_fragmentation_single_weighted"
@@ -345,3 +345,242 @@ tool = "definition"
 class = "convention"
 group = "C20"
 what = "Network autocorrelation models are not identified on two nodes or without ties"
+
+[[key]]
+entry = "betweenness_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "closeness_wf_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "constraint_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "cx_bc_all_distinct_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "cx_bc_sampled_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "cx_bc_subset_nx_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "cx_percolation_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "distances_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "effective_size_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_gomory_hu_values"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_max_value"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_max_value_multi"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_min_cut_largest"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_min_cut_largest_multi"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_min_cut_smallest"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "gb_maxflow"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "group_closeness_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "gt_voronoi_distance"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "nxo_directed_clustering_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "proximity_prestige_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "betweenness_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "constraint_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "cx_bc_all_distinct_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "cx_bc_sampled_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "cx_bc_subset_nx_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "cx_percolation_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "effective_size_weighted"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+
+[[key]]
+entry = "cyc_chordless"
+tool = "networkx"
+class = "convention"
+group = "C23"
+when = ["multi_edges"]
+what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
+
+[[key]]
+entry = "cyc_chordless_bound5"
+tool = "networkx"
+class = "convention"
+group = "C23"
+when = ["multi_edges"]
+what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
+
+[[key]]
+entry = "girvan_newman"
+tool = "networkx"
+class = "convention"
+group = "C24"
+what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"

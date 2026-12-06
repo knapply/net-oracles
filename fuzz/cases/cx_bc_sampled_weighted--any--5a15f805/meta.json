@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case cx_bc_sampled_weighted--any--5a15f805"
+}

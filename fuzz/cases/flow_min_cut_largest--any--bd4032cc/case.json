@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "flow_min_cut_largest",
+ "group": "C21",
+ "tool": "*"
+}

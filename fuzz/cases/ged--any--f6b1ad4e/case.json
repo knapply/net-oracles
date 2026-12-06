@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "ged",
+ "group": "H3",
+ "tool": "*"
+}

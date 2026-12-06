@@ -352,6 +352,8 @@ def build(stage: Path, commit: str, out: Path) -> dict:
                        "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
                        "pairs": tri["pairs"], "keys": dict(sorted(keys_by.items())),
                        "cases_reproduced": sum(1 for c in tri["cases"] if c["result"] == "reproduced"),
+                       "cases_passed": sum(1 for c in tri["cases"] if c["result"] == "reproduced"
+                                           or c["result"].startswith(("not runnable:", "unstable:"))),
                        "scripts": dict(sorted(_count(s["status"] for s in scripts.values()).items()))}}
     files["PACK.json"] = json_bytes(meta)
     files["FILES.sha256"] = files_sha256(files)
@@ -482,7 +484,9 @@ def replay(files: dict[str, bytes], cand: Path) -> dict:
                 rec["outcome"] = "documented" if r["class"] == "documented" else "FAIL"
                 rec["detail"] = detail
                 if rec["outcome"] == "FAIL":
-                    ks = known.get((e, o), [])
+                    tags = triage.tags_of(json.loads(files[f"graphs/{g}/meta.json"]))
+                    ks = [k for k in known.get((e, o), []) + known.get((e, triage.ANY), [])
+                          if "when" not in k or set(k["when"]) & tags]
                     if ks:
                         rec["tool_side"] = ",".join(sorted({k["class"] for k in ks}))
                         rec["group"] = ",".join(sorted({k["group"] for k in ks}))

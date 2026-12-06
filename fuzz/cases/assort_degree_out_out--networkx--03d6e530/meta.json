@@ -1,0 +1,14 @@
+{
+  "n": 127,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case assort_degree_out_out--networkx--03d6e530"
+}

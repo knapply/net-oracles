@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "cyc_chordless",
+ "group": "C23",
+ "tool": "networkx"
+}

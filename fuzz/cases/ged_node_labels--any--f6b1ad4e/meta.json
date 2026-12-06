@@ -1,0 +1,15 @@
+{
+  "n": 0,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "edge_case",
+    "edgeless",
+    "integer_weights",
+    "no_two_paths",
+    "null_graph",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case ged_node_labels--any--f6b1ad4e"
+}

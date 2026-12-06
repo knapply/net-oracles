@@ -25,19 +25,31 @@ it is listed in differs_on or pending_on); `differs`.
 
 Keys. A disagreement key is (entry, side, side), the two oracles in name
 order. A known key (fuzz/known/*.toml) names an entry, the `tool` whose
-value the triage found at fault (or out of step by a convention), its
-`class` (oracle_bug or convention), the group of the triage page (fuzz.md)
-and, optionally, `against`: the oracles it is known to disagree with
-(default any). A disagreement is `known` when one of its sides is the
-`tool` of a known key of the entry whose `against` admits the other side;
-it is `changed` when every such key is contradicted on that graph: the key
+value the triage found at fault (or out of step by a convention), or `*`
+for every side (an input outside the measure's domain, where no side is
+right), its `class`, the group of the triage page (fuzz.md) and,
+optionally, `against`: the oracles it is known to disagree with (default
+any), and `when`: graph tags of which the graph must carry at least one
+(default any graph). Classes: `oracle_bug` (a tool, or the oracle script
+that feeds it, gives a wrong value), `convention` (the tool follows another
+convention, or the input is outside the measure's domain) and `harness`
+(the comparison itself: a tolerance, an undefined value one side does not
+declare, an input the two scripts build differently). A disagreement is
+`known` when one of its sides is the `tool` of a known key of the entry
+whose `against` admits the other side and whose `when` the graph meets; it
+is `changed` when every such key is contradicted on that graph: the key
 blames a tool other than the definition oracle, and the definition oracle
 answered there and agrees with the blamed tool. Anything else is
 `unknown`: a disagreement nobody has triaged.
 
 Cases. A graph `case-<name>` comes from fuzz/cases/<name>/; its case.json
 names the entry, the tool and the class it reproduces. The case passes when
-that tool disagrees there with another side, known with that class.
+that tool disagrees there with another side, known with that class (a
+case of a `*` key: any two sides). A case
+may instead carry a reason it cannot be compared between tools:
+`not_runnable` passes when the tool is the only side with a value (the
+others decline the input), `unstable` when every side has a value (the
+value is not unique, so the tools may or may not differ from run to run).
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -59,7 +71,8 @@ from compare import BOUNDS, compare, documented, read_values, tolerance, undefin
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
-CLASSES = ("oracle_bug", "convention")
+CLASSES = ("oracle_bug", "convention", "harness")
+ANY = "*"
 DEFINITION = "definition"
 
 
@@ -82,6 +95,8 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
         for r in tomllib.loads(p.read_text()).get("key", []):
             if r.get("class") not in CLASSES:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
+            if not isinstance(r.get("when", []), list):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `when` is not a list")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -165,7 +180,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
                        "status": "-", "class": "-", "group": "-"}
                 if oc == "differs":
-                    status, recs = resolve(known, entry, a, b, outcomes, st)
+                    status, recs = resolve(known, entry, a, b, outcomes, st, tags)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
@@ -188,12 +203,14 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
 
 
-def resolve(known, entry, a, b, outcomes, st) -> tuple[str, list[dict]]:
+def resolve(known, entry, a, b, outcomes, st, tags=frozenset()) -> tuple[str, list[dict]]:
     """(status, the known keys that explain the pair) for a disagreement."""
     recs = []
-    for side, other in ((a, b), (b, a)):
+    for side, other in ((a, b), (b, a), (ANY, None)):
         for r in known.get((entry, side), []):
             against = r.get("against")
+            if r in recs or "when" in r and not set(r["when"]) & set(tags):
+                continue
             if against is None or other in against:
                 recs.append(r)
     if not recs:
@@ -201,7 +218,7 @@ def resolve(known, entry, a, b, outcomes, st) -> tuple[str, list[dict]]:
     standing = []
     for r in recs:
         t = r["tool"]
-        if t != DEFINITION and isinstance(st.get(DEFINITION), list) and DEFINITION not in (a, b):
+        if t != DEFINITION and t != ANY and isinstance(st.get(DEFINITION), list) and DEFINITION not in (a, b):
             pair = tuple(sorted((t, DEFINITION)))
             if outcomes.get(pair, ("",))[0] == "agree":
                 continue                      # the definition sides with the blamed tool
@@ -220,24 +237,36 @@ def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
         if not cpath.exists():
             continue
         case = json.loads(cpath.read_text())
+        anyside = case["tool"] == ANY
         rows = [r for r in per_graph.get(g, []) if r["entry"] == case["entry"]
-                and case["tool"] in (r["a"], r["b"])]
+                and (anyside or case["tool"] in (r["a"], r["b"]))]
         hit = [r for r in rows if r["outcome"] == "differs" and r["status"] == "known"
                and case["tool"] in r.get("blamed", []) and case["class"] in r["class"].split(",")]
+        sides = (states or {}).get((g, case["entry"]), {})
+        others = {o: s for o, s in sides.items() if o != case["tool"]}
         if hit:
             res = "reproduced"
+        elif case.get("not_runnable") and sides.get(case["tool"]) == "values" \
+                and others and all(s != "values" for s in others.values()):
+            res = "not runnable: " + case["not_runnable"]
+        elif case.get("unstable") and sides and all(s == "values" for s in sides.values()):
+            res = "unstable: " + case["unstable"]
         elif rows:
             res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"
                                                          for r in rows}))
         else:
             res = "not reproduced: no disagreement of the tool (it agrees, or a side did not run)"
-        sides = (states or {}).get((g, case["entry"]), {})
-        if not hit and sides:
+        if res.startswith("not reproduced") and sides:
             res += " [sides: " + ", ".join(f"{o} {s}" for o, s in sorted(sides.items())) + "]"
         out.append({"case": g, "entry": case["entry"], "tool": case["tool"], "class": case["class"],
                     "group": case.get("group", "-"), "result": res,
-                    "against": sorted({r["b"] if r["a"] == case["tool"] else r["a"] for r in hit})})
+                    "against": sorted({f"{r['a']}/{r['b']}" if anyside else r["b"] if r["a"] == case["tool"]
+                                       else r["a"] for r in hit})})
     return out
+
+
+def passed(case: dict) -> bool:
+    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:"))
 
 
 def summary(res: dict) -> str:
@@ -247,11 +276,13 @@ def summary(res: dict) -> str:
         by[k["key_status"]] += 1
     cases = res["cases"]
     ok = sum(1 for c in cases if c["result"] == "reproduced")
+    just = sum(1 for c in cases if passed(c) and c["result"] != "reproduced")
     lines = [f"graphs {res['graphs']}; pairs " + ", ".join(f"{k} {v}" for k, v in res["pairs"].items()),
              "sides " + ", ".join(f"{k} {v}" for k, v in res["sides"].items()),
              f"disagreement keys: {len(keys)}: {by['known']} known, {by['unknown']} unknown, "
              f"{by['changed']} known but contradicted",
-             f"known-key cases: {ok} of {len(cases)} reproduced"]
+             f"known-key cases: {ok} of {len(cases)} reproduced, {just} not comparable between tools "
+             f"for the reason the case gives"]
     for k in keys:
         if k["key_status"] != "known":
             lines.append(f"{k['key_status'].upper()} {k['entry']} | {k['a']} | {k['b']} x{k['count']} "
@@ -285,7 +316,7 @@ def main(argv=None) -> int:
     fail = set(a.fail_on.split(",")) if a.fail_on else set()
     bad = (("unknown" in fail and any(k["key_status"] == "unknown" for k in res["keys"]))
            or ("changed" in fail and any(k["key_status"] == "changed" for k in res["keys"]))
-           or ("cases" in fail and any(c["result"] != "reproduced" for c in res["cases"])))
+           or ("cases" in fail and not all(passed(c) for c in res["cases"])))
     return 1 if bad else 0
 
 
