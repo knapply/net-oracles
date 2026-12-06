@@ -319,7 +319,8 @@ def main():
                        memory_mb=round(peak, 1) if peak else None, note=note[-300:] if note else "")
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
                              if s.name in warm and warm[s.name]["inner"])
-            print(f"  {gname:9} {mid:12} {line}", flush=True)
+            if line:
+                print(f"  {gname:9} {mid:12} {line}", flush=True)
         for subj in subjects:
             subj.stop()
     print(f"done in {time.perf_counter() - t_job:.0f} s", flush=True)

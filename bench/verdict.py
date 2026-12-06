@@ -371,6 +371,9 @@ def main():
           f"{100 * median(ws):.2f}% max {100 * max(ws):.2f}% over {len(ws)} cells" if ws else f"{len(cells)} cells, no A/A pairs")
     for r in flagged:
         print(f"FLAG {r['job']} {r['graph']} {r['entry']} {r['subject']}: {r['flags']}")
+    for c in cells:
+        if c["status"] not in ("ok", "unsupported"):
+            print(f"STATUS {c['job']} {c['graph']['name']} {c['entry']} {c['subject']['name']}: {c['status']} {c.get('note', '')[-160:]}")
     return 0
 
 

@@ -3,6 +3,10 @@
 import os
 import sys
 
+# igraph's PageRank (PRPACK) runs OpenMP threads when offered: the hosted thread check caught it using
+# more than the one thread this adapter declares, so the adapter keeps igraph to one thread.
+os.environ["OMP_NUM_THREADS"] = "1"
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
