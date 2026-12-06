@@ -4,9 +4,15 @@ name: packs
 # build the newest pack of packs/sources.toml twice and check it. On a tag
 # YYYY.MM.N, build that tag's pack twice, check that both builds give the same
 # bytes and that every file equals the source commit's, then publish the two
-# archives and their sha256 files as the tag's release. A release that exists
-# is never replaced.
+# archives and their sha256 files as the tag's release. A dispatch with a tag
+# does the same and creates the tag on the dispatched commit. A release that
+# exists is never replaced.
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Pack version YYYY.MM.N to build and publish (created on the dispatched commit)"
+        required: true
   push:
     branches: ["**"]
     paths:
@@ -38,18 +44,25 @@ jobs:
       - run: python -m pip install -q -r packs/requirements.txt
       - name: Tag
         id: t
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then tag="$INPUT_TAG"
+            echo "$tag" | grep -Eq '^[0-9]{4}\.[0-9]{2}\.[0-9]+$' || { echo "::error::tag $tag is not YYYY.MM.N"; exit 1; }
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"
           else tag=$(python3 -c 'import tomllib; print(sorted(tomllib.load(open("packs/sources.toml","rb")), key=lambda t: [int(x) for x in t.split(".")])[-1])'); fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "commit=$(python3 scripts/refpack.py source "$tag")" >> "$GITHUB_OUTPUT"
+          # packs/sources.toml or the tag itself; a dispatched tag that exists nowhere yet is this commit
+          c=$(python3 scripts/refpack.py source "$tag" 2>/dev/null) || c=$GITHUB_SHA
+          echo "commit=$c" >> "$GITHUB_OUTPUT"
       - name: Build twice
         env:
           TAG: ${{ steps.t.outputs.tag }}
+          COMMIT: ${{ steps.t.outputs.commit }}
         run: |
           set -o pipefail
-          python3 scripts/refpack.py build "$TAG" --out dist
-          python3 scripts/refpack.py build "$TAG" --out again > /dev/null
+          python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist
+          python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out again > /dev/null
           for f in refpack harness; do
             cmp "dist/$f-$TAG.tar.zst" "again/$f-$TAG.tar.zst"
             cmp "dist/$f-$TAG.tar.zst.sha256" "again/$f-$TAG.tar.zst.sha256"
@@ -68,7 +81,7 @@ jobs:
           path: dist/
           retention-days: 14
       - name: Release
-        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.t.outputs.tag }}
@@ -86,6 +99,7 @@ jobs:
             echo
             echo 'Check: `sha256sum -c refpack-'"$TAG"'.tar.zst.sha256`, then `python3 scripts/refpack.py verify refpack-'"$TAG"'.tar.zst`.'
           } > notes.md
-          gh release create "$TAG" --verify-tag --title "Reference pack $TAG" --notes-file notes.md \
+          if [ "$GITHUB_REF_TYPE" = tag ]; then where=--verify-tag; else where="--target=$GITHUB_SHA"; fi
+          gh release create "$TAG" "$where" --title "Reference pack $TAG" --notes-file notes.md \
             dist/refpack-$TAG.tar.zst dist/refpack-$TAG.tar.zst.sha256 \
             dist/harness-$TAG.tar.zst dist/harness-$TAG.tar.zst.sha256
