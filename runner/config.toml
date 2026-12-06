@@ -1,0 +1,52 @@
+# Configuration of the measuring runner. The only module that reads the
+# process environment is runner/config.py, through an allowlist.
+
+offline = true            # any network access by a child is an error
+
+[pool]
+name = "local"
+jobs = 2                  # cells running at once (exclusive cells run alone)
+
+[limits]                  # per cell; not part of any key
+wall_s = 600.0            # hard wall limit of one cell, child start to end
+stall_s = 60.0            # no CPU time used for this long while a request is open
+mem_mb = 8192             # resident memory of the child's process group
+sample_s = 0.05           # /proc sampling interval
+shutdown_s = 5.0          # wait for a clean exit after the last request
+
+[progress]
+heartbeat_s = 60.0        # a progress line at least this often
+
+[store]
+path = "runner/.store"   # relative to the repository root unless absolute
+
+[cache]
+audit_fraction = 0.02     # seeded share of cached records re-executed per gate
+
+[tolerance]
+default_abs = 0.0
+default_rel = 1e-9
+
+[timing]
+min_samples = 7           # interleaved samples per side for a verdict
+band = 0.10               # tie band; never narrower than the pool's A/A interval
+bootstrap = 2000
+unresolved_factor = 10    # a row needs a call time above this many adapter overheads
+clock_abs_s = 0.002       # outer - inner bound: max(clock_abs_s, clock_rel * outer)
+clock_rel = 0.05
+inner_over_outer_s = 0.0005
+fetch_base_s = 0.005      # fetch_s bound: base + per_byte * bytes returned
+fetch_per_byte_s = 2e-7
+threads_margin = 0.1      # cpu_s / wall_s above declared threads plus this fails
+threads_min_wall_s = 0.3  # shorter exchanges are below the /proc tick resolution (10 ms ticks)
+
+# The only variables a child sees, besides PATH, PYTHONPATH and thread pins.
+[children.env]
+LC_ALL = "C"
+PYTHONHASHSEED = "0"
+PYTHONDONTWRITEBYTECODE = "1"
+PYTHONUNBUFFERED = "1"
+
+[children.thread_vars]
+names = ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "RAYON_NUM_THREADS",
+         "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"]

@@ -1,0 +1,266 @@
+"""`python3 -m runner selftest`: the planted faults through the real executor and judge.
+
+Plants P1 to P16 (mapped onto statuses and outcomes) and the cache plants
+F15 to F17, plus the canary
+checks C1 and H1. Each plant must yield its EXACT status and outcome; any
+other result fails. Output: one line per plant and "plants N, flagged N".
+"""
+import copy
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+from runner import config, graphio, judge as judgemod, plan as planmod, run as runmod, schema, store as storemod
+from runner.adapters import stub_fault
+
+STUB = "runner.adapters.stub_fault"
+EDGES = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (0, 2), (1, 3)]
+LIMITS = {"stall_s": 2.0, "wall_s": 5.0, "mem_mb": 300, "shutdown_s": 5.0}
+TOL = {"abs": 0.0, "rel": 1e-9}
+
+# id, fault, entry, lane-kind, expected status, expected outcome, note
+VERIFY = [
+    ("P1", "P1", "degree", "ok", "mismatch.value", "one value scaled by 1 + 10 x tolerance"),
+    ("P2", "P2", "degree", "ok", "mismatch.swapped", "two outputs swapped"),
+    ("P3a", "P3a", "degree", "ok", "mismatch.shape", "last value dropped"),
+    ("P3b", "P3b", "degree", "ok", "mismatch.shape", "one value appended"),
+    ("P4", "P4", "degree", "ok", "mismatch.value", "a value replaced by NaN"),
+    ("P5a", "P5a", "degree", "wrong_input", "blocked:wrong_input", "graph loaded with one node missing"),
+    ("P5b", "P5b", "degree", "wrong_input", "blocked:wrong_input", "graph loaded with one edge missing"),
+    ("P6", "P6", "degree", "stalled", "blocked:stalled", "sleeps forever"),
+    ("P7", "P7", "degree", "timeout", "blocked:timeout", "busy loop"),
+    ("P8a", "P8a", "degree", "crash", "blocked:crash", "segfault"),
+    ("P8b", "P8b", "degree", "crash", "blocked:crash", "exit code 3"),
+    ("P9a", "P9a", "degree", "garbage", "blocked:garbage", "non-JSON line"),
+    ("P9b", "P9b", "degree", "garbage", "blocked:garbage", "valid JSON of the wrong shape"),
+    ("P10", "P10", "degree", "oom", "blocked:oom", "allocates until the cap"),
+    ("P14", "P14", "degree", "missing_tool", "blocked:missing_tool", "reports a version other than the lock's"),
+]
+BENCH = [
+    ("P11", "P11", "no_verdict:clock", "reports a tenth of the real time"),
+    ("P12", "P12", "no_verdict:clock", "returns at once, works in fetch"),
+    ("P13", "P13", "no_verdict:threads", "more threads than the one declared"),
+]
+
+
+def base_spec(tmp):
+    gpath = os.path.join(tmp, "g6.bin")
+    sha = graphio.write_canonical(gpath, EDGES)
+    tools = {"clean": {"kind": "tool", "module": STUB, "version": "1.0", "env_lock": "selftest",
+                       "image": "none", "options": {}}}
+    for f in stub_fault.FAULTS:
+        tools["fault_" + f] = dict(tools["clean"], options={"fault": f})
+    graphs = {"g6": {"path": gpath, "sha256": sha, "n": 6, "m": len(EDGES), "format": "canonical"}}
+    return {"tools": tools, "graphs": graphs, "rows": []}
+
+
+def _row(rid, tool, **kw):
+    r = {"id": rid, "tool": tool, "graph": "g6", "entry": "degree", "lane": "plant", "judge": "verify",
+         "tol": TOL, "limits": dict(LIMITS)}
+    r.update(kw)
+    return r
+
+
+def main_rows():
+    rows = []
+    for pid, fault, entry, _st, _oc, _note in VERIFY:
+        rows.append(_row(pid, "fault_" + fault, entry=entry,
+                         ref={"tool": "clean", "entry": entry, "independence": "formula"},
+                         others=[{"tool": "clean", "entry": "degree_sq"}]))
+    for pid, fault, _oc, _note in BENCH:
+        rows.append(_row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
+                         work={"threads": 1}, exclusive=True,
+                         baseline={"tool": "clean", "entry": "degree"}))
+    # canaries: a faulty one that must be flagged, a clean one that must be a harness hole
+    rows.append(_row("C1", "fault_P1", canary=True, ref={"tool": "clean", "entry": "degree"}))
+    rows.append(_row("H1", "clean", canary=True, ref={"tool": "clean", "entry": "degree"}))
+    return rows
+
+
+class Result:
+    def __init__(self):
+        self.lines = []
+        self.flagged = 0
+
+    def add(self, pid, expect, got, note, ok=None):
+        ok = (expect == got) if ok is None else ok
+        self.flagged += bool(ok)
+        self.lines.append(f"{pid:<4} {'flagged' if ok else 'MISSED':<8} {note:<42} "
+                          f"expected {expect}" + ("" if ok else f", got {got}"))
+
+
+def _run(plan, cfg, tmp, name, store=None, emit=None, **kw):
+    out = os.path.join(tmp, "out-" + name)
+    ex = runmod.Executor(cfg, store, out_dir=out, run_id="selftest", emit=emit or (lambda s: None),
+                         commit="selftest")
+    recs = ex.run(plan, **kw)
+    return ex, recs
+
+
+def part_faults(tmp, cfg, res, only, emit):
+    spec = base_spec(tmp)
+    spec["rows"] = [r for r in main_rows() if only is None or r["id"] in only or r["id"] in ("C1", "H1")]
+    plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
+    ex, recs = _run(plan, cfg, tmp, "faults", emit=emit)
+    verdict = judgemod.judge(plan, recs, ex.blob_getter(), cfg)
+    rows = {r.id: r for r in verdict.rows}
+    by_key = {r["key"]: r for r in recs}
+    subj = {j.id: by_key[j.subject] for j in plan.judgements}
+    for pid, fault, entry, st, oc, note in VERIFY:
+        if pid in rows:
+            res.add(pid, f"{st}/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+    for pid, fault, oc, note in BENCH:
+        if pid in rows:
+            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+    c1, h1 = rows["C1"], rows["H1"]
+    res.add("C1", "flagged canary", f"{c1.outcome} (class {c1.klass})", "faulty canary is flagged",
+            ok=c1.outcome == "mismatch.value" and c1.klass == "pass")
+    res.add("H1", "harness_hole", str(h1.outcome), "unflagged canary is a harness hole",
+            ok=h1.outcome == "harness_hole" and h1.klass == "FAIL")
+    # P15: fewer records than planned
+    if only is None or "P15" in only:
+        drop = next(j.subject for j in plan.judgements if j.id == "P4")
+        short = [r for r in recs if r["key"] != drop]
+        v = judgemod.judge(plan, short, ex.blob_getter(), cfg)
+        first = next(r for r in v.rows if r.id == "P4")
+        ok = (first.outcome == "missing" and v.required == len(plan.judgements) and
+              v.judged == v.required - 1 and not v.passed)
+        res.add("P15", f"missing, required N judged N-1", f"{first.outcome}, required {v.required} judged {v.judged}",
+                "an answer fewer than planned", ok=ok)
+    # the executor itself must have produced one record per planned cell
+    n_ok = len(recs) == len(plan.cells) and len({r["key"] for r in recs}) == len(plan.cells)
+    res.add("P15x", f"{len(plan.cells)} records", f"{len(recs)} records", "one record per planned cell", ok=n_ok)
+
+
+def _git(repo, *args):
+    return subprocess.run(["git", "-C", repo, "-c", "user.name=selftest", "-c",
+                           "user.email=selftest@example.invalid", *args],
+                          capture_output=True, text=True, check=True,
+                          env={"PATH": config.env("PATH") or "/usr/bin:/bin", "LC_ALL": "C"})
+
+
+def key_variants(tmp, cfg):
+    """Key of one cell, then with each input changed in turn (P16)."""
+    host = planmod.host_context(cfg)
+    repo = os.path.join(tmp, "candidaterepo")
+    os.makedirs(os.path.join(repo, "src"))
+    with open(os.path.join(repo, "src", "lib.c"), "w") as f:
+        f.write("int a(void) { return 1; }\n")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "candidate")
+    mod = os.path.join(tmp, "selftest_adapter.py")
+    shutil.copy(stub_fault.__file__, mod)
+    spec0 = base_spec(tmp)
+    spec0["tools"] = {"t": dict(spec0["tools"]["clean"], file=mod, module=None),
+                      "cand": dict(spec0["tools"]["clean"], kind="candidate", file=mod, module=None)}
+
+    def key(spec=None, tool="t", settings=None, candidate=None):
+        s = copy.deepcopy(spec or spec0)
+        s["rows"] = [{"id": "k", "tool": tool, "graph": "g6", "entry": "degree", "lane": "verify",
+                      "settings": settings or {}}]
+        return planmod.expand(s, host, candidate=candidate).cells[0].key
+
+    keys = {"base": key(), "again": key()}
+    s = copy.deepcopy(spec0)                                      # graph byte
+    g2 = os.path.join(tmp, "g6b.bin")
+    s["graphs"]["g6"] = dict(s["graphs"]["g6"], path=g2, sha256=graphio.write_canonical(g2, EDGES[:-1] + [(4, 5)]))
+    keys["graph byte"] = key(s)
+    keys["setting"] = key(settings={"seed": 1})
+    s = copy.deepcopy(spec0)
+    s["tools"]["t"]["version"] = "1.1"
+    keys["tool version"] = key(s)
+    with open(mod, "a") as f:                                      # adapter file
+        f.write("\n# edited\n")
+    keys["adapter file"] = key()
+    e0 = planmod.source_key(repo, ("src",))
+    keys["candidate base"] = key(tool="cand", candidate=e0)
+    with open(os.path.join(repo, "src", "lib.c"), "a") as f:     # candidate source, uncommitted
+        f.write("int b(void) { return 2; }\n")
+    e1 = planmod.source_key(repo, ("src",))
+    keys["candidate file (dirty)"] = key(tool="cand", candidate=e1)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "candidate 2")
+    e2 = planmod.source_key(repo, ("src",))
+    keys["candidate file (committed)"] = key(tool="cand", candidate=e2)
+    return keys, (e0, e1, e2)
+
+
+def part_keys(tmp, cfg, res):
+    keys, (e0, e1, e2) = key_variants(tmp, cfg)
+    changed = {k: v for k, v in keys.items() if k not in ("base", "again", "candidate base")}
+    distinct = len(set(keys[k] for k in ("base", "graph byte", "setting", "tool version", "adapter file",
+                                         "candidate base", "candidate file (dirty)", "candidate file (committed)"))) == 8
+    stable = keys["base"] == keys["again"]
+    ok = distinct and stable and e1 != e0 and e2 != e1
+    res.add("P16", "a different key every time", "ok" if ok else f"distinct={distinct} stable={stable}",
+            "each key input changed in turn", ok=ok)
+    return keys
+
+
+def part_cache(tmp, cfg, res, keys):
+    spec = base_spec(tmp)
+    spec["rows"] = [_row("F", "clean", lane="verify", ref={"tool": "clean", "entry": "degree"})]
+    plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
+    key = plan.cells[0].key
+    root = os.path.join(tmp, "store")
+    msgs = []
+    st = storemod.Store(root, emit=msgs.append)
+    ex1, r1 = _run(plan, cfg, tmp, "c1", st)
+    ex2, r2 = _run(plan, cfg, tmp, "c2", st, audit_fraction=0.0)
+    hit = r2[0]["run"]["cache"] == "hit" and r1[0]["run"]["cache"] == "miss"
+    # F15: a record edited after writing is corrupt and a miss
+    path = st._path(key)
+    raw = open(path).read()
+    with open(path, "w") as f:
+        f.write(raw.replace('"digest"', '"digesx"', 1) if '"digest"' in raw else raw[:-3])
+    got = st.get(key)
+    n_corrupt = len(st.corrupt)
+    ex3, r3 = _run(plan, cfg, tmp, "c3", st, audit_fraction=0.0)
+    ok15 = hit and got is None and n_corrupt == 1 and r3[0]["run"]["cache"] == "miss" and st.get(key) is not None
+    res.add("F15", "corrupt record is a miss", "ok" if ok15 else f"hit={hit} got={got is not None} corrupt={st.corrupt}",
+            "a record edited after writing", ok=ok15)
+    # F16: each changed input misses
+    miss = {k: st.get(v) is None for k, v in keys.items() if k not in ("base", "again", "candidate base")}
+    ok16 = all(miss.values()) and st.get(key) is not None
+    res.add("F16", "cache miss each time", "ok" if ok16 else str(miss),
+            "graph, adapter, tool version, candidate changed", ok=ok16)
+    # F17: right key, another tool version inside: the audit reports cache_stale
+    rec = st.get(key)
+    forged = copy.deepcopy(rec)
+    forged["subject"]["version"] = "9.9"
+    st.put(forged)
+    ex4, r4 = _run(plan, cfg, tmp, "c4", st, audit_fraction=1.0, audit_seed="selftest")
+    v = judgemod.judge(plan, r4, ex4.blob_getter(), cfg, ex4.audit_rows)
+    stale = [r for r in v.rows if r.outcome == "cache_stale"]
+    ok17 = len(stale) == 1 and stale[0].klass == "INFRA" and r4[0]["run"]["cache"] == "hit"
+    res.add("F17", "cache_stale", stale[0].outcome if stale else "no audit row",
+            "right key, another tool version inside", ok=ok17)
+    st.close()
+
+
+def main(only=None, verbose=False):
+    t0 = time.monotonic()
+    cfg = config.load(overrides={"pool": {"jobs": max(2, min(4, len(os.sched_getaffinity(0))))},
+                                 "limits": LIMITS, "progress": {"heartbeat_s": 30.0}})
+    emit = (lambda s: print(s, file=sys.stderr, flush=True)) if verbose else (lambda s: None)
+    tmp = tempfile.mkdtemp(prefix="runner-selftest-")
+    res = Result()
+    try:
+        part_faults(tmp, cfg, res, set(only) if only else None, emit)
+        keys = {}
+        if only is None or {"P16", "F16"} & set(only):
+            keys = part_keys(tmp, cfg, res)
+        if only is None or {"F15", "F16", "F17"} & set(only):
+            part_cache(tmp, cfg, res, keys)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    for line in res.lines:
+        print(line)
+    n = len(res.lines)
+    print(f"plants {n}, flagged {res.flagged}  ({time.monotonic() - t0:.0f} s)")
+    return 0 if n and res.flagged == n else 1

@@ -1,0 +1,161 @@
+"""The planted-fault stub (the selftest's plants).
+
+A small correct tool (degree vectors of the canonical graph) that misbehaves on
+request. The fault is chosen by the adapter option `fault` (see FAULTS); with no
+fault it is a correct, reference-quality side. Entries:
+
+    degree     degree of each node
+    degree_sq  squared degree of each node
+    m          edge count (one value)
+
+Settings: `spin_s` busy-waits that long inside the timed call; `sleep_s` sleeps.
+"""
+import hashlib
+import os
+import signal
+import threading
+import time
+
+from runner import graphio
+from runner.adapters import host
+
+NAME = "stub"
+PIN = "1.0"
+FAULTS = ("P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P6", "P7", "P8a", "P8b", "P9a", "P9b", "P10",
+          "P11", "P12", "P13", "P14")
+
+_opt = {}
+
+
+def configure(options):
+    _opt.update(options or {})
+
+
+def _fault():
+    return _opt.get("fault")
+
+
+def version():
+    return "0.0-planted" if _fault() == "P14" else PIN
+
+
+class Handle:
+    def __init__(self, n, edges, directed):
+        self.n, self.edges, self.directed = n, edges, directed
+        self.deg = graphio.degree_sequence(n, edges, directed)
+
+
+def prepare(graph):
+    edges = graphio.read_canonical(graph["path"], graph["directed"], graph["weighted"])
+    return Handle(graph["n"], edges, graph["directed"])
+
+
+def describe(h):
+    """What the tool says it loaded (P5: one node or one edge short)."""
+    n, edges = h.n, h.edges
+    f = _fault()
+    if f == "P5a":
+        n -= 1
+        degs = h.deg[:-1]
+    elif f == "P5b":
+        edges = edges[:-1]
+        degs = graphio.degree_sequence(h.n, edges, h.directed)
+    else:
+        degs = h.deg
+    return {"n": n, "m": len(edges), "degrees": degs}
+
+
+def _spin(seconds):
+    end = time.perf_counter() + seconds
+    while time.perf_counter() < end:
+        pass
+
+
+def _burn_threads(n, seconds):
+    end = time.perf_counter() + seconds
+    chunk = b"x" * (1 << 20)
+
+    def work():
+        while time.perf_counter() < end:
+            hashlib.sha256(chunk).digest()          # releases the GIL
+    ts = [threading.Thread(target=work) for _ in range(n)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+
+
+def _hog():
+    keep = []
+    while True:
+        keep.append(bytearray(b"\x01") * (16 << 20))
+        time.sleep(0.02)
+
+
+def _vector(entry, h):
+    if entry == "degree":
+        return [float(d) for d in h.deg]
+    if entry == "degree_sq":
+        return [float(d * d) for d in h.deg]
+    if entry == "m":
+        return [float(len(h.edges))]
+    raise ValueError(f"unknown entry {entry!r}")
+
+
+class Lazy:
+    """P12: the work happens when the values are converted, outside the clock."""
+    def __init__(self, vec, seconds):
+        self.vec, self.seconds = vec, seconds
+
+
+def measure(entry, settings, h):
+    f = _fault()
+    if f == "P2":
+        entry = {"degree": "degree_sq", "degree_sq": "degree"}.get(entry, entry)
+    if f == "P6":
+        time.sleep(3600)
+    if f == "P7":
+        while True:
+            pass
+    if f == "P8a":
+        os.kill(os.getpid(), signal.SIGSEGV)
+        time.sleep(5)
+    if f == "P8b":
+        os._exit(3)
+    if f == "P9a":
+        host.raw_write(b"this is not json at all\n")
+    if f == "P9b":
+        host.raw_write(b'{"ok": true, "unexpected": [1, 2, 3]}\n')
+    if f == "P10":
+        _hog()
+    if settings.get("sleep_s"):
+        time.sleep(settings["sleep_s"])
+    if f == "P13":
+        _burn_threads(16, settings.get("spin_s", 0.3))
+    elif f == "P12":
+        return Lazy(_vector(entry, h), settings.get("spin_s", 0.3))
+    elif settings.get("spin_s"):
+        _spin(settings["spin_s"])
+    vec = _vector(entry, h)
+    if f == "P1":
+        vec[0] *= 1 + 1e-8                   # 10 x the rel tolerance of 1e-9
+    elif f == "P3a":
+        vec = vec[:-1]
+    elif f == "P3b":
+        vec = vec + [0.0]
+    elif f == "P4":
+        vec[0] = float("nan")
+    return vec
+
+
+def to_values(result):
+    if isinstance(result, Lazy):
+        _spin(result.seconds)
+        return result.vec
+    return result
+
+
+def report_inner(entry, inner_s):
+    if _fault() == "P11":
+        return [t / 10 for t in inner_s]     # reports a tenth of the real time
+    return inner_s

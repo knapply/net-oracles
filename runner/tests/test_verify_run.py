@@ -1,0 +1,138 @@
+"""The verify lane end to end: the example candidate on this repository's harness/ (fixtures,
+manifest, goldens). Needs NetworkX for the runs."""
+import os
+import tempfile
+import unittest
+
+from runner import candidate, config, judge as judgemod, plan as planmod, references as refs, schema, verify
+
+EXAMPLE = os.path.join(config.REPO, "examples", "candidate-networkx")
+REFS = os.path.join(config.REPO, "harness")
+
+
+def have_networkx():
+    try:
+        import networkx  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+class PlanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cand = candidate.load(EXAMPLE)
+        cls.pin = refs.label(REFS)
+        cls.host = {"machine": "m", "pool": "p", "cpus": 1, "calib": None}
+        cls.runmeta = {"id": "r", "commit": None, "started": "t", "cache": "miss", "origin_run": None}
+        cls.b = verify.build(cls.cand, REFS, cls.pin, cls.host, cls.runmeta,
+                             {"davis_twomode", "southern_women", "karate"}, "^(degree_all|components_weak)$")
+        cls.plan = verify.make_plan(cls.b, planmod.host_context(config.load()))
+
+    def test_every_judgement_has_a_subject_and_a_reference(self):
+        keys = {c.key for c in self.plan.cells}
+        for j in self.plan.judgements:
+            self.assertIn(j.subject, keys)
+            self.assertTrue("cell" in j.ref or j.ref == {"value": []}, j.id)
+            if "cell" in j.ref:
+                self.assertIn(j.ref["cell"], self.b.refs)
+        self.assertEqual(self.plan.required, len(self.b.spec["rows"]))
+
+    def test_graphs_with_one_edge_list_get_different_cells(self):
+        """davis_twomode and southern_women share an edge list and differ in meta.json (the node types)."""
+        by = {}
+        for c in self.plan.cells:
+            by.setdefault((c.entry, c.graph["id"]), c.key)
+        self.assertNotEqual(by[("degree_all", "davis_twomode")], by[("degree_all", "southern_women")])
+
+    def test_cells_carry_the_candidate_call_spec(self):
+        for c in self.plan.cells:
+            self.assertEqual(c.settings["call"], self.cand.verify_entries[c.entry])
+            self.assertEqual(c.tool["kind"], "candidate")
+
+    def test_reference_records_are_valid_golden_records_with_provenance(self):
+        recs = [r for r in self.b.refs.values() if r["status"] == "ok"]
+        self.assertTrue(recs)
+        for r in recs:
+            self.assertEqual(schema.validate_record(r), [])
+            self.assertEqual(r["lane"], "golden")
+            self.assertRegex(r["ref"]["digest"], "^[0-9a-f]{64}$")
+            self.assertIn("@" + self.pin, r["ref"]["id"])
+
+    def test_the_full_plan_has_the_committed_shape(self):
+        b = verify.build(self.cand, REFS, self.pin, self.host, self.runmeta)
+        with open(self.cand.expect_path("rows.toml")) as f:
+            expected = verify.parse_shape(f.read())
+        self.assertEqual(verify.shape_problems(expected, verify.plan_shape(b.spec["rows"])), [],
+                         "python3 -m runner verify --candidate examples/candidate-networkx --write-expect")
+        self.assertEqual(b.declared_problems, [])
+        self.assertEqual(b.counts["entries_not_in_manifest"], [])
+
+    def test_the_candidate_key_follows_its_files(self):
+        d = tempfile.mkdtemp()
+        for name in ("candidate.toml", "entries.toml", "adapter.py"):
+            with open(os.path.join(EXAMPLE, name)) as src, open(os.path.join(d, name), "w") as dst:
+                dst.write(src.read())
+        k0 = candidate.load(d).subject_key
+        with open(os.path.join(d, "adapter.py"), "a") as f:
+            f.write("\n# edited\n")
+        self.assertNotEqual(k0, candidate.load(d).subject_key)
+        os.makedirs(os.path.join(d, "expect"))
+        with open(os.path.join(d, "expect", "pins.tsv"), "w") as f:
+            f.write("# pins are facts about the candidate, not part of it\n")
+        k1 = candidate.load(d).subject_key
+        self.assertEqual(k1, candidate.load(d).subject_key)
+
+    def test_a_missing_golden_is_an_infra_failure_not_a_pass(self):
+        rec = verify.unavailable_record("a" * 64, "igraph", "karate", "degree",
+                                        {"sha256": "b" * 64, "n": 34, "m": 78}, self.pin, self.host, self.runmeta,
+                                        "/x/golden/igraph/karate/degree.csv", "/x")
+        self.assertEqual(schema.validate_record(rec), [])
+        self.assertEqual(schema.classify("blocked:" + rec["status"]), "INFRA")
+
+
+@unittest.skipUnless(have_networkx(), "networkx not installed")
+class RunTests(unittest.TestCase):
+    def test_karate_degree_matches_and_canaries_are_flagged(self):
+        cfg = config.load()
+        out = tempfile.mkdtemp()
+        verdict, items, summary = verify.run_verify(cfg, candidate.load(EXAMPLE), REFS, out, fixtures={"karate"},
+                                                    entries="^degree", emit=lambda s: None)
+        self.assertTrue(verdict.passed, verdict.summary_lines())
+        self.assertEqual(verdict.required, verdict.judged)
+        self.assertEqual(summary["canaries"], summary["canaries_expected"])
+        self.assertEqual(summary["canaries"] + len(summary["canaries_not_planted"]), len(verify.CANARIES))
+        canaries = {r["id"].split("/")[0]: r["outcome"] for r in items if r["canary"]}
+        self.assertLessEqual({"canary-P1": "mismatch.value", "canary-P3": "mismatch.shape",
+                              "canary-P5": "blocked:wrong_input"}.items(), canaries.items())
+        self.assertTrue(os.path.isfile(os.path.join(out, "records.jsonl")))
+
+    def test_the_mutation_leaves_only_bounds(self):
+        cfg = config.load()
+        out = tempfile.mkdtemp()
+        verdict, items, summary = verify.run_verify(cfg, candidate.load(EXAMPLE), REFS, out,
+                                                    fixtures={"karate", "multi_loops_dir"},
+                                                    entries="^(degree_all|degree_in|gt_match_half_bound)$",
+                                                    canaries=False, emit=lambda s: None, mutate=True)
+        self.assertEqual(set(summary["survivors"]), {"bound"}, summary["survivors"])
+
+    def test_a_wrong_build_is_a_missing_tool(self):
+        cfg = config.load()
+        out = tempfile.mkdtemp()
+        verdict, items, summary = verify.run_verify(cfg, candidate.load(EXAMPLE), REFS, out, fixtures={"karate"},
+                                                    entries="^degree_all$", canaries=False, emit=lambda s: None,
+                                                    build_id="another-build")
+        self.assertEqual({r["outcome"] for r in items}, {"blocked:missing_tool"})
+        self.assertFalse(verdict.passed)
+
+
+class JudgeInfinityTests(unittest.TestCase):
+    def test_finite_against_infinity_is_a_mismatch_even_with_a_relative_tolerance(self):
+        out, _ = judgemod.compare([0.4], [float("-inf")], [], {"abs": 1e-14, "rel": 1e-12})
+        self.assertEqual(out, "mismatch.value")
+        out, _ = judgemod.compare([float("inf")], [float("inf")], [], {"abs": 0.0, "rel": 0.0})
+        self.assertEqual(out, "match")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,169 @@
+"""The verify lane as a gate: each test plants one way the lane could pass a wrong candidate and
+checks that it fails. Pure functions and synthetic files only; no candidate and no goldens."""
+import math
+import os
+import tempfile
+import unittest
+
+from runner import judge as judgemod, plan as planmod, references as refs, verify
+from runner.schema import Outcome
+
+INF, NAN = math.inf, math.nan
+TOL0 = {"abs": 0.0, "rel": 0.0}
+TOL9 = {"abs": 0.0, "rel": 1e-9}
+
+
+class CanaryOutcomeTests(unittest.TestCase):
+    """A canary passes only at the outcome it was planted for."""
+
+    def test_canary_at_another_failing_outcome_is_a_hole(self):
+        r = judgemod.Row("canary-P1/x", "verify", "blocked:missing_tool", canary=True, expect=Outcome.mismatch_value)
+        self.assertEqual(r.klass, "FAIL")
+        r = judgemod.Row("canary-P1/x", "verify", Outcome.mismatch_value, canary=True, expect=Outcome.mismatch_value)
+        self.assertEqual(r.klass, "pass")
+
+    def test_judge_turns_an_unexpected_canary_outcome_into_a_harness_hole(self):
+        j = planmod.Judgement(id="canary-P3/x", kind="verify", subject="s", ref={"value": [1.0, 2.0]},
+                              canary=True, expect=Outcome.mismatch_shape)
+        recs = {"s": {"key": "s", "status": "crash", "detail": "adapter exited before hello"}}
+        v = judgemod.judge(planmod.Plan([], [j]), recs, lambda name: None, {})
+        self.assertEqual(v.rows[0].outcome, Outcome.harness_hole)
+        self.assertIn("expected mismatch.shape", v.rows[0].detail)
+        self.assertFalse(v.passed)
+
+    def test_every_canary_names_its_outcome_and_row_kind(self):
+        kinds = {k for _, k, _ in verify.CANARIES}
+        self.assertTrue({"plain", "ordered", "partial"} <= kinds)
+        for pid, kind, want in verify.CANARIES:
+            self.assertTrue(want, pid)
+        self.assertIn("INF", {p for p, _, _ in verify.CANARIES})
+
+    def test_ordered_and_partial_faults_cross_the_tolerance(self):
+        for mode in ("ge", "le"):
+            for b in (0.0, 5.0, -3.0, 1e9):
+                for tol in (TOL0, TOL9, {"abs": 1e-6, "rel": 1e-3}):
+                    a = verify.fault_value("ORD", mode, b, tol)
+                    self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol)[0], Outcome.mismatch_value)
+                    a = verify.fault_value("INF", mode, b, tol)
+                    self.assertTrue(math.isinf(a))
+                    self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol)[0], Outcome.mismatch_value)
+        a = verify.fault_value("PART", None, 2.0, TOL9)
+        self.assertEqual(verify.partial_outcome([a, 1.0], [2.0, NAN], TOL9)[0], Outcome.mismatch_value)
+
+
+class OrderedInfinityTests(unittest.TestCase):
+    """The ge/le slack must not swallow an infinity."""
+
+    def test_infinity_on_the_wrong_side_is_a_mismatch(self):
+        for tol in (TOL0, TOL9, {"abs": 1e-9, "rel": 1e-6}):
+            self.assertEqual(verify.ordered_outcome("ge", [-INF], [5.0], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("le", [INF], [5.0], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("ge", [1.0], [INF], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("le", [1.0], [-INF], tol)[0], Outcome.mismatch_value)
+
+    def test_infinity_on_the_right_side_or_equal_matches(self):
+        for tol in (TOL0, TOL9):
+            self.assertEqual(verify.ordered_outcome("ge", [INF], [5.0], tol)[0], Outcome.match)
+            self.assertEqual(verify.ordered_outcome("le", [-INF], [5.0], tol)[0], Outcome.match)
+            self.assertEqual(verify.ordered_outcome("ge", [INF], [INF], tol)[0], Outcome.match)
+            self.assertEqual(verify.ordered_outcome("le", [-INF], [-INF], tol)[0], Outcome.match)
+            self.assertEqual(verify.ordered_outcome("ge", [-INF], [-INF], tol)[0], Outcome.match)
+
+
+class FlattenTests(unittest.TestCase):
+    """Group boundaries cannot be confused with an infinite value."""
+
+    def test_groups_are_prefixed_with_their_length(self):
+        a = refs.mode_values([(1.0, INF), (2.0,)], "values")
+        b = refs.mode_values([(1.0,), (INF, 2.0)], "values")
+        self.assertNotEqual(a, b)
+        self.assertEqual(a, [-INF, 2.0, 2.0, 1.0, INF, 1.0, 2.0])
+
+    def test_empty_groups_are_not_a_plain_vector_of_zeros(self):
+        self.assertNotEqual(refs.mode_values([(), (), ()], "values"), refs.mode_values([0.0, 0.0, 0.0], "values"))
+
+    def test_plain_vectors_stay_plain(self):
+        self.assertEqual(refs.mode_values([1.0, (2.0,), INF], "values"), [1.0, 2.0, INF])
+
+
+class DeclaredFileTests(unittest.TestCase):
+    """Entries of expect/documented.toml that name nothing, or no longer apply, are reported."""
+
+    def setUp(self):
+        self.manifest = [("a", "deg", {"oracles": {"igraph": {}, "sna": {}}})]
+        self.catalog = {"karate": {}, "empty": {}}
+
+    def test_misspelt_entries(self):
+        declared = {("karate", "deg", "igraph"): "r", ("karte", "deg", "igraph"): "r",
+                    ("karate", "degre", "igraph"): "r", ("karate", "deg", "networkx"): "r"}
+        bad = verify.declared_problems(declared, self.manifest, self.catalog)
+        self.assertEqual(len(bad), 3)
+        self.assertTrue(all("names no" in x for x in bad), bad)
+
+    def test_stale_entries(self):
+        rows = [{"id": "karate/deg/igraph", "fixture": "karate", "entry": "deg", "oracle": "igraph",
+                 "outcome": "match", "waiver": "file"}]
+        stale = verify.stale_declarations({("karate", "deg", "igraph"): "r", ("empty", "deg", "sna"): "r"}, rows,
+                                          planned={"karate/deg/igraph", "empty/deg/sna"})
+        self.assertEqual(len(stale), 2)
+
+
+class GateTests(unittest.TestCase):
+    """The gate refuses filters and holds the plan to a committed shape."""
+
+    def test_gate_refuses_filters(self):
+        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64]
+        for extra in (["--fixtures", "karate"], ["--entries", "^degree"], ["--no-canaries"], ["--refs", "/x"],
+                      ["--mutate"]):
+            with self.assertRaises(SystemExit) as c:
+                verify.main(["--candidate", "c", "--gate"] + pack + extra)
+            self.assertEqual(c.exception.code, 2)
+
+    def test_gate_reads_only_a_pinned_pack(self):
+        for args in ([], ["--pack", "p.tar.zst"], ["--pack-sha256", "0" * 64]):
+            with self.assertRaises(SystemExit) as c:
+                verify.main(["--candidate", "c", "--gate"] + args)
+            self.assertEqual(c.exception.code, 2)
+
+    def test_a_pack_with_another_digest_is_refused(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "refpack-x.tar.zst")
+        with open(p, "wb") as f:
+            f.write(b"not a pack")
+        with self.assertRaises(refs.ReferenceError_):
+            refs.open_pack(p, "0" * 64, os.path.join(d, "out"))
+
+    def test_expectation_drift_is_reported(self):
+        rows = [{"id": "karate/deg/igraph", "graph": "karate"}, {"id": "karate/deg/sna", "graph": "karate"},
+                {"id": "empty/deg/igraph", "graph": "empty"}]
+        exp = verify.plan_shape(rows)
+        self.assertEqual(verify.shape_problems(exp, exp), [])
+        fewer = verify.plan_shape(rows[:2])
+        self.assertTrue(verify.shape_problems(exp, fewer))
+        renamed = verify.plan_shape(rows[:2] + [{"id": "empty/deg/sna", "graph": "empty"}])
+        self.assertTrue(verify.shape_problems(exp, renamed))
+        text = verify.shape_text(exp)
+        self.assertEqual(verify.parse_shape(text), exp)
+
+    def test_canaries_are_not_counted_in_required(self):
+        rows = [judgemod.Row("karate/deg/igraph", "verify", Outcome.match),
+                judgemod.Row("canary-P1/karate/deg/igraph", "verify", Outcome.mismatch_value, canary=True,
+                             expect=Outcome.mismatch_value)]
+        s = verify.summarize(judgemod.Verdict(rows, 1, 1), 1, 0.0, verify.Built(), "p" * 40, {})
+        self.assertEqual(s["required"], 1)
+        self.assertEqual((s["canaries"], s["canaries_expected"]), (1, 1))
+
+
+class VacuousTests(unittest.TestCase):
+    """An empty-against-empty match is its own class, not a match."""
+
+    def test_vacuous(self):
+        meta = {"decl": None, "special": None, "has_golden": True, "waiver": None}
+        out = verify.settle(meta, [], [], TOL9, None, None)
+        self.assertEqual((out[0], out[2]), (Outcome.match, "vacuous"))
+        out = verify.settle(meta, [1.0], [1.0], TOL9, None, None)
+        self.assertEqual((out[0], out[2]), (Outcome.match, "match"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -14,6 +14,9 @@ aux_links:
 exclude:
   - harness/
   - scripts/
+  - runner/
+  - examples/
+  - packs/
   - README.md
   - CITATION.cff
   - .github/

@@ -1,0 +1,14 @@
+# This candidate's declarations against the known answers (python3 -m runner
+# known --candidate DIR). kind = "documented" (default): the value differs by a
+# convention; kind = "unsupported": the candidate cannot express the cell.
+
+[[documented]]
+graph = "known_single"
+measure = "density"
+reason = "NetworkX defines density 0 for n < 2; the known answer is undefined (0/0, no possible edge without loops)"
+
+[[documented]]
+kind = "unsupported"
+graph = "known_single"
+measure = "density_loops"
+reason = "NetworkX density has no option to count self-loops as possible edges"

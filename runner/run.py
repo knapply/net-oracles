@@ -1,0 +1,638 @@
+"""Executor: runs planned cells in child adapter processes (the adapter protocol).
+
+One child per cell (tool, graph), speaking JSON lines on stdin/stdout, stderr
+to a log file. The executor owns the pool; every cell gets exactly one record.
+It times every exchange, samples /proc for CPU time and resident memory of the
+child's process group, and kills the group on the wall limit, the stall rule
+(no CPU for stall_s) or the memory limit. Children start with a scrubbed
+environment (config.child_env).
+"""
+import concurrent.futures
+import copy
+import datetime
+import json
+import os
+import select
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+from runner import config, graphio, plan as planmod, schema
+from runner.schema import Status
+
+CLK = os.sysconf("SC_CLK_TCK")
+PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
+MAX_LINE = 1 << 28
+
+
+class CellFail(Exception):
+    def __init__(self, status, detail):
+        super().__init__(detail)
+        self.status = Status(status)
+        self.detail = str(detail)
+
+
+# ------------------------------------------------------------------- /proc
+
+def group_stats(pgid):
+    """(cpu_ticks, rss_kb) summed over the live processes of a process group;
+    reaped children of those processes are included in the ticks."""
+    ticks = rss = 0
+    for name in os.listdir("/proc"):
+        if not name.isdigit():
+            continue
+        try:
+            with open(f"/proc/{name}/stat", "rb") as f:
+                data = f.read().decode("latin-1")
+            rest = data[data.rfind(")") + 2:].split()
+            if int(rest[2]) != pgid:
+                continue
+            ticks += int(rest[11]) + int(rest[12]) + int(rest[13]) + int(rest[14])
+            rss += int(rest[21]) * PAGE_KB
+        except (OSError, IndexError, ValueError):
+            continue
+    return ticks, rss
+
+
+def hwm_kb(pid):
+    try:
+        with open(f"/proc/{pid}/status") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1])
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def tail(path, n=40):
+    try:
+        with open(path, "rb") as f:
+            lines = f.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return []
+    return [ln[:300] for ln in lines[-n:]]
+
+
+def _signame(rc):
+    try:
+        return signal.Signals(-rc).name
+    except ValueError:
+        return f"signal {-rc}"
+
+
+# ----------------------------------------------------------- response shape
+
+def _is_num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _nonneg_list(x):
+    return isinstance(x, list) and len(x) > 0 and all(_is_num(i) and i >= 0 for i in x)
+
+
+SHAPES = {
+    "hello": {"tool": lambda x: isinstance(x, str), "version": lambda x: isinstance(x, str),
+              "pid": lambda x: isinstance(x, int), "threads": lambda x: isinstance(x, int)},
+    "load": {"loaded_n": lambda x: isinstance(x, int) and not isinstance(x, bool),
+             "loaded_m": lambda x: isinstance(x, int) and not isinstance(x, bool),
+             "degree_digest": lambda x: isinstance(x, str), "seconds": _is_num},
+    "call": {"inner_s": _nonneg_list, "token": lambda x: isinstance(x, str)},
+    "calib": {"inner_s": _nonneg_list, "token": lambda x: isinstance(x, str)},
+    "fetch": {"len": lambda x: isinstance(x, int) and not isinstance(x, bool)},
+}
+
+
+class Child:
+    """One adapter process with line framing, sampling and limits."""
+
+    def __init__(self, argv, env, cwd, log_path, limits, cell_t0, track):
+        self.limits = limits
+        self.t0 = cell_t0
+        self.track = track                      # callback(cpu_s) for the progress line
+        self.log = open(log_path, "wb")
+        try:
+            self.proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log,
+                                         env=env, cwd=cwd, start_new_session=True, close_fds=True)
+        except BaseException:
+            self.log.close()
+            raise
+        self.pgid = self.proc.pid
+        self.fd = self.proc.stdout.fileno()
+        os.set_blocking(self.fd, False)
+        self.buf = b""
+        self.peak_kb = 0
+        self.cpu_ticks = 0
+        self.dead = False
+
+    # -- sampling and limits
+    def sample(self):
+        ticks, rss = group_stats(self.pgid)
+        if ticks > self.cpu_ticks or rss:
+            self.cpu_ticks = max(self.cpu_ticks, ticks)
+        self.peak_kb = max(self.peak_kb, rss, hwm_kb(self.pid))
+        self.track(self.cpu_ticks / CLK)
+        return ticks, rss
+
+    @property
+    def pid(self):
+        return self.proc.pid
+
+    def cpu_s(self):
+        return group_stats(self.pgid)[0] / CLK
+
+    def kill(self):
+        if not self.dead:
+            try:
+                os.killpg(self.pgid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            self.dead = True
+        try:
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        for f in (self.proc.stdin, self.proc.stdout, self.log):
+            try:
+                f.close()
+            except OSError:
+                pass
+
+    def exit_failure(self, before_hello=False):
+        """Describe how the child ended after its output closed."""
+        try:
+            rc = self.proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            self.kill()
+            rc = self.proc.returncode
+        what = f"killed by {_signame(rc)}" if rc is not None and rc < 0 else f"exit code {rc}"
+        if before_hello:
+            return CellFail(Status.missing_tool, f"adapter died before hello ({what})")
+        if rc == 0:
+            return CellFail(Status.garbage, "adapter closed its output without a response")
+        return CellFail(Status.crash, f"adapter {what}")
+
+    def rpc(self, req, before_hello=False):
+        """Send one request, return (response, outer_s, cpu_s). Enforces the limits."""
+        lim = self.limits
+        data = (json.dumps(req) + "\n").encode()
+        try:
+            self.proc.stdin.write(data)
+            self.proc.stdin.flush()
+        except (BrokenPipeError, OSError):
+            raise self.exit_failure(before_hello)
+        t_req = time.monotonic()
+        cpu0 = group_stats(self.pgid)[0]
+        last_ticks, last_progress = cpu0, t_req
+        while True:
+            if b"\n" in self.buf:
+                break
+            r, _, _ = select.select([self.fd], [], [], lim["sample_s"])
+            if r:
+                try:
+                    chunk = os.read(self.fd, 1 << 20)
+                except BlockingIOError:
+                    chunk = None
+                if chunk == b"":
+                    raise self.exit_failure(before_hello)
+                if chunk:
+                    self.buf += chunk
+                    if len(self.buf) > MAX_LINE:
+                        raise CellFail(Status.garbage, "response line too long")
+                    if b"\n" in self.buf:
+                        break
+            now = time.monotonic()
+            ticks, rss = self.sample()
+            if ticks > last_ticks:
+                last_ticks, last_progress = ticks, now
+            if rss > lim["mem_mb"] * 1024:
+                raise CellFail(Status.oom, f"resident memory {rss // 1024} MB crossed the limit of {lim['mem_mb']} MB")
+            if now - last_progress >= lim["stall_s"]:
+                raise CellFail(Status.stalled, f"no CPU time used for {lim['stall_s']:g} s")
+            if now - self.t0 >= lim["wall_s"]:
+                raise CellFail(Status.timeout, f"wall limit of {lim['wall_s']:g} s reached")
+        line, _, self.buf = self.buf.partition(b"\n")
+        outer = time.monotonic() - t_req
+        ticks, _ = self.sample()
+        cpu = max(0.0, (ticks - cpu0) / CLK)
+        try:
+            resp = json.loads(line.decode("utf-8", "strict"))
+        except ValueError:
+            raise CellFail(Status.garbage, f"not JSON: {line[:60]!r}")
+        if not isinstance(resp, dict) or not isinstance(resp.get("ok"), bool):
+            raise CellFail(Status.garbage, f"response is not an object with ok: {line[:60]!r}")
+        return resp, outer, cpu
+
+
+def check_shape(op, resp):
+    if resp.get("ok") is False:
+        return
+    for name, pred in SHAPES[op].items():
+        if name not in resp or not pred(resp[name]):
+            raise CellFail(Status.garbage, f"{op} response: bad or missing field {name!r}")
+
+
+def failure_of(op, resp):
+    """Map an ok:false response to a CellFail."""
+    if resp.get("missing_tool"):
+        return CellFail(Status.missing_tool, str(resp["missing_tool"])[:250])
+    if resp.get("unsupported"):
+        return CellFail(Status.unsupported, str(resp["unsupported"])[:250])
+    if resp.get("oom"):
+        return CellFail(Status.oom, str(resp.get("error", "allocation failure"))[:250])
+    return CellFail(Status.error, str(resp.get("error", "tool reported an error"))[:250])
+
+
+def summarize(values):
+    nums = [v for v in values if v == v]
+    return {"min": min(nums) if nums else None, "max": max(nums) if nums else None,
+            "sum": float(sum(nums)) if nums else 0.0, "nan": len(values) - len(nums)}
+
+
+def _jsonable_summary(s):
+    for k in ("min", "max", "sum"):
+        v = s[k]
+        if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))):
+            s[k] = None          # keeps the record standard JSON; the blob holds the values
+    return s
+
+
+# ----------------------------------------------------------------- executor
+
+def _now_iso():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class Executor:
+    def __init__(self, cfg=None, store=None, out_dir=None, run_id=None, emit=None, commit=None):
+        self.cfg = cfg or config.load()
+        self.store = store
+        self.out_dir = out_dir or os.path.join(config.store_path(self.cfg), "runs", "tmp")
+        self.run_id = run_id or config.run_id() or "local-" + datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
+        self.commit = commit or config.commit()
+        self._emit_lock = threading.Lock()
+        self._emit = emit or (lambda s: print(s, file=sys.stderr, flush=True))
+        self.running = {}                 # cell id -> [start, cpu_s]
+        self.hits = {}                    # key -> cached record served
+        self.audit_rows = []
+        self.host = planmod.host_context(self.cfg)
+        self._cond = threading.Condition()
+        self._active = 0
+        self._excl_active = False
+        self._excl_pending = 0
+        os.makedirs(os.path.join(self.out_dir, "logs"), exist_ok=True)
+
+    def emit(self, s):
+        with self._emit_lock:
+            self._emit(s)
+
+    def limits_for(self, cell):
+        lim = dict(self.cfg["limits"])
+        lim.update(cell.limits or {})
+        return lim
+
+    # -- the pool
+    def _enter(self, cell):
+        with self._cond:
+            if cell.exclusive:
+                self._excl_pending += 1
+            while self._excl_active or (cell.exclusive and self._active > 0) or \
+                    (not cell.exclusive and self._excl_pending > 0):
+                self._cond.wait()
+            if cell.exclusive:
+                self._excl_pending -= 1
+                self._excl_active = True
+            self._active += 1
+
+    def _leave(self, cell):
+        with self._cond:
+            self._active -= 1
+            if cell.exclusive:
+                self._excl_active = False
+            self._cond.notify_all()
+
+    def run(self, plan, audit_fraction=None, audit_seed=""):
+        """Execute a plan: serve valid cached records, run the rest, re-execute a
+        seeded sample of the cached ones. Returns one record per planned cell in
+        plan order and writes them to out_dir/records.jsonl."""
+        cells = plan.cells
+        records = {}
+        todo = []
+        for c in cells:
+            cached = self.store.get(c.key) if self.store is not None else None
+            if cached is not None:
+                rec = copy.deepcopy(cached)
+                rec["run"] = dict(rec["run"], cache="hit", origin_run=cached["run"]["id"], id=self.run_id)
+                records[c.key] = rec
+                self.hits[c.key] = cached
+            else:
+                todo.append(c)
+        total = len(cells)
+        self.emit(f"[plan] {total} cells: {len(self.hits)} cached, {len(todo)} to run, jobs={self.cfg['pool']['jobs']}")
+        done = [len(self.hits)]
+        t_last = time.monotonic()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(self.cfg["pool"]["jobs"]))) as pool:
+            futs = {pool.submit(self._worker, c): c for c in todo}
+            pending = set(futs)
+            every = float(self.cfg["progress"]["heartbeat_s"])
+            while pending:
+                fin, pending = concurrent.futures.wait(pending, timeout=every,
+                                                       return_when=concurrent.futures.FIRST_COMPLETED)
+                for f in fin:
+                    c = futs[f]
+                    rec = f.result()
+                    records[c.key] = rec
+                    done[0] += 1
+                    t_start = self.running.pop(c.id, [time.monotonic()])[0]
+                    self.emit(f"[done] {done[0]}/{total} {c.id} {rec['status']} {time.monotonic() - t_start:.1f}s")
+                    if self.store is not None:
+                        self.store.put(rec)
+                now = time.monotonic()
+                if pending and (not fin or now - t_last >= every):
+                    t_last = now
+                    run = "; ".join(f"{i} {now - v[0]:.0f}s cpu {v[1]:.1f}s" for i, v in list(self.running.items()))
+                    self.emit(f"[progress] {done[0]}/{total} done; running: {run or 'none'}")
+        if audit_fraction is None:
+            audit_fraction = float(self.cfg["cache"]["audit_fraction"])
+        self.audit_rows = self._audit(plan, audit_seed, audit_fraction)
+        out = [records[c.key] for c in cells]
+        self._write_records(out)
+        return out
+
+    def _worker(self, cell):
+        self._enter(cell)
+        try:
+            self.running[cell.id] = [time.monotonic(), 0.0]
+            self.emit(f"[start] {cell.id}")
+            return self.run_cell(cell)
+        finally:
+            self._leave(cell)
+
+    def _write_records(self, recs):
+        path = os.path.join(self.out_dir, "records.jsonl")
+        tmp = path + f".{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            for r in recs:
+                f.write(schema.record_line(r) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        return path
+
+    # -- cache audit
+    def _audit(self, plan, seed, fraction):
+        rows = []
+        by_key = {c.key: c for c in plan.cells}
+        for key in planmod.audit_sample(self.hits.keys(), seed, fraction):
+            cell = by_key[key]
+            fresh = self.run_cell(cell)
+            cached = self.hits[key]
+            diff = [name for name, a, b in (
+                ("status", cached["status"], fresh["status"]),
+                ("subject.version", cached["subject"].get("version"), fresh["subject"].get("version")),
+                ("subject.tool", cached["subject"].get("tool"), fresh["subject"].get("tool")),
+                ("value.digest", (cached["value"] or {}).get("digest"), (fresh["value"] or {}).get("digest")),
+                ("graph.loaded_proof", cached["graph"].get("loaded_proof"), fresh["graph"].get("loaded_proof")),
+            ) if a != b]
+            self.emit(f"[audit] {cell.id}: " + ("same" if not diff else "DIFFERS in " + ", ".join(diff)))
+            if diff:
+                rows.append({"key": key, "id": cell.id, "outcome": schema.Outcome.cache_stale, "fields": diff})
+        return rows
+
+    # -- one cell
+    def run_cell(self, cell):
+        t0 = time.monotonic()
+        parts = {"tool": {}, "load": {}, "timing": None, "value": None, "calib": {}, "mem": None, "fn": None}
+        status, detail = Status.ok, ""
+        log_path = os.path.join(self.out_dir, "logs", cell.key[:16] + ".err")
+        try:
+            self._execute(cell, parts, t0, log_path)
+        except CellFail as f:
+            status, detail = f.status, f.detail
+        except Exception as e:                                      # never lose a cell
+            status, detail = Status.crash, f"executor exception: {type(e).__name__}: {e}"
+        finally:
+            ch = parts.get("child")
+            if ch is not None:
+                if parts["mem"] is None:
+                    parts["mem"] = {"base_kb": None, "peak_kb": ch.peak_kb or None, "method": "proc_rss_sampled"}
+                ch.kill()
+        return self._record(cell, status, detail, parts, log_path)
+
+    def _spawn(self, cell, log_path, lim, t0, parts):
+        tool = cell.tool
+        py = tool.get("python") or sys.executable
+        if tool.get("cmd"):
+            argv = list(tool["cmd"])
+        else:
+            argv = [py, "-P", "-m", "runner.adapters.host", "--tool", tool["module"],
+                    "--options", json.dumps(tool.get("options") or {})]
+            if tool.get("file"):
+                argv += ["--file", tool["file"]]
+            if self.cfg.get("offline", True):
+                argv.append("--offline")
+        env = config.child_env(self.cfg, cell.work.get("threads"), tool.get("env"))
+        cell_id = cell.id
+
+        def track(cpu):
+            r = self.running.get(cell_id)
+            if r:
+                r[1] = cpu
+        try:
+            child = Child(argv, env, config.REPO, log_path, lim, t0, track)
+        except OSError as e:
+            raise CellFail(Status.missing_tool, f"cannot start adapter: {e}")
+        parts["child"] = child
+        return child
+
+    def _execute(self, cell, parts, t0, log_path):
+        lim = self.limits_for(cell)
+        g = cell.graph
+        child = self._spawn(cell, log_path, lim, t0, parts)
+
+        # hello
+        resp, _, _ = child.rpc({"op": "hello"}, before_hello=True)
+        if resp["ok"] is False:
+            raise failure_of("hello", resp) if resp.get("missing_tool") else CellFail(
+                Status.missing_tool, str(resp.get("error", "hello failed"))[:250])
+        check_shape("hello", resp)
+        parts["tool"] = resp
+        pin = cell.tool.get("version")
+        if pin is not None and resp["version"] != pin:
+            raise CellFail(Status.missing_tool, f"version {resp['version']!r} differs from the pin {pin!r}")
+        build = cell.tool.get("build")
+        if build is not None and str(resp.get("build")) != str(build):
+            raise CellFail(Status.missing_tool, f"build {resp.get('build')!r} is not the required {build!r}")
+
+        # input: file present and its checksum equals the catalog's (after hello: missing_tool
+        # outranks it). A generated graph (no file) is proven by the load proof alone.
+        if g.get("path"):
+            try:
+                actual = graphio.sha256_file(g["path"])
+            except OSError as e:
+                raise CellFail(Status.input_unavailable, f"graph file {g['path']}: {e.strerror or e}")
+            if actual != g["sha256"]:
+                raise CellFail(Status.input_unavailable,
+                               f"graph checksum {actual[:12]} differs from catalog {g['sha256'][:12]}")
+
+        # load
+        resp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
+                                                 ("id", "sha256", "m", "degree_digest", "format") and v is not None}})
+        if resp["ok"] is False:
+            raise failure_of("load", resp)
+        check_shape("load", resp)
+        parts["load"] = resp
+        want = g.get("degree_digest")
+        if want is None and g.get("format") == "canonical" and g.get("path"):
+            edges = graphio.read_canonical(g["path"], g["directed"], g["weighted"])
+            want = graphio.describe(g["n"], edges, g["directed"])["degree_digest"]
+        facts = []
+        if resp["loaded_n"] != g["n"]:
+            facts.append(f"nodes {resp['loaded_n']} != {g['n']}")
+        if resp["loaded_m"] != g["m"]:
+            facts.append(f"edges {resp['loaded_m']} != {g['m']}")
+        if want is not None and resp["degree_digest"] != want:
+            facts.append("degree digest differs")
+        if facts:
+            raise CellFail(Status.wrong_input, "loaded " + "; ".join(facts))
+        _, rss = child.sample()
+        base_kb = rss
+
+        # calibration (untimed for the cell, recorded in host.calib)
+        for kind in cell.calib:
+            resp, outer, _ = child.rpc({"op": "calib", "kind": kind})
+            if resp["ok"] is False:
+                raise failure_of("calib", resp)
+            check_shape("calib", resp)
+            parts["calib"][kind] = {"inner_s": sum(resp["inner_s"]), "outer_s": outer,
+                                    "rss_delta_kb": resp.get("rss_delta_kb")}
+
+        # calls
+        inner, outer_l, cpu_l = [], [], []
+        token, fn = None, None
+        for _ in range(max(1, cell.calls)):
+            resp, outer, cpu = child.rpc({"op": "call", "entry": cell.entry, "settings": cell.settings,
+                                          "loops": cell.loops})
+            if resp["ok"] is False:
+                raise failure_of("call", resp)
+            check_shape("call", resp)
+            inner.append(float(sum(resp["inner_s"])))
+            outer_l.append(outer)
+            cpu_l.append(cpu)
+            token, fn = resp["token"], resp.get("fn")
+
+        # fetch (outside the clock)
+        fdir = os.path.join(self.out_dir, "fetch")
+        os.makedirs(fdir, exist_ok=True)
+        fpath = os.path.join(fdir, cell.key[:16] + ".bin")
+        resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
+        if resp["ok"] is False:
+            raise failure_of("fetch", resp)
+        check_shape("fetch", resp)
+        values = self._values(resp, fpath)
+        if resp.get("quality") is not None and not isinstance(resp["quality"], dict):
+            raise CellFail(Status.garbage, "fetch response: quality is not an object")
+        noop = parts["calib"].get("noop", {}).get("inner_s")
+        parts["timing"] = {"inner_s": inner, "outer_s": outer_l, "cpu_s": cpu_l, "fetch_s": fetch_s,
+                           "loops": cell.loops, "noop_s": noop}
+        parts["fn"] = fn
+        parts["values"] = values
+        parts["mem"] = {"base_kb": base_kb, "peak_kb": child.peak_kb, "method": "proc_rss_sampled"}
+
+        # orderly shutdown: the adapter must exit 0 after its input closes
+        try:
+            child.proc.stdin.close()
+            rc = child.proc.wait(timeout=float(lim["shutdown_s"]))
+        except subprocess.TimeoutExpired:
+            raise CellFail(Status.crash, "adapter did not exit after its input closed")
+        child.dead = True
+        if rc != 0:
+            raise CellFail(Status.crash, f"adapter exit code {rc}" if rc > 0 else f"adapter killed by {_signame(rc)}")
+        return child
+
+    def blob_getter(self):
+        if self.store is not None:
+            return self.store.get_blob
+
+        def get(name):
+            try:
+                with open(os.path.join(self.out_dir, "blobs", name + ".json")) as f:
+                    return json.load(f)
+            except (OSError, ValueError):
+                return None
+        return get
+
+    def _values(self, resp, fpath):
+        n = resp["len"]
+        if "file" in resp:
+            import struct
+            try:
+                with open(resp["file"], "rb") as f:
+                    raw = f.read()
+            except OSError as e:
+                raise CellFail(Status.garbage, f"fetch file unreadable: {e}")
+            finally:
+                try:
+                    os.unlink(resp["file"])
+                except OSError:
+                    pass
+            if len(raw) != 8 * n:
+                raise CellFail(Status.garbage, f"fetch file holds {len(raw)} bytes, expected {8 * n}")
+            values = list(struct.unpack(f"<{n}d", raw))
+        else:
+            values = resp.get("values")
+            if not isinstance(values, list) or len(values) != n or not all(_is_num(v) for v in values):
+                raise CellFail(Status.garbage, "fetch response: values are not a numeric list of the declared length")
+            values = [float(v) for v in values]
+        return values
+
+    def _record(self, cell, status, detail, parts, log_path):
+        g = cell.graph
+        load, tool = parts["load"], parts["tool"]
+        values = parts.get("values")
+        value = None
+        if status == Status.ok and values is not None:
+            digest = schema.values_digest(values)
+            blob = self.store.put_blob(values) if self.store is not None else self._blob(values, digest)
+            value = {"len": len(values), "digest": digest, "summary": _jsonable_summary(summarize(values)),
+                     "blob": blob}
+        version = (cell.subject_key[:16] if cell.tool.get("kind") == "candidate" else tool.get("version"))
+        rec = {
+            "v": schema.SCHEMA_VERSION, "key": cell.key, "lane": cell.lane, "status": str(status),
+            "detail": detail[:300],
+            "subject": {"tool": cell.tool["name"], "version": version, "adapter_rev": cell.adapter_key[:16]},
+            "graph": {"id": g["id"], "sha256": g["sha256"], "n": g["n"], "m": g["m"],
+                      "loaded_n": load.get("loaded_n"), "loaded_m": load.get("loaded_m"),
+                      "loaded_proof": load.get("degree_digest")},
+            "measure": {"entry": cell.entry, "fn": parts.get("fn"), "settings": cell.settings,
+                        "work": cell.work},
+            "value": value, "ref": cell.ref,
+            "timing": parts["timing"] if status == Status.ok else None,
+            "memory": parts["mem"],
+            "host": dict(self.host, calib=self._calib(parts)),
+            "run": {"id": self.run_id, "commit": self.commit, "started": _now_iso(), "cache": "miss",
+                    "origin_run": None},
+        }
+        if status != Status.ok:
+            rec["log_tail"] = tail(log_path)
+        errs = schema.validate_record(rec)
+        if errs:                                           # an executor bug must not lose the cell
+            rec.update(status="garbage", detail=("record failed schema: " + errs[0])[:300], value=None,
+                       timing=None, log_tail=tail(log_path))
+        return rec
+
+    def _calib(self, parts):
+        c = parts["calib"]
+        if not c:
+            return None
+        return {"sleep_s": c.get("sleep_200ms", {}).get("inner_s"), "spin_s": c.get("spin", {}).get("inner_s"),
+                "alloc_kb": c.get("alloc_64mb", {}).get("rss_delta_kb")}
+
+    def _blob(self, values, digest):
+        path = os.path.join(self.out_dir, "blobs")
+        os.makedirs(path, exist_ok=True)
+        with open(os.path.join(path, digest + ".json"), "w") as f:
+            f.write(schema.values_text(values))
+        return digest

@@ -1,0 +1,298 @@
+"""References for the verify lane: the goldens of a reference directory as records,
+the public manifest, and the comparison modes of the manifest.
+
+A reference directory is an extracted reference pack (refpack-TAG.tar.zst, with
+PACK.json and FILES.sha256; open_pack checks and extracts one) or a harness/
+directory of this repository: either holds fixtures/, manifest/ and
+golden/<oracle>/<fixture>/<entry>.csv. An imported reference is a record of lane
+`golden`: the values of one golden file after the entry's comparison mode, the
+file's sha256 and the pack (or directory) as provenance. A reference is data
+read in the verify driver, never in the candidate's process.
+
+Modes (manifest `compare`), applied alike to the candidate's values (inside the
+adapter) and to a golden file's values (here), so both sides reach the judge as
+flat vectors:
+
+    values     as given; a line of several numbers is a group
+    sorted     order does not matter
+    partition  group labels are arbitrary: relabelled by first appearance
+    sets       a collection of groups: order within and between groups does not matter
+    ge, le     as values (the ordered comparison is made by verify.py)
+
+A grouped vector (one where some element is not a single number) is written as
+a header, -inf and the number of groups, then each group as its length followed
+by its numbers; plain vectors stay plain. A separator value would be ambiguous
+(with +inf as separator, [(1, inf), (2)] and [(1), (inf, 2)] flattened alike),
+and so would bare length prefixes against a plain vector: five empty groups
+would read [0, 0, 0, 0, 0], the plain answer of five zeros. With the header a
+plain vector reads as a grouped one only if it starts with -inf followed by
+exactly the encoded counts.
+"""
+import hashlib
+import json
+import math
+import os
+
+from runner import schema
+
+MODES = ("values", "sorted", "partition", "sets", "ge", "le")
+PACK_SCHEMA = 1
+
+
+class ReferenceError_(RuntimeError):
+    pass
+
+
+# ----------------------------------------------------------- packs
+
+def _sha_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_dir(refs):
+    """Problems of a reference directory: missing parts, and for a pack, every file against
+    FILES.sha256 and the pack schema."""
+    out = [f"{refs}: no {d}/" for d in ("fixtures", "manifest", "golden") if not os.path.isdir(os.path.join(refs, d))]
+    listing = os.path.join(refs, "FILES.sha256")
+    if os.path.exists(os.path.join(refs, "PACK.json")):
+        with open(os.path.join(refs, "PACK.json")) as f:
+            meta = json.load(f)
+        if meta.get("schema") != PACK_SCHEMA:
+            out.append(f"pack schema {meta.get('schema')!r} not supported (this runner reads {PACK_SCHEMA})")
+        listed = {}
+        with open(listing) as f:
+            for line in f:
+                d, p = line.rstrip("\n").split("  ", 1)
+                listed[p] = d
+        have = set()
+        for root, _dirs, files in os.walk(refs):
+            for name in files:
+                rel = os.path.relpath(os.path.join(root, name), refs).replace(os.sep, "/")
+                if rel != "FILES.sha256":
+                    have.add(rel)
+        for p in sorted(have ^ set(listed)):
+            out.append(f"{p}: " + ("not in FILES.sha256" if p in have else "in FILES.sha256, missing"))
+        for p in sorted(have & set(listed)):
+            if _sha_file(os.path.join(refs, p)) != listed[p]:
+                out.append(f"{p}: sha256 differs from FILES.sha256")
+    return out
+
+
+def open_pack(path, sha256, dest):
+    """Check the archive's sha256, extract it into `dest` and check every file. Returns `dest`."""
+    import tarfile
+    have = _sha_file(path)
+    if have != sha256:
+        raise ReferenceError_(f"{os.path.basename(path)}: sha256 {have} is not the pinned {sha256}")
+    try:
+        import zstandard
+    except ImportError:
+        raise ReferenceError_("reading a pack needs the zstandard module")
+    os.makedirs(dest, exist_ok=True)
+    with open(path, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as z, \
+            tarfile.open(fileobj=z, mode="r|") as t:
+        for m in t:
+            if not m.isfile() or m.name.startswith("/") or ".." in m.name.split("/"):
+                raise ReferenceError_(f"{os.path.basename(path)}: unexpected member {m.name!r}")
+            t.extract(m, dest, filter="data") if hasattr(tarfile, "data_filter") else t.extract(m, dest)
+    bad = check_dir(dest)
+    if bad:
+        raise ReferenceError_("pack: " + "; ".join(bad[:5]))
+    return dest
+
+
+def label(refs):
+    """Provenance of a reference directory: PACK.json's version and commit, else the directory."""
+    p = os.path.join(refs, "PACK.json")
+    if os.path.exists(p):
+        with open(p) as f:
+            meta = json.load(f)
+        return f"refpack-{meta['version']}@{meta['harness_commit']}"
+    return "dir:" + os.path.abspath(refs)
+
+
+def pack_meta(refs):
+    p = os.path.join(refs, "PACK.json")
+    if not os.path.exists(p):
+        return None
+    with open(p) as f:
+        return json.load(f)
+
+
+# ------------------------------------------------------- the manifest
+
+def load_manifest(refs, keys=None):
+    """Manifest entries [(file stem, key, spec)] in file order; `keys` (a container) keeps only
+    the entries a candidate implements. A key may appear once."""
+    import yaml
+    out, seen = [], set()
+    mdir = os.path.join(refs, "manifest")
+    for name in sorted(os.listdir(mdir)):
+        if not name.endswith(".yaml"):
+            continue
+        with open(os.path.join(mdir, name)) as f:
+            for key, spec in (yaml.safe_load(f) or {}).items():
+                if key in seen:
+                    raise ReferenceError_(f"manifest entry {key!r} is defined twice")
+                seen.add(key)
+                if keys is None or key in keys:
+                    out.append((name[:-5], key, spec))
+    return out
+
+
+def golden_source(oracle, variant):
+    """The (oracle, variant) whose golden files an oracle key reads: a key
+    `<oracle>/<variant>` reads another entry's files."""
+    if "/" in oracle:
+        base, other = oracle.split("/", 1)
+        return base, other
+    return oracle, variant
+
+
+# ------------------------------------------------------------- goldens
+
+def golden_path(refs, oracle, fixture, variant):
+    return os.path.join(refs, "golden", oracle, fixture, variant + ".csv")
+
+
+def parse_golden(path):
+    """Numbers, or tuples of numbers for lines holding several values; None
+    when the file does not exist. `NA` is NaN; an empty line is an empty group."""
+    try:
+        with open(path) as f:
+            lines = f.read().split("\n")
+    except FileNotFoundError:
+        return None
+    if lines and lines[-1] == "":
+        lines.pop()
+    out = []
+    for line in lines[1:]:                           # the first line is the header
+        parts = ["nan" if x == "NA" else x for x in line.split()]
+        if not parts:
+            out.append(())
+        elif len(parts) == 1:
+            out.append(float(parts[0]))
+        else:
+            out.append(tuple(float(x) for x in parts))
+    return out
+
+
+def file_digest(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def oracle_version(refs, oracle):
+    try:
+        with open(os.path.join(refs, "golden", oracle, "VERSION")) as f:
+            return f.read().strip()[:200]
+    except OSError:
+        return None
+
+
+def independence(oracle):
+    """A first classification until the manifest carries the field:
+    the definition oracles evaluate the definition directly, every other
+    oracle is a tool."""
+    return "definition" if oracle == "definition" else "tool"
+
+
+# --------------------------------------------------------------- modes
+
+def _nanlast(v):
+    if isinstance(v, tuple):
+        return (1,) + tuple(_nanlast(x) for x in v) if any(x != x for x in v) else (0,) + v
+    return (1, 0.0) if v != v else (0, v)
+
+
+def canonical(values, mode):
+    """The values in a form where equal answers compare equal (see the module doc)."""
+    values = list(values)
+    if mode in ("values", "ge", "le"):
+        return values
+    if mode == "sorted":
+        return sorted(values, key=_nanlast)
+    if mode == "partition":
+        seen = {}
+        out = []
+        for v in values:
+            if v != v:                               # an undefined label is its own group
+                out.append(float(len(seen)))
+                seen[object()] = 0
+            else:
+                out.append(float(seen.setdefault(v, len(seen))))
+        return out
+    if mode == "sets":
+        groups = [v if isinstance(v, tuple) else (v,) for v in values]
+        return sorted((tuple(sorted(g, key=_nanlast)) for g in groups), key=_nanlast)
+    raise ValueError(f"unknown comparison mode {mode!r}")
+
+
+def flatten(values):
+    """A flat list of floats. A plain vector (numbers and one-number groups)
+    stays as it is; otherwise the header (-inf, number of groups) comes first and
+    every element is written as its length followed by its numbers, so the shape
+    of the groups is part of what is compared (module doc)."""
+    values = list(values)
+    plain = all(not isinstance(v, tuple) or len(v) == 1 for v in values)
+    out = [] if plain else [-math.inf, float(len(values))]
+    for v in values:
+        if plain:
+            out.append(float(v[0] if isinstance(v, tuple) else v))
+        else:
+            g = v if isinstance(v, tuple) else (v,)
+            out.append(float(len(g)))
+            out.extend(float(x) for x in g)
+    return out
+
+
+def is_flat_plain(values):
+    return all(not isinstance(v, tuple) or len(v) == 1 for v in values)
+
+
+def mode_values(values, mode):
+    """canonical + flatten: what a side hands to the judge."""
+    return flatten(canonical(values, mode))
+
+
+def lines_of(values, lines):
+    """The chosen lines of a golden file, in order, their values flattened into one list."""
+    out = []
+    for i in lines:
+        v = values[i]
+        out.extend(v if isinstance(v, tuple) else (v,))
+    return out
+
+
+def reference_key(oracle, fixture_sha, variant, file_sha, mode, lines, pin):
+    return schema.digest_of(["ref", schema.SCHEMA_VERSION, oracle, fixture_sha, variant, file_sha, mode,
+                             lines, pin])
+
+
+def reference_record(*, key, oracle, version, pin, graph, variant, path_rel, file_sha, mode, lines, flat,
+                     blob, run, host):
+    """A record of lane `golden`: the values of one golden file as the entry's mode
+    reads them, with the file's checksum and the pinned commit as provenance."""
+    nums = [v for v in flat if v == v]
+    summary = {"min": min(nums) if nums else None, "max": max(nums) if nums else None,
+               "sum": float(sum(x for x in nums if not math.isinf(x))), "nan": len(flat) - len(nums)}
+    for k in ("min", "max"):
+        if isinstance(summary[k], float) and math.isinf(summary[k]):
+            summary[k] = None
+    return {
+        "v": schema.SCHEMA_VERSION, "key": key, "lane": "golden", "status": "ok", "detail": "",
+        "subject": {"tool": oracle, "version": version, "adapter_rev": pin[:16]},
+        "graph": {"id": graph["id"], "sha256": graph["sha256"], "n": graph["n"], "m": graph["m"],
+                  "loaded_n": None, "loaded_m": None, "loaded_proof": None},
+        "measure": {"entry": variant, "fn": "golden-file",
+                    "settings": {"mode": mode, "lines": lines}, "work": {}},
+        "value": {"len": len(flat), "digest": schema.values_digest(flat), "summary": summary, "blob": blob},
+        "ref": {"kind": "golden", "id": f"{path_rel}@{pin}", "independence": independence(oracle),
+                "digest": file_sha},
+        "timing": {"inner_s": [], "outer_s": [], "cpu_s": [], "fetch_s": None, "loops": 1, "noop_s": None},
+        "memory": None, "host": host, "run": run,
+    }

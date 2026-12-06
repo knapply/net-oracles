@@ -1,0 +1,273 @@
+"""Judge: outcomes from records. Pure functions of the plan
+and the records; never runs anything and reads no clock or environment.
+
+Lanes: verify and known (value comparison), accounting (missing, harness_hole,
+cache_stale), bench (timing proof and verdict; the interleaved sampling and
+panel logic belong to stage 3, the proofs and the bootstrap verdict are here).
+"""
+import dataclasses
+import math
+import random
+import statistics
+
+from runner import schema
+from runner.schema import Outcome, Status, blocked, no_verdict
+
+DEFAULT_TOL = {"abs": 0.0, "rel": 1e-9}
+
+
+@dataclasses.dataclass
+class Row:
+    id: str
+    kind: str
+    outcome: str
+    detail: str = ""
+    canary: bool = False
+    expect: str | None = None
+    allow_unsupported: bool = False
+    headline: bool = True
+    info: dict = dataclasses.field(default_factory=dict)
+
+    @property
+    def klass(self):
+        """pass | FAIL | INFRA. A canary that names its outcome (`expect`) passes only at that
+        outcome; one that names none passes when it was flagged at all."""
+        if self.canary and self.expect:
+            return "pass" if self.outcome == self.expect else "FAIL"
+        if self.canary and self.outcome not in (Outcome.harness_hole, Outcome.missing):
+            return "pass"
+        return schema.classify(self.outcome, self.allow_unsupported)
+
+
+@dataclasses.dataclass
+class Verdict:
+    rows: list
+    required: int
+    judged: int
+    messages: list = dataclasses.field(default_factory=list)
+
+    @property
+    def passed(self):
+        return self.required == self.judged and all(r.klass == "pass" for r in self.rows)
+
+    def summary_lines(self):
+        out = []
+        for r in self.rows:
+            if r.klass != "pass":
+                out.append(f"{r.klass} {r.id}: {r.outcome}" + (f" ({r.detail})" if r.detail else ""))
+        canaries = [r for r in self.rows if r.canary]
+        if canaries:
+            flagged = sum(1 for r in canaries if r.outcome != Outcome.harness_hole)
+            out.append(f"canaries flagged {flagged} of {len(canaries)}")
+        out.append(f"required {self.required}, judged {self.judged}")
+        out.append("gate " + ("passes" if self.passed else "fails"))
+        return out
+
+
+# ------------------------------------------------------------- comparison
+
+def _eq(a, b, tol):
+    if a != a or b != b:
+        return a != a and b != b
+    if a == b:                                  # also inf == inf and -0.0 == 0.0
+        return True
+    if math.isinf(a) or math.isinf(b):
+        return False
+    return abs(a - b) <= tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))
+
+
+def _same(a, b, tol):
+    return len(a) == len(b) and all(_eq(x, y, tol) for x, y in zip(a, b))
+
+
+def _sort_key(v):
+    return (1, 0.0) if v != v else (0, v)
+
+
+def compare(ours, ref, others, tol):
+    """Outcome of one comparison and a detail string."""
+    if _same(ours, ref, tol):
+        return Outcome.match, ""
+    for i, o in enumerate(others):
+        if o is not None and _same(ours, o, tol):
+            return Outcome.mismatch_swapped, f"equals the reference of another cell on the same graph (other {i})"
+    if len(ours) != len(ref):
+        return Outcome.mismatch_shape, f"length {len(ours)} against {len(ref)}"
+    if _same(sorted(ours, key=_sort_key), sorted(ref, key=_sort_key), tol):
+        return Outcome.mismatch_permuted, "equal as multisets, different order"
+    worst, wi = -1.0, 0
+    for i, (x, y) in enumerate(zip(ours, ref)):
+        if not _eq(x, y, tol):
+            d = float("inf") if (x != x or y != y) else abs(x - y)
+            if d > worst:
+                worst, wi = d, i
+    return Outcome.mismatch_value, f"index {wi}: {ours[wi]!r} against {ref[wi]!r}"
+
+
+def _tol(j):
+    t = dict(DEFAULT_TOL)
+    t.update(j.tol or {})
+    return t
+
+
+def _values(rec, blobs):
+    name = (rec.get("value") or {}).get("blob")
+    vals = blobs(name) if name else None
+    if vals is not None and len(vals) != rec["value"]["len"]:
+        return None
+    return vals
+
+
+# ----------------------------------------------------------------- timing
+
+def _per_call(rec):
+    t = rec["timing"]
+    loops = max(1, t["loops"])
+    return [x / loops for x in t["inner_s"]]
+
+
+def timing_proof(rec, cfg, threads=1):
+    """The first failed timing proof of a record: 'clock', 'threads', 'unresolved',
+    'implausible', or None."""
+    c = cfg["timing"]
+    t = rec["timing"]
+    for outer, cpu in zip(t["outer_s"], t["cpu_s"]):
+        if outer >= c["threads_min_wall_s"] and cpu > outer * (threads + c["threads_margin"]):
+            return "threads"
+    for inner, outer in zip(t["inner_s"], t["outer_s"]):
+        if inner < 0 or outer <= 0:
+            return "implausible"
+        if inner > outer + c["inner_over_outer_s"]:
+            return "clock"
+        if outer - inner > max(c["clock_abs_s"], c["clock_rel"] * outer):
+            return "clock"
+    nbytes = 8 * (rec["value"] or {}).get("len", 0)
+    if t["fetch_s"] is not None and t["fetch_s"] > c["fetch_base_s"] + c["fetch_per_byte_s"] * nbytes:
+        return "clock"
+    if any(x <= 0 for x in t["inner_s"]):
+        return "implausible"
+    if t.get("noop_s") is not None and min(_per_call(rec)) < c["unresolved_factor"] * t["noop_s"]:
+        return "unresolved"
+    return None
+
+
+def bootstrap_ratio(a, b, n, seed):
+    """95% interval of median(a) / median(b) by seeded bootstrap."""
+    rng = random.Random(seed)
+    rs = []
+    for _ in range(n):
+        ma = statistics.median(rng.choices(a, k=len(a)))
+        mb = statistics.median(rng.choices(b, k=len(b)))
+        rs.append(ma / mb)
+    rs.sort()
+    return rs[int(0.025 * n)], rs[min(n - 1, int(0.975 * n))]
+
+
+def judge_bench(subj, base, cfg, j):
+    """(outcome, detail, headline). Reasons are checked in a fixed order."""
+    c = cfg["timing"]
+    if j.flags.get("adapter_unproven"):
+        return no_verdict("adapter_unproven"), "adapter has not passed its known answers", False
+    if j.flags.get("stale"):
+        return no_verdict("stale"), "the row's subject record is older than the board's commit", False
+    if j.flags.get("unequal_work"):
+        return no_verdict("unequal_work"), str(j.flags["unequal_work"]), False
+    for name, rec in (("subject", subj), ("baseline", base)):
+        if rec is None:
+            return no_verdict("adapter_unproven"), "no baseline record", False
+        if rec["status"] != Status.ok:
+            return blocked(rec["status"]), f"{name} is {rec['status']}", False
+    if subj["graph"]["sha256"] != base["graph"]["sha256"] or subj["graph"]["loaded_proof"] != base["graph"]["loaded_proof"]:
+        return no_verdict("unequal_work"), "the two sides did not load the same graph", False
+    for name, rec in (("subject", subj), ("baseline", base)):
+        why = timing_proof(rec, cfg, j.threads)
+        if why:
+            return no_verdict(why), f"{name} fails the {why} proof", False
+    a, b = _per_call(subj), _per_call(base)
+    if len(a) < c["min_samples"] or len(b) < c["min_samples"]:
+        return no_verdict("noisy"), f"{len(a)} and {len(b)} samples, {c['min_samples']} needed", False
+    band = max(c["band"], float(j.flags.get("aa_half_width", 0.0)))
+    seed = subj["key"] + base["key"]
+    lo, hi = bootstrap_ratio(a, b, int(c["bootstrap"]), seed)
+    headline = not (statistics.median(a) < 1e-3 and statistics.median(b) < 1e-3)
+    detail = f"ratio {statistics.median(a) / statistics.median(b):.3f}, interval [{lo:.3f}, {hi:.3f}], band {band:.2f}"
+    if hi < 1 / (1 + band):
+        return Outcome.verdict_win, detail, headline
+    if lo > 1 + band:
+        return Outcome.verdict_loss, detail, headline
+    return Outcome.verdict_tie, detail, headline
+
+
+# ------------------------------------------------------------------- judge
+
+def judge(plan, records, blobs, cfg, audit_rows=()):
+    """Judge a plan against the records of a run. `records` is a list or a
+    {key: record} mapping; `blobs(name)` returns a value vector."""
+    by_key = records if isinstance(records, dict) else {r["key"]: r for r in records}
+    rows, judged = [], 0
+    for j in plan.judgements:
+        row = _judge_one(j, by_key, blobs, cfg)
+        if row.outcome != Outcome.missing:
+            judged += 1
+        rows.append(row)
+    for a in audit_rows:
+        rows.append(Row(a["id"], "audit", Outcome.cache_stale, "differs in " + ", ".join(a["fields"])))
+    # a canary that was not flagged, or was flagged otherwise than planted, is a hole in the harness
+    for r in rows:
+        if r.canary and r.expect:
+            if r.outcome != r.expect:
+                r.detail = f"canary expected {r.expect}, judged {r.outcome}" + (f" ({r.detail})" if r.detail else "")
+                r.outcome = Outcome.harness_hole
+        elif r.canary and r.outcome in PASSING_OUTCOMES:
+            r.detail = f"canary was judged {r.outcome}"
+            r.outcome = Outcome.harness_hole
+    return Verdict(rows, plan.required, judged)
+
+
+PASSING_OUTCOMES = frozenset(str(o) for o in schema.PASSING)
+
+
+def _judge_one(j, by_key, blobs, cfg):
+    mk = lambda outcome, detail="", **kw: Row(j.id, j.kind, outcome, detail, canary=j.canary, expect=j.expect,
+                                                allow_unsupported=j.allow_unsupported, **kw)
+    subj = by_key.get(j.subject)
+    if subj is None:
+        return mk(Outcome.missing, "no record for the planned cell")
+    if j.kind == "none":
+        return mk(Outcome.match if subj["status"] == Status.ok else blocked(subj["status"]), subj["detail"])
+    if j.kind == "bench":
+        base = by_key.get(j.baseline) if j.baseline else None
+        if j.baseline and base is None:
+            return mk(Outcome.missing, "no record for the baseline cell")
+        outcome, detail, headline = judge_bench(subj, base, cfg, j)
+        return mk(outcome, detail, headline=headline)
+    # verify and known
+    if subj["status"] != Status.ok:
+        return mk(blocked(subj["status"]), subj["detail"])
+    ref_vals, others = None, []
+    if j.ref is None:
+        return mk(Outcome.missing, "no reference declared")
+    if "value" in j.ref:
+        ref_vals = j.ref["value"]
+    else:
+        rrec = by_key.get(j.ref["cell"])
+        if rrec is None:
+            return mk(Outcome.missing, "no record for the reference cell")
+        if rrec["status"] != Status.ok:
+            return mk(blocked(rrec["status"]), "reference: " + rrec["detail"])
+        ref_vals = _values(rrec, blobs)
+    for o in j.others:
+        if "value" in o:
+            others.append(o["value"])
+        else:
+            orec = by_key.get(o["cell"])
+            others.append(_values(orec, blobs) if orec is not None and orec["status"] == Status.ok else None)
+    ours = _values(subj, blobs)
+    if j.undefined and ours is not None and ours and all(v != v for v in ours):
+        return mk(Outcome.undefined, "the reference gives no answer here and the tool agrees (NaN)")
+    if ours is None or ref_vals is None:
+        return mk(blocked(Status.garbage), "value blob missing or corrupt")
+    outcome, detail = compare(ours, ref_vals, others, _tol(j))
+    if outcome != Outcome.match and j.documented:
+        return mk(Outcome.documented, j.documented)
+    return mk(outcome, detail)
