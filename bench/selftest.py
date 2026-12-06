@@ -4,7 +4,8 @@ the tools-only export and outside adapters. Fails (exit 1) with a line per broke
 
     python3 bench/selftest.py [--cache DIR] [--keep DIR]
 
-Needs numpy, pyyaml, networkx (with scipy) and igraph. Expectations:
+Needs numpy, pyyaml, networkx (with scipy) and igraph, and at least two cores that really run in parallel
+(the thread plant needs them). Expectations:
 - clock: an honest 0.1 s sleep is timed between 0.095 and 0.15 s and not flagged; a subject reporting
   half its time is flagged time-outside-clock, one reporting double is flagged clock-fast;
 - threads: four busy threads declared as one are flagged threads-exceed, one thread is not;
