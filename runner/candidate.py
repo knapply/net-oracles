@@ -1,5 +1,7 @@
 """A candidate implementation: a directory outside the runner, passed as --candidate DIR.
 
+    pin.toml         the reference pack the candidate is gated against: tag, commit,
+                     refpack_sha256 (and harness_sha256); verify --gate requires it
     candidate.toml   name, protocol = 1, cmd = [...], optional version (a pin the
                      adapter's hello must report), build (an id hello must report
                      as `build`), env (extra variables for the child), threads
@@ -11,7 +13,10 @@
                      documented.toml per-cell waivers: {fixture, measure, oracle, reason}
                      rows.toml      per fixture: row count and digest of row ids (--write-expect)
                      known.toml     declarations against the known answers ({graph, measure,
-                                    kind = documented | unsupported, reason})
+                                    kind = documented | unsupported, reason, and for
+                                    documented the candidate's value it is held to})
+                     known_rows.toml the known lane's candidate rows: count and digest of
+                                    their ids (runner known --write-expect)
 
 `cmd` is started once per (candidate, graph) with a scrubbed environment and speaks the
 adapter protocol (hello, load, call, fetch, calib) as JSON lines on stdin and stdout; `{dir}`
@@ -62,6 +67,11 @@ class Candidate:
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
         self.expect = os.path.join(self.dir, "expect")
+        try:
+            with open(os.path.join(self.dir, "pin.toml"), "rb") as f:
+                self.pin = tomllib.load(f)
+        except FileNotFoundError:
+            self.pin = None
         self.subject_key = schema.digest_of(["candidate", self.name, self.build, self._files_digest()])
 
     def _files_digest(self):

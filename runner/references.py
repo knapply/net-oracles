@@ -53,16 +53,28 @@ def _sha_file(path):
     return h.hexdigest()
 
 
-def check_dir(refs):
+def check_dir(refs, pack=False):
     """Problems of a reference directory: missing parts, and for a pack, every file against
-    FILES.sha256 and the pack schema."""
+    FILES.sha256 and the pack schema. With `pack` the directory must be a pack: a directory without
+    PACK.json and FILES.sha256 (the markers that tie it to a release) is refused, not read as a
+    plain directory."""
     out = [f"{refs}: no {d}/" for d in ("fixtures", "manifest", "golden") if not os.path.isdir(os.path.join(refs, d))]
     listing = os.path.join(refs, "FILES.sha256")
+    if pack:
+        out += [f"{refs}: no {m} (not a reference pack)" for m in ("PACK.json", "FILES.sha256")
+                if not os.path.exists(os.path.join(refs, m))]
+        if out:
+            return out
     if os.path.exists(os.path.join(refs, "PACK.json")):
         with open(os.path.join(refs, "PACK.json")) as f:
             meta = json.load(f)
         if meta.get("schema") != PACK_SCHEMA:
             out.append(f"pack schema {meta.get('schema')!r} not supported (this runner reads {PACK_SCHEMA})")
+        if meta.get("kind") != "refpack":
+            out.append(f"PACK.json: kind {meta.get('kind')!r}, not a reference pack")
+        if not os.path.exists(listing):
+            out.append("PACK.json without FILES.sha256")
+            return out
         listed = {}
         with open(listing) as f:
             for line in f:
@@ -99,10 +111,29 @@ def open_pack(path, sha256, dest):
             if not m.isfile() or m.name.startswith("/") or ".." in m.name.split("/"):
                 raise ReferenceError_(f"{os.path.basename(path)}: unexpected member {m.name!r}")
             t.extract(m, dest, filter="data") if hasattr(tarfile, "data_filter") else t.extract(m, dest)
-    bad = check_dir(dest)
+    bad = check_dir(dest, pack=True)
     if bad:
         raise ReferenceError_("pack: " + "; ".join(bad[:5]))
     return dest
+
+
+def pin_problems(refs, pin, sha256):
+    """Differences between an opened pack and a candidate's pin ({tag, commit, refpack_sha256}):
+    the archive's sha256, PACK.json's version and harness commit must all be the pinned ones."""
+    meta = pack_meta(refs) or {}
+    out = []
+    for key in ("tag", "commit", "refpack_sha256"):
+        if not pin.get(key):
+            out.append(f"pin.toml: no {key}")
+    if out:
+        return out
+    if sha256 != pin["refpack_sha256"]:
+        out.append(f"pack sha256 {sha256} is not the pinned {pin['refpack_sha256']}")
+    if meta.get("version") != pin["tag"]:
+        out.append(f"PACK.json version {meta.get('version')!r} is not the pinned tag {pin['tag']!r}")
+    if meta.get("harness_commit") != pin["commit"]:
+        out.append(f"PACK.json harness commit {meta.get('harness_commit')!r} is not the pinned {pin['commit']!r}")
+    return out
 
 
 def label(refs):

@@ -14,6 +14,10 @@ from runner import schema
 from runner.schema import Outcome, Status, blocked, no_verdict
 
 DEFAULT_TOL = {"abs": 0.0, "rel": 1e-9}
+# Failing outcomes of a waived cell (the verify lane's pins use the same names).
+DRIFT = "drift"                # the value left the one it was declared or pinned with
+STALE_WAIVER = "stale_waiver"  # a waived cell now matches, or a cell declared unsupported answers
+UNPINNED = "unpinned"          # a waived cell with no value to hold it to
 
 
 @dataclasses.dataclass
@@ -30,12 +34,11 @@ class Row:
 
     @property
     def klass(self):
-        """pass | FAIL | INFRA. A canary that names its outcome (`expect`) passes only at that
-        outcome; one that names none passes when it was flagged at all."""
-        if self.canary and self.expect:
-            return "pass" if self.outcome == self.expect else "FAIL"
-        if self.canary and self.outcome not in (Outcome.harness_hole, Outcome.missing):
-            return "pass"
+        """pass | FAIL | INFRA. A canary passes only at the outcome it names (`expect`); one that
+        names none fails, since "flagged somehow" would let a crash or a missing tool count as
+        the fault being seen."""
+        if self.canary:
+            return "pass" if self.expect and self.outcome == self.expect else "FAIL"
         return schema.classify(self.outcome, self.allow_unsupported)
 
 
@@ -57,8 +60,8 @@ class Verdict:
                 out.append(f"{r.klass} {r.id}: {r.outcome}" + (f" ({r.detail})" if r.detail else ""))
         canaries = [r for r in self.rows if r.canary]
         if canaries:
-            flagged = sum(1 for r in canaries if r.outcome != Outcome.harness_hole)
-            out.append(f"canaries flagged {flagged} of {len(canaries)}")
+            exact = sum(1 for r in canaries if r.klass == "pass")
+            out.append(f"canaries at their planted outcome {exact} of {len(canaries)}")
         out.append(f"required {self.required}, judged {self.judged}")
         out.append("gate " + ("passes" if self.passed else "fails"))
         return out
@@ -244,6 +247,8 @@ def _judge_one(j, by_key, blobs, cfg):
     # verify and known
     if subj["status"] != Status.ok:
         return mk(blocked(subj["status"]), subj["detail"])
+    if j.kind == "known" and j.allow_unsupported and not j.canary:
+        return mk(STALE_WAIVER, "declared unsupported, but the tool answers: drop the declaration")
     ref_vals, others = None, []
     if j.ref is None:
         return mk(Outcome.missing, "no reference declared")
@@ -268,6 +273,30 @@ def _judge_one(j, by_key, blobs, cfg):
     if ours is None or ref_vals is None:
         return mk(blocked(Status.garbage), "value blob missing or corrupt")
     outcome, detail = compare(ours, ref_vals, others, _tol(j))
+    if j.kind == "known" and j.documented and not j.canary:
+        return _held(j, mk, ours, outcome, detail)
     if outcome != Outcome.match and j.documented:
         return mk(Outcome.documented, j.documented)
     return mk(outcome, detail)
+
+
+def _held(j, mk, ours, outcome, detail):
+    """A documented known-lane cell is held to the value it was declared with
+    (`documented_value`): that value passes as documented, any other fails as drift, and a value
+    that now matches the known answer fails as stale_waiver, so a waiver never lets a changed
+    value through."""
+    if outcome == Outcome.match:
+        return mk(STALE_WAIVER, "declared documented, but the value matches the known answer: drop the declaration")
+    if j.documented_value is None:
+        return mk(UNPINNED, "a documented cell needs the value it is held to (`value` in its declaration); "
+                            f"now {_preview(ours)} ({outcome} {detail})")
+    held, _ = compare(ours, [float(x) for x in j.documented_value], [], _tol(j))
+    if held != Outcome.match:
+        return mk(DRIFT, f"declared value {_preview(j.documented_value)}, now {_preview(ours)} ({outcome} {detail})")
+    return mk(Outcome.documented, j.documented)
+
+
+def _preview(vals, n=6):
+    vals = list(vals)
+    s = ", ".join(repr(float(v)) for v in vals[:n])
+    return "[" + s + (f", ... {len(vals)} values" if len(vals) > n else "") + "]"

@@ -1,15 +1,18 @@
 # Declared differences between a tool and the known answers. Each row names a
 # tool, a known graph and a measure label, and gives the reason.
 #   kind = "documented" (default): the tool's value differs by a convention;
-#     the judge reports `documented` instead of a mismatch.
+#     `value` is the tool's own value (flat list), and the judge reports
+#     `documented` only while the tool still answers it: another value fails as
+#     `drift`, a value that matches the known answer as `stale_waiver`.
 #   kind = "unsupported": the tool cannot express the cell; a record with status
-#     `unsupported` passes the gate for this row only.
-# Rows that match, or run fine, ignore their declaration.
+#     `unsupported` passes the gate for this row only, and a tool that answers
+#     the cell fails as `stale_waiver` until the declaration is dropped.
 
 [[documented]]
 tool = "networkx"
 graph = "known_single"
 measure = "density"
+value = [0.0]
 reason = "NetworkX defines density 0 for n < 2; the known answer is undefined (0/0, no possible edge without loops)"
 
 [[documented]]

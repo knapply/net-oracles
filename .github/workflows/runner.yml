@@ -4,9 +4,12 @@ name: runner
 # - selftest: every planted fault through the real executor and judge, exact outcomes;
 # - tests: the unit tests, and the known-answer catalog against its generator;
 # - known: the NetworkX adapter and the example candidate against the known answers,
-#   with the three canaries around the candidate;
+#   with the three canaries around the candidate, the candidate's rows held to its
+#   expect/known_rows.toml, and the same rows under the mutation (none may pass but
+#   empty or all infinite vectors);
 # - gate: the example candidate in gate mode on the reference pack it pins (fetched
-#   from its release, else rebuilt, and refused unless the sha256 matches);
+#   from its release, else rebuilt, and refused unless its sha256, tag and commit
+#   are the ones in the candidate's pin.toml);
 # - mutation: the example candidate behind a fault that changes every finite value
 #   v -> v * 1.5 + 7 and NaN -> 1; only one-sided bound rows and empty (or all
 #   infinite) vectors may still pass.
@@ -40,7 +43,9 @@ jobs:
       - name: Selftest
         run: |
           set -o pipefail
-          python -m runner selftest | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          # every plant, at its exact outcome: a plant lost from the list fails here too
+          grep -qx 'plants 26, flagged 26  ([0-9]* s)' selftest.txt
       - name: Unit tests
         run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
@@ -51,6 +56,11 @@ jobs:
           set -o pipefail
           python -m runner known --candidate examples/candidate-networkx --out known-out 2>known.log \
             | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Known answers under mutation (the example candidate)
+        run: |
+          set -o pipefail
+          python -m runner known --candidate examples/candidate-networkx --mutate --out known-mutation-out \
+            2>known-mutation.log | tee -a "$GITHUB_STEP_SUMMARY"
 
   gate:
     runs-on: ubuntu-latest
