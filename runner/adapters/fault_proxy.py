@@ -8,9 +8,14 @@ back, perturbing what the adapter answers. Faults ({"fault": ...}):
     P1   the first value of a fetch scaled by 1 + 1e-8
     P3   the last value of a fetch dropped
     P5   a load report with one node missing
+    P5M  a load report with one edge missing (node count and degree digest kept)
+    P5D  a load report whose degree digest differs (node and edge counts kept)
     SET  float(value) (a string, so infinities travel) written at `index`
     MUT  every finite value v written as v * 1.5 + 7 and NaN as 1 (the
          mutation run: what a judge lets through under it is what it cannot see)
+    MUT1 one value per vector changed as MUT does: the first finite or NaN value at or
+         after index (k mod length), k counting the fetches of the process, so a
+         judge that looks at only some indices of a vector is seen too
 
 The proxy works at the protocol level, so it wraps a candidate whatever it is
 built from. The candidate's stderr is inherited (the executor's log).
@@ -23,9 +28,26 @@ import subprocess
 import sys
 
 
+_FETCHES = [0]
+
+
+def _mut(v):
+    return 1.0 if v != v else (v if math.isinf(v) else v * 1.5 + 7)
+
+
 def perturb(fault, vals):
     f = fault["fault"]
     if not vals:
+        return vals
+    if f == "MUT1":
+        k = _FETCHES[0]
+        _FETCHES[0] += 1
+        n = len(vals)
+        for step in range(n):
+            i = (k + step) % n
+            if not math.isinf(vals[i]):
+                vals[i] = _mut(vals[i])
+                break
         return vals
     if f == "P1":
         vals[0] *= 1 + 1e-8
@@ -34,7 +56,7 @@ def perturb(fault, vals):
     elif f == "SET":
         vals[int(fault["index"])] = float(fault["value"])
     elif f == "MUT":
-        vals = [1.0 if v != v else (v if math.isinf(v) else v * 1.5 + 7) for v in vals]
+        vals = [_mut(v) for v in vals]
     return vals
 
 
@@ -48,7 +70,12 @@ def transform(fault, req, line):
     op = req.get("op") if isinstance(req, dict) else None
     if op == "load" and fault["fault"] == "P5" and isinstance(resp.get("loaded_n"), int):
         resp["loaded_n"] -= 1
-    elif op == "fetch" and fault["fault"] in ("P1", "P3", "SET", "MUT"):
+    elif op == "load" and fault["fault"] == "P5M" and isinstance(resp.get("loaded_m"), int):
+        resp["loaded_m"] -= 1
+    elif op == "load" and fault["fault"] == "P5D" and isinstance(resp.get("degree_digest"), str):
+        d = resp["degree_digest"]
+        resp["degree_digest"] = ("1" if d[:1] == "0" else "0") + d[1:]
+    elif op == "fetch" and fault["fault"] in ("P1", "P3", "SET", "MUT", "MUT1"):
         if isinstance(resp.get("values"), list):
             resp["values"] = perturb(fault, [float(v) for v in resp["values"]])
             resp["len"] = len(resp["values"])

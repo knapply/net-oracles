@@ -23,6 +23,9 @@ from runner import config, graphio, plan as planmod, schema
 from runner.schema import Status
 
 CLK = os.sysconf("SC_CLK_TCK")
+# The cache audit never stops: at least this share (and at least one) of the cached records a run
+# serves is re-executed and compared, whatever a caller or the configuration asks for.
+MIN_AUDIT_FRACTION = 0.02
 PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
 MAX_LINE = 1 << 28
 
@@ -103,6 +106,11 @@ SHAPES = {
     "calib": {"inner_s": _nonneg_list, "token": lambda x: isinstance(x, str)},
     "fetch": {"len": lambda x: isinstance(x, int) and not isinstance(x, bool)},
 }
+
+
+def cacheable(cell):
+    """Only a tool's cells are cached; a candidate's are executed every time."""
+    return cell.tool.get("kind") != "candidate"
 
 
 def no_core_dumps():
@@ -289,6 +297,7 @@ class Executor:
         self.running = {}                 # cell id -> [start, cpu_s]
         self.hits = {}                    # key -> cached record served
         self.audit_rows = []
+        self.mem_blobs = {}               # digest -> values (store-less runs judge from memory)
         self.host = planmod.host_context(self.cfg)
         self._cond = threading.Condition()
         self._active = 0
@@ -333,7 +342,9 @@ class Executor:
         records = {}
         todo = []
         for c in cells:
-            cached = self.store.get(c.key) if self.store is not None else None
+            # a candidate's cell is never served from (or written to) a store: its key covers the
+            # candidate directory and build id, not every library the candidate process loads
+            cached = self.store.get(c.key) if self.store is not None and cacheable(c) else None
             if cached is not None:
                 rec = copy.deepcopy(cached)
                 rec["run"] = dict(rec["run"], cache="hit", origin_run=cached["run"]["id"], id=self.run_id)
@@ -359,7 +370,7 @@ class Executor:
                     done[0] += 1
                     t_start = self.running.pop(c.id, [time.monotonic()])[0]
                     self.emit(f"[done] {done[0]}/{total} {c.id} {rec['status']} {time.monotonic() - t_start:.1f}s")
-                    if self.store is not None:
+                    if self.store is not None and cacheable(c):
                         self.store.put(rec)
                 now = time.monotonic()
                 if pending and (not fin or now - t_last >= every):
@@ -368,6 +379,7 @@ class Executor:
                     self.emit(f"[progress] {done[0]}/{total} done; running: {run or 'none'}")
         if audit_fraction is None:
             audit_fraction = float(self.cfg["cache"]["audit_fraction"])
+        audit_fraction = max(float(audit_fraction), MIN_AUDIT_FRACTION)
         self.audit_rows = self._audit(plan, audit_seed, audit_fraction)
         out = [records[c.key] for c in cells]
         self._write_records(out)
@@ -565,16 +577,32 @@ class Executor:
         return child
 
     def blob_getter(self):
+        """name -> values. Values this executor produced (and any registered with keep_blob) are
+        served from memory; anything read from disk is checked against its name (a digest of its
+        canonical text) and refused when it differs, so a blob edited after it was written is a
+        missing blob, never another value."""
         if self.store is not None:
             return self.store.get_blob
 
         def get(name):
+            if name in self.mem_blobs:
+                return list(self.mem_blobs[name])
             try:
-                with open(os.path.join(self.out_dir, "blobs", name + ".json")) as f:
-                    return json.load(f)
+                with open(os.path.join(self.out_dir, "blobs", name + ".json"), "rb") as f:
+                    raw = f.read()
+                values = json.loads(raw)
             except (OSError, ValueError):
                 return None
+            if not isinstance(values, list) or schema.values_digest(values) != name:
+                return None
+            return values
         return get
+
+    def keep_blob(self, values):
+        """Hold a value vector in memory under its digest (the name blob_getter serves it by)."""
+        digest = schema.values_digest(values)
+        self.mem_blobs[digest] = [float(v) for v in values]
+        return digest
 
     def _values(self, resp, fpath):
         n = resp["len"]
@@ -643,6 +671,7 @@ class Executor:
                 "alloc_kb": c.get("alloc_64mb", {}).get("rss_delta_kb")}
 
     def _blob(self, values, digest):
+        self.mem_blobs[digest] = [float(v) for v in values]
         path = os.path.join(self.out_dir, "blobs")
         os.makedirs(path, exist_ok=True)
         with open(os.path.join(path, digest + ".json"), "w") as f:

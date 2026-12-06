@@ -67,13 +67,13 @@ class OrderedInfinityTests(unittest.TestCase):
             self.assertEqual(verify.ordered_outcome("ge", [1.0], [INF], tol)[0], Outcome.mismatch_value)
             self.assertEqual(verify.ordered_outcome("le", [1.0], [-INF], tol)[0], Outcome.mismatch_value)
 
-    def test_infinity_on_the_right_side_or_equal_matches(self):
+    def test_any_infinity_in_a_one_sided_row_is_a_mismatch(self):
+        # M2: an infinity on the bound's own side used to match, so +inf passed every ge row
         for tol in (TOL0, TOL9):
-            self.assertEqual(verify.ordered_outcome("ge", [INF], [5.0], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("le", [-INF], [5.0], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("ge", [INF], [INF], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("le", [-INF], [-INF], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("ge", [-INF], [-INF], tol)[0], Outcome.match)
+            self.assertEqual(verify.ordered_outcome("ge", [INF], [5.0], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("le", [-INF], [5.0], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("ge", [INF], [INF], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("le", [-INF], [-INF], tol)[0], Outcome.mismatch_value)
 
 
 class FlattenTests(unittest.TestCase):
@@ -117,13 +117,28 @@ class DeclaredFileTests(unittest.TestCase):
 class GateTests(unittest.TestCase):
     """The gate refuses filters and holds the plan to a committed shape."""
 
-    def test_gate_refuses_filters(self):
-        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64]
+    def test_gate_refuses_filters_and_writes(self):
+        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64, "--base", "b"]
+        # M3: --pin and --write-expect rewrite what the gate is held to
         for extra in (["--fixtures", "karate"], ["--entries", "^degree"], ["--no-canaries"], ["--refs", "/x"],
-                      ["--mutate"]):
-            with self.assertRaises(SystemExit) as c:
+                      ["--mutate"], ["--pin"], ["--write-expect"]):
+            with self.assertRaises(SystemExit) as c, contextlib.redirect_stderr(io.StringIO()):
                 verify.main(["--candidate", "c", "--gate"] + pack + extra)
-            self.assertEqual(c.exception.code, 2)
+            self.assertEqual(c.exception.code, 2, extra)
+
+    def test_gate_needs_a_base_and_an_empty_out(self):
+        d = tempfile.mkdtemp()
+        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64]
+        with open(os.path.join(d, "left-over"), "w") as f:
+            f.write("x")
+        for extra in ([], ["--base", "b", "--out", d]):
+            with self.assertRaises(SystemExit) as c, contextlib.redirect_stderr(io.StringIO()):
+                verify.main(["--candidate", "c", "--gate"] + pack + extra)
+            self.assertEqual(c.exception.code, 2, extra)
+        for extra in (["--base", "b"], ["--accept-expect-change"]):
+            with self.assertRaises(SystemExit) as c, contextlib.redirect_stderr(io.StringIO()):
+                verify.main(["--candidate", "c"] + pack + extra)
+            self.assertEqual(c.exception.code, 2, extra)
 
     def test_gate_reads_only_a_pack(self):
         for args in ([], ["--pack-sha256", "0" * 64]):
@@ -136,10 +151,12 @@ class GateTests(unittest.TestCase):
         cand = os.path.join(d, "cand")
         shutil.copytree(EXAMPLE, cand)
         os.remove(os.path.join(cand, "pin.toml"))
+        base = os.path.join(d, "base")
+        shutil.copytree(cand, base)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rc = verify.main(["--candidate", cand, "--gate", "--pack", os.path.join(d, "p.tar.zst"),
-                              "--out", os.path.join(d, "out")])
+                              "--out", os.path.join(d, "out"), "--base", base])
         self.assertEqual(rc, 2)
         self.assertIn("pin.toml", out.getvalue())
 

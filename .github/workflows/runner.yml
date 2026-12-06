@@ -1,16 +1,25 @@
 name: runner
 
 # The runner core (runner/) and the example candidate (examples/candidate-networkx):
-# - selftest: every planted fault through the real executor and judge, exact outcomes;
+# - selftest: every planted fault through the real executor and judge (the verify and known
+#   lanes' own code included), exact outcomes;
 # - tests: the unit tests, and the known-answer catalog against its generator;
-# - known: the NetworkX adapter and the example candidate against the known answers,
-#   with the three canaries around the candidate, the candidate's rows held to its
-#   expect/known_rows.toml, and the same rows under the mutation (none may pass but
-#   empty or all infinite vectors);
-# - gate: the example candidate in gate mode on the reference pack it pins (fetched
-#   from its release, else rebuilt, and refused unless its sha256, tag and commit
-#   are the ones in the candidate's pin.toml);
+# - known: the NetworkX adapter and the example candidate against the known answers at the
+#   catalog's tolerance, with the canaries around the candidate, held to the protected copy
+#   of its files (below), and the same rows under both mutations (none may pass but empty or
+#   all infinite vectors);
+# - gate: the example candidate in gate mode on the reference pack it pins (fetched from its
+#   release, else rebuilt, and refused unless its sha256, tag and commit are the ones in the
+#   candidate's pin.toml), held to the protected copy;
 # - mutation: the example candidate behind a fault that changes every finite value
+#   v -> v * 1.5 + 7 and NaN -> 1, then behind one that changes one value per vector; only
+#   one-sided bound rows and empty (or all infinite) vectors may still pass.
+#
+# The protected copy is the candidate's pin.toml, entries.toml and expect/ at the merge base
+# with main. A branch that changes them runs with --accept-expect-change, which prints the
+# diff into the job summary for the review of the change; a merge gate never adds that flag
+# by itself. The anchor's refusal of an unreviewed change is checked on a planted change.
+on: the example candidate behind a fault that changes every finite value
 #   v -> v * 1.5 + 7 and NaN -> 1; only one-sided bound rows and empty (or all
 #   infinite) vectors may still pass.
 on:
@@ -22,6 +31,7 @@ on:
       - "scripts/refpack.py"
       - "packs/**"
       - ".github/workflows/runner.yml"
+      - ".github/workflows/runner-base.sh"
 
 permissions:
   contents: read
@@ -36,31 +46,41 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r runner/requirements.txt
+      - name: The protected copy of the example candidate's files
+        id: base
+        run: bash .github/workflows/runner-base.sh examples/candidate-networkx base >> "$GITHUB_OUTPUT"
       - name: Selftest
         run: |
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
           # every plant, at its exact outcome: a plant lost from the list fails here too
-          grep -qx 'plants 26, flagged 26  ([0-9]* s)' selftest.txt
+          grep -qx 'plants 53, flagged 53  ([0-9]* s)' selftest.txt
       - name: Unit tests
         run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
       - name: Known-answer catalog equals its generator
         run: python -m runner.known check
       - name: Known answers (NetworkX and the example candidate)
+        env:
+          BASE: ${{ steps.base.outputs.dir }}
+          ACCEPT: ${{ steps.base.outputs.accept }}
         run: |
           set -o pipefail
-          python -m runner known --candidate examples/candidate-networkx --out known-out 2>known.log \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m runner known --candidate examples/candidate-networkx --base "$BASE" $ACCEPT \
+            --out known-out 2>known.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Known answers under mutation (the example candidate)
         run: |
           set -o pipefail
-          python -m runner known --candidate examples/candidate-networkx --mutate --out known-mutation-out \
-            2>known-mutation.log | tee -a "$GITHUB_STEP_SUMMARY"
+          for m in all one; do
+            python -m runner known --candidate examples/candidate-networkx --mutate "$m" \
+              --out "known-mutation-$m" 2>"known-mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
   gate:
     runs-on: ubuntu-latest
@@ -73,12 +93,29 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r runner/requirements.txt
-      - name: The pinned reference pack
+      - name: The protected copy of the example candidate's files
+        id: base
+        run: bash .github/workflows/runner-base.sh examples/candidate-networkx base >> "$GITHUB_OUTPUT"
+      - name: The pin (parsed, each value checked against its form)
         id: pin
+        run: |
+          python3 - examples/candidate-networkx/pin.toml >> "$GITHUB_OUTPUT" <<'PY'
+          import re, sys, tomllib
+          with open(sys.argv[1], "rb") as f:
+              pin = tomllib.load(f)
+          forms = {"tag": r"[0-9]{4}\.[0-9]{2}\.[0-9]+", "commit": r"[0-9a-f]{40}", "refpack_sha256": r"[0-9a-f]{64}"}
+          for key, form in forms.items():
+              value = pin.get(key)
+              if not isinstance(value, str) or not re.fullmatch(form, value):
+                  sys.exit(f"pin.toml: {key} = {value!r} is not of the form {form}")
+              print(f"{key}={value}")
+          PY
+      - name: The pinned reference pack
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pin.outputs.tag }}
+          COMMIT: ${{ steps.pin.outputs.commit }}
         run: |
-          eval "$(python3 -c 'import tomllib; p = tomllib.load(open("examples/candidate-networkx/pin.toml", "rb")); [print(f"{k.upper()}={v}") for k, v in p.items()]')"
           mkdir -p dist
           if gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "refpack-$TAG.tar.zst" -D dist 2>/dev/null; then
             echo "fetched from release $TAG"
@@ -86,21 +123,42 @@ jobs:
             echo "release $TAG not published: rebuilding from $COMMIT"
             python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
           fi
-          echo "pack=dist/refpack-$TAG.tar.zst" >> "$GITHUB_OUTPUT"
-          echo "sha=$REFPACK_SHA256" >> "$GITHUB_OUTPUT"
           sha256sum "dist/refpack-$TAG.tar.zst" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The anchor refuses an unreviewed change
+        env:
+          TAG: ${{ steps.pin.outputs.tag }}
+        run: |
+          rm -rf planted && cp -r examples/candidate-networkx planted
+          echo "# a raised cap" >> planted/expect/budget.toml
+          set +e
+          python -m runner verify --candidate planted --gate --build example-1 --base base/examples/candidate-networkx \
+            --pack "dist/refpack-$TAG.tar.zst" --out anchor-out > anchor.txt
+          rc=$?
+          set -e
+          cat anchor.txt
+          test "$rc" = 1 && grep -q '^FAIL anchor: expect/budget.toml changed' anchor.txt
       - name: Gate mode
+        env:
+          TAG: ${{ steps.pin.outputs.tag }}
+          SHA: ${{ steps.pin.outputs.refpack_sha256 }}
+          BASE: ${{ steps.base.outputs.dir }}
+          ACCEPT: ${{ steps.base.outputs.accept }}
         run: |
           set -o pipefail
           python -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-            --pack "${{ steps.pin.outputs.pack }}" --pack-sha256 "${{ steps.pin.outputs.sha }}" \
+            --base "$BASE" $ACCEPT --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" \
             --out gate-out 2>gate.log | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Mutation run
+      - name: Mutation runs
+        env:
+          TAG: ${{ steps.pin.outputs.tag }}
+          SHA: ${{ steps.pin.outputs.refpack_sha256 }}
         run: |
           set -o pipefail
-          python -m runner verify --candidate examples/candidate-networkx --mutate \
-            --pack "${{ steps.pin.outputs.pack }}" --pack-sha256 "${{ steps.pin.outputs.sha }}" \
-            --out mutation-out 2>mutation.log | tee -a "$GITHUB_STEP_SUMMARY"
+          for m in all one; do
+            python -m runner verify --candidate examples/candidate-networkx --mutate "$m" \
+              --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" \
+              --out "mutation-$m" 2>"mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -108,8 +166,8 @@ jobs:
           path: |
             gate-out/summary.json
             gate-out/rows.jsonl
-            mutation-out/summary.json
-            mutation-out/survivors.jsonl
+            mutation-*/summary.json
+            mutation-*/survivors.jsonl
             gate.log
-            mutation.log
+            mutation-*.log
           retention-days: 14
