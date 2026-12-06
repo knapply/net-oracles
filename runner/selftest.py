@@ -1,9 +1,15 @@
 """`python3 -m runner selftest`: the planted faults through the real executor and judge.
 
 Plants P1 to P16 (mapped onto statuses and outcomes) and the cache plants
-F15 to F17, plus the canary
-checks C1 and H1. Each plant must yield its EXACT status and outcome; any
-other result fails. Output: one line per plant and "plants N, flagged N".
+F15 to F17, plus the canary checks C1 and H1; the tolerance plants T* (a value
+at 2 times its row's tolerance must be a mismatch, one at half of it a match,
+for the relative, the absolute and the per-unit term, and one ulp off for a
+zero tolerance); the verify lane's plants V* (its session executor's load
+checks, its one-sided, partial and pinned rows at 2 and 0.5 times their
+tolerance, and an unreadable reference); and the known lane's plants K* (rows
+built by runner.known_run at the catalog's tolerance). Each plant must yield
+its EXACT status and outcome; any other result fails. Output: one line per
+plant and "plants N, flagged N".
 """
 import copy
 import json
@@ -14,7 +20,10 @@ import sys
 import tempfile
 import time
 
-from runner import config, graphio, judge as judgemod, plan as planmod, run as runmod, schema, store as storemod
+import math
+
+from runner import config, graphio, judge as judgemod, known_run, plan as planmod, run as runmod, schema, \
+    store as storemod, verify
 from runner.adapters import stub_fault
 
 STUB = "runner.adapters.stub_fault"
@@ -31,6 +40,7 @@ VERIFY = [
     ("P4", "P4", "degree", "ok", "mismatch.value", "a value replaced by NaN"),
     ("P5a", "P5a", "degree", "wrong_input", "blocked:wrong_input", "graph loaded with one node missing"),
     ("P5b", "P5b", "degree", "wrong_input", "blocked:wrong_input", "graph loaded with one edge missing"),
+    ("P5c", "P5c", "degree", "wrong_input", "blocked:wrong_input", "same n and m, another degree sequence"),
     ("P6", "P6", "degree", "stalled", "blocked:stalled", "sleeps forever"),
     ("P7", "P7", "degree", "timeout", "blocked:timeout", "busy loop"),
     ("P8a", "P8a", "degree", "crash", "blocked:crash", "segfault"),
@@ -45,6 +55,24 @@ BENCH = [
     ("P12", "P12", "no_verdict:clock", "returns at once, works in fetch"),
     ("P13", "P13", "no_verdict:threads", "more threads than the one declared"),
 ]
+
+
+# Tolerance plants on the degree vector [2, 3, 3, 3, 2, 1]: (id, tol, index, k, outcome). k is the
+# distance in units of the row's tolerance (judge.planted); None is one ulp off a zero tolerance.
+TOLP = [
+    ("T2R", {"abs": 0.0, "rel": 1e-9}, 1, 2.0, "mismatch.value"),
+    ("THR", {"abs": 0.0, "rel": 1e-9}, 1, 0.5, "match"),
+    ("T2A", {"abs": 1e-6, "rel": 0.0}, 5, 2.0, "mismatch.value"),
+    ("THA", {"abs": 1e-6, "rel": 0.0}, 5, 0.5, "match"),
+    ("T2U", {"abs": 0.0, "rel": 0.0, "unit_rel": 1e-9}, 1, 2.0, "mismatch.value"),
+    ("THU", {"abs": 0.0, "rel": 0.0, "unit_rel": 1e-9}, 1, 0.5, "match"),
+    ("T0", {"abs": 0.0, "rel": 0.0}, 1, None, "mismatch.value"),
+]
+CLEAN = [2.0, 3.0, 3.0, 3.0, 2.0, 1.0]
+
+
+def tol_value(b, tol, k):
+    return math.nextafter(b, math.inf) if k is None else judgemod.planted(b, tol, k)
 
 
 def base_spec(tmp):
@@ -71,13 +99,15 @@ def main_rows():
         rows.append(_row(pid, "fault_" + fault, entry=entry,
                          ref={"tool": "clean", "entry": entry, "independence": "formula"},
                          others=[{"tool": "clean", "entry": "degree_sq"}]))
+    for pid, tol, i, k, _oc in TOLP:
+        rows.append(_row(pid, "set_" + pid, tol=tol, ref={"tool": "clean", "entry": "degree"}))
     for pid, fault, _oc, _note in BENCH:
         rows.append(_row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
                          work={"threads": 1}, exclusive=True,
                          baseline={"tool": "clean", "entry": "degree"}))
     # canaries: a faulty one that must be flagged, a clean one that must be a harness hole
-    rows.append(_row("C1", "fault_P1", canary=True, ref={"tool": "clean", "entry": "degree"}))
-    rows.append(_row("H1", "clean", canary=True, ref={"tool": "clean", "entry": "degree"}))
+    rows.append(_row("C1", "fault_P1", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
+    rows.append(_row("H1", "clean", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
     return rows
 
 
@@ -103,6 +133,9 @@ def _run(plan, cfg, tmp, name, store=None, emit=None, **kw):
 
 def part_faults(tmp, cfg, res, only, emit):
     spec = base_spec(tmp)
+    for pid, tol, i, k, _oc in TOLP:
+        spec["tools"]["set_" + pid] = dict(spec["tools"]["clean"], options={
+            "fault": "SET", "index": i, "value": repr(float(tol_value(CLEAN[i], tol, k)))})
     spec["rows"] = [r for r in main_rows() if only is None or r["id"] in only or r["id"] in ("C1", "H1")]
     plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
     ex, recs = _run(plan, cfg, tmp, "faults", emit=emit)
@@ -116,6 +149,10 @@ def part_faults(tmp, cfg, res, only, emit):
     for pid, fault, oc, note in BENCH:
         if pid in rows:
             res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+    for pid, tol, i, k, oc in TOLP:
+        if pid in rows:
+            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}",
+                    f"a value {'one ulp' if k is None else f'{k:g} x tol'} off ({_tolname(tol)})")
     c1, h1 = rows["C1"], rows["H1"]
     res.add("C1", "flagged canary", f"{c1.outcome} (class {c1.klass})", "faulty canary is flagged",
             ok=c1.outcome == "mismatch.value" and c1.klass == "pass")
@@ -134,6 +171,118 @@ def part_faults(tmp, cfg, res, only, emit):
     # the executor itself must have produced one record per planned cell
     n_ok = len(recs) == len(plan.cells) and len({r["key"] for r in recs}) == len(plan.cells)
     res.add("P15x", f"{len(plan.cells)} records", f"{len(recs)} records", "one record per planned cell", ok=n_ok)
+
+
+def _tolname(tol):
+    return ", ".join(f"{k} {v:g}" for k, v in tol.items() if v) or "exact"
+
+
+# ------------------------------------------------------------ the verify lane
+
+def _below(o, tol, k):
+    """A reference value under the positive value o at k times the tolerance of _eq(o, r)."""
+    return o - k * (tol["abs"] + tol["rel"] * abs(o))
+
+
+VTOL = {"abs": 1e-7, "rel": 1e-9}
+
+
+def verify_plants():
+    """(id, tool, meta overrides, reference, pin, outcome, note) for the verify lane's plants on the
+    clean degree vector CLEAN (or the candidate's tool named). Pins are {relation, values}."""
+    o = CLEAN
+    up = [judgemod.planted(x, VTOL, 2.0) for x in o]           # 2 x tol above each value
+    uph = [judgemod.planted(x, VTOL, 0.5) for x in o]
+    nan = float("nan")
+    moved = lambda k: [o[0], _below(o[1], VTOL, k)] + o[2:]
+    return [
+        ("V5a", "fault_P5a", {}, o, None, "blocked:wrong_input", "verify loader: a node missing"),
+        ("V5b", "fault_P5b", {}, o, None, "blocked:wrong_input", "verify loader: an edge missing"),
+        ("V5c", "fault_P5c", {}, o, None, "blocked:wrong_input", "verify loader: another degree sequence"),
+        ("VO2", "clean", {"special": "ge"}, up, None, "mismatch.value", "ge, 2 x slack under the bound"),
+        ("VOH", "clean", {"special": "ge"}, uph, None, "match", "ge, half the slack under the bound"),
+        ("VL2", "clean", {"special": "le"}, moved(2.0), None, "mismatch.value", "le, 2 x slack over the bound"),
+        ("VLH", "clean", {"special": "le"}, moved(0.5), None, "match", "le, half the slack over the bound"),
+        ("VOI", "clean", {"special": "ge"}, [-math.inf] + o[1:], None, "mismatch.value",
+         "ge, an infinite reference (finite values only)"),
+        ("VOS", "clean", {"special": "ge", "other_side": {"abs": 0.5, "rel": 0.0}}, [o[0] - 1] + o[1:], None,
+         "mismatch.value", "ge, past the manifest's other side"),
+        ("VP2", "clean", {"special": "partial"}, [nan, _below(o[1], VTOL, 2.0)] + [nan] * 4,
+         {"relation": "agrees", "values": o}, "mismatch.value", "partial, a published entry 2 x tol off"),
+        ("VPH", "clean", {"special": "partial"}, [nan, _below(o[1], VTOL, 0.5)] + [nan] * 4,
+         {"relation": "agrees", "values": o}, "match", "partial, a published entry half tol off"),
+        ("VPU", "clean", {"special": "partial"}, [nan] + o[1:], {"relation": "agrees", "values": [7.0] + o[1:]},
+         "drift", "partial, an unpublished entry left its pin"),
+        ("VD2", "clean", {"decl": "differs", "waiver": "cell"}, [9.0] * 6,
+         {"relation": "differs", "values": moved(2.0)}, "drift", "waived row, 2 x tol from its pin"),
+        ("VDH", "clean", {"decl": "differs", "waiver": "cell"}, [9.0] * 6,
+         {"relation": "differs", "values": moved(0.5)}, "documented", "waived row, half tol from its pin"),
+        ("VU", "fault_NAN", {"decl": "undefined", "has_golden": True}, None, None, "blocked:garbage",
+         "declared undefined, NaN answer, unreadable reference"),
+    ]
+
+
+def part_verify(tmp, cfg, res, emit):
+    """The verify lane's own code on the stub: verify.SessionExecutor (its load checks) and
+    verify.judge_all (settle: one-sided, partial and pinned rows, an unreadable reference)."""
+    spec = base_spec(tmp)
+    spec["tools"]["fault_NAN"] = dict(spec["tools"]["clean"], options={"fault": "NAN"})
+    g = spec["graphs"]["g6"]
+    g["degree_digest"] = graphio.describe(g["n"], EDGES)["degree_digest"]
+    b = verify.Built()
+    plants = verify_plants()
+    for pid, tool, over, ref, _pin, _oc, _note in plants:
+        spec["rows"].append({"id": pid, "tool": tool, "graph": "g6", "entry": "degree", "lane": "verify",
+                             "judge": "verify", "tol": dict(VTOL), "limits": dict(LIMITS)})
+        meta = {"fixture": "g6", "entry": "degree", "oracle": pid, "decl": None, "special": None,
+                "waiver": None, "has_golden": True, "pin_id": pid, "other_side": None,
+                "ref": {"value": ref} if ref is not None else {"cell": "gone"}}
+        meta.update(over)
+        b.meta[pid] = meta
+    plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
+    for j in plan.judgements:
+        j.ref = b.meta[j.id]["ref"]
+    ex = verify.SessionExecutor(cfg, None, out_dir=os.path.join(tmp, "out-verify"), run_id="selftest",
+                                emit=emit, commit="selftest")
+    recs = ex.run_cells(plan.cells)
+    recs["gone"] = dict(next(iter(recs.values())), key="gone", status="ok",
+                        value={"len": 6, "blob": "0" * 64, "digest": "0" * 64})
+    pins = {pid: pin for pid, _t, _o, _r, pin, _oc, _n in plants if pin is not None}
+    v = verify.judge_all(plan, recs, ex.blob_getter(), cfg, b, pins, {})
+    rows = {r.id: r for r in v.rows}
+    for pid, _t, _o, _r, _p, oc, note in plants:
+        res.add(pid, oc, str(rows[pid].outcome), note)
+
+
+# ------------------------------------------------------------ the known lane
+
+def part_known(res):
+    """Rows as runner.known_run builds them (the catalog's tolerance), judged on planted records."""
+    spec = known_run.build_spec(tools=("networkx",), graphs={"known_cycle_n8", "known_single"})
+    by = {(r["graph"], r["entry"]): r for r in spec["rows"]}
+    exact, unit, undef = by[("known_cycle_n8", "closeness")], by[("known_cycle_n8", "pagerank")], \
+        by[("known_single", "density")]
+    plants = [("K0", exact, 0, None, None, "mismatch.value", "tol 0 row, one ulp off"),
+              ("K2", unit, 0, 2.0, None, "mismatch.value", "tol 1e-12 row, 2 x tol off"),
+              ("KH", unit, 0, 0.5, None, "match", "tol 1e-12 row, half tol off"),
+              ("KU", undef, None, None, 7, "mismatch.shape", "undefined answer, NaN of another length")]
+    blobs = {}
+    for pid, row, i, k, nanlen, oc, note in plants:
+        ref = [float(x) for x in row["ref"]["value"]]
+        if nanlen is not None:
+            ours = [float("nan")] * nanlen
+        else:
+            ours = list(ref)
+            ours[i] = tol_value(ref[i], row["tol"], k)
+        s = {"tools": spec["tools"], "graphs": spec["graphs"],
+             "rows": [dict(row, id=pid, documented=None, documented_value=None, allow_unsupported=False)]}
+        plan = planmod.expand(s, {})
+        j = plan.judgements[0]
+        name = schema.values_digest(ours)
+        blobs[name] = ours
+        rec = {"key": j.subject, "status": "ok", "detail": "", "value": {"len": len(ours), "blob": name}}
+        v = judgemod.judge(plan, {j.subject: rec}, blobs.get, {})
+        res.add(pid, oc, str(v.rows[0].outcome), note)
 
 
 def _git(repo, *args):
@@ -161,7 +310,7 @@ def key_variants(tmp, cfg):
 
     def key(spec=None, tool="t", settings=None, candidate=None):
         s = copy.deepcopy(spec or spec0)
-        s["rows"] = [{"id": "k", "tool": tool, "graph": "g6", "entry": "degree", "lane": "verify",
+        s["rows"] = [{"id": "k", "tool": tool, "graph": "g6", "entry": "degree", "lane": "verify", "judge": "none",
                       "settings": settings or {}}]
         return planmod.expand(s, host, candidate=candidate).cells[0].key
 
@@ -252,6 +401,10 @@ def main(only=None, verbose=False):
     res = Result()
     try:
         part_faults(tmp, cfg, res, set(only) if only else None, emit)
+        if only is None or any(p.startswith("V") for p in only):
+            part_verify(tmp, cfg, res, emit)
+        if only is None or any(p.startswith("K") for p in only):
+            part_known(res)
         keys = {}
         if only is None or {"P16", "F16"} & set(only):
             keys = part_keys(tmp, cfg, res)

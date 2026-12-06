@@ -33,9 +33,21 @@ class KnownRunSpec(unittest.TestCase):
         n = len(tomllib.load(open(known_run.CAT + "/known.toml", "rb"))["known"])
         spec = known_run.build_spec(cand=candidate.load(EXAMPLE))
         self.assertEqual(sum(1 for r in spec["rows"] if r["lane"] == "known"), 2 * n)
-        self.assertEqual(sum(1 for r in spec["rows"] if r.get("canary")), 3)
+        self.assertEqual(sum(1 for r in spec["rows"] if r.get("canary")), len(known_run.CANARIES))
+        self.assertEqual(spec["unplanted"], [])
         docs = {r["id"] for r in spec["rows"] if r.get("documented")}
         self.assertIn("candidate/known_single/density", docs)
+
+    def test_the_candidate_rows_are_held_to_the_committed_shape(self):
+        cand = candidate.load(EXAMPLE)
+        self.assertEqual(known_run.shape_problems(cand, known_run.build_spec(tools=(), cand=cand)), [])
+        cand.known_entries = {k: v for k, v in cand.known_entries.items() if k != "degree"}
+        self.assertTrue(known_run.shape_problems(cand, known_run.build_spec(tools=(), cand=cand)))
+
+    def test_documented_declarations_carry_the_value_they_hold(self):
+        spec = known_run.build_spec(cand=candidate.load(EXAMPLE))
+        held = {r["id"]: r["documented_value"] for r in spec["rows"] if r.get("documented")}
+        self.assertEqual(held, {"networkx/known_single/density": [0.0], "candidate/known_single/density": [0.0]})
 
     def test_candidate_rows_follow_its_entry_map(self):
         cand = candidate.load(EXAMPLE)
@@ -71,8 +83,10 @@ class KnownRunBoth(unittest.TestCase):
         self.assertEqual(set(counts["candidate"]), {"match"})
         self.assertEqual((v.required, v.judged), (len(recs), len(recs)))
         canaries = {r.id.split("/")[0]: r.outcome for r in v.rows if r.canary}
-        self.assertEqual(canaries, {"canary-P1": "mismatch.value", "canary-P3": "mismatch.shape",
-                                    "canary-P5": "blocked:wrong_input"})
+        self.assertEqual(canaries, {"canary-P1": "mismatch.value", "canary-P1H": "match",
+                                    "canary-P0": "mismatch.value", "canary-P3": "mismatch.shape",
+                                    "canary-P5": "blocked:wrong_input", "canary-P5M": "blocked:wrong_input",
+                                    "canary-P5D": "blocked:wrong_input"})
         self.assertTrue(v.passed, v.summary_lines())
 
 

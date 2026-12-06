@@ -74,9 +74,14 @@ tag (`YYYY.MM.N`) and never rebuilt: `refpack-TAG.tar.zst` (test graphs,
 manifests, goldens, `rows.tsv` with one line per fixture, entry and oracle,
 `expect.toml` with row counts, `PACK.json`, `FILES.sha256`) and
 `harness-TAG.tar.zst` (the oracle scripts of the same tree), each with a
-`.sha256` file. Builds are reproducible; `scripts/refpack.py` builds and
-checks them, and the `packs` workflow builds each tag twice, compares the
-bytes and publishes the release.
+`.sha256` file. From 2026.12.2 on a third asset, `runner-TAG.tar.zst`, holds
+the judge of the same commit: `runner/` and `examples/candidate-networkx/`
+with `RUNNER.json` and `FILES.sha256`; `PACK.json` names it (`runner_asset`)
+and records its sha256 (`runner_sha256`). Extracted into an empty directory
+it runs `python3 -m runner selftest` and the example on its own. Builds are
+reproducible; `scripts/refpack.py` builds and checks them, and the `packs`
+workflow builds each tag twice, compares the bytes, runs the selftest and the
+example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install -r packs/requirements.txt
@@ -93,22 +98,63 @@ judge, a selftest of planted faults, and the known-answer catalog. A candidate
 is a directory passed as `--candidate DIR` (`candidate.toml` with the command
 to start, `entries.toml` mapping manifest entries to the candidate's own call
 specs, and `expect/` with the facts about it: pins of rows that are not
-value-checked, reasons, row counts). `examples/candidate-networkx/` is a
+value-checked, reasons, row counts, a waiver budget). `examples/candidate-networkx/` is a
 complete example. Python 3.12 or later; dependencies in `runner/requirements.txt`.
 
 ```sh
 python3 -m runner selftest                                   # every planted fault at its exact outcome
-python3 -m runner known --candidate examples/candidate-networkx
+python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256>
+    --base BASE --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256> --out EMPTY_DIR
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --write-expect       # write expect/rows.toml
-python3 -m runner verify --candidate DIR --mutate             # what the judge cannot see
+python3 -m runner verify --candidate DIR --mutate [all|one]   # what the judge cannot see
 ```
 
-Gate mode reads references only from a pack checked against its sha256,
-refuses filters, plants eight canaries (each must come out at the exact outcome
-it was planted for) and holds the plan to the candidate's `expect/rows.toml`.
+Gate mode reads references only from a pack checked against its sha256 and
+judges them from memory, refuses filters, `--pin`, `--write-expect` and a
+non-empty `--out`, plants thirteen canaries (each must come out at the exact
+outcome it was planted for: values at twice and at half their row's
+tolerance, a dropped value, a load report that loses a node, an edge or its
+degree digest, and the one-sided, partial, waived and undefined rows' faults)
+and holds the plan to the candidate's `expect/rows.toml`. What the gate is held
+to (`pin.toml`, `entries.toml`, `expect/`) is read from a protected copy,
+`--base BASE` (the merge base's copy of the candidate directory); the gate fails,
+naming each file, when the candidate's own copies differ. A change to them goes
+through `--accept-expect-change`, which prints their diff for a human to review,
+and `expect/budget.toml` caps the rows of each class that is not value-checked.
+
+Pins. A row that is not value-checked (declared undefined, waived, or a partial
+table with an unpublished entry) is held by its pin in `expect/pins.tsv`, which
+`--pin` writes. A pin of up to 4,096 values and 64 KiB written out holds the
+vector itself (`values`, the repr of each value), compared at the row's
+tolerance. A longer vector (an enumeration of cliques, k-plexes or cycles can
+run to megabytes) is pinned by its length and the sha256 of its exact encoding
+(`sha256 LENGTH:DIGEST`: float.hex of each value, NaN and infinities spelt out,
+-0.0 as 0), so any change to it, one ulp included, is drift: stricter than the
+tolerance, and the file stays small. Either form reads back; a changed value or
+relation fails as drift until it is looked at and re-pinned.
+
+## Workflow artifacts
+
+Artifacts of this repository's workflow runs are taken only through
+`scripts/artifact.py`:
+
+```sh
+python3 scripts/artifact.py fetch RUN_ID ARTIFACT_NAME --out FRESH_DIR [--allow-failed]
+```
+
+It refuses a run from a fork, a run started by a pull request (or any event
+but push, schedule and workflow_dispatch), a workflow outside its list and,
+without `--allow-failed`, a run that did not succeed. It checks the zip against
+the line `artifact-sha256 NAME HEX` that the uploading job prints into its log,
+and unpacks plain files only (no links, no paths that leave the directory,
+size caps, no execute bits) into a fresh directory outside any repository,
+checking `FILES.sha256` where the artifact has one. What it unpacks is data:
+nothing from an artifact is ever run, and readers of packs parse data only. A
+workflow that uploads an artifact prints that line after the upload; the
+`artifact-rule` workflow fails when any other way of downloading artifacts
+appears in the repository.
 
 ## Cite
 

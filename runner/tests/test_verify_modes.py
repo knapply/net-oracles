@@ -7,6 +7,7 @@ import unittest
 from runner import references as refs, schema, verify
 
 NAN = float("nan")
+INF = math.inf
 
 
 class ModeTests(unittest.TestCase):
@@ -79,8 +80,27 @@ class OrderedTests(unittest.TestCase):
         self.assertEqual(verify.ordered_outcome("le", [3.0], [4.0], tol)[0], "match")
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0], tol)[0], "mismatch.value")
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0, 1.0], tol)[0], "mismatch.shape")
-        self.assertEqual(verify.ordered_outcome("ge", [NAN], [NAN], tol)[0], "match")
         self.assertEqual(verify.ordered_outcome("ge", [NAN], [1.0], tol)[0], "mismatch.value")
+        # M2: a one-sided row needs finite values on both sides
+        for a, b in ((NAN, NAN), (INF, 4.0), (-INF, 4.0), (4.0, INF), (INF, INF)):
+            for mode in ("ge", "le"):
+                self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol)[0], "mismatch.value", (mode, a, b))
+
+    def test_the_other_side_of_a_bound(self):
+        tol = {"abs": 0.0, "rel": 1e-9}
+        other = {"abs": 1.0, "rel": 0.0}
+        self.assertEqual(verify.ordered_outcome("ge", [4.5], [4.0], tol, other)[0], "match")
+        self.assertEqual(verify.ordered_outcome("ge", [5.5], [4.0], tol, other)[0], "mismatch.value")
+        self.assertEqual(verify.ordered_outcome("le", [3.5], [4.0], tol, other)[0], "match")
+        self.assertEqual(verify.ordered_outcome("le", [2.5], [4.0], tol, other)[0], "mismatch.value")
+        self.assertEqual(verify.ordered_outcome("ge", [1e9], [4.0], tol)[0], "match")
+
+    def test_one_sided_rows_are_their_own_class(self):
+        meta = {"decl": None, "special": "ge", "has_golden": True, "waiver": None}
+        out = verify.settle(meta, [5.0], [4.0], {"abs": 0.0, "rel": 0.0}, None, None)
+        self.assertEqual((out[0], out[2]), ("match", verify.ONE_SIDED))
+        self.assertNotIn(verify.ONE_SIDED, verify.VALUE_CLASSES)
+        self.assertIn(verify.ONE_SIDED, verify.NOT_VALUE_CHECKED)
 
     def test_partial_compares_the_published_entries(self):
         tol = {"abs": 0.0, "rel": 1e-9}
@@ -107,7 +127,7 @@ class ReferenceDirTests(unittest.TestCase):
         with open(os.path.join(d, "golden", "x.csv"), "w") as f:
             f.write("value\n1\n")
         with open(os.path.join(d, "PACK.json"), "w") as f:
-            json.dump({"schema": 1, "version": "t", "harness_commit": "0" * 40}, f)
+            json.dump({"schema": 1, "kind": "refpack", "version": "t", "harness_commit": "0" * 40}, f)
         import hashlib
         listing = {}
         for rel in ("golden/x.csv", "PACK.json"):

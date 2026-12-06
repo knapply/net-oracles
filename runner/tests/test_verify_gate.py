@@ -1,12 +1,18 @@
 """The verify lane as a gate: each test plants one way the lane could pass a wrong candidate and
 checks that it fails. Pure functions and synthetic files only; no candidate and no goldens."""
+import contextlib
+import io
+import json
 import math
 import os
+import shutil
 import tempfile
 import unittest
 
-from runner import judge as judgemod, plan as planmod, references as refs, verify
+from runner import config, judge as judgemod, plan as planmod, references as refs, verify
 from runner.schema import Outcome
+
+EXAMPLE = os.path.join(config.REPO, "examples", "candidate-networkx")
 
 INF, NAN = math.inf, math.nan
 TOL0 = {"abs": 0.0, "rel": 0.0}
@@ -61,13 +67,13 @@ class OrderedInfinityTests(unittest.TestCase):
             self.assertEqual(verify.ordered_outcome("ge", [1.0], [INF], tol)[0], Outcome.mismatch_value)
             self.assertEqual(verify.ordered_outcome("le", [1.0], [-INF], tol)[0], Outcome.mismatch_value)
 
-    def test_infinity_on_the_right_side_or_equal_matches(self):
+    def test_any_infinity_in_a_one_sided_row_is_a_mismatch(self):
+        # M2: an infinity on the bound's own side used to match, so +inf passed every ge row
         for tol in (TOL0, TOL9):
-            self.assertEqual(verify.ordered_outcome("ge", [INF], [5.0], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("le", [-INF], [5.0], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("ge", [INF], [INF], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("le", [-INF], [-INF], tol)[0], Outcome.match)
-            self.assertEqual(verify.ordered_outcome("ge", [-INF], [-INF], tol)[0], Outcome.match)
+            self.assertEqual(verify.ordered_outcome("ge", [INF], [5.0], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("le", [-INF], [5.0], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("ge", [INF], [INF], tol)[0], Outcome.mismatch_value)
+            self.assertEqual(verify.ordered_outcome("le", [-INF], [-INF], tol)[0], Outcome.mismatch_value)
 
 
 class FlattenTests(unittest.TestCase):
@@ -111,19 +117,74 @@ class DeclaredFileTests(unittest.TestCase):
 class GateTests(unittest.TestCase):
     """The gate refuses filters and holds the plan to a committed shape."""
 
-    def test_gate_refuses_filters(self):
-        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64]
+    def test_gate_refuses_filters_and_writes(self):
+        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64, "--base", "b"]
+        # M3: --pin and --write-expect rewrite what the gate is held to
         for extra in (["--fixtures", "karate"], ["--entries", "^degree"], ["--no-canaries"], ["--refs", "/x"],
-                      ["--mutate"]):
-            with self.assertRaises(SystemExit) as c:
+                      ["--mutate"], ["--pin"], ["--write-expect"]):
+            with self.assertRaises(SystemExit) as c, contextlib.redirect_stderr(io.StringIO()):
                 verify.main(["--candidate", "c", "--gate"] + pack + extra)
-            self.assertEqual(c.exception.code, 2)
+            self.assertEqual(c.exception.code, 2, extra)
 
-    def test_gate_reads_only_a_pinned_pack(self):
-        for args in ([], ["--pack", "p.tar.zst"], ["--pack-sha256", "0" * 64]):
+    def test_gate_needs_a_base_and_an_empty_out(self):
+        d = tempfile.mkdtemp()
+        pack = ["--pack", "p.tar.zst", "--pack-sha256", "0" * 64]
+        with open(os.path.join(d, "left-over"), "w") as f:
+            f.write("x")
+        for extra in ([], ["--base", "b", "--out", d]):
+            with self.assertRaises(SystemExit) as c, contextlib.redirect_stderr(io.StringIO()):
+                verify.main(["--candidate", "c", "--gate"] + pack + extra)
+            self.assertEqual(c.exception.code, 2, extra)
+        for extra in (["--base", "b"], ["--accept-expect-change"]):
+            with self.assertRaises(SystemExit) as c, contextlib.redirect_stderr(io.StringIO()):
+                verify.main(["--candidate", "c"] + pack + extra)
+            self.assertEqual(c.exception.code, 2, extra)
+
+    def test_gate_reads_only_a_pack(self):
+        for args in ([], ["--pack-sha256", "0" * 64]):
             with self.assertRaises(SystemExit) as c:
                 verify.main(["--candidate", "c", "--gate"] + args)
             self.assertEqual(c.exception.code, 2)
+
+    def test_gate_needs_the_candidates_pin(self):
+        d = tempfile.mkdtemp()
+        cand = os.path.join(d, "cand")
+        shutil.copytree(EXAMPLE, cand)
+        os.remove(os.path.join(cand, "pin.toml"))
+        base = os.path.join(d, "base")
+        shutil.copytree(cand, base)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = verify.main(["--candidate", cand, "--gate", "--pack", os.path.join(d, "p.tar.zst"),
+                              "--out", os.path.join(d, "out"), "--base", base])
+        self.assertEqual(rc, 2)
+        self.assertIn("pin.toml", out.getvalue())
+
+    def test_a_pack_is_held_to_the_pin(self):
+        d = tempfile.mkdtemp()
+        for sub in ("fixtures", "manifest", "golden"):
+            os.makedirs(os.path.join(d, sub))
+        pin = {"tag": "2026.12.1", "commit": "a" * 40, "refpack_sha256": "b" * 64}
+        with open(os.path.join(d, "PACK.json"), "w") as f:
+            json.dump({"schema": refs.PACK_SCHEMA, "kind": "refpack", "version": "2026.12.1",
+                       "harness_commit": "a" * 40}, f)
+        self.assertEqual(refs.pin_problems(d, pin, "b" * 64), [])
+        self.assertTrue(refs.pin_problems(d, pin, "c" * 64))
+        self.assertTrue(refs.pin_problems(d, dict(pin, tag="2026.12.2"), "b" * 64))
+        self.assertTrue(refs.pin_problems(d, dict(pin, commit="c" * 40), "b" * 64))
+        self.assertTrue(refs.pin_problems(d, {"tag": "2026.12.1"}, "b" * 64))
+
+    def test_a_pack_without_its_markers_is_refused(self):
+        d = tempfile.mkdtemp()
+        for sub in ("fixtures", "manifest", "golden"):
+            os.makedirs(os.path.join(d, sub))
+        self.assertEqual(refs.check_dir(d), [])
+        bad = refs.check_dir(d, pack=True)
+        self.assertTrue(any("PACK.json" in x for x in bad) and any("FILES.sha256" in x for x in bad), bad)
+        with open(os.path.join(d, "PACK.json"), "w") as f:
+            json.dump({"schema": refs.PACK_SCHEMA, "kind": "refpack"}, f)
+        self.assertTrue(refs.check_dir(d, pack=True))
+        self.assertTrue(refs.check_dir(d))
 
     def test_a_pack_with_another_digest_is_refused(self):
         d = tempfile.mkdtemp()

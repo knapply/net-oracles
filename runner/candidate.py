@@ -1,17 +1,30 @@
 """A candidate implementation: a directory outside the runner, passed as --candidate DIR.
 
+    pin.toml         the reference pack the candidate is gated against: tag, commit,
+                     refpack_sha256 (and harness_sha256); verify --gate requires it
     candidate.toml   name, protocol = 1, cmd = [...], optional version (a pin the
                      adapter's hello must report), build (an id hello must report
                      as `build`), env (extra variables for the child), threads
     entries.toml     [verify]: manifest entry key -> call spec the adapter understands
                      [known]:  known-answer entry -> call spec
     expect/          facts about this candidate, written by the runner's own modes:
-                     pins.tsv       value digests of rows that are not value-checked (--pin)
+                     pins.tsv       the vectors of rows that are not value-checked (--pin)
                      reasons.toml   why a declared-undefined row differs from its golden
                      documented.toml per-cell waivers: {fixture, measure, oracle, reason}
                      rows.toml      per fixture: row count and digest of row ids (--write-expect)
                      known.toml     declarations against the known answers ({graph, measure,
-                                    kind = documented | unsupported, reason})
+                                    kind = documented | unsupported, reason, and for
+                                    documented the candidate's value it is held to})
+                     known_rows.toml the known lane's candidate rows: count and digest of
+                                    their ids (runner known --write-expect)
+                     budget.toml    the most rows of each class that is not value-checked
+                                    ([verify] and [known]) the gate allows
+
+What the gate is held to (pin.toml, entries.toml and everything under expect/) can be anchored to
+a protected copy (`--base DIR`, see anchor_differences): the runner then reads those files from the
+copy and fails, naming each difference, when the candidate's own copies differ. A change to them
+goes through `--accept-expect-change`, which prints the diff for a human to review. expect/budget.toml
+caps the rows of each waiver class (budget_problems).
 
 `cmd` is started once per (candidate, graph) with a scrubbed environment and speaks the
 adapter protocol (hello, load, call, fetch, calib) as JSON lines on stdin and stdout; `{dir}`
@@ -21,6 +34,7 @@ computes a reference in the candidate's process.
 The subject key of a candidate's cells covers its build id and every file of the directory
 but expect/, so editing the adapter or the entry map never reuses an old record.
 """
+import difflib
 import hashlib
 import json
 import os
@@ -62,7 +76,13 @@ class Candidate:
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
         self.expect = os.path.join(self.dir, "expect")
+        try:
+            with open(os.path.join(self.dir, "pin.toml"), "rb") as f:
+                self.pin = tomllib.load(f)
+        except FileNotFoundError:
+            self.pin = None
         self.subject_key = schema.digest_of(["candidate", self.name, self.build, self._files_digest()])
+        self.anchored = None
 
     def _files_digest(self):
         out = []
@@ -77,12 +97,27 @@ class Candidate:
     def expect_path(self, name):
         return os.path.join(self.expect, name)
 
+    def anchor(self, base):
+        """Read what the gate is held to from the protected copy `base` (its pin.toml, entries.toml
+        and expect/), not from the candidate directory. The caller has checked that the two agree
+        (anchor_differences); reading the copy keeps a candidate process that rewrites its own
+        directory during the run from changing what it is judged against."""
+        base = os.path.abspath(base)
+        self.anchored = base
+        ent = _toml(os.path.join(base, "entries.toml")) or {}
+        self.verify_entries = dict(ent.get("verify", {}))
+        self.known_entries = dict(ent.get("known", {}))
+        self.pin = _toml(os.path.join(base, "pin.toml"))
+        self.expect = os.path.join(base, "expect")
+
     def tool(self, build=None):
-        """The candidate as a plan tool. `build`: an id the adapter's hello must report."""
+        """The candidate as a plan tool. `build`: an id the adapter's hello must report; it is part
+        of the subject key."""
+        b = build if build is not None else self.build
         t = {"kind": "candidate", "cmd": list(self.cmd), "version": self.version, "env_lock": "candidate",
-             "image": "none", "subject_key": self.subject_key, "env": dict(self.env)}
-        if build is not None or self.build is not None:
-            t["build"] = build if build is not None else self.build
+             "image": "none", "subject_key": schema.digest_of([self.subject_key, b]), "env": dict(self.env)}
+        if b is not None:
+            t["build"] = b
         return t
 
     def fault_tool(self, fault, build=None):
@@ -95,3 +130,115 @@ class Candidate:
 
 def load(path):
     return Candidate(path)
+
+
+def _toml(path):
+    try:
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    except FileNotFoundError:
+        return None
+
+
+# ------------------------------------------------------------ the anchor
+
+ANCHORED = ("pin.toml", "entries.toml", "expect")
+
+
+def anchored_files(d):
+    """{relative path: bytes} of what the gate is held to in directory `d`: pin.toml, entries.toml
+    and every file under expect/ (none skipped: a stray file there is a difference too)."""
+    out = {}
+    for name in ANCHORED:
+        p = os.path.join(d, name)
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                out[name] = f.read()
+        elif os.path.isdir(p):
+            for root, dirs, files in os.walk(p):
+                dirs.sort()
+                for fn in sorted(files):
+                    fp = os.path.join(root, fn)
+                    with open(fp, "rb") as f:
+                        out[os.path.relpath(fp, d)] = f.read()
+    return out
+
+
+def anchor_differences(cand_dir, base_dir):
+    """[(path, how)] where the candidate's anchored files differ from the protected copy's: how is
+    `added` (only in the candidate), `removed` (only in the copy) or `changed`."""
+    if not os.path.isdir(base_dir):
+        raise CandidateError(f"--base {base_dir}: not a directory")
+    a, b = anchored_files(cand_dir), anchored_files(base_dir)
+    out = []
+    for p in sorted(set(a) | set(b)):
+        if p not in b:
+            out.append((p, "added"))
+        elif p not in a:
+            out.append((p, "removed"))
+        elif a[p] != b[p]:
+            out.append((p, "changed"))
+    return out
+
+
+def anchor_diff_text(cand_dir, base_dir):
+    """A unified diff of the anchored files, protected copy (a/) against the candidate (b/): the
+    waivers, pins, reasons, budget, row shapes, entry map and pack pin a human reviews before
+    --accept-expect-change."""
+    a, b = anchored_files(base_dir), anchored_files(cand_dir)
+    out = []
+    for p in sorted(set(a) | set(b)):
+        if a.get(p) == b.get(p):
+            continue
+        old = a.get(p, b"").decode("utf-8", "replace").splitlines(keepends=True)
+        new = b.get(p, b"").decode("utf-8", "replace").splitlines(keepends=True)
+        out += difflib.unified_diff(old, new, "a/" + p if p in a else "/dev/null", "b/" + p if p in b else "/dev/null")
+    return "".join(x if x.endswith("\n") else x + "\n" for x in out)
+
+
+# ------------------------------------------------------------ the waiver budget
+
+BUDGET_FILE = "budget.toml"
+
+
+def load_budget(cand):
+    """expect/budget.toml as {lane: {class: count}}, or None when there is none."""
+    b = _toml(cand.expect_path(BUDGET_FILE))
+    if b is None:
+        return None
+    return {lane: {str(k): int(v) for k, v in (b.get(lane) or {}).items()} for lane in ("verify", "known")}
+
+
+def budget_problems(budget, lane, counts, required=True):
+    """The classes of `counts` ({class: n}) over their cap in expect/budget.toml [lane]; a class the
+    budget does not name has a cap of 0. No budget fails when `required`."""
+    if budget is None:
+        return [f"expect/{BUDGET_FILE}: no waiver budget (the most rows of each class the gate allows)"] \
+            if required else []
+    caps = budget.get(lane, {})
+    return [f"expect/{BUDGET_FILE}: [{lane}] {cls} = {n} rows, the budget allows {caps.get(cls, 0)}"
+            for cls, n in sorted(counts.items()) if n > caps.get(cls, 0)]
+
+
+def apply_anchor(cand, base, accept=False, emit=print):
+    """Hold `cand` to the protected copy `base`. Returns the anchor problems (each a difference;
+    empty when the copies agree, after which the candidate reads the copy's files). With `accept`
+    the differences are printed as a diff for review and the candidate's own files are used: the
+    explicit, separately reviewed way to change what the gate is held to."""
+    diffs = anchor_differences(cand.dir, base)
+    if not diffs:
+        cand.anchor(base)
+        if accept:
+            emit("accept-expect-change: the anchored files equal the protected copy; nothing to accept")
+        return []
+    if accept:
+        emit("=" * 72)
+        emit(f"ACCEPTING A CHANGE TO WHAT THE GATE IS HELD TO ({len(diffs)} files differ from {base}).")
+        emit("A human must review this diff of waivers, pins, reasons, budget, row shapes, entries and pin:")
+        for p, how in diffs:
+            emit(f"  {how:<8} {p}")
+        emit(anchor_diff_text(cand.dir, base).rstrip("\n"))
+        emit("=" * 72)
+        return []
+    return [f"anchor: {p} {how} against the protected copy ({base}); a change to what the gate is held to "
+            "needs --accept-expect-change and a review of its diff" for p, how in diffs]

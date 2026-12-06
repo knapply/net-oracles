@@ -197,8 +197,28 @@ class RunTests(unittest.TestCase):
             st.put(rec)
             ex, _ = self.execute(plan, st, "o2", audit_fraction=1.0)
             self.assertEqual([r["fields"] for r in ex.audit_rows], [["value.digest"]])
+            # the audit cannot be switched off: a fraction of 0 still re-executes a cached record
             ex, _ = self.execute(self.plan([self.row("a")]), st, "o3", audit_fraction=0)
-            self.assertEqual(ex.audit_rows, [])
+            self.assertEqual([r["fields"] for r in ex.audit_rows], [["value.digest"]])
+
+    def test_a_candidate_cell_is_never_cached(self):
+        s = copy.deepcopy(self.spec)
+        s["tools"]["cand"] = dict(s["tools"]["clean"], kind="candidate", subject_key="c" * 64)
+        with storemod.Store(os.path.join(self.tmp, "st")) as st:
+            plan = self.plan([self.row("a", tool="cand")], s)
+            _, r1 = self.execute(plan, st, "o1")
+            _, r2 = self.execute(plan, st, "o2")
+            self.assertEqual((r1[0]["run"]["cache"], r2[0]["run"]["cache"]), ("miss", "miss"))
+            self.assertIsNone(st.get(plan.cells[0].key))
+
+    def test_a_blob_edited_on_disk_is_refused(self):
+        ex, (r,) = self.execute(self.plan([self.row("a")]))
+        name = r["value"]["blob"]
+        ex.mem_blobs.clear()
+        self.assertIsNotNone(ex.blob_getter()(name))
+        with open(os.path.join(ex.out_dir, "blobs", name + ".json"), "w") as f:
+            f.write("[9.0,9.0,9.0,9.0,9.0,9.0]")
+        self.assertIsNone(ex.blob_getter()(name))
 
     def test_large_fetch_uses_a_binary_file(self):
         src = os.path.join(self.tmp, "big.py")

@@ -14,6 +14,10 @@ from runner import schema
 from runner.schema import Outcome, Status, blocked, no_verdict
 
 DEFAULT_TOL = {"abs": 0.0, "rel": 1e-9}
+# Failing outcomes of a waived cell (the verify lane's pins use the same names).
+DRIFT = "drift"                # the value left the one it was declared or pinned with
+STALE_WAIVER = "stale_waiver"  # a waived cell now matches, or a cell declared unsupported answers
+UNPINNED = "unpinned"          # a waived cell with no value to hold it to
 
 
 @dataclasses.dataclass
@@ -30,12 +34,11 @@ class Row:
 
     @property
     def klass(self):
-        """pass | FAIL | INFRA. A canary that names its outcome (`expect`) passes only at that
-        outcome; one that names none passes when it was flagged at all."""
-        if self.canary and self.expect:
-            return "pass" if self.outcome == self.expect else "FAIL"
-        if self.canary and self.outcome not in (Outcome.harness_hole, Outcome.missing):
-            return "pass"
+        """pass | FAIL | INFRA. A canary passes only at the outcome it names (`expect`); one that
+        names none fails, since "flagged somehow" would let a crash or a missing tool count as
+        the fault being seen."""
+        if self.canary:
+            return "pass" if self.expect and self.outcome == self.expect else "FAIL"
         return schema.classify(self.outcome, self.allow_unsupported)
 
 
@@ -48,7 +51,8 @@ class Verdict:
 
     @property
     def passed(self):
-        return self.required == self.judged and all(r.klass == "pass" for r in self.rows)
+        """Every planned row judged and passing; a run that planned no row passes nothing."""
+        return self.required > 0 and self.required == self.judged and all(r.klass == "pass" for r in self.rows)
 
     def summary_lines(self):
         out = []
@@ -57,8 +61,8 @@ class Verdict:
                 out.append(f"{r.klass} {r.id}: {r.outcome}" + (f" ({r.detail})" if r.detail else ""))
         canaries = [r for r in self.rows if r.canary]
         if canaries:
-            flagged = sum(1 for r in canaries if r.outcome != Outcome.harness_hole)
-            out.append(f"canaries flagged {flagged} of {len(canaries)}")
+            exact = sum(1 for r in canaries if r.klass == "pass")
+            out.append(f"canaries at their planted outcome {exact} of {len(canaries)}")
         out.append(f"required {self.required}, judged {self.judged}")
         out.append("gate " + ("passes" if self.passed else "fails"))
         return out
@@ -74,6 +78,30 @@ def _eq(a, b, tol):
     if math.isinf(a) or math.isinf(b):
         return False
     return abs(a - b) <= tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))
+
+
+def tolerance_at(b, tol):
+    """The judge's tolerance for a value next to the reference value `b` (_eq), when the other
+    value lies farther from zero than `b`: abs + rel * |x| + unit_rel * max(1, |b|)."""
+    return tol.get("abs", 0.0), tol.get("rel", 0.0), tol.get("unit_rel", 0.0) * max(1.0, abs(b))
+
+
+def planted(b, tol, k):
+    """The value at k times the judge's tolerance from the finite reference value `b`, moved away
+    from zero: with x = b + s d and |x| = |b| + d, the tolerance of _eq(x, b) is
+    T = abs + rel (|b| + d) + unit_rel max(1, |b|), and d = k T gives
+    d = k (abs + rel |b| + unit_rel max(1, |b|)) / (1 - k rel). k = 2 must be a mismatch and
+    k = 0.5 a match (selftest and the canaries); None when the tolerance is zero (nothing to plant)
+    or too wide to plant (k rel >= 0.5)."""
+    a, r, u = tolerance_at(b, tol)
+    if not (math.isfinite(b) and a >= 0 and r >= 0 and u >= 0) or k * r >= 0.5:
+        return None
+    base = a + r * abs(b) + u
+    if base <= 0:
+        return None
+    d = k * base / (1 - k * r)
+    x = b + d if b >= 0 else b - d
+    return x if x != b and math.isfinite(x) else None
 
 
 def _same(a, b, tol):
@@ -234,7 +262,9 @@ def _judge_one(j, by_key, blobs, cfg):
     if subj is None:
         return mk(Outcome.missing, "no record for the planned cell")
     if j.kind == "none":
-        return mk(Outcome.match if subj["status"] == Status.ok else blocked(subj["status"]), subj["detail"])
+        # a records-only row compares nothing, so it can never pass a gate
+        return mk(Outcome.missing if subj["status"] == Status.ok else blocked(subj["status"]),
+                  "the row declares no comparison (judge none)")
     if j.kind == "bench":
         base = by_key.get(j.baseline) if j.baseline else None
         if j.baseline and base is None:
@@ -244,6 +274,8 @@ def _judge_one(j, by_key, blobs, cfg):
     # verify and known
     if subj["status"] != Status.ok:
         return mk(blocked(subj["status"]), subj["detail"])
+    if j.kind == "known" and j.allow_unsupported and not j.canary:
+        return mk(STALE_WAIVER, "declared unsupported, but the tool answers: drop the declaration")
     ref_vals, others = None, []
     if j.ref is None:
         return mk(Outcome.missing, "no reference declared")
@@ -263,11 +295,38 @@ def _judge_one(j, by_key, blobs, cfg):
             orec = by_key.get(o["cell"])
             others.append(_values(orec, blobs) if orec is not None and orec["status"] == Status.ok else None)
     ours = _values(subj, blobs)
-    if j.undefined and ours is not None and ours and all(v != v for v in ours):
-        return mk(Outcome.undefined, "the reference gives no answer here and the tool agrees (NaN)")
     if ours is None or ref_vals is None:
-        return mk(blocked(Status.garbage), "value blob missing or corrupt")
+        return mk(blocked(Status.garbage), "value blob missing or corrupt"
+                  + (" (reference)" if ref_vals is None else ""))
+    # NaN of the reference's length; a reference with no vector at all (a verify row declared
+    # undefined with no golden: an empty vector) leaves the row to verify's pins
+    if j.undefined and ours and all(v != v for v in ours) and (len(ours) == len(ref_vals) or not ref_vals):
+        return mk(Outcome.undefined, "the reference gives no answer here and the tool agrees (NaN)")
     outcome, detail = compare(ours, ref_vals, others, _tol(j))
+    if j.kind == "known" and j.documented and not j.canary:
+        return _held(j, mk, ours, outcome, detail)
     if outcome != Outcome.match and j.documented:
         return mk(Outcome.documented, j.documented)
     return mk(outcome, detail)
+
+
+def _held(j, mk, ours, outcome, detail):
+    """A documented known-lane cell is held to the value it was declared with
+    (`documented_value`): that value passes as documented, any other fails as drift, and a value
+    that now matches the known answer fails as stale_waiver, so a waiver never lets a changed
+    value through."""
+    if outcome == Outcome.match:
+        return mk(STALE_WAIVER, "declared documented, but the value matches the known answer: drop the declaration")
+    if j.documented_value is None:
+        return mk(UNPINNED, "a documented cell needs the value it is held to (`value` in its declaration); "
+                            f"now {_preview(ours)} ({outcome} {detail})")
+    held, _ = compare(ours, [float(x) for x in j.documented_value], [], _tol(j))
+    if held != Outcome.match:
+        return mk(DRIFT, f"declared value {_preview(j.documented_value)}, now {_preview(ours)} ({outcome} {detail})")
+    return mk(Outcome.documented, j.documented)
+
+
+def _preview(vals, n=6):
+    vals = list(vals)
+    s = ", ".join(repr(float(v)) for v in vals[:n])
+    return "[" + s + (f", ... {len(vals)} values" if len(vals) > n else "") + "]"

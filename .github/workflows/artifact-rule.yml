@@ -1,0 +1,21 @@
+name: artifact-rule
+
+# Artifacts of workflow runs are downloaded only through scripts/artifact.py: its tests (mocked
+# API, no network) and a scan of the tracked files for any other download path.
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: scripts/artifact.py tests and the scan
+        run: python -m unittest discover -s scripts/tests -p 'test_artifact*.py' -v

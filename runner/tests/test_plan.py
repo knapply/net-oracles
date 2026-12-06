@@ -21,7 +21,7 @@ class PlanTests(unittest.TestCase):
         return pm.expand(s, self.host, candidate="e")
 
     def row(self, **kw):
-        r = {"id": "r", "tool": "clean", "graph": "g6", "entry": "degree", "lane": "verify"}
+        r = {"id": "r", "tool": "clean", "graph": "g6", "entry": "degree", "lane": "verify", "judge": "none"}
         r.update(kw)
         return r
 

@@ -1,8 +1,20 @@
 """`python3 -m runner known`: every row of catalog/known.toml as a `known` lane cell for the
 NetworkX adapter and, with --candidate DIR, for the candidate (the rows whose entry its
-entries.toml [known] table maps), through the real executor and judge, plus three canaries
-(P1, P3, P5) planted around real candidate cells."""
+entries.toml [known] table maps), through the real executor and judge, plus canaries planted
+around real candidate cells (CANARIES): a value 2 times the catalog tolerance away (and one at half
+the tolerance, which must match), one ulp off a value whose tolerance is 0, a value dropped, and a
+load report that loses a node, an edge or its degree digest.
+
+Each row is judged at exactly the catalog's tolerance (abs 0, rel 0, unit_rel = tol). The
+candidate's cells are executed on every run (never served from the store; runner.run.cacheable),
+the cache audit of the reference tools' cells never stops, and the candidate's build id is required
+(candidate.toml `build` or --build), reported by its hello and part of its cells' keys.
+
+`--base DIR` anchors what the lane is held to (expect/known.toml, expect/known_rows.toml,
+expect/budget.toml, entries.toml) to a protected copy, as in `verify --gate`."""
+import hashlib
 import importlib.metadata
+import math
 import os
 import sys
 import tempfile
@@ -14,31 +26,107 @@ from runner import candidate as candmod, config, judge as judgemod, known, plan 
 CAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog")
 REFERENCE_TOOLS = ("networkx",)
 SUBJECT = "candidate"
-CANARIES = (("P1", "known_cycle_n8", "closeness"), ("P3", "known_path_n8", "degree"),
-            ("P5", "known_complete_n7", "degree"))
-CANARY_EXPECT = {"P1": "mismatch.value", "P3": "mismatch.shape", "P5": "blocked:wrong_input"}
+# (pid, graph, measure, fault): SET faults are filled in by canary_fault from the known answer
+CANARIES = (("P1", "known_cycle_n8", "pagerank", "x2"),      # 2 x the catalog tolerance (1e-12) away
+            ("P1H", "known_cycle_n8", "pagerank", "x0.5"),   # half the tolerance away: must match
+            ("P0", "known_cycle_n8", "closeness", "ulp"),    # one ulp off a value of tolerance 0
+            ("P3", "known_path_n8", "degree", "P3"),
+            ("P5", "known_complete_n7", "degree", "P5"),
+            ("P5M", "known_complete_n7", "degree", "P5M"),
+            ("P5D", "known_complete_n7", "degree", "P5D"))
+CANARY_EXPECT = {"P1": "mismatch.value", "P1H": "match", "P0": "mismatch.value", "P3": "mismatch.shape",
+                 "P5": "blocked:wrong_input", "P5M": "blocked:wrong_input", "P5D": "blocked:wrong_input"}
+MUTATIONS = {"all": "MUT", "one": "MUT1"}
+
+
+def known_tol(r):
+    """A catalog row's tolerance as the judge applies it: exactly `tol` per unit (judge._eq), with
+    no absolute or relative slack added."""
+    return {"abs": 0.0, "rel": 0.0, "unit_rel": float(r["tol"])}
+
+
+def canary_fault(kind, r):
+    """Fault options of a canary on catalog row `r`, or None when the row cannot carry it."""
+    if kind in ("P3", "P5", "P5M", "P5D"):
+        return {"fault": kind}
+    vals = [float(x) for x in known.flat(r["value"])]
+    i = next((k for k, x in enumerate(vals) if math.isfinite(x)), None)
+    if i is None:
+        return None
+    tol = known_tol(r)
+    if kind == "ulp":
+        if tol["unit_rel"] != 0:
+            return None
+        v = math.nextafter(vals[i], math.inf)
+    else:
+        v = judgemod.planted(vals[i], tol, float(kind[1:]))
+        if v is None:
+            return None
+    return {"fault": "SET", "index": i, "value": repr(float(v))}
 
 
 def _documented(cand=None):
     """Declarations against the known answers: the reference tools' (catalog/documented.toml) and
-    the candidate's own (expect/known.toml, rows without `tool`)."""
+    the candidate's own (expect/known.toml, rows without `tool`). {(tool, graph, measure): (kind,
+    reason, value)}; a documented row's `value` is the tool's own value, which the cell is held to."""
     with open(os.path.join(CAT, "documented.toml"), "rb") as f:
-        rows = tomllib.load(f).get("documented", [])
-    out = {(r["tool"], r["graph"], r["measure"]): (r.get("kind", "documented"), r["reason"]) for r in rows}
+        rows = [(r["tool"], r) for r in tomllib.load(f).get("documented", [])]
     if cand is not None and os.path.exists(cand.expect_path("known.toml")):
         with open(cand.expect_path("known.toml"), "rb") as f:
-            for r in tomllib.load(f).get("documented", []):
-                out[(SUBJECT, r["graph"], r["measure"])] = (r.get("kind", "documented"), r["reason"])
+            rows += [(SUBJECT, r) for r in tomllib.load(f).get("documented", [])]
+    out = {}
+    for tool, r in rows:
+        value = r.get("value")
+        out[(tool, r["graph"], r["measure"])] = (r.get("kind", "documented"), r["reason"],
+                                                 None if value is None else [float(x) for x in value])
     return out
 
 
 def _decl(doc, tool, row, kind):
-    k, reason = doc.get((tool, row["graph"], row["measure"]), (None, None))
+    k, reason, _v = doc.get((tool, row["graph"], row["measure"]), (None, None, None))
     return reason if k == kind else None
 
 
-def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None):
-    """Rows for each reference tool in `tools` and, given `cand`, for the candidate."""
+def _decl_value(doc, tool, row):
+    k, _r, value = doc.get((tool, row["graph"], row["measure"]), (None, None, None))
+    return value if k == "documented" else None
+
+
+def plan_shape(rows):
+    """The candidate's rows of a known-lane plan: their number and a digest of their ids, so an
+    entry dropped from entries.toml [known] or a catalog row lost cannot shrink `required`
+    silently (expect/known_rows.toml, --write-expect)."""
+    ids = sorted(r["id"] for r in rows if r["tool"] == SUBJECT and r["lane"] == "known")
+    return {"rows": len(ids), "ids": hashlib.sha256("\n".join(ids).encode()).hexdigest()[:16]}
+
+
+def shape_text(shape):
+    return ("# The known lane's candidate rows: their number and a digest of their ids. `runner known\n"
+            "# --candidate` fails when the plan differs. Generated by `python3 -m runner known --candidate\n"
+            "# DIR --write-expect`; do not edit.\n\n"
+            f"rows = {shape['rows']}\nids = \"{shape['ids']}\"\n")
+
+
+def shape_problems(cand, spec):
+    path = cand.expect_path("known_rows.toml")
+    if not os.path.exists(path):
+        return [f"plan: the candidate has no expect/known_rows.toml (python3 -m runner known --candidate DIR "
+                "--write-expect)"]
+    with open(path, "rb") as f:
+        want = tomllib.load(f)
+    have = plan_shape(spec["rows"])
+    if (want.get("rows"), want.get("ids")) != (have["rows"], have["ids"]):
+        return [f"plan: {have['rows']} candidate rows (ids {have['ids']}), expect/known_rows.toml says "
+                f"{want.get('rows')} (ids {want.get('ids')})"]
+    return []
+
+
+def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mutate=False, build=None):
+    """Rows for each reference tool in `tools` and, given `cand`, for the candidate. With `mutate`
+    ("all" or "one", MUTATIONS) the candidate runs behind the mutation fault (every finite value, or
+    one value per vector, v -> v * 1.5 + 7, NaN -> 1) and no canaries are planted. A canary that
+    cannot be planted (its row is outside the graph selection or the candidate's entries) is a
+    failing row, never a silent skip."""
     with open(os.path.join(CAT, "graphs.toml"), "rb") as f:
         cat = tomllib.load(f)
     with open(os.path.join(CAT, "known.toml"), "rb") as f:
@@ -52,10 +140,10 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None):
     spec_tools = {t: v for t, v in spec_tools.items() if t in tools}
     tools = list(spec_tools)
     if cand is not None:
-        spec_tools[SUBJECT] = cand.tool()
+        spec_tools[SUBJECT] = cand.fault_tool({"fault": MUTATIONS[mutate if mutate is not True else "all"]}, build) \
+            if mutate else cand.tool(build)
         tools.append(SUBJECT)
-        for pid, _g, _m in CANARIES:
-            spec_tools["canary_" + pid] = cand.fault_tool({"fault": pid})
+        canaries = canaries and not mutate
     doc = _documented(cand)
     out = []
     lim = {"wall_s": 120.0}
@@ -71,38 +159,53 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None):
                 settings = dict(settings, call=cand.known_entries[r["entry"]])
             out.append({"id": f"{t}/{r['graph']}/{r['measure']}", "tool": t, "graph": r["graph"],
                         "entry": r["entry"], "settings": settings, "lane": "known", "judge": "known",
-                        "ref": ref, "tol": {"unit_rel": float(r["tol"])}, "limits": lim,
+                        "ref": ref, "tol": known_tol(r), "limits": lim,
                         "undefined": r["value"] == "nan",
                         "documented": _decl(doc, t, r, "documented"),
+                        "documented_value": _decl_value(doc, t, r),
                         "allow_unsupported": _decl(doc, t, r, "unsupported") is not None})
+    unplanted = []
     if canaries and cand is not None:
-        for pid, gid, meas in CANARIES:
+        for pid, gid, meas, kind in CANARIES:
             r = next((x for x in rows if x["graph"] == gid and x["measure"] == meas), None)
-            if r is None or gid not in gsel or r["entry"] not in cand.known_entries:
+            fault = canary_fault(kind, r) if r is not None else None
+            if r is None or gid not in gsel or r["entry"] not in cand.known_entries or fault is None:
+                unplanted.append(pid)
                 continue
+            spec_tools["canary_" + pid] = cand.fault_tool(fault, build)
             out.append({"id": f"canary-{pid}/{gid}/{meas}", "tool": "canary_" + pid, "graph": gid,
                         "entry": r["entry"], "settings": dict(r["settings"], call=cand.known_entries[r["entry"]]),
                         "lane": "plant", "judge": "known",
-                        "canary": True, "expect": CANARY_EXPECT[pid], "undefined": False, "ref": {"value": [float(x) for x in known.flat(r["value"])]},
-                        "tol": {"unit_rel": float(r["tol"])}, "limits": lim})
+                        "canary": True, "expect": CANARY_EXPECT[pid], "undefined": False,
+                        "ref": {"value": [float(x) for x in known.flat(r["value"])]},
+                        "tol": known_tol(r), "limits": lim})
     graphs_spec = {gid: {k: v for k, v in g.items() if k not in ("role", "licence")} for gid, g in gsel.items()}
-    return {"tools": spec_tools, "graphs": graphs_spec, "rows": out}
+    return {"tools": spec_tools, "graphs": graphs_spec, "rows": out, "unplanted": unplanted}
 
 
 def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=True, emit=print, quiet=False,
-              cand=None):
-    """Plan, run and judge. Returns (verdict, records, counts)."""
+              cand=None, mutate=False, survivors=None, build=None):
+    """Plan, run and judge. Returns (verdict, records, counts, out_dir). With `mutate`, the
+    candidate's rows that still pass are appended to `survivors` (a list) with the reason they
+    could: `empty` (an empty vector) or `infinite` (only infinities, which the mutation keeps);
+    any other is `unexplained`, a hole in the judge."""
     cfg = cfg or config.load()
     tools = tuple(tools)
-    spec = build_spec(tools, graphs, cand=cand)
+    spec = build_spec(tools, graphs, cand=cand, mutate=mutate, build=build)
     plan = planmod.expand(spec, planmod.host_context(cfg))
     out_dir = out_dir or tempfile.mkdtemp(prefix="runner-known-")
     st = storemod.Store(os.path.join(out_dir, "store") if cache else tempfile.mkdtemp(prefix="runner-nostore-"))
     try:
         ex = runmod.Executor(cfg, st, out_dir=out_dir, emit=(lambda s: None) if quiet else
                              (lambda s: print(s, file=sys.stderr, flush=True)))
-        recs = ex.run(plan, audit_fraction=0.0)
+        recs = ex.run(plan)
         verdict = judgemod.judge(plan, recs, ex.blob_getter(), cfg, ex.audit_rows)
+        for pid in spec["unplanted"]:
+            verdict.rows.append(judgemod.Row(f"canary-{pid}", "known", "harness_hole",
+                                             "not planted: its row is not in this run (graph selection or the "
+                                             "candidate's [known] entries)", canary=True, expect="planted"))
+        if mutate and survivors is not None:
+            survivors += _survivors(plan, recs, verdict, ex.blob_getter())
     finally:
         st.close()
     counts = {}
@@ -115,6 +218,33 @@ def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=
     return verdict, recs, counts, out_dir
 
 
+def _survivors(plan, recs, verdict, blobs):
+    by_key = {r["key"]: r for r in recs} if isinstance(recs, list) else dict(recs)
+    jmap = {j.id: j for j in plan.judgements}
+    out = []
+    for r in verdict.rows:
+        if r.canary or not r.id.startswith(SUBJECT + "/") or r.klass != "pass" or r.outcome.startswith("blocked:"):
+            continue
+        ours = judgemod._values(by_key.get(jmap[r.id].subject), blobs) or []
+        why = "empty" if not ours else "infinite" if all(v != v or abs(v) == float("inf") for v in ours) \
+            else "unexplained"
+        out.append({"id": r.id, "outcome": str(r.outcome), "why": why, "ours": ours[:6]})
+    return out
+
+
+def budget_counts(verdict):
+    """The candidate's known-lane rows per waiver class: documented, and unsupported (declared)."""
+    c = {}
+    for r in verdict.rows:
+        if r.canary or not r.id.startswith(SUBJECT + "/"):
+            continue
+        if r.outcome == "documented":
+            c["documented"] = c.get("documented", 0) + 1
+        elif r.allow_unsupported and r.klass == "pass":
+            c["unsupported"] = c.get("unsupported", 0) + 1
+    return c
+
+
 def main(argv=None, out=None):
     import argparse
     ap = argparse.ArgumentParser(prog="python3 -m runner known")
@@ -122,18 +252,86 @@ def main(argv=None, out=None):
     ap.add_argument("--tools", default=",".join(REFERENCE_TOOLS),
                     help="reference tools (comma-separated; empty for none)")
     ap.add_argument("--candidate", help="a candidate directory: its rows and the canaries around it")
+    ap.add_argument("--build", default=None,
+                    help="the build id the candidate's hello must report (default: candidate.toml build)")
+    ap.add_argument("--base", default=None,
+                    help="a protected copy of the candidate's entries.toml, pin.toml and expect/: read from "
+                         "there, and the run fails when the candidate's copies differ")
+    ap.add_argument("--accept-expect-change", action="store_true",
+                    help="with --base: print the diff of the anchored files for review and use the candidate's")
+    ap.add_argument("--write-expect", action="store_true",
+                    help="write the candidate's expect/known_rows.toml from the plan (no run) and stop")
+    ap.add_argument("--mutate", nargs="?", const="all", choices=sorted(MUTATIONS),
+                    help="the mutation run: the candidate alone behind a fault that changes every finite value "
+                         "(all) or one value per vector (one), v -> v * 1.5 + 7 and NaN -> 1; lists the rows "
+                         "that still pass")
     ap.add_argument("--no-cache", action="store_true")
     args = ap.parse_args(argv)
+    if args.mutate and not args.candidate:
+        ap.error("--mutate needs --candidate")
+    if (args.base or args.accept_expect_change) and not args.candidate:
+        ap.error("--base and --accept-expect-change need --candidate")
+    if args.accept_expect_change and not args.base:
+        ap.error("--accept-expect-change needs --base (the copy the change is reviewed against)")
+    if args.write_expect and args.base:
+        ap.error("--write-expect writes the candidate's own expect/; it refuses --base")
     try:
         cand = candmod.load(args.candidate) if args.candidate else None
+        if cand is not None and (args.build or cand.build) is None:
+            raise candmod.CandidateError("the candidate needs a build id (--build, or build in candidate.toml) "
+                                         "that its hello must report")
+        anchor = candmod.apply_anchor(cand, args.base, args.accept_expect_change) if args.base else []
     except candmod.CandidateError as e:
         print(f"INFRA known: {e}")
         return 2
+    if anchor:
+        for p in anchor:
+            print(f"FAIL {p}")
+        print("gate fails")
+        return 1
+    if args.write_expect:
+        if cand is None:
+            ap.error("--write-expect needs --candidate")
+        os.makedirs(cand.expect, exist_ok=True)
+        shape = plan_shape(build_spec(tools=(), cand=cand)["rows"])
+        with open(cand.expect_path("known_rows.toml"), "w") as f:
+            f.write(shape_text(shape))
+        print(f"wrote {cand.expect_path('known_rows.toml')} ({shape['rows']} rows)")
+        return 0
+    if args.mutate:
+        surv = []
+        verdict, recs, counts, out_dir = run_known(out_dir=args.out, tools=(), cache=False, cand=cand,
+                                                   mutate=args.mutate, survivors=surv, build=args.build)
+        why = {}
+        for x in surv:
+            why[x["why"]] = why.get(x["why"], 0) + 1
+        n = sum(counts.get(SUBJECT, {}).values())
+        blocked = sum(c for o, c in counts.get(SUBJECT, {}).items() if o.startswith("blocked:")
+                      and o != "blocked:unsupported")
+        print(f"candidate under mutation ({args.mutate}): " + ", ".join(
+            f"{c} {o}" for o, c in sorted(counts.get(SUBJECT, {}).items(), key=lambda x: -x[1])))
+        print(f"mutation: {n} candidate rows, {len(surv)} still pass: "
+              + (", ".join(f"{c} {w}" for w, c in sorted(why.items())) or "none"))
+        for x in surv:
+            if x["why"] == "unexplained":
+                print(f"UNEXPLAINED survivor {x['id']}: {x['outcome']} ours {x['ours']}")
+        # the floor: a mutation run judges values, so every candidate row must have answered
+        if n == 0 or blocked:
+            print(f"FAIL mutation: {n} candidate rows, {blocked} blocked; a mutation run must judge every row's value")
+        return 1 if why.get("unexplained") or n == 0 or blocked else 0
+    problems = shape_problems(cand, build_spec(tools=(), cand=cand)) if cand is not None else []
     verdict, recs, counts, out_dir = run_known(out_dir=args.out, tools=[t for t in args.tools.split(",") if t],
-                                               cache=not args.no_cache, cand=cand)
+                                               cache=not args.no_cache, cand=cand, build=args.build)
+    if cand is not None:
+        problems += candmod.budget_problems(candmod.load_budget(cand), "known", budget_counts(verdict))
     for tool, c in sorted(counts.items()):
         print(f"{tool}: " + ", ".join(f"{n} {o}" for o, n in sorted(c.items(), key=lambda x: -x[1])))
-    for line in verdict.summary_lines():
+    lines = verdict.summary_lines()
+    for p in problems:
+        print(f"FAIL {p}")
+    if problems:
+        lines[-1] = "gate fails"
+    for line in lines:
         print(line)
     print(f"records: {os.path.join(out_dir, 'records.jsonl')}")
-    return 0 if verdict.passed else 1
+    return 0 if verdict.passed and not problems else 1

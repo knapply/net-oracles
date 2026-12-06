@@ -14,7 +14,8 @@ A plan spec is JSON-able:
     {"tools":  {name: {kind, module, version, options, env_lock, image, python, cmd, env, file}},
      "graphs": {id: {path, sha256, n, m, directed, weighted, degree_digest?}},
      "rows":   [{id, lane, judge, tool, graph, entry, settings, work, loops, calls, calib,
-                 limits, exclusive, ref, others, baseline, tol, documented, allow_unsupported,
+                 limits, exclusive, ref, others, baseline, tol, documented, documented_value,
+                 allow_unsupported,
                  undefined, canary, expect, flags}]}
 
 `ref`, each of `others` and `baseline` are either {"value": [...]} (an exact
@@ -34,6 +35,10 @@ HOST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adapters",
 
 class PlanError(ValueError):
     pass
+
+
+# verify and known compare values, bench times, none plans a records-only cell (never a pass)
+JUDGE_KINDS = ("verify", "known", "bench", "none")
 
 
 def H(*parts):
@@ -133,6 +138,7 @@ class Judgement:
     baseline: str | None = None       # cell key (bench)
     tol: dict = dataclasses.field(default_factory=dict)
     documented: str | None = None
+    documented_value: list | None = None  # known lane: the value a documented cell is held to
     allow_unsupported: bool = False
     undefined: bool = False
     canary: bool = False
@@ -266,7 +272,11 @@ def expand(spec, host_ctx=None, candidate=None):
             raise PlanError(f"duplicate row id {row.get('id')!r}")
         ids.add(row.get("id"))
         row = dict(row)
-        kind = row.get("judge", "none")
+        if row.get("judge") not in JUDGE_KINDS:
+            # a row with no comparison would pass on its status alone
+            raise PlanError(f"row {row.get('id')!r}: `judge` must be one of {', '.join(JUDGE_KINDS)}, "
+                            f"not {row.get('judge')!r}")
+        kind = row["judge"]
         ref_info = None
         j_ref, j_others, j_base = None, [], None
         if row.get("ref"):
@@ -285,6 +295,7 @@ def expand(spec, host_ctx=None, candidate=None):
         judgements.append(Judgement(
             id=row["id"], kind=kind, subject=subject.key, ref=j_ref, others=j_others, baseline=j_base,
             tol=row.get("tol") or {}, documented=row.get("documented"),
+            documented_value=row.get("documented_value"),
             allow_unsupported=bool(row.get("allow_unsupported", False)), undefined=bool(row.get("undefined")),
             canary=bool(row.get("canary")), expect=row.get("expect"), flags=row.get("flags") or {},
             threads=int((row.get("work") or {}).get("threads", 1))))
