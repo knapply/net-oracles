@@ -196,6 +196,12 @@ def main():
                       "aa": aa, "budget": a.budget, "subjects": [s.name for s in subjects]}), file=out, flush=True)
     print(f"job {job}: {len(subjects)} subjects, {len(names)} graphs, {len(ids)} measures, {a.rounds} rounds, A/A {aa or 'none'}", flush=True)
     t_job = time.perf_counter()
+    for subj in subjects:  # what each subject offers, before any graph: no session is started for nothing
+        s0 = Session(subj.cmd, env=subj.env, cwd=subj.cwd)
+        h, _, _ = s0.request({"op": "hello", "protocol": 1}, 300)
+        s0.close()
+        if h and h.get("ok"):
+            subj.hello = h
     for gname in names:
         spec = gr["graphs"][gname]
         path = G.materialize(gname, spec, gr["seed"], a.cache)
