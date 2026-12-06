@@ -233,7 +233,7 @@ def main():
                 elif row is None and any(k in err for k in ("ModuleNotFoundError", "ImportError", "PackageNotFoundError", "there is no package called", "No such file or directory")):
                     status, row = "unsupported", {"tool": tool}  # the tool is not installed: no row
                 elif row is None:
-                    status, row = "error", {"tool": tool, "tool_version": "", "threads": a.threads, "note": (err or out)[-200:]}
+                    status, row = "error", {"tool": tool, "tool_version": "", "threads": a.threads, "note": (err or out)[-200:] or f"exit code {rc}, no output"}
                 else:
                     status = {"ok": "ok", "timeout": "over-budget", "unsupported": "unsupported"}.get(row.get("status"), "error")
                 secs = row.get("seconds") if isinstance(row.get("seconds"), list) else []
@@ -252,7 +252,8 @@ def main():
                     digests.setdefault((gname, mid), []).append((row["tool"], row["digest"]))
                     if "coef" in row["digest"]:
                         fits.setdefault((gname, mid), []).append((row["tool"], row["digest"]))
-                print(f"  {gname:9} {mid:12} {tool:12} {status:11} {fmt(med):>10} s  {fmt(peak):>8} MB", flush=True)
+                why = "  " + str(row.get("note") or err or "")[-160:].replace("\n", " ") if status == "error" else ""
+                print(f"  {gname:9} {mid:12} {tool:12} {status:11} {fmt(med):>10} s  {fmt(peak):>8} MB{why}", flush=True)
     for (gname, mid), items in fits.items():
         for line in agreement(items, meas.get("agreement", {}).get(mid, 3.0)):
             print(f"AGREEMENT {gname} {mid}: {line}", flush=True)

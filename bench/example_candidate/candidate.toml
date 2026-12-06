@@ -1,0 +1,21 @@
+# An example candidate for bench/rounds.py: a plain Python reference implementation that speaks
+# protocol 1 (bench/PROTOCOL.md) on its own, without the repository's adapter helpers, so that the
+# candidate path is exercised end to end in public CI. A real candidate is a directory like this one
+# outside the repository, passed with --candidate DIR.
+name = "example-candidate"
+protocol = 1
+cmd = ["python3", "candidate.py"]   # run in this directory, with a scrubbed environment
+threads = [1]
+
+[limits]
+max_edges = 60000                          # pure Python: small graphs only
+closeness_max_nodes_times_edges = 20000000
+
+# Equal-work declarations (measures.yaml `work`): the class each entry belongs to.
+[work]
+bfs = "one search from the first source, every reachable node"
+components = "weak components of the whole graph"
+pagerank = "power iteration, damping 0.85, tolerance 1e-6, at most 100 iterations"
+triangles = "triangles at every node (counts or local clustering)"
+betweenness = "exact shortest paths from the 16 shared sources"
+closeness = "a search from every node"

@@ -1,0 +1,7 @@
+# Harness entry key -> the call spec this candidate understands (opaque to the runner, sent as `spec`).
+bfs = "bfs"
+components = "components"
+pagerank = "pagerank:0.85:1e-6:100"
+triangles = "triangles"
+betweenness = "brandes:sources"
+closeness = "closeness:wf"
