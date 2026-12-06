@@ -107,7 +107,7 @@ class ReferenceDirTests(unittest.TestCase):
         with open(os.path.join(d, "golden", "x.csv"), "w") as f:
             f.write("value\n1\n")
         with open(os.path.join(d, "PACK.json"), "w") as f:
-            json.dump({"schema": 1, "version": "t", "harness_commit": "0" * 40}, f)
+            json.dump({"schema": 1, "kind": "refpack", "version": "t", "harness_commit": "0" * 40}, f)
         import hashlib
         listing = {}
         for rel in ("golden/x.csv", "PACK.json"):

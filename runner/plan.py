@@ -14,7 +14,8 @@ A plan spec is JSON-able:
     {"tools":  {name: {kind, module, version, options, env_lock, image, python, cmd, env, file}},
      "graphs": {id: {path, sha256, n, m, directed, weighted, degree_digest?}},
      "rows":   [{id, lane, judge, tool, graph, entry, settings, work, loops, calls, calib,
-                 limits, exclusive, ref, others, baseline, tol, documented, allow_unsupported,
+                 limits, exclusive, ref, others, baseline, tol, documented, documented_value,
+                 allow_unsupported,
                  undefined, canary, expect, flags}]}
 
 `ref`, each of `others` and `baseline` are either {"value": [...]} (an exact
@@ -133,6 +134,7 @@ class Judgement:
     baseline: str | None = None       # cell key (bench)
     tol: dict = dataclasses.field(default_factory=dict)
     documented: str | None = None
+    documented_value: list | None = None  # known lane: the value a documented cell is held to
     allow_unsupported: bool = False
     undefined: bool = False
     canary: bool = False
@@ -285,6 +287,7 @@ def expand(spec, host_ctx=None, candidate=None):
         judgements.append(Judgement(
             id=row["id"], kind=kind, subject=subject.key, ref=j_ref, others=j_others, baseline=j_base,
             tol=row.get("tol") or {}, documented=row.get("documented"),
+            documented_value=row.get("documented_value"),
             allow_unsupported=bool(row.get("allow_unsupported", False)), undefined=bool(row.get("undefined")),
             canary=bool(row.get("canary")), expect=row.get("expect"), flags=row.get("flags") or {},
             threads=int((row.get("work") or {}).get("threads", 1))))

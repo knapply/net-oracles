@@ -73,6 +73,22 @@ class CompareTests(unittest.TestCase):
         out, v = run(J(), [], status="crash")
         self.assertFalse(v.passed)
 
+    def test_a_documented_known_cell_is_held_to_its_declared_value(self):
+        kw = dict(kind="known", documented="convention x", documented_value=[1.0, 2.0, 4.0])
+        self.assertEqual(run(J(**kw), [1.0, 2.0, 4.0])[0], "documented")
+        self.assertEqual(run(J(**kw), [1.0, 2.0, 5.0])[0], "drift")
+        self.assertEqual(run(J(**kw), [1.0, 2.0])[0], "drift")
+        self.assertEqual(run(J(**kw), [1.0, 2.0, 3.0])[0], "stale_waiver")
+        self.assertEqual(run(J(kind="known", documented="convention x"), [1.0, 2.0, 4.0])[0], "unpinned")
+        out, v = run(J(**kw), [1.0, 2.0, 5.0])
+        self.assertFalse(v.passed)
+
+    def test_a_known_cell_declared_unsupported_that_answers_is_stale(self):
+        self.assertEqual(run(J(kind="known", allow_unsupported=True), [1.0, 2.0, 3.0])[0], "stale_waiver")
+        out, v = run(J(kind="known", allow_unsupported=True), [], status="unsupported")
+        self.assertEqual(out, "blocked:unsupported")
+        self.assertTrue(v.passed)
+
     def test_missing_and_required_judged(self):
         v = judge.judge(FakePlan([J(), J(id="k", subject="t")]), [rec("s", [1.0, 2.0, 3.0])], {}.get, CFG)
         self.assertEqual(sorted(r.outcome for r in v.rows), ["blocked:garbage", "missing"])
@@ -91,13 +107,20 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(run(j, [1.0, 2.0, 3.0])[0], "missing")
 
     def test_canaries(self):
-        out, v = run(J(canary=True), [1.0, 2.0, 3.0])
+        out, v = run(J(canary=True, expect="mismatch.value"), [1.0, 2.0, 3.0])
+        self.assertEqual(out, "harness_hole")
+        self.assertFalse(v.passed)
+        out, v = run(J(canary=True, expect="mismatch.value"), [9.0, 2.0, 3.0])
+        self.assertEqual(out, "mismatch.value")
+        self.assertTrue(v.passed)
+        self.assertIn("canaries at their planted outcome 1 of 1", v.summary_lines())
+
+    def test_a_canary_passes_only_at_its_named_outcome(self):
+        out, v = run(J(canary=True, expect="mismatch.shape"), [9.0, 2.0, 3.0])
         self.assertEqual(out, "harness_hole")
         self.assertFalse(v.passed)
         out, v = run(J(canary=True), [9.0, 2.0, 3.0])
-        self.assertEqual(out, "mismatch.value")
-        self.assertTrue(v.passed)
-        self.assertIn("canaries flagged 1 of 1", v.summary_lines())
+        self.assertFalse(v.passed, "a canary that names no outcome cannot pass")
 
     def test_cache_stale_rows(self):
         v = judge.judge(FakePlan([]), [], {}.get, CFG, [{"id": "x", "fields": ["subject.version"]}])

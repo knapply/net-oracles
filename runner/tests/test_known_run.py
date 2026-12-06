@@ -37,6 +37,17 @@ class KnownRunSpec(unittest.TestCase):
         docs = {r["id"] for r in spec["rows"] if r.get("documented")}
         self.assertIn("candidate/known_single/density", docs)
 
+    def test_the_candidate_rows_are_held_to_the_committed_shape(self):
+        cand = candidate.load(EXAMPLE)
+        self.assertEqual(known_run.shape_problems(cand, known_run.build_spec(tools=(), cand=cand)), [])
+        cand.known_entries = {k: v for k, v in cand.known_entries.items() if k != "degree"}
+        self.assertTrue(known_run.shape_problems(cand, known_run.build_spec(tools=(), cand=cand)))
+
+    def test_documented_declarations_carry_the_value_they_hold(self):
+        spec = known_run.build_spec(cand=candidate.load(EXAMPLE))
+        held = {r["id"]: r["documented_value"] for r in spec["rows"] if r.get("documented")}
+        self.assertEqual(held, {"networkx/known_single/density": [0.0], "candidate/known_single/density": [0.0]})
+
     def test_candidate_rows_follow_its_entry_map(self):
         cand = candidate.load(EXAMPLE)
         cand.known_entries = {"degree": {}}

@@ -76,8 +76,8 @@ def main_rows():
                          work={"threads": 1}, exclusive=True,
                          baseline={"tool": "clean", "entry": "degree"}))
     # canaries: a faulty one that must be flagged, a clean one that must be a harness hole
-    rows.append(_row("C1", "fault_P1", canary=True, ref={"tool": "clean", "entry": "degree"}))
-    rows.append(_row("H1", "clean", canary=True, ref={"tool": "clean", "entry": "degree"}))
+    rows.append(_row("C1", "fault_P1", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
+    rows.append(_row("H1", "clean", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
     return rows
 
 
