@@ -67,6 +67,49 @@ implementation, compute the same entries on the same graphs and compare with
 `golden/<tool>/` using the tolerances in each manifest entry and the method
 in the "How entries are labelled" page.
 
+## Reference packs
+
+The reference outputs are also published as versioned release assets, cut by
+tag (`YYYY.MM.N`) and never rebuilt: `refpack-TAG.tar.zst` (test graphs,
+manifests, goldens, `rows.tsv` with one line per fixture, entry and oracle,
+`expect.toml` with row counts, `PACK.json`, `FILES.sha256`) and
+`harness-TAG.tar.zst` (the oracle scripts of the same tree), each with a
+`.sha256` file. Builds are reproducible; `scripts/refpack.py` builds and
+checks them, and the `packs` workflow builds each tag twice, compares the
+bytes and publishes the release.
+
+```sh
+pip install -r packs/requirements.txt
+python3 scripts/refpack.py build 2026.12.1 --out dist
+python3 scripts/refpack.py verify dist/refpack-2026.12.1.tar.zst
+```
+
+## Judge a candidate implementation
+
+`runner/` is the runner that judges an implementation against the reference
+pack: planner, executor (one child process per candidate and graph, speaking
+JSON lines, with wall, stall and memory limits and a scrubbed environment),
+judge, a selftest of planted faults, and the known-answer catalog. A candidate
+is a directory passed as `--candidate DIR` (`candidate.toml` with the command
+to start, `entries.toml` mapping manifest entries to the candidate's own call
+specs, and `expect/` with the facts about it: pins of rows that are not
+value-checked, reasons, row counts). `examples/candidate-networkx/` is a
+complete example. Python 3.12 or later; dependencies in `runner/requirements.txt`.
+
+```sh
+python3 -m runner selftest                                   # every planted fault at its exact outcome
+python3 -m runner known --candidate examples/candidate-networkx
+python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
+    --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256>
+python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
+python3 -m runner verify --candidate DIR --write-expect       # write expect/rows.toml
+python3 -m runner verify --candidate DIR --mutate             # what the judge cannot see
+```
+
+Gate mode reads references only from a pack checked against its sha256,
+refuses filters, plants eight canaries (each must come out at the exact outcome
+it was planted for) and holds the plan to the candidate's `expect/rows.toml`.
+
 ## Cite
 
 ```bibtex

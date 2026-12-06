@@ -1,0 +1,7 @@
+# The reference pack this candidate is gated against (scripts/refpack.py; the
+# packs workflow publishes it). CI fetches or rebuilds the pack and refuses it
+# unless its sha256 is this one.
+tag = "2026.12.1"
+commit = "cfc03a06f4bbd7a98eece3d03eeda480af1cb34a"
+refpack_sha256 = "c3afb7a802eaa04b6e575ea933ba4f9cd442384f5c4bd86361494e5ffc1ffdb0"
+harness_sha256 = "bf1e9237dfc137bc21c3ee387a7d42a6b0f8339da374618f71f02a79add0b0de"

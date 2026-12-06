@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Reference packs: the reference outputs of one commit's harness/ as two
+versioned, reproducible release assets.
+
+    python3 scripts/refpack.py build TAG [--commit SHA] [--out DIR]
+    python3 scripts/refpack.py verify DIR/refpack-TAG.tar.zst [--commit SHA]
+    python3 scripts/refpack.py source TAG       # the commit a tag's pack is built from
+
+A pack is cut from the tree of harness/ at one commit, read from git objects
+(never from the working tree), so a build depends on the commit alone:
+
+    refpack-TAG.tar.zst   the references
+        PACK.json         schema, version, harness commit, tree digest, tool
+                          versions, counts
+        FILES.sha256      sha256 of every other file of the archive
+        fixtures/ fixtures-extra/ manifest/ golden/ golden-sized/
+                          byte for byte the files of harness/ at the commit,
+                          at the same relative paths
+        rows.tsv          one line per (fixture, entry, oracle) of the small
+                          corpus: comparison mode, tolerance, class, golden
+                          file and its sha256
+        expect.toml       per fixture: number of rows and a digest of their ids
+    harness-TAG.tar.zst   every other file of harness/ at the commit (oracle
+                          scripts, derived inputs, environment tools), with its
+                          own HARNESS.json and FILES.sha256
+
+Together the two archives hold every file of harness/; `tree_digest` (sha256
+over the sorted relative paths and the sha256 of each file, EXPORT.json left
+out) is computed over their union and must equal the digest the commit's
+harness/EXPORT.json records, when it has one. Each archive is written next to
+a `.sha256` file. Archives are sorted, with fixed owners, modes and
+timestamps (the commit's time), and compressed by zstandard at a fixed level
+in one thread, so two builds of one tag give the same bytes.
+
+Rows. A row is one (fixture, entry, oracle) the manifest compares: the entry
+applies to the fixture (`applies_to`, `requires_weights`) and the oracle
+covers it (an oracle `base/variant` only on its `only_on` fixtures). Classes:
+`undefined` (the oracle declares no unique value there: `undefined_on`,
+`undefined_when`, or outside a plain oracle's `only_on`), `documented` (a
+convention difference: `differs_when` tags of the fixture, `differs_on`,
+`pending_on`), `bound` (compare mode `ge` or `le`: one-sided), `value`
+otherwise. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
+whose entry it implements.
+
+Sources. A tag's pack is built from the tagged commit, unless packs/sources.toml
+names another commit for it (the first pack is cut from the tree pinned before
+packs existed). A tag is never rebuilt into a different pack.
+
+Needs PyYAML and zstandard (pinned in packs/requirements.txt) and git.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import subprocess
+import sys
+import tarfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ROOT / "packs" / "sources.toml"
+PACK_SCHEMA = 1
+ZSTD_LEVEL = 19
+PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized")
+CLASSES = ("value", "bound", "documented", "undefined")
+
+
+# ------------------------------------------------------------------ git
+
+def git(*args: str, binary: bool = False):
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, check=True)
+    return r.stdout if binary else r.stdout.decode().strip()
+
+
+def source_commit(tag: str) -> str:
+    """The commit a tag's pack is built from (packs/sources.toml, else the tag itself)."""
+    if SOURCES.exists():
+        src = tomllib.loads(SOURCES.read_text()).get(tag)
+        if src:
+            return git("rev-parse", "--verify", src["commit"] + "^{commit}")
+    return git("rev-parse", "--verify", tag + "^{commit}")
+
+
+def harness_files(commit: str) -> dict[str, tuple[bytes, bool]]:
+    """{path relative to harness/: (bytes, executable)} at the commit."""
+    data = git("archive", "--format=tar", commit, "harness", binary=True)
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        for m in t:
+            if m.isfile():
+                rel = m.name[len("harness/"):]
+                out[rel] = (t.extractfile(m).read(), bool(m.mode & 0o100))
+    if not out:
+        sys.exit(f"{commit}: no harness/ tree")
+    return out
+
+
+# ------------------------------------------------------------ digests
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def tree_digest(files: dict[str, bytes]) -> str:
+    """sha256 over the sorted relative paths and each file's sha256 (path, NUL,
+    digest), every file but EXPORT.json: the digest harness/EXPORT.json records."""
+    h = hashlib.sha256()
+    for rel in sorted(files):
+        if rel != "EXPORT.json":
+            h.update(rel.encode() + b"\0")
+            h.update(hashlib.sha256(files[rel]).digest())
+    return h.hexdigest()
+
+
+def files_sha256(files: dict[str, bytes]) -> bytes:
+    return "".join(f"{sha(files[p])}  {p}\n" for p in sorted(files)).encode()
+
+
+# ---------------------------------------------------------------- rows
+
+def golden_source(oracle: str, entry: str) -> tuple[str, str]:
+    """An oracle key `base/variant` reads the golden files of entry `variant` of `base`."""
+    if "/" in oracle:
+        base, other = oracle.split("/", 1)
+        return base, other
+    return oracle, entry
+
+
+def applies(spec: dict, meta: dict) -> bool:
+    kind = spec.get("applies_to", "any")
+    if kind == "directed" and not meta["directed"]:
+        return False
+    if kind == "undirected" and meta["directed"]:
+        return False
+    return not (spec.get("requires_weights") and not meta["weighted"])
+
+
+def manifest(files: dict[str, bytes]) -> list[tuple[str, str, dict]]:
+    """[(file, entry, spec)] in file order; an entry key appears once."""
+    import yaml
+    out, seen = [], set()
+    for rel in sorted(p for p in files if p.startswith("manifest/") and p.endswith(".yaml")):
+        for key, spec in (yaml.safe_load(files[rel]) or {}).items():
+            if key in seen:
+                sys.exit(f"manifest entry {key!r} defined twice")
+            seen.add(key)
+            out.append((rel, key, spec))
+    return out
+
+
+def fixtures(files: dict[str, bytes]) -> dict[str, dict]:
+    out = {}
+    for rel in sorted(files):
+        parts = rel.split("/")
+        if len(parts) == 3 and parts[0] == "fixtures" and parts[2] == "meta.json":
+            out[parts[1]] = json.loads(files[rel])
+    return out
+
+
+def rows(files: dict[str, bytes]) -> list[dict]:
+    fx = fixtures(files)
+    out = []
+    for _f, key, spec in manifest(files):
+        oracles = spec.get("oracles") or {}
+        mode = spec.get("compare", "values")
+        tol = spec.get("tolerance") or {}
+        for gid, meta in fx.items():
+            if not applies(spec, meta):
+                continue
+            tags = set(meta.get("tags", [])) | {"directed" if meta["directed"] else "undirected"}
+            for oracle, o in oracles.items():
+                o = o or {}
+                if "/" in oracle and gid not in o.get("only_on", []):
+                    continue
+                omode = o.get("compare", mode)
+                otol = o.get("tolerance", tol)
+                if (gid in o.get("undefined_on", []) or tags & set(o.get("undefined_when", []))
+                        or ("only_on" in o and gid not in o["only_on"])):
+                    klass = "undefined"
+                elif (gid in o.get("pending_on", []) or gid in o.get("differs_on", [])
+                      or tags & set(o.get("differs_when", []))):
+                    klass = "documented"
+                elif omode in ("ge", "le"):
+                    klass = "bound"
+                else:
+                    klass = "value"
+                flags = []
+                if o.get("partial") and mode == "values":
+                    flags.append("partial")
+                if "lines" in o:
+                    flags.append("lines=" + ",".join(str(i) for i in o["lines"]))
+                src, var = golden_source(oracle, key)
+                gpath = f"golden/{src}/{gid}/{var}.csv"
+                out.append({"id": f"{gid}/{key}/{oracle}", "fixture": gid, "entry": key, "oracle": oracle,
+                            "compare": omode, "rel": float(otol.get("rel", 0)), "abs": float(otol.get("abs", 0)),
+                            "class": klass, "flags": ";".join(flags) or "-",
+                            "golden": gpath if gpath in files else "-",
+                            "golden_sha256": sha(files[gpath]) if gpath in files else "-"})
+    return out
+
+
+def rows_tsv(rs: list[dict]) -> bytes:
+    cols = ("id", "fixture", "entry", "oracle", "compare", "rel", "abs", "class", "flags", "golden", "golden_sha256")
+    lines = ["\t".join(cols)]
+    for r in sorted(rs, key=lambda r: r["id"]):
+        lines.append("\t".join(repr(r[c]) if isinstance(r[c], float) else str(r[c]) for c in cols))
+    return ("\n".join(lines) + "\n").encode()
+
+
+def expect_toml(rs: list[dict]) -> bytes:
+    by: dict[str, list[str]] = {}
+    for r in rs:
+        by.setdefault(r["fixture"], []).append(r["id"])
+    lines = ["# Per fixture: the number of (fixture, entry, oracle) rows of rows.tsv and the first 16",
+             "# hex digits of the sha256 of their sorted ids joined by newlines.", ""]
+    for g, ids in sorted(by.items()):
+        lines += [f"[{g}]", f"rows = {len(ids)}",
+                  f"ids = \"{hashlib.sha256(chr(10).join(sorted(ids)).encode()).hexdigest()[:16]}\"", ""]
+    return "\n".join(lines).encode()
+
+
+# ------------------------------------------------------------- archives
+
+def write_tar_zst(path: Path, files: dict[str, bytes], execs: set[str], mtime: int) -> str:
+    import zstandard
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
+        for rel in sorted(files):
+            ti = tarfile.TarInfo(rel)
+            ti.size = len(files[rel])
+            ti.mtime = mtime
+            ti.mode = 0o755 if rel in execs else 0o644
+            ti.uid = ti.gid = 0
+            ti.uname = ti.gname = ""
+            t.addfile(ti, io.BytesIO(files[rel]))
+    data = zstandard.ZstdCompressor(level=ZSTD_LEVEL, threads=0, write_checksum=True,
+                                    write_content_size=True).compress(buf.getvalue())
+    path.write_bytes(data)
+    digest = sha(data)
+    (path.parent / (path.name + ".sha256")).write_text(f"{digest}  {path.name}\n")
+    return digest
+
+
+def read_tar_zst(path: Path) -> dict[str, bytes]:
+    import zstandard
+    raw = zstandard.ZstdDecompressor().stream_reader(path.open("rb")).read()
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+        for m in t:
+            if m.isfile():
+                out[m.name] = t.extractfile(m).read()
+    return out
+
+
+# ---------------------------------------------------------------- build
+
+def tool_versions(files: dict[str, bytes]) -> dict[str, str]:
+    out = {}
+    for rel in sorted(files):
+        p = rel.split("/")
+        if len(p) == 3 and p[0] == "golden" and p[2] == "VERSION":
+            out[p[1]] = files[rel].decode(errors="replace").strip().splitlines()[0][:200] if files[rel].strip() else ""
+    return out
+
+
+def build(tag: str, commit: str, out: Path) -> dict:
+    tree = harness_files(commit)
+    files = {k: v[0] for k, v in tree.items()}
+    execs = {k for k, v in tree.items() if v[1]}
+    digest = tree_digest(files)
+    recorded = None
+    if "EXPORT.json" in files:
+        recorded = json.loads(files["EXPORT.json"]).get("tree_digest")
+        if recorded != digest:
+            sys.exit(f"{commit}: tree digest {digest} differs from harness/EXPORT.json's {recorded}")
+    mtime = int(git("show", "-s", "--format=%ct", commit))
+    pack = {k: v for k, v in files.items() if k.split("/")[0] in PACK_DIRS}
+    rest = {k: v for k, v in files.items() if k not in pack}
+    rs = rows(files)
+    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS},
+              "fixtures": len({r["fixture"] for r in rs}), "entries": len({r["entry"] for r in rs}),
+              "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
+              "rows_with_golden": sum(1 for r in rs if r["golden"] != "-")}
+    meta = {"schema": PACK_SCHEMA, "kind": "refpack", "version": tag, "harness_commit": commit,
+            "tree_digest": digest, "tree_digest_recorded": recorded is not None,
+            "tree_digest_scope": "every file of harness/ but EXPORT.json, over refpack and harness archives",
+            "harness_asset": f"harness-{tag}.tar.zst", "tools_image": None,
+            "tool_versions": tool_versions(files), "counts": counts}
+    pack["rows.tsv"] = rows_tsv(rs)
+    pack["expect.toml"] = expect_toml(rs)
+    pack["PACK.json"] = (json.dumps(meta, indent=1, sort_keys=True) + "\n").encode()
+    pack["FILES.sha256"] = files_sha256(pack)
+    hmeta = {"schema": PACK_SCHEMA, "kind": "harness", "version": tag, "harness_commit": commit,
+             "tree_digest": digest, "refpack_asset": f"refpack-{tag}.tar.zst"}
+    rest["HARNESS.json"] = (json.dumps(hmeta, indent=1, sort_keys=True) + "\n").encode()
+    rest["FILES.sha256"] = files_sha256(rest)
+    out.mkdir(parents=True, exist_ok=True)
+    d1 = write_tar_zst(out / f"refpack-{tag}.tar.zst", pack, set(), mtime)
+    d2 = write_tar_zst(out / f"harness-{tag}.tar.zst", rest, execs, mtime)
+    return {"tag": tag, "commit": commit, "tree_digest": digest, "refpack_sha256": d1, "harness_sha256": d2,
+            "rows": counts["rows"], "rows_by_class": counts["rows_by_class"],
+            "files": len(pack) + len(rest)}
+
+
+# --------------------------------------------------------------- verify
+
+def check_listing(name: str, files: dict[str, bytes]) -> list[str]:
+    errs = []
+    listed = {}
+    for line in files.get("FILES.sha256", b"").decode().splitlines():
+        d, p = line.split("  ", 1)
+        listed[p] = d
+    have = {p for p in files if p != "FILES.sha256"}
+    for p in sorted(have ^ set(listed)):
+        errs.append(f"{name}: {p} {'not listed in' if p in have else 'listed in, missing from'} FILES.sha256")
+    for p in sorted(have & set(listed)):
+        if sha(files[p]) != listed[p]:
+            errs.append(f"{name}: {p} sha256 differs from FILES.sha256")
+    return errs
+
+
+def verify(pack_path: Path, commit: str | None) -> int:
+    errs = []
+    for p in (pack_path, pack_path.parent / pack_path.name.replace("refpack-", "harness-", 1)):
+        side = p.parent / (p.name + ".sha256")
+        if side.exists() and side.read_text().split()[0] != sha(p.read_bytes()):
+            errs.append(f"{p.name}: sha256 differs from {side.name}")
+    pack = read_tar_zst(pack_path)
+    meta = json.loads(pack["PACK.json"])
+    if meta.get("schema") != PACK_SCHEMA:
+        errs.append(f"pack schema {meta.get('schema')} not supported")
+    errs += check_listing("refpack", pack)
+    hpath = pack_path.parent / meta["harness_asset"]
+    har = read_tar_zst(hpath)
+    errs += check_listing("harness", har)
+    tree = {k: v for k, v in pack.items() if k.split("/")[0] in PACK_DIRS}
+    tree.update({k: v for k, v in har.items() if k not in ("HARNESS.json", "FILES.sha256")})
+    if tree_digest(tree) != meta["tree_digest"]:
+        errs.append(f"tree digest {tree_digest(tree)} differs from PACK.json's {meta['tree_digest']}")
+    if json.loads(har["HARNESS.json"])["tree_digest"] != meta["tree_digest"]:
+        errs.append("HARNESS.json and PACK.json record different tree digests")
+    if rows_tsv(rows(tree)) != pack["rows.tsv"] or expect_toml(rows(tree)) != pack["expect.toml"]:
+        errs.append("rows.tsv or expect.toml does not follow from the manifest and fixtures of the pack")
+    commit = commit or meta["harness_commit"]
+    if commit != meta["harness_commit"]:
+        errs.append(f"pack is of {meta['harness_commit']}, expected {commit}")
+    try:
+        git_tree = {k: v[0] for k, v in harness_files(commit).items()}
+    except subprocess.CalledProcessError:
+        git_tree = None
+        errs.append(f"commit {commit} not in this clone: cannot compare with the checkout")
+    if git_tree is not None:
+        for p in sorted(set(git_tree) ^ set(tree)):
+            errs.append(f"{p}: {'missing from the archives' if p in git_tree else 'not in the commit'}")
+        same = sum(1 for p in set(git_tree) & set(tree) if sha(git_tree[p]) == sha(tree[p]))
+        for p in sorted(set(git_tree) & set(tree)):
+            if sha(git_tree[p]) != sha(tree[p]):
+                errs.append(f"{p}: sha256 differs from the commit's file")
+        print(f"{same} of {len(git_tree)} files of harness/ at {commit[:12]} identical in the archives")
+    for e in errs:
+        print("ERROR", e)
+    print(("FAILED: " + str(len(errs)) + " problems") if errs else
+          f"ok: {pack_path.name} {meta['version']} of {meta['harness_commit']}, tree {meta['tree_digest']}")
+    return 1 if errs else 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("tag")
+    b.add_argument("--commit")
+    b.add_argument("--out", default="dist")
+    v = sub.add_parser("verify")
+    v.add_argument("pack")
+    v.add_argument("--commit")
+    s = sub.add_parser("source")
+    s.add_argument("tag")
+    a = ap.parse_args(argv)
+    if a.cmd == "build":
+        commit = git("rev-parse", "--verify", a.commit + "^{commit}") if a.commit else source_commit(a.tag)
+        print(json.dumps(build(a.tag, commit, Path(a.out)), indent=1))
+        return 0
+    if a.cmd == "verify":
+        return verify(Path(a.pack), a.commit)
+    print(source_commit(a.tag))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

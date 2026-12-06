@@ -1,0 +1,20 @@
+# Declared differences between a tool and the known answers. Each row names a
+# tool, a known graph and a measure label, and gives the reason.
+#   kind = "documented" (default): the tool's value differs by a convention;
+#     the judge reports `documented` instead of a mismatch.
+#   kind = "unsupported": the tool cannot express the cell; a record with status
+#     `unsupported` passes the gate for this row only.
+# Rows that match, or run fine, ignore their declaration.
+
+[[documented]]
+tool = "networkx"
+graph = "known_single"
+measure = "density"
+reason = "NetworkX defines density 0 for n < 2; the known answer is undefined (0/0, no possible edge without loops)"
+
+[[documented]]
+kind = "unsupported"
+tool = "networkx"
+graph = "known_single"
+measure = "density_loops"
+reason = "NetworkX density has no option to count self-loops as possible edges"

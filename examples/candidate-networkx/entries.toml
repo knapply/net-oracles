@@ -1,0 +1,39 @@
+# Harness entry key -> the call spec this candidate's adapter understands. The
+# runner plans the rows of the reference pack whose entry is listed here and
+# passes the spec to the adapter as settings.call.
+
+[verify]
+degree_all = {fn = "degree", mode = "all"}
+degree_out = {fn = "degree", mode = "out"}
+degree_in = {fn = "degree", mode = "in"}
+harmonic = {fn = "harmonic", mode = "out"}
+harmonic_in = {fn = "harmonic", mode = "in"}
+harmonic_weighted = {fn = "harmonic", mode = "out", weighted = true}
+closeness_wf = {fn = "closeness_wf", mode = "in"}
+components_weak = {fn = "components", kind = "weak"}
+components_strong = {fn = "components", kind = "strong"}
+gt_match_half_bound = {fn = "max_weight_matching"}
+gt_match_upper_bound = {fn = "max_weight_matching"}
+
+# Known-answer entries (runner/catalog/known.toml): the adapter answers them by
+# their own names and settings.
+[known]
+average_clustering = {}
+betweenness = {}
+closeness = {}
+connected_components = {}
+coreness = {}
+degree = {}
+density = {}
+diameter = {}
+eccentricity = {}
+edge_count = {}
+harmonic_centrality = {}
+local_clustering = {}
+mean_distance = {}
+node_count = {}
+number_of_spanning_trees = {}
+pagerank = {}
+radius = {}
+transitivity = {}
+triangles = {}

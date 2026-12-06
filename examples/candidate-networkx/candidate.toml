@@ -1,0 +1,13 @@
+# An example candidate implementation: NetworkX behind the runner's candidate
+# interface, so the interface is tested end to end in public CI. A real
+# candidate lives outside this repository and is passed as --candidate DIR.
+name = "example-networkx"
+protocol = 1
+# {python} is the runner's interpreter, {dir} this directory. The runner's
+# Python host serves the protocol for adapter.py; any program speaking the
+# protocol on stdin and stdout would do.
+cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "example", "--file", "{dir}/adapter.py", "--offline"]
+# The id the adapter's hello must report (a build of a real candidate would
+# report its commit).
+build = "example-1"
+threads = [1]
