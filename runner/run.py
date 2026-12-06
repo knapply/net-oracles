@@ -105,6 +105,17 @@ SHAPES = {
 }
 
 
+def no_core_dumps():
+    """Children inherit a core-file limit of zero: a crashing adapter exits at once instead of
+    stalling while a system crash handler collects its memory (which reads as `stalled`)."""
+    try:
+        import resource
+        _soft, hard = resource.getrlimit(resource.RLIMIT_CORE)
+        resource.setrlimit(resource.RLIMIT_CORE, (0, hard))
+    except (ImportError, ValueError, OSError):
+        pass
+
+
 class Child:
     """One adapter process with line framing, sampling and limits."""
 
@@ -268,6 +279,7 @@ def _now_iso():
 class Executor:
     def __init__(self, cfg=None, store=None, out_dir=None, run_id=None, emit=None, commit=None):
         self.cfg = cfg or config.load()
+        no_core_dumps()
         self.store = store
         self.out_dir = out_dir or os.path.join(config.store_path(self.cfg), "runs", "tmp")
         self.run_id = run_id or config.run_id() or "local-" + datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
