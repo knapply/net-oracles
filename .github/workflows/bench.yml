@@ -58,11 +58,22 @@ jobs:
       - name: Timing-truth plants, example candidate, A/A, export
         run: python bench/selftest.py --keep selftest-out
       - uses: actions/upload-artifact@v5
+        id: upload
         if: always()
         with:
           name: selftest
           path: selftest-out/
           if-no-files-found: ignore
+      - name: Artifact digest
+        if: always()
+        env:
+          NAME: selftest
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
   smoke:
     name: smoke / ${{ matrix.tool }}
@@ -94,11 +105,22 @@ jobs:
           if [ "${{ matrix.tool }}" = graphtool ]; then export GRAPH_TOOL_PY="$MAMBA_ROOT_PREFIX/envs/gt/bin/python"; fi
           python bench/smoke.py --tool "${{ matrix.tool }}" --out smoke-out
       - uses: actions/upload-artifact@v5
+        id: upload
         if: always()
         with:
           name: smoke-${{ matrix.tool }}
           path: smoke-out/
           if-no-files-found: ignore
+      - name: Artifact digest
+        if: always()
+        env:
+          NAME: smoke-${{ matrix.tool }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
   group:
     name: group / ${{ matrix.group }} / ${{ matrix.replicate }}
@@ -145,11 +167,22 @@ jobs:
           python bench/verdict.py report "cells/cells-$job.jsonl"
           echo "memory and disk at the end:"; free -m; df -h . | tail -1
       - uses: actions/upload-artifact@v5
+        id: upload
         if: always()
         with:
           name: cells-${{ matrix.group }}-${{ matrix.replicate }}
           path: cells/
           if-no-files-found: error
+      - name: Artifact digest
+        if: always()
+        env:
+          NAME: cells-${{ matrix.group }}-${{ matrix.replicate }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: group
@@ -181,9 +214,19 @@ jobs:
           echo "=====RATIOS BEGIN====="; cat bench/results/hosted-ratios.csv; echo "=====RATIOS END====="
           echo "=====AA BEGIN====="; cat bench/results/hosted-aa.csv; echo "=====AA END====="
       - uses: actions/upload-artifact@v5
+        id: upload
         with:
           name: hosted-comparisons
           path: bench/results/
+      - name: Artifact digest
+        env:
+          NAME: hosted-comparisons
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit (main only)
         if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event.inputs.commit == 'true') }}
         run: |

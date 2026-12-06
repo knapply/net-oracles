@@ -135,6 +135,27 @@ run to megabytes) is pinned by its length and the sha256 of its exact encoding
 tolerance, and the file stays small. Either form reads back; a changed value or
 relation fails as drift until it is looked at and re-pinned.
 
+## Workflow artifacts
+
+Artifacts of this repository's workflow runs are taken only through
+`scripts/artifact.py`:
+
+```sh
+python3 scripts/artifact.py fetch RUN_ID ARTIFACT_NAME --out FRESH_DIR [--allow-failed]
+```
+
+It refuses a run from a fork, a run started by a pull request (or any event
+but push, schedule and workflow_dispatch), a workflow outside its list and,
+without `--allow-failed`, a run that did not succeed. It checks the zip against
+the line `artifact-sha256 NAME HEX` that the uploading job prints into its log,
+and unpacks plain files only (no links, no paths that leave the directory,
+size caps, no execute bits) into a fresh directory outside any repository,
+checking `FILES.sha256` where the artifact has one. What it unpacks is data:
+nothing from an artifact is ever run, and readers of packs parse data only. A
+workflow that uploads an artifact prints that line after the upload; the
+`artifact-rule` workflow fails when any other way of downloading artifacts
+appears in the repository.
+
 ## Cite
 
 ```bibtex
