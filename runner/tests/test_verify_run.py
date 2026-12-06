@@ -114,7 +114,7 @@ class RunTests(unittest.TestCase):
                                                     fixtures={"karate", "multi_loops_dir"},
                                                     entries="^(degree_all|degree_in|gt_match_half_bound)$",
                                                     canaries=False, emit=lambda s: None, mutate=True)
-        self.assertEqual(set(summary["survivors"]), {"bound"}, summary["survivors"])
+        self.assertEqual(set(summary["survivors"]), {"one_sided"}, summary["survivors"])
 
     def test_a_wrong_build_is_a_missing_tool(self):
         cfg = config.load()

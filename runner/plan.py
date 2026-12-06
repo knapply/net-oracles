@@ -37,6 +37,10 @@ class PlanError(ValueError):
     pass
 
 
+# verify and known compare values, bench times, none plans a records-only cell (never a pass)
+JUDGE_KINDS = ("verify", "known", "bench", "none")
+
+
 def H(*parts):
     return schema.digest_of(list(parts))
 
@@ -268,7 +272,11 @@ def expand(spec, host_ctx=None, candidate=None):
             raise PlanError(f"duplicate row id {row.get('id')!r}")
         ids.add(row.get("id"))
         row = dict(row)
-        kind = row.get("judge", "none")
+        if row.get("judge") not in JUDGE_KINDS:
+            # a row with no comparison would pass on its status alone
+            raise PlanError(f"row {row.get('id')!r}: `judge` must be one of {', '.join(JUDGE_KINDS)}, "
+                            f"not {row.get('judge')!r}")
+        kind = row["judge"]
         ref_info = None
         j_ref, j_others, j_base = None, [], None
         if row.get("ref"):

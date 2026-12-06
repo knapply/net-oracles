@@ -1,0 +1,18 @@
+# The waiver budget: the most rows of each class that is not value-checked the gate allows
+# for this candidate (a class not named here allows none). `verify --gate` and `known` fail
+# when a run has more. This file is anchored like the rest of expect/: raising a cap is a
+# change to what the gate is held to, reviewed through --accept-expect-change.
+
+[verify]
+one_sided = 56      # ge/le rows: a bound, not a value
+partial = 2         # partial tables: published entries compared, the rest pinned
+undefined = 43      # declared undefined by the manifest, value pinned
+documented = 6      # waived by the manifest (differs_when, differs_on), value pinned
+waived_match = 0
+vacuous = 0
+file_waivers = 0    # entries of expect/documented.toml
+reasons = 0         # entries of expect/reasons.toml
+
+[known]
+documented = 1      # expect/known.toml kind = "documented"
+unsupported = 1     # expect/known.toml kind = "unsupported"

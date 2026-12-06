@@ -93,22 +93,31 @@ judge, a selftest of planted faults, and the known-answer catalog. A candidate
 is a directory passed as `--candidate DIR` (`candidate.toml` with the command
 to start, `entries.toml` mapping manifest entries to the candidate's own call
 specs, and `expect/` with the facts about it: pins of rows that are not
-value-checked, reasons, row counts). `examples/candidate-networkx/` is a
+value-checked, reasons, row counts, a waiver budget). `examples/candidate-networkx/` is a
 complete example. Python 3.12 or later; dependencies in `runner/requirements.txt`.
 
 ```sh
 python3 -m runner selftest                                   # every planted fault at its exact outcome
-python3 -m runner known --candidate examples/candidate-networkx
+python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256>
+    --base BASE --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256> --out EMPTY_DIR
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --write-expect       # write expect/rows.toml
-python3 -m runner verify --candidate DIR --mutate             # what the judge cannot see
+python3 -m runner verify --candidate DIR --mutate [all|one]   # what the judge cannot see
 ```
 
-Gate mode reads references only from a pack checked against its sha256,
-refuses filters, plants eight canaries (each must come out at the exact outcome
-it was planted for) and holds the plan to the candidate's `expect/rows.toml`.
+Gate mode reads references only from a pack checked against its sha256 and
+judges them from memory, refuses filters, `--pin`, `--write-expect` and a
+non-empty `--out`, plants thirteen canaries (each must come out at the exact
+outcome it was planted for: values at twice and at half their row's
+tolerance, a dropped value, a load report that loses a node, an edge or its
+degree digest, and the one-sided, partial, waived and undefined rows' faults)
+and holds the plan to the candidate's `expect/rows.toml`. What the gate is held
+to (`pin.toml`, `entries.toml`, `expect/`) is read from a protected copy,
+`--base BASE` (the merge base's copy of the candidate directory); the gate fails,
+naming each file, when the candidate's own copies differ. A change to them goes
+through `--accept-expect-change`, which prints their diff for a human to review,
+and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
 ## Cite
 

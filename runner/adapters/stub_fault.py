@@ -21,7 +21,7 @@ from runner.adapters import host
 
 NAME = "stub"
 PIN = "1.0"
-FAULTS = ("P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P6", "P7", "P8a", "P8b", "P9a", "P9b", "P10",
+FAULTS = ("P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P6", "P7", "P8a", "P8b", "P9a", "P9b", "P10",
           "P11", "P12", "P13", "P14")
 
 _opt = {}
@@ -60,6 +60,18 @@ def describe(h):
     elif f == "P5b":
         edges = edges[:-1]
         degs = graphio.degree_sequence(h.n, edges, h.directed)
+    elif f == "P5c":
+        # the same node and edge counts, another graph: the last edge moved to the first pair of
+        # nodes it was not on whose degree sequence differs, so only the degree digest can see it
+        want = sorted(h.deg)
+        rest = edges[:-1]
+        for a in range(h.n):
+            for b in range(a + 1, h.n):
+                cand = rest + [(a, b)]
+                degs = graphio.degree_sequence(h.n, cand, h.directed)
+                if sorted(degs) != want:
+                    return {"n": n, "m": len(cand), "degrees": degs}
+        degs = h.deg
     else:
         degs = h.deg
     return {"n": n, "m": len(edges), "degrees": degs}
@@ -145,6 +157,10 @@ def measure(entry, settings, h):
         vec = vec + [0.0]
     elif f == "P4":
         vec[0] = float("nan")
+    elif f == "SET":
+        vec[int(_opt["index"])] = float(_opt["value"])   # a value at a planted distance (selftest)
+    elif f == "NAN":
+        vec = [float("nan")] * len(vec)
     return vec
 
 
