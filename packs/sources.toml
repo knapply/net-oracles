@@ -1,0 +1,6 @@
+# The commit each reference pack is built from, when it is not the tagged
+# commit itself (scripts/refpack.py). A tag is never rebuilt from another commit.
+
+# The first pack: the tree that consumers pinned before packs existed.
+["2026.12.1"]
+commit = "cfc03a06f4bbd7a98eece3d03eeda480af1cb34a"

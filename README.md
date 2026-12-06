@@ -67,6 +67,23 @@ implementation, compute the same entries on the same graphs and compare with
 `golden/<tool>/` using the tolerances in each manifest entry and the method
 in the "How entries are labelled" page.
 
+## Reference packs
+
+The reference outputs are also published as versioned release assets, cut by
+tag (`YYYY.MM.N`) and never rebuilt: `refpack-TAG.tar.zst` (test graphs,
+manifests, goldens, `rows.tsv` with one line per fixture, entry and oracle,
+`expect.toml` with row counts, `PACK.json`, `FILES.sha256`) and
+`harness-TAG.tar.zst` (the oracle scripts of the same tree), each with a
+`.sha256` file. Builds are reproducible; `scripts/refpack.py` builds and
+checks them, and the `packs` workflow builds each tag twice, compares the
+bytes and publishes the release.
+
+```sh
+pip install -r packs/requirements.txt
+python3 scripts/refpack.py build 2026.12.1 --out dist
+python3 scripts/refpack.py verify dist/refpack-2026.12.1.tar.zst
+```
+
 ## Cite
 
 ```bibtex
