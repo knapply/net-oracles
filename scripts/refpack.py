@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Reference packs: the reference outputs of one commit's harness/ as two
-versioned, reproducible release assets.
+"""Reference packs: the reference outputs of one commit's harness/, and from
+2026.12.2 on the runner that judges against them, as versioned, reproducible
+release assets.
 
     python3 scripts/refpack.py build TAG [--commit SHA] [--out DIR]
     python3 scripts/refpack.py verify DIR/refpack-TAG.tar.zst [--commit SHA]
@@ -23,6 +24,15 @@ A pack is cut from the tree of harness/ at one commit, read from git objects
     harness-TAG.tar.zst   every other file of harness/ at the commit (oracle
                           scripts, derived inputs, environment tools), with its
                           own HARNESS.json and FILES.sha256
+    runner-TAG.tar.zst    from 2026.12.2 on: runner/ (judge, planner, executor,
+                          selftest, adapters, catalog, tests) and
+                          examples/candidate-networkx/ at the same commit, at
+                          their repository paths (no __pycache__), with
+                          RUNNER.json and FILES.sha256; extracted, it runs
+                          `python3 -m runner selftest` and the example.
+                          PACK.json names it (runner_asset) and records its
+                          sha256 (runner_sha256). Packs before 2026.12.2 have
+                          no runner asset and their bytes are unchanged.
 
 Together the two archives hold every file of harness/; `tree_digest` (sha256
 over the sorted relative paths and the sha256 of each file, EXPORT.json left
@@ -64,6 +74,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "packs" / "sources.toml"
 PACK_SCHEMA = 1
 ZSTD_LEVEL = 19
+RUNNER_FROM = (2026, 12, 2)
+RUNNER_PATHS = ("runner", "examples/candidate-networkx")
 PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized")
 CLASSES = ("value", "bound", "documented", "undefined")
 
@@ -82,6 +94,47 @@ def source_commit(tag: str) -> str:
         if src:
             return git("rev-parse", "--verify", src["commit"] + "^{commit}")
     return git("rev-parse", "--verify", tag + "^{commit}")
+
+
+def version_key(tag: str) -> tuple[int, ...] | None:
+    """(YYYY, MM, N) of a tag YYYY.MM.N, else None."""
+    parts = tag.split(".")
+    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+        return None
+    return tuple(int(p) for p in parts)
+
+
+def has_runner(tag: str) -> bool:
+    """A pack of this version carries the runner asset (2026.12.2 and later)."""
+    k = version_key(tag)
+    return k is not None and k >= RUNNER_FROM
+
+
+def tree_files(commit: str, paths: tuple[str, ...]) -> dict[str, tuple[bytes, bool]]:
+    """{repository path: (bytes, executable)} of the files under `paths` at the commit,
+    __pycache__ and compiled files left out."""
+    data = git("archive", "--format=tar", commit, "--", *paths, binary=True)
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        for m in t:
+            if not m.isfile():
+                continue
+            if "__pycache__" in m.name.split("/") or m.name.endswith((".pyc", ".pyo")):
+                continue
+            out[m.name] = (t.extractfile(m).read(), bool(m.mode & 0o100))
+    return out
+
+
+def runner_tree(commit: str) -> dict[str, tuple[bytes, bool]]:
+    """The files of the runner asset at the commit; every path of RUNNER_PATHS must exist there."""
+    try:
+        files = tree_files(commit, RUNNER_PATHS)
+    except subprocess.CalledProcessError:
+        files = {}
+    for p in RUNNER_PATHS:
+        if not any(k.startswith(p + "/") for k in files):
+            sys.exit(f"{commit}: no {p}/ tree (a pack from {'.'.join(map(str, RUNNER_FROM))} on carries it)")
+    return files
 
 
 def harness_files(commit: str) -> dict[str, tuple[bytes, bool]]:
@@ -246,7 +299,8 @@ def write_tar_zst(path: Path, files: dict[str, bytes], execs: set[str], mtime: i
 
 def read_tar_zst(path: Path) -> dict[str, bytes]:
     import zstandard
-    raw = zstandard.ZstdDecompressor().stream_reader(path.open("rb")).read()
+    with path.open("rb") as f:
+        raw = zstandard.ZstdDecompressor().stream_reader(f).read()
     out = {}
     with tarfile.open(fileobj=io.BytesIO(raw)) as t:
         for m in t:
@@ -291,17 +345,30 @@ def build(tag: str, commit: str, out: Path) -> dict:
             "tool_versions": tool_versions(files), "counts": counts}
     pack["rows.tsv"] = rows_tsv(rs)
     pack["expect.toml"] = expect_toml(rs)
-    pack["PACK.json"] = (json.dumps(meta, indent=1, sort_keys=True) + "\n").encode()
-    pack["FILES.sha256"] = files_sha256(pack)
     hmeta = {"schema": PACK_SCHEMA, "kind": "harness", "version": tag, "harness_commit": commit,
              "tree_digest": digest, "refpack_asset": f"refpack-{tag}.tar.zst"}
     rest["HARNESS.json"] = (json.dumps(hmeta, indent=1, sort_keys=True) + "\n").encode()
     rest["FILES.sha256"] = files_sha256(rest)
     out.mkdir(parents=True, exist_ok=True)
+    result = {}
+    if has_runner(tag):
+        rtree = runner_tree(commit)
+        run = {k: v[0] for k, v in rtree.items()}
+        rmeta = {"schema": PACK_SCHEMA, "kind": "runner", "version": tag, "source_commit": commit,
+                 "paths": list(RUNNER_PATHS), "refpack_asset": f"refpack-{tag}.tar.zst",
+                 "files": len(run), "files_sha256": sha(files_sha256(run))}
+        run["RUNNER.json"] = (json.dumps(rmeta, indent=1, sort_keys=True) + "\n").encode()
+        run["FILES.sha256"] = files_sha256(run)
+        d3 = write_tar_zst(out / f"runner-{tag}.tar.zst", run, {k for k, v in rtree.items() if v[1]}, mtime)
+        meta["runner_asset"] = f"runner-{tag}.tar.zst"
+        meta["runner_sha256"] = d3
+        result = {"runner_sha256": d3, "runner_files": len(run)}
+    pack["PACK.json"] = (json.dumps(meta, indent=1, sort_keys=True) + "\n").encode()
+    pack["FILES.sha256"] = files_sha256(pack)
     d1 = write_tar_zst(out / f"refpack-{tag}.tar.zst", pack, set(), mtime)
     d2 = write_tar_zst(out / f"harness-{tag}.tar.zst", rest, execs, mtime)
     return {"tag": tag, "commit": commit, "tree_digest": digest, "refpack_sha256": d1, "harness_sha256": d2,
-            "rows": counts["rows"], "rows_by_class": counts["rows_by_class"],
+            **result, "rows": counts["rows"], "rows_by_class": counts["rows_by_class"],
             "files": len(pack) + len(rest)}
 
 
@@ -324,9 +391,10 @@ def check_listing(name: str, files: dict[str, bytes]) -> list[str]:
 
 def verify(pack_path: Path, commit: str | None) -> int:
     errs = []
-    for p in (pack_path, pack_path.parent / pack_path.name.replace("refpack-", "harness-", 1)):
+    for kind in ("refpack", "harness", "runner"):
+        p = pack_path.parent / pack_path.name.replace("refpack-", kind + "-", 1)
         side = p.parent / (p.name + ".sha256")
-        if side.exists() and side.read_text().split()[0] != sha(p.read_bytes()):
+        if p.exists() and side.exists() and side.read_text().split()[0] != sha(p.read_bytes()):
             errs.append(f"{p.name}: sha256 differs from {side.name}")
     pack = read_tar_zst(pack_path)
     meta = json.loads(pack["PACK.json"])
@@ -360,11 +428,61 @@ def verify(pack_path: Path, commit: str | None) -> int:
             if sha(git_tree[p]) != sha(tree[p]):
                 errs.append(f"{p}: sha256 differs from the commit's file")
         print(f"{same} of {len(git_tree)} files of harness/ at {commit[:12]} identical in the archives")
+    errs += verify_runner(pack_path, meta, commit, git_tree is not None)
     for e in errs:
         print("ERROR", e)
     print(("FAILED: " + str(len(errs)) + " problems") if errs else
           f"ok: {pack_path.name} {meta['version']} of {meta['harness_commit']}, tree {meta['tree_digest']}")
     return 1 if errs else 0
+
+
+def verify_runner(pack_path: Path, meta: dict, commit: str, have_commit: bool) -> list[str]:
+    """The runner asset a pack names: required from 2026.12.2 on, absent before."""
+    version = str(meta.get("version"))
+    if not has_runner(version) and "runner_asset" not in meta and "runner_sha256" not in meta:
+        return []
+    errs = []
+    name = f"runner-{version}.tar.zst"
+    if meta.get("runner_asset") != name:
+        return [f"PACK.json: runner_asset {meta.get('runner_asset')!r}, expected {name!r}"]
+    if not isinstance(meta.get("runner_sha256"), str):
+        return ["PACK.json: no runner_sha256"]
+    rpath = pack_path.parent / name
+    if not rpath.exists():
+        return [f"{name}: missing (PACK.json names it)"]
+    have = sha(rpath.read_bytes())
+    if have != meta["runner_sha256"]:
+        return [f"{name}: sha256 {have} differs from PACK.json's runner_sha256 {meta['runner_sha256']}"]
+    run = read_tar_zst(rpath)
+    errs += check_listing("runner", run)
+    try:
+        rmeta = json.loads(run["RUNNER.json"])
+    except (KeyError, ValueError):
+        return errs + ["runner: no readable RUNNER.json"]
+    want = {"schema": PACK_SCHEMA, "kind": "runner", "version": version, "source_commit": meta.get("harness_commit"),
+            "paths": list(RUNNER_PATHS), "refpack_asset": pack_path.name}
+    for k, v in want.items():
+        if rmeta.get(k) != v:
+            errs.append(f"RUNNER.json: {k} {rmeta.get(k)!r}, expected {v!r}")
+    tree = {k: v for k, v in run.items() if k not in ("RUNNER.json", "FILES.sha256")}
+    if rmeta.get("files") != len(tree) or rmeta.get("files_sha256") != sha(files_sha256(tree)):
+        errs.append("RUNNER.json: files or files_sha256 do not follow from the archive")
+    for p in sorted(tree):
+        if not any(p.startswith(r + "/") for r in RUNNER_PATHS) or "__pycache__" in p.split("/"):
+            errs.append(f"runner: unexpected file {p}")
+    if have_commit:
+        try:
+            git_tree = {k: v[0] for k, v in tree_files(commit, RUNNER_PATHS).items()}
+        except subprocess.CalledProcessError:
+            return errs + [f"runner: {commit} has no {', '.join(RUNNER_PATHS)}"]
+        for p in sorted(set(git_tree) ^ set(tree)):
+            errs.append(f"runner: {p}: {'missing from the archive' if p in git_tree else 'not in the commit'}")
+        for p in sorted(set(git_tree) & set(tree)):
+            if sha(git_tree[p]) != sha(tree[p]):
+                errs.append(f"runner: {p}: sha256 differs from the commit's file")
+        if not set(git_tree) ^ set(tree):
+            print(f"{len(git_tree)} files of {', '.join(RUNNER_PATHS)} at {commit[:12]} in the runner asset")
+    return errs
 
 
 def main(argv=None) -> int:
