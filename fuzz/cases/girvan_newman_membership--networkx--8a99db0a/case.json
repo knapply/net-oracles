@@ -1,6 +1,0 @@
-{
- "class": "convention",
- "entry": "girvan_newman_membership",
- "group": "C9",
- "tool": "networkx"
-}

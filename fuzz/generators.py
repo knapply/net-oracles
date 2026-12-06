@@ -84,7 +84,7 @@ def _connected(n: int, edges) -> bool:
 # ---- weights ---------------------------------------------------------------
 
 # Zero and negative weights are rarer: many measures reject them, and the
-# runner counts those rejections separately (engine_refused).
+# runner records those refusals as script errors.
 WEIGHT_KINDS = ["none"] * 3 + ["int", "int_ties", "real"] * 2 + ["real_ties", "with_zero",
                                                                   "negative"]
 

@@ -1,6 +1,0 @@
-{
- "class": "convention",
- "entry": "girvan_newman_cut3",
- "group": "C9",
- "tool": "igraph"
-}

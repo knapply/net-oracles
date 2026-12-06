@@ -71,10 +71,3 @@ tool = "definition"
 class = "oracle_bug"
 group = "O4"
 what = "The definition oracle of nx_girvan_newman disagrees with NetworkX (tie rule of the removed edge)"
-
-[[key]]
-entry = "rws_nodes"
-tool = "definition"
-class = "oracle_bug"
-group = "O5"
-what = "The random-walk sampling definition assumes no absorbing node"

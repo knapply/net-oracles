@@ -81,20 +81,6 @@ group = "C2"
 what = "Negative weights: outside the domain of the definition and of backbone"
 
 [[key]]
-entry = "bb_mlf"
-tool = "definition"
-class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
-entry = "bb_mlf_directed"
-tool = "definition"
-class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
 entry = "bb_lans_directed"
 tool = "backbone"
 class = "convention"
@@ -117,27 +103,6 @@ what = "blockmodeling reads a negative tie as present"
 
 [[key]]
 entry = "blockmodel_criterion_structural"
-tool = "blockmodeling"
-class = "convention"
-group = "C4"
-what = "blockmodeling reads a negative tie as present"
-
-[[key]]
-entry = "blockmodel_search_regular"
-tool = "blockmodeling"
-class = "convention"
-group = "C4"
-what = "blockmodeling reads a negative tie as present"
-
-[[key]]
-entry = "blockmodel_search_structural"
-tool = "blockmodeling"
-class = "convention"
-group = "C4"
-what = "blockmodeling reads a negative tie as present"
-
-[[key]]
-entry = "blockmodel_search_structural_k3"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
@@ -172,13 +137,6 @@ group = "C6"
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
-entry = "cx_cfb_subset_nx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
 entry = "cx_cfb_weighted"
 tool = "networkx"
 class = "convention"
@@ -200,74 +158,11 @@ group = "C6"
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
-entry = "cx_ecfb_subset_nx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
-entry = "nx_edge_current_flow_partition"
-tool = "networkx"
-class = "convention"
-group = "C6"
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
 entry = "cx_cfb_raw"
 tool = "netrankr"
 class = "convention"
 group = "C7"
 what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
-entry = "cyc_chordless"
-tool = "networkx"
-class = "convention"
-group = "C7"
-what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
-entry = "cyc_chordless_bound5"
-tool = "networkx"
-class = "convention"
-group = "C7"
-what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
-entry = "infomap_quality"
-tool = "igraph"
-class = "convention"
-group = "C7"
-what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
-entry = "matching_check_candidate"
-tool = "definition"
-class = "convention"
-group = "C7"
-what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
-entry = "matching_check_candidate"
-tool = "networkx"
-class = "convention"
-group = "C7"
-what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
-entry = "cx_reaching_global_weighted"
-tool = "networkx"
-class = "convention"
-group = "C8"
-what = "Weighted reaching centrality: path choice among tied shortest paths"
-
-[[key]]
-entry = "cx_reaching_local_weighted"
-tool = "networkx"
-class = "convention"
-group = "C8"
-what = "Weighted reaching centrality: path choice among tied shortest paths"
 
 [[key]]
 entry = "betweenness_weighted_strength"
@@ -277,22 +172,8 @@ group = "C9"
 what = "Ties broken by the tool's own order"
 
 [[key]]
-entry = "cx_voterank"
-tool = "networkx"
-class = "convention"
-group = "C9"
-what = "Ties broken by the tool's own order"
-
-[[key]]
 entry = "edge_betweenness_weighted_strength"
 tool = "networkx"
-class = "convention"
-group = "C9"
-what = "Ties broken by the tool's own order"
-
-[[key]]
-entry = "girvan_newman_cut3"
-tool = "igraph"
 class = "convention"
 group = "C9"
 what = "Ties broken by the tool's own order"
@@ -324,48 +205,6 @@ tool = "networkx"
 class = "convention"
 group = "C12"
 what = "A self-loop in graph edit distance with labels"
-
-[[key]]
-entry = "gm_normalized_laplacian_weighted"
-tool = "networkx"
-class = "convention"
-group = "C13"
-what = "Negative weights: outside the measure's domain"
-
-[[key]]
-entry = "gmx_normalized_laplacian_weighted"
-tool = "networkx"
-class = "convention"
-group = "C13"
-what = "Negative weights: outside the measure's domain"
-
-[[key]]
-entry = "optimal_modularity_weighted"
-tool = "definition"
-class = "convention"
-group = "C13"
-what = "Negative weights: outside the measure's domain"
-
-[[key]]
-entry = "paths_count_weighted"
-tool = "definition"
-class = "convention"
-group = "C13"
-what = "Negative weights: outside the measure's domain"
-
-[[key]]
-entry = "paths_count_weighted"
-tool = "networkx"
-class = "convention"
-group = "C13"
-what = "Negative weights: outside the measure's domain"
-
-[[key]]
-entry = "twomode_eigenvector"
-tool = "definition"
-class = "convention"
-group = "C13"
-what = "Negative weights: outside the measure's domain"
 
 [[key]]
 entry = "twomode_eigenvector"
@@ -401,20 +240,6 @@ tool = "keyplayer"
 class = "convention"
 group = "C14"
 what = "keyplayer on degenerate inputs (one node, isolates)"
-
-[[key]]
-entry = "louvain_quality_resolution"
-tool = "networkx"
-class = "convention"
-group = "C15"
-what = "Heuristic quality: the tool's optimizer ends in a worse state"
-
-[[key]]
-entry = "spinglass_quality"
-tool = "igraph"
-class = "convention"
-group = "C15"
-what = "Heuristic quality: the tool's optimizer ends in a worse state"
 
 [[key]]
 entry = "lr_qap"
@@ -513,20 +338,6 @@ tool = "sna"
 class = "convention"
 group = "C17"
 what = "sna's lnam optimizer leaves the parameter space"
-
-[[key]]
-entry = "pl_embedding"
-tool = "networkx"
-class = "convention"
-group = "C18"
-what = "A planar embedding is not unique"
-
-[[key]]
-entry = "pl_embedding_smallest"
-tool = "networkx"
-class = "convention"
-group = "C18"
-what = "A planar embedding is not unique"
 
 [[key]]
 entry = "birank"

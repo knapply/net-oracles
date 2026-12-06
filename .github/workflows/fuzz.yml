@@ -122,7 +122,7 @@ jobs:
           GROUP: ${{ matrix.group }}
 
       - name: Install (R)
-        if: ${{ matrix.group == 'r' }}
+        if: ${{ startsWith(matrix.group, 'r.') || matrix.group == 'r' }}
         run: |
           . /etc/os-release
           curl -fsSL "https://raw.githubusercontent.com/eddelbuettel/r2u/master/inst/scripts/add_cranapt_${VERSION_CODENAME}.sh" | sudo bash
@@ -147,7 +147,7 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
         run: |
-          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 300
+          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 900
           python - "$GROUP" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           import json, sys
           s = json.load(open(f"out/{sys.argv[1]}/status.json"))

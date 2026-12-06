@@ -1,6 +1,0 @@
-{
- "class": "convention",
- "entry": "nx_edge_current_flow_partition",
- "group": "C6",
- "tool": "networkx"
-}

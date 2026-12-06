@@ -1,6 +1,0 @@
-{
- "class": "convention",
- "entry": "cx_reaching_global_weighted",
- "group": "C8",
- "tool": "networkx"
-}

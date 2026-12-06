@@ -1,6 +1,0 @@
-{
- "class": "convention",
- "entry": "matching_check_candidate",
- "group": "C7",
- "tool": "networkx"
-}

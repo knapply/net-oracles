@@ -139,6 +139,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
     keys: dict[tuple[str, str, str], dict] = {}
     rows: list[dict] = []
     per_graph: dict[str, list[dict]] = defaultdict(list)
+    states: dict[tuple[str, str], dict] = {}
     for g in graphs:
         meta = json.loads((gdir / g / "meta.json").read_text())
         tags = tags_of(meta)
@@ -146,6 +147,8 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             if not spec.get("oracles") or not applies(spec, meta):
                 continue
             st = side_states(spec, g, tags, vdir, entry)
+            if g.startswith("case-"):
+                states[(g, entry)] = {o: ("values" if isinstance(v, list) else v) for o, v in st.items()}
             for s in st.values():
                 sides["values" if isinstance(s, list) else s] += 1
             have = sorted(o for o, s in st.items() if isinstance(s, list))
@@ -182,7 +185,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
         k["key_status"] = "changed" if st.get("changed") else ("unknown" if st.get("unknown") else "known")
     return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
-            "rows": rows, "cases": check_cases(graphs, per_graph, known)}
+            "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
 
 
 def resolve(known, entry, a, b, outcomes, st) -> tuple[str, list[dict]]:
@@ -208,7 +211,7 @@ def resolve(known, entry, a, b, outcomes, st) -> tuple[str, list[dict]]:
     return "known", standing
 
 
-def check_cases(graphs, per_graph, known) -> list[dict]:
+def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
     out = []
     for g in graphs:
         if not g.startswith("case-"):
@@ -228,6 +231,9 @@ def check_cases(graphs, per_graph, known) -> list[dict]:
                                                          for r in rows}))
         else:
             res = "not reproduced: no disagreement of the tool (it agrees, or a side did not run)"
+        sides = (states or {}).get((g, case["entry"]), {})
+        if not hit and sides:
+            res += " [sides: " + ", ".join(f"{o} {s}" for o, s in sorted(sides.items())) + "]"
         out.append({"case": g, "entry": case["entry"], "tool": case["tool"], "class": case["class"],
                     "group": case.get("group", "-"), "result": res,
                     "against": sorted({r["b"] if r["a"] == case["tool"] else r["a"] for r in hit})})

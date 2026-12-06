@@ -36,7 +36,9 @@ A script is written for the curated corpus and may stop on a generated
 graph (the null graph, negative weights, a division by zero). Scripts visit
 fixtures in name order, so the graph it stopped on is the first after the
 last one it answered for: that graph is recorded as a script error and the
-script resumes on the rest. The graphs run in batches (the small,
+script resumes on the rest; a script that writes no new value file for
+STALL seconds is stopped the same way, the graph it was on recorded as timed
+out. The graphs run in batches (the small,
 medium and large tiers, the cases), and --timeout bounds a script's time on
 one batch, resumes included; graphs left when it runs out are recorded as
 timed out. Every script runs under an address-space limit
@@ -86,6 +88,11 @@ MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
 DEFAULTS = {"small": 2, "medium": 1, "large": 4}
 BATCH = 40
+# A script that writes no new value file for this long is stopped, the graph
+# it was on is recorded as timed out, and the script resumes after it.
+STALL = float(os.environ.get("NETORACLES_FUZZ_STALL", "120"))
+# Oracle job groups split into shards of at most this many scripts, one CI job each.
+SHARD = 8
 
 
 def log(msg: str) -> None:
@@ -185,12 +192,21 @@ def selected(script: Path) -> bool:
 
 
 def groups() -> dict[str, list[Path]]:
+    """Job groups: the oracle job groups of scripts/oracle_jobs.py restricted
+    to the fuzz scripts, a group of more than SHARD scripts split round-robin
+    by size into GROUP.1, GROUP.2, ... (each installed as GROUP)."""
     import oracle_jobs
     out = {}
     for g, scripts in oracle_jobs.groups().items():
-        keep = [s for s in scripts if selected(s)]
-        if keep:
-            out[g] = keep
+        keep = sorted((s for s in scripts if selected(s)), key=lambda s: -s.stat().st_size)
+        if not keep:
+            continue
+        k = -(-len(keep) // SHARD)
+        if k == 1:
+            out[g] = sorted(keep)
+        else:
+            for i in range(k):
+                out[f"{g}.{i + 1}"] = sorted(keep[i::k])
     return out
 
 
@@ -203,16 +219,36 @@ def _limit_memory():
         pass
 
 
-def run_bounded(cmd: list[str], env: dict, timeout: float) -> tuple[int | None, str]:
+def run_bounded(cmd: list[str], env: dict, timeout: float, watch: Path | None = None,
+                stall: float = 0) -> tuple[int | str | None, str]:
     """Runs a command in its own process group with output to a file; on
-    timeout the whole group is killed. Returns (exit code or None, output)."""
+    timeout the whole group is killed. With `watch` and `stall`, the group is
+    also killed when no new file has appeared under `watch` for `stall`
+    seconds. Returns (exit code, None on timeout or "stall"; output)."""
     with tempfile.TemporaryFile(mode="w+") as out:
         p = subprocess.Popen(cmd, cwd=HARNESS, env=env, stdout=out, stderr=subprocess.STDOUT, text=True,
                              start_new_session=True, preexec_fn=_limit_memory if os.name == "posix" else None)
+        end = time.monotonic() + max(1.0, timeout)
+        seen, since = -1, time.monotonic()
+        code: int | str | None = None
         try:
-            code = p.wait(timeout=max(1.0, timeout))
-        except subprocess.TimeoutExpired:
-            code = None
+            while True:
+                try:
+                    code = p.wait(timeout=2.0)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+                now = time.monotonic()
+                if now > end:
+                    code = None
+                    break
+                if watch is not None and stall > 0:
+                    n = sum(1 for _ in watch.glob("*/*/*.csv")) if watch.exists() else 0
+                    if n != seen:
+                        seen, since = n, now
+                    elif now - since > stall:
+                        code = "stall"
+                        break
         finally:
             try:
                 os.killpg(p.pid, signal.SIGKILL)
@@ -224,7 +260,8 @@ def run_bounded(cmd: list[str], env: dict, timeout: float) -> tuple[int | None, 
 
 
 def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str]:
-    """(status, last lines of output); status ok, timeout, skipped or error."""
+    """(status, last lines of output); status ok, timeout (the budget ran
+    out), stall (no new value file for STALL seconds), skipped or error."""
     from run_oracles import interpreter
     cmd, why = interpreter(script)
     if cmd is None:
@@ -232,9 +269,11 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tupl
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
                PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     env.pop("NETORACLES_MANIFEST_ONLY", None)
-    code, text = run_bounded(cmd + [str(script)], env, timeout)
+    code, text = run_bounded(cmd + [str(script)], env, timeout, goldir, STALL)
     if code is None:
         return "timeout", ""
+    if code == "stall":
+        return "stall", ""
     tail = " | ".join(text.strip().splitlines()[-3:])[-500:]
     if code == 3:
         return "skipped", tail
@@ -301,6 +340,10 @@ class Resilient:
                     self.errors.append({"graph": cand, "tail": tail1})
                     pending = pending[last + 1:]
                     continue
+                if st1 == "stall":
+                    self.timeouts.append(cand)
+                    pending = pending[last + 1:]
+                    continue
                 if st1 == "timeout":
                     self.timeouts += pending[last:]
                     return status
@@ -312,6 +355,11 @@ class Resilient:
             if st == "timeout":
                 self.timeouts += rest
                 return status
+            if st == "stall":
+                # The graph after the last one answered is the slow one: skip it.
+                self.timeouts.append(rest[0])
+                pending = rest[1:]
+                continue
             self.errors.append({"graph": rest[0], "tail": tail})
             pending = rest[1:]
         return status
@@ -427,13 +475,13 @@ def main(argv=None) -> int:
     o.add_argument("group")
     o.add_argument("--graphs", required=True)
     o.add_argument("--out", required=True)
-    o.add_argument("--timeout", type=float, default=300, help="per script and batch, resumes included, s")
+    o.add_argument("--timeout", type=float, default=900, help="per script and batch, resumes included, s")
     o.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     loc = sub.add_parser("local")
     sizes(loc)
     loc.add_argument("--out", required=True)
     loc.add_argument("--groups", nargs="*", default=None)
-    loc.add_argument("--timeout", type=float, default=300)
+    loc.add_argument("--timeout", type=float, default=900)
     loc.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     a = ap.parse_args(argv)
     if a.cmd in ("plan", "graphs", "local") and a.seed is None:
