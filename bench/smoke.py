@@ -24,7 +24,7 @@ MODEL_GRAPHS = {"network": "florentine,gnm50", "ergm": "florentine,gnm50", "late
 def documented(meas, tool):
     ids = {i for i, m in meas["measures"].items() if tool in m.get("calls", {}) or tool.replace("_", "-") in m.get("calls", {})}
     model = {i for i in ids if meas["measures"][i].get("model")}
-    return (ids | ({"load"} if not model else set())), bool(model)
+    return ids, bool(model)  # `load` counts only where measures.yaml documents the tool's load call
 
 
 def error(tool, msg):

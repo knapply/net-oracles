@@ -28,5 +28,6 @@ if [ ${#apt[@]} -gt 0 ]; then
 fi
 if [ ${#rpk[@]} -gt 0 ]; then
   pk=$(printf '"%s",' $(printf '%s\n' "${rpk[@]}" | sort -u)); pk="c(${pk%,})"
-  Rscript -e "install.packages($pk, Ncpus = 4); stopifnot(all(sapply($pk, requireNamespace, quietly = TRUE)))"
+  Rscript -e "install.packages($pk, Ncpus = 4)"
+  Rscript -e "bad <- FALSE; for (p in $pk) tryCatch(loadNamespace(p), error = function(e) { message('cannot load ', p, ': ', conditionMessage(e)); bad <<- TRUE }); if (bad) quit(status = 1)"
 fi
