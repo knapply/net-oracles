@@ -128,7 +128,8 @@ jobs:
           rm -rf planted && cp -r examples/candidate-networkx planted
           echo "# a raised cap" >> planted/expect/budget.toml
           set +e
-          python -m runner verify --candidate planted --gate --build example-1 --base base/examples/candidate-networkx \
+          # held to the candidate's own files, so the planted line is the only difference
+          python -m runner verify --candidate planted --gate --build example-1 --base examples/candidate-networkx \
             --pack "dist/refpack-$TAG.tar.zst" --out anchor-out > anchor.txt
           rc=$?
           set -e
