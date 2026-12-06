@@ -18,7 +18,7 @@ on:
     inputs:
       groups:
         description: "Graph groups (JSON list), from bench/graphs.yaml groups"
-        default: '["g12", "g14", "g16", "g18"]'
+        default: '["g12", "g14", "g16", "g18", "statnet"]'
       replicates:
         description: "Replicate jobs per group (JSON list of labels)"
         default: '["r1", "r2", "r3"]'
@@ -108,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ fromJSON(github.event_name == 'push' && '["g12"]' || github.event.inputs.groups || '["g12", "g14", "g16", "g18"]') }}
+        group: ${{ fromJSON(github.event_name == 'push' && '["g12"]' || github.event.inputs.groups || '["g12", "g14", "g16", "g18", "statnet"]') }}
         replicate: ${{ fromJSON(github.event_name == 'push' && '["r1"]' || github.event.inputs.replicates || '["r1", "r2", "r3"]') }}
     steps:
       - uses: actions/checkout@v5
@@ -116,17 +116,26 @@ jobs:
         with:
           python-version: "3.12"
       - uses: mamba-org/setup-micromamba@v2
+        if: ${{ matrix.group != 'statnet' }}
         with:
           environment-name: gt
           create-args: python=3.12 graph-tool numpy
           cache-environment: false
-      - name: Install every timing tool
+      - uses: r-lib/actions/setup-r@v2
+        if: ${{ matrix.group == 'statnet' }}
+        with:
+          use-public-rspm: true
+      - name: Install every timing tool of the group
         run: |
-          bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel igraph sna
-          "$MAMBA_ROOT_PREFIX/envs/gt/bin/python" -c "import graph_tool; print('graph-tool', graph_tool.__version__)"
+          if [ "${{ matrix.group }}" = statnet ]; then
+            bash bench/install.sh network ergm latentnet tergm rsiena
+          else
+            bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel igraph sna
+            "$MAMBA_ROOT_PREFIX/envs/gt/bin/python" -c "import graph_tool; print('graph-tool', graph_tool.__version__)"
+          fi
       - name: Interleaved rounds
         run: |
-          export GRAPH_TOOL_PY="$MAMBA_ROOT_PREFIX/envs/gt/bin/python"
+          export GRAPH_TOOL_PY="${MAMBA_ROOT_PREFIX:-/none}/envs/gt/bin/python"
           mkdir -p cells
           job="${{ matrix.group }}-${{ matrix.replicate }}"
           python bench/rounds.py --group "${{ matrix.group }}" --rounds "${{ github.event.inputs.rounds || '7' }}" \

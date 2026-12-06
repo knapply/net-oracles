@@ -42,7 +42,7 @@ sys.path.insert(0, HERE)
 
 MIN_SAMPLES = 7
 BAND = 0.10
-REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool"]
+REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
 
 
 def read(paths):

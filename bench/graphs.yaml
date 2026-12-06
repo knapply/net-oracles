@@ -77,4 +77,7 @@ groups:
   g14: {budget: 60, graphs: [kron14, urand14, road14, lfr14]}
   g16: {budget: 60, graphs: [kron16, urand16, road16, lfr16]}
   g18: {budget: 60, graphs: [kron18, urand18, road18]}
+  # statistical-model tools (R): fits on the datasets and the small size ladder; A/A pair on `network`
+  statnet: {budget: 240, tools: [network, ergm, latentnet, tergm, rsiena], aa: network,
+            graphs: [florentine, mesa, lazega, sampson, s50, gnm50, gnm100, gnm200]}
   plants: {budget: 30, graphs: [road8]}

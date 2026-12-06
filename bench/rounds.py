@@ -173,13 +173,17 @@ def main():
         g = gr["groups"][a.group]
         names = g["graphs"]
         a.budget = g.get("budget", a.budget)
+        if not a.tools and g.get("tools"):
+            a.tools = ",".join(g["tools"])
+        if a.aa is None and "aa" in g:
+            a.aa = g["aa"]
     elif a.suite:
         names = gr["suites"][a.suite]["graphs"]
     elif a.graphs:
         names = a.graphs.split(",")
     else:
         sys.exit("give --group, --suite or --graphs")
-    ids = a.measures.split(",") if a.measures else [m for m, v in meas["measures"].items() if not v.get("model")]
+    ids = a.measures.split(",") if a.measures else list(meas["measures"])
     subjects, aa = plan_subjects(a, adapters, meas)
     env = R.environment()
     if a.env_out:
@@ -205,7 +209,13 @@ def main():
         for subj in subjects:
             subj.stop()
             subj.failure = None
+        model = meas.get("models", {}).get(spec.get("model")) if spec.get("model") else None
+        if model:
+            R.write_model(path, model, meas)
         for mid in ids:
+            m_is_model = bool(meas["measures"].get(mid, {}).get("model"))
+            if m_is_model != bool(model) or (model and mid not in model.get("tasks", [])):
+                continue  # model tasks run on model graphs only, and the other way round (as in run.py)
             base = {"schema": SCHEMA, "kind": "cell", "job": job, "run": a.run_id, "graph": ginfo, "entry": mid,
                     "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
 
