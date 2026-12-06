@@ -4,7 +4,6 @@ name: artifact-rule
 # API, no network) and a scan of the tracked files for any other download path.
 on:
   push:
-  pull_request:
 
 permissions:
   contents: read
