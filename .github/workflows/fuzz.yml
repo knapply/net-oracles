@@ -91,10 +91,20 @@ jobs:
             | awk -F'\t' 'NF > 1 {t[$3]++} NF == 1 {c++} END {for (k in t) printf "%s %d, ", k, t[k]; printf "cases %d\n", c}' \
             | sed 's/^/Graphs: /' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        id: upload
         with:
           name: fuzz-graphs
           path: stage/
           retention-days: 14
+      - name: Artifact digest
+        env:
+          NAME: fuzz-graphs
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
   run:
     needs: plan
@@ -147,7 +157,7 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
         run: |
-          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 900
+          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600
           python - "$GROUP" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           import json, sys
           s = json.load(open(f"out/{sys.argv[1]}/status.json"))
@@ -156,11 +166,22 @@ jobs:
               print(f"| {k} | {v['status']} | {v['secs']:.0f} | {len(v['errors'])} | {len(v['timeouts'])} |")
           EOF
       - uses: actions/upload-artifact@v4
+        id: upload
         if: always()
         with:
           name: fuzz-values-${{ matrix.group }}
           path: out/
           retention-days: 14
+      - name: Artifact digest
+        if: ${{ always() && steps.upload.outcome == 'success' }}
+        env:
+          NAME: fuzz-values-${{ matrix.group }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
   pack:
     needs: [plan, run]
@@ -201,10 +222,20 @@ jobs:
         run: |
           python scripts/fuzzpack.py coverage dist/fuzzpack-*.tar.zst >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        id: upload
         with:
           name: fuzzpack-${{ needs.plan.outputs.seed }}
           path: dist/
           retention-days: 30
+      - name: Artifact digest
+        env:
+          NAME: fuzzpack-${{ needs.plan.outputs.seed }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Triage
         run: |
           mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack

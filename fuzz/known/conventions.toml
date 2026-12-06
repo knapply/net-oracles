@@ -249,20 +249,6 @@ group = "C16"
 what = "sna on edgeless or one-node networks"
 
 [[key]]
-entry = "lr_qap_p"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
-entry = "lr_qap_y_p"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
 entry = "motif_census_3"
 tool = "sna"
 class = "convention"
@@ -338,13 +324,6 @@ tool = "sna"
 class = "convention"
 group = "C17"
 what = "sna's lnam optimizer leaves the parameter space"
-
-[[key]]
-entry = "birank"
-tool = "definition"
-class = "convention"
-group = "C19"
-what = "birank stops on a mean change of 1e-10"
 
 [[key]]
 entry = "network_error_model"

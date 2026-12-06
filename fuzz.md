@@ -24,7 +24,7 @@ The known-key cases of `fuzz/cases/` (below) are added to every night's graphs, 
 
 One hosted job per oracle job group (`scripts/oracle_jobs.py`): the four shards of the main Python interpreter, the isolated environments of igraph (Python), NetworKit and rustworkx, and R; each installed as the [oracles workflow](https://github.com/knapply/net-oracles/blob/main/.github/workflows/oracles.yml) installs it. The scripts are the definition and NetworkX scripts of each area (except the stochastic or model-fitting areas: temporal, rem, ergm, latent, sbm, siena, rewiring, models), the igraph, NetworKit and rustworkx tool scripts, and the R scripts but those of the same areas. `NETORACLES_FIXTURES_DIR` and `NETORACLES_GOLDEN_DIR` point each script at the graphs and at a scratch directory; nothing is reimplemented.
 
-A script written for the curated corpus may stop on a generated graph (the null graph, negative weights, a division by zero). Scripts visit fixtures in name order, so the graph a script stopped on is the first after the last one it answered for: it is recorded with the script's last lines of output, and the script resumes on the rest. Graphs run in batches of at most 40 (by tier), each script with 300 seconds per batch, under a 4 GB address-space limit.
+A script written for the curated corpus may stop on a generated graph (the null graph, negative weights, a division by zero) or take far longer on one graph than on the rest, so every script runs once per graph, on a directory that holds that graph alone: a failure or a timeout (180 seconds) costs that graph only and is recorded with the script's last lines of output. Graphs run from the smallest; a script stops starting new graphs after 3600 seconds of work (more for the R inference, block-model and community scripts), and the graphs left are recorded as timed out. Every script runs under a 4 GB address-space limit. A job group of more than eight scripts is split into shards, one hosted job each.
 
 ## Pairs and outcomes {#pairs}
 
@@ -41,7 +41,7 @@ A disagreement key is (entry, side, side). It is **known** when one side is the 
 
 ## Fuzz packs {#packs}
 
-`fuzzpack-DATE-SEED.tar.zst`, a workflow artifact of each run, with its sha256:
+`fuzzpack-DATE-SEED.tar.zst`, with its sha256, in the workflow artifact `fuzzpack-SEED` of each run. Fetch it with `python3 scripts/artifact.py fetch RUN_ID fuzzpack-SEED --out DIR --allow-failed` (the run may have failed only in its triage step), which checks the artifact against the digest the uploading job printed. The pack holds:
 
 | File | Content |
 |---|---|
@@ -72,7 +72,7 @@ A value file is a header line `value` and one value per line, several values of 
 
 ## Known keys {#known-keys}
 
-Groups and keys of `fuzz/known/` (oracle bugs: `oracle_bugs.toml`; conventions: `conventions.toml`). A key names the entry and the tool the triage finds at fault or out of step; each has at least one case in `fuzz/cases/` that is checked every night. *Reproduced* means a hosted run reproduced the disagreement between tools on the case (first: run 47669364640, 6 December 2026); *pending* means the tools did not all answer on the case in that run (the R inference, block-model and community scripts timed out on most cases), so the key awaits the next run.
+Groups and keys of `fuzz/known/` (oracle bugs: `oracle_bugs.toml`; conventions: `conventions.toml`). A key names the entry and the tool the triage finds at fault or out of step; each has at least one case in `fuzz/cases/`, checked every night. *Reproduced*: a hosted run reproduced the disagreement between tools on a case (runs of 6 December 2026). *Pending*: on its cases the other side has not yet answered on a hosted runner (the R inference script and a definition script ran out of time), so the key awaits a run where both sides answer.
 
 | Group | Class | What | Keys (entry: tool) | State |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ Groups and keys of `fuzz/known/` (oracle bugs: `oracle_bugs.toml`; conventions: 
 | [C1](#c1) | convention | backbone and zero weights | `bb_disparity`: backbone, `bb_disparity_kept`: backbone, `bb_lans`: backbone, `bb_mlf`: backbone, `bb_mlf_directed`: backbone | reproduced |
 | [C2](#c2) | convention | Negative weights: outside the domain of the definition and of backbone | `bb_disparity`: definition, `bb_disparity_directed`: backbone, `bb_disparity_directed`: definition, `bb_disparity_kept`: definition, `bb_lans`: definition, `bb_lans_directed`: definition | reproduced |
 | [C3](#c3) | convention | backbone's directed LANS tests only the source side | `bb_lans_directed`: backbone | reproduced |
-| [C4](#c4) | convention | blockmodeling reads a negative tie as present | `blockmodel_criterion_generalized`: blockmodeling, `blockmodel_criterion_regular`: blockmodeling, `blockmodel_criterion_structural`: blockmodeling | pending, reproduced |
+| [C4](#c4) | convention | blockmodeling reads a negative tie as present | `blockmodel_criterion_generalized`: blockmodeling, `blockmodel_criterion_regular`: blockmodeling, `blockmodel_criterion_structural`: blockmodeling | reproduced |
 | [C5](#c5) | convention | igraph's adjusted Rand index is NaN for two trivial partitions | `compare_adjusted_rand`: igraph | pending |
 | [C6](#c6) | convention | A self-loop carries current in NetworkX's current-flow measures | `cx_cfb`: networkx, `cx_cfb_approx`: networkx, `cx_cfb_raw`: networkx, `cx_cfb_weighted`: networkx, `cx_ecfb`: networkx, `cx_ecfb_raw`: networkx | reproduced |
 | [C7](#c7) | convention | Parallel edges: collapsed or merged by the tool | `cx_cfb_raw`: netrankr | reproduced |
@@ -92,9 +92,8 @@ Groups and keys of `fuzz/known/` (oracle bugs: `oracle_bugs.toml`; conventions: 
 | [C12](#c12) | convention | A self-loop in graph edit distance with labels | `ged_labels`: networkx | reproduced |
 | [C13](#c13) | convention | Negative weights: outside the measure's domain | `twomode_eigenvector`: igraph | reproduced |
 | [C14](#c14) | convention | keyplayer on degenerate inputs (one node, isolates) | `kpp_distance_fragmentation_single_weighted`: keyplayer, `kpp_distance_reach_single`: keyplayer, `kpp_distance_reach_single_in`: keyplayer, `kpp_distance_reach_single_weighted`: keyplayer | reproduced |
-| [C16](#c16) | convention | sna on edgeless or one-node networks | `lr_qap`: sna, `lr_qap_p`: sna, `lr_qap_y_p`: sna, `motif_census_3`: sna, `motif_census_3_directed`: sna, `network_autocorrelation_correlation`: sna, `network_autocorrelation_covariance`: sna, `network_autocorrelation_geary`: sna, `network_autocorrelation_geary_total`: sna, `network_autocorrelation_moran`: sna, `network_autocorrelation_moran_in`: sna | pending, reproduced |
-| [C17](#c17) | convention | sna's lnam optimizer leaves the parameter space | `network_error_model`: sna, `network_lag_model`: sna, `network_lag_model_weighted`: sna | pending |
-| [C19](#c19) | convention | birank stops on a mean change of 1e-10 | `birank`: definition | pending |
+| [C16](#c16) | convention | sna on edgeless or one-node networks | `lr_qap`: sna, `motif_census_3`: sna, `motif_census_3_directed`: sna, `network_autocorrelation_correlation`: sna, `network_autocorrelation_covariance`: sna, `network_autocorrelation_geary`: sna, `network_autocorrelation_geary_total`: sna, `network_autocorrelation_moran`: sna, `network_autocorrelation_moran_in`: sna | pending, reproduced |
+| [C17](#c17) | convention | sna's lnam optimizer leaves the parameter space | `network_error_model`: sna, `network_lag_model`: sna, `network_lag_model_weighted`: sna | pending, reproduced |
 | [C20](#c20) | convention | Network autocorrelation models are not identified on two nodes or without ties | `network_error_model`: definition, `network_lag_model`: definition, `network_lag_model_weighted`: definition | pending |
 
 ### Evidence {#evidence}
@@ -134,8 +133,6 @@ Groups and keys of `fuzz/known/` (oracle bugs: `oracle_bugs.toml`; conventions: 
 **C16** {#c16} sna on edgeless or one-node networks. On edgeless networks sna's autocorrelation indices are 0.0 where the definition oracle declares them undefined (NaN), and lr_qap fits a constant design (round-off); motif census of one node fails in sna.
 
 **C17** {#c17} sna's lnam optimizer leaves the parameter space. sna's lnam BFGS runs outside the parameter space (-1, 1) of a row-normalised W: rho 0.2857 against the definition's 0.3158 on a 4-node network with one edge.
-
-**C19** {#c19} birank stops on a mean change of 1e-10. birank vs the definition on a 363-node network differs by rel 1.3e-5 against a tolerance of rel 5e-6: an iteration that stops on a mean change of 1e-10 leaves an error of about that over the spectral gap.
 
 **C20** {#c20} Network autocorrelation models are not identified on two nodes or without ties. On two nodes, or with no ties, the network autocorrelation models are not identified: the fits of the definition oracle and sna differ, as expected of a model with more parameters than observations.
 
