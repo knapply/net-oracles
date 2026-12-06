@@ -19,9 +19,6 @@ name: runner
 # with main. A branch that changes them runs with --accept-expect-change, which prints the
 # diff into the job summary for the review of the change; a merge gate never adds that flag
 # by itself. The anchor's refusal of an unreviewed change is checked on a planted change.
-on: the example candidate behind a fault that changes every finite value
-#   v -> v * 1.5 + 7 and NaN -> 1; only one-sided bound rows and empty (or all
-#   infinite) vectors may still pass.
 on:
   workflow_dispatch:
   push:
