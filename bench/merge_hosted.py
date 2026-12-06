@@ -4,9 +4,9 @@ data/benchmarks/hosted-environments.json.
 
     python3 bench/merge_hosted.py ARTIFACT_DIR --run-id ID --event schedule
 
-ARTIFACT_DIR holds, per matrix entry, rows-<tool>-<suite>.csv and env-<tool>-<suite>.json (from
-run.py --out and --env-out). Rows are keyed by (tool, graph, measure): a new row replaces the old
-one with the same key, other rows stay. Rows are written with suite `hosted`.
+ARTIFACT_DIR holds, per job, rows-<name>__<suite>.csv and env-<name>__<suite>.json (from verdict.py rows
+and rounds.py --env-out, or run.py --out and --env-out). Rows are keyed by (tool, graph, measure); a
+tool present in the run replaces all of its earlier rows, other tools' rows stay. Suite `hosted`.
 """
 import argparse
 import csv
@@ -37,7 +37,12 @@ def main():
         for e in json.load(open(env_path)):
             envs[(e["tool"], e["suite"])] = e
     n = 0
-    for f in sorted(glob.glob(os.path.join(a.artifacts, "**", "rows-*.csv"), recursive=True)):
+    files = sorted(glob.glob(os.path.join(a.artifacts, "**", "rows-*.csv"), recursive=True))
+    fresh = {r["tool"] for f in files for r in csv.DictReader(open(f, newline=""))}
+    # a tool measured in this run replaces all of its earlier rows and environments (measures it no longer offers go)
+    rows = {k: v for k, v in rows.items() if k[0] not in fresh}
+    envs = {k: v for k, v in envs.items() if k[0] not in fresh}
+    for f in files:
         suite = os.path.basename(f)[5:-4].split("__", 1)[1] if "__" in os.path.basename(f) else ""
         tools = set()
         versions = {}

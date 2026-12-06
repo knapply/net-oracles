@@ -4,6 +4,8 @@
 #   bench_main(tool = "...", version = function() ..., load = function(ctx) ..., calls = list(id = function(G, ctx) digest))
 # Command line: Rscript bench/adapters/<tool>.R --measure ID --graph PATH --threads T --reps R
 # (also --list, --prepare, --budget S as in common.py). One JSON line on standard output.
+# --session serves the session protocol (bench/PROTOCOL.md) on standard input and output instead.
+# A call may return a function instead of a digest: it is called outside the clock.
 
 .args <- commandArgs(trailingOnly = TRUE)
 .opt <- function(name, default = NULL) {
@@ -51,7 +53,71 @@ read_edges <- function(path) {
   if (length(x) == 1) x else paste0("[", paste(x, collapse = ","), "]")
 }
 
+# Flat JSON object -> named list (the requests of the session protocol are flat: strings, numbers, booleans).
+.parse_flat <- function(s) {
+  m <- regmatches(s, gregexpr('"([^"\\\\]+)"\\s*:\\s*("(\\\\.|[^"\\\\])*"|-?[0-9.eE+-]+|true|false|null)', s, perl = TRUE))[[1]]
+  out <- list()
+  for (kv in m) {
+    k <- sub('^"([^"]+)".*$', "\\1", kv); v <- sub('^"[^"]+"\\s*:\\s*', "", kv)
+    out[[k]] <- if (grepl('^"', v)) gsub('\\\\(.)', "\\1", substr(v, 2, nchar(v) - 1)) else if (v %in% c("true", "false")) v == "true" else if (v == "null") NULL else as.numeric(v)
+  }
+  out
+}
+.digest_of <- function(r) { if (is.function(r)) r <- r(); if (is.null(r)) list() else r }
+
+bench_session <- function(tool, version, load, calls, threads = function(t) 1L, note = "") {
+  con <- file("stdin"); open(con); on.exit(close(con))
+  G <- NULL; ctx <- NULL; results <- list(); k <- 0L; used <- 1L
+  emit <- function(x) { cat(.json(x), "\n", sep = ""); flush(stdout()) }
+  repeat {
+    line <- readLines(con, n = 1)
+    if (!length(line)) break
+    if (!nzchar(trimws(line))) next
+    req <- .parse_flat(line); op <- req$op
+    resp <- tryCatch({
+      if (identical(op, "hello")) {
+        list(op = op, ok = TRUE, name = tool, version = as.character(version()), protocol = 1,
+             entries = as.list(sort(c("load", names(calls)))), work = structure(list(), names = character()), outside_clock = "")
+      } else if (identical(op, "load")) {
+        used <- threads(as.integer(if (is.null(req$threads)) 0 else req$threads))
+        d <- read_edges(req$path); m <- d$m
+        src <- if (file.exists(paste0(req$path, ".sources"))) as.integer(scan(paste0(req$path, ".sources"), quiet = TRUE)) else integer()
+        deg <- tabulate(d$edges + 1L, nbins = d$n)
+        ctx <- list(n = d$n, directed = d$directed, edges = d$edges, sources = src, threads = used, graph = req$path)
+        invisible(gc()); base <- rss_mb()
+        t <- proc.time()[["elapsed"]]; G <- load(ctx); dt <- proc.time()[["elapsed"]] - t
+        ctx$edges <- NULL; rm(d); invisible(gc())
+        list(op = op, ok = TRUE, threads = used, seconds = list(dt), graph_megabytes = round(max(rss_mb() - base, 0), 1),
+             n = ctx$n, m = m, deg_sq = sum(as.numeric(deg)^2), deg_max = if (length(deg)) max(deg) else 0)
+      } else if (identical(op, "call")) {
+        mid <- req$entry
+        if (!(mid %in% names(calls))) list(op = op, status = "unsupported", seconds = list(), note = "not implemented by the adapter")
+        else {
+          reps <- max(as.integer(if (is.null(req$repeats)) 1 else req$repeats), 1L); times <- numeric(); r <- NULL
+          for (i in seq_len(reps)) { t <- proc.time()[["elapsed"]]; r <- calls[[mid]](G, ctx); times <- c(times, proc.time()[["elapsed"]] - t) }
+          out <- list(op = op, status = "ok", seconds = as.list(round(times, 6)), threads = used)
+          if (isTRUE(req$keep)) { k <- k + 1L; results[[as.character(k)]] <- r; out$handle <- as.character(k) }
+          out
+        }
+      } else if (identical(op, "fetch")) {
+        h <- as.character(req$handle); r <- results[[h]]; results[[h]] <- NULL
+        list(op = op, ok = TRUE, digest = .digest_of(r))
+      } else if (identical(op, "calib")) {
+        t <- proc.time()[["elapsed"]]; list(op = op, ok = TRUE, seconds = list(proc.time()[["elapsed"]] - t))
+      } else if (identical(op, "quit")) {
+        emit(list(op = op, ok = TRUE)); return(invisible())
+      } else list(op = op, ok = FALSE, error = "unknown op")
+    }, error = function(e) {
+      msg <- conditionMessage(e)
+      list(op = op, ok = FALSE, status = if (grepl("^unsupported", msg)) "unsupported" else "error", seconds = list(), note = substr(msg, 1, 200))
+    })
+    emit(resp)
+  }
+  invisible()
+}
+
 bench_main <- function(tool, version, load, calls, threads = function(t) 1L, note = "", prepare = function(path) NULL) {
+  if ("--session" %in% .args) return(bench_session(tool, version, load, calls, threads, note))
   measure <- .opt("--measure"); graph <- .opt("--graph")
   reps <- as.integer(.opt("--reps", "3")); budget <- as.numeric(.opt("--budget", "0"))
   req <- as.integer(.opt("--threads", "0"))
@@ -85,6 +151,7 @@ bench_main <- function(tool, version, load, calls, threads = function(t) 1L, not
         times <- c(times, proc.time()[["elapsed"]] - t)
         if (budget > 0 && sum(times) > budget / 2) break
       }
+      digest <- .digest_of(digest)
       row$peak_megabytes <- round(max(peak_mb() - base, 0), 1)
     }
     row$seconds <- as.list(round(times, 6)); row$digest <- digest; row$note <- note

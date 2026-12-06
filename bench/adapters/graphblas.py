@@ -15,6 +15,7 @@ class Graphblas(NetworkXBase):
     tool = "graphblas"
     package = "graphblas-algorithms"
     backend = 'graphblas'
+    measures = {"bfs", "pagerank", "triangles"}  # what graphblas-algorithms implements of the measures
 
 
 if __name__ == "__main__":

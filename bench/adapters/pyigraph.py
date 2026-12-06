@@ -20,13 +20,14 @@ class PyIgraph(Adapter):
     def __init__(self):
         import igraph as ig
         self.ig = ig
+        # the calls return a function: the digest is computed outside the clock
         self.calls = {
-            "bfs": lambda G, c: {"reached": len(G.bfs(c.sources[0])[0])},
-            "components": lambda G, c: {"components": len(G.connected_components(mode="weak"))},
-            "pagerank": lambda G, c: vec(G.pagerank(damping=0.85)),
-            "triangles": lambda G, c: {"clustering_mean": sig(_mean(G.transitivity_local_undirected(mode="zero")))},
-            "betweenness": lambda G, c: {"sum": sig(sum(G.betweenness(sources=c.sources, directed=c.directed)))},
-            "closeness": lambda G, c: vec(G.closeness()),
+            "bfs": lambda G, c: (lambda r: lambda: {"reached": len(r[0])})(G.bfs(c.sources[0])),
+            "components": lambda G, c: (lambda r: lambda: {"components": len(r)})(G.connected_components(mode="weak")),
+            "pagerank": lambda G, c: (lambda r: lambda: vec(r))(G.pagerank(damping=0.85)),
+            "triangles": lambda G, c: (lambda r: lambda: {"clustering_mean": sig(_mean(r))})(G.transitivity_local_undirected(mode="zero")),
+            "betweenness": lambda G, c: (lambda r: lambda: {"sum": sig(sum(r))})(G.betweenness(sources=c.sources, directed=c.directed)),
+            "closeness": lambda G, c: (lambda r: lambda: vec(r))(G.closeness()),
         }
 
     def version(self):

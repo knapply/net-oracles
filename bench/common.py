@@ -9,6 +9,11 @@ and it prints one JSON line (see `report`). Other options: `--list` prints the
 measure ids the adapter implements, `--prepare` builds anything the adapter
 caches next to the graph (not measured), `--budget S` stops repeating once the
 calls so far took more than half of S seconds.
+
+`--session` serves the session protocol instead (bench/PROTOCOL.md): JSON lines
+on standard input and output, the graph loaded once, many timed calls, results
+fetched outside the clock. A call may return a function instead of a digest; it
+is called outside the clock (after the timing, or on `fetch` in a session).
 """
 from __future__ import annotations
 
@@ -154,6 +159,86 @@ def report(a, args, extra):
     print(json.dumps(row), flush=True)
 
 
+def degree_proof(edges, n):
+    """Proof that the right graph was read: node and edge counts and the sum of squared degrees
+    (every endpoint counted). bench/session.py computes the same from the file."""
+    import numpy as np
+    d = np.bincount(np.asarray(edges).ravel(), minlength=n).astype(np.int64) if len(edges) else np.zeros(n, dtype=np.int64)
+    return {"n": int(n), "m": int(len(edges)), "deg_sq": int((d * d).sum()), "deg_max": int(d.max()) if n else 0}
+
+
+def digest_of(r):
+    return (r() if callable(r) else r) or {}
+
+
+def session(cls, stdin=None, stdout=None):
+    """Serve protocol 1 (bench/PROTOCOL.md) on stdin/stdout until `quit` or end of input."""
+    stdin = stdin or sys.stdin
+    out = stdout or sys.stdout
+    sys.stdout = sys.stderr  # whatever a tool prints goes to the log, never into the channel
+    a = G = ctx = None
+    results, k = {}, 0
+    for line in stdin:
+        if not line.strip():
+            continue
+        req = json.loads(line)
+        op = req.get("op")
+        resp = {"op": op}
+        try:
+            if op == "hello":
+                a = cls()
+                resp |= {"ok": True, "name": a.tool, "version": a.version(), "protocol": 1,
+                         "entries": sorted(["load"] + list(a.calls)), "work": dict(getattr(a, "work", {}) or {}),
+                         "outside_clock": getattr(a, "outside_clock", "")}
+            elif op == "load":
+                used = a.threads(int(req.get("threads") or 0))
+                n, directed, edges = read_edges(req["path"])
+                proof = degree_proof(edges, n)
+                ctx = Context(n, directed, edges, pick_sources(edges, n, os.path.basename(req["path"]), graph_path=req["path"]), used)
+                gc.collect()
+                base = rss_mb()
+                t = time.perf_counter()
+                G = a.load(ctx)
+                dt = time.perf_counter() - t
+                ctx.edges = None
+                del edges
+                gc.collect()
+                resp |= {"ok": True, "threads": used, "seconds": [round(dt, 6)], "graph_megabytes": round(max(rss_mb() - base, 0), 1)} | proof
+            elif op == "call":
+                mid = req["entry"]
+                if mid not in a.calls:
+                    resp |= {"status": "unsupported", "seconds": [], "note": "not implemented by the adapter"}
+                else:
+                    call, times, r = a.calls[mid], [], None
+                    for _ in range(max(int(req.get("repeats") or 1), 1)):
+                        t = time.perf_counter()
+                        r = call(G, ctx)
+                        times.append(time.perf_counter() - t)
+                    resp |= {"status": "ok", "seconds": [round(x, 7) for x in times], "threads": ctx.threads}
+                    if req.get("keep"):
+                        k += 1
+                        results[str(k)] = r
+                        resp["handle"] = str(k)
+            elif op == "fetch":
+                resp |= {"ok": True, "digest": digest_of(results.pop(str(req["handle"])))}
+            elif op == "calib":
+                t = time.perf_counter()
+                times = [time.perf_counter() - t]
+                resp |= {"ok": True, "seconds": times}
+            elif op == "quit":
+                print(json.dumps(resp | {"ok": True}), file=out, flush=True)
+                return 0
+            else:
+                resp |= {"ok": False, "error": "unknown op"}
+        except NotImplementedError as e:
+            resp |= {"ok": False, "status": "unsupported", "seconds": [], "note": str(e)[:200]}
+        except Exception as e:  # a tool's own failure is reported, the session goes on
+            resp |= {"ok": False, "status": "error", "seconds": [], "note": f"{type(e).__name__}: {str(e)[:200]}"}
+        print(json.dumps(resp), file=out, flush=True)
+        r = None  # the result is freed after the answer, outside the caller's window
+    return 0
+
+
 def parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("--measure")
@@ -163,11 +248,14 @@ def parser():
     ap.add_argument("--budget", type=float, default=0)
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--prepare", action="store_true")
+    ap.add_argument("--session", action="store_true", help="serve the session protocol on stdin/stdout")
     return ap
 
 
 def _main(cls):
     args = parser().parse_args()
+    if args.session:
+        return session(cls)
     a = cls()
     if args.list:
         print(json.dumps(sorted(["load"] + list(a.calls))))
@@ -221,6 +309,7 @@ def _main(cls):
                 times.append(time.perf_counter() - t)
                 if args.budget and sum(times) > args.budget / 2:
                     break
+            digest = digest_of(digest)
             extra["peak_megabytes"] = round(max(peak_mb() - base, 0), 1)
         report(a, args, extra | {"seconds": [round(x, 6) for x in times], "digest": digest or {}, "note": a.note})
     except NotImplementedError as e:

@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Interleaved timing rounds: every tool of a graph group in one process tree on one machine.
+
+    python3 bench/rounds.py --group g12 --rounds 7 --out cells.jsonl
+    python3 bench/rounds.py --graphs kron10 --tools networkx,pyigraph --candidate bench/example_candidate --out cells.jsonl
+
+For each graph, every subject (each adapter, an A/A twin of the control tool, and each candidate) is
+started once as a session (bench/PROTOCOL.md) and loads the graph; its answer is checked against the
+file (node and edge counts, degree digest). Then, per measure, each subject makes one warm-up call
+(its result is fetched, outside the clock, for the digest), and `--rounds` rounds follow, in an order
+rotated every round (A B C, B C A, C A B, ...), so that drift on the machine falls on every subject
+alike. Each call's own time (inner), the runner's wall time of the request (outer) and the CPU time of
+the subject's process group are recorded per sample. Calls shorter than a millisecond are batched
+(repeats per call until about 10 ms) and marked.
+
+One JSON line per (subject, graph, measure) cell goes to --out (schema bench-cell/1, below); verdicts
+(ratios, intervals, flags) are derived from these records by bench/verdict.py, never stored in them.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import statistics
+import sys
+import time
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import graphs as G  # noqa: E402
+import run as R  # noqa: E402
+from session import Session, graph_proof, scrubbed_env, thread_env  # noqa: E402
+
+SCHEMA = "bench-cell/1"
+CONTROL_PREFERENCE = ["pyigraph", "networkx", "igraph", "networkit"]
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def load_candidate(d):
+    """A candidate directory: candidate.toml (name, protocol, cmd, threads, [limits], [work]) and an
+    optional entries.toml (measure id -> opaque call spec the candidate understands)."""
+    import tomllib
+    d = os.path.abspath(d)
+    with open(os.path.join(d, "candidate.toml"), "rb") as f:
+        c = tomllib.load(f)
+    if int(c.get("protocol", 0)) != 1:
+        sys.exit(f"{d}: candidate.toml must say protocol = 1")
+    entries = {}
+    if os.path.exists(os.path.join(d, "entries.toml")):
+        with open(os.path.join(d, "entries.toml"), "rb") as f:
+            entries = tomllib.load(f)
+    return {"name": c["name"], "dir": d, "cmd": list(c["cmd"]), "limits": dict(c.get("limits", {})),
+            "work": dict(c.get("work", {})), "entries": entries, "threads": c.get("threads", [1])}
+
+
+class Subject:
+    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None):
+        self.name, self.adapter, self.role, self.cmd, self.env, self.cwd = name, adapter, role, cmd, env, cwd
+        self.limits_as = limits_as or adapter
+        self.limits = limits or {}  # a candidate's own size gates (candidate.toml [limits])
+        self.entries = entries or {}
+        self.work = dict(work or {})
+        self.s = None
+        self.hello = None
+        self.loaded = None
+        self.failure = None  # why this subject cannot take part on the current graph
+
+    def start(self, path, threads, proof, budget):
+        """Start the session and load `path`; returns False (with self.failure) when it cannot."""
+        self.stop()
+        self.failure = None
+        self.s = Session(self.cmd, env=self.env, cwd=self.cwd)
+        h, _, _ = self.s.request({"op": "hello", "protocol": 1}, 300)
+        if not h or not h.get("ok"):
+            self.failure = ("not-installed" if h and "ModuleNotFound" in str(h.get("note", "")) else "error",
+                            (h or {}).get("note") or (h or {}).get("error") or self.s.dead or "no answer to hello")
+            if not h:
+                self.failure = ("error", "no answer to hello: " + self.s.stderr_tail(200))
+            return False
+        self.hello = h
+        self.work = {**self.work, **(h.get("work") or {})}
+        size = os.path.getsize(path)
+        ld, outer, _ = self.s.request({"op": "load", "path": path, "format": "netedge1", "n": proof["n"], "m": proof["m"],
+                                       "directed": False, "sha256": "", "bytes": size, "threads": threads}, 8 * budget)
+        if not ld or not ld.get("ok"):
+            self.failure = ("over-budget" if self.s.dead == "timeout" else "error", (ld or {}).get("note") or self.s.dead or "load failed")
+            return False
+        bad = [k for k in ("n", "m", "deg_sq") if int(ld.get(k, -1)) != proof[k]]
+        if bad:
+            self.failure = ("wrong-graph", "load answer differs from the file in " + ", ".join(f"{k} ({ld.get(k)} vs {proof[k]})" for k in bad))
+            return False
+        self.loaded = ld | {"outer": outer}
+        return True
+
+    def alive(self):
+        return self.s is not None and not self.s.dead and self.failure is None
+
+    def stop(self):
+        if self.s:
+            self.s.close()
+        self.s = None
+
+
+def plan_subjects(a, adapters, meas):
+    tools = a.tools.split(",") if a.tools else [t for t in sorted(adapters) if t not in meas.get("timing_exclude", [])]
+    missing = [t for t in tools if t not in adapters]
+    if missing:
+        sys.exit("no adapter for: " + ", ".join(missing))
+    subjects = []
+    for t in tools:
+        cmd = R.command(t, adapters[t]) + ["--session"]
+        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads)))
+    aa = a.aa if a.aa is not None else next((t for t in CONTROL_PREFERENCE if t in tools), "")
+    if aa:
+        if aa not in tools:
+            sys.exit(f"--aa {aa}: not among the tools")
+        subjects.append(Subject(aa + "~aa", aa, "control", R.command(aa, adapters[aa]) + ["--session"], thread_env(a.threads), limits_as=aa))
+    for d in a.candidate:
+        c = load_candidate(d)
+        subjects.append(Subject(c["name"], c["name"], "candidate", c["cmd"], scrubbed_env(a.threads), cwd=c["dir"],
+                                limits=c["limits"], entries=c["entries"], work=c["work"]))
+    return subjects, aa
+
+
+def gated(subj, mid, nodes, edges, meas):
+    lim = meas.get("limits", {})
+    own = subj.limits
+    if edges > own.get("max_edges", lim.get("max_edges", {}).get(subj.limits_as, float("inf"))):
+        return "size gate (max_edges)"
+    if mid == "closeness":
+        gate = lim["closeness_max_nodes_times_edges"]
+        if nodes * edges > own.get("closeness_max_nodes_times_edges", gate.get(subj.limits_as, gate["default"])):
+            return "size gate (closeness_max_nodes_times_edges)"
+    return ""
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--group", help="graph group from graphs.yaml (groups)")
+    ap.add_argument("--suite", help="suite from graphs.yaml (its graphs)")
+    ap.add_argument("--graphs", help="comma-separated graph names")
+    ap.add_argument("--tools", help="comma-separated adapter names (default: every adapter not in timing_exclude)")
+    ap.add_argument("--measures", help="comma-separated measure ids (default: every non-model measure)")
+    ap.add_argument("--rounds", type=int, default=7, help="timed samples per subject and cell (at least 7 for a verdict)")
+    ap.add_argument("--aa", help="control tool run twice for the A/A pair (default: first of %s present; '' for none)" % CONTROL_PREFERENCE)
+    ap.add_argument("--threads", type=int, default=0, help="threads offered to every subject (0 = every CPU offered)")
+    ap.add_argument("--budget", type=float, default=60, help="seconds per call before the subject is killed")
+    ap.add_argument("--cell-budget", type=float, default=600, help="seconds for all rounds of one subject on one cell")
+    ap.add_argument("--candidate", action="append", default=[], help="candidate directory (repeatable)")
+    ap.add_argument("--adapters-dir", action="append", default=[], help="extra adapters directory (repeatable)")
+    ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
+    ap.add_argument("--out", required=True, help="cell records, JSON lines (appended)")
+    ap.add_argument("--env-out", help="write the environment record to this JSON file")
+    ap.add_argument("--job", default="", help="job label written to every record (e.g. g12/r1)")
+    ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
+    a = ap.parse_args()
+
+    meas, gr = R.load_yaml("measures.yaml"), R.load_yaml("graphs.yaml")
+    adapters = R.discover(a.adapters_dir)
+    R.apply_overlays(a.adapters_dir, meas)
+    if a.group:
+        g = gr["groups"][a.group]
+        names = g["graphs"]
+        a.budget = g.get("budget", a.budget)
+    elif a.suite:
+        names = gr["suites"][a.suite]["graphs"]
+    elif a.graphs:
+        names = a.graphs.split(",")
+    else:
+        sys.exit("give --group, --suite or --graphs")
+    ids = a.measures.split(",") if a.measures else [m for m, v in meas["measures"].items() if not v.get("model")]
+    subjects, aa = plan_subjects(a, adapters, meas)
+    env = R.environment()
+    if a.env_out:
+        with open(a.env_out, "w") as f:
+            json.dump(env, f, indent=1)
+    job = a.job or (a.group or "adhoc")
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    out = open(a.out, "a")
+    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "run": a.run_id, "environment": env, "rounds": a.rounds,
+                      "aa": aa, "budget": a.budget, "subjects": [s.name for s in subjects]}), file=out, flush=True)
+    print(f"job {job}: {len(subjects)} subjects, {len(names)} graphs, {len(ids)} measures, {a.rounds} rounds, A/A {aa or 'none'}", flush=True)
+    t_job = time.perf_counter()
+    for gname in names:
+        spec = gr["graphs"][gname]
+        path = G.materialize(gname, spec, gr["seed"], a.cache)
+        proof = graph_proof(path)
+        digest_file = sha256(path)
+        nodes, edges = proof["n"], proof["m"]
+        for subj in subjects:  # anything an adapter builds once per graph (not measured)
+            if subj.role == "tool" and subj.adapter in adapters:
+                R.spawn(R.command(subj.adapter, adapters[subj.adapter]) + ["--prepare", "--graph", path, "--threads", str(a.threads)], 8 * a.budget)
+        ginfo = {"name": gname, "n": nodes, "m": edges, "sha256": digest_file}
+        for subj in subjects:
+            subj.stop()
+            subj.failure = None
+        for mid in ids:
+            base = {"schema": SCHEMA, "kind": "cell", "job": job, "run": a.run_id, "graph": ginfo, "entry": mid,
+                    "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
+
+            def record(subj, status, **kw):
+                rec = base | {"subject": {"name": subj.name, "adapter": subj.adapter, "role": subj.role,
+                                          "version": (subj.hello or {}).get("version", ""),
+                                          "outside_clock": (subj.hello or {}).get("outside_clock", "")},
+                              "status": status, "work": subj.work.get(mid, "")} | kw
+                print(json.dumps(rec), file=out, flush=True)
+                return rec
+
+            parts = []
+            for subj in subjects:
+                why = gated(subj, mid, nodes, edges, meas)
+                if why:
+                    continue  # not attempted: no record
+                if subj.hello and mid not in subj.hello.get("entries", []):
+                    continue
+                if not subj.alive():
+                    if subj.failure and subj.s is not None:
+                        record(subj, subj.failure[0], note=subj.failure[1][-300:])
+                        continue
+                    if not subj.start(path, a.threads, proof, a.budget):
+                        record(subj, subj.failure[0], note=subj.failure[1][-300:])
+                        continue
+                if mid not in subj.hello.get("entries", []):
+                    continue
+                parts.append(subj)
+            if mid == "load":
+                for subj in parts:  # the load is timed once per session start; repeated loads are fresh sessions
+                    ld = subj.loaded
+                    record(subj, "ok", samples=ld.get("seconds", []), outer=[ld["outer"]], cpu=[], threads=ld.get("threads"),
+                           repeats=1, digest={k: ld[k] for k in ("n", "m", "deg_sq") if k in ld},
+                           memory_mb=ld.get("graph_megabytes"), note="one load per session start; not interleaved")
+                continue
+            # warm-up: one call each, result fetched outside the clock
+            warm = {}
+            for subj in list(parts):
+                req = {"op": "call", "cell": f"{gname}/{mid}", "entry": mid, "params": {}, "threads": a.threads, "repeats": 1, "keep": True}
+                if subj.entries.get(mid):
+                    req["spec"] = subj.entries[mid]
+                ans, outer, cpu = subj.s.request(req, a.budget)
+                if ans is None:
+                    status = "over-budget" if subj.s.dead == "timeout" else "error"
+                    record(subj, status, note=f"warm-up call: {subj.s.dead}"[-300:])
+                    subj.stop()
+                    parts.remove(subj)
+                    continue
+                if ans.get("status") != "ok":
+                    record(subj, ans.get("status") or "error", note=str(ans.get("note", ""))[-300:])
+                    parts.remove(subj)
+                    continue
+                dg = {}
+                if ans.get("handle") is not None:
+                    f, _, _ = subj.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * a.budget)
+                    dg = (f or {}).get("digest") or {}
+                inner = sum(ans["seconds"]) / max(len(ans["seconds"]), 1)
+                reps = 1 if inner >= 1e-3 else min(1000, max(1, math.ceil(0.01 / max(inner, 1e-6))))
+                if inner * a.rounds > a.cell_budget:
+                    record(subj, "over-budget", samples=[inner], outer=[outer], cpu=[cpu], digest=dg,
+                           note=f"{a.rounds} rounds of {inner:.3g} s exceed the cell budget of {a.cell_budget:g} s")
+                    parts.remove(subj)
+                    continue
+                warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
+                                   "order": [], "warm": [inner, outer, cpu]}
+            # rounds, rotated order
+            for r in range(a.rounds):
+                k = len(parts)
+                order = [parts[(i + r) % k] for i in range(k)] if k else []
+                for pos, subj in enumerate(order):
+                    w = warm.get(subj.name)
+                    if w is None or not subj.alive():
+                        continue
+                    req = {"op": "call", "cell": f"{gname}/{mid}", "entry": mid, "params": {}, "threads": a.threads,
+                           "repeats": w["reps"], "keep": False}
+                    if subj.entries.get(mid):
+                        req["spec"] = subj.entries[mid]
+                    ans, outer, cpu = subj.s.request(req, a.budget * w["reps"])
+                    if ans is None or ans.get("status") != "ok":
+                        w["fail"] = (("over-budget" if subj.s.dead == "timeout" else "error") if ans is None else ans.get("status", "error"),
+                                     (subj.s.dead if ans is None else str(ans.get("note", ""))) or "")
+                        if ans is None:
+                            subj.stop()
+                        continue
+                    secs = ans["seconds"]
+                    w["inner"].append(sum(secs) / len(secs))
+                    w["outer"].append(outer / w["reps"])
+                    w["cpu"].append(cpu / w["reps"])
+                    w["order"].append(pos)
+            for subj in parts:
+                w = warm.get(subj.name)
+                if w is None:
+                    continue
+                peak = subj.s.peak_mb() if subj.s and not subj.s.dead else None
+                status, note = ("ok", "") if "fail" not in w else w["fail"]
+                if status == "ok" and len(w["inner"]) < a.rounds:
+                    status, note = "error", f"{len(w['inner'])} of {a.rounds} samples"
+                record(subj, status, samples=[round(x, 9) for x in w["inner"]], outer=[round(x, 9) for x in w["outer"]],
+                       cpu=[round(x, 4) for x in w["cpu"]], order=w["order"], threads=w["threads"], repeats=w["reps"],
+                       batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], digest=w["digest"],
+                       memory_mb=round(peak, 1) if peak else None, note=note[-300:] if note else "")
+            line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
+                             if s.name in warm and warm[s.name]["inner"])
+            print(f"  {gname:9} {mid:12} {line}", flush=True)
+        for subj in subjects:
+            subj.stop()
+    print(f"done in {time.perf_counter() - t_job:.0f} s", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

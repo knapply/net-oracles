@@ -68,3 +68,13 @@ suites:
   statnet-ladder: {tag: statnet, budget: 240, tools: [network, ergm],
                    measures: [network_build, network_frame, ergm_mple, ergm_mcmle],
                    graphs: [gnm50, gnm100, gnm200, gnm400, gnm800, gnm1600, gnm3200, gnm6400]}
+
+# Graph groups for bench/rounds.py (the hosted `bench` workflow runs one job per group and replicate):
+# every tool runs inside one job on the same machine, interleaved in rounds. Sized so that a job fits
+# a GitHub-hosted runner (4 cores, 16 GB, 6-hour job limit); budget is seconds per call.
+groups:
+  g12: {budget: 60, graphs: [kron12, urand12, road12, lfr12]}
+  g14: {budget: 60, graphs: [kron14, urand14, road14, lfr14]}
+  g16: {budget: 60, graphs: [kron16, urand16, road16, lfr16]}
+  g18: {budget: 60, graphs: [kron18, urand18, road18]}
+  plants: {budget: 30, graphs: [road8]}

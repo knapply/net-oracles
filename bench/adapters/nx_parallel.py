@@ -15,6 +15,7 @@ class NxParallel(NetworkXBase):
     tool = "nx-parallel"
     package = "nx-parallel"
     backend = 'parallel'
+    measures = {"components", "triangles", "betweenness"}  # what nx-parallel implements of the measures
 
     def threads(self, requested):
         import os

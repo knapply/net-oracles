@@ -12,7 +12,22 @@ One command line for every tool, one runner, one results format (`data/benchmark
 - `run.py`: builds the graphs, then runs every (tool, graph, measure) in a fresh process with a timeout; takes wall time and peak resident memory of the child from the operating system (rusage), the adapter's own measure-only times and memory above its pre-load baseline, the median of the repeats, the environment (CPU, cores offered, memory), and appends rows to `--out` (raw JSON lines next to it, or `--raw`).
 - `--adapters-dir DIR` (repeatable): load more adapters from outside this repository; a same-named file overrides the one here.
 - Graph files (`*.edges`): `NETEDGE1`, node count and directed flag (u64 each), then u32 pairs, little-endian. `PATH.sources` lists the 16 seeded search sources, so every language uses the same ones.
-- `merge_hosted.py` and `.github/workflows/bench.yml`: hosted runs; see `data/benchmarks/method.md`.
+- `merge_hosted.py` and `.github/workflows/bench.yml`: hosted runs; see `data/benchmarks/method.md` and below.
+
+## Interleaved timing: rounds, A/A, verdicts
+
+    python3 bench/rounds.py --group g12 --rounds 7 --out cells.jsonl               # every tool, one machine
+    python3 bench/rounds.py --graphs kron10 --tools networkx,pyigraph --candidate bench/example_candidate --out cells.jsonl
+    python3 bench/verdict.py report cells.jsonl --page hosted.md --csv ratios.csv --aa-csv aa.csv
+    python3 bench/verdict.py export --tools-only cells.jsonl -o tools.jsonl          # candidate records dropped
+    python3 bench/selftest.py                                                         # timing-truth plants
+    python3 bench/smoke.py --tool networkx                                            # one tool, both paths
+
+- `rounds.py` starts every subject (each adapter, an A/A twin of the control tool, each `--candidate`) once per graph as a session (`PROTOCOL.md`), checks its load answer against the file, then per measure makes one warm-up call (its result fetched outside the clock for the digest) and `--rounds` timed rounds in rotated order (A B C, B C A, ...). Per sample it records the subject's own time, the runner's wall time of the request and the CPU time of the subject's process group. Graph groups (`graphs.yaml` `groups`) are sized for one hosted job each.
+- `verdict.py` derives everything from the records: the timing-truth checks (clock, threads), equal work (the `work` declarations in `measures.yaml`; digests checked within a class), ratios to the class reference with 95% bootstrap intervals over paired rounds, the A/A interval, and the page `bench/results/hosted.md` (hosted-runner timings with intervals, never combined with the headline tables).
+- `selftest.py` runs the plants in `plants/` (an honest subject, and subjects that misreport their clock, use more threads than they declare, do half the work, or read the wrong graph) and the example candidate; every lie must be flagged and the honest subjects must pass.
+- `smoke.py` fails (with a GitHub error annotation) when a tool does not answer every measure `measures.yaml` documents for it; the `bench` workflow runs it per tool. `install.sh` installs tools on a hosted runner.
+- Example candidate: `example_candidate/` (protocol 1 on its own, standard library only). `run.py --adapters-dir` keeps working, and `rounds.py` takes `--adapters-dir` too.
 
 ## Add a tool in one file
 

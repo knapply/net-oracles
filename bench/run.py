@@ -252,7 +252,8 @@ def main():
                     digests.setdefault((gname, mid), []).append((row["tool"], row["digest"]))
                     if "coef" in row["digest"]:
                         fits.setdefault((gname, mid), []).append((row["tool"], row["digest"]))
-                print(f"  {gname:9} {mid:12} {tool:12} {status:11} {fmt(med):>10} s  {fmt(peak):>8} MB", flush=True)
+                why = "  " + str(row.get("note") or err or "")[-160:].replace("\n", " ") if status == "error" else ""
+                print(f"  {gname:9} {mid:12} {tool:12} {status:11} {fmt(med):>10} s  {fmt(peak):>8} MB{why}", flush=True)
     for (gname, mid), items in fits.items():
         for line in agreement(items, meas.get("agreement", {}).get(mid, 3.0)):
             print(f"AGREEMENT {gname} {mid}: {line}", flush=True)

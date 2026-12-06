@@ -1,15 +1,23 @@
 # Benchmark measure ids, the label written to results.csv, repeats, and the call each adapter makes.
 # The calls are documentation of what the adapter files do (run.py check compares the ids).
+# `work` is the equal-work declaration (bench/verdict.py): subjects are compared only within one work
+# class (`default`, or the class named under `tools` by adapter name; a candidate names its own in
+# candidate.toml). `check` lists digest keys that every subject of a class reporting them must agree on
+# (relative tolerance); a subject that disagrees is flagged as doing unequal work and gets no ratio.
 version: 1
 # Size gates: the runner skips a (tool, graph) pair above these instead of timing it out.
 limits:
-  max_edges: {networkx: 200000, sna: 200000, graphblas: 2000000}
-  closeness_max_nodes_times_edges: {default: 10000000000, networkit: 60000000000, graphtool: 60000000000, gapbs: 0, networkx: 300000000}
+  max_edges: {networkx: 200000, sna: 200000, graphblas: 2000000, nx_parallel: 1000000}
+  # sna's closeness builds an n x n geodesic matrix (memory grows with n squared)
+  closeness_max_nodes_times_edges: {default: 10000000000, networkit: 60000000000, graphtool: 60000000000, gapbs: 0, networkx: 300000000, sna: 100000000}
+# Adapters that bench/rounds.py leaves out by default (statistical-model tools: they have no measure in the graph groups).
+timing_exclude: [network, ergm, latentnet, tergm, rsiena]
 measures:
   load:
     label: "load (read and build; memory = resident graph)"
     reps: 3
     what: Build the tool's graph from the edge arrays already in memory; memory is the resident graph.
+    work: {default: "build the tool's graph from edge arrays in memory"}
     calls:
       networkx: "G = Graph(); G.add_nodes_from(range(n)); G.add_edges_from(edges)"
       pyigraph: "Graph(n=n, edges=edges, directed=d)"
@@ -21,6 +29,7 @@ measures:
     label: bfs
     reps: 3
     what: Breadth-first search from the first of 16 seeded sources (the same for every tool).
+    work: {default: "one search from the first source, every reachable node", check: {reached: 0}}
     calls:
       networkx: "single_source_shortest_path_length(G, s)"
       pyigraph: "G.bfs(s)"
@@ -28,12 +37,12 @@ measures:
       graphtool: "shortest_distance(G, source=s)"
       igraph: "bfs(g, s, mode='out', unreachable=FALSE)"
       gapbs: "bfs -r s (the suite's own timer)"
-      nx-parallel: "single_source_shortest_path_length(G, s)"
-      graphblas: "single_source_shortest_path_length(G, s)"
+      graphblas: "single_source_shortest_path_length(G, s, backend='graphblas')"
   components:
     label: components
     reps: 3
     what: Number of weakly connected components.
+    work: {default: "weak components of the whole graph", check: {components: 0}}
     calls:
       networkx: "number_connected_components(G) (number_weakly_connected_components if directed)"
       pyigraph: "G.connected_components(mode='weak')"
@@ -43,11 +52,18 @@ measures:
       sna: "component.dist(el, connected='weak')"
       gapbs: "cc"
       nx-parallel: "number_connected_components(G, backend='parallel')"
-      graphblas: "number_connected_components(G, backend='graphblas')"
   pagerank:
     label: pagerank
     reps: 3
     what: PageRank, damping 0.85, tolerance 1e-6 and at most 100 iterations where the tool takes them.
+    work:
+      default: "power iteration, damping 0.85, tolerance 1e-6, at most 100 iterations"
+      tools:
+        pyigraph: "PRPACK direct solve, damping 0.85"
+        igraph: "PRPACK direct solve, damping 0.85"
+        networkit: "power iteration, damping 0.85, tolerance 1e-6, dangling mass not redistributed"
+        gapbs: "the suite's iteration, tolerance 1e-4, at most 20 iterations"
+      check: {max: 0.001}
     calls:
       networkx: "pagerank(G, alpha=0.85, tol=1e-6, max_iter=100)"
       pyigraph: "G.pagerank(damping=0.85)"
@@ -56,11 +72,11 @@ measures:
       igraph: "page_rank(g, damping=0.85)"
       gapbs: "pr (the suite's defaults)"
       graphblas: "pagerank(G, backend='graphblas')"
-      nx-parallel: "pagerank(G, backend='parallel')"
   triangles:
     label: triangles
     reps: 3
     what: Per-node triangle counts (clustering coefficient where the tool offers only that); the digest says which.
+    work: {default: "triangles at every node (counts or local clustering)", check: {triangles: 0, clustering_mean: 0.000001}}
     calls:
       networkx: "triangles(G)"
       pyigraph: "G.transitivity_local_undirected(mode='zero')"
@@ -74,6 +90,12 @@ measures:
     label: "betweenness (16 sources)"
     reps: 1
     what: "Betweenness summed over 16 seeded sources (tools without a source list: 16 random samples, or unsupported)."
+    work:
+      default: "exact shortest paths from the 16 shared sources"
+      tools:
+        networkit: "16 sampled sources (not the shared ones)"
+        nx_parallel: "16 sampled sources (not the shared ones)"
+        gapbs: "16 sampled sources (not the shared ones)"
     calls:
       networkx: "betweenness_centrality_subset(G, sources, nodes)"
       pyigraph: "G.betweenness(sources=sources)"
@@ -81,11 +103,11 @@ measures:
       graphtool: "betweenness(G, pivots=sources)"
       gapbs: "bc -i 16"
       nx-parallel: "betweenness_centrality(G, k=16, backend='parallel')"
-      graphblas: "betweenness_centrality(G, k=16, backend='graphblas')"
   closeness:
     label: closeness
     reps: 1
     what: Closeness of every node (skipped by the runner above a size gate).
+    work: {default: "a search from every node"}
     calls:
       networkx: "closeness_centrality(G)"
       pyigraph: "G.closeness()"
@@ -93,8 +115,6 @@ measures:
       graphtool: "closeness(G)"
       igraph: "closeness(g)"
       sna: "closeness(el, cmode='undirected')"
-      nx-parallel: "closeness_centrality(G, backend='parallel')"
-      graphblas: "closeness_centrality(G, backend='graphblas')"
   network_build:
     label: "network build from edge-list frame"
     reps: 3

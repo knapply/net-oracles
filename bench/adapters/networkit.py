@@ -25,35 +25,37 @@ class NetworKit(Adapter):
         def components(G, c):
             cc = (nk.components.WeaklyConnectedComponents(G) if c.directed else nk.components.ConnectedComponents(G))
             cc.run()
-            return {"components": cc.numberOfComponents()}
+            return lambda: {"components": cc.numberOfComponents()}
 
         def pagerank(G, c):
             pr = nk.centrality.PageRank(G, damp=0.85, tol=1e-6)
             if hasattr(pr, "maxIterations"):
                 pr.maxIterations = 100
             pr.run()
-            return vec(pr.scores())
+            return lambda: vec(pr.scores())
 
         def closeness(G, c):
             cv = nk.centrality.ClosenessVariant
             cl = nk.centrality.Closeness(G, False, getattr(cv, "GENERALIZED", None) or cv.Generalized)
             cl.run()
-            return vec(cl.scores())
+            return lambda: vec(cl.scores())
 
         self.calls = {
             "bfs": self._bfs,
             "components": components,
             "pagerank": pagerank,
-            "triangles": lambda G, c: {"clustering_mean": sig(_mean(nk.centrality.LocalClusteringCoefficient(G, turbo=True).run().scores()))},
+            "triangles": lambda G, c: (lambda r: lambda: {"clustering_mean": sig(_mean(r.scores()))})(
+                nk.centrality.LocalClusteringCoefficient(G, turbo=True).run()),
             # random pivots: not the same sources as the exact tools
-            "betweenness": lambda G, c: {"sum_sampled": sig(sum(nk.centrality.EstimateBetweenness(G, len(c.sources), False, True).run().scores()))},
+            "betweenness": lambda G, c: (lambda r: lambda: {"sum_sampled": sig(sum(r.scores()))})(
+                nk.centrality.EstimateBetweenness(G, len(c.sources), False, True).run()),
             "closeness": closeness,
         }
 
     def _bfs(self, G, c):
         b = self.nk.distance.BFS(G, c.sources[0], storePaths=False)
         b.run()
-        return {"ran": 1}
+        return lambda: {"reached": sum(1 for d in b.getDistances() if d < 1e300)}
 
     def version(self):
         return self.nk.__version__
