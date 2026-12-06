@@ -1,0 +1,15 @@
+{
+  "n": 363,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "multi_edges",
+    "onemode",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case birank--definition--f9ecff44"
+}

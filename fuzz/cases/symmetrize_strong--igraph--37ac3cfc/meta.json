@@ -1,0 +1,18 @@
+{
+  "n": 2,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "edge_case",
+    "integer_weights",
+    "loops",
+    "multi_edges",
+    "no_two_paths",
+    "onemode",
+    "two_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case symmetrize_strong--igraph--37ac3cfc"
+}

@@ -1,0 +1,13 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "negative_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case blockmodel_criterion_generalized--blockmodeling--5774761f"
+}

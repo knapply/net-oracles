@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "paths_count_weighted",
+ "group": "C13",
+ "tool": "networkx"
+}

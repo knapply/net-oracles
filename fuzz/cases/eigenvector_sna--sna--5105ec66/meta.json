@@ -1,0 +1,11 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "not_strongly_connected",
+    "onemode"
+  ],
+  "source": "case eigenvector_sna--sna--5105ec66"
+}

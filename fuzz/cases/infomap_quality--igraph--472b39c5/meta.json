@@ -1,0 +1,11 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "multi_edges",
+    "onemode"
+  ],
+  "source": "case infomap_quality--igraph--472b39c5"
+}

@@ -1,0 +1,12 @@
+{
+  "n": 9,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "not_strongly_connected",
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "case nx_girvan_newman--definition--d33a38a8"
+}

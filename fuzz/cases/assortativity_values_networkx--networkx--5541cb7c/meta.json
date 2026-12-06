@@ -1,0 +1,15 @@
+{
+  "n": 6,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case assortativity_values_networkx--networkx--5541cb7c"
+}

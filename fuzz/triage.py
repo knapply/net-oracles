@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Tool-against-tool triage of a fuzz run: every pair of oracles that answered
+for the same (graph, entry) is compared, and each disagreement is classified
+by the known keys of fuzz/known/.
+
+    python3 fuzz/triage.py DIR [--manifest DIR] [--known DIR] [--out FILE] [--summary FILE]
+        [--fail-on unknown,changed,cases]
+
+DIR is an extracted fuzz pack or a staged run: graphs/<graph>/ (edges.csv,
+meta.json), values/<oracle>/<graph>/<entry>.csv and, in a pack, manifest/
+(else harness/manifest/ is read).
+
+Pairs. For a graph and a manifest entry that applies to it (applies_to,
+requires_weights), the sides are the entry's oracles (an oracle key
+`base/variant` reads another entry's corpus files and is left out). A side
+is `undefined` where the oracle declares no unique value (undefined_on,
+undefined_when, only_on), `notrun` where it wrote nothing, else it has
+values. Two sides with values are compared under the entry's mode with
+twice the looser of their tolerances (each tolerance bounds a side's distance
+from the value, so two sides may be twice as far apart), a `partial` side
+only where it has a value. Outcomes: `agree`; `bound` (either side is a
+one-sided bound, compare ge or le: a heuristic tool, not ordered against
+another); `documented` (the graph's tags meet either side's differs_when, or
+it is listed in differs_on or pending_on); `differs`.
+
+Keys. A disagreement key is (entry, side, side), the two oracles in name
+order. A known key (fuzz/known/*.toml) names an entry, the `tool` whose
+value the triage found at fault (or out of step by a convention), its
+`class` (oracle_bug or convention), the group of the triage page (fuzz.md)
+and, optionally, `against`: the oracles it is known to disagree with
+(default any). A disagreement is `known` when one of its sides is the
+`tool` of a known key of the entry whose `against` admits the other side;
+it is `changed` when every such key is contradicted on that graph: the key
+blames a tool other than the definition oracle, and the definition oracle
+answered there and agrees with the blamed tool. Anything else is
+`unknown`: a disagreement nobody has triaged.
+
+Cases. A graph `case-<name>` comes from fuzz/cases/<name>/; its case.json
+names the entry, the tool and the class it reproduces. The case passes when
+that tool disagrees there with another side, known with that class.
+
+Exit status 1 when --fail-on lists a kind that occurred (default: changed
+keys and failed cases; `unknown` adds new keys).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tomllib
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+
+from compare import BOUNDS, compare, documented, read_values, tolerance, undefined  # noqa: E402
+
+KNOWN = HERE / "known"
+CASES = HERE / "cases"
+CLASSES = ("oracle_bug", "convention")
+DEFINITION = "definition"
+
+
+def load_manifest(mdir: Path) -> dict:
+    import yaml
+    out: dict = {}
+    for p in sorted(mdir.glob("*.yaml")):
+        if p.stem == "presets":
+            continue
+        for k, v in (yaml.safe_load(p.read_text()) or {}).items():
+            if isinstance(v, dict):
+                out[k] = v
+    return out
+
+
+def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
+    """{(entry, tool): [key records]} from every TOML file of kdir."""
+    out: dict = defaultdict(list)
+    for p in sorted(kdir.glob("*.toml")):
+        for r in tomllib.loads(p.read_text()).get("key", []):
+            if r.get("class") not in CLASSES:
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
+            r = dict(r, file=p.name)
+            out[(r["entry"], r["tool"])].append(r)
+    return out
+
+
+def applies(spec: dict, meta: dict) -> bool:
+    kind = spec.get("applies_to", "any")
+    if kind == "directed" and not meta["directed"]:
+        return False
+    if kind == "undirected" and meta["directed"]:
+        return False
+    return not (spec.get("requires_weights") and not meta["weighted"])
+
+
+def tags_of(meta: dict) -> set[str]:
+    return set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
+
+
+def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b) -> tuple[str, str]:
+    mode = spec.get("compare", "values")
+    ma, mb = oa.get("compare", mode), ob.get("compare", mode)
+    if ma in BOUNDS or mb in BOUNDS:
+        return "bound", ""
+    ra, aa = tolerance(spec, oa)
+    rb, ab = tolerance(spec, ob)
+    ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
+                         bool(ob.get("partial")), (a, b))
+    if ok:
+        return "agree", ""
+    if documented(oa, graph, tags) or documented(ob, graph, tags):
+        return "documented", detail
+    return "differs", detail
+
+
+def side_states(spec, graph, tags, vdir: Path, entry: str):
+    """{oracle: values | "undefined" | "notrun"} for the oracles of an entry."""
+    out = {}
+    for o, ospec in (spec.get("oracles") or {}).items():
+        if "/" in o:
+            continue
+        ospec = ospec or {}
+        if undefined(ospec, graph, tags):
+            out[o] = "undefined"
+            continue
+        v = read_values(vdir / o / graph / f"{entry}.csv")
+        out[o] = "notrun" if v is None else v
+    return out
+
+
+def triage(root: Path, manifest: dict, known: dict) -> dict:
+    gdir, vdir = root / "graphs", root / "values"
+    graphs = sorted(p.name for p in gdir.iterdir() if (p / "meta.json").exists())
+    counts: dict[str, int] = defaultdict(int)
+    sides: dict[str, int] = defaultdict(int)
+    keys: dict[tuple[str, str, str], dict] = {}
+    rows: list[dict] = []
+    per_graph: dict[str, list[dict]] = defaultdict(list)
+    for g in graphs:
+        meta = json.loads((gdir / g / "meta.json").read_text())
+        tags = tags_of(meta)
+        for entry, spec in manifest.items():
+            if not spec.get("oracles") or not applies(spec, meta):
+                continue
+            st = side_states(spec, g, tags, vdir, entry)
+            for s in st.values():
+                sides["values" if isinstance(s, list) else s] += 1
+            have = sorted(o for o, s in st.items() if isinstance(s, list))
+            outcomes = {}
+            for i, a in enumerate(have):
+                for b in have[i + 1:]:
+                    oa = (spec["oracles"][a] or {})
+                    ob = (spec["oracles"][b] or {})
+                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b)
+            for (a, b), (oc, detail) in outcomes.items():
+                counts[oc] += 1
+                if oc == "agree" or oc == "bound":
+                    continue
+                row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
+                       "status": "-", "class": "-", "group": "-"}
+                if oc == "differs":
+                    status, recs = resolve(known, entry, a, b, outcomes, st)
+                    row["status"] = status
+                    row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
+                    row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
+                    row["blamed"] = sorted({r["tool"] for r in recs})
+                    k = keys.setdefault((entry, a, b), {
+                        "entry": entry, "a": a, "b": b, "count": 0, "graphs": [], "detail": detail,
+                        "status": {}, "class": row["class"], "group": row["group"], "tags": None})
+                    k["count"] += 1
+                    k["status"][status] = k["status"].get(status, 0) + 1
+                    if len(k["graphs"]) < 5:
+                        k["graphs"].append(g)
+                    k["tags"] = sorted(tags) if k["tags"] is None else sorted(set(k["tags"]) & tags)
+                rows.append(row)
+                per_graph[g].append(row)
+    for k in keys.values():
+        st = k["status"]
+        k["key_status"] = "changed" if st.get("changed") else ("unknown" if st.get("unknown") else "known")
+    return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
+            "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
+            "rows": rows, "cases": check_cases(graphs, per_graph, known)}
+
+
+def resolve(known, entry, a, b, outcomes, st) -> tuple[str, list[dict]]:
+    """(status, the known keys that explain the pair) for a disagreement."""
+    recs = []
+    for side, other in ((a, b), (b, a)):
+        for r in known.get((entry, side), []):
+            against = r.get("against")
+            if against is None or other in against:
+                recs.append(r)
+    if not recs:
+        return "unknown", []
+    standing = []
+    for r in recs:
+        t = r["tool"]
+        if t != DEFINITION and isinstance(st.get(DEFINITION), list) and DEFINITION not in (a, b):
+            pair = tuple(sorted((t, DEFINITION)))
+            if outcomes.get(pair, ("",))[0] == "agree":
+                continue                      # the definition sides with the blamed tool
+        standing.append(r)
+    if not standing:
+        return "changed", recs
+    return "known", standing
+
+
+def check_cases(graphs, per_graph, known) -> list[dict]:
+    out = []
+    for g in graphs:
+        if not g.startswith("case-"):
+            continue
+        cpath = CASES / g[len("case-"):] / "case.json"
+        if not cpath.exists():
+            continue
+        case = json.loads(cpath.read_text())
+        rows = [r for r in per_graph.get(g, []) if r["entry"] == case["entry"]
+                and case["tool"] in (r["a"], r["b"])]
+        hit = [r for r in rows if r["outcome"] == "differs" and r["status"] == "known"
+               and case["tool"] in r.get("blamed", []) and case["class"] in r["class"].split(",")]
+        if hit:
+            res = "reproduced"
+        elif rows:
+            res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"
+                                                         for r in rows}))
+        else:
+            res = "not reproduced: no disagreement of the tool (it agrees, or a side did not run)"
+        out.append({"case": g, "entry": case["entry"], "tool": case["tool"], "class": case["class"],
+                    "group": case.get("group", "-"), "result": res,
+                    "against": sorted({r["b"] if r["a"] == case["tool"] else r["a"] for r in hit})})
+    return out
+
+
+def summary(res: dict) -> str:
+    keys = res["keys"]
+    by = defaultdict(int)
+    for k in keys:
+        by[k["key_status"]] += 1
+    cases = res["cases"]
+    ok = sum(1 for c in cases if c["result"] == "reproduced")
+    lines = [f"graphs {res['graphs']}; pairs " + ", ".join(f"{k} {v}" for k, v in res["pairs"].items()),
+             "sides " + ", ".join(f"{k} {v}" for k, v in res["sides"].items()),
+             f"disagreement keys: {len(keys)}: {by['known']} known, {by['unknown']} unknown, "
+             f"{by['changed']} known but contradicted",
+             f"known-key cases: {ok} of {len(cases)} reproduced"]
+    for k in keys:
+        if k["key_status"] != "known":
+            lines.append(f"{k['key_status'].upper()} {k['entry']} | {k['a']} | {k['b']} x{k['count']} "
+                         f"[{','.join(k['tags'] or [])}] {k['detail'][:140]} (e.g. {k['graphs'][0]})")
+    for c in cases:
+        if c["result"] != "reproduced":
+            lines.append(f"CASE {c['case']}: {c['result']}")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("dir")
+    ap.add_argument("--manifest", default=None)
+    ap.add_argument("--known", default=str(KNOWN))
+    ap.add_argument("--out", default=None, help="triage.json")
+    ap.add_argument("--summary", default=None, help="append the summary to this file (markdown)")
+    ap.add_argument("--fail-on", default="changed,cases")
+    a = ap.parse_args(argv)
+    root = Path(a.dir)
+    mdir = Path(a.manifest) if a.manifest else (root / "manifest" if (root / "manifest").exists()
+                                                 else ROOT / "harness" / "manifest")
+    res = triage(root, load_manifest(mdir), load_known(Path(a.known)))
+    text = summary(res)
+    print(text)
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
+    if a.summary:
+        with open(a.summary, "a") as f:
+            f.write("```\n" + text + "\n```\n")
+    fail = set(a.fail_on.split(",")) if a.fail_on else set()
+    bad = (("unknown" in fail and any(k["key_status"] == "unknown" for k in res["keys"]))
+           or ("changed" in fail and any(k["key_status"] == "changed" for k in res["keys"]))
+           or ("cases" in fail and any(c["result"] != "reproduced" for c in res["cases"])))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

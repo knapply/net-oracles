@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "cyc_chordless_bound5",
+ "group": "C7",
+ "tool": "networkx"
+}

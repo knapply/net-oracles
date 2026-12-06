@@ -1,0 +1,13 @@
+{
+  "n": 140,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "fractional_weights",
+    "isolates",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case cx_reaching_global_weighted--networkx--a9fc0937"
+}

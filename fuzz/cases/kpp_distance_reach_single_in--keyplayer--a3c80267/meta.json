@@ -1,0 +1,17 @@
+{
+  "n": 1,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "edge_case",
+    "edgeless",
+    "integer_weights",
+    "isolates",
+    "no_two_paths",
+    "one_node",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case kpp_distance_reach_single_in--keyplayer--a3c80267"
+}

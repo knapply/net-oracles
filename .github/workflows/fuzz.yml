@@ -1,0 +1,207 @@
+name: fuzz
+
+# Differential fuzzing of the tools against each other on GitHub-hosted runners
+# (fuzz/run.py, fuzz/triage.py, scripts/fuzzpack.py; the triage page fuzz.md).
+#
+# plan:  the night's graphs, a function of the seed alone (every generator family
+#        in every tier that holds it), plus the known-key cases of fuzz/cases/.
+# run:   one job per oracle job group of scripts/oracle_jobs.py that holds a fuzz
+#        script, installed as the oracles workflow installs it; every script of
+#        the group runs unchanged on the graphs.
+# pack:  the fuzz pack, built twice (the two builds must give the same bytes) and
+#        verified (graphs regenerated from their seeds, rows and triage
+#        recomputed from the pack); the tool-against-tool triage goes to the job
+#        summary. The pack is a workflow artifact. The run fails when a known key
+#        is contradicted or a known-key case does not reproduce; new keys are
+#        listed as warnings for triage.
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Seed (empty: the date's seed YYYYMMDD000, UTC)"
+        default: ""
+      small:
+        description: "Graphs per family in the small tier"
+        default: "2"
+      medium:
+        description: "Graphs per family in the medium tier"
+        default: "1"
+      large:
+        description: "Graphs in the large tier"
+        default: "4"
+      cases:
+        description: "Add the known-key cases of fuzz/cases/"
+        type: boolean
+        default: true
+      groups:
+        description: "Groups (JSON list, empty for all), from fuzz/run.py groups"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      groups: ${{ steps.p.outputs.groups }}
+      seed: ${{ steps.p.outputs.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r packs/requirements.txt
+      - id: p
+        env:
+          SEED: ${{ github.event.inputs.seed }}
+          SMALL: ${{ github.event.inputs.small || '2' }}
+          MEDIUM: ${{ github.event.inputs.medium || '1' }}
+          LARGE: ${{ github.event.inputs.large || '4' }}
+          CASES: ${{ github.event_name == 'schedule' || github.event.inputs.cases == 'true' }}
+          WANT: ${{ github.event.inputs.groups }}
+        run: |
+          set -euo pipefail
+          [ -n "$SEED" ] || SEED=$(date -u +%Y%m%d)000
+          echo "$SEED" | grep -Eq '^[0-9]+$' || { echo "::error::seed $SEED is not a number"; exit 1; }
+          c=; [ "$CASES" = true ] && c=--cases
+          python fuzz/run.py graphs stage --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c
+          echo "seed=$SEED" >> "$GITHUB_OUTPUT"
+          if [ -n "$WANT" ]; then echo "groups=$WANT" >> "$GITHUB_OUTPUT"
+          else echo "groups=$(python fuzz/run.py groups)" >> "$GITHUB_OUTPUT"; fi
+          python fuzz/run.py plan --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c \
+            | awk -F'\t' 'NF > 1 {t[$3]++} NF == 1 {c++} END {for (k in t) printf "%s %d, ", k, t[k]; printf "cases %d\n", c}' \
+            | sed 's/^/Graphs: /' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-graphs
+          path: stage/
+          retention-days: 14
+
+  run:
+    needs: plan
+    name: ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Main interpreter: the versions recorded in harness/golden/*/VERSION.
+      - name: Install (main interpreter)
+        run: python -m pip install -q networkx==3.7 numpy==2.5.4 scipy==1.18.1 pandas pyyaml sympy
+
+      - name: Install (isolated Python environment)
+        if: ${{ startsWith(matrix.group, 'env-') }}
+        run: bash harness/tools/oracle_envs.sh "${GROUP#env-}"
+        env:
+          GROUP: ${{ matrix.group }}
+
+      - name: Install (R)
+        if: ${{ matrix.group == 'r' }}
+        run: |
+          . /etc/os-release
+          curl -fsSL "https://raw.githubusercontent.com/eddelbuettel/r2u/master/inst/scripts/add_cranapt_${VERSION_CODENAME}.sh" | sudo bash
+          pkgs=$(python3 scripts/oracle_jobs.py rpkgs)
+          for p in $pkgs; do
+            sudo apt-get install -y -q --no-install-recommends "r-cran-$(echo "$p" | tr 'A-Z' 'a-z')" >/dev/null 2>&1 || echo "no binary: $p"
+          done
+          sudo env PKGS="$pkgs" Rscript -e 'options(bspm.enable = FALSE, repos = c(CRAN = "https://cloud.r-project.org"));
+            want <- strsplit(Sys.getenv("PKGS"), " ")[[1]]
+            gh <- c(homophily = "knapply/homophily", netrankr = "schochastics/netrankr")
+            for (p in setdiff(want, rownames(installed.packages()))) {
+              ok <- tryCatch({ install.packages(p); p %in% rownames(installed.packages()) }, error = function(e) FALSE)
+              if (!ok && p %in% names(gh)) ok <- tryCatch({ remotes::install_github(gh[[p]], upgrade = "never"); TRUE }, error = function(e) FALSE)
+              message(if (ok) "installed " else "NOT INSTALLED ", p)
+            }'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuzz-graphs
+          path: stage
+      - name: Run the group's oracle scripts on the graphs
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 300
+          python - "$GROUP" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          import json, sys
+          s = json.load(open(f"out/{sys.argv[1]}/status.json"))
+          print(f"### {sys.argv[1]}\n\n| script | status | s | stopped on | timed out |\n|---|---|---:|---:|---:|")
+          for k, v in sorted(s["scripts"].items()):
+              print(f"| {k} | {v['status']} | {v['secs']:.0f} | {len(v['errors'])} | {len(v['timeouts'])} |")
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzz-values-${{ matrix.group }}
+          path: out/
+          retention-days: 14
+
+  pack:
+    needs: [plan, run]
+    if: ${{ always() && needs.plan.result == 'success' && needs.run.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r packs/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuzz-graphs
+          path: stage
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fuzz-values-*
+          path: values-in
+      - name: Stage the groups' outputs
+        run: |
+          mkdir -p stage/groups
+          for d in values-in/fuzz-values-*/*; do [ -d "$d" ] && cp -a "$d" stage/groups/; done
+          ls stage/groups
+      - name: Build twice
+        run: |
+          set -o pipefail
+          python scripts/fuzzpack.py build stage --out dist | tee build.json
+          python scripts/fuzzpack.py build stage --out again > /dev/null
+          for f in dist/*.tar.zst dist/*.sha256; do cmp "$f" "again/$(basename "$f")"; done
+          cat dist/*.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify
+        run: |
+          set -o pipefail
+          python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Coverage per family
+        run: |
+          python scripts/fuzzpack.py coverage dist/fuzzpack-*.tar.zst >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuzzpack-${{ needs.plan.outputs.seed }}
+          path: dist/
+          retention-days: 30
+      - name: Triage
+        run: |
+          mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack
+          st=0
+          python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases > triage.txt || st=$?
+          cat triage.txt
+          grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
+          exit $st

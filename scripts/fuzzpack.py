@@ -1,0 +1,555 @@
+#!/usr/bin/env python3
+"""Fuzz packs: one night's generated graphs and every tool's values on them,
+as one reproducible archive, and the replay of a candidate implementation
+against it.
+
+    python3 scripts/fuzzpack.py build STAGE [--commit SHA] [--out DIR]
+    python3 scripts/fuzzpack.py verify DIR/fuzzpack-DATE-SEED.tar.zst [--commit SHA]
+    python3 scripts/fuzzpack.py extract PACK DEST
+    python3 scripts/fuzzpack.py coverage PACK                 # graphs per family and tier (markdown)
+    python3 scripts/fuzzpack.py cells PACK_OR_DIR             # what a candidate computes
+    python3 scripts/fuzzpack.py replay PACK_OR_DIR --candidate DIR [--out FILE]
+
+STAGE is the output of a fuzz run (fuzz/run.py, .github/workflows/fuzz.yml):
+STAGE/graphs/ and STAGE/graphs.json from `fuzz/run.py graphs`, and
+STAGE/groups/<group>/ (values/ and status.json) from `fuzz/run.py oracles`
+for each job group.
+
+Archive fuzzpack-DATE-SEED.tar.zst (DATE from the seed YYYYMMDD000 of a
+scheduled night, else the commit's date):
+
+    PACK.json        schema, kind, name, seed, plan, harness commit, generator
+                     salt, tool versions, counts (graphs per tier and family,
+                     rows per class, pairs per outcome, keys per status, cases)
+    FILES.sha256     sha256 of every other file of the archive
+    graphs/<graph>/edges.csv, meta.json      the graphs, as corpus fixtures
+    graphs.tsv       per graph: kind (generated or case), tier, seed, family,
+                     parameters, n, m, directed, weighted, tags
+    manifest/        harness/manifest/ at the commit (the rules of every row)
+    values/<oracle>/<graph>/<entry>.csv      every tool's values (golden layout),
+                     values/<oracle>/VERSION the tool version that wrote them
+    rows.tsv         one line per (graph, entry, oracle) with values or declared
+                     undefined: compare mode, tolerance, class (value, bound,
+                     documented, undefined), flags, value file and its sha256
+    scripts.json     per oracle script: status, seconds, the graphs it stopped
+                     on (with its last output lines), graphs timed out
+    known/ cases/    the known keys and the case.json of each known-key case
+                     at the commit (fuzz/known, fuzz/cases)
+    triage.json      the tool-against-tool triage (fuzz/triage.py) of the pack
+    disagreements.tsv  every pair outcome other than agree or bound
+
+A build reads its inputs from the stage and the commit's git objects
+(manifest, known keys, cases), sorts every member, fixes owners, modes and
+timestamps (the commit's time) and compresses at a fixed level, so two
+builds of one stage give the same bytes. `verify` checks the sidecar
+sha256, every file against FILES.sha256, regenerates every generated graph
+from its seed (byte for byte), and recomputes rows.tsv and triage.json from
+the pack's own files.
+
+Candidate replay. A candidate reads the pack (or its extraction), computes
+each cell of `cells` (graph, entry: its own call for the manifest entry on
+graphs/<graph>/) and writes DIR/<graph>/<entry>.csv in the value format of
+the pack (a header line `value`, then one value per line, several values of
+a group on one line separated by spaces, NA or nan for undefined), or
+DIR/<graph>/<entry>.error with a message when it declines. `replay` then
+compares the candidate with every oracle row of each cell, as the reference
+comparison does: the oracle's mode (ge / le: the candidate must reach the
+tool's bound), the oracle's tolerance (else the entry's), `partial`, and
+the classes of rows.tsv. Outcomes per row: match, documented (differs on an
+input the oracle's differs_when names), FAIL, candidate_error, missing (no
+file), undefined (not compared). A FAIL against an oracle that a known key
+blames for the entry is marked with that key's class (the tool's side is
+known); every other FAIL is the candidate's to explain. The result is JSON
+(--out) and a summary; replay judges, it never edits the pack.
+
+Needs PyYAML, zstandard and git.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "fuzz"))
+sys.path.insert(0, str(ROOT / "harness"))
+
+PACK_SCHEMA = 1
+ZSTD_LEVEL = 19
+CLASSES = ("value", "bound", "documented", "undefined")
+
+
+def git(*args: str, binary: bool = False):
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, check=True)
+    return r.stdout if binary else r.stdout.decode().strip()
+
+
+def tree_files(commit: str, path: str) -> dict[str, bytes]:
+    """{path relative to `path`: bytes} of a directory at the commit."""
+    data = git("archive", "--format=tar", commit, path, binary=True)
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        for m in t:
+            if m.isfile():
+                out[m.name[len(path) + 1:]] = t.extractfile(m).read()
+    return out
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def files_sha256(files: dict[str, bytes]) -> bytes:
+    return "".join(f"{sha(files[p])}  {p}\n" for p in sorted(files)).encode()
+
+
+def write_tar_zst(path: Path, files: dict[str, bytes], mtime: int) -> str:
+    import zstandard
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
+        for rel in sorted(files):
+            ti = tarfile.TarInfo(rel)
+            ti.size = len(files[rel])
+            ti.mtime = mtime
+            ti.mode = 0o644
+            ti.uid = ti.gid = 0
+            ti.uname = ti.gname = ""
+            t.addfile(ti, io.BytesIO(files[rel]))
+    data = zstandard.ZstdCompressor(level=ZSTD_LEVEL, threads=0, write_checksum=True,
+                                    write_content_size=True).compress(buf.getvalue())
+    path.write_bytes(data)
+    digest = sha(data)
+    (path.parent / (path.name + ".sha256")).write_text(f"{digest}  {path.name}\n")
+    return digest
+
+
+def read_tar_zst(path: Path) -> dict[str, bytes]:
+    import zstandard
+    with path.open("rb") as f:
+        raw = zstandard.ZstdDecompressor().stream_reader(f).read()
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+        for m in t:
+            if m.isfile():
+                if m.name.startswith("/") or ".." in m.name.split("/"):
+                    sys.exit(f"{path.name}: unexpected member {m.name!r}")
+                out[m.name] = t.extractfile(m).read()
+    return out
+
+
+def write_dir(files: dict[str, bytes], dest: Path) -> Path:
+    for rel, b in files.items():
+        p = dest / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b)
+    return dest
+
+
+def load_dir(src: Path) -> dict[str, bytes]:
+    return {str(p.relative_to(src)).replace("\\", "/"): p.read_bytes()
+            for p in sorted(src.rglob("*")) if p.is_file()}
+
+
+# ----------------------------------------------------------------- rows
+
+def manifest_of(files: dict[str, bytes]) -> dict:
+    import yaml
+    out: dict = {}
+    for rel in sorted(p for p in files if p.startswith("manifest/") and p.endswith(".yaml")):
+        if rel == "manifest/presets.yaml":
+            continue
+        for k, v in (yaml.safe_load(files[rel]) or {}).items():
+            if isinstance(v, dict):
+                out[k] = v
+    return out
+
+
+def graph_metas(files: dict[str, bytes]) -> dict[str, dict]:
+    out = {}
+    for rel in sorted(files):
+        p = rel.split("/")
+        if len(p) == 3 and p[0] == "graphs" and p[2] == "meta.json":
+            out[p[1]] = json.loads(files[rel])
+    return out
+
+
+def rows(files: dict[str, bytes]) -> list[dict]:
+    """One row per (graph, entry, oracle) that has a value file or is declared undefined."""
+    from compare import documented, undefined
+    from triage import applies, tags_of
+    man = manifest_of(files)
+    out = []
+    for g, meta in graph_metas(files).items():
+        tags = tags_of(meta)
+        for entry, spec in man.items():
+            if not spec.get("oracles") or not applies(spec, meta):
+                continue
+            mode = spec.get("compare", "values")
+            for o, ospec in spec["oracles"].items():
+                if "/" in o:
+                    continue
+                ospec = ospec or {}
+                path = f"values/{o}/{g}/{entry}.csv"
+                has = path in files
+                if undefined(ospec, g, tags):
+                    klass = "undefined"
+                elif not has:
+                    continue
+                elif documented(ospec, g, tags):
+                    klass = "documented"
+                elif ospec.get("compare", mode) in ("ge", "le"):
+                    klass = "bound"
+                else:
+                    klass = "value"
+                t = ospec["tolerance"] if "tolerance" in ospec else (spec.get("tolerance") or {})
+                t = t or {}
+                out.append({"id": f"{g}/{entry}/{o}", "graph": g, "entry": entry, "oracle": o,
+                            "compare": ospec.get("compare", mode), "rel": float(t.get("rel", 0)),
+                            "abs": float(t.get("abs", 0)), "class": klass,
+                            "flags": "partial" if ospec.get("partial") and mode == "values" else "-",
+                            "file": path if has else "-", "sha256": sha(files[path]) if has else "-"})
+    return sorted(out, key=lambda r: r["id"])
+
+
+ROW_COLS = ("id", "graph", "entry", "oracle", "compare", "rel", "abs", "class", "flags", "file", "sha256")
+
+
+def rows_tsv(rs: list[dict]) -> bytes:
+    lines = ["\t".join(ROW_COLS)]
+    for r in rs:
+        lines.append("\t".join(repr(r[c]) if isinstance(r[c], float) else str(r[c]) for c in ROW_COLS))
+    return ("\n".join(lines) + "\n").encode()
+
+
+def read_rows_tsv(b: bytes) -> list[dict]:
+    rd = csv.DictReader(io.StringIO(b.decode()), delimiter="\t")
+    return [dict(r, rel=float(r["rel"]), abs=float(r["abs"])) for r in rd]
+
+
+def triage_of(files: dict[str, bytes]) -> dict:
+    import triage
+    with tempfile.TemporaryDirectory() as tmp:
+        root = write_dir({k: v for k, v in files.items()
+                          if k.split("/")[0] in ("graphs", "values", "manifest", "known", "cases")}, Path(tmp))
+        saved = triage.CASES
+        try:
+            triage.CASES = root / "cases"
+            return triage.triage(root, manifest_of(files), triage.load_known(root / "known"))
+        finally:
+            triage.CASES = saved
+
+
+DIS_COLS = ("graph", "entry", "a", "b", "outcome", "status", "class", "group", "detail")
+
+
+def disagreements_tsv(res: dict) -> bytes:
+    lines = ["\t".join(DIS_COLS)]
+    for r in sorted(res["rows"], key=lambda r: (r["graph"], r["entry"], r["a"], r["b"])):
+        lines.append("\t".join(str(r[c]).replace("\t", " ").replace("\n", " ") for c in DIS_COLS))
+    return ("\n".join(lines) + "\n").encode()
+
+
+def json_bytes(x) -> bytes:
+    return (json.dumps(x, indent=1, sort_keys=True) + "\n").encode()
+
+
+# ---------------------------------------------------------------- build
+
+GRAPH_COLS = ("graph", "kind", "tier", "seed", "family", "params", "n", "m", "directed", "weighted", "tags")
+
+
+def pack_name(seed: int, commit: str) -> str:
+    s = str(seed)
+    try:
+        day = dt.datetime.strptime(s[:8], "%Y%m%d").date() if len(s) == 11 and s.endswith("000") else None
+    except ValueError:
+        day = None
+    if day is None:
+        day = dt.datetime.fromtimestamp(int(git("show", "-s", "--format=%ct", commit)), dt.timezone.utc).date()
+    return f"fuzzpack-{day:%Y-%m-%d}-{seed}"
+
+
+def build(stage: Path, commit: str, out: Path) -> dict:
+    idx = json.loads((stage / "graphs.json").read_text())
+    files: dict[str, bytes] = {}
+    for rel, b in load_dir(stage / "graphs").items():
+        files[f"graphs/{rel}"] = b
+    metas = graph_metas(files)
+    lines = ["\t".join(GRAPH_COLS)]
+    for r in sorted(idx["graphs"], key=lambda r: r["graph"]):
+        tags = ",".join(metas[r["graph"]]["tags"])
+        lines.append("\t".join(str(r[c]) if c != "tags" else tags for c in GRAPH_COLS))
+    files["graphs.tsv"] = ("\n".join(lines) + "\n").encode()
+    for rel, b in tree_files(commit, "harness/manifest").items():
+        files[f"manifest/{rel}"] = b
+    for rel, b in tree_files(commit, "fuzz/known").items():
+        files[f"known/{rel}"] = b
+    try:
+        cases = tree_files(commit, "fuzz/cases")
+    except subprocess.CalledProcessError:
+        cases = {}
+    for rel, b in cases.items():
+        if rel.endswith("/case.json"):
+            files[f"cases/{rel}"] = b
+    scripts, conflicts, too_large, versions = {}, [], [], {}
+    for gdir in sorted((stage / "groups").iterdir()):
+        st = gdir / "status.json"
+        if st.exists():
+            s = json.loads(st.read_text())
+            for name, rec in s["scripts"].items():
+                scripts[name] = dict(rec, group=s["group"])
+            too_large += s.get("too_large", [])
+        vdir = gdir / "values"
+        if not vdir.exists():
+            continue
+        for rel, b in load_dir(vdir).items():
+            key = f"values/{rel}"
+            if rel.endswith("/VERSION"):
+                versions.setdefault(rel.split("/")[0], set()).add(b)
+            if key in files and files[key] != b:
+                if not rel.endswith("/VERSION"):
+                    conflicts.append(rel)
+                if b < files[key]:
+                    files[key] = b                # the same choice whatever the group order
+                continue
+            files[key] = b
+    files["scripts.json"] = json_bytes(scripts)
+    rs = rows(files)
+    files["rows.tsv"] = rows_tsv(rs)
+    res = triage_of(files)
+    files["disagreements.tsv"] = disagreements_tsv(res)
+    tri = {k: v for k, v in res.items() if k != "rows"}
+    files["triage.json"] = json_bytes(tri)
+    name = pack_name(idx["seed"], commit)
+    gen = [r for r in idx["graphs"] if r["kind"] == "generated"]
+    fam: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for r in gen:
+        fam[r["family"]][r["tier"]] += 1
+    keys_by = defaultdict(int)
+    for k in tri["keys"]:
+        keys_by[k["key_status"]] += 1
+    import generators
+    meta = {"schema": PACK_SCHEMA, "kind": "fuzzpack", "name": name, "seed": idx["seed"],
+            "plan": {k: idx[k] for k in ("small", "medium", "large", "cases")},
+            "harness_commit": commit, "generator_salt": generators.SALT,
+            "tool_versions": {o: sorted(v.decode(errors="replace").strip() for v in vs)
+                              for o, vs in sorted(versions.items())},
+            "value_conflicts": sorted(conflicts), "too_large": sorted(too_large),
+            "counts": {"graphs": len(idx["graphs"]), "generated": len(gen),
+                       "cases": len(idx["graphs"]) - len(gen),
+                       "families": {f: dict(sorted(t.items())) for f, t in sorted(fam.items())},
+                       "value_files": sum(1 for k in files if k.startswith("values/") and k.endswith(".csv")),
+                       "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
+                       "pairs": tri["pairs"], "keys": dict(sorted(keys_by.items())),
+                       "cases_reproduced": sum(1 for c in tri["cases"] if c["result"] == "reproduced"),
+                       "scripts": dict(sorted(_count(s["status"] for s in scripts.values()).items()))}}
+    files["PACK.json"] = json_bytes(meta)
+    files["FILES.sha256"] = files_sha256(files)
+    mtime = int(git("show", "-s", "--format=%ct", commit))
+    out.mkdir(parents=True, exist_ok=True)
+    digest = write_tar_zst(out / f"{name}.tar.zst", files, mtime)
+    return {"name": name, "sha256": digest, "commit": commit, "files": len(files), **meta["counts"]}
+
+
+def _count(xs) -> dict:
+    d: dict = defaultdict(int)
+    for x in xs:
+        d[x] += 1
+    return d
+
+
+# --------------------------------------------------------------- verify
+
+def check_listing(files: dict[str, bytes]) -> list[str]:
+    errs, listed = [], {}
+    for line in files.get("FILES.sha256", b"").decode().splitlines():
+        d, p = line.split("  ", 1)
+        listed[p] = d
+    have = {p for p in files if p != "FILES.sha256"}
+    for p in sorted(have ^ set(listed)):
+        errs.append(f"{p} {'not listed in' if p in have else 'listed in, missing from'} FILES.sha256")
+    for p in sorted(have & set(listed)):
+        if sha(files[p]) != listed[p]:
+            errs.append(f"{p}: sha256 differs from FILES.sha256")
+    return errs
+
+
+def regenerate(files: dict[str, bytes]) -> list[str]:
+    """Generated graphs regenerated from their seed, tier and family, byte for byte."""
+    import run as fuzzrun
+    from generators import draw
+    errs = []
+    gt = list(csv.DictReader(io.StringIO(files["graphs.tsv"].decode()), delimiter="\t"))
+    with tempfile.TemporaryDirectory() as tmp:
+        for r in gt:
+            if r["kind"] != "generated":
+                continue
+            g = draw(int(r["seed"]), r["tier"], r["family"])
+            fuzzrun.write_fixture(Path(tmp), r["graph"], g, f"fuzz {r['tier']} {r['seed']} {r['family']}")
+            for f in ("edges.csv", "meta.json"):
+                if (Path(tmp) / r["graph"] / f).read_bytes() != files.get(f"graphs/{r['graph']}/{f}"):
+                    errs.append(f"graphs/{r['graph']}/{f}: not what seed {r['seed']} {r['tier']} draws")
+    return errs
+
+
+def verify(path: Path, commit: str | None) -> int:
+    errs = []
+    side = path.parent / (path.name + ".sha256")
+    if side.exists() and side.read_text().split()[0] != sha(path.read_bytes()):
+        errs.append(f"{path.name}: sha256 differs from {side.name}")
+    files = read_tar_zst(path)
+    meta = json.loads(files["PACK.json"])
+    if meta.get("schema") != PACK_SCHEMA or meta.get("kind") != "fuzzpack":
+        errs.append(f"not a fuzz pack of schema {PACK_SCHEMA}")
+    errs += check_listing(files)
+    import generators
+    if meta.get("generator_salt") != generators.SALT:
+        errs.append(f"generator salt {meta.get('generator_salt')!r} is not this checkout's; graphs not regenerated")
+    else:
+        errs += regenerate(files)
+    if rows_tsv(rows(files)) != files["rows.tsv"]:
+        errs.append("rows.tsv does not follow from the manifest, graphs and values of the pack")
+    res = triage_of(files)
+    if json_bytes({k: v for k, v in res.items() if k != "rows"}) != files["triage.json"] \
+            or disagreements_tsv(res) != files["disagreements.tsv"]:
+        errs.append("triage.json or disagreements.tsv does not follow from the pack's files")
+    if commit and commit != meta["harness_commit"]:
+        errs.append(f"pack is of {meta['harness_commit']}, expected {commit}")
+    gen = sum(1 for k in files if k.startswith("graphs/") and k.endswith("/meta.json"))
+    for e in errs:
+        print("ERROR", e)
+    c = meta["counts"]
+    print(("FAILED: " + str(len(errs)) + " problems") if errs else
+          f"ok: {path.name}: {gen} graphs ({c['generated']} generated over {len(c['families'])} families, "
+          f"{c['cases']} cases), {c['value_files']} value files, {c['rows']} rows, seed {meta['seed']}, "
+          f"harness {meta['harness_commit'][:12]}")
+    return 1 if errs else 0
+
+
+# -------------------------------------------------------------- replay
+
+def open_pack(src: Path) -> dict[str, bytes]:
+    if src.is_dir():
+        return load_dir(src)
+    return read_tar_zst(src)
+
+
+def cells(files: dict[str, bytes]) -> list[tuple[str, str]]:
+    """(graph, entry) with at least one oracle row that is compared."""
+    return sorted({(r["graph"], r["entry"]) for r in read_rows_tsv(files["rows.tsv"]) if r["class"] != "undefined"})
+
+
+def replay(files: dict[str, bytes], cand: Path) -> dict:
+    from compare import compare, read_values
+    import triage
+    with tempfile.TemporaryDirectory() as tmp:
+        write_dir({k: v for k, v in files.items() if k.startswith("known/")}, Path(tmp))
+        known = triage.load_known(Path(tmp) / "known")
+    man = manifest_of(files)
+    out, counts = [], defaultdict(int)
+    for r in read_rows_tsv(files["rows.tsv"]):
+        g, e, o = r["graph"], r["entry"], r["oracle"]
+        rec = {"id": r["id"], "class": r["class"]}
+        if r["class"] == "undefined":
+            rec["outcome"] = "undefined"
+        elif (cand / g / f"{e}.error").exists():
+            rec["outcome"] = "candidate_error"
+            rec["detail"] = (cand / g / f"{e}.error").read_text()[:300]
+        elif not (cand / g / f"{e}.csv").exists():
+            rec["outcome"] = "missing"
+        else:
+            ours = read_values(cand / g / f"{e}.csv")
+            with tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False) as t:
+                t.write(files[r["file"]])
+            theirs = read_values(t.name)
+            Path(t.name).unlink()
+            ospec = man[e]["oracles"][o] or {}
+            ok, detail = compare(ours, theirs, r["compare"], r["rel"], r["abs"], False,
+                                 bool(ospec.get("partial")) and r["flags"] == "partial", ("candidate", o))
+            if ok:
+                rec["outcome"] = "match"
+            else:
+                rec["outcome"] = "documented" if r["class"] == "documented" else "FAIL"
+                rec["detail"] = detail
+                if rec["outcome"] == "FAIL":
+                    ks = known.get((e, o), [])
+                    if ks:
+                        rec["tool_side"] = ",".join(sorted({k["class"] for k in ks}))
+                        rec["group"] = ",".join(sorted({k["group"] for k in ks}))
+        counts[rec["outcome"]] += 1
+        out.append(rec)
+    fails = [x for x in out if x["outcome"] == "FAIL"]
+    return {"pack": json.loads(files["PACK.json"])["name"], "counts": dict(sorted(counts.items())),
+            "fail_tool_side": sum(1 for x in fails if "tool_side" in x),
+            "fail_unexplained": sum(1 for x in fails if "tool_side" not in x), "rows": out}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("stage")
+    b.add_argument("--commit", default="HEAD")
+    b.add_argument("--out", default="dist")
+    v = sub.add_parser("verify")
+    v.add_argument("pack")
+    v.add_argument("--commit")
+    x = sub.add_parser("extract")
+    x.add_argument("pack")
+    x.add_argument("dest")
+    cv = sub.add_parser("coverage")
+    cv.add_argument("pack")
+    c = sub.add_parser("cells")
+    c.add_argument("pack")
+    r = sub.add_parser("replay")
+    r.add_argument("pack")
+    r.add_argument("--candidate", required=True)
+    r.add_argument("--out")
+    a = ap.parse_args(argv)
+    if a.cmd == "build":
+        commit = git("rev-parse", "--verify", a.commit + "^{commit}")
+        print(json.dumps(build(Path(a.stage), commit, Path(a.out)), indent=1))
+        return 0
+    if a.cmd == "verify":
+        return verify(Path(a.pack), a.commit)
+    files = open_pack(Path(a.pack))
+    if a.cmd == "extract":
+        bad = check_listing(files)
+        if bad:
+            sys.exit("; ".join(bad[:5]))
+        write_dir(files, Path(a.dest))
+        return 0
+    if a.cmd == "coverage":
+        meta = json.loads(files["PACK.json"])
+        c = meta["counts"]
+        print(f"\n### {meta['name']}\n\n| family | small | medium | large |\n|---|---:|---:|---:|")
+        for f, t in c["families"].items():
+            print(f"| {f} | {t.get('small', 0)} | {t.get('medium', 0)} | {t.get('large', 0)} |")
+        print(f"\n{c['generated']} generated graphs over {len(c['families'])} families, {c['cases']} cases; "
+              f"rows {c['rows']} ({', '.join(f'{k} {v}' for k, v in c['rows_by_class'].items())}); "
+              f"scripts {', '.join(f'{k} {v}' for k, v in c['scripts'].items())}.\n")
+        return 0
+    if a.cmd == "cells":
+        for g, e in cells(files):
+            print(f"{g}\t{e}")
+        return 0
+    res = replay(files, Path(a.candidate))
+    print(f"{res['pack']}: " + ", ".join(f"{k} {v}" for k, v in res["counts"].items())
+          + f"; FAIL against a tool a known key blames {res['fail_tool_side']}, unexplained {res['fail_unexplained']}")
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

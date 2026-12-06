@@ -1,0 +1,80 @@
+# Known tool-against-tool disagreement keys: oracle bugs (the tool or its
+# oracle script is wrong under the definition). Read by fuzz/triage.py; the
+# evidence for each group is on the triage page (fuzz.md).
+
+[[key]]
+entry = "assort_numeric"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assort_numeric_subset"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assortativity_degree_networkx"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assortativity_values_networkx"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "dyad_census"
+tool = "sna"
+class = "oracle_bug"
+group = "O2"
+what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
+
+[[key]]
+entry = "krackhardt_dimensions"
+tool = "sna"
+class = "oracle_bug"
+group = "O2"
+what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
+
+[[key]]
+entry = "symmetrize_max"
+tool = "igraph"
+class = "oracle_bug"
+group = "O2"
+what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
+
+[[key]]
+entry = "symmetrize_strong"
+tool = "igraph"
+class = "oracle_bug"
+group = "O2"
+what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
+
+[[key]]
+entry = "symmetrize_weak"
+tool = "igraph"
+class = "oracle_bug"
+group = "O2"
+what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
+
+[[key]]
+entry = "nx_girvan_newman"
+tool = "definition"
+class = "oracle_bug"
+group = "O4"
+what = "The definition oracle of nx_girvan_newman disagrees with NetworkX (tie rule of the removed edge)"
+
+[[key]]
+entry = "rws_nodes"
+tool = "definition"
+class = "oracle_bug"
+group = "O5"
+what = "The random-walk sampling definition assumes no absorbing node"

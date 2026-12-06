@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "pl_embedding_smallest",
+ "group": "C18",
+ "tool": "networkx"
+}

@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "louvain_quality_resolution",
+ "group": "C15",
+ "tool": "networkx"
+}

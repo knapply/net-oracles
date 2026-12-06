@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "cx_cfb_subset_nx",
+ "group": "C6",
+ "tool": "networkx"
+}

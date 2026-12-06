@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "gmx_normalized_laplacian_weighted",
+ "group": "C13",
+ "tool": "networkx"
+}

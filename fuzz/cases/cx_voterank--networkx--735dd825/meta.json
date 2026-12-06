@@ -1,0 +1,16 @@
+{
+  "n": 78,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case cx_voterank--networkx--735dd825"
+}
