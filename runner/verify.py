@@ -1026,15 +1026,21 @@ def _pick_canary(pid, kind, rows, jmap, records, blobs, b):
         if got is None:
             # no row whose tolerance has that term: add it to a matched row (a wider tolerance keeps
             # the row's other values matched)
-            r = next((r for r in rows if _plain(r, b.meta[r.id]) and _finite_row(r, jmap, records, blobs)), None)
-            if r is None:
+            for r in rows:
+                if not (_plain(r, b.meta[r.id]) and _finite_row(r, jmap, records, blobs)):
+                    continue
+                j, ours, ref = _vectors(r, jmap, records, blobs)
+                if len(ours) != len(ref):
+                    continue
+                tol = dict(_tol(j.tol))
+                tol["rel" if base == "P1" else "abs"] = 1e-9
+                i = max(range(len(ref)), key=lambda q: abs(ref[q])) if base == "P1" else \
+                    min(range(len(ref)), key=lambda q: abs(ref[q]))
+                if judgemod.planted(ref[i], tol, 2.0) is not None:
+                    got, synth = (r, i, tol), {"tol": tol}
+                    break
+            if got is None:
                 return None, None, None
-            j, ours, ref = _vectors(r, jmap, records, blobs)
-            tol = dict(_tol(j.tol))
-            tol["rel" if base == "P1" else "abs"] = 1e-9
-            i = max(range(len(ref)), key=lambda q: abs(ref[q])) if base == "P1" else \
-                min(range(len(ref)), key=lambda q: abs(ref[q]))
-            got, synth = (r, i, tol), {"tol": tol}
         r, i, tol = got
         _j, _ours, ref = _vectors(r, jmap, records, blobs)
         return r, {"fault": "SET", "index": i, "value": repr(float(judgemod.planted(ref[i], tol, k)))}, synth

@@ -71,6 +71,15 @@ class CanaryPickTests(unittest.TestCase):
             self.assertEqual(out, want, (pid, opts, synth))
 
 
+    def test_a_relative_plant_needs_a_value_off_zero(self):
+        self.ours[:] = [0.0, 0.0, 0.0]
+        self.b.meta["g/e/o"]["ref"]["value"][:] = [0.0, 0.0, 0.0]
+        pick = verify._pick_canary("P1", "plain", self.rows, self.jmap, self.records, self.blobs, self.b)
+        self.assertEqual(pick, (None, None, None))
+        pick, opts, synth = verify._pick_canary("P1A", "plain", self.rows, self.jmap, self.records, self.blobs, self.b)
+        self.assertEqual((pick.id, synth["tol"]["abs"]), ("g/e/o", 1e-9))
+
+
 class FaultProxyTests(unittest.TestCase):
     def load(self, fault):
         line = json.dumps({"ok": True, "loaded_n": 5, "loaded_m": 7, "degree_digest": "0abc"}).encode()
