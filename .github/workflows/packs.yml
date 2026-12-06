@@ -47,6 +47,7 @@ jobs:
         env:
           TAG: ${{ steps.t.outputs.tag }}
         run: |
+          set -o pipefail
           python3 scripts/refpack.py build "$TAG" --out dist
           python3 scripts/refpack.py build "$TAG" --out again > /dev/null
           for f in refpack harness; do
@@ -58,7 +59,9 @@ jobs:
         env:
           TAG: ${{ steps.t.outputs.tag }}
           COMMIT: ${{ steps.t.outputs.commit }}
-        run: python3 scripts/refpack.py verify "dist/refpack-$TAG.tar.zst" --commit "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python3 scripts/refpack.py verify "dist/refpack-$TAG.tar.zst" --commit "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: pack-${{ steps.t.outputs.tag }}
