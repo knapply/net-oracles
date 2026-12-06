@@ -42,8 +42,10 @@ waives that matched when pinned), and the failing outcomes (drift, unpinned, sta
 unexplained, stale_reason among them).
 
 Rows that are not value-checked are pinned (the candidate's expect/pins.tsv holds the vector,
-compared at the row's tolerance: same_as_pin): `python3 -m runner verify --candidate DIR --pin`
-rewrites the pins from a whole run, after the drift it reports has been looked at.
+compared at the row's tolerance: same_as_pin; a long vector, more than PIN_MAX_VALUES values or
+PIN_MAX_BYTES bytes written out, is held by the sha256 of its exact encoding and its length, so any
+change to it is drift): `python3 -m runner verify --candidate DIR --pin` rewrites the pins from a
+whole run, after the drift it reports has been looked at.
 
 `--mutate` runs the candidate behind a fault that changes every finite value v to v * 1.5 + 7 and
 NaN to 1 (`all`), or one value per vector (`one`), with no canaries, and lists the rows that
@@ -598,10 +600,27 @@ UNEXPLAINED = "unexplained"    # declared undefined, differs from its golden, no
 STALE_REASON = "stale_reason"  # a reason for a declared-undefined cell that no longer differs
 
 
+def exact_digest(vals):
+    """sha256 (64 hex digits) of the canonical encoding of a vector: its length, then each value's
+    exact bits as float.hex, NaN, inf and -inf spelt out and -0.0 written as 0 (the judge holds
+    -0.0 equal to 0 and every NaN equal to NaN), separated by spaces. A long pin is this digest."""
+    parts = [str(len(vals))]
+    for v in vals:
+        if v != v:
+            parts.append("nan")
+        elif math.isinf(v):
+            parts.append("inf" if v > 0 else "-inf")
+        elif v == 0:
+            parts.append("0")
+        else:
+            parts.append(float.hex(float(v)))
+    return hashlib.sha256(" ".join(parts).encode()).hexdigest()
+
+
 def value_digest(vals, tol):
     """16 hex digits of sha256 over the exact bits of the vector (float.hex; NaN, inf and -inf
-    spelt out, -0.0 written as 0): a label for a pinned vector in messages. Drift is not decided by
-    a digest (same_as_pin compares the pinned vector itself at the row's tolerance)."""
+    spelt out, -0.0 written as 0): a label for a pinned vector in messages. Drift of a short pin is
+    not decided by a digest (same_as_pin compares the pinned vector itself at the row's tolerance)."""
     parts = [str(len(vals))]
     for v in vals:
         if v != v:
@@ -648,16 +667,42 @@ def relation(meta, ours, ref, raw):
     return "differs"
 
 
-PIN_HEADER = "# id\trelation\tvalues"
+PIN_HEADER = "# id\trelation\tvalues|sha256\tvector or length:digest"
+
+# A pin holds the vector itself up to PIN_MAX_VALUES values and PIN_MAX_BYTES bytes of text (the
+# values line of pins.tsv), and above either the sha256 of its exact encoding and its length. The
+# values held are a reviewable record, and a tolerance comparison lets a last-bit difference
+# through; a vector of thousands of values (an enumeration of cliques, k-plexes or cycles, megabytes
+# written out) is reviewed by its source, not by its numbers, and the file stays small: drift is
+# then any change at all, stricter than the row's tolerance. 4096 values are about 80 KB written
+# at full precision, so the byte cap usually decides first for floats and the count for small
+# integers.
+PIN_MAX_VALUES = 4096
+PIN_MAX_BYTES = 64 * 1024
 
 
 def _pin_values_text(vals):
     return " ".join(repr(float(v)) for v in vals)
 
 
+def pin_is_long(vals):
+    """A vector pinned by digest (pin_digest) rather than by its values."""
+    return len(vals) > PIN_MAX_VALUES or len(_pin_values_text(vals)) > PIN_MAX_BYTES
+
+
+def pin_digest(pin):
+    """(length, exact_digest) a pin holds the row to, or None for a pin compared by its values."""
+    if pin.get("digest") is not None:
+        return pin["length"], pin["digest"]
+    if pin.get("values") is not None and pin_is_long(pin["values"]):
+        return len(pin["values"]), exact_digest(pin["values"])
+    return None
+
+
 def load_pins(path):
-    """{row id: {relation, values}} from expect/pins.tsv. A line in an older form (a digest and no
-    values) loads with values None and fails as unpinned until it is re-pinned."""
+    """{row id: {relation, values}} from expect/pins.tsv; a long pin loads as {relation, values None,
+    length, digest}. A line in an older form (a short digest and no values) loads with values None
+    and no digest, and fails as unpinned until it is re-pinned."""
     out = {}
     try:
         with open(path) as f:
@@ -668,6 +713,10 @@ def load_pins(path):
                 if len(parts) == 4 and parts[2] == "values":
                     rid, rel, _tag, text = parts
                     out[rid] = {"relation": rel, "values": [float(x) for x in text.split()]}
+                elif len(parts) == 4 and parts[2] == "sha256":
+                    rid, rel, _tag, text = parts
+                    n, digest = text.split(":", 1)
+                    out[rid] = {"relation": rel, "values": None, "length": int(n), "digest": digest}
                 else:
                     out[parts[0]] = {"relation": parts[1] if len(parts) > 1 else "", "values": None}
     except FileNotFoundError:
@@ -679,10 +728,17 @@ def write_pins(path, pins):
     lines = ["# The candidate's value of every verify row that is not value-checked (declared undefined,",
              "# waived, or a partial table with an unpublished entry): its relation to the reference",
              "# (noref, nan, vacuous, agrees, differs) and the vector itself (repr of each value), held",
-             "# at the row's tolerance. Generated by `python3 -m runner verify --pin`; do not edit. A row",
+             "# at the row's tolerance; a vector of more than 4096 values or 64 KiB written out is held",
+             "# by its length and the sha256 of its exact encoding instead (sha256 LENGTH:DIGEST), and any",
+             "# change to it is drift. Generated by `python3 -m runner verify --pin`; do not edit. A row",
              "# whose value or relation changes fails as drift until it is looked at and re-pinned.",
              PIN_HEADER]
-    lines += [f"{rid}\t{p['relation']}\tvalues\t{_pin_values_text(p['values'])}" for rid, p in sorted(pins.items())]
+    for rid, p in sorted(pins.items()):
+        long = pin_digest(p)
+        if long is not None:
+            lines.append(f"{rid}\t{p['relation']}\tsha256\t{long[0]}:{long[1]}")
+        else:
+            lines.append(f"{rid}\t{p['relation']}\tvalues\t{_pin_values_text(p['values'])}")
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -723,12 +779,22 @@ def settle(meta, ours, ref, tol, pin, reason):
         now = f"now {rel} {value_digest(ours, tol)}"
         if pin is None:
             return UNPINNED, f"no pin for this row (python3 -m runner verify --pin); {now}", UNPINNED
-        if pin.get("values") is None:
+        long = pin_digest(pin)
+        if long is None and pin.get("values") is None:
             return UNPINNED, f"the pin holds no vector (an older pin form): re-pin; {now}", UNPINNED
-        same, where = same_as_pin(ours, pin["values"], tol)
+        if long is not None:
+            # a long pin: the exact encoding, any change is drift
+            have = (len(ours), exact_digest(ours))
+            same = have == long
+            where = (f"length {have[0]}, pinned {long[0]}" if have[0] != long[0]
+                     else f"sha256 {have[1][:16]}, pinned {long[1][:16]} (exact)")
+            label = long[1][:16]
+        else:
+            same, where = same_as_pin(ours, pin["values"], tol)
+            label = value_digest(pin["values"], tol)
         if not same:
             return DRIFT, (f"the candidate's value changed without a re-pin ({where}): pinned {pin['relation']} "
-                           f"{value_digest(pin['values'], tol)}, {now}"
+                           f"{label}, {now}"
                            + (f"; against the reference: {raw} {detail}" if detail else "")), DRIFT
         if pin["relation"] != rel:
             if decl in ("differs", "pending") and pin["relation"] == "differs" and rel in ("agrees", "vacuous"):

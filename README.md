@@ -124,6 +124,17 @@ naming each file, when the candidate's own copies differ. A change to them goes
 through `--accept-expect-change`, which prints their diff for a human to review,
 and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
+Pins. A row that is not value-checked (declared undefined, waived, or a partial
+table with an unpublished entry) is held by its pin in `expect/pins.tsv`, which
+`--pin` writes. A pin of up to 4,096 values and 64 KiB written out holds the
+vector itself (`values`, the repr of each value), compared at the row's
+tolerance. A longer vector (an enumeration of cliques, k-plexes or cycles can
+run to megabytes) is pinned by its length and the sha256 of its exact encoding
+(`sha256 LENGTH:DIGEST`: float.hex of each value, NaN and infinities spelt out,
+-0.0 as 0), so any change to it, one ulp included, is drift: stricter than the
+tolerance, and the file stays small. Either form reads back; a changed value or
+relation fails as drift until it is looked at and re-pinned.
+
 ## Cite
 
 ```bibtex
