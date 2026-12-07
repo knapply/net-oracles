@@ -118,8 +118,12 @@ JSON lines, with wall, stall and memory limits and a scrubbed environment),
 judge, a selftest of planted faults, and the known-answer catalog. A candidate
 is a directory passed as `--candidate DIR` (`candidate.toml` with the command
 to start, `entries.toml` mapping manifest entries to the candidate's own call
-specs, and `expect/` with the facts about it: pins of rows that are not
-value-checked, reasons, row counts, a waiver budget). `examples/candidate-networkx/` is a
+specs, an optional `overlay.yaml` of rows beyond the public manifest (manifest
+entries whose oracle keys `<tool>/<entry>` read another entry's goldens, each
+with `only_on`; refused when a key is already public, an oracle key is not of
+that form, `only_on` is missing, or the pack has no such golden), and `expect/`
+with the facts about it: pins of rows that are not value-checked, reasons, row
+counts (overlay rows apart, under `[overlay.<fixture>]`), a waiver budget). `examples/candidate-networkx/` is a
 complete example. Python 3.12 or later; dependencies in `runner/requirements.txt`.
 
 ```sh
@@ -137,9 +141,10 @@ judges them from memory, refuses filters, `--pin`, `--write-expect` and a
 non-empty `--out`, plants thirteen canaries (each must come out at the exact
 outcome it was planted for: values at twice and at half their row's
 tolerance, a dropped value, a load report that loses a node, an edge or its
-degree digest, and the one-sided, partial, waived and undefined rows' faults)
+degree digest, and the one-sided, partial, waived and undefined rows' faults;
+with an overlay, a fourteenth on the first overlay row the run passed)
 and holds the plan to the candidate's `expect/rows.toml`. What the gate is held
-to (`pin.toml`, `entries.toml`, `expect/`) is read from a protected copy,
+to (`pin.toml`, `entries.toml`, `overlay.yaml`, `expect/`) is read from a protected copy,
 `--base BASE` (the merge base's copy of the candidate directory); the gate fails,
 naming each file, when the candidate's own copies differ. A change to them goes
 through `--accept-expect-change`, which prints their diff for a human to review,
