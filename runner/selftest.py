@@ -8,8 +8,9 @@ zero tolerance); the verify lane's plants V* (its session executor's load
 checks, its one-sided, partial and pinned rows at 2 and 0.5 times their
 tolerance, and an unreadable reference); and the known lane's plants K* (rows
 built by runner.known_run at the catalog's tolerance); and the overlay plants O* (a candidate's
-overlay.yaml: a row that must be a mismatch, its rows counted apart in rows.toml, each refusal,
-and an unreviewed overlay change refused by the gate's anchor). Each plant must yield
+overlay.yaml: a row that must be a mismatch, a canary landing on an overlay row in every run, its
+rows counted apart in rows.toml, each refusal, and an unreviewed overlay change refused by the
+gate's anchor). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N".
 """
@@ -400,6 +401,34 @@ def part_overlay(tmp, cfg, res):
     want = {"g6/degree/clean": "match", "g6/degree_preset/clean/degree": "mismatch.value"}
     res.add("OM", "overlay row mismatch.value, public row match", str(got), "an overlay row with a wrong value",
             ok=got == want)
+    # OC: with overlay rows, a canary lands on the first overlay row the run passed (its last value
+    # dropped: mismatch.shape); with none passed, the gate's OVL canary is a harness hole; with no
+    # overlay rows, no OVL canary is asked for
+    seen = {}
+    for name, overlay, scale in (("live", True, 1), ("dead", True, 2), ("none", False, 1)):
+        with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+            f.write(f'[verify]\ndegree = {{fn = "degree"}}\ndegree_preset = {{fn = "degree", scale = {scale}}}\n')
+        if overlay:
+            with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+                f.write(OVERLAY_GOOD)
+        elif os.path.exists(os.path.join(cand_dir, "overlay.yaml")):
+            os.remove(os.path.join(cand_dir, "overlay.yaml"))
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir,
+                                                os.path.join(tmp, "out-overlay-canary-" + name), gate=True,
+                                                emit=lambda s: None)
+            seen[name] = sorted((it["id"], it["outcome"], it["klass"]) for it in items
+                                if it["canary"] and it["id"].startswith("canary-OVL"))
+        except Exception as e:
+            seen[name] = f"{type(e).__name__}: {e}"
+    want = {"live": [("canary-OVL/g6/degree_preset/clean/degree", "mismatch.shape", "pass")],
+            "dead": [("canary-OVL", "harness_hole", "FAIL")], "none": []}
+    res.add("OC", "a canary on an overlay row each run", str(seen) if seen != want else "as expected",
+            "the overlay canary lands, or fails the gate", ok=seen == want)
+    with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+        f.write('[verify]\ndegree = {fn = "degree"}\ndegree_preset = {fn = "degree", scale = 2}\n')
+    with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+        f.write(OVERLAY_GOOD)
     # OS: the overlay rows are counted apart in expect/rows.toml
     b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
     shape = verify.plan_shape(b.spec["rows"])

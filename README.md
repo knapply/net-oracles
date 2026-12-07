@@ -120,7 +120,8 @@ judges them from memory, refuses filters, `--pin`, `--write-expect` and a
 non-empty `--out`, plants thirteen canaries (each must come out at the exact
 outcome it was planted for: values at twice and at half their row's
 tolerance, a dropped value, a load report that loses a node, an edge or its
-degree digest, and the one-sided, partial, waived and undefined rows' faults)
+degree digest, and the one-sided, partial, waived and undefined rows' faults;
+with an overlay, a fourteenth on the first overlay row the run passed)
 and holds the plan to the candidate's `expect/rows.toml`. What the gate is held
 to (`pin.toml`, `entries.toml`, `overlay.yaml`, `expect/`) is read from a protected copy,
 `--base BASE` (the merge base's copy of the candidate directory); the gate fails,

@@ -17,7 +17,9 @@ the pack's goldens.
 "required N, judged N" is printed and enforced over the planned rows (the canaries apart), and
 canaries (CANARIES) plant faults in real candidate cells of each kind the judge treats
 differently (through runner.adapters.fault_proxy): each must come out at the outcome it was
-planted for, or the run fails as harness_hole.
+planted for, or the run fails as harness_hole. With overlay rows in the plan one more canary
+(OVERLAY_CANARY) lands on the first overlay row the run passed, so every run proves the overlay
+path live.
 
 `--gate` is the form a release gate runs: it reads a pack only, held to the candidate's pin.toml
 (the archive's sha256, PACK.json's tag and harness commit; a pack without PACK.json and
@@ -86,6 +88,10 @@ CANARIES = (
     ("DOC", "documented", "drift"),               # a waived row's candidate value changed (expect/pins.tsv)
     ("UND", "undefined", "drift"),                # a declared-undefined row's candidate value changed
 )
+# With overlay rows in the plan (the candidate's overlay.yaml), one more canary lands on the first
+# overlay row the run passed, so every run proves the overlay path live: its last value dropped,
+# a mismatch.shape (or drift, for a row a declaration holds to its pin). See _pick_overlay.
+OVERLAY_CANARY = "OVL"
 # The mutation faults (runner.adapters.fault_proxy): every value of every vector, or one per vector.
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 GROUP_STATUSES = (Status.missing_tool, Status.input_unavailable, Status.wrong_input)
@@ -363,6 +369,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 other = os_.get("other_side", spec.get("other_side")) if special in ("ge", "le") else None
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
+                               "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
@@ -1165,6 +1172,24 @@ def _pick_canary(pid, kind, rows, jmap, records, blobs, b):
     return None, None, None
 
 
+def _pick_overlay(rows, jmap, records, blobs, b):
+    """(row, expected outcome) of the overlay canary: the first overlay row, in plan order, that the
+    run passed with a non-empty vector. Its last value dropped is a mismatch.shape for a row with no
+    declaration, and drift for a declared row held to its pin. (None, None) when there is none."""
+    for r in rows:
+        m = b.meta.get(r.id)
+        if not m or not m.get("overlay") or r.canary or r.klass != "pass":
+            continue
+        _j, ours, ref = _vectors(r, jmap, records, blobs)
+        if not ours or ref is None:
+            continue
+        if m["decl"] is None and r.outcome == Outcome.match:
+            return r, Outcome.mismatch_shape
+        if m["decl"] is not None and "pin_now" in r.info:
+            return r, DRIFT
+    return None, None
+
+
 def _finite_row(r, jmap, records, blobs):
     _j, ours, ref = _vectors(r, jmap, records, blobs)
     return bool(ours) and ref is not None and all(math.isfinite(v) for v in ours) and \
@@ -1197,8 +1222,15 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     jmap = {j.id: j for j in plan.judgements}
     rows_spec, picks, faults, expect, synthetic = [], {}, {}, {}, {}
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
-    for pid, kind, want in CANARIES:
-        pick, opts, synth = _pick_canary(pid, kind, verdict.rows, jmap, records, blobs, b)
+    has_overlay = any(m.get("overlay") for rid, m in b.meta.items() if rid in jmap)
+    required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else [])
+    for pid in required:
+        if pid == OVERLAY_CANARY:
+            pick, want = _pick_overlay(verdict.rows, jmap, records, blobs, b)
+            opts, synth = {"fault": "P3"}, None
+        else:
+            kind, want = next((k, w) for p, k, w in CANARIES if p == pid)
+            pick, opts, synth = _pick_canary(pid, kind, verdict.rows, jmap, records, blobs, b)
         if pick is None:
             continue
         picks[pid], faults[pid] = pick.id, opts
@@ -1239,7 +1271,7 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
             r.outcome = Outcome.harness_hole
     plan.judgements.extend(cplan.judgements)                         # the canary rows in the same plan view
     plan.cells.extend(cplan.cells)
-    missing = [p for p, _, _ in CANARIES if p not in picks]
+    missing = [p for p in required if p not in picks]
     rows = list(cv.rows)
     if gate:
         for p in missing:

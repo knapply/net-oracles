@@ -101,10 +101,12 @@ class RunTests(unittest.TestCase):
         self.assertTrue(verdict.passed, verdict.summary_lines())
         self.assertEqual(verdict.required, verdict.judged)
         self.assertEqual(summary["canaries"], summary["canaries_expected"])
-        self.assertEqual(summary["canaries"] + len(summary["canaries_not_planted"]), len(verify.CANARIES))
+        # "^degree" takes in the example's overlay rows on karate: the overlay canary is asked for too
+        self.assertEqual(summary["canaries"] + len(summary["canaries_not_planted"]), len(verify.CANARIES) + 1)
         canaries = {r["id"].split("/")[0]: r["outcome"] for r in items if r["canary"]}
         self.assertLessEqual({"canary-P1": "mismatch.value", "canary-P3": "mismatch.shape",
-                              "canary-P5": "blocked:wrong_input"}.items(), canaries.items())
+                              "canary-P5": "blocked:wrong_input", "canary-OVL": "mismatch.shape"}.items(),
+                             canaries.items())
         self.assertTrue(os.path.isfile(os.path.join(out, "records.jsonl")))
 
     def test_the_mutation_leaves_only_bounds(self):
