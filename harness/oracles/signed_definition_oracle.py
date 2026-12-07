@@ -113,7 +113,7 @@ def balanced_triads(fx, e):
     return [count]
 
 
-def compute(fx, candidate: dict):
+def compute(fx, params: dict):
     fn = params["fn"]
     if fn == "pn_centrality":
         return pn_centrality(fx, params)
