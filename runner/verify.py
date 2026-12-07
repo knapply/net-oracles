@@ -13,6 +13,13 @@ the pack's goldens.
               child and the next cell starts a new one
     judge     runner.judge on every row; the ordered modes (ge, le) and `partial` tables are judged
               here with the same tolerance rule, because the judge compares for equality only
+    sized     with --sized FILE (a sized asset, runner.sized, held to pin.toml [sized.<tier>]) or
+              --sized-dir DIR (not in gate mode), rows on the tier's fixtures where the admission rule
+              admits them (build_sized); a summary golden is judged by runner.sized.summary_agree, a
+              row the reference skipped or over the candidate's entries.toml [sized] budget is
+              size_limited (planned, not run, capped by the budget), and the rows are counted apart
+              in rows.toml ([sized.<fixture>]); with such rows one more canary (SIZED_CANARY) lands
+              on the first sized row the run passed
 
 "required N, judged N" is printed and enforced over the planned rows (the canaries apart), and
 canaries (CANARIES) plant faults in real candidate cells of each kind the judge treats

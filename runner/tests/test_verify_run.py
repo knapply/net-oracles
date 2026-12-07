@@ -62,7 +62,8 @@ class PlanTests(unittest.TestCase):
     def test_the_full_plan_has_the_committed_shape(self):
         b = verify.build(self.cand, REFS, self.pin, self.host, self.runmeta)
         with open(self.cand.expect_path("rows.toml")) as f:
-            expected = verify.parse_shape(f.read())
+            # the [sized.*] rows come from the pinned sized asset, not harness/ (the gate job holds them)
+            expected = {k: v for k, v in verify.parse_shape(f.read()).items() if not k.startswith("sized.")}
         self.assertEqual(verify.shape_problems(expected, verify.plan_shape(b.spec["rows"])), [],
                          "python3 -m runner verify --candidate examples/candidate-networkx --write-expect")
         self.assertEqual(b.declared_problems, [])

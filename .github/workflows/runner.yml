@@ -10,7 +10,8 @@ name: runner
 #   all infinite vectors);
 # - gate: the example candidate in gate mode on the reference pack it pins (fetched from its
 #   release, else rebuilt, and refused unless its sha256, tag and commit are the ones in the
-#   candidate's pin.toml), held to the protected copy;
+#   candidate's pin.toml) and on the sized assets it pins (pin.toml [sized.TIER], rebuilt from
+#   their commit by scripts/refpack.py sized and held to the same three), held to the protected copy;
 # - mutation: the example candidate behind a fault that changes every finite value
 #   v -> v * 1.5 + 7 and NaN -> 1, then behind one that changes one value per vector; only
 #   one-sided bound rows and empty (or all infinite) vectors may still pass.
@@ -57,7 +58,7 @@ jobs:
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
           # every plant, at its exact outcome: a plant lost from the list fails here too
-          grep -qx 'plants 63, flagged 63  ([0-9]* s)' selftest.txt
+          grep -qx 'plants 70, flagged 70  ([0-9]* s)' selftest.txt
       - name: Unit tests
         run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
@@ -121,6 +122,35 @@ jobs:
             python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
           fi
           sha256sum "dist/refpack-$TAG.tar.zst" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The pinned sized assets
+        id: sized
+        run: |
+          set -o pipefail
+          # each [sized.TIER] of the pin, its values checked against their forms, rebuilt from its
+          # commit (the generated fixtures are cheap to rebuild and the build is reproducible); the
+          # gate refuses an asset whose sha256, tag or commit is not the pinned one
+          python3 - examples/candidate-networkx/pin.toml > sized.txt <<'PY'
+          import re, sys, tomllib
+          with open(sys.argv[1], "rb") as f:
+              pin = tomllib.load(f)
+          forms = {"tag": r"[0-9]{4}\.[0-9]{2}\.[0-9]+", "commit": r"[0-9a-f]{40}", "sha256": r"[0-9a-f]{64}"}
+          for tier, p in sorted((pin.get("sized") or {}).items()):
+              if tier not in ("mid", "large"):
+                  sys.exit(f"pin.toml: [sized.{tier}] is not a tier")
+              for key, form in forms.items():
+                  if not isinstance(p.get(key), str) or not re.fullmatch(form, p[key]):
+                      sys.exit(f"pin.toml: [sized.{tier}] {key} = {p.get(key)!r} is not of the form {form}")
+              print(tier, p["tag"], p["commit"], p["sha256"])
+          PY
+          args=""
+          while read -r tier tag commit sha; do
+            python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out dist > /dev/null
+            f="dist/sized-$tier-$tag.tar.zst"
+            sha256sum "$f" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$(sha256sum "$f" | cut -d' ' -f1)" = "$sha" || { echo "::error::$f is not the pinned $sha"; exit 1; }
+            args="$args --sized $f"
+          done < sized.txt
+          echo "args=$args" >> "$GITHUB_OUTPUT"
       - name: The anchor refuses an unreviewed change
         env:
           TAG: ${{ steps.pin.outputs.tag }}
@@ -141,10 +171,11 @@ jobs:
           SHA: ${{ steps.pin.outputs.refpack_sha256 }}
           BASE: ${{ steps.base.outputs.dir }}
           ACCEPT: ${{ steps.base.outputs.accept }}
+          SIZED: ${{ steps.sized.outputs.args }}
         run: |
           set -o pipefail
           python -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-            --base "$BASE" $ACCEPT --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" \
+            --base "$BASE" $ACCEPT --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" $SIZED \
             --out gate-out 2>gate.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Mutation runs
         env:
