@@ -163,6 +163,12 @@ run_oracle <- function(oracle, version, compute) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
+for (p in c("netrics", "migraph")) {
+  if (nzchar(system.file(package = p)))
+    tryCatch(loadNamespace(p), error = function(err)
+      message(sprintf("%s is installed but does not load: %s", p, conditionMessage(err))))
+}
+
 pick <- function(...) {
   for (p in unique(c("netrics", pkg, "manynet", "migraph"))) {
     if (!requireNamespace(p, quietly = TRUE)) next
@@ -181,7 +187,9 @@ compute <- function(variant, spec, fx) {
     efficiency = pick("node_efficiency", "node_by_efficiency"),
     hierarchy = pick("node_hierarchy", "node_by_hierarchy"),
     NULL)
-  if (is.null(f)) return(NULL)
+  if (is.null(f)) stop(sprintf("no function for %s in %s", e$fn,
+                               paste(intersect(c("netrics", pkg, "manynet", "migraph"),
+                                               loadedNamespaces()), collapse = ", ")))
   as.numeric(f(g))
 }
 

@@ -65,6 +65,25 @@ import refpack  # noqa: E402  (pack reading)
 KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups"),
                         ("networkx", "subgroups")}
 SIZED_FIXTURES = ROOT / "harness" / "fixtures-sized"
+SMALL_FIXTURES = ROOT / "harness" / "fixtures"
+
+# Reference outputs the current scripts decline on purpose, each checked by
+# hand against the script and its log (prefix of the path -> reason). Files the
+# current manifest no longer asks for are found by manifest_drop() instead.
+DECLINED = {
+    "golden/definition/cycle7_dir/concor.csv":
+        "stale in the old pack: positions_definition_oracle.py finds this CONCOR split "
+        "numerically fragile (a 1e-12 perturbation changes it) and writes none",
+    "golden/graphtool/empty/sbm_":
+        "stale in the old pack: graphtool_oracle.py writes no SBM value for a graph without edges",
+}
+# Sized values a hosted runner cannot finish within the tier's time limit;
+# the reference value was computed with a longer limit and is kept.
+SLOW_ON_HOSTED = {
+    ("sna", "mid_plc_dir_4000", "triad_census"):
+        "slow on hosted runners: sna's triad census on 4,000 nodes runs past the "
+        "mid tier's 180 s; the reference value (longer limit) stays",
+}
 
 
 # ------------------------------------------------------------------ input
@@ -248,6 +267,45 @@ def republished() -> dict[str, str]:
             if v.get("previous_sha256")}
 
 
+def fixture_meta(tier: str, fixture: str) -> dict | None:
+    d = SMALL_FIXTURES if tier == "small" else SIZED_FIXTURES
+    f = d / fixture / "meta.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def manifest_drop(tier: str, oracle: str, fixture: str, entry: str) -> str | None:
+    """Why the current manifest no longer asks `oracle` for `entry` on
+    `fixture` (so a reference file for it is stale), or None if it does."""
+    spec = oracle_jobs.entries().get(entry)
+    if spec is None:
+        return "the entry is gone"
+    o = (spec.get("oracles") or {}).get(oracle)
+    if not isinstance(o, dict):
+        return f"{oracle} is no longer one of its oracles"
+    meta = fixture_meta(tier, fixture)
+    if meta is None:
+        return None
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    if fixture in (o.get("undefined_on") or []):
+        return "undefined_on lists the input"
+    if tags & set(o.get("undefined_when") or []):
+        return "undefined_when matches the input"
+    if "only_on" in o and fixture not in o["only_on"]:
+        return "only_on leaves the input out"
+    kind = spec.get("applies_to", "any")
+    if (kind == "directed" and not meta.get("directed")) or (kind == "undirected" and meta.get("directed")):
+        return f"applies_to: {kind}"
+    if spec.get("requires_weights") and not meta.get("weighted"):
+        return "requires_weights"
+    if tier == "sized":
+        sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+        import sized  # noqa: E402  (the admission rule)
+        if not sized.admitted(oracle, spec, o, meta["n"], meta["m"], meta["size"]):
+            sl = o.get("size_limit")
+            return f"not admitted at this size{f' (size_limit {sl})' if sl else ''}"
+    return None
+
+
 def sized_tags(fixture: str) -> set[str]:
     """Tags of a sized fixture from its meta.json (harness/fixtures-sized/,
     built by sizes/gen.py); empty when the fixture is not built here."""
@@ -356,6 +414,14 @@ def main(argv=None) -> int:
             return "kept with the candidates (expected)"
         if tier == "small" and read_by_rows is not None and path not in read_by_rows:
             return "orphan: no row of rows.tsv reads it"
+        for prefix, reason in DECLINED.items():
+            if path.startswith(prefix):
+                return reason
+        if tier == "small":
+            where = oracle_jobs.parse_path(golden_rel(path))
+            drop = where and manifest_drop("small", *where)
+            if drop:
+                return f"stale in the old pack: the current manifest does not ask for it ({drop})"
         return "not written on this run"
 
     def nr(tier: str, oracle: str, area: str, cells: int, path: str = "") -> None:
@@ -363,6 +429,8 @@ def main(argv=None) -> int:
         d = not_regen.setdefault(k, {"files": 0, "cells": 0})
         d["files"] += 1
         d["cells"] += cells
+        if k[3] == "not written on this run":
+            d.setdefault("paths", []).append(path)
 
     for path in sorted(ref):
         p = path.split("/")
@@ -394,7 +462,7 @@ def main(argv=None) -> int:
             pa = sized_pack(ref[path])
             if path not in new:
                 for e, rec in pa["entries"].items():
-                    nr("sized", oracle, area_of(e), 1)
+                    nr("sized", oracle, area_of(e), 1, path)
                 continue
             files_compared["golden-sized"] += 1
             pb = sized_pack(new[path])
@@ -404,8 +472,14 @@ def main(argv=None) -> int:
                 where = f"{path} {e}"
                 if e not in pb["entries"]:
                     a_ = area_of(e)
-                    reason = ("kept with the candidates (expected)" if (oracle, a_) in KEPT_WITH_CANDIDATES
-                              else pb["skipped"].get(e, "not computed"))
+                    if (oracle, a_) in KEPT_WITH_CANDIDATES:
+                        reason = "kept with the candidates (expected)"
+                    elif (oracle, fixture, e) in SLOW_ON_HOSTED:
+                        reason = SLOW_ON_HOSTED[(oracle, fixture, e)]
+                    else:
+                        drop = manifest_drop("sized", oracle, fixture, e)
+                        reason = (f"stale in the old pack: the current manifest does not ask for it ({drop})"
+                                  if drop else pb["skipped"].get(e, "not computed"))
                     skipped_now.append({"file": path, "entry": e, "area": a_, "reason": reason})
                     continue
                 out = compare_record(rec, pb["entries"][e], sized, where)
@@ -475,6 +549,10 @@ def main(argv=None) -> int:
         L += [f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {v['files']} | {v['cells']} |"
               for k, v in sorted(not_regen.items())]
         L.append("")
+        unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
+        if unwritten:
+            L += ["Not written on this run, with no recorded reason (first 40):", ""]
+            L += [f"- `{p}`" for p in unwritten[:40]] + [""]
     if outside_files:
         L += [f"Files with cells outside {a.tol:g} (first 60; all in the report):", ""]
         for f in outside_files[:60]:
@@ -489,7 +567,7 @@ def main(argv=None) -> int:
     if skipped_now:
         by: dict[tuple[str, str], int] = {}
         for x in skipped_now:
-            k = (x["file"].split("/")[1], x["reason"][:90])
+            k = (x["file"].split("/")[1], x["reason"][:160])
             by[k] = by.get(k, 0) + 1
         L += ["Sized values the regeneration did not compute, by oracle and reason:", "",
               "| oracle | reason | values |", "|---|---|---|"]

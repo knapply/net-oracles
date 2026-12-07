@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import graph_tool.all as gt
 
-from tool_common import run  # noqa: I001  (puts  on the path)
+from tool_common import run  # noqa: I001  (puts the harness on the path)
 from derived.models import blocks, move_target  # noqa: E402
 
 ORACLE = "graphtool"

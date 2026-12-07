@@ -320,7 +320,8 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
             results.append({"script": name, "status": status, "output": out[-4000:]})
             if status != "unchanged":
                 print(f"== {name}: {status}", flush=True)
-                if out and not status.startswith("ran"):
+                if out:
+                    # a script that ran prints what it declined or could not compute
                     print("   " + out[-2000:].replace("\n", "\n   "), flush=True)
     counts: dict[str, int] = {}
     for r in results:
