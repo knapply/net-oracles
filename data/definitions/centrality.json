@@ -3360,8 +3360,7 @@
       "networkx": {
        "status": "differs",
        "behaviour": "one-mode fixture (no node types)",
-       "source": "conventions.json twomode:closeness / twomode_closeness",
-       "measure": "twomode:closeness"
+       "source": "conventions.json twomode:closeness / twomode_closeness"
       },
       "igraph": {
        "status": "agrees",
@@ -3423,8 +3422,7 @@
       "networkx": {
        "status": "differs",
        "behaviour": "one-mode fixture (no node types)",
-       "source": "conventions.json twomode:closeness / twomode_closeness",
-       "measure": "twomode:closeness"
+       "source": "conventions.json twomode:closeness / twomode_closeness"
       },
       "igraph": {
        "status": "agrees",
@@ -3756,8 +3754,7 @@
       "networkx": {
        "status": "no_value",
        "behaviour": "one-mode fixture (no node types)",
-       "source": "conventions.json twomode:closeness / twomode_closeness",
-       "measure": "twomode:closeness"
+       "source": "conventions.json twomode:closeness / twomode_closeness"
       },
       "igraph": {
        "status": "no_value",

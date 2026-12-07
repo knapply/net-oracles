@@ -1,0 +1,159 @@
+"""Tests of the cross-tool agreement lane (scripts/agreement.py): the pair and unit rules on
+small hand-made sides, and `trace` on the committed data and on planted untraceable rows."""
+import collections
+import csv
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import agreement as ag  # noqa: E402
+
+
+def side(tool, klass="value", values=(1.0,), waiver=""):
+    row = {"class": klass, "compare": "values", "abs": 0.0, "rel": 0.0, "flags": "-"}
+    return {"row": row, "values": list(values), "tool": tool, "lib": tool, "partial": False, "waiver": waiver,
+            "state": "values"}
+
+
+def pair(a, b, outcome, known=""):
+    return {"fixture": "g", "entry": "e", "a": min(a, b), "b": max(a, b), "outcome": outcome, "known": known}
+
+
+class Pairs(unittest.TestCase):
+    def test_tolerance_is_twice_the_looser(self):
+        t = ag.pair_tol({"abs": 1e-12, "rel": 0.0}, {"abs": 0.0, "rel": 1e-9})
+        self.assertEqual(t, {"abs": 2e-12, "rel": 2e-9})
+
+    def test_compare(self):
+        tol = {"abs": 0.0, "rel": 1e-9}
+        self.assertEqual(ag.compare_values([1.0, 2.0], [1.0, 2.0 + 1e-12], False, False, tol)[0], "agree")
+        self.assertEqual(ag.compare_values([1.0, 2.0], [1.0, 2.1], False, False, tol)[0], "differs")
+        self.assertEqual(ag.compare_values([], [], False, False, tol)[0], "vacuous")
+        self.assertEqual(ag.compare_values([float("nan")], [float("nan")], False, False, tol)[0], "agree")
+        self.assertEqual(ag.compare_values([float("nan")], [0.0], False, False, tol)[0], "differs")
+        # a partial side is compared where it publishes a value
+        self.assertEqual(ag.compare_values([1.0, 5.0], [1.0, float("nan")], False, True, tol)[0], "agree")
+        self.assertEqual(ag.compare_values([1.0, 5.0], [float("nan"), float("nan")], False, True, tol)[0], "vacuous")
+
+    def test_known_keys(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O1", "when": ["loops"]}],
+                 ("e", "*"): [{"entry": "e", "tool": "*", "class": "harness", "group": "H1", "against": ["y"]}]}
+        self.assertEqual(ag.known_for(known, "e", "x", "y", {"directed"}), [])
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "z", {"loops"})], ["O1"])
+        self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"})), ["O1"])
+        # `against` of a `*` key names the other side of the pair
+        self.assertEqual(ag.known_for(known, "e", "q", "z", set()), [])
+
+
+class Units(unittest.TestCase):
+    def test_definition_decides(self):
+        sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}
+        mine = [pair("x", "definition", "differs"), pair("x", "y", "agree")]
+        self.assertEqual(ag.settle_unit("x", sd, mine)[0], "differs")
+
+    def test_without_definition_any_tool(self):
+        sd = {"x": side("x"), "y": side("y"), "z": side("z")}
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "y", "agree"), pair("x", "z", "differs")])[0], "agree")
+        self.assertEqual(ag.settle_unit("x", sd, [])[0], "alone")
+
+    def test_documented(self):
+        sd = {"definition": side("definition"), "x": side("x", "documented", waiver="tag"), "y": side("y")}
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "documented")])[0], "convention")
+        sd["x"] = side("x")
+        sd["definition"] = side("definition", "documented")
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "documented")])[0], "unconfirmed")
+
+    def test_shared_convention_is_not_agreement(self):
+        sd = {"x": side("x", "documented", waiver="tag"), "y": side("y", "documented", waiver="tag")}
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "y", "agree")])[0], "convention")
+
+    def test_known_classes(self):
+        sd = {"definition": side("definition"), "x": side("x")}
+        for cls, want in (("convention", "convention"), ("oracle_bug", "known_bug"), ("harness", "excluded")):
+            p = pair("x", "definition", "known", known=f"x:{cls}:G1")
+            self.assertEqual(ag.settle_unit("x", sd, [p])[0], want)
+        p = pair("x", "definition", "known", known="definition:oracle_bug:O4")
+        self.assertEqual(ag.settle_unit("x", sd, [p])[0], "unconfirmed")
+
+    def test_states(self):
+        C = collections.Counter
+        self.assertEqual(ag.state_of(C(agree=3), ""), "checked-agrees")
+        self.assertEqual(ag.state_of(C(agree=3, convention=1), ""), "checked-convention")
+        self.assertIsNone(ag.state_of(C(agree=3, differs=1), "checked-agrees"))
+        self.assertEqual(ag.state_of(C(agree=3, differs=1), "checked-defect"), "checked-defect")
+        self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1), "checked-agrees"))
+        self.assertIsNone(ag.state_of(C(alone=5), "checked-agrees"))
+        self.assertEqual(ag.state_of(C(agree=3, defect=1), "not-judged"), "checked-defect")
+        self.assertIsNone(ag.state_of(C(agree=3, defect=1, differs=1), ""))
+
+
+class Trace(unittest.TestCase):
+    def test_committed_rows_trace(self):
+        self.assertEqual(ag.trace(), [])
+
+    def _planted(self, edit):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(ag.DATA / "agreement", tmp / "agreement")
+        rows = list(csv.DictReader((ag.DATA / "capabilities.csv").open(newline="")))
+        planted = edit(rows)
+        with (tmp / "capabilities.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=ag.COLUMNS, lineterminator="\r\n")
+            w.writeheader()
+            w.writerows(rows)
+        return ag.trace(tmp), planted
+
+    def test_planted_untraceable_rows_fail(self):
+        def edit(rows):
+            out = []
+            # a row nothing compares, claimed checked
+            r = next(r for r in rows if r["state"] == "reported-in-docs")
+            r["state"] = "checked-agrees"
+            out.append(f"{r['measure']}/{r['tool']}")
+            # a row with no independent value, claimed checked
+            r = next(r for r in rows if r["state"] == "not-judged")
+            r["state"] = "checked-agrees"
+            out.append(f"{r['measure']}/{r['tool']}")
+            # an agreeing row claimed to differ by convention
+            r = next(r for r in rows if r["state"] == "checked-agrees" and r["measure"] != out[0].split("/")[0])
+            r["state"] = "checked-convention"
+            out.append(f"{r['measure']}/{r['tool']}")
+            # a row of a tool that no unit of the measure has
+            rows.append({"measure": rows[0]["measure"], "tool": "planted-tool", "state": "checked-agrees",
+                         "api_names": "", "comparisons_agreeing": "1", "comparisons_differing": "0", "source": ""})
+            out.append(f"{rows[0]['measure']}/planted-tool")
+            return out
+
+        bad, planted = self._planted(edit)
+        self.assertEqual(sorted(b.split(": ")[0] for b in bad), sorted(planted))
+
+    def test_states_row_without_the_claimed_unit_fails(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copy(ag.DATA / "capabilities.csv", tmp / "capabilities.csv")
+        (tmp / "agreement").mkdir()
+        rows = list(csv.DictReader((ag.DATA / "agreement" / "states.csv").open(newline="")))
+        r = next(r for r in rows if r["state"] == "checked-agrees")
+        r["agree"] = "0"
+        with (tmp / "agreement" / "states.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        self.assertEqual([b.split(": ")[0] for b in ag.trace(tmp)], [f"{r['measure']}/{r['tool']}"])
+
+    def test_full_tables(self):
+        states = "measure,tool,state," + ",".join(ag.OUTCOMES) + "\n" + "m,x,checked-agrees," + \
+            ",".join("1" if o == "agree" else "0" for o in ag.OUTCOMES) + "\n"
+        unit = {"fixture": "g", "entry": "e", "oracle": "x", "tool": "x", "measure": "m", "outcome": "agree"}
+        pair = {"fixture": "g", "entry": "e", "a": "definition", "b": "x"}
+        self.assertEqual(ag.trace_full(states, [unit], [pair]), [])
+        self.assertEqual(len(ag.trace_full(states, [unit], [])), 1)            # a unit without its pair
+        self.assertEqual(len(ag.trace_full(states, [unit, dict(unit, fixture="h")], [pair, dict(pair, fixture="h")])), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

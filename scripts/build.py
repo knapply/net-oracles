@@ -302,7 +302,7 @@ def check_definitions(d):
     return errs
 
 
-NEEDS_REASON = ("reported-in-docs", "checked-convention", "checked-defect", "checked-no-value")
+NEEDS_REASON = ("reported-in-docs", "checked-convention", "checked-defect", "checked-no-value", "not-judged")
 
 
 def check_reasons(d):
@@ -328,7 +328,8 @@ def check_reasons(d):
         need = {"checked-convention": ["tool_version", "convention", "variants", "inputs", "comparisons"],
                 "checked-defect": ["tool_version", "observed", "expected", "findings", "inputs", "comparisons"],
                 "checked-no-value": ["tool_version", "inputs", "comparisons"],
-                "reported-in-docs": ["why_not_run", "documentation"]}.get(r["state"], [])
+                "reported-in-docs": ["why_not_run", "documentation"],
+                "not-judged": ["comparisons"]}.get(r["state"], [])
         for f in need:
             if f in r and r[f] not in ("", [], None): continue
             if f == "convention" and r["reason_incomplete"]: continue
@@ -451,13 +452,13 @@ def page(front, body):
 def yq(s): return json.dumps(s, ensure_ascii=False)
 
 
-STATE_SYM = {"checked-agrees": "✓", "checked-convention": "≠", "checked-defect": "✗", "checked-no-value": "∅", "reported-in-docs": "·"}
+STATE_SYM = {"checked-agrees": "✓", "checked-convention": "≠", "checked-defect": "✗", "checked-no-value": "∅", "not-judged": "○", "reported-in-docs": "·"}
 STATE_TXT = {"checked-agrees": "checked, agrees", "checked-convention": "checked, differs by convention", "checked-defect": "checked, defect",
-             "checked-no-value": "checked, no value on some inputs", "reported-in-docs": "reported in docs"}
-LEGEND = "✓ checked, agrees; ≠ checked, differs by a documented convention; ✗ checked, defect found; ∅ checked, no value on the compared inputs; · reported in the tool's documentation (not run); blank: not known to implement it."
+             "checked-no-value": "checked, no value on some inputs", "not-judged": "not judged", "reported-in-docs": "reported in docs"}
+LEGEND = "✓ checked, agrees; ≠ checked, differs by a documented convention; ✗ checked, defect found; ∅ checked, no value on the compared inputs; ○ not judged (no public judged row supports a checked state); · reported in the tool's documentation (not run); blank: not known to implement it."
 
 
-STATE_CLS = {"checked-agrees": "ok", "checked-convention": "conv", "checked-defect": "defect", "checked-no-value": "nov", "reported-in-docs": "docs"}
+STATE_CLS = {"checked-agrees": "ok", "checked-convention": "conv", "checked-defect": "defect", "checked-no-value": "nov", "not-judged": "nj", "reported-in-docs": "docs"}
 
 
 METHOD = "method.html"
@@ -466,6 +467,7 @@ STATE_DEF = {
     "checked-convention": "The tool was run and on some fixtures its value differs from the reference value because it follows a different, documented convention. The entry states the convention, what each side does, the relation between the two values and the tolerances.",
     "checked-defect": "The tool was run and on some inputs its value is wrong under the published definition. The entry states what is wrong, on which inputs, observed against expected, the tool version and the finding.",
     "checked-no-value": "The tool was run but gave no value on the compared inputs, so no comparison could be made. The entry states on which inputs and why.",
+    "not-judged": "The tool's value for the measure is in the reference outputs, but no row of the cross-tool agreement lane supports a checked state: no other side computes it, a documented difference cannot be judged, or an undocumented difference was found. The entry states which.",
     "reported-in-docs": "The tool lists the capability in its documentation or public API, but it was not run for this measure. The entry states why and the documentation source.",
 }
 
@@ -656,6 +658,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("concepts.json", "Concepts: id, name, family, subfamily, definition, citation keys. A concept groups measures that are the same quantity, alternative algorithms, options or one tool's function for it."),
         ("aliases.csv", "Old measure id to concept page and anchor (generated). Join key: `measure`."),
         ("capabilities.csv", "Measure by tool: state, API names, comparison counts. Join keys: `measure`, `tool`."),
+        ("agreement/states.csv, summary.json, followups.csv", "The cross-tool agreement lane (`scripts/agreement.py`): per measure and tool, the state and the number of its judged units of each outcome (`states.csv`; every checked state of `capabilities.csv` is generated from it); the pinned pack, counts, canaries and the sha256 of the full tables, one judged pair and one unit per line, which the `agreement` workflow publishes as an artifact (`summary.json`); and the `differs_when` tags under which a tool agrees (`followups.csv`)."),
         ("reasons.json", "Per measure and tool, for every entry whose state is not `checked-agrees`: plain-words reason, short form, structured fields (convention, relation, inputs, tolerance, finding, source) and `reason_incomplete`."),
         ("fixtures.json", "The input graphs used for the comparisons: id, tier, kind, size, direction, weights, source and citation key."),
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
@@ -828,6 +831,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     state_sec("checked-convention", "The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (normalization, direction, weights, self-loops, multi-edges, ties, defaults, scaling, ordering, or the way an undefined value is encoded). Conventions are mapped before comparing **only for this state**: the reference value is recomputed with the tool's convention, and where such a mapping is recorded it is compared with the tool's values on exactly the inputs where the difference occurs, with its own tolerance; a mismatch there would show that the difference is not the named convention alone. The reason states which convention differs, what each side does, the exact relation between the tool's value and the reference value where the sources give it (for example a constant factor), the inputs, and the tolerance before and after mapping. `comparisons_differing` counts the differing comparisons.")
     state_sec("checked-defect", "The tool was run and on some input its value is wrong under the published definition: it contradicts the definition, as the direct evaluation shows, rather than reading it differently. The reason states what is wrong, on which inputs, the value observed against the value expected, and the tool version, and links the finding that records the observation and, where available, a minimal reproduction. Findings of kind *defect* are listed on the [findings page](findings.html); a finding recorded for an entry of another state is linked from that entry.")
     state_sec("checked-no-value", "The tool was run for the measure but gave no value on the compared inputs, so no comparison could be made: it raised an error, returned an undefined marker, does not support the type of input, did not finish within the time limit, or its run was declined. The reason states on which inputs and why, with the error text where the sources record it. A tool that gives no value on *some* inputs but values on others is not in this state: its entry is `checked-agrees` or `checked-convention` according to the comparisons made, and the inputs without value are listed in the reason of a `checked-convention` entry (as \"No value\") and in `data/conventions.json` (`no_value_on_inputs`).")
+    state_sec("not-judged", "The tool's value for the measure is among the reference outputs, but the cross-tool agreement lane (`scripts/agreement.py`, rows in `data/agreement/`) has no judged row that supports a checked state. Every checked state is generated from that lane: a tool's value is compared on the reference pack's fixtures with the definition oracle where there is one, else with the other tools of other libraries, and nothing else makes an entry checked. An entry is `not-judged` when no other side has a value to compare it with, when the manifest documents a difference that no other side can judge (on a fixture outside the pack's small corpus, for example), or when its value differs from the others with no documented convention. The reason states which, with the fixtures. `comparisons_agreeing` still counts the agreeing comparisons.")
     state_sec("reported-in-docs", "The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not yet wired up* (%d entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (%d entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (%d entries: UCINET is proprietary Windows software that was never run here; it is never described as checked)." % (nwhy["not-yet-wired"], nwhy["documented-only-tool"], nwhy["commercial-closed-source"]))
     sec.append("### Blank\n\nA blank cell in the matrix, or an absent row in `data/capabilities.csv`, means the tool is not known to implement the measure. It says nothing about whether it does.\n")
     mtxt = mtxt.replace("{{STATE_SECTIONS}}", "\n".join(sec).strip())

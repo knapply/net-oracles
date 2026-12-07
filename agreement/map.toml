@@ -1,0 +1,26 @@
+# Links of manifest entries to measures of data/measures.json where the rule of
+# scripts/agreement.py (params.fn, with :measure) does not give the public name.
+#   [[map]]  entry, tool, measure: the tool's units of the entry belong to the measure
+#   [[skip]] entry, tool, why: the tool's units of the entry belong to no measure
+
+# NetworkX's comparison here is the edge frequency of nx.random_spanning_tree,
+# kept as its own measure.
+[[map]]
+entry = "rst_edge_freq_nx"
+tool = "networkx"
+measure = "rst_edge_freq"
+
+[[map]]
+entry = "rst_edge_freq_nx_weighted"
+tool = "networkx"
+measure = "rst_edge_freq"
+
+[[skip]]
+entry = "gt_match_half_bound"
+tool = "networkx"
+why = "NetworkX's maximum weight matching is only the bound the approximation is checked against"
+
+[[skip]]
+entry = "gt_match_upper_bound"
+tool = "networkx"
+why = "NetworkX's maximum weight matching is only the bound the approximation is checked against"

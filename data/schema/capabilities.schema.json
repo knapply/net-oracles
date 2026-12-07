@@ -25,9 +25,10 @@
     "checked-agrees",
     "checked-convention",
     "checked-defect",
-    "checked-no-value"
+    "checked-no-value",
+    "not-judged"
    ],
-   "description": "reported-in-docs: the tool lists the capability in its documentation or public API; not run for this measure (the reason is in reasons.json). checked-agrees: run, and on every fixture the tool accepts its value equals the reference value of the published definition within the stated tolerance, with no convention mapped (exact for integers, sets and partitions up to relabelling). checked-convention: run; on some fixtures its value differs from the reference value because of a documented convention, and a mapping of the reference value to that convention reproduces it where a mapping is recorded. checked-defect: run; its value is wrong under the published definition on some inputs. checked-no-value: run; the tool gave no value on the compared inputs and no comparison could be made. Every state other than checked-agrees has a record in reasons.json. Full definitions: method.html."
+   "description": "reported-in-docs: the tool lists the capability in its documentation or public API; not run for this measure (the reason is in reasons.json). checked-agrees: run, and on every fixture the tool accepts its value equals the reference value of the published definition within the stated tolerance, with no convention mapped (exact for integers, sets and partitions up to relabelling). checked-convention: run; on some fixtures its value differs from the reference value because of a documented convention, and a mapping of the reference value to that convention reproduces it where a mapping is recorded. checked-defect: run; its value is wrong under the published definition on some inputs. checked-no-value: run; the tool gave no value on the compared inputs and no comparison could be made. Every state other than checked-agrees has a record in reasons.json. Full definitions: method.html. not-judged: the tool's value is in the reference outputs, but no row of the cross-tool agreement lane (data/agreement/) supports a checked state; every checked state is generated from that lane."
   },
   "api_names": {
    "type": "string"
