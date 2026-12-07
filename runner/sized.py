@@ -1,0 +1,425 @@
+"""The sized tier in the judge: the mid-size and large fixtures of a sized asset, which rows of a
+candidate run on them, and how a candidate's vector is compared with a packed golden value.
+
+A sized asset (sized-TIER-TAG.tar.zst, built by scripts/refpack.py sized) holds, at one harness
+commit, the generated fixtures of one tier and what judging them needs, at their harness/ paths:
+
+    SIZED.json        schema, kind "sized", tier, version, harness commit, fixture names
+    FILES.sha256      sha256 of every other file of the archive
+    fixtures-sized/   <fixture>/edges.csv and meta.json, built by sizes/gen.py at the commit
+    golden-sized/     <oracle>/<fixture>.json.gz, the packed goldens of those fixtures
+    manifest/         the manifest the goldens were computed under
+    sizes/limits.yaml the admission rule
+
+Only seeded fixtures are in an asset: the networks sizes/fetch.py downloads are never part of
+the gate form (open_asset refuses a fixture whose meta.json does not name the generator). A
+harness/ directory with fixtures-sized/ built holds the same layout and may be read outside the
+gate (downloaded networks included).
+
+Admission (admitted): an (entry, oracle) pair is compared on a sized fixture when the oracle is
+enabled for the fixture's tier, the function the entry calls (`params.fn`, refined by
+`variants`) has a cost class (linear n + m, paths n * m, dense n), the fixture fits the oracle's
+budget for that class and its hard limits, and the entry's oracle block sets no tighter
+`size_limit`. The same rule decided which values the harness computed (harness/sizes/sized.py
+holds the generating copy; runner/tests/test_sized.py holds the two equal); a golden recorded for
+a pair the rule does not admit is refused (lookup_problems).
+
+Golden records (lookup): `full` (the vector, at most FULL_MAX values), `summary` (length,
+counts of NaN and infinities, sum, extremes, order statistics, top values, a seeded sample, and
+for whole-number vectors and groups the SHA-256 of the canonical text), or `skipped` (the oracle
+timed out or rejected the input: the row is size_limited, not compared). summary_agree compares
+a candidate's vector with a summary within the row's tolerance, and exactly (the hash) where
+the tolerance is zero or the mode is partition or sets. For a floating-point vector longer than
+FULL_MAX that is a statistical check plus a seeded sample, not an elementwise one.
+"""
+import gzip
+import hashlib
+import json
+import math
+import os
+import random
+
+SIZED_SCHEMA = 1
+TIERS = ("mid", "large")
+FULL_MAX = 1000
+SAMPLE = 256
+TOP = 16
+ROW_CAP = 32
+LIMITS = os.path.join("sizes", "limits.yaml")
+FIXTURES = "fixtures-sized"
+GOLDEN = "golden-sized"
+GENERATED = "synthetic: "          # the start of `source` in a generated fixture's meta.json
+
+
+class SizedError(RuntimeError):
+    pass
+
+
+# ------------------------------------------------------------------ admission
+
+def load_limits(d):
+    import yaml
+    p = os.path.join(d, LIMITS)
+    try:
+        with open(p) as f:
+            return yaml.safe_load(f)
+    except FileNotFoundError:
+        raise SizedError(f"{d}: no {LIMITS}")
+
+
+def cost_class(limits, params):
+    """The cost class of an entry's call (its `params`), or None if it does not run at these
+    sizes."""
+    for v in limits.get("variants", []):
+        if all(params.get(k) == val for k, val in v["match"].items()):
+            return v["class"]
+    return limits["fns"].get(params.get("fn"))
+
+
+def measure(kind, n, m):
+    return {"n_plus_m": n + m, "nm": n * m, "n": n}[kind]
+
+
+def admission(limits, oracle, spec, ospec, n, m, tier):
+    """None when the (entry, oracle) pair is compared on a fixture with n nodes and m edge rows in
+    the tier, else why not."""
+    cfg = limits["oracles"].get(oracle)
+    if cfg is None or tier not in cfg["tiers"]:
+        return f"{oracle} is not enabled for the {tier} tier"
+    if n > cfg["max_nodes"] or m > cfg["max_edges"]:
+        return f"n {n}, m {m} over {oracle}'s hard limits ({cfg['max_nodes']} nodes, {cfg['max_edges']} edges)"
+    cls = cost_class(limits, spec.get("params") or {})
+    if cls is None:
+        return f"function {(spec.get('params') or {}).get('fn')!r} has no cost class"
+    size = measure(limits["classes"][cls], n, m)
+    if size > cfg["budget"][cls]:
+        return f"{cls} size {size} over {oracle}'s budget {cfg['budget'][cls]}"
+    sl = (ospec or {}).get("size_limit")
+    if sl:
+        inf = float("inf")
+        if (n > sl.get("nodes", inf) or m > sl.get("edges", inf) or n * m > sl.get("nm", inf)
+                or n + m > sl.get("n_plus_m", inf)):
+            return f"over the entry's size_limit {sl}"
+    return None
+
+
+def admitted(limits, oracle, spec, ospec, n, m, tier):
+    return admission(limits, oracle, spec, ospec, n, m, tier) is None
+
+
+def candidate_admission(caps, limits, spec, n, m):
+    """None when a candidate's own sized budget (entries.toml [sized]: {class: size} on the classes
+    of limits.yaml) lets it run the entry on the fixture, else why not. No [sized] table: no
+    limit of the candidate's own."""
+    if caps is None:
+        return None
+    cls = cost_class(limits, spec.get("params") or {})
+    if cls is None:
+        return "no cost class"
+    cap = caps.get(cls)
+    if cap is None:
+        return f"the candidate's [sized] budget names no {cls} size"
+    size = measure(limits["classes"][cls], n, m)
+    return None if size <= cap else f"{cls} size {size} over the candidate's [sized] {cls} = {cap}"
+
+
+# ------------------------------------------------------------------ summaries
+
+def sample_indices(n):
+    if n <= SAMPLE:
+        return list(range(n))
+    return sorted(random.Random(n * 1000003 + 17).sample(range(n), SAMPLE))
+
+
+def _tup(v):
+    return tuple(float(x) for x in v) if isinstance(v, tuple) else (float(v),)
+
+
+def _text(vals):
+    out = []
+    for v in vals:
+        out.append(" ".join("nan" if x != x else
+                            str(int(x)) if x.is_integer() and abs(x) < 1e15 else repr(x)
+                            for x in _tup(v)))
+    return "\n".join(out)
+
+
+def summarize(vals):
+    n = len(vals)
+    if any(isinstance(v, tuple) for v in vals):
+        tl = [_tup(v) for v in vals]
+        flat = [x for t in tl for x in t if x == x and not math.isinf(x)]
+        idx = sample_indices(n)
+        s = {"n": n, "kind": "tuple", "members": sum(len(t) for t in tl),
+             "sum": math.fsum(flat), "sumabs": math.fsum(abs(x) for x in flat),
+             "idx": idx, "len": [len(tl[i]) for i in idx],
+             "val": [list(tl[i][:ROW_CAP]) for i in idx]}
+        if len(flat) == s["members"] and all(x.is_integer() for x in flat):
+            s["sha"] = hashlib.sha256(_text(tl).encode()).hexdigest()
+        return s
+    fin = [v for v in vals if v == v and not math.isinf(v)]
+    s = {"n": n, "nan": sum(1 for v in vals if v != v),
+         "pinf": sum(1 for v in vals if v == math.inf),
+         "ninf": sum(1 for v in vals if v == -math.inf)}
+    s["kind"] = "int" if all(float(v).is_integer() for v in fin) else "float"
+    ordered = sorted(fin)
+    s["sum"] = math.fsum(fin)
+    s["sumabs"] = math.fsum(abs(v) for v in fin)
+    s["min"] = ordered[0] if ordered else None
+    s["max"] = ordered[-1] if ordered else None
+    s["q"] = [ordered[round((len(ordered) - 1) * i / 10)] for i in range(11)] if ordered else []
+    s["top"] = ordered[::-1][:TOP]
+    idx = sample_indices(n)
+    s["idx"] = idx
+    s["val"] = [None if vals[i] != vals[i] else vals[i] for i in idx]
+    if s["kind"] == "int":
+        s["sha"] = hashlib.sha256(_text(vals).encode()).hexdigest()
+    return s
+
+
+def _close(a, b, rel, abs_):
+    if a is None or b is None:
+        return a is None and b is None
+    return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
+
+
+def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
+    """(ok, detail, shape): whether a vector `ours` (canonical for the entry's mode, groups as
+    tuples) matches an oracle's summary; `shape` is True when the lengths differ."""
+    if len(ours) != theirs["n"]:
+        return False, f"length {len(ours)} against {theirs['n']} (summary)", True
+    mine = summarize(ours)
+    if theirs["kind"] == "tuple" or mine["kind"] == "tuple":
+        if theirs["kind"] != mine["kind"]:
+            return False, "one side is a vector of groups, the other of numbers", True
+        if mine["members"] != theirs["members"]:
+            return False, f"group members {mine['members']} against {theirs['members']}", True
+        if exact and "sha" in mine and "sha" in theirs:
+            if mine["sha"] == theirs["sha"]:
+                return True, "", False
+            for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]):
+                if a != b or la != lb:
+                    return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+            return False, "groups differ (sha256 of the canonical text)", False
+        nm = mine["members"]
+        if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * max(mine["sumabs"], theirs["sumabs"]):
+            return False, f"sum {mine['sum']!r} against {theirs['sum']!r} (summary)", False
+        for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]):
+            if la != lb or len(a) != len(b) or not all(
+                    (x != x and y != y) or _close(x, y, rel, abs_) for x, y in zip(a, b)):
+                return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+        return True, "", False
+    for k in ("nan", "pinf", "ninf"):
+        if mine[k] != theirs[k]:
+            return False, f"{k} count {mine[k]} against {theirs[k]} (summary)", False
+    if mode in ("ge", "le"):
+        for i, b in zip(theirs["idx"], theirs["val"]):
+            a = ours[i]
+            if a != a or b is None:
+                continue
+            slack = abs_ + rel * max(abs(a), abs(b))
+            if (mode == "ge" and a < b - slack) or (mode == "le" and a > b + slack):
+                return False, f"index {i}: {a!r} is not {mode} {b!r} (summary sample)", False
+        return True, "", False
+    if exact and mine["kind"] == "int" and theirs["kind"] == "int" and mine["sha"] != theirs["sha"]:
+        for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
+            if a != b:
+                return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+        return False, "integer vectors differ (sha256 of the canonical text)", False
+    if exact and mine["kind"] != theirs["kind"]:
+        return False, f"a {mine['kind']} vector against a {theirs['kind']} one (exact)", False
+    nfin = mine["n"] - mine["nan"] - mine["pinf"] - mine["ninf"]
+    if abs(mine["sum"] - theirs["sum"]) > abs_ * nfin + rel * max(mine["sumabs"], theirs["sumabs"]):
+        return False, f"sum {mine['sum']!r} against {theirs['sum']!r} (summary)", False
+    for name in ("min", "max"):
+        if not _close(mine[name], theirs[name], rel, abs_):
+            return False, f"{name} {mine[name]!r} against {theirs[name]!r} (summary)", False
+    for name in ("q", "top"):
+        for i, (a, b) in enumerate(zip(mine[name], theirs[name])):
+            if not _close(a, b, rel, abs_):
+                return False, f"{name}[{i}] {a!r} against {b!r} (summary)", False
+    for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
+        if not _close(a, b, rel, abs_):
+            return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+    return True, "", False
+
+
+def is_exact(mode, tol):
+    """Where a summary is compared by its hash: zero tolerance, or a partition or set mode."""
+    return mode in ("partition", "sets") or (float(tol.get("rel", 0)) == 0 and float(tol.get("abs", 0)) == 0)
+
+
+def unflatten(flat, mode):
+    """A flat vector of the verify lane (references.flatten) back as the canonical vector
+    summarize reads: groups as tuples (in `sets` mode every element is a group, as the harness
+    writes it)."""
+    flat = list(flat)
+    if len(flat) >= 2 and flat[0] == -math.inf and float(flat[1]).is_integer() and flat[1] >= 0:
+        k, i, out = int(flat[1]), 2, []
+        try:
+            for _ in range(k):
+                ln = int(flat[i])
+                out.append(tuple(flat[i + 1:i + 1 + ln]))
+                i += 1 + ln
+            if i == len(flat):
+                return out
+        except (IndexError, ValueError, OverflowError):
+            pass
+    if mode == "sets":
+        return [(v,) for v in flat]
+    return flat
+
+
+# ---------------------------------------------------------------------- packs
+
+def _dec(v):
+    if isinstance(v, list):
+        return tuple(float("nan") if x is None else float(x) for x in v)
+    return float("nan") if v is None else float(v)
+
+
+def pack_path(d, oracle, fixture):
+    return os.path.join(d, GOLDEN, oracle, fixture + ".json.gz")
+
+
+def read_pack(d, oracle, fixture):
+    p = pack_path(d, oracle, fixture)
+    if not os.path.exists(p):
+        return None
+    with gzip.open(p, "rb") as fh:
+        pack = json.loads(fh.read().decode())
+    if pack.get("oracle") != oracle or pack.get("fixture") != fixture:
+        raise SizedError(f"{os.path.relpath(p, d)}: names {pack.get('oracle')}/{pack.get('fixture')}")
+    return pack
+
+
+def lookup(pack, entry):
+    """("full", values) | ("summary", dict) | ("skipped", reason) | None."""
+    if pack is None:
+        return None
+    rec = pack["entries"].get(entry)
+    if rec is not None:
+        if "full" in rec:
+            return "full", [_dec(v) for v in rec["full"]]
+        return "summary", rec["summary"]
+    if entry in pack.get("skipped", {}):
+        return "skipped", pack["skipped"][entry]
+    return None
+
+
+# ---------------------------------------------------------------------- assets
+
+def _sha_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def asset_meta(d):
+    p = os.path.join(d, "SIZED.json")
+    if not os.path.exists(p):
+        return None
+    with open(p) as f:
+        return json.load(f)
+
+
+def check_asset(d):
+    """Problems of an extracted sized asset: SIZED.json, every file against FILES.sha256, the
+    parts judging needs, and only generated fixtures (meta.json `source`) of the asset's tier."""
+    out = []
+    meta = asset_meta(d)
+    listing = os.path.join(d, "FILES.sha256")
+    if meta is None or not os.path.exists(listing):
+        return [f"{d}: no SIZED.json and FILES.sha256 (not a sized asset)"]
+    if meta.get("schema") != SIZED_SCHEMA:
+        out.append(f"SIZED.json: schema {meta.get('schema')!r}, this runner reads {SIZED_SCHEMA}")
+    if meta.get("kind") != "sized":
+        out.append(f"SIZED.json: kind {meta.get('kind')!r}, not a sized asset")
+    if meta.get("tier") not in TIERS:
+        out.append(f"SIZED.json: tier {meta.get('tier')!r}")
+    listed = {}
+    with open(listing) as f:
+        for line in f:
+            dg, p = line.rstrip("\n").split("  ", 1)
+            listed[p] = dg
+    have = set()
+    for root, _dirs, files in os.walk(d):
+        for name in files:
+            rel = os.path.relpath(os.path.join(root, name), d).replace(os.sep, "/")
+            if rel != "FILES.sha256":
+                have.add(rel)
+    for p in sorted(have ^ set(listed)):
+        out.append(f"{p}: " + ("not in FILES.sha256" if p in have else "in FILES.sha256, missing"))
+    for p in sorted(have & set(listed)):
+        if _sha_file(os.path.join(d, p)) != listed[p]:
+            out.append(f"{p}: sha256 differs from FILES.sha256")
+    for part in (LIMITS, "manifest", FIXTURES, GOLDEN):
+        if not os.path.exists(os.path.join(d, part)):
+            out.append(f"no {part}")
+    if out:
+        return out
+    names = sorted(x for x in os.listdir(os.path.join(d, FIXTURES))
+                   if os.path.isfile(os.path.join(d, FIXTURES, x, "meta.json")))
+    if names != sorted(meta.get("fixtures") or []):
+        out.append(f"SIZED.json lists fixtures {meta.get('fixtures')}, the asset holds {names}")
+    for name in names:
+        with open(os.path.join(d, FIXTURES, name, "meta.json")) as f:
+            fm = json.load(f)
+        if not str(fm.get("source", "")).startswith(GENERATED):
+            out.append(f"{name}: not a generated fixture (source {fm.get('source')!r}): downloaded "
+                       "networks are not part of the gate form")
+        if fm.get("size") != meta.get("tier"):
+            out.append(f"{name}: tier {fm.get('size')!r}, the asset's is {meta.get('tier')!r}")
+    return out
+
+
+def open_asset(path, sha256, dest):
+    """Check the archive's sha256, extract it into `dest` and check every file (check_asset).
+    Returns (dest, SIZED.json)."""
+    import tarfile
+    have = _sha_file(path)
+    if have != sha256:
+        raise SizedError(f"{os.path.basename(path)}: sha256 {have} is not the pinned {sha256}")
+    import zstandard
+    os.makedirs(dest, exist_ok=True)
+    with open(path, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as z, \
+            tarfile.open(fileobj=z, mode="r|") as t:
+        for m in t:
+            if not m.isfile() or m.name.startswith("/") or ".." in m.name.split("/"):
+                raise SizedError(f"{os.path.basename(path)}: unexpected member {m.name!r}")
+            t.extract(m, dest, filter="data") if hasattr(tarfile, "data_filter") else t.extract(m, dest)
+    bad = check_asset(dest)
+    if bad:
+        raise SizedError("sized asset: " + "; ".join(bad[:5]))
+    return dest, asset_meta(dest)
+
+
+def pin_problems(meta, pin, sha256):
+    """Differences between an opened sized asset and the candidate's pin.toml [sized.<tier>]
+    ({tag, commit, sha256})."""
+    out = [f"pin.toml [sized.{meta.get('tier')}]: no {k}" for k in ("tag", "commit", "sha256") if not pin.get(k)]
+    if out:
+        return out
+    if sha256 != pin["sha256"]:
+        out.append(f"sized asset sha256 {sha256} is not the pinned {pin['sha256']}")
+    if meta.get("version") != pin["tag"]:
+        out.append(f"SIZED.json version {meta.get('version')!r} is not the pinned tag {pin['tag']!r}")
+    if meta.get("harness_commit") != pin["commit"]:
+        out.append(f"SIZED.json harness commit {meta.get('harness_commit')!r} is not the pinned {pin['commit']!r}")
+    return out
+
+
+def label(d):
+    meta = asset_meta(d)
+    if meta:
+        return f"sized-{meta['tier']}-{meta['version']}@{meta['harness_commit']}"
+    return "dir:" + os.path.abspath(d)
+
+
+def fixture_names(d):
+    base = os.path.join(d, FIXTURES)
+    if not os.path.isdir(base):
+        raise SizedError(f"{d}: no {FIXTURES}/ (build it with sizes/gen.py, or give a sized asset)")
+    return sorted(x for x in os.listdir(base) if os.path.isfile(os.path.join(base, x, "meta.json")))

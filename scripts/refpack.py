@@ -6,6 +6,7 @@ release assets.
     python3 scripts/refpack.py build TAG [--commit SHA] [--out DIR]
     python3 scripts/refpack.py verify DIR/refpack-TAG.tar.zst [--commit SHA]
     python3 scripts/refpack.py source TAG       # the commit a tag's pack is built from
+    python3 scripts/refpack.py sized TAG --tier mid [--commit SHA] [--out DIR]
 
 A pack is cut from the tree of harness/ at one commit, read from git objects
 (never from the working tree), so a build depends on the commit alone:
@@ -51,6 +52,16 @@ convention difference: `differs_when` tags of the fixture, `differs_on`,
 `pending_on`), `bound` (compare mode `ge` or `le`: one-sided), `value`
 otherwise. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
 whose entry it implements.
+
+Sized assets. `sized` builds sized-TIER-TAG.tar.zst from a commit whose harness/
+has sizes/gen.py: the fixtures of the tier that gen.py generates (seeded, never
+the downloaded networks), built by that commit's own generator in a scratch
+directory, with the commit's golden-sized/ packs of those fixtures, manifest/
+and sizes/limits.yaml, at their harness/ paths, plus SIZED.json (schema, kind
+"sized", tier, version, harness commit, fixture names, generator sha256) and
+FILES.sha256; written like the other archives, so two builds give the same
+bytes. The judge reads it with `python3 -m runner verify --sized FILE`
+(runner/sized.py), held to the candidate's pin.toml [sized.TIER].
 
 Sources. A tag's pack is built from the tagged commit, unless packs/sources.toml
 names another commit for it (the first pack is cut from the tree pinned before
@@ -372,6 +383,72 @@ def build(tag: str, commit: str, out: Path) -> dict:
             "files": len(pack) + len(rest)}
 
 
+# ---------------------------------------------------------------- sized
+
+SIZED_TIERS = ("mid", "large")
+_GEN = """
+import json, sys
+from pathlib import Path
+h = Path(sys.argv[1])
+sys.path[:0] = [str(h), str(h / "sizes")]
+import gen
+names = gen.ensure(sys.argv[2], Path(sys.argv[3]), fetch=False, verbose=False)
+print(json.dumps(names))
+"""
+
+
+def sized_build(tag: str, commit: str, tier: str, out: Path) -> dict:
+    import os
+    import tempfile
+    if tier not in SIZED_TIERS:
+        sys.exit(f"tier {tier!r}: one of {', '.join(SIZED_TIERS)}")
+    tree = harness_files(commit)
+    if "sizes/gen.py" not in tree or "sizes/limits.yaml" not in tree:
+        sys.exit(f"{commit}: no harness/sizes/gen.py and limits.yaml (no sized tier at this commit)")
+    files: dict[str, bytes] = {}
+    with tempfile.TemporaryDirectory(prefix="sized-") as tmp:
+        h = Path(tmp) / "harness"
+        for rel, (data, _x) in tree.items():
+            if rel.endswith(".py") and ("/" not in rel or rel.startswith("sizes/")):
+                (h / rel).parent.mkdir(parents=True, exist_ok=True)
+                (h / rel).write_bytes(data)
+        fx = Path(tmp) / "fixtures-sized"
+        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONHASHSEED": "0", "LC_ALL": "C"}
+        r = subprocess.run([sys.executable, "-c", _GEN, str(h), tier, str(fx)], capture_output=True, text=True,
+                           env=env, cwd=tmp)
+        if r.returncode != 0:
+            sys.exit(f"sizes/gen.py at {commit[:12]} failed:\n{r.stderr[-2000:]}")
+        names = sorted(json.loads(r.stdout.strip().splitlines()[-1]))
+        for name in names:
+            for part in ("edges.csv", "meta.json"):
+                files[f"fixtures-sized/{name}/{part}"] = (fx / name / part).read_bytes()
+    for rel, (data, _x) in tree.items():
+        p = rel.split("/")
+        if (p[0] == "manifest" and rel.endswith(".yaml")) or rel == "sizes/limits.yaml":
+            files[rel] = data
+        elif p[0] == "golden-sized" and len(p) == 3 and p[2].removesuffix(".json.gz") in names:
+            files[rel] = data
+    meta = {"schema": 1, "kind": "sized", "tier": tier, "version": tag, "harness_commit": commit,
+            "fixtures": names, "generator_sha256": sha(tree["sizes/gen.py"][0]),
+            "counts": {"fixtures": len(names),
+                       "golden_packs": sum(1 for k in files if k.startswith("golden-sized/")),
+                       "edge_rows": sum(files[f"fixtures-sized/{n}/edges.csv"].count(b"\n") - 1 for n in names)}}
+    files["SIZED.json"] = (json.dumps(meta, indent=1, sort_keys=True) + "\n").encode()
+    files["FILES.sha256"] = files_sha256(files)
+    out.mkdir(parents=True, exist_ok=True)
+    mtime = int(git("show", "-s", "--format=%ct", commit))
+    d = write_tar_zst(out / f"sized-{tier}-{tag}.tar.zst", files, set(), mtime)
+    return {"tag": tag, "commit": commit, "tier": tier, "sized_sha256": d, **meta["counts"]}
+
+
+def has_sized(commit: str) -> bool:
+    try:
+        git("cat-file", "-e", f"{commit}:harness/sizes/gen.py")
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
+
 # --------------------------------------------------------------- verify
 
 def check_listing(name: str, files: dict[str, bytes]) -> list[str]:
@@ -497,7 +574,21 @@ def main(argv=None) -> int:
     v.add_argument("--commit")
     s = sub.add_parser("source")
     s.add_argument("tag")
+    z = sub.add_parser("sized")
+    z.add_argument("tag")
+    z.add_argument("--tier", required=True, choices=SIZED_TIERS)
+    z.add_argument("--commit")
+    z.add_argument("--out", default="dist")
+    z.add_argument("--if-present", action="store_true",
+                   help="build nothing (and succeed) when the commit has no sized tier")
     a = ap.parse_args(argv)
+    if a.cmd == "sized":
+        commit = git("rev-parse", "--verify", a.commit + "^{commit}") if a.commit else source_commit(a.tag)
+        if a.if_present and not has_sized(commit):
+            print(json.dumps({"tag": a.tag, "commit": commit, "tier": a.tier, "sized": None}))
+            return 0
+        print(json.dumps(sized_build(a.tag, commit, a.tier, Path(a.out)), indent=1))
+        return 0
     if a.cmd == "build":
         commit = git("rev-parse", "--verify", a.commit + "^{commit}") if a.commit else source_commit(a.tag)
         print(json.dumps(build(a.tag, commit, Path(a.out)), indent=1))

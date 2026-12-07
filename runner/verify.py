@@ -68,7 +68,7 @@ import time
 import tomllib
 
 from runner import candidate as candmod, config, judge as judgemod, plan as planmod, references as refs, \
-    run as runmod, schema
+    run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -92,6 +92,11 @@ CANARIES = (
 # overlay row the run passed, so every run proves the overlay path live: its last value dropped,
 # a mismatch.shape (or drift, for a row a declaration holds to its pin). See _pick_overlay.
 OVERLAY_CANARY = "OVL"
+# With sized rows that have a reference in the plan (build_sized), one more canary lands on the first
+# value-checked sized row the run passed whose vector is plain: one value at a position the summary
+# samples (index 0 of a full golden) moved far past the row's tolerance, a mismatch.value, so every
+# run proves the sized comparison live. See _pick_sized.
+SIZED_CANARY = "SZ"
 # The mutation faults (runner.adapters.fault_proxy): every value of every vector, or one per vector.
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 GROUP_STATUSES = (Status.missing_tool, Status.input_unavailable, Status.wrong_input)
@@ -105,9 +110,9 @@ def _sha(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def read_fixture(refs_dir, name):
+def read_fixture(refs_dir, name, sub="fixtures"):
     """(meta, edge rows) of one fixture, parsed here: each row is (from, to[, weight])."""
-    d = os.path.join(refs_dir, "fixtures", name)
+    d = os.path.join(refs_dir, sub, name)
     with open(os.path.join(d, "meta.json")) as f:
         meta = json.load(f)
     rows = []
@@ -120,16 +125,16 @@ def read_fixture(refs_dir, name):
     return meta, rows
 
 
-def corpus(refs_dir):
+def corpus(refs_dir, sub="fixtures"):
     """{id: graph} for every fixture of the reference directory (its files are checked by the pack's
-    FILES.sha256 before this runs)."""
+    FILES.sha256 before this runs); `sub` fixtures-sized/ for a sized directory."""
     from runner import known
     out = {}
-    base = os.path.join(refs_dir, "fixtures")
+    base = os.path.join(refs_dir, sub)
     for name in sorted(os.listdir(base)):
         if not os.path.isfile(os.path.join(base, name, "meta.json")):
             continue
-        meta, rows = read_fixture(refs_dir, name)
+        meta, rows = read_fixture(refs_dir, name, sub)
         edges = [(r[0], r[1]) for r in rows]
         out[name] = {
             "path": os.path.join(base, name, "edges.csv"), "format": "edges_csv",
@@ -137,6 +142,8 @@ def corpus(refs_dir):
             "meta_sha256": _sha(os.path.join(base, name, "meta.json")),
             "n": meta["n"], "m": len(rows), "directed": bool(meta["directed"]), "weighted": bool(meta["weighted"]),
             "degree_digest": known.degree_digest(meta["n"], edges), "tags": sorted(meta.get("tags", []))}
+        if sub != "fixtures":
+            out[name]["tier"] = meta.get("size")
     return out
 
 
@@ -164,6 +171,9 @@ class Built:
         self.declared = {}
         self.declared_problems = []
         self.manifest = []
+        self.size_limited = []    # sized rows planned but not run: {id, graph, entry, oracle, detail}
+        self.sized_refused = []   # goldens of pairs the admission rule does not admit (never compared)
+        self.sized_labels = []
 
 
 def tools_spec(cand, canaries=None, build=None, mutate=False):
@@ -221,10 +231,12 @@ def stale_declarations(declared, rows, planned):
 
 def plan_shape(rows):
     """{fixture: {rows, ids}}: the planned row count and a digest of the sorted row ids per fixture;
-    the rows of the candidate's overlay.yaml are counted apart, under `overlay.<fixture>`."""
+    the rows of the candidate's overlay.yaml are counted apart, under `overlay.<fixture>`, and the
+    rows of the sized tier (size_limited ones included) under `sized.<fixture>`."""
     by = {}
     for r in rows:
-        by.setdefault(("overlay." if r.get("overlay") else "") + r["graph"], []).append(r["id"])
+        head = "overlay." if r.get("overlay") else "sized." if r.get("sized") else ""
+        by.setdefault(head + r["graph"], []).append(r["id"])
     return {g: {"rows": len(ids), "ids": hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()[:16]}
             for g, ids in sorted(by.items())}
 
@@ -240,11 +252,11 @@ def shape_text(shape):
 
 
 def parse_shape(text):
-    """rows.toml as plan_shape's {fixture or overlay.<fixture>: {rows, ids}}."""
+    """rows.toml as plan_shape's {fixture, overlay.<fixture> or sized.<fixture>: {rows, ids}}."""
     out = {}
     for k, v in tomllib.loads(text).items():
-        if k == "overlay" and isinstance(v, dict) and "rows" not in v:
-            out.update({f"overlay.{g}": w for g, w in v.items()})
+        if k in ("overlay", "sized") and isinstance(v, dict) and "rows" not in v:
+            out.update({f"{k}.{g}": w for g, w in v.items()})
         else:
             out[k] = v
     return out
@@ -263,8 +275,11 @@ def shape_problems(expected, actual):
     return out
 
 
-def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=print, build_id=None, mutate=False):
-    """Plan the verify lane. `host` and `run` fill the reference records."""
+def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=print, build_id=None, mutate=False,
+          sized=None):
+    """Plan the verify lane. `host` and `run` fill the reference records. `sized`: directories of the
+    sized tier (extracted sized assets, or a harness/ directory with fixtures-sized/ built), whose rows
+    are planned by build_sized."""
     import re
     catalog = corpus(refs_dir)
     manifest = refs.load_manifest(refs_dir, cand.verify_entries, getattr(cand, "overlay", None))
@@ -287,7 +302,6 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
     b.declared = declared
-    b.declared_problems = declared_problems(declared, manifest, catalog)
     b.manifest = manifest
     for area, key, spec in manifest:
         if sel and not sel.search(key):
@@ -373,9 +387,153 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "has_golden": raw is not None, "pin_id": rid,
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
+    known_keys = {k for _a, k, _s in manifest}
+    sized_specs = {}
+    for sdir in sized or ():
+        n_unavail += build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, sized_specs)
+        known_keys |= set(sized_specs)
+    b.declared_problems = declared_problems(declared, manifest + [("sized", k, v) for k, v in sized_specs.items()
+                                                                  if k not in {x for _a, x, _s in manifest}],
+                                            b.catalog)
     b.counts = {"rows": len(b.spec["rows"]), "refs": len(b.refs), "unavailable_refs": n_unavail,
-                "entries_not_in_manifest": sorted(set(cand.verify_entries) - {k for _a, k, _s in manifest})}
+                "entries_not_in_manifest": sorted(set(cand.verify_entries) - known_keys),
+                "sized_rows": sum(1 for r in b.spec["rows"] if r.get("sized")),
+                "size_limited": len(b.size_limited)}
     return b
+
+
+def _declaration(gid, key, oracle, os_, tags, declared):
+    """(decl, documented, waiver) of a row that is not declared undefined: pending, a file waiver, a
+    convention difference by tag or listed cell, or none."""
+    known_tags = tags & set(os_.get("differs_when", []))
+    if gid in os_.get("differs_on", []):
+        known_tags = known_tags | {"listed"}
+    if gid in os_.get("pending_on", []):
+        return "pending", "pending review: " + str(os_.get("pending_reason", "")), "cell"
+    if (gid, key, oracle) in declared:
+        return "differs", "declared in expect/documented.toml: " + declared[(gid, key, oracle)], "file"
+    if known_tags:
+        return ("differs", "convention difference (" + ", ".join(sorted(known_tags)) + ")",
+                "cell" if "listed" in known_tags else "tag")
+    return None, None, None
+
+
+def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_out):
+    """Plan the rows of one sized directory into `b`: for each fixture of fixtures-sized/, each entry
+    of the candidate in that directory's manifest, and each plain oracle (not `<tool>/<entry>`, no
+    `lines`, no `partial`) that the admission rule (runner.sized.admission, sizes/limits.yaml)
+    admits there and that does not declare the cell undefined:
+
+        a full or summary golden      a sized row (counted under [sized.<fixture>] in rows.toml),
+                                      judged by the verify rules; a summary by summary_agree
+        a skipped golden              size_limited (the oracle timed out or declined): not run
+        over the candidate's budget   size_limited (entries.toml [sized]): not run
+        no golden at all              a gap: the row's reference is unavailable (blocked)
+
+    A golden recorded for a pair the rule does not admit is refused: never compared, listed in
+    b.sized_refused. Returns the number of unavailable references."""
+    limits = sizedmod.load_limits(sdir)
+    manifest = refs.load_manifest(sdir, cand.verify_entries)
+    for _a, key, spec in manifest:
+        specs_out.setdefault(key, spec)
+    catalog = corpus(sdir, sizedmod.FIXTURES)
+    label = sizedmod.label(sdir)
+    b.sized_labels.append(label)
+    caps = getattr(cand, "sized_caps", None)
+    n_unavail = 0
+    for gid, g in catalog.items():
+        if gid in b.catalog:
+            raise refs.ReferenceError_(f"sized fixture {gid!r} is also a fixture of the corpus ({label})")
+        b.catalog[gid] = g
+        if fixtures and gid not in fixtures:
+            continue
+        b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags", "tier")}
+    packs = {}
+    for area, key, spec in manifest:
+        if sel and not sel.search(key):
+            continue
+        mode = spec.get("compare", "values")
+        if mode not in refs.MODES:
+            raise ValueError(f"{key}: unknown comparison mode {mode!r}")
+        call = cand.verify_entries[key]
+        tol = spec.get("tolerance", {})
+        for gid, g in catalog.items():
+            if gid not in b.spec["graphs"] or not applies(spec, g) or not spec.get("oracles"):
+                continue
+            tags = set(g["tags"]) | {"directed" if g["directed"] else "undirected"}
+            for oracle, os_ in spec["oracles"].items():
+                os_ = os_ or {}
+                if "/" in oracle or "lines" in os_ or os_.get("partial"):
+                    continue
+                if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
+                        or ("only_on" in os_ and gid not in os_["only_on"])):
+                    continue
+                rid = f"{gid}/{key}/{oracle}"
+                if (oracle, gid) not in packs:
+                    packs[(oracle, gid)] = sizedmod.read_pack(sdir, oracle, gid)
+                rec = sizedmod.lookup(packs[(oracle, gid)], key)
+                why = sizedmod.admission(limits, oracle, spec, os_, g["n"], g["m"], g["tier"])
+                if why is not None:
+                    if rec is not None:
+                        b.sized_refused.append(f"{rid}: a {rec[0]} golden for a pair the admission rule refuses "
+                                               f"({why}); not compared")
+                    continue
+                omode = os_.get("compare", mode)
+                otol = os_.get("tolerance", tol)
+                rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
+                special = omode if omode in ("ge", "le") else None
+                decl, documented, waiver = _declaration(gid, key, oracle, os_, tags, declared)
+                limited = None
+                if rec is not None and rec[0] == "skipped":
+                    limited = f"size-limited by the reference: {oracle} {rec[1]}"
+                else:
+                    mine = sizedmod.candidate_admission(caps, limits, spec, g["n"], g["m"])
+                    if mine is not None:
+                        limited = f"size-limited by the candidate: {mine}"
+                if limited is not None:
+                    b.size_limited.append({"id": rid, "graph": gid, "entry": key, "oracle": oracle, "sized": True,
+                                           "detail": limited})
+                    continue
+                path = sizedmod.pack_path(sdir, oracle, gid)
+                summary = None
+                if rec is None:
+                    rk = schema.digest_of(["ref-unavailable", pin, label, oracle, gid, key])
+                    if rk not in b.refs:
+                        b.refs[rk] = unavailable_record(rk, oracle, gid, key, b.spec["graphs"][gid], pin, host, run,
+                                                        path, sdir)
+                        b.refs[rk]["detail"] = f"no sized golden of {oracle} for {key} on {gid} (a gap)"
+                        n_unavail += 1
+                    ref = {"cell": rk}
+                elif rec[0] == "summary":
+                    summary = rec[1]
+                    ref = {"value": []}
+                else:
+                    flat = refs.mode_values(rec[1], mode)
+                    fsha = refs.file_digest(path)
+                    rk = refs.reference_key(oracle, gid + ":" + g["sha256"], key, fsha, mode, None, pin)
+                    if rk not in b.refs:
+                        b.flats[rk] = flat
+                        b.refs[rk] = refs.reference_record(
+                            key=rk, oracle=oracle, version=(packs[(oracle, gid)] or {}).get("version"), pin=pin,
+                            graph=dict(b.spec["graphs"][gid], id=gid), variant=key,
+                            path_rel=os.path.relpath(path, sdir) + "#" + key, file_sha=fsha, mode=mode,
+                            lines=None, flat=flat, blob=schema.values_digest(flat), run=run, host=host)
+                    ref = {"cell": rk}
+                b.spec["rows"].append({
+                    "id": rid, "tool": SUBJECT, "graph": gid, "entry": key,
+                    "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
+                    "lane": "verify", "judge": "verify", "overlay": False, "sized": True,
+                    "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": False,
+                    "limits": {"wall_s": 600.0}})
+                other = os_.get("other_side", spec.get("other_side")) if special else None
+                b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
+                               "special": special, "area": area, "mode": mode, "waiver": waiver,
+                               "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
+                               "summary": summary, "exact": sizedmod.is_exact(mode, otol),
+                               "has_golden": rec is not None, "pin_id": rid,
+                               "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
+                                                                         "rel": float(other.get("rel", 0))}}
+    return n_unavail
 
 
 def unavailable_record(key, oracle, gid, variant, graph, pin, host, run, path, refs_dir):
@@ -599,6 +757,30 @@ def raw_outcome(special, ours, ref, tol, other=None):
     return judgemod.compare(ours, ref, [], dict(judgemod.DEFAULT_TOL, **tol))
 
 
+def sized_outcome(meta, ours, tol):
+    """A sized row against a summary golden (runner.sized.summary_agree): length, counts, sum,
+    extremes, order statistics, top values and a seeded sample within the row's tolerance; the
+    sha256 of the canonical text where the comparison is exact (zero tolerance, partition, sets).
+    One-sided rows compare the sample on their side and, like every one-sided row, need finite
+    values."""
+    mode = meta.get("special") or meta.get("mode", "values")
+    if meta.get("special") in ("ge", "le") and not all(math.isfinite(v) for v in ours):
+        i = next(k for k, v in enumerate(ours) if not math.isfinite(v))
+        return Outcome.mismatch_value, f"index {i}: {ours[i]!r} (a one-sided row needs finite values)"
+    ok, detail, shape = sizedmod.summary_agree(sizedmod.unflatten(ours, meta.get("mode", "values")),
+                                               meta["summary"], tol["rel"], tol["abs"], mode, meta.get("exact", False))
+    if ok:
+        return Outcome.match, ""
+    return (Outcome.mismatch_shape if shape else Outcome.mismatch_value), detail
+
+
+def row_raw(meta, ours, ref, tol):
+    """The comparison of a row's two vectors by its rule (a summary golden: sized_outcome)."""
+    if meta.get("summary") is not None:
+        return sized_outcome(meta, ours, tol)
+    return raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"))
+
+
 def is_vacuous(special, ours, ref):
     """Nothing is compared: both vectors empty, or a partial table that publishes no entry."""
     if not ours and not ref:
@@ -784,7 +966,8 @@ def load_reasons(path):
 
 VALUE_CLASSES = ("match",)                 # equality within tolerance at every index
 ONE_SIDED = "one_sided"                    # a ge/le row within its bound: a bound, not a value
-NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match")
+SIZE_LIMITED = "size_limited"              # a sized row not run: the reference or the candidate is size-limited
+NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED)
 
 
 def settle(meta, ours, ref, tol, pin, reason):
@@ -794,7 +977,7 @@ def settle(meta, ours, ref, tol, pin, reason):
     on its own comparison first (the published entries of a partial table included); only then is
     the rest of it held to its pin."""
     special, decl = meta["special"], meta["decl"]
-    raw, detail = raw_outcome(special, ours, ref, tol, meta.get("other_side"))
+    raw, detail = row_raw(meta, ours, ref, tol)
     if decl is None and raw != Outcome.match:
         return raw, detail, str(raw)
     if needs_pin(meta, ours, ref):
@@ -889,7 +1072,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
         r.outcome, r.detail, r.info["class"] = out, detail, cls
         if needs_pin(m, ours, ref):
-            raw, _ = raw_outcome(m["special"], ours, ref, tol, m.get("other_side"))
+            raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
 
 
@@ -913,9 +1096,10 @@ def _write_jsonl(path, items):
 
 
 def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canaries=True, emit=print,
-               gate=False, pin_mode=False, build_id=None, mutate=False):
+               gate=False, pin_mode=False, build_id=None, mutate=False, sized=None):
     """Plan, run and judge. Returns (verdict, rows, summary dict). The verdict's `required` counts
-    the planned rows; the canaries are rows of the verdict but are counted apart (summary)."""
+    the planned rows (size_limited sized rows included); the canaries are rows of the verdict but
+    are counted apart (summary). `sized`: the sized directories (build_sized)."""
     t_start = time.time()
     bad = refs.check_dir(refs_dir)
     if bad:
@@ -924,7 +1108,8 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
     os.makedirs(out_dir, exist_ok=True)
     ex = SessionExecutor(cfg, None, out_dir=out_dir, emit=lambda s: print(s, file=sys.stderr, flush=True))
     run = {"id": ex.run_id, "commit": ex.commit, "started": runmod._now_iso(), "cache": "miss", "origin_run": None}
-    b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id, mutate=mutate)
+    b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id, mutate=mutate,
+              sized=sized)
     plan = make_plan(b, planmod.host_context(cfg))
     emit(f"[verify] references {pin}; {len(b.spec['graphs'])} graphs, {len(plan.cells)} candidate cells, "
          f"{plan.required} judgements, {b.counts['refs']} reference records "
@@ -957,11 +1142,13 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         write_pins(pins_path, pins)
         emit(f"[verify] wrote {len(pins)} pins to {pins_path} ({len(now)} from this run)")
         verdict = judge_all(plan, records, blobs, cfg, b, pins, reasons)
+    run_rows = verdict
+    verdict = with_size_limited(verdict, b)
     n_main = len(verdict.rows)
     rows = list(verdict.rows)
     not_planted = []
     if canaries:
-        canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate, pins, reasons,
+        canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, run_rows, b, gate, pins, reasons,
                                                 build_id)
         rows += canary_rows
     final = judgemod.Verdict(rows, verdict.required, verdict.judged)
@@ -987,7 +1174,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         except FileNotFoundError:
             expected = {}
             problems.append("plan: the candidate has no expect/rows.toml (python3 -m runner verify --write-expect)")
-        problems += ["plan: " + x for x in shape_problems(expected, plan_shape(b.spec["rows"]))]
+        problems += ["plan: " + x for x in shape_problems(expected, plan_shape(b.spec["rows"] + b.size_limited))]
     whole = fixtures is None and entries is None and not mutate
     if whole:
         counts = waiver_counts(final, b, reasons)
@@ -1000,6 +1187,8 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value (blocked or "
                             "missing); a mutation run must judge every row")
     summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
+    summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
+                        "size_limited": len(b.size_limited), "refused": list(b.sized_refused)}
     if mutate:
         surv = survivors(items)
         _write_jsonl(os.path.join(out_dir, "survivors.jsonl"), surv)
@@ -1007,6 +1196,18 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1, sort_keys=True)
     return final, items, summary
+
+
+def with_size_limited(verdict, b):
+    """The verdict with a row per size_limited sized row (planned, not run): judged as size_limited,
+    a class that is not value-checked, capped by expect/budget.toml [verify] size_limited."""
+    rows = list(verdict.rows)
+    for x in b.size_limited:
+        rows.append(judgemod.Row(x["id"], "verify", Outcome.documented, x["detail"], info={"class": SIZE_LIMITED}))
+        b.meta.setdefault(x["id"], {"fixture": x["graph"], "entry": x["entry"], "oracle": x["oracle"], "decl": None,
+                                    "special": None, "area": "sized", "waiver": None, "sized": True})
+    n = len(b.size_limited)
+    return judgemod.Verdict(rows, verdict.required + n, verdict.judged + n, verdict.messages)
 
 
 def waiver_counts(verdict, b, reasons):
@@ -1073,7 +1274,7 @@ def _vectors(r, jmap, records, blobs):
 
 
 def _plain(r, m):
-    return r.info.get("class") == "match" and m["special"] is None and m["decl"] is None
+    return r.info.get("class") == "match" and m["special"] is None and m["decl"] is None and not m.get("sized")
 
 
 def _tol_pick(pid, rows, jmap, records, blobs, b):
@@ -1190,6 +1391,32 @@ def _pick_overlay(rows, jmap, records, blobs, b):
     return None, None
 
 
+def _pick_sized(rows, jmap, records, blobs, b):
+    """(row, fault options) of the sized canary: the first sized row, in plan order, that the run
+    judged value-checked (class match) with no declaration and a plain vector (no groups), with a
+    finite value at the position it is planted in: the first position the summary samples where the
+    candidate's value is finite, or the first finite one of a full golden. The value written there is
+    max(1, |v|) (1 + 4 rel) + 4 abs past the candidate's own, out of the row's tolerance from any
+    reference near v; a partition label becomes a non-integer, which the exact comparison refuses.
+    (None, None) when there is none."""
+    for r in rows:
+        m = b.meta.get(r.id)
+        if not m or not m.get("sized") or r.canary or r.info.get("class") != "match" or m["decl"] is not None:
+            continue
+        j, ours, _ref = _vectors(r, jmap, records, blobs)
+        if not ours or not refs.is_flat_plain(sizedmod.unflatten(ours, m["mode"])) or m["mode"] == "sets":
+            continue
+        idx = m["summary"]["idx"] if m.get("summary") is not None else range(len(ours))
+        i = next((k for k in idx if k < len(ours) and math.isfinite(ours[k])), None)
+        if i is None:
+            continue
+        tol = _tol(j.tol)
+        v = ours[i]
+        return r, {"fault": "SET", "index": i, "value": repr(float(v + max(1.0, abs(v)) * (1 + 4 * tol["rel"])
+                                                                + 4 * tol["abs"]))}
+    return None, None
+
+
 def _finite_row(r, jmap, records, blobs):
     _j, ours, ref = _vectors(r, jmap, records, blobs)
     return bool(ours) and ref is not None and all(math.isfinite(v) for v in ours) and \
@@ -1223,11 +1450,16 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     rows_spec, picks, faults, expect, synthetic = [], {}, {}, {}, {}
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
     has_overlay = any(m.get("overlay") for rid, m in b.meta.items() if rid in jmap)
-    required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else [])
+    has_sized = any(m.get("sized") for rid, m in b.meta.items() if rid in jmap)
+    required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else []) + \
+        ([SIZED_CANARY] if has_sized else [])
     for pid in required:
         if pid == OVERLAY_CANARY:
             pick, want = _pick_overlay(verdict.rows, jmap, records, blobs, b)
             opts, synth = {"fault": "P3"}, None
+        elif pid == SIZED_CANARY:
+            pick, opts = _pick_sized(verdict.rows, jmap, records, blobs, b)
+            want, synth = Outcome.mismatch_value, None
         else:
             kind, want = next((k, w) for p, k, w in CANARIES if p == pid)
             pick, opts, synth = _pick_canary(pid, kind, verdict.rows, jmap, records, blobs, b)
@@ -1326,6 +1558,39 @@ def summarize(verdict, n_main, t_start, b, pin, extra):
             "reference_records": len(b.refs)}
 
 
+def open_sized(cand, paths, out, gate):
+    """Open each sized asset (runner.sized.open_asset) into OUT/sized-<tier>, holding it to the
+    candidate's pin.toml [sized.<tier>] where there is one. Under --gate every pinned tier must be
+    given and every asset given must be pinned. Returns the extracted directories."""
+    pinned = dict(((cand.pin or {}).get("sized") or {}))
+    dirs, seen = [], set()
+    for path in paths:
+        tmp = os.path.join(out, "sized-opening")
+        have = sizedmod._sha_file(path)
+        d, meta = sizedmod.open_asset(path, have, tmp)
+        tier = meta["tier"]
+        if tier in seen:
+            raise sizedmod.SizedError(f"two sized assets of the {tier} tier")
+        seen.add(tier)
+        dest = os.path.join(out, "sized-" + tier)
+        os.replace(d, dest)
+        pin = pinned.get(tier)
+        if pin is not None:
+            bad = sizedmod.pin_problems(meta, pin, have)
+            if bad:
+                raise sizedmod.SizedError(f"{os.path.basename(path)} is not the candidate's pin: " + "; ".join(bad))
+        elif gate:
+            raise sizedmod.SizedError(f"{os.path.basename(path)}: pin.toml has no [sized.{tier}] (the gate judges "
+                                      "pinned sized assets only)")
+        dirs.append(dest)
+    if gate:
+        missing = sorted(set(pinned) - seen)
+        if missing:
+            raise sizedmod.SizedError("pin.toml pins sized tier " + ", ".join(missing) + " but no --sized asset of it "
+                                      "was given")
+    return dirs
+
+
 DEFAULT_OUT = os.path.join(config.REPO, "check-logs", "runner", "verify")
 DEFAULT_REFS = os.path.join(config.REPO, "harness")
 
@@ -1359,13 +1624,19 @@ def main(argv=None):
     ap.add_argument("--accept-expect-change", action="store_true",
                     help="with --gate --base: print the diff of the anchored files (waivers, pins, reasons, "
                          "budget, rows, entries, overlay, pin) for a human to review, and gate on the candidate's own")
+    ap.add_argument("--sized", action="append", default=[], metavar="FILE",
+                    help="a sized asset (sized-TIER-TAG.tar.zst): its rows are planned too; held to the "
+                         "candidate's pin.toml [sized.TIER] where it has one (always under --gate)")
+    ap.add_argument("--sized-dir", action="append", default=[], metavar="DIR",
+                    help="a sized directory (an extracted asset, or harness/ with fixtures-sized/ built); "
+                         "not in gate mode")
     ap.add_argument("--max-print", type=int, default=50)
     args = ap.parse_args(argv)
     if args.gate:
         used = [f for f, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                 ("--no-canaries", args.no_canaries), ("--refs", args.refs),
                                 ("--mutate", args.mutate), ("--pin", args.pin),
-                                ("--write-expect", args.write_expect)) if on]
+                                ("--write-expect", args.write_expect), ("--sized-dir", args.sized_dir)) if on]
         if used:
             ap.error("--gate runs the whole plan on a pinned pack with every canary and writes nothing to the "
                      "candidate; it refuses " + ", ".join(used))
@@ -1410,21 +1681,22 @@ def main(argv=None):
                     raise refs.ReferenceError_("the pack is not the candidate's pin: " + "; ".join(bad))
         else:
             refs_dir = os.path.abspath(args.refs or DEFAULT_REFS)
-    except (candmod.CandidateError, refs.ReferenceError_) as e:
+        sized_dirs = open_sized(cand, args.sized, args.out, args.gate) + [os.path.abspath(d) for d in args.sized_dir]
+    except (candmod.CandidateError, refs.ReferenceError_, sizedmod.SizedError) as e:
         print(f"INFRA verify: {e}")
         return 2
     if args.write_expect:
         if args.fixtures or args.entries:
             ap.error("--write-expect describes the whole plan; it refuses filters")
         try:
-            b = build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
-        except refs.ReferenceError_ as e:
+            b = build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None, sized=sized_dirs)
+        except (refs.ReferenceError_, sizedmod.SizedError) as e:
             print(f"INFRA verify: {e}")
             return 2
         os.makedirs(cand.expect, exist_ok=True)
         with open(cand.expect_path("rows.toml"), "w") as f:
-            f.write(shape_text(plan_shape(b.spec["rows"])))
-        print(f"wrote {cand.expect_path('rows.toml')} ({len(b.spec['rows'])} rows)")
+            f.write(shape_text(plan_shape(b.spec["rows"] + b.size_limited)))
+        print(f"wrote {cand.expect_path('rows.toml')} ({len(b.spec['rows']) + len(b.size_limited)} rows)")
         return 0
     cfg = config.load()
     if args.jobs:
@@ -1434,8 +1706,8 @@ def main(argv=None):
                                              set(args.fixtures.split(",")) if args.fixtures else None,
                                              args.entries or None, canaries=not (args.no_canaries or args.mutate),
                                              gate=args.gate, pin_mode=args.pin, build_id=args.build,
-                                             mutate=args.mutate)
-    except (RuntimeError, refs.ReferenceError_) as e:
+                                             mutate=args.mutate, sized=sized_dirs)
+    except (RuntimeError, refs.ReferenceError_, sizedmod.SizedError) as e:
         print(f"INFRA verify: {e}")
         return 2
     if args.mutate:
@@ -1462,6 +1734,12 @@ def main(argv=None):
         print(f"... {len(bad) - args.max_print} more in {os.path.join(args.out, 'rows.jsonl')}")
     for p in summary["problems"]:
         print(f"FAIL {p}")
+    sz = summary.get("sized") or {}
+    if sz.get("sources"):
+        print(f"sized: {', '.join(sz['sources'])}: {sz['rows']} rows, {sz['size_limited']} size_limited (not run)"
+              + (f"; {len(sz['refused'])} goldens refused by the admission rule" if sz["refused"] else ""))
+        for x in sz["refused"][:args.max_print]:
+            print(f"refused {x}")
     print("outcomes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["outcomes"].items(), key=lambda x: -x[1])))
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED}

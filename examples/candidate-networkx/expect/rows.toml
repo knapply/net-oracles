@@ -91,6 +91,62 @@ ids = "50e5fd177fa7bb09"
 rows = 38
 ids = "cccd56c528809492"
 
+[sized.mid_dense_und_1000]
+rows = 20
+ids = "dd279f29e27dce28"
+
+[sized.mid_gnm_dir_3000]
+rows = 33
+ids = "67ff09d21164f2cf"
+
+[sized.mid_gnm_dir_real_2500]
+rows = 40
+ids = "9caf835f268ad607"
+
+[sized.mid_gnm_und_2000]
+rows = 22
+ids = "a66e5a7c1485dc17"
+
+[sized.mid_gnm_und_int_2500]
+rows = 26
+ids = "6008414f54d47d22"
+
+[sized.mid_islands_3000]
+rows = 22
+ids = "ea82600d2a02684b"
+
+[sized.mid_messy_dir_int_2000]
+rows = 40
+ids = "a8d5f3dd263f4453"
+
+[sized.mid_messy_und_2000]
+rows = 22
+ids = "0b7821324620b282"
+
+[sized.mid_plc_dir_4000]
+rows = 33
+ids = "3f33338bd73be690"
+
+[sized.mid_plc_und_5000]
+rows = 20
+ids = "43f5ec1f324a69d2"
+
+[sized.mid_plc_und_real_3000]
+rows = 26
+ids = "b5993c66d42573c0"
+
+[sized.mid_sbm_dir_3000]
+rows = 33
+ids = "2e45f0d6076a894d"
+
+[sized.mid_sbm_und_4000]
+rows = 20
+ids = "f6f7429c3b60751a"
+
+[sized.mid_twomode_2500]
+rows = 22
+ids = "65e058b3ba2d70cc"
+
 [southern_women]
 rows = 38
 ids = "2c37b21322987d75"
