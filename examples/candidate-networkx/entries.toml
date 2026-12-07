@@ -14,6 +14,9 @@ components_weak = {fn = "components", kind = "weak"}
 components_strong = {fn = "components", kind = "strong"}
 gt_match_half_bound = {fn = "max_weight_matching"}
 gt_match_upper_bound = {fn = "max_weight_matching"}
+# Rows of overlay.yaml (beyond the public manifest).
+degree_all_preset = {fn = "degree", mode = "all"}
+degree_all_head = {fn = "degree", mode = "all", lines = [0, 1, 2]}
 
 # Known-answer entries (runner/catalog/known.toml): the adapter answers them by
 # their own names and settings.

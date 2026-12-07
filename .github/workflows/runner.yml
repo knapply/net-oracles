@@ -15,7 +15,7 @@ name: runner
 #   v -> v * 1.5 + 7 and NaN -> 1, then behind one that changes one value per vector; only
 #   one-sided bound rows and empty (or all infinite) vectors may still pass.
 #
-# The protected copy is the candidate's pin.toml, entries.toml and expect/ at the merge base
+# The protected copy is the candidate's pin.toml, entries.toml, overlay.yaml and expect/ at the merge base
 # with main. A branch that changes them runs with --accept-expect-change, which prints the
 # diff into the job summary for the review of the change; a merge gate never adds that flag
 # by itself. The anchor's refusal of an unreviewed change is checked on a planted change.
@@ -57,7 +57,7 @@ jobs:
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
           # every plant, at its exact outcome: a plant lost from the list fails here too
-          grep -qx 'plants 53, flagged 53  ([0-9]* s)' selftest.txt
+          grep -qx 'plants 62, flagged 62  ([0-9]* s)' selftest.txt
       - name: Unit tests
         run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
