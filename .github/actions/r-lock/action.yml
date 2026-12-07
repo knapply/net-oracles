@@ -1,0 +1,30 @@
+name: R from the lock
+description: >-
+  R at the version harness/tools/locks/r.txt names (r-lib/actions/setup-r) and
+  the R packages of that lock from its dated CRAN snapshot
+  (harness/tools/r_install.R, which fails naming every package not as locked).
+  Used by the oracles and fuzz workflows, so the two install R the same way.
+  Runs on ubuntu-24.04: the lock's snapshot serves binaries for that system.
+inputs:
+  report:
+    description: "Where to write the versions report (package, locked, installed), relative to the workspace"
+    default: out/r-versions.tsv
+runs:
+  using: composite
+  steps:
+    - name: R version of the lock
+      id: rlock
+      shell: bash
+      run: echo "version=$(awk '$1 == "R" {print $2}' harness/tools/locks/r.txt)" >> "$GITHUB_OUTPUT"
+    - uses: r-lib/actions/setup-r@v2
+      with:
+        r-version: ${{ steps.rlock.outputs.version }}
+        use-public-rspm: false
+    - name: Install (R packages from the dated snapshot)
+      shell: bash
+      working-directory: harness
+      env:
+        REPORT: ${{ github.workspace }}/${{ inputs.report }}
+      run: |
+        mkdir -p "$(dirname "$REPORT")"
+        Rscript tools/r_install.R tools/locks/r.txt --report "$REPORT"

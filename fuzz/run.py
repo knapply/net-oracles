@@ -46,7 +46,9 @@ script runs under an address-space limit (NETORACLES_FUZZ_MEM_MB, default
 Output of `oracles`: OUT/values/<oracle>/<graph>/<entry>.csv (the golden
 layout; files over MAX_VALUE_BYTES are left out and counted), the VERSION
 file of each oracle, and OUT/status.json (per script: status, seconds,
-errors with the graph and the last lines of output, graphs timed out).
+errors with the graph and the last lines of output, graphs timed out; and
+`broken`, the scripts that errored on every graph they ran). The exit status
+is 2 when a script is broken: its environment, not the graphs, is at fault.
 """
 from __future__ import annotations
 
@@ -332,6 +334,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     log(f"{group}: {len(scripts)} scripts on {len(names)} graphs, {timeout:.0f}s per graph, "
         f"{budget:.0f}s per script")
     spent: dict[str, float] = {s.name: 0.0 for s in scripts}
+    ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
     status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": []}
               for s in scripts}
     too_large: list[str] = []
@@ -366,6 +369,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
                 rec["errors"].append({"graph": nm, "tail": tail})
                 rec["status"] = "partial"
             if st in ("ok", "error"):
+                ran[script.name] += 1
                 # An error on one graph may come after the values it did compute.
                 rec["conflicts"] += collect(dest, out / "values", too_large)
         shutil.rmtree(dest, ignore_errors=True)
@@ -379,11 +383,29 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         s["timeouts"].sort()
         log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
             f"{len(s['timeouts'])} graphs timed out")
-    (out / "status.json").write_text(json.dumps({"group": group, "scripts": status, "too_large": too_large},
-                                                indent=1, sort_keys=True) + "\n")
+    bad = broken(status, ran)
+    for name in bad:
+        log(f"::error title=environment broken::{group}: {name} errored on every graph it ran "
+            f"({ran[name]}): {status[name]['errors'][0]['tail']}")
+    (out / "status.json").write_text(json.dumps({"group": group, "scripts": status, "too_large": too_large,
+                                                 "broken": bad}, indent=1, sort_keys=True) + "\n")
     write_listing(out)
     shutil.rmtree(work, ignore_errors=True)
-    return 0
+    return 2 if bad else 0
+
+
+# A script that errors on every graph it ran, on at least this many, has a
+# broken environment (a package that does not load, a missing tool), not a
+# disagreement: its group fails at once rather than later as known-key cases
+# not reproduced. The most errors a working script has had on one night is 76
+# of 201 graphs.
+BROKEN_MIN_GRAPHS = 3
+
+
+def broken(status: dict, ran: dict) -> list[str]:
+    """The scripts that errored on every graph they ran (at least BROKEN_MIN_GRAPHS)."""
+    return sorted(k for k, s in status.items()
+                  if ran.get(k, 0) >= BROKEN_MIN_GRAPHS and len(s["errors"]) == ran[k])
 
 
 LISTING = "FILES.sha256"
@@ -509,9 +531,11 @@ def main(argv=None) -> int:
         return run_group(a.group, Path(a.graphs).resolve(), Path(a.out), a.timeout, a.budget, a.jobs)
     out = Path(a.out)
     graphs_out(out, a)
+    st = 0
     for grp in a.groups or sorted(groups()):
-        run_group(grp, (out / "graphs").resolve(), out / "groups" / grp, a.timeout, a.budget, a.jobs)
-    return 0
+        st = max(st, run_group(grp, (out / "graphs").resolve(), out / "groups" / grp, a.timeout, a.budget,
+                               a.jobs))
+    return st
 
 
 if __name__ == "__main__":
