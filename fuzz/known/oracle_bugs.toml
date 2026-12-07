@@ -193,6 +193,14 @@ what = "Communicability betweenness in double precision: on a graph with long sh
 
 [[key]]
 entry = "cx_cbc"
+tool = "networkx"
+class = "oracle_bug"
+group = "O9"
+against = ["definition", "centiserve"]
+what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so NetworkX's ratios (G_pq - G_pq(r)) / G_pq lose their accuracy; the definition oracle computes at high precision"
+
+[[key]]
+entry = "cx_cbc"
 tool = "centiserve"
 class = "oracle_bug"
 group = "O9"

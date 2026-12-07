@@ -14,6 +14,8 @@ name: fuzz
 #        summary. The pack is a workflow artifact. The run fails when a known key
 #        is contradicted or a known-key case does not reproduce; new keys are
 #        listed as warnings for triage.
+# publish: a green run of the schedule or of a push to main puts its pack on the
+#        release fuzz-SEED (one per seed, assets never replaced, never latest).
 #
 # A push that changes the fuzz itself runs it with the defaults (a workflow can be
 # dispatched only once it is on the default branch).
@@ -296,3 +298,59 @@ jobs:
           cat triage.txt
           grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
           exit $st
+
+  # A green run of the schedule or of a push to main (the default plan, every job passed) publishes
+  # its pack as a release asset: fuzz packs are fetched from one fixed host over plain HTTPS and
+  # checked against a sha256 pinned by the reader, like the reference packs. One release per seed,
+  # tag fuzz-SEED: the first green run of a seed publishes it, a later one leaves it as it is (an
+  # asset is never replaced); never marked latest. The release also carries fuzz-pack.json
+  # (seed, run, commit, pack name and sha256). Only this job may write; it runs no code of the
+  # repository and reads the pack from this run's own artifact.
+  publish:
+    needs: [plan, run, pack, triage]
+    if: >-
+      ${{ needs.plan.result == 'success' && needs.run.result == 'success' && needs.pack.result == 'success'
+      && needs.triage.result == 'success' && github.ref == 'refs/heads/main'
+      && (github.event_name == 'schedule' || github.event_name == 'push') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuzzpack-${{ needs.plan.outputs.seed }}
+          path: dist
+      - name: Check the pack against its sha256
+        run: cd dist && sha256sum -c fuzzpack-*.tar.zst.sha256
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED: ${{ needs.plan.outputs.seed }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          echo "$SEED" | grep -Eqx '[0-9]+' || { echo "::error::seed $SEED is not a number"; exit 1; }
+          TAG="fuzz-$SEED"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > /dev/null 2>&1; then
+            echo "::notice title=fuzz release::$TAG exists; its assets are kept (never replaced)"
+            exit 0
+          fi
+          cd dist
+          pack=$(ls fuzzpack-*.tar.zst)
+          sha=$(cut -d' ' -f1 "$pack.sha256")
+          [ "$(sha256sum "$pack" | cut -d' ' -f1)" = "$sha" ] || { echo "::error::$pack does not match its sha256"; exit 1; }
+          printf '{\n "schema": 1,\n "seed": %s,\n "run_id": %s,\n "commit": "%s",\n "asset": "%s",\n "sha256": "%s"\n}\n' \
+            "$SEED" "$RUN_ID" "$GITHUB_SHA" "$pack" "$sha" > fuzz-pack.json
+          {
+            echo "Fuzz pack of seed $SEED, run $RUN_ID, commit $GITHUB_SHA (fuzz.md, \"Fuzz packs\")."
+            echo
+            echo '```'
+            cat "$pack.sha256"
+            echo '```'
+            echo
+            echo "Check: \`sha256sum -c $pack.sha256\`, then \`python3 scripts/fuzzpack.py verify $pack\`."
+          } > notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title "Fuzz pack $SEED" \
+            --notes-file notes.md "$pack" "$pack.sha256" fuzz-pack.json
+          echo "fuzz-release $TAG $pack $sha" | tee -a "$GITHUB_STEP_SUMMARY"
