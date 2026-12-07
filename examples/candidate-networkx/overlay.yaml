@@ -1,0 +1,21 @@
+# Rows beyond the public manifest (the runner's overlay): each entry is written as
+# a manifest entry whose oracle key `<tool>/<entry>` reads that entry's goldens,
+# on the fixtures of its `only_on`. Each key needs a call in entries.toml
+# [verify]. This file is anchored like entries.toml and expect/.
+
+# The whole degree vector, read from networkx's degree_all goldens.
+degree_all_preset:
+  compare: values
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    networkx/degree_all:
+      only_on: [florentine, karate]
+
+# The first three lines of the same goldens: the call returns those nodes only.
+degree_all_head:
+  compare: values
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    networkx/degree_all:
+      only_on: [karate]
+      lines: [0, 1, 2]

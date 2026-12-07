@@ -7,6 +7,10 @@
                      as `build`), env (extra variables for the child), threads
     entries.toml     [verify]: manifest entry key -> call spec the adapter understands
                      [known]:  known-answer entry -> call spec
+    overlay.yaml     optional rows beyond the public manifest, written as manifest entries: each
+                     oracle key is `<tool>/<entry>` (the row reads that entry's goldens) with
+                     `only_on`, and optionally `lines` or `partial`; each key needs a call in
+                     entries.toml [verify] (references.load_overlay names what is refused)
     expect/          facts about this candidate, written by the runner's own modes:
                      pins.tsv       the vectors of rows that are not value-checked (--pin)
                      reasons.toml   why a declared-undefined row differs from its golden
@@ -20,7 +24,7 @@
                      budget.toml    the most rows of each class that is not value-checked
                                     ([verify] and [known]) the gate allows
 
-What the gate is held to (pin.toml, entries.toml and everything under expect/) can be anchored to
+What the gate is held to (pin.toml, entries.toml, overlay.yaml and everything under expect/) can be anchored to
 a protected copy (`--base DIR`, see anchor_differences): the runner then reads those files from the
 copy and fails, naming each difference, when the candidate's own copies differ. A change to them
 goes through `--accept-expect-change`, which prints the diff for a human to review. expect/budget.toml
@@ -76,6 +80,7 @@ class Candidate:
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
         self.expect = os.path.join(self.dir, "expect")
+        self.overlay = os.path.join(self.dir, OVERLAY)
         try:
             with open(os.path.join(self.dir, "pin.toml"), "rb") as f:
                 self.pin = tomllib.load(f)
@@ -98,8 +103,8 @@ class Candidate:
         return os.path.join(self.expect, name)
 
     def anchor(self, base):
-        """Read what the gate is held to from the protected copy `base` (its pin.toml, entries.toml
-        and expect/), not from the candidate directory. The caller has checked that the two agree
+        """Read what the gate is held to from the protected copy `base` (its pin.toml, entries.toml,
+        overlay.yaml and expect/), not from the candidate directory. The caller has checked that the two agree
         (anchor_differences); reading the copy keeps a candidate process that rewrites its own
         directory during the run from changing what it is judged against."""
         base = os.path.abspath(base)
@@ -109,6 +114,7 @@ class Candidate:
         self.known_entries = dict(ent.get("known", {}))
         self.pin = _toml(os.path.join(base, "pin.toml"))
         self.expect = os.path.join(base, "expect")
+        self.overlay = os.path.join(base, OVERLAY)
 
     def tool(self, build=None):
         """The candidate as a plan tool. `build`: an id the adapter's hello must report; it is part
@@ -142,12 +148,13 @@ def _toml(path):
 
 # ------------------------------------------------------------ the anchor
 
-ANCHORED = ("pin.toml", "entries.toml", "expect")
+OVERLAY = "overlay.yaml"
+ANCHORED = ("pin.toml", "entries.toml", OVERLAY, "expect")
 
 
 def anchored_files(d):
-    """{relative path: bytes} of what the gate is held to in directory `d`: pin.toml, entries.toml
-    and every file under expect/ (none skipped: a stray file there is a difference too)."""
+    """{relative path: bytes} of what the gate is held to in directory `d`: pin.toml, entries.toml,
+    overlay.yaml and every file under expect/ (none skipped: a stray file there is a difference too)."""
     out = {}
     for name in ANCHORED:
         p = os.path.join(d, name)
@@ -183,7 +190,7 @@ def anchor_differences(cand_dir, base_dir):
 
 def anchor_diff_text(cand_dir, base_dir):
     """A unified diff of the anchored files, protected copy (a/) against the candidate (b/): the
-    waivers, pins, reasons, budget, row shapes, entry map and pack pin a human reviews before
+    waivers, pins, reasons, budget, row shapes, entry map, overlay rows and pack pin a human reviews before
     --accept-expect-change."""
     a, b = anchored_files(base_dir), anchored_files(cand_dir)
     out = []
@@ -234,7 +241,7 @@ def apply_anchor(cand, base, accept=False, emit=print):
     if accept:
         emit("=" * 72)
         emit(f"ACCEPTING A CHANGE TO WHAT THE GATE IS HELD TO ({len(diffs)} files differ from {base}).")
-        emit("A human must review this diff of waivers, pins, reasons, budget, row shapes, entries and pin:")
+        emit("A human must review this diff of waivers, pins, reasons, budget, row shapes, entries, overlay and pin:")
         for p, how in diffs:
             emit(f"  {how:<8} {p}")
         emit(anchor_diff_text(cand.dir, base).rstrip("\n"))

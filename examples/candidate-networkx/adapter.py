@@ -126,6 +126,8 @@ def _fixture_values(call, h):
 def measure(entry, settings, h):
     if isinstance(h, Fixture):
         vals = _fixture_values(settings["call"], h)
+        if "lines" in settings["call"]:                # an overlay row on chosen lines of a golden
+            vals = [vals[i] for i in settings["call"]["lines"]]
         return references.mode_values(vals, settings.get("mode", "values"))
     return known_adapter.measure(entry, settings, h)
 
