@@ -50,3 +50,12 @@ class = "harness"
 group = "H3"
 when = ["null_graph"]
 what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
+
+[[key]]
+entry = "centralization_eigenvector"
+tool = "definition"
+class = "harness"
+group = "H4"
+against = ["igraph"]
+when = ["symmetric_nodes"]
+what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"

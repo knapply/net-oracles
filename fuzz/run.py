@@ -94,6 +94,12 @@ SHARD = 8
 # Scripts whose per-graph work is long by design (permutation tests, model
 # fits) get this many times the --budget.
 BUDGET_SCALE = {"r_inference.R": 4, "r_blockmodeling.R": 2, "r_communities.R": 2}
+# Per-graph time limit of scripts whose own limits allow more than --timeout:
+# r_inference.R gives each of its three lnam() fits up to 300 seconds, and
+# lnam alone takes 64 to 142 seconds on graphs of 7 to 11 nodes (sna 2.7.2,
+# one process, local), so at 180 seconds the run killed the script mid-graph
+# and lost every value it had written for that graph.
+TIMEOUT = {"r_inference.R": 960}
 
 
 def log(msg: str) -> None:
@@ -295,8 +301,11 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     def size(nm):
         meta = json.loads((graphs / nm / "meta.json").read_text())
         return meta["n"] + sum(1 for _ in open(graphs / nm / "edges.csv")) - 1, nm
-    # Smallest graphs first, so a script that runs out of budget loses the largest.
-    names = sorted((p.name for p in graphs.iterdir() if (p / "meta.json").exists()), key=size)
+    # Known-key cases first (the night fails if one is not reproduced, so they
+    # must never wait on the budget), then the smallest graphs first, so a
+    # script that runs out of budget loses the largest.
+    names = sorted((p.name for p in graphs.iterdir() if (p / "meta.json").exists()),
+                   key=lambda nm: (not nm.startswith("case-"), size(nm)))
     for nm in names:
         shutil.copytree(graphs / nm, work / "in" / nm / nm)
     log(f"{group}: {len(scripts)} scripts on {len(names)} graphs, {timeout:.0f}s per graph, "
@@ -317,7 +326,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             return
         t0 = time.monotonic()
         dest = work / "out" / script.stem / nm
-        st, tail = run_script(script, work / "in" / nm, dest, timeout)
+        st, tail = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
         secs = time.monotonic() - t0
         with lock:
             spent[script.name] += secs

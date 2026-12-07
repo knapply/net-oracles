@@ -292,7 +292,7 @@ jobs:
         run: |
           mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack
           st=0
-          python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases > triage.txt || st=$?
+          python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
           cat triage.txt
           grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
           exit $st

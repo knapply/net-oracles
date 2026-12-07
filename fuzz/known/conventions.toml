@@ -544,3 +544,43 @@ tool = "networkx"
 class = "convention"
 group = "C24"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "edge_betweenness_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "paths_count_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "information_centrality_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"

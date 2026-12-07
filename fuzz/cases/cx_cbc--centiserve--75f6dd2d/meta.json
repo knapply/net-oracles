@@ -1,0 +1,14 @@
+{
+  "n": 60,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "fractional_weights",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case cx_cbc--centiserve--75f6dd2d"
+}

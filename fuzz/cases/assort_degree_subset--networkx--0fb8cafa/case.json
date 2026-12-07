@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "assort_degree_subset",
+ "group": "O11",
+ "tool": "networkx"
+}

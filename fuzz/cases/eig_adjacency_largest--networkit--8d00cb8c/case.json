@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "eig_adjacency_largest",
+ "group": "O10",
+ "tool": "networkit"
+}
