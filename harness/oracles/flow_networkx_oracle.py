@@ -6,7 +6,7 @@ NetworkX's flow functions refuse multigraphs, so the flow graph merges
 parallel edges into one edge whose capacity is their sum and drops
 self-loops (which carry no flow); minimum-cost flows use the multigraph,
 which NetworkX's network simplex accepts. The flow problem of a fixture is
-the one documented in bindings/flow.py. Results that do not
+the one documented in the candidate's adapter. Results that do not
 exist are written as -1.
 
     python3 oracles/flow_networkx_oracle.py

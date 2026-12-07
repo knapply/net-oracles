@@ -13,14 +13,14 @@
 # e (0-based) starts at (37 e + 11) mod p, p = max(3, floor(m / 3) + 2). An
 # instantaneous contact is a networkDynamic point spell (onset = terminus),
 # and tsna::tPath() with graph.step.time = 0 follows paths whose contact
-# times are non-decreasing, the engine's default rule, from `start` (the
+# times are non-decreasing, the candidate's default rule, from `start` (the
 # earliest contact) until `end` (one past the latest contact, since tPath
 # ignores contacts starting at or after `end`). Model times are
 # `start + tdist`; unreachable nodes have tdist = Inf. Interval contacts are
 # left out because tsna lets a path join a contact part-way through its
-# spell, which the engine does not model (see ?temporal_distances).
+# spell, which the candidate does not model (see ?temporal_distances).
 #
-# Infinities are written as -1000 and NaN as -999, as the engine runner
+# Infinities are written as -1000 and NaN as -999, as the candidate adapter
 # does.
 
 if (!requireNamespace("tsna", quietly = TRUE) ||

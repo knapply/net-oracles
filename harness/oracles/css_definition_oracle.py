@@ -4,7 +4,7 @@ directly from the definitions in manifest/css.yaml: the
 informant reports by rule, the consensus structures dyad by dyad, and each
 informant's agreement, hit rate and false alarm rate with exact fractions.
 
-This oracle shares no code or algorithmic idea with the engine. Each fixture
+This oracle shares no code or algorithmic idea with the candidate. Each fixture
 has a hard time limit of 300 seconds (signal.alarm).
 
     python3 oracles/css_definition_oracle.py

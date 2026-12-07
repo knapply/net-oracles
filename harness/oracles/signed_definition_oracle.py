@@ -7,7 +7,7 @@ solved by Gauss-Jordan elimination in exact rational arithmetic. Balanced
 triads (ergm's `balance` term): every node triple is classified by brute
 force on the simple graph.
 
-This oracle shares no code or algorithmic idea with the engine: it is
+This oracle shares no code or algorithmic idea with the candidate: it is
 deliberately slow and simple (exact arithmetic, brute force), so it runs
 only on fixtures of at most MAX_NODES nodes. Each fit has a hard time limit
 of 300 seconds (signal.alarm).
@@ -113,12 +113,12 @@ def balanced_triads(fx, e):
     return [count]
 
 
-def compute(fx, engine: dict):
-    fn = engine["fn"]
+def compute(fx, candidate: dict):
+    fn = params["fn"]
     if fn == "pn_centrality":
-        return pn_centrality(fx, engine)
+        return pn_centrality(fx, params)
     if fn == "balanced_triads":
-        return balanced_triads(fx, engine)
+        return balanced_triads(fx, params)
     return None
 
 

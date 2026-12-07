@@ -4,7 +4,7 @@ located nodes in one to five dimensions, with a third coordinate on the
 sphere (manifest/spatial.yaml), computed from the definitions
 in exact or high-precision arithmetic.
 
-This oracle shares no code with the engine and uses different methods:
+This oracle shares no code with the candidate and uses different methods:
 
 - Cartesian and planar coordinates are whole numbers, so every distance
   is decided exactly. The Euclidean, Manhattan and Chebyshev distances and
@@ -12,11 +12,11 @@ This oracle shares no code with the engine and uses different methods:
   a distance r when the exact sum is at most r**q (q = 2, 1, 1, p), and
   neighbours rank by that exact sum, then by index. A Minkowski distance
   with a p that is not a whole number is a 60-digit decimal power
-  (decimal.Decimal). The engine forms the double distance and compares it.
+  (decimal.Decimal). The candidate forms the double distance and compares it.
 - Longitude and latitude use 60-digit decimal arithmetic with sine, cosine
   and arctangent written here from their series (no libm, no mpmath). The
   great-circle distance is R atan2(|u x v|, u . v) on the exact unit
-  vectors (the engine uses the haversine formula). With a height the
+  vectors (the candidate uses the haversine formula). With a height the
   default distance is sqrt(gc^2 + dz^2); with `chord` it is the length of
   the difference of the points (R + h) u on the sphere of radius R + h.
 - A group's centroid is the coordinate mean (Cartesian, planar) or the

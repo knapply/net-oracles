@@ -8,7 +8,7 @@ and Swart 2008).
 - Partition quality: the mean modularity, over seeds 1 to `seeds`, of the
   partitions of `asyn_lpa_communities` (label propagation; a node keeps
   a dominant label, and the method stops after a sweep without change,
-  which is the engine's retention variant),
+  which is the candidate's retention variant),
   `fast_label_propagation_communities`, `asyn_fluidc` (fluid
   communities), and `leiden_communities` (with the modularity metric),
   each evaluated with `nx.community.modularity` on the multigraph.

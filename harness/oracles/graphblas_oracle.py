@@ -40,7 +40,7 @@ def simple(fx, *, loops=True):
 
 
 def undirected(fx):
-    """The undirected simple reading without loops (as the engine's
+    """The undirected simple reading without loops (as the candidate's
     clustering and transitivity read a directed network)."""
     g = simple(fx, loops=False)
     return g.to_undirected() if fx.directed else g

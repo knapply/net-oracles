@@ -13,7 +13,7 @@ conventions).
   at lags 0 to 3 in exact rational arithmetic, from breadth-first geodesic
   distances; exact p-values over all n! relabelings of y.
 
-This oracle shares no code or algorithmic idea with the engine: it is
+This oracle shares no code or algorithmic idea with the candidate: it is
 deliberately slow and simple. Each fit has a hard time limit of 300 seconds
 (signal.alarm) and Newton's method at most 100 iterations.
 

@@ -5,30 +5,30 @@ centralization, regular and automorphic equivalence, blockmodels,
 classical scaling, and geospatial measures, computed from their
 definitions (manifest/roles.yaml).
 
-This oracle shares no code with the engine and uses different methods:
+This oracle shares no code with the candidate and uses different methods:
 
 - Distances come from the Floyd-Warshall recurrence in exact rational
   arithmetic, and shortest-path counts from a dynamic program over nodes in
-  order of exact distance (the engine uses breadth-first search, Dial's
+  order of exact distance (the candidate uses breadth-first search, Dial's
   buckets, or Dijkstra's algorithm in floating point).
 - Edge and node betweenness sum sigma_su sigma_vt / sigma_st pair by pair
   over every arc (u, v) on a shortest s-t path, in exact arithmetic (the
-  engine uses Brandes' accumulation).
-- Information centrality inverts B = L + J with numpy (the engine uses a
+  candidate uses Brandes' accumulation).
+- Information centrality inverts B = L + J with numpy (the candidate uses a
   Cholesky factorization of its own).
 - Hierarchy follows Burt's constraint terms in exact arithmetic before the
   logarithms.
 - Eigenvector centralization uses numpy's dense symmetric eigensolver (the
-  engine uses power iteration).
+  candidate uses power iteration).
 - Regular equivalence is the greatest fixed point of the defining
   condition on pairs of nodes, found by deleting violating pairs (the
-  engine refines a partition, CATREGE). Automorphic equivalence enumerates
+  candidate refines a partition, CATREGE). Automorphic equivalence enumerates
   every permutation of networks with at most 8 nodes.
-- Classical scaling uses numpy's eigh (the engine uses Householder
+- Classical scaling uses numpy's eigh (the candidate uses Householder
   tridiagonalization and implicit QL iterations).
 - Geospatial distances use Vincenty's atan2 formula for a sphere (the
-  engine uses the haversine formula), and proximity networks compare every
-  pair of points (the engine uses a k-d tree).
+  candidate uses the haversine formula), and proximity networks compare every
+  pair of points (the candidate uses a k-d tree).
 
 Undefined values (NaN) are written as empty lines.
 
@@ -61,7 +61,7 @@ def manifest() -> dict:
     return load_area("roles")
 
 
-# ---- Inputs derived from a fixture (data rules shared with the bindings) ------
+# ---- Inputs derived from a fixture (data rules shared with the other oracles) ------
 
 def partition_for(rule: str, n: int) -> list[int]:
     if rule == "mod3":
@@ -571,7 +571,7 @@ def classical_mds(fx, spec):
 
 def great_circle(lon1, lat1, lon2, lat2, r=EARTH_RADIUS_M):
     """Vincenty's formula for a sphere (the atan2 form, accurate at every
-    distance), a different formula from the engine's haversine."""
+    distance), a different formula from the candidate's haversine."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lon2 - lon1)
     num = math.hypot(math.cos(p2) * math.sin(dl),

@@ -1,6 +1,6 @@
 # NetworkX's power iterations (eigenvector_centrality, katz_centrality,
 # pagerank, hits) reproduced step for step, and NetworkX's Google matrix.
-# Format: see ../README.md; runners and encodings in ../bindings/nx_power.py.
+# Format: see ../README.md; runners and encodings in the candidate's adapter.
 # A single -999 means the iteration did not converge within max_iter
 # (NetworkX raises PowerIterationFailedConvergence).
 #
@@ -81,7 +81,7 @@ nxp_pagerank_personalized_weighted:
       undefined_when: [one_node]
       undefined_reason: >-
         The personalization v % 3 gives node 0 weight 0, so on one node it
-        sums to zero; the engine rejects it.
+        sums to zero; the candidate rejects it.
 
 nxp_hits:
   params: {fn: nxp_hits}

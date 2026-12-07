@@ -1,9 +1,9 @@
 # Automorphism group, group order and canonical labeling: the measures
 # automorphism_group, automorphism_count and canonical_labeling (individualization
 # and refinement; McKay and Piperno 2014). Format: see ../README.md; runners,
-# derived inputs and encodings in ../bindings/automorphisms.py.
+# derived inputs and encodings in the candidate's adapter.
 #
-# Engine options of the runners:
+# Candidate options of the runners:
 #   fn: automorphism   measure (group | count), output (order | orbits | generators),
 #                      colors (none | parity: node v has colour v % 2), edges (simple |
 #                      multiplicity)
@@ -11,7 +11,7 @@
 #
 # Encodings: the group order is a list of 16-bit limbs, least significant first
 # (exact in a float); orbits are one label per node (compared as a partition);
-# `generators` is the order recomputed by Schreier-Sims from the engine's own
+# `generators` is the order recomputed by Schreier-Sims from the candidate's own
 # generators once each is checked to be an automorphism and their orbits are the
 # returned orbits ([-1] otherwise): generators are never compared with a tool's,
 # which differ with the numbering of the nodes. The canonical entries compare
@@ -169,7 +169,7 @@ automorphism_generators:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "|Aut| from the definition: the engine's generators are accepted when each is an automorphism, their orbits are the engine's orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
+      call: "|Aut| from the definition: the candidate's generators are accepted when each is an automorphism, their orbits are the candidate's orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
     nauty:
       call: "as automorphism_order: PermutationGroup(generators).order() on the pynauty generators"
     igraph:

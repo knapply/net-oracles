@@ -1,10 +1,10 @@
 # Ego networks and two-mode (bipartite) networks. Format: see
 # ../README.md.
 #
-# Undefined results (NaN) are written as -1 by the engine runner and by
+# Undefined results (NaN) are written as -1 by the candidate adapter and by
 # every oracle, since none of these measures can be negative.
 #
-# Engine runners (bindings/twomode.py):
+# Candidate adapters (the candidate's adapter):
 #   ego_size      neighborhood sizes (igraph's ego_size), ego counted when
 #                 mindist is 0.
 #   ego_members   every node's neighborhood as a group of node indices.
@@ -289,7 +289,7 @@ twomode_closeness_ignore:
       differs_when: [one_node, isolates]
       reason: >-
         One node, or a node that reaches nobody: no other node to be close to;
-        the engine reports undefined, NetworkX 0.
+        the candidate reports undefined, NetworkX 0.
 
 twomode_closeness_raw:
   params: {fn: twomode, measure: closeness, normalized: false, unreachable: ignore}
@@ -348,7 +348,7 @@ twomode_eigenvector:
       undefined_when: [onemode]
       differs_when: [edgeless]
       reason: >-
-        Without edges the leading eigenvector is not defined; the engine
+        Without edges the leading eigenvector is not defined; the candidate
         reports undefined, the definition oracle the uniform vector.
     igraph:
       call: "igraph::eigen_centrality(simplify(as.undirected(g)))$vector, each mode rescaled to unit length"
@@ -356,7 +356,7 @@ twomode_eigenvector:
       undefined_when: [onemode]
       differs_when: [edgeless]
       reason: >-
-        Without edges the leading eigenvector is not defined; the engine
+        Without edges the leading eigenvector is not defined; the candidate
         reports undefined, igraph a vector of ones.
 
 project_first:

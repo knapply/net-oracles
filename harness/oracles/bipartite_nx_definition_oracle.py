@@ -4,8 +4,8 @@ arithmetic from the published formulas, brute-force enumeration of
 4-cycles, 3-paths, and matchings, the matrix exponential as its power
 series, BiRank's limit as the projection of the start vector onto the
 leading eigenspace, and the minimum vertex cover as an integer program
-(SciPy's HiGHS). Shares no code with the engine. Inputs and encodings:
-../bindings/bipartite_nx.py.
+(SciPy's HiGHS). Shares no code with the candidate. Inputs and encodings:
+the candidate's adapter.
 
     python3 oracles/bipartite_nx_definition_oracle.py
 """

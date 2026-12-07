@@ -9,8 +9,8 @@ triple, and chordality by repeatedly removing simplicial nodes (Fulkerson
 and Gross 1965), the treewidth from the largest clique by enumeration,
 planarity by the path-addition algorithm of Demoucron, Malgrange and
 Pertuiset (1964) on each biconnected block.
-Shares no code with the engine. Inputs and encodings:
-../bindings/structure_nx.py.
+Shares no code with the candidate. Inputs and encodings:
+the candidate's adapter.
 
     python3 oracles/structure_nx_definition_oracle.py
 """
@@ -562,7 +562,7 @@ def _tsp_valid(fx, e):
 
 @measure("st_asteroidal_valid")
 def _asteroidal_valid(fx, e):
-    # Whether an asteroidal triple exists, by brute force (the engine's
+    # Whether an asteroidal triple exists, by brute force (the candidate's
     # value is 1 when the returned triple is asteroidal, -1 when none is
     # returned).
     return [-1 if _at(fx, e)[0] else 1]

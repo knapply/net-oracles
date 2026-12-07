@@ -1,6 +1,6 @@
 """Deterministic inputs for the named graphs, graph operations and degree
-realizations of validation/manifest.d/generators_ext.yaml, shared by the
-engine runner (bindings/generators_ext.py) and both oracles.
+realizations of manifest/generators_ext.yaml, shared by the
+candidate adapter (the candidate's adapter) and both oracles.
 
 Every family is checked on a table of cases (the fixture graph is not used).
 A case result is the node count and edge count, then the sorted edge list
@@ -99,7 +99,7 @@ PRODUCT_PAIRS = [("path3", "edge"), ("edge", "path3"), ("cycle4", "triangle"),
                  ("arcs3", "arc"), ("arc", "arcs4"), ("arcs4", "arcs3")]
 
 # Parameters outside the documented domain: (kind label, text the error
-# message must contain). The kind labels are those of bindings/generators_ext.py.
+# message must contain). The kind labels are those of the candidate's adapter.
 INVALID = [
     ("barbell", [1, 0], "at least 2 nodes"),
     ("lollipop", [1, 3], "at least 2 nodes"),

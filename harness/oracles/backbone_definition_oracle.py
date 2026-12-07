@@ -3,7 +3,7 @@
 rational arithmetic (the weights read as exact binary fractions): the
 disparity filter's (1 - w / s)^(k - 1), LANS's share of a node's edges with
 weight above w (1 - F(w)), and the marginal likelihood filter's binomial upper probability
-as 1 minus the lower sum. Shares no code with the engine. Encoding: see
+as 1 minus the lower sum. Shares no code with the candidate. Encoding: see
 manifest/backbone.yaml.
 
     python3 oracles/backbone_definition_oracle.py

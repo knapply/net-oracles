@@ -2,7 +2,7 @@
 # `graph_eigenvectors`: the `count` smallest or largest eigenpairs of the
 # adjacency, Laplacian, normalized Laplacian, signless Laplacian and
 # modularity matrices of an undirected graph. Format: see ../README.md;
-# runner and encoding in ../bindings/eigenvectors.py, definition oracle
+# runner and encoding in the candidate's adapter, definition oracle
 # eigenvectors_definition_oracle.py (numpy's LAPACK solver on the matrices
 # built from the fixture's edges), NetworKit (networkit_oracle.py: its
 # algebraic.adjacencyEigenvectors and laplacianEigenvectors, SciPy's ARPACK)
@@ -32,7 +32,7 @@
 # one entry per pair (a parallel edge overwrites, not adds) and SciPy's
 # Laplacian clears the diagonal of A, so multigraphs and loops differ there.
 #
-# Engine options:
+# Candidate options:
 #   fn        graph_eigenvectors
 #   kind      adjacency | laplacian | normalized_laplacian | signless_laplacian | modularity
 #   weighted  read edge weights
@@ -56,12 +56,12 @@ eig_laplacian_smallest:
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair (a
         parallel edge overwrites the entry) and SciPy's Laplacian ignores
-        the diagonal of A; the engine adds parallel edges and keeps a loop
+        the diagonal of A; the candidate adds parallel edges and keeps a loop
         on the diagonal. On a disconnected network the eigenvalue 0 repeats
         once per component, and ARPACK's single Krylov sequence returns
         one copy and then the next eigenvalue (a defect of the shortcut:
         gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity
-        three); the engine's deflated check finds every copy.
+        three); the candidate's deflated check finds every copy.
 
 eig_laplacian_smallest_lanczos:
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: lanczos}
@@ -101,7 +101,7 @@ eig_adjacency_largest:
       differs_when: [multi_edges]
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry); the engine adds them.
+        parallel edge overwrites the entry); the candidate adds them.
 
 eig_adjacency_largest_lanczos:
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: lanczos}
@@ -124,7 +124,7 @@ eig_adjacency_smallest:
       differs_when: [multi_edges]
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry); the engine adds them.
+        parallel edge overwrites the entry); the candidate adds them.
 
 eig_normalized_laplacian:
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense}

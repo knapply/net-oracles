@@ -2,7 +2,7 @@
 """Definition oracle for the graph theory and combinatorics measures:
 brute force from the definitions (forbidden subgraphs, subset enumeration,
 all permutations, Floyd-Warshall, direct-sum zeta functions). Shares no code
-with the engine. Inputs and encodings: ../bindings/graph_theory.py.
+with the candidate. Inputs and encodings: the candidate's adapter.
 
     python3 oracles/graph_theory_definition_oracle.py
 """

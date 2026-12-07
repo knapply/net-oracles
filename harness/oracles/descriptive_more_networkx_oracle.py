@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for dyad
 census, degree distribution, Krackhardt dimensions, ego composition,
 symmetrize (strong and weak), Simmelian ties, cocitation and coupling,
-partition quality and the motif census (see ../bindings/descriptive_more.py
+partition quality and the motif census (see the candidate's adapter
 for the encodings). Where NetworkX has no function for the measure the value
 is built from NetworkX graph operations and numpy/scipy, as the manifest
 `call` of each entry says.

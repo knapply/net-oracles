@@ -10,7 +10,7 @@ proximity prestige, edge betweenness, and information centrality
   which NetworkX computes over paths *to* each node with the Wasserman-Faust
   scaling; on undirected graphs it is the same index.
 - Edge betweenness is `edge_betweenness_centrality()` on the multigraph,
-  which keys parallel edges separately and so agrees with the engine's
+  which keys parallel edges separately and so agrees with the candidate's
   one-value-per-edge convention.
 - Information centrality is `information_centrality()` on the simple
   undirected graph with tie weights summed over parallel edges, multiplied
@@ -66,7 +66,7 @@ def reach(fx, e):
     for v in range(fx.n):
         if weighted:
             lengths = nx.single_source_dijkstra_path_length(g, v, weight="weight")
-            # Floating-point sums: admit lengths within the engine's tolerance.
+            # Floating-point sums: admit lengths within the candidate's tolerance.
             count = sum(1 for u, d in lengths.items() if u != v and d <= k * (1 + 1e-10))
         else:
             cutoff = None if k == math.inf else int(k)
@@ -113,7 +113,7 @@ def information_centrality(fx, e):
             continue
         w = fx.weights[i] if weighted else 1.0
         if fx.directed and weighted:
-            # The engine sums each direction and keeps the larger total.
+            # The candidate sums each direction and keeps the larger total.
             g.add_edge(a, b)
             d = g[a][b]
             d.setdefault("fwd", 0.0)

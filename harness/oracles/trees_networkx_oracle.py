@@ -7,7 +7,7 @@ common ancestors.
 Graphs are built from the fixture file in order (nodes 0..n - 1, then the
 edges), as a multigraph where NetworkX accepts one (spanning trees,
 branchings, longest paths) and as a simple graph elsewhere. The derived
-networks and encodings are those of bindings/trees.py.
+networks and encodings are those of the candidate's adapter.
 
     python3 oracles/trees_networkx_oracle.py
 """

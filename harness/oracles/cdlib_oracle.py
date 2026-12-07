@@ -43,7 +43,7 @@ def compute(variant: str, spec: dict, fx):
         m = e["method"]
         if m == "vi":
             # cdlib reports the variation of information in bits; the
-            # engine (like igraph) in nats.
+            # candidate (like igraph) in nats.
             r = evaluation.variation_of_information(a, b)
             return [float(getattr(r, "score", r)) * math.log(2)]
         elif m == "nmi":

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for group C's NetworkX-ordered results (see
-../bindings/nx_order.py): triangles by enumerating node triples of the
+the candidate's adapter): triangles by enumerating node triples of the
 simple undirected graph, and flow hierarchy from strongly connected
 components found by mutual reachability. The ordered results (Kosaraju,
 biconnected component edges, label spreading) are compared with NetworkX

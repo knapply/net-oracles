@@ -5,7 +5,7 @@ degree, closeness, and betweenness (Everett and Borgatti 1999).
 NetworkX measures group closeness by distances *to* the group in directed
 graphs, so the out-mode variants run on the reversed graph. Group
 betweenness runs on the simple graph (NetworkX counts parallel edges as one
-path). Undefined values are written as -1, as the engine runner does.
+path). Undefined values are written as -1, as the candidate adapter does.
 
     python3 oracles/resilience_networkx_oracle.py
 """

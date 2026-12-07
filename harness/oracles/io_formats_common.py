@@ -22,7 +22,7 @@ def _alarm(signum, frame):
 
 def run(oracle: str, compute, version: str) -> None:
     """Writes the golden file of every entry that has an `oracle` block.
-    `compute(engine)` returns the values of the entry whose `engine` block is
+    `compute(params)` returns the values of the entry whose `params` block is
     given (None to skip an entry). The script has a hard time limit of
     TIME_LIMIT seconds (signal.alarm)."""
     if hasattr(signal, "SIGALRM"):

@@ -6,8 +6,8 @@ edge order on exact ties), clique percolation from every clique enumerated
 by growth, and modularity, overlapping modularity, and the partition counts
 from their formulas. Kernighan-Lin, label propagation, and greedy
 modularity are heuristics without a closed form and have no definition
-oracle. Shares no code with the engine. Inputs and encodings:
-../bindings/community_nx.py.
+oracle. Shares no code with the candidate. Inputs and encodings:
+the candidate's adapter.
 
     python3 oracles/community_nx_definition_oracle.py
 """

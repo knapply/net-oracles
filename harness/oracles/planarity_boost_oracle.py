@@ -9,7 +9,7 @@ into validity values (Boost's embeddings, certificates and drawings are
 checked, never compared coordinate by coordinate). Needs the private tool
 prefix (tools/oracle_env.sh: Boost headers); without it the script is
 skipped and the committed goldens stay. Inputs and encodings:
-../bindings/planarity.py.
+the candidate's adapter.
 
     python3 oracles/planarity_boost_oracle.py
 """

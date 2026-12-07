@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values for brokerage and positions, computed from the definitions.
 
-Shares no code with the engine. Each measure is evaluated the slow, obvious
+Shares no code with the candidate. Each measure is evaluated the slow, obvious
 way on a dense matrix:
 
 - Constraint and effective size (Burt 1992) follow Burt's formulas term by
@@ -14,7 +14,7 @@ way on a dense matrix:
   of nodes over k != i, j (Burt 1976; Wasserman and Faust 1994), with exact
   sums; correlation is evaluated from exact central moments.
 - CONCOR (Breiger, Boorman, and Arabie 1975) iterates numpy correlation
-  matrices; see the conventions in crates/engine/src/metrics/equivalence.rs.
+  matrices; see the candidate's documentation
   Where a correlation with the reference node comes within 1e-6 of zero
   after the first iteration, rounding decides the partition, so no golden
   file is written for that fixture (it is reported as skipped).

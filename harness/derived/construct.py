@@ -1,6 +1,6 @@
 """Deterministic inputs for the builders and operations of
-validation/manifest.d/construct.yaml, shared by the engine runners
-(bindings/construct.py) and both oracles.
+manifest/construct.yaml, shared by the candidate adapters
+(the candidate's adapter) and both oracles.
 
 - `first(fx)`: the distinct edges (or arcs) of the fixture, loops kept, as a
   sorted list (an undirected edge as (smaller, larger));

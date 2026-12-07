@@ -9,7 +9,7 @@
 #   3. the fixture is within the oracle's budget for that class, and within
 #      its hard limits (`max_nodes`, `max_edges`), and
 #   4. the entry's own oracle block does not set a tighter `size_limit`
-#      (manifest.d/<area>.yaml: nodes, edges, nm, n_plus_m, with `size_reason`).
+#      (manifest/<area>.yaml: nodes, edges, nm, n_plus_m, with `size_reason`).
 #
 # Cost classes and their measure of a fixture with n nodes and m edge rows:
 #   linear  n + m      one or a few passes over the edges (degrees, components,

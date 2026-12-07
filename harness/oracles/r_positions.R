@@ -6,11 +6,11 @@
 #
 # Requires the igraph, sna, and yaml packages. Run from the repository root.
 #
-# Golden-file conventions (see bindings/positions.py): an
+# Golden-file conventions (see the candidate's adapter): an
 # undefined value (NaN) is an empty line, brokerage writes six counts per
 # node, and structural equivalence writes one matrix row per line. The
 # fixtures have no group attribute, so brokerage uses node index modulo 3
-# (`groups: mod3` in the manifest), 0-based as in the engine.
+# (`groups: mod3` in the manifest), 0-based as in the candidate.
 
 suppressPackageStartupMessages({
   library(igraph)

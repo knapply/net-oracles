@@ -7,7 +7,7 @@ k = 0..1999, that contain each edge, in fixture edge order. The fixtures
 used are simple graphs, so a tree edge identifies an edge position.
 
 NetworkX samples by contraction and deletion with exact tree counts; the
-engine uses Wilson's algorithm, so the two draw different trees and are
+candidate uses Wilson's algorithm, so the two draw different trees and are
 compared by distribution (tolerance of five standard errors).
 
     python3 oracles/trees_random_networkx_oracle.py

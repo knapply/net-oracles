@@ -1,7 +1,7 @@
 # Graph matrices (adjacency, Laplacian, normalized Laplacian, incidence,
 # Bethe Hessian, modularity), the Fiedler pair, and aperiodicity, with the
 # conventions of NetworkX 3.7's linalg package. Format: see ../README.md;
-# runners and encodings in ../bindings/graph_matrices.py.
+# runners and encodings in the candidate's adapter.
 #
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
@@ -66,7 +66,7 @@ gm_normalized_laplacian:
       reason: >-
         For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
         D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the engine, like
+        and a node without in-links gets 0 on the diagonal; the candidate, like
         NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
         Undirected fixtures agree.
 
@@ -86,7 +86,7 @@ gm_normalized_laplacian_weighted:
       reason: >-
         For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
         D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the engine, like
+        and a node without in-links gets 0 on the diagonal; the candidate, like
         NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
         Undirected fixtures agree.
 
@@ -195,9 +195,9 @@ gm_fiedler_vector:
       note: >-
         NetworkX's TraceMIN solver stops at a residual of 1e-8, which leaves
         vector entries within 2e-6 of the exact eigenvector (largest seen);
-        the engine agrees with the definition oracle to 1e-11.
+        the candidate agrees with the definition oracle to 1e-11.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the engine
+        For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative (the backend
         returns NetworkX's [1, -1]).
       differs_when: [two_nodes]
@@ -215,9 +215,9 @@ gm_fiedler_vector_normalized:
       note: >-
         NetworkX's TraceMIN solver stops at a residual of 1e-8, which leaves
         vector entries within 2e-6 of the exact eigenvector (largest seen);
-        the engine agrees with the definition oracle to 1e-11.
+        the candidate agrees with the definition oracle to 1e-11.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the engine
+        For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative.
       undefined_on: [gnp_dir_dense, gnp_und_dense, real_weights_dir, weighted_dir]
       undefined_reason: >-

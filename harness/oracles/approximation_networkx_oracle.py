@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-approximation package (inputs and encodings: ../bindings/approximation.py).
+approximation package (inputs and encodings: the candidate's adapter).
 
     python3 oracles/approximation_networkx_oracle.py
 """

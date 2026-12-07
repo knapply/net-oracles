@@ -5,7 +5,7 @@ the definitions (Newman 2002, 2003; Barrat et al. 2004; Pastor-Satorras et
 al. 2001) over the fixture's edge list: every edge is an arc (both
 directions when undirected, a loop once), degrees count edge ends (a loop
 twice when undirected), and pair sums are exact fractions before the
-final square root. Shares no code with the engine.
+final square root. Shares no code with the candidate.
 
     python3 oracles/assortativity_definition_oracle.py
 """

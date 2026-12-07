@@ -1,8 +1,8 @@
-# Routines that reproduce NetworkX's results and order (the engine side of
+# Routines that reproduce NetworkX's results and order (the candidate side of
 # its tree, branching, cycle, DAG and small structural functions), checked
 # against NetworkX itself for the exact sequence and against the definition
 # for the set of results. Format: see ../README.md; runners and encodings in
-# ../bindings/nx_shims.py, derived inputs in ../derived/nx_shims.py; oracles
+# the candidate's adapter, derived inputs in ../derived/nx_shims.py; oracles
 # nx_shims_networkx_oracle.py and nx_shims_definition_oracle.py.
 #
 # Each entry runs on a graph derived from the fixture by fixed rules (the
@@ -12,8 +12,8 @@
 # ancestor search) are compared in that order with NetworkX and as sets with
 # the definition (`ordered: false`).
 #
-# Engine options: fn (a runner of bindings/nx_shims.py), kind (max | min),
-# ordered (the engine's order, default) or as a sorted set, order (input |
+# Candidate options: fn (a runner of the candidate's adapter), kind (max | min),
+# ordered (the candidate's order, default) or as a sorted set, order (input |
 # networkx: contracted_nodes), window (paper | networkx: cd_index).
 
 nxs_forest_counts:
@@ -277,7 +277,7 @@ nxs_find_cycle_check_ignore_source:
 # ---- contraction, citation index, triangles ----------------------------------
 #
 # contracted_nodes merges node n - 1 into node 0 of the simple graph with
-# loops. The engine lists the edges in the order of the input edge list by
+# loops. The candidate lists the edges in the order of the input edge list by
 # default (those not touching the merged node, then the merged node's edges
 # renamed; the `_input` entries, against the definition); `order: networkx`
 # lists them as NetworkX's G.edges() does, node by node (the `_order`
@@ -285,12 +285,12 @@ nxs_find_cycle_check_ignore_source:
 # entries, an undirected edge as (smaller, larger)).
 #
 # cd_index: node times (7 v mod 11) and weights (1 + 3 v mod 5), delta as
-# given; -999 where the index is undefined. The engine follows Funk and
+# given; -999 where the index is undefined. The candidate follows Funk and
 # Owen-Smith: the papers published after the focal paper and at most delta
 # after it, in the sum and in the pool n. NetworkX sums over every citer up
 # to the end of the window (earlier ones too) and pools every citer of a
 # reference whatever its time; `window: networkx` reproduces it (the
-# convention checks in presets.yaml). NetworkX rounds to two decimals
+# convention presets of a candidate). NetworkX rounds to two decimals
 # (tolerance 0.005).
 
 nxs_contracted_loops_set:
@@ -359,13 +359,13 @@ nxs_cd_index_delta1:
         NetworkX sums over every citer published up to the end of the window,
         including citers published before the focal node, and counts in the
         pool n every citer of a reference whatever its time; Funk and
-        Owen-Smith (and the engine's default) count only the papers published
+        Owen-Smith (and the candidate's default) count only the papers published
         after the focal paper and at most delta after it. Reproduced by
-        window: networkx (presets.yaml), which matches NetworkX on every
+        window: networkx (a convention preset), which matches NetworkX on every
         fixture. Publication times are a fixed function of the node id
         (derived/nx_shims.py), so any arc can bring in a citer outside the
         window: declared for every directed network (a two-node network
-        with the arc 0 -> 1 already differs: NetworkX 1, engine undefined,
+        with the arc 0 -> 1 already differs: NetworkX 1, candidate undefined,
         since the only citer predates the focal paper). The tolerance is
         NetworkX's rounding of the index to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
@@ -384,13 +384,13 @@ nxs_cd_index_delta3_weighted:
         NetworkX sums over every citer published up to the end of the window,
         including citers published before the focal node, and counts in the
         pool n every citer of a reference whatever its time; Funk and
-        Owen-Smith (and the engine's default) count only the papers published
+        Owen-Smith (and the candidate's default) count only the papers published
         after the focal paper and at most delta after it. Reproduced by
-        window: networkx (presets.yaml), which matches NetworkX on every
+        window: networkx (a convention preset), which matches NetworkX on every
         fixture. Publication times are a fixed function of the node id
         (derived/nx_shims.py), so any arc can bring in a citer outside the
         window: declared for every directed network (a two-node network
-        with the arc 0 -> 1 already differs: NetworkX 1, engine undefined,
+        with the arc 0 -> 1 already differs: NetworkX 1, candidate undefined,
         since the only citer predates the focal paper). The tolerance is
         NetworkX's rounding of the index to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
@@ -409,13 +409,13 @@ nxs_cd_index_delta0:
         NetworkX sums over every citer published up to the end of the window,
         including citers published before the focal node, and counts in the
         pool n every citer of a reference whatever its time; Funk and
-        Owen-Smith (and the engine's default) count only the papers published
+        Owen-Smith (and the candidate's default) count only the papers published
         after the focal paper and at most delta after it. Reproduced by
-        window: networkx (presets.yaml), which matches NetworkX on every
+        window: networkx (a convention preset), which matches NetworkX on every
         fixture. Publication times are a fixed function of the node id
         (derived/nx_shims.py), so any arc can bring in a citer outside the
         window: declared for every directed network (a two-node network
-        with the arc 0 -> 1 already differs: NetworkX 1, engine undefined,
+        with the arc 0 -> 1 already differs: NetworkX 1, candidate undefined,
         since the only citer predates the focal paper). The tolerance is
         NetworkX's rounding of the index to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
@@ -504,7 +504,7 @@ nxs_fw_tree_dist:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkx:
       call: "nx.floyd_warshall_tree(G): finite distances, sorted"
@@ -527,7 +527,7 @@ nxs_fw_tree_valid:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
 
 nxs_fw_tree_dist_negative:

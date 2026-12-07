@@ -4,7 +4,7 @@
 #
 # A sampler cannot be compared draw for draw; each entry draws independent
 # trees with fixed seeds (draw k uses seed k + 1) and compares a statistic
-# with its exact value. Runners: ../bindings/trees_random.py; oracle:
+# with its exact value. Runners: the candidate's adapter; oracle:
 # trees_random_definition_oracle.py (Kirchhoff's effective resistances and the
 # transfer-current determinants of the spanning tree process, Burton and
 # Pemantle 1993; exhaustive enumeration of the trees of the
@@ -13,7 +13,7 @@
 # Disconnected and directed networks have no random spanning tree: the runners
 # return nothing and the oracle likewise.
 #
-# Engine options:
+# Candidate options:
 #   fn        random_spanning_tree
 #   stat      valid | edge_freq | pair_freq | chi_square
 #   weighted  edge weights as conductances (default false)
@@ -73,7 +73,7 @@ rst_pair_freq_weighted:
 rst_chi_square:
   params: {fn: random_spanning_tree, stat: chi_square, draws: 100000}
   applies_to: undirected
-  # The engine side is the p-value of Pearson's goodness-of-fit test of
+  # The candidate side is the p-value of Pearson's goodness-of-fit test of
   # 100000 drawn trees against all enumerated trees; it must be at least
   # 1e-4. (chi2 / df against 1 with a fixed tolerance failed by chance on
   # networks with few trees, where its standard deviation is sqrt(2 / df).)

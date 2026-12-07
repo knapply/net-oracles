@@ -4,13 +4,13 @@
 #
 # Undefined values (NaN) are written as empty lines, so they match only
 # undefined values. Fixtures have no node attributes, so attributes come
-# from deterministic rules named in the engine spec (bindings/
-# spectral.py, `node_rule`): mod3 = v mod 3, id = v, mod3plus1 =
+# from deterministic rules named in oracles/tool_common.py
+# (`node_rule`): mod3 = v mod 3, id = v, mod3plus1 =
 # (v mod 3) + 1, num7 = 7v mod 11, num3 = 3v mod 5, for 0-based node v.
 # The R oracles name nodes "n1", "n2", ... and attach these rules as node
 # attributes.
 #
-# Engine options beyond the common keys:
+# Candidate options beyond the common keys:
 #   alpha_fraction, exponent_fraction: the parameter is this fraction of
 #       1 / lambda_max for the adjacency matrix the measure uses; each
 #       oracle computes lambda_max itself.
@@ -53,7 +53,7 @@ pagerank:
         script skips these fixtures; on other graphs the tag declarations
         apply)
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the engine and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
       differs_when: [loops]
       reason: >-
@@ -70,7 +70,7 @@ pagerank:
         (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
         dangling nodes over y, so on fixtures with dangling nodes (sinks or
         isolates) its scores are not the stationary distribution of the Google
-        matrix the engine and NetworkX use. Elsewhere the two agree.
+        matrix the candidate and NetworkX use. Elsewhere the two agree.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -80,10 +80,10 @@ pagerank:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
-        the engine and NetworkX return.
+        the candidate and NetworkX return.
 
 pagerank_networkx:
   params: {fn: pagerank, damping: 0.85, loops: once}
@@ -98,7 +98,7 @@ pagerank_networkx:
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
     networkit:
       call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
@@ -109,13 +109,13 @@ pagerank_networkx:
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the engine and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
@@ -126,7 +126,7 @@ pagerank_networkx:
         (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
         dangling nodes over y, so on fixtures with dangling nodes (sinks or
         isolates) its scores are not the stationary distribution of the Google
-        matrix the engine and NetworkX use. Elsewhere the two agree.
+        matrix the candidate and NetworkX use. Elsewhere the two agree.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -136,10 +136,10 @@ pagerank_networkx:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
-        the engine and NetworkX return.
+        the candidate and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
 
@@ -156,14 +156,14 @@ pagerank_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     igraph:
       call: "igraph::page_rank(g, damping = 0.85, weights = E(g)$weight)$vector"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkx:
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
@@ -171,19 +171,19 @@ pagerank_weighted:
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(G, weight = 'weight', tol = 1e-14)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=w)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkit:
       call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
@@ -195,7 +195,7 @@ pagerank_weighted:
         The entry counts an undirected self-loop twice (loops: twice);
         NetworKit counts it once.
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the engine and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-14, max_iter = 100000)"
       differs_when: [loops]
       reason: >-
@@ -204,7 +204,7 @@ pagerank_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(W)"
@@ -215,17 +215,17 @@ pagerank_weighted:
         (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
         dangling nodes over y, so on fixtures with dangling nodes (sinks or
         isolates) its scores are not the stationary distribution of the Google
-        matrix the engine and NetworkX use. Elsewhere the two agree.
+        matrix the candidate and NetworkX use. Elsewhere the two agree.
     graphblas:
       call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
-        the engine and NetworkX return.
+        the candidate and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
 
@@ -241,7 +241,7 @@ pagerank_personalized:
     pyigraph:
       call: "python-igraph: g.personalized_pagerank( damping=0.85, weights=None, reset=node_rule(\"mod3plus1\", n))"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the engine and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
       differs_when: [loops]
       reason: >-
@@ -256,7 +256,7 @@ pagerank_personalized:
         (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
         dangling nodes over y, so on fixtures with dangling nodes (sinks or
         isolates) its scores are not the stationary distribution of the Google
-        matrix the engine and NetworkX use. Elsewhere the two agree.
+        matrix the candidate and NetworkX use. Elsewhere the two agree.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -266,10 +266,10 @@ pagerank_personalized:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
-        the engine and NetworkX return.
+        the candidate and NetworkX return.
 
 pagerank_personalized_networkx:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, loops: once}
@@ -284,16 +284,16 @@ pagerank_personalized_networkx:
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-14)"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the engine and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
@@ -304,7 +304,7 @@ pagerank_personalized_networkx:
         (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
         dangling nodes over y, so on fixtures with dangling nodes (sinks or
         isolates) its scores are not the stationary distribution of the Google
-        matrix the engine and NetworkX use. Elsewhere the two agree.
+        matrix the candidate and NetworkX use. Elsewhere the two agree.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -314,10 +314,10 @@ pagerank_personalized_networkx:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
-        the engine and NetworkX return.
+        the candidate and NetworkX return.
 
 pagerank_uniform_dangling:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, dangling: uniform, loops: once}
@@ -332,16 +332,16 @@ pagerank_uniform_dangling:
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-14)"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the engine and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14)"
     graphblas:
       call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')"
@@ -349,10 +349,10 @@ pagerank_uniform_dangling:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
-        the engine and NetworkX return.
+        the candidate and NetworkX return.
 
 pagerank_undirected:
   params: {fn: pagerank, damping: 0.85, directed: false, loops: twice}
@@ -362,7 +362,7 @@ pagerank_undirected:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setDirected(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
       differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir, weighted_dir]
-      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge (PageRank on the union graph reproduces it to 1e-16); the engine's undirected reading counts each arc. The symmetric reading reproduces Gephi (convention check) except on multi_loops_dir, which also has the loop defect of pagerank."
+      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge (PageRank on the union graph reproduces it to 1e-16); the candidate's undirected reading counts each arc. The symmetric reading reproduces Gephi (convention check) except on multi_loops_dir, which also has the loop defect of pagerank."
     definition:
       call: "as pagerank on the network with directions ignored"
     igraph:
@@ -406,14 +406,14 @@ katz_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkx:
       call: "nx.katz_centrality_numpy(G, alpha, weight = 'weight')"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     rustworkx:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, weight_fn = float, max_iter = 100000, tol = 1e-14)"
@@ -518,8 +518,8 @@ bonacich_sna:
       note: >-
         sna solves the linear system with a dense LU factorization whose
         rounding leaves about 2e-14 on scores that are zero in exact
-        arithmetic (113 nodes, 2519 edges, saved fuzz case: engine 1.8e-15,
-        sna 2.2e-14); the engine solves with its own routine and the two
+        arithmetic (113 nodes, 2519 edges, saved fuzz case: candidate 1.8e-15,
+        sna 2.2e-14); the candidate solves with its own routine and the two
         agree to 5e-12 (relative) elsewhere. Oracle rounding noise, so the
         absolute tolerance for this tool is 1e-12.
 
@@ -551,7 +551,7 @@ bonacich_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W)) on the graph with its weight attribute"
@@ -560,13 +560,13 @@ bonacich_weighted:
         igraph::power_centrality has no weights argument and reads the graph
         as edge counts: on a graph carrying a weight attribute it returns the
         unweighted scores (checked: identical with and without the attribute),
-        while sna::bonpow reads the matrix values and agrees with the engine.
+        while sna::bonpow reads the matrix values and agrees with the candidate.
     sna:
       call: "sna::bonpow(W, gmode, diag = FALSE, exponent = 0.5 / lambda_max(W)) on the valued matrix"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
 
 bonacich_weighted_negative:
@@ -580,7 +580,7 @@ bonacich_weighted_negative:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = -0.5 / lambda_max(W)) on the graph with its weight attribute"
@@ -589,13 +589,13 @@ bonacich_weighted_negative:
         igraph::power_centrality has no weights argument and reads the graph
         as edge counts: on a graph carrying a weight attribute it returns the
         unweighted scores (checked: identical with and without the attribute),
-        while sna::bonpow reads the matrix values and agrees with the engine.
+        while sna::bonpow reads the matrix values and agrees with the candidate.
     sna:
       call: "sna::bonpow(W, gmode, diag = FALSE, exponent = -0.5 / lambda_max(W)) on the valued matrix"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
 
 bonacich_weighted_rescale:
@@ -609,7 +609,7 @@ bonacich_weighted_rescale:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the graph with its weight attribute"
@@ -618,13 +618,13 @@ bonacich_weighted_rescale:
         igraph::power_centrality has no weights argument and reads the graph
         as edge counts: on a graph carrying a weight attribute it returns the
         unweighted scores (checked: identical with and without the attribute),
-        while sna::bonpow reads the matrix values and agrees with the engine.
+        while sna::bonpow reads the matrix values and agrees with the candidate.
     sna:
       call: "sna::bonpow(W, gmode, diag = FALSE, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the valued matrix"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
 
 hits_authorities:
@@ -635,7 +635,7 @@ hits_authorities:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority' (oracles/system/gephi/Oracle.java)"
       differs_when: [directed, undirected]
-      reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the engine scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the engine's value is undefined. A convention check holds on every fixture with edges."
+      reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
     definition:
       call: "leading eigenvector of A^T A by dense eigendecomposition, largest 1; no answer when the leading eigenvalue is repeated"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
@@ -643,28 +643,28 @@ hits_authorities:
         Several blocks of the hub-authority graph share the largest
         singular value (bipartite or disconnected networks, and the directed
         cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the engine returns the limit of
+        depends on the starting vector. the candidate returns the limit of
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::authority_score(g, weights = NA)$vector"
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
-        Without ties the scores are undefined (the engine NaN, igraph fills in
+        Without ties the scores are undefined (the candidate NaN, igraph fills in
         values). When several blocks of the hub-authority graph share the
         largest singular value (bipartite or disconnected networks, and
         symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the engine
+        leading eigenvector is not unique and depends on the start; the candidate
         returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
         hits() does.
     pyigraph:
       call: "python-igraph: gu.authority_score(scale=True)"
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
-        Without ties the scores are undefined (the engine NaN, igraph fills in
+        Without ties the scores are undefined (the candidate NaN, igraph fills in
         values). When several blocks of the hub-authority graph share the
         largest singular value (bipartite or disconnected networks, and
         symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the engine
+        leading eigenvector is not unique and depends on the start; the candidate
         returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
         hits() does.
 
@@ -676,7 +676,7 @@ hits_hubs:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub' (oracles/system/gephi/Oracle.java)"
       differs_when: [directed, undirected]
-      reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the engine scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the engine's value is undefined. A convention check holds on every fixture with edges."
+      reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
     definition:
       call: "A times the leading eigenvector of A^T A, largest 1; no answer when the leading eigenvalue is repeated"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
@@ -684,28 +684,28 @@ hits_hubs:
         Several blocks of the hub-authority graph share the largest
         singular value (bipartite or disconnected networks, and the directed
         cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the engine returns the limit of
+        depends on the starting vector. the candidate returns the limit of
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::hub_score(g, weights = NA)$vector"
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
-        Without ties the scores are undefined (the engine NaN, igraph fills in
+        Without ties the scores are undefined (the candidate NaN, igraph fills in
         values). When several blocks of the hub-authority graph share the
         largest singular value (bipartite or disconnected networks, and
         symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the engine
+        leading eigenvector is not unique and depends on the start; the candidate
         returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
         hits() does.
     pyigraph:
       call: "python-igraph: gu.hub_score(scale=True)"
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
-        Without ties the scores are undefined (the engine NaN, igraph fills in
+        Without ties the scores are undefined (the candidate NaN, igraph fills in
         values). When several blocks of the hub-authority graph share the
         largest singular value (bipartite or disconnected networks, and
         symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the engine
+        leading eigenvector is not unique and depends on the start; the candidate
         returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
         hits() does.
 
@@ -721,7 +721,7 @@ hits_authorities_networkx:
         Several blocks of the hub-authority graph share the largest
         singular value (bipartite or disconnected networks, and the directed
         cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the engine returns the limit of
+        depends on the starting vector. the candidate returns the limit of
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     networkx:
       call: "nx.hits(G, normalized = True)[1] on the summed adjacency matrix"
@@ -733,7 +733,7 @@ hits_authorities_networkx:
       note: >-
           NetworkX's power iteration stops at its own tolerance and leaves
           rounding residue of about 6e-14 on entries that are exactly zero
-          (the engine returns 0); the absolute tolerance of 1e-12 for this
+          (the candidate returns 0); the absolute tolerance of 1e-12 for this
           tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
@@ -741,7 +741,7 @@ hits_authorities_networkx:
         When the leading singular value of A is repeated (bipartite or
         disconnected networks, symmetric ones such as the directed cycle) hub
         and authority vectors are not unique. rustworkx iterates A^T A from
-        uniform authorities; the engine, like NetworkX, takes the limit from h
+        uniform authorities; the candidate, like NetworkX, takes the limit from h
         = 1, so the two land on different vectors of the same eigenspace.
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge.
@@ -764,7 +764,7 @@ hits_authorities_networkx:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         Without edges it returns 0 for every node, where hubs and authorities
         are undefined (0/0).
 
@@ -780,7 +780,7 @@ hits_hubs_networkx:
         Several blocks of the hub-authority graph share the largest
         singular value (bipartite or disconnected networks, and the directed
         cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the engine returns the limit of
+        depends on the starting vector. the candidate returns the limit of
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     networkx:
       call: "nx.hits(G, normalized = True)[0] on the summed adjacency matrix"
@@ -792,7 +792,7 @@ hits_hubs_networkx:
       note: >-
           NetworkX's power iteration stops at its own tolerance and leaves
           rounding residue of about 6e-14 on entries that are exactly zero
-          (the engine returns 0); the absolute tolerance of 1e-12 for this
+          (the candidate returns 0); the absolute tolerance of 1e-12 for this
           tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
@@ -800,7 +800,7 @@ hits_hubs_networkx:
         When the leading singular value of A is repeated (bipartite or
         disconnected networks, symmetric ones such as the directed cycle) hub
         and authority vectors are not unique. rustworkx iterates A^T A from
-        uniform authorities; the engine, like NetworkX, takes the limit from h
+        uniform authorities; the candidate, like NetworkX, takes the limit from h
         = 1, so the two land on different vectors of the same eigenspace.
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge.
@@ -823,7 +823,7 @@ hits_hubs_networkx:
       differs_on: [empty, single_node]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
         Without edges it returns 0 for every node, where hubs and authorities
         are undefined (0/0).
 
@@ -841,8 +841,8 @@ assortativity_degree:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
     homophily:
       call: "homophily::assort_degree(g)"
@@ -853,7 +853,7 @@ assortativity_degree:
       reason: >-
         homophily takes degrees from the row and column sums of the
         adjacency matrix, which count self-loops and parallel edges
-        differently from the degrees this engine and igraph use (an
+        differently from the degrees this candidate and igraph use (an
         undirected loop adds 2 to degree here). The networks agree when
         there are no loops or parallel edges.
     pyigraph:
@@ -863,8 +863,8 @@ assortativity_degree:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: assortativity_bin(A, 0 | 1), on
@@ -884,7 +884,7 @@ assortativity_degree:
       - two_triangles_isolate
       - weighted_dir
       reason: BCT returns NaN where the degree variance is zero (regular networks, a single node);
-        the engine returns no value there, so both are undefined. On directed networks BCT's assortativity_bin(A,
+        the candidate returns no value there, so both are undefined. On directed networks BCT's assortativity_bin(A,
         1) is close to but not equal to the Pearson correlation of out-degree at the source and
         in-degree at the target over the arcs (differences of 0.1% to 14% on the four directed
         random/weighted fixtures; cause not identified), and it cannot count loops or parallel
@@ -904,8 +904,8 @@ assortativity_degree_networkx:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
 
 assortativity_degree_undirected:
@@ -922,8 +922,8 @@ assortativity_degree_undirected:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
     pyigraph:
       call: "python-igraph: [g.assortativity_degree(directed=False)]"
@@ -932,8 +932,8 @@ assortativity_degree_undirected:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
 
 assortativity_degree_weighted:
@@ -951,8 +951,8 @@ assortativity_degree_weighted:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
 
 assortativity_nominal:
@@ -996,7 +996,7 @@ assortativity_nominal_networkx:
       differs_when: [edge_case]
       reason: >-
         Without edges the mixing matrix is empty and the coefficient is 0 / 0;
-        NetworkX returns 0, the engine and igraph return NaN.
+        NetworkX returns 0, the candidate and igraph return NaN.
 
 assortativity_modularity:
   params: {fn: assortativity_nominal, types: mod3, directed: true, loops: twice, normalized: false}
@@ -1108,7 +1108,7 @@ mixing_matrix_nodes:
         (3 nodes, groups v mod 3 putting every node alone in its group)
         homophily's node mixing table counts some ties twice (cause in
         homophily not identified); the definition oracle agrees with the
-        engine there, and other networks agree. symmetric_nodes covers the
+        candidate there, and other networks agree. symmetric_nodes covers the
         stars.
 
 mixing_matrix_nodes_out:
@@ -1191,10 +1191,10 @@ ei_index_node:
       differs_when: [directed, multi_edges, isolates, loops]
       reason: >-
         egor's comp_ei() counts alters, each neighbour once whatever the
-        number or direction of the ties to it, and no self-loop; the engine's
+        number or direction of the ties to it, and no self-loop; the candidate's
         node E-I index counts ties (each edge, in either direction,
         separately, a self-loop as an internal tie), and an ego without alters
-        has no value in egor where the engine reports undefined (-1).
+        has no value in egor where the candidate reports undefined (-1).
         Undirected fixtures without parallel edges or loops agree.
 
 ei_index_node_homophily:
@@ -1214,9 +1214,9 @@ ei_index_node_homophily:
         homophily reports no value for a node whose group has no other node
         present (an isolated node, either node of a two-node network, or a
         node of a small star under groups v mod 3, where every node of the
-        three is alone in its group); the engine reports its index from its
+        three is alone in its group); the candidate reports its index from its
         ties (or undefined without any). The definition oracle agrees with
-        the engine. Oracle quirk; symmetric_nodes covers the stars.
+        the candidate. Oracle quirk; symmetric_nodes covers the stars.
 
 group_shares:
   params: {fn: group_shares, groups: mod3}
@@ -1255,7 +1255,7 @@ pagerank_networkx_damping_095:
         The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
         error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the engine by 1.8e-12 (2.1e-10).
+        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)"
 
 pagerank_weighted_networkx_damping_060:
@@ -1269,14 +1269,14 @@ pagerank_weighted_networkx_damping_060:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkx:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.6, weight = 'weight', tol = 1e-14)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
 
 pagerank_personalized_networkx_damping_030:
@@ -1312,12 +1312,12 @@ katz_alpha_080_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkx:
       call: "nx.katz_centrality_numpy(G, alpha = 0.8 / lambda_max, weight = 'weight')"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.

@@ -3,13 +3,13 @@
 # bibliographic coupling, partition quality (coverage, performance), and the
 # motif census. Format: see ../README.md; runners, encodings and derived
 # inputs (the attribute of node v is v % 3, the block of node v is v % 3) in
-# ../bindings/descriptive_more.py. Undefined values are -999.
+# the candidate's adapter. Undefined values are -999.
 #
 # Where NetworkX has the measure (partition quality, the triad census behind
 # the directed motif sizes) its function is the reference. Elsewhere the
 # NetworkX oracle builds the same quantity from NetworkX graph operations and
 # numpy/scipy (to_undirected, common_neighbors, degree_histogram, adjacency
-# matrices, entropy), a computation independent of the engine's. The
+# matrices, entropy), a computation independent of the candidate's. The
 # definition oracles evaluate each formula by enumeration over the edge list
 # in exact fractions. sna and igraph implement several of these (dyad
 # census, motifs, symmetrize, Krackhardt dimensions); their oracles are
@@ -92,16 +92,16 @@ krackhardt_dimensions:
       reason: >-
         Three conventions differ. Hierarchy: sna documents it as the share of
         asymmetric dyads among the non-null dyads of the reachability graph
-        (each mutual dyad counts once); the engine counts reachable ordered
+        (each mutual dyad counts once); the candidate counts reachable ordered
         pairs, so a mutually reachable dyad weighs twice (asymmetric / (asymmetric
         + 2 mutual) against sna's asymmetric / (asymmetric + mutual)); the two are
         equal when every dyad is asymmetric or none is, and a strongly connected
         network gives 0 in both. Efficiency: with more than one weak component
         (isolated nodes count as components) sna's value differs from the
-        engine's, which measures the arcs against the n - c an out-forest needs
+        candidate's, which measures the arcs against the n - c an out-forest needs
         (sna returns NaN on the edgeless network and 0 on two triangles and an
-        isolate, where the engine gives 1 and 0.789). Connectedness of a
-        single node: sna gives 1, the engine NaN (no pair to be connected).
+        isolate, where the candidate gives 1 and 0.789). Connectedness of a
+        single node: sna gives 1, the candidate NaN (no pair to be connected).
 
 krackhardt_lubness:
   params: {fn: krackhardt_dimensions, part: lubness}
@@ -120,13 +120,13 @@ krackhardt_lubness:
         sna on every digraph of 3 and 4 nodes and 1,500 random ones of 5 to 8.
         The difference is the least upper bound. sna's help page defines it as
         an upper bound lying on a path from every upper bound to both nodes,
-        which is the upper bound every other one reaches (the engine's rule).
+        which is the upper bound every other one reaches (the candidate's rule).
         The values sna returns follow a different rule, the upper bound that
         reaches every other upper bound (the most distant one): on all 5,660
         digraphs that were run its counts equal that rule exactly, and its
         counts differ from the documented rule on 341. Example: arcs 0 -> 1,
         2 -> 0, 3 -> 0 on 4 nodes: the pair (0, 1) has the upper bounds 0, 2 and
-        3 and 0 is the one all reach; the engine counts 1 violation (score 2/3),
+        3 and 0 is the one all reach; the candidate counts 1 violation (score 2/3),
         sna 2 (score 1/3). Networks in which every node reaches every other
         (and every undirected network) are not affected.
 
@@ -181,7 +181,7 @@ symmetrize_min:
       differs_when: [directed]
       reason: >-
         igraph combines the weights of the edges between a pair that exist
-        (a tie with one direction keeps that weight), where the engine reads
+        (a tie with one direction keeps that weight), where the candidate reads
         the missing direction as 0 and combines a with 0: min and product
         leave no tie, and mean halves the weight. Undirected networks have both
         entries equal and agree.
@@ -206,7 +206,7 @@ symmetrize_mean:
       differs_when: [directed]
       reason: >-
         igraph combines the weights of the edges between a pair that exist
-        (a tie with one direction keeps that weight), where the engine reads
+        (a tie with one direction keeps that weight), where the candidate reads
         the missing direction as 0 and combines a with 0: min and product
         leave no tie, and mean halves the weight. Undirected networks have both
         entries equal and agree.
@@ -222,7 +222,7 @@ symmetrize_product:
       differs_when: [directed]
       reason: >-
         igraph combines the weights of the edges between a pair that exist
-        (a tie with one direction keeps that weight), where the engine reads
+        (a tie with one direction keeps that weight), where the candidate reads
         the missing direction as 0 and combines a with 0: min and product
         leave no tie, and mean halves the weight. Undirected networks have both
         entries equal and agree.
@@ -256,7 +256,7 @@ symmetrize_strong:
       call: "G.to_undirected(reciprocal=True) on the simple graph, weight 1"
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        The engine reads a tie as present when its summed weight is not 0, so
+        The candidate reads a tie as present when its summed weight is not 0, so
         parallel edges whose weights cancel (or a zero weight) leave no tie;
         NetworkX keeps every edge it is given.
     igraph:
@@ -275,7 +275,7 @@ symmetrize_weak:
       call: "G.to_undirected() on the simple graph, weight 1"
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        The engine reads a tie as present when its summed weight is not 0, so
+        The candidate reads a tie as present when its summed weight is not 0, so
         parallel edges whose weights cancel (or a zero weight) leave no tie;
         NetworkX keeps every edge it is given.
     igraph:
@@ -294,9 +294,9 @@ dichotomize_ge:
       call: "sna::event2dichot(W, method = 'absolute', thresh = 2, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
       differs_when: [integer_weights, multi_edges]
       reason: >-
-        sna keeps the cells strictly above the threshold, the engine the cells
+        sna keeps the cells strictly above the threshold, the candidate the cells
         at least 2: a tie of weight exactly 2 (a pair of parallel edges, or an
-        integer weight) is kept by the engine only. Real weights equal to 2 do
+        integer weight) is kept by the candidate only. Real weights equal to 2 do
         not occur in the fixtures.
 
 dichotomize_lt:
@@ -327,7 +327,7 @@ dichotomize_density:
       differs_on: [multi_loops_dir, multi_loops_und, pair]
       reason: >-
         sna takes a quantile of all the cells of the matrix (the diagonal and
-        the absent ties included) and keeps those strictly above it; the engine
+        the absent ties included) and keeps those strictly above it; the candidate
         keeps whole weight levels from the largest down while the ties (loops
         excluded) stay within floor(0.3 x possible ties). The two give the same
         ties when the quantile falls on a weight level and no loop or tie of
@@ -380,7 +380,7 @@ partition_quality:
       undefined_when: [edgeless]
       undefined_reason: >-
         NetworkX divides by the number of edges and raises ZeroDivisionError
-        on a network without edges (the engine returns NaN).
+        on a network without edges (the candidate returns NaN).
 
 motif_census_3:
   params: {fn: motif_census, size: 3}

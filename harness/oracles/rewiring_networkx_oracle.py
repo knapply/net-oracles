@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for edge
 swaps, reference graphs, the small-world coefficients, and the rich-club
-coefficient (see ../bindings/rewiring.py for the contracts and encodings).
+coefficient (see the candidate's adapter for the contracts and encodings).
 
     python3 oracles/rewiring_networkx_oracle.py
 """

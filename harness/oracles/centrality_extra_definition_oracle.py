@@ -2,37 +2,37 @@
 """Golden values for the centrality variants computed directly from their
 definitions.
 
-This oracle shares no code or algorithmic strategy with the engine:
+This oracle shares no code or algorithmic strategy with the candidate:
 - shortest-path betweenness (for sources and targets, sampled, with
   endpoints, of edges), percolation centrality: exact distances by the
   Floyd-Warshall recurrence in rational arithmetic, path counts sigma by
   the recurrence over predecessors, and for every pair (s, t) the share
   sigma_sv sigma_vt / sigma_st of each node (sigma_su sigma_vt / sigma_st
-  of each arc) on a shortest path, summed pair by pair (the engine uses
+  of each arc) on a shortest path, summed pair by pair (the candidate uses
   Brandes' accumulation per source);
 - load centrality: for every pair (s, t) separately, a unit of flow
   pushed back from t to s and split equally among predecessors, in
-  rational arithmetic (the engine accumulates over all targets of a
+  rational arithmetic (the candidate accumulates over all targets of a
   source at once);
 - current-flow measures, resistance distance: the Moore-Penrose inverse of
   the Laplacian (numpy), the current of every edge for every pair, and the
-  throughput summed pair by pair (the engine sorts flow-matrix rows of a
+  throughput summed pair by pair (the candidate sorts flow-matrix rows of a
   Cholesky-based grounded inverse);
 - Kemeny's constant: the trace of the fundamental matrix minus 1 (the
-  engine uses eigenvalues); second-order centrality: one linear solve per
-  node for the mean first passage times, as published (the engine uses the
+  candidate uses eigenvalues); second-order centrality: one linear solve per
+  node for the mean first passage times, as published (the candidate uses the
   fundamental matrix);
-- communicability: scipy's matrix exponential (the engine uses an
+- communicability: scipy's matrix exponential (the candidate uses an
   eigendecomposition per component);
 - Laplacian centrality: the Laplacian energy before and after deleting each
-  node, from explicit matrices (the engine uses a closed form);
+  node, from explicit matrices (the candidate uses a closed form);
 - trophic levels: Gaussian elimination in rational arithmetic;
 - reaching centrality (unweighted): reachability and exact distances;
 - dispersion (undirected simple networks): the definition over pairs of
   common neighbors.
 
 Node sets, states, and sampled sources and pairs repeat
-bindings/centrality_extra.py. NaN is written as -999 and
+the candidate's adapter. NaN is written as -999 and
 infinity as -1000.
 
     python3 oracles/centrality_extra_definition_oracle.py

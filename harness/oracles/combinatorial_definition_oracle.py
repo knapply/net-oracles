@@ -2,7 +2,7 @@
 """Definition oracle for the combinatorial measures: brute-force
 enumeration from the published definitions (cliques grown one node at a
 time in increasing order; maxima over every clique). Shares no code with
-the engine. Inputs and encodings: ../bindings/combinatorial.py.
+the candidate. Inputs and encodings: the candidate's adapter.
 
     python3 oracles/combinatorial_definition_oracle.py
 """

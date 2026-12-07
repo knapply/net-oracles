@@ -5,7 +5,7 @@ centrality.
 
 NetworkX measures closeness and harmonic centrality on paths *to* a node
 in directed graphs, so the out-mode variants run on the reversed graph.
-Undefined values are written as -1, as the engine runner does.
+Undefined values are written as -1, as the candidate adapter does.
 
     python3 oracles/topography_networkx_oracle.py
 """

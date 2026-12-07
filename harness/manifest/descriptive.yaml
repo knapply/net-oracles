@@ -2,11 +2,11 @@
 # diameter, eccentricity, radius, reachability, cut points, and bridges.
 # Format: see ../README.md.
 #
-# Non-finite results are written as markers by the engine runner
-# (bindings/descriptive.py) and by every oracle: -999 for NaN
+# Non-finite results are written as markers by the candidate adapter
+# (the candidate's adapter) and by every oracle: -999 for NaN
 # (undefined) and -1000 for infinity. No measure here can take either value.
 #
-# Engine options beyond the common keys:
+# Candidate options beyond the common keys:
 #   mode        reciprocity: default | ratio | dyadic | correlation;
 #               paths: out | in | all.
 #   undefined   clustering coefficients that are 0 / 0: nan (igraph; left
@@ -97,7 +97,7 @@ reciprocity_correlation:
       undefined_on: [empty, complete5_dir]
       undefined_reason: >-
         Every tie between distinct nodes is absent (or present), so the
-        correlation is 0 / 0. This engine reports NaN; sna defines it as 1.
+        correlation is 0 / 0. This candidate reports NaN; sna defines it as 1.
         Not compared.
       differs_when: [edge_case]
       reason: >-
@@ -147,7 +147,7 @@ transitivity:
       differs_on:
       - multi_loops_und
       reason: JGraphT counts loops and parallel edges as extra neighbours/triangles in a pseudograph;
-        the engine uses simple neighbour sets.
+        the candidate uses simple neighbour sets.
       undefined_reason: ClusteringCoefficient.getGlobalClusteringCoefficient throws 'Graph must
         be undirected' on a directed graph.
       undefined_when:
@@ -163,7 +163,7 @@ transitivity:
       - weighted_dir
       reason: BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the engine takes the undirected neighbourhood. Undirected simple networks agree.
+        the candidate takes the undirected neighbourhood. Undirected simple networks agree.
 
 transitivity_networkx:
   params: {fn: transitivity, undefined: zero}
@@ -221,7 +221,7 @@ clustering_zero:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient (setDirected(false)), node column 'clustering' (oracles/system/gephi/Oracle.java)"
       differs_on: [multi_loops_dir, multi_loops_und]
-      reason: "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this engine and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir)."
+      reason: "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this candidate and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir)."
     definition:
       call: "as clustering, 0 below two neighbors"
     networkx:
@@ -237,7 +237,7 @@ clustering_zero:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
     bctpy:
       call: "bct.clustering_coef_bu(A binary, no diagonal)"
     jgrapht:
@@ -250,16 +250,16 @@ clustering_zero:
       - real_weights_dir
       - weighted_dir
       reason: JGraphT's local clustering on a directed graph counts ordered pairs of neighbours
-        (denominator k(k-1) per arc direction), while the engine, like NetworkX and igraph, treats
+        (denominator k(k-1) per arc direction), while the candidate, like NetworkX and igraph, treats
         the neighbourhood as undirected; on a pseudograph JGraphT also counts loops and parallel
-        edges, while the engine uses simple neighbour sets. Values agree whenever every arc is
+        edges, while the candidate uses simple neighbour sets. Values agree whenever every arc is
         reciprocated (complete5_dir).
     boost:
       call: Boost Graph Library clustering_coefficient(g, v) (oracles/system/boost/oracle.cpp)
       differs_on:
       - multi_loops_und
       reason: BGL's clustering_coefficient counts parallel edges and loops as extra neighbours;
-        the engine uses simple neighbour sets.
+        the candidate uses simple neighbour sets.
       undefined_reason: BGL's clustering_coefficient, mean_clustering_coefficient and articulation_points
         are defined for undirected graphs only; the driver does not call them on directed input.
       undefined_when:
@@ -275,7 +275,7 @@ clustering_zero:
       - weighted_dir
       reason: BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the engine takes the undirected neighbourhood. Undirected simple networks agree.
+        the candidate takes the undirected neighbourhood. Undirected simple networks agree.
 
 average_clustering:
   params: {fn: average_clustering, weighting: none, undefined: nan}
@@ -285,7 +285,7 @@ average_clustering:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getAverageClusteringCoefficient() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
       differs_on: [multi_loops_dir, multi_loops_und]
-      reason: "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this engine and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir)."
+      reason: "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this candidate and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir)."
     definition:
       call: "mean local coefficient over nodes with at least two neighbors (NaN if none)"
     igraph:
@@ -307,7 +307,7 @@ average_clustering_zero:
       undefined_when: [null_graph]
       undefined_reason: >-
         The null graph has no nodes to average over; igraph returns 0, the
-        engine reports undefined.
+        candidate reports undefined.
     pyigraph:
       call: "python-igraph: [su.transitivity_avglocal_undirected(mode=\"zero\")]"
     networkit:
@@ -327,16 +327,16 @@ average_clustering_zero:
       - real_weights_dir
       - weighted_dir
       reason: JGraphT's local clustering on a directed graph counts ordered pairs of neighbours
-        (denominator k(k-1) per arc direction), while the engine, like NetworkX and igraph, treats
+        (denominator k(k-1) per arc direction), while the candidate, like NetworkX and igraph, treats
         the neighbourhood as undirected; on a pseudograph JGraphT also counts loops and parallel
-        edges, while the engine uses simple neighbour sets. Values agree whenever every arc is
+        edges, while the candidate uses simple neighbour sets. Values agree whenever every arc is
         reciprocated (complete5_dir).
     boost:
       call: Boost Graph Library mean_clustering_coefficient (oracles/system/boost/oracle.cpp)
       differs_on:
       - multi_loops_und
       reason: BGL's clustering_coefficient counts parallel edges and loops as extra neighbours;
-        the engine uses simple neighbour sets.
+        the candidate uses simple neighbour sets.
       undefined_reason: BGL's mean_clustering_coefficient is defined for undirected graphs only;
         the driver does not call it on directed input.
       undefined_when:
@@ -352,7 +352,7 @@ average_clustering_zero:
       - weighted_dir
       reason: BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the engine takes the undirected neighbourhood. Undirected simple networks agree.
+        the candidate takes the undirected neighbourhood. Undirected simple networks agree.
 
 clustering_barrat:
   params: {fn: clustering, weighting: barrat, undefined: nan}
@@ -367,7 +367,7 @@ clustering_barrat:
       differs_when: [loops]
       reason: >-
         Self-loops: a node whose only tie is a loop has no pair of distinct
-        neighbours, so the engine reports it undefined; igraph counts the loop
+        neighbours, so the candidate reports it undefined; igraph counts the loop
         in the strength and degree and reports a number (2 for one loop of
         weight 1).
     pyigraph:
@@ -375,7 +375,7 @@ clustering_barrat:
       differs_when: [loops]
       reason: >-
         Self-loops: a node whose only tie is a loop has no pair of distinct
-        neighbours, so the engine reports it undefined; python-igraph reports
+        neighbours, so the candidate reports it undefined; python-igraph reports
         0.
     tnet:
       call: "tnet::clustering_local_w(net, measure = 'am')"
@@ -614,7 +614,7 @@ diameter:
       undefined_reason: >-
         bctpy's charpath() keeps unreachable pairs in the eccentricities and
         the diameter (reported as 1e20) even with include_infinite = False,
-        which only drops them from the characteristic path length; the engine
+        which only drops them from the characteristic path length; the candidate
         ignores unreachable pairs.
     published:
       call: diameter as reported (karate 5, kite 4)
@@ -633,7 +633,7 @@ diameter:
       - two_triangles_isolate
       - weighted_dir
       reason: 'JGraphT''s GraphMeasurer returns Infinity when some node cannot reach another;
-        the engine reports the longest finite shortest path (unconnected: true). Fixtures listed
+        the candidate reports the longest finite shortest path (unconnected: true). Fixtures listed
         are not (strongly) connected.'
     boost:
       call: Boost Graph Library radius_and_diameter().second (oracles/system/boost/oracle.cpp)
@@ -647,7 +647,7 @@ diameter:
       - two_triangles_isolate
       - weighted_dir
       reason: 'BGL''s radius_and_diameter gives DBL_MAX when some node cannot reach another; the
-        engine reports the longest finite shortest path (unconnected: true). Listed fixtures are
+        candidate reports the longest finite shortest path (unconnected: true). Listed fixtures are
         not (strongly) connected.'
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath(distance_bin(A), 0, 0)
@@ -656,7 +656,7 @@ diameter:
       - empty
       - single_node
       reason: charpath gives NaN where no node reaches another (empty and one-node networks);
-        the engine returns 0.
+        the candidate returns 0.
 
 diameter_connected:
   params: {fn: diameter, mode: out, unconnected: false}
@@ -712,7 +712,7 @@ diameter_weighted:
       undefined_reason: >-
         bctpy's charpath() keeps unreachable pairs in the eccentricities and
         the diameter (reported as 1e20) even with include_infinite = False,
-        which only drops them from the characteristic path length; the engine
+        which only drops them from the characteristic path length; the candidate
         ignores unreachable pairs.
 
 eccentricity:
@@ -745,7 +745,7 @@ eccentricity:
       undefined_reason: >-
         bctpy's charpath() keeps unreachable pairs in the eccentricities
         (reported as 1e20) even with include_infinite = False, which only drops
-        them from the characteristic path length; the engine ignores
+        them from the characteristic path length; the candidate ignores
         unreachable pairs. Directed fixtures are not passed: this variant (mode
         'all') reads them as undirected, which charpath() does not do.
     jgrapht:
@@ -763,7 +763,7 @@ eccentricity:
       - two_triangles_isolate
       - weighted_dir
       reason: JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that
-        cannot reach every other node; the engine's eccentricity and radius here are in mode 'all'
+        cannot reach every other node; the candidate's eccentricity and radius here are in mode 'all'
         (direction ignored) and over reachable nodes. Fixtures listed are directed or not connected.
     boost:
       call: Boost Graph Library all_eccentricities (oracles/system/boost/oracle.cpp)
@@ -779,7 +779,7 @@ eccentricity:
       - two_triangles_isolate
       - weighted_dir
       reason: BGL's all_eccentricities and radius_and_diameter follow edge direction and give
-        DBL_MAX for a node that cannot reach every other node; the engine's eccentricity and radius
+        DBL_MAX for a node that cannot reach every other node; the candidate's eccentricity and radius
         here are in mode 'all' (direction ignored) over reachable nodes. Listed fixtures are directed
         or not connected.
     bct:
@@ -798,7 +798,7 @@ eccentricity:
       - two_triangles_isolate
       - weighted_dir
       reason: charpath(distance_bin(A), 0, 0) takes the longest finite distance and gives NaN
-        to a node that reaches nobody; on directed networks it follows edge direction (the engine's
+        to a node that reaches nobody; on directed networks it follows edge direction (the candidate's
         mode here ignores it).
 
 eccentricity_out:
@@ -821,14 +821,14 @@ eccentricity_out:
         (oracles/system/jgrapht/Oracle.java)'
       differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, weighted_dir]
       reason: JGraphT's GraphMeasurer returns Infinity for a node that cannot reach every other
-        node along arcs; the engine returns the longest finite distance. The listed fixtures are
+        node along arcs; the candidate returns the longest finite distance. The listed fixtures are
         the directed ones that are not strongly connected (agreement on the other four).
     boost:
       call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths
         (oracles/system/boost/oracle.cpp)
       differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, weighted_dir]
       reason: BGL's all_eccentricities gives DBL_MAX for a node that cannot reach every other
-        node along arcs; the engine returns the longest finite distance. The listed fixtures are
+        node along arcs; the candidate returns the longest finite distance. The listed fixtures are
         the directed ones that are not strongly connected (agreement on the other four).
 
 eccentricity_weighted:
@@ -862,7 +862,7 @@ radius:
       undefined_reason: >-
         bctpy's charpath() keeps unreachable pairs in the eccentricities
         (reported as 1e20) even with include_infinite = False, which only drops
-        them from the characteristic path length; the engine ignores
+        them from the characteristic path length; the candidate ignores
         unreachable pairs. The radius is the smallest of those eccentricities.
         Directed fixtures are not passed (mode 'all').
     jgrapht:
@@ -878,7 +878,7 @@ radius:
       - two_triangles_isolate
       - weighted_dir
       reason: JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that
-        cannot reach every other node; the engine's eccentricity and radius here are in mode 'all'
+        cannot reach every other node; the candidate's eccentricity and radius here are in mode 'all'
         (direction ignored) and over reachable nodes. Fixtures listed are directed or not connected.
     boost:
       call: Boost Graph Library radius_and_diameter().first (oracles/system/boost/oracle.cpp)
@@ -893,7 +893,7 @@ radius:
       - two_triangles_isolate
       - weighted_dir
       reason: BGL's all_eccentricities and radius_and_diameter follow edge direction and give
-        DBL_MAX for a node that cannot reach every other node; the engine's eccentricity and radius
+        DBL_MAX for a node that cannot reach every other node; the candidate's eccentricity and radius
         here are in mode 'all' (direction ignored) over reachable nodes. Listed fixtures are directed
         or not connected.
     bct:
@@ -910,7 +910,7 @@ radius:
       - two_triangles_isolate
       - weighted_dir
       reason: charpath's radius is the minimum eccentricity over nodes that reach at least one
-        other, so isolated nodes are ignored (the engine counts them as 0), NaN when no node reaches
+        other, so isolated nodes are ignored (the candidate counts them as 0), NaN when no node reaches
         another; it follows edge direction on directed networks.
 
 reachability:
@@ -1009,7 +1009,7 @@ bridges:
       differs_when: [multi_edges]
       reason: >-
         Two parallel edges between the same nodes are never a bridge for the
-        engine (removing one leaves the other); rx.bridges() reads the
+        candidate (removing one leaves the other); rx.bridges() reads the
         multigraph as a simple graph and reports the pair as a bridge.
 
 # ---- parameter values other than the defaults (second audit) -----------------

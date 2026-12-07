@@ -33,7 +33,7 @@ def binary(fx):
 
 
 def symmetric(fx):
-    """The undirected binary reading (the engine's reading of a directed
+    """The undirected binary reading (the candidate's reading of a directed
     network for clustering and transitivity)."""
     a = binary(fx)
     return np.maximum(a, a.T)
@@ -91,7 +91,7 @@ def compute(variant: str, spec: dict, fx):
         return [float(bct.transitivity_bu(symmetric(fx)))]
     if fn == "dm_index" and e["index"] == "global_efficiency":
         if wt:
-            # BCT reads weights as strengths (length 1 / w); the engine's
+            # BCT reads weights as strengths (length 1 / w); the candidate's
             # weights are lengths, so BCT gets their reciprocals.
             ln = lengths(fx)
             inv = np.divide(1.0, ln, out=np.zeros_like(ln), where=ln > 0)

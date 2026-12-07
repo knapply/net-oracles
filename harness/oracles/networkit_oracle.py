@@ -360,7 +360,7 @@ def compute(variant: str, spec: dict, fx):
         bc.run()
         return [tuple(sorted(c)) for c in bc.getComponents()]
     if fn == "group" and e["measure"] in ("degree", "closeness"):
-        # The standard group of bindings/resilience.py.
+        # The standard group of the candidate's adapter.
         group = list(range(min(3, max(1, n - 2))))
         mode = e.get("mode", "out")
         if mode == "all" and fx.directed:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-power iterations and the Google matrix (see ../bindings/nx_power.py).
+power iterations and the Google matrix (see the candidate's adapter).
 Fixtures with parallel edges are read as multigraphs; eigenvector and Katz
 centrality are not implemented for multigraphs (declared undefined).
 

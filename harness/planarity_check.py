@@ -1,6 +1,6 @@
 """Checkers for planar embeddings, Kuratowski certificates and straight-line
 drawings, shared by the planarity bindings and oracles (areas `planarity`).
-Pure Python, exact integer arithmetic, no engine and no tool code.
+Pure Python, exact integer arithmetic, no candidate and no tool code.
 
 An embedding is a rotation system: for every node the cyclic list of its
 neighbours (simple form) or of its darts (dart form: dart 2e is the source

@@ -1,14 +1,14 @@
 """Cases of the file formats added after the line formats of
 derived/io_formats.py (METIS, SNAP, KONECT, graph-tool binary, NCOL, LGL,
-adjacency matrices, CSV, TSPLIB, partitions and covers), shared by the engine
-runner (bindings/io_formats.py) and the oracles of manifest/io_formats.yaml.
+adjacency matrices, CSV, TSPLIB, partitions and covers), shared by the candidate
+runner (the candidate's adapter) and the oracles of manifest/io_formats.yaml.
 Each case is the text (or bytes) of a file, and the result of reading it is
 packed as in derived/io_formats.py (`pack`), or by `pack_partition` and
 `pack_cover` below.
 
 The cases live here (oracles/), not in derived/, because every file of derived/ is part of
 every oracle script's input hash: adding a case there would rerun all oracles.
-A changed case makes the engine entry disagree with its stale golden, which
+A changed case makes the candidate entry disagree with its stale golden, which
 `compare.py` reports as a failure, so a stale golden cannot pass.
 """
 

@@ -4,7 +4,7 @@
 # igraph's Graph.Isoclass(4, id, directed=True); the 19 classes that are not
 # weakly connected, which igraph reports as NaN, are omitted). Counts are of
 # induced subgraphs of the simple digraph (loops and parallel arcs ignored),
-# exact. Engine runner: ../bindings/descriptive_more.py (motif_census).
+# exact. Candidate adapter: the candidate's adapter (motif_census).
 #
 # The definition oracle enumerates every 4-subset and canonicalizes its arcs by
 # brute force over the 24 relabelings; python-igraph and R igraph run
