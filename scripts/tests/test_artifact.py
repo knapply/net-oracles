@@ -51,8 +51,10 @@ def good_zip():
 class FakeApi:
     """The REST answers of one run, one artifact and one job; `calls` records each path."""
 
-    def __init__(self, zip_bytes, run=None, digest=None, log=None, artifact=None):
+    def __init__(self, zip_bytes, run=None, digest=None, log=None, artifact=None, extra_jobs=None):
         self.zip = zip_bytes
+        # extra_jobs: [(job dict, log text, or None for a 404, or a Refused to raise)]
+        self.extra_jobs = extra_jobs or []
         self.run = {"id": RUN, "event": "push", "status": "completed", "conclusion": "success",
                     "path": ".github/workflows/packs.yml", "head_sha": "a" * 40,
                     "repository": {"id": RID, "full_name": REPO},
@@ -75,7 +77,8 @@ class FakeApi:
         if path.startswith(f"repos/{REPO}/actions/runs/{RUN}/artifacts?"):
             return {"artifacts": [self.artifact]}
         if path.startswith(f"repos/{REPO}/actions/runs/{RUN}/jobs?"):
-            return {"jobs": [{"id": JOB, "name": "pack"}]}
+            return {"jobs": [{"id": JOB, "name": "pack", "status": "completed", "conclusion": "success"}]
+                    + [j for j, _ in self.extra_jobs]}
         raise AssertionError(path)
 
     def raw(self, path):
@@ -84,6 +87,13 @@ class FakeApi:
             return self.log.encode()
         if path == f"repos/{REPO}/actions/artifacts/{ART}/zip":
             return self.zip
+        for job, text in self.extra_jobs:
+            if path == f"repos/{REPO}/actions/jobs/{job['id']}/logs":
+                if text is None:
+                    raise artifact.Refused("api", f"gh api {path}: gh: Not Found (HTTP 404)")
+                if isinstance(text, Exception):
+                    raise text
+                return text.encode()
         raise AssertionError(path)
 
     def downloaded(self):
@@ -314,6 +324,51 @@ class TestTheRule(unittest.TestCase):
                      "path: artifacts", "artifacts/cells-*.jsonl"):
             self.assertFalse(FORBIDDEN.search(text), text)
 
+
+
+def job(jid, name, conclusion="success", status="completed"):
+    return {"id": jid, "name": name, "status": status, "conclusion": conclusion}
+
+
+class TestJobsWithoutLog(FetchCase):
+    def digest(self):
+        return hashlib.sha256(good_zip()).hexdigest()
+
+    def test_skipped_job_is_not_read(self):
+        api = FakeApi(good_zip(), extra_jobs=[(job(9002, "update", conclusion="skipped"), None)])
+        r, err = self.fetch(api)
+        self.assertEqual(r["jobs_without_log"], [])
+        self.assertNotIn(f"repos/{REPO}/actions/jobs/9002/logs", api.calls)
+
+    def test_lost_log_accepted_when_api_digest_agrees(self):
+        api = FakeApi(good_zip(), artifact={"digest": "sha256:" + self.digest()},
+                      extra_jobs=[(job(9003, "sized-large", conclusion="failure"), None)])
+        r, err = self.fetch(api, allow_failed=False)
+        self.assertEqual(r["jobs_without_log"], ["sized-large"])
+        self.assertIn("sized-large", err)
+
+    def test_lost_log_refused_without_api_digest(self):
+        api = self.refused(FakeApi(good_zip(), extra_jobs=[(job(9003, "sized-large", conclusion="failure"), None)]),
+                           "log_missing")
+        self.assertFalse(api.downloaded())
+
+    def test_lost_log_refused_when_api_digest_differs(self):
+        self.refused(FakeApi(good_zip(), artifact={"digest": "sha256:" + "b" * 64},
+                             extra_jobs=[(job(9003, "sized-large", conclusion="failure"), None)]),
+                     "digest_mismatch")
+
+    def test_other_log_error_refused(self):
+        boom = artifact.Refused("api", "gh api x: HTTP 500 server error")
+        self.refused(FakeApi(good_zip(), artifact={"digest": "sha256:" + self.digest()},
+                             extra_jobs=[(job(9004, "r", conclusion="failure"), boom)]), "api")
+
+    def test_404_on_unfinished_job_refused(self):
+        self.refused(FakeApi(good_zip(), artifact={"digest": "sha256:" + self.digest()},
+                             extra_jobs=[(job(9005, "r", conclusion=None, status="in_progress"), None)]), "api")
+
+    def test_conflicting_digest_in_another_job_still_refused(self):
+        other = f"2026-12-06T10:00:00Z artifact-sha256 pack-x {'c' * 64}\n"
+        self.refused(FakeApi(good_zip(), extra_jobs=[(job(9006, "other"), other)]), "ambiguous_digest")
 
 if __name__ == "__main__":
     unittest.main()
