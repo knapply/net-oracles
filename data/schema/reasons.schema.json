@@ -26,7 +26,8 @@
      "reported-in-docs",
      "checked-convention",
      "checked-defect",
-     "checked-no-value"
+     "checked-no-value",
+     "not-judged"
     ]
    },
    "reason": {

@@ -1,0 +1,808 @@
+#!/usr/bin/env python3
+"""Cross-tool agreement: every tool's reference outputs judged against the
+definition oracle and the other tools on the fixtures of a released reference
+pack, and the `checked` states of data/capabilities.csv generated from those
+judged rows.
+
+    python3 scripts/agreement.py judge --pack FILE [--known DIR]     # write data/agreement/ and the checked states
+    python3 scripts/agreement.py check --pack FILE [--known DIR]     # fail if any of them is stale
+    python3 scripts/agreement.py trace                               # fail if a checked row has no judged row
+
+The pack is the one agreement/pin.toml names (tag, commit, sha256 of
+refpack-TAG.tar.zst): it is refused unless its sha256, PACK.json's tag and
+harness commit are the pinned ones, and every file is checked against
+FILES.sha256 (runner.references.open_pack). Nothing in the pack is run: the
+goldens are parsed as numbers.
+
+Sides. A row of the pack's rows.tsv is one (fixture, entry, oracle): a side.
+A side has a value when its class is not `undefined` and its golden file
+exists (the oracle `base/variant` reads entry `variant` of `base`, `lines`
+picks lines of it); its values are put in the entry's comparison mode
+(runner.references.mode_values), as the verify lane does for a candidate. A
+side declared undefined whose golden holds a finite value is
+`undefined_valued`: where the definition is declared undefined too, the pair
+is `value_vs_undefined` (the tool encodes an undefined value as a number: a
+convention); otherwise it is not compared.
+
+Pairs. Two sides of one (fixture, entry) are compared when both have values
+and their tools belong to different libraries (data/tools.json `library`;
+python-igraph against igraph would compare one library with itself). The
+tolerance of a pair is twice the looser of the two sides' tolerances, abs
+and rel apart: each side's tolerance bounds its distance from the value, so
+two sides within it may lie twice as far apart (the fuzz triage uses the
+same rule). The comparison is runner.judge.compare (NaN matches NaN only,
+equal infinities match); a `partial` side is compared where it publishes a
+value. Outcomes:
+
+    agree       equal within the pair's tolerance
+    vacuous     both vectors empty, or nothing published: no evidence
+    bound       either side is a one-sided bound (compare ge or le): not a value
+    documented  differ, and either side's row is documented (differs_when,
+                differs_on, pending_on)
+    known       differ, explained by a known disagreement key (--known, the
+                fuzz lane's fuzz/known/*.toml when present: entry, tool or *,
+                against, when) with its class and group
+    differs     differ, and nothing explains it
+
+Units. For each side of a tool (an entry of data/tools.json other than the
+definition) the unit (fixture, entry, tool) is settled from its pairs: against
+the definition oracle when the definition has a value there, else against the
+other sides.
+
+    agree       agrees with the definition; without one, with another side
+                (two documented sides agreeing with each other share a
+                convention: that is `convention`)
+    convention  differs, and the tool's own row is documented, or a known key
+                of class convention blames the tool
+    known_bug   differs, and a known key of class oracle_bug blames the tool
+                (or its script): no evidence either way
+    excluded    differs, and a known key of class harness, or `*`, explains it
+    unconfirmed differs only where the other side is documented or blamed
+    differs     differs, unexplained
+    vacuous, bound, alone (no other side with a value), undefined,
+    undefined_valued, notrun
+    outside     a differs_on or pending_on fixture that is not in the pack's
+                small corpus (the sized tier): listed, never judged
+
+A documented cell (differs_on or pending_on, not a tag) whose unit agrees is a
+stale waiver, as in the verify lane: listed in the summary and failing `check`
+unless agreement/stale_waivers.toml lists it for the manifest's owner.
+
+Measures. A unit belongs to the measure of its entry: the manifest's
+`params.fn` (with `:measure` when params has one, without a trailing `_valid`
+or `_check`) when that is a measure of data/measures.json, else `params.fn`
+alone when that is one, plus the variants data/conventions.json lists for the
+measure and tool; agreement/map.toml adds or removes (entry, tool) links where
+the public names differ (`[[map]]` entry, tool, measure; `[[skip]]` entry,
+tool, why).
+
+States. Per (measure, tool) over its units: a checked-defect row with its
+finding stays checked-defect while a difference is judged; any `differs` and
+the row is not checked; else any `convention` is checked-convention; else any
+`agree` is checked-agrees, unless the manifest documents a difference the lane
+does not judge (a documented unit that agrees, or has no judged pair, or lies
+outside the corpus; an undefined_valued unit): a checked state never
+contradicts the manifest. Else the row is not checked. comparisons_agreeing
+and comparisons_differing count the `agree` and the `convention` and `differs`
+units. A row
+that is not checked keeps a reported-in-docs row as it is; a checked row that
+loses its state becomes `not-judged`, with a reason naming its units. New
+(measure, tool) rows are added for measures of measures.json and tools of
+tools.json; a new non-agreeing row gets a generated reason.
+
+Outputs (data/agreement/): rows.csv, one judged pair per line; units.csv, one
+unit per line with its measure; summary.json, the pack, the known keys'
+digest, counts, stale waivers, and the canaries. Then data/capabilities.csv,
+data/reasons.json and data/imported.json. `trace` checks the committed files
+alone: every checked row of capabilities.csv must have a unit in units.csv of
+its measure and tool with the outcome its state claims (agree for
+checked-agrees; convention for checked-convention; convention or differs for
+checked-defect), and every unit of rows.csv's pairs must be there.
+
+Canaries. Before the outputs are written, faults are planted in real pairs
+and must come out at the exact outcome they were planted for: a value moved
+to twice the pair's tolerance (differs) and to half of it (agree), a zero
+tolerance value moved by one ulp (differs), a dropped value (differs), a
+NaN against a number (differs). A canary at any other outcome fails the run.
+
+Needs PyYAML and zstandard (packs/requirements.txt).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import csv
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from runner import judge as judgemod  # noqa: E402
+from runner import references as refs  # noqa: E402
+from runner.schema import Outcome  # noqa: E402
+
+PIN = ROOT / "agreement" / "pin.toml"
+MAP = ROOT / "agreement" / "map.toml"
+STALE = ROOT / "agreement" / "stale_waivers.toml"
+KNOWN = ROOT / "fuzz" / "known"
+DATA = ROOT / "data"
+OUT = DATA / "agreement"
+DEFINITION = "definition"
+ANY = "*"
+BOUNDS = ("ge", "le")
+KNOWN_CLASSES = ("oracle_bug", "convention", "harness")
+IMPORT_SCHEMA = 1
+COLUMNS = ["measure", "tool", "state", "api_names", "comparisons_agreeing", "comparisons_differing", "source"]
+NOT_JUDGED = "not-judged"
+# Unit outcomes with no judged comparison: a documented difference among them is not judged.
+UNJUDGED = ("alone", "vacuous", "bound", "notrun", "outside")
+# Unit outcomes each checked state needs one of, for `trace`.
+TRACE = {"checked-agrees": ("agree",), "checked-convention": ("convention",),
+         "checked-defect": ("convention", "differs"), "checked-no-value": ("undefined",)}
+
+
+# ------------------------------------------------------------------ inputs
+
+def load_pin(path: Path = PIN) -> dict:
+    pin = tomllib.loads(path.read_text())
+    for k, form in (("tag", r"\d{4}\.\d{2}\.\d+"), ("commit", r"[0-9a-f]{40}"), ("refpack_sha256", r"[0-9a-f]{64}")):
+        if not re.fullmatch(form, str(pin.get(k, ""))):
+            raise SystemExit(f"{path}: {k} {pin.get(k)!r} is not of the form {form}")
+    return pin
+
+
+def open_pinned(pack: Path, pin: dict, dest: str) -> str:
+    sha = refs._sha_file(pack)
+    refs.open_pack(str(pack), pin["refpack_sha256"], dest)
+    bad = refs.pin_problems(dest, pin, sha)
+    if bad:
+        raise SystemExit("pack refused: " + "; ".join(bad))
+    return dest
+
+
+def load_known(kdir: Path) -> tuple[dict, str]:
+    """{(entry, tool): [key records]} and a digest of the files read (empty when there are none)."""
+    out: dict = collections.defaultdict(list)
+    h = hashlib.sha256()
+    files = sorted(kdir.glob("*.toml")) if kdir.is_dir() else []
+    for p in files:
+        b = p.read_bytes()
+        h.update(p.name.encode() + b"\0" + hashlib.sha256(b).digest())
+        for r in tomllib.loads(b.decode()).get("key", []):
+            if r.get("class") not in KNOWN_CLASSES:
+                raise SystemExit(f"{p}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
+            out[(r["entry"], r["tool"])].append(dict(r, file=p.name))
+    return out, (h.hexdigest() if files else "")
+
+
+def load_map(path: Path = MAP) -> tuple[dict, dict]:
+    d = tomllib.loads(path.read_text()) if path.exists() else {}
+    links = {(m["entry"], m["tool"]): m["measure"] for m in d.get("map", [])}
+    skip = {(s["entry"], s["tool"]): s["why"] for s in d.get("skip", [])}
+    return links, skip
+
+
+def load_stale(path: Path = STALE) -> dict:
+    d = tomllib.loads(path.read_text()) if path.exists() else {}
+    return {(s["fixture"], s["entry"], s["oracle"]): s["why"] for s in d.get("cell", [])}
+
+
+def read_rows(refs_dir: str) -> list[dict]:
+    with open(os.path.join(refs_dir, "rows.tsv")) as f:
+        rs = list(csv.DictReader(f, delimiter="\t"))
+    for r in rs:
+        r["rel"], r["abs"] = float(r["rel"]), float(r["abs"])
+    return rs
+
+
+# --------------------------------------------------------------- judging
+
+def tools_info() -> tuple[dict, dict]:
+    tools = json.loads((DATA / "tools.json").read_text())
+    return {t["id"]: t["library"] for t in tools}, {t["id"]: t["name"] for t in tools}
+
+
+def base(oracle: str) -> str:
+    return oracle.split("/", 1)[0]
+
+
+def side_values(refs_dir: str, row: dict, spec: dict, cache: dict):
+    """The side's flat vector in the entry's mode, or None (no golden). A side declared undefined
+    is read too: a value where the definition declares none is a convention (settle_unit)."""
+    if row["golden"] == "-":
+        return None
+    path = os.path.join(refs_dir, row["golden"])
+    if path not in cache:
+        cache[path] = refs.parse_golden(path)
+    raw = cache[path]
+    if raw is None:
+        return None
+    o = (spec.get("oracles") or {}).get(row["oracle"]) or {}
+    vals = refs.lines_of(raw, o["lines"]) if "lines" in o else raw
+    return refs.mode_values(vals, spec.get("compare", "values"))
+
+
+def state_of_side(row: dict, v) -> str:
+    """values | notrun | undefined | undefined_valued (declared undefined, its golden has a finite value)."""
+    if row["class"] == "undefined":
+        return "undefined_valued" if v and any(math.isfinite(x) for x in v) else "undefined"
+    return "notrun" if v is None else "values"
+
+
+def pair_tol(a: dict, b: dict) -> dict:
+    return {"abs": 2 * max(a["abs"], b["abs"]), "rel": 2 * max(a["rel"], b["rel"])}
+
+
+def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
+    """(agree | vacuous | differs, detail) of two flat vectors; a partial side counts where it publishes."""
+    if pa or pb:
+        if len(va) == len(vb):
+            keep = [i for i in range(len(va)) if (not pa or va[i] == va[i]) and (not pb or vb[i] == vb[i])]
+            va, vb = [va[i] for i in keep], [vb[i] for i in keep]
+    if not va and not vb:
+        return "vacuous", ""
+    oc, detail = judgemod.compare(va, vb, [], dict(judgemod.DEFAULT_TOL, **tol))
+    return ("agree", "") if oc == Outcome.match else ("differs", f"{oc}: {detail}")
+
+
+def known_for(known: dict, entry: str, a: str, b: str, tags: set) -> list[dict]:
+    """Known keys explaining a disagreement of sides a and b (the fuzz triage's rule)."""
+    recs = []
+    for side, other in ((a, b), (b, a), (ANY, None)):
+        for r in known.get((entry, side), []):
+            if r in recs or ("when" in r and not set(r["when"]) & tags):
+                continue
+            if r.get("against") is None or other in r["against"]:
+                recs.append(r)
+    return recs
+
+
+def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, plant=None):
+    """[pair rows], {(fixture, entry): {oracle: side}}. `plant(pair, va, vb)` may return changed vectors."""
+    manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
+    fixtures = {}
+    for g in sorted({r["fixture"] for r in rows}):
+        with open(os.path.join(refs_dir, "fixtures", g, "meta.json")) as f:
+            m = json.load(f)
+        fixtures[g] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    by = collections.defaultdict(dict)
+    for r in rows:
+        by[(r["fixture"], r["entry"])][r["oracle"]] = r
+    cache: dict = {}
+    pairs, sides = [], {}
+    for (g, e), group in sorted(by.items()):
+        spec = manifest[e]
+        sd = {}
+        for o, r in sorted(group.items()):
+            ospec = (spec.get("oracles") or {}).get(o) or {}
+            v = side_values(refs_dir, r, spec, cache)
+            waiver = "cell" if (g in ospec.get("differs_on", []) or g in ospec.get("pending_on", [])) else (
+                "tag" if r["class"] == "documented" else "")
+            sd[o] = {"row": r, "values": v, "tool": base(o), "lib": library.get(base(o), base(o)),
+                     "partial": "partial" in r["flags"].split(";"), "waiver": waiver,
+                     "state": state_of_side(r, v)}
+        sides[(g, e)] = sd
+        dfn = sd.get(DEFINITION)
+        if dfn is not None and dfn["state"] in ("undefined", "undefined_valued"):
+            for o in sorted(sd):
+                if sd[o]["state"] == "undefined_valued" and sd[o]["lib"] != dfn["lib"]:
+                    a, b = sorted((o, DEFINITION))
+                    pairs.append({"fixture": g, "entry": e, "a": a, "b": b, "abs": 0.0, "rel": 0.0, "known": "",
+                                  "detail": f"{o} gives a value where both rows are declared undefined",
+                                  "outcome": "value_vs_undefined"})
+        have = [o for o in sorted(sd) if sd[o]["state"] == "values"]
+        for i, a in enumerate(have):
+            for b in have[i + 1:]:
+                A, B = sd[a], sd[b]
+                if A["lib"] == B["lib"]:
+                    continue
+                tol = pair_tol(A["row"], B["row"])
+                p = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"],
+                     "known": "", "detail": ""}
+                if A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS:
+                    p["outcome"] = "bound"
+                else:
+                    va, vb = A["values"], B["values"]
+                    if plant is not None:
+                        va, vb = plant(p, va, vb)
+                    oc, detail = compare_values(va, vb, A["partial"], B["partial"], tol)
+                    p["detail"] = detail
+                    if oc == "differs":
+                        recs = known_for(known, e, a, b, fixtures[g])
+                        if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
+                            oc = "documented"
+                        elif recs:
+                            oc = "known"
+                            p["known"] = ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))
+                    p["outcome"] = oc
+                pairs.append(p)
+    return pairs, sides
+
+
+def blamed(p: dict, tool_side: str) -> set[str]:
+    """Classes of the known keys of a pair that blame `tool_side` ('*' keys blame both)."""
+    out = set()
+    for k in filter(None, p["known"].split(";")):
+        t, c, _g = k.split(":")
+        if t == tool_side or t == ANY:
+            out.add(c if t != ANY else "harness")
+    return out
+
+
+def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
+    """(outcome, against) of side s of one (fixture, entry) from its pairs `mine`."""
+    S = sd[s]
+    if S["state"] == "undefined_valued":
+        if any(p["outcome"] == "value_vs_undefined" for p in mine):
+            return "convention", DEFINITION
+        return "undefined_valued", ""
+    if S["state"] != "values":
+        return S["state"], ""
+    mine = [p for p in mine if p["outcome"] != "value_vs_undefined"]
+    if not mine:
+        return "alone", ""
+    other = lambda p: p["b"] if p["a"] == s else p["a"]
+    dfn = [p for p in mine if other(p) == DEFINITION]
+    pool = dfn if dfn else mine
+    agree = [p for p in pool if p["outcome"] == "agree"]
+    if agree:
+        if not dfn and S["waiver"] and all(sd[other(p)]["row"]["class"] == "documented" for p in agree):
+            return "convention", ",".join(other(p) for p in agree)
+        return "agree", ",".join(other(p) for p in agree)
+    vals = [p for p in pool if p["outcome"] not in ("vacuous", "bound")]
+    if not vals:
+        return ("vacuous" if any(p["outcome"] == "vacuous" for p in pool) else "bound"), ""
+    against = ",".join(other(p) for p in vals)
+    classes = set()
+    for p in vals:
+        classes |= blamed(p, s)
+    if S["row"]["class"] == "documented" or "convention" in classes:
+        return "convention", against
+    if "oracle_bug" in classes:
+        return "known_bug", against
+    if "harness" in classes:
+        return "excluded", against
+    if all(p["outcome"] in ("documented", "known") for p in vals):
+        return "unconfirmed", against
+    return "differs", against
+
+
+def units_of(pairs: list[dict], sides: dict, library: dict) -> list[dict]:
+    mine = collections.defaultdict(list)
+    for p in pairs:
+        mine[(p["fixture"], p["entry"], p["a"])].append(p)
+        mine[(p["fixture"], p["entry"], p["b"])].append(p)
+    out = []
+    for (g, e), sd in sorted(sides.items()):
+        for s in sorted(sd):
+            t = sd[s]["tool"]
+            if t == DEFINITION or t not in library:
+                continue
+            oc, against = settle_unit(s, sd, mine.get((g, e, s), []))
+            out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
+                        "waiver": sd[s]["waiver"]})
+    return out
+
+
+def outside_units(manifest: dict, corpus: set, library: dict) -> list[dict]:
+    """A documented difference (differs_on, pending_on) on a fixture outside the pack's small
+    corpus (the sized tier): the lane cannot judge it, so it is listed as a unit of outcome
+    `outside` with a cell waiver."""
+    out = []
+    for e, spec in sorted(manifest.items()):
+        for o, os_ in sorted((spec.get("oracles") or {}).items()):
+            os_ = os_ or {}
+            t = base(o)
+            if t == DEFINITION or t not in library:
+                continue
+            for g in sorted(set(os_.get("differs_on", [])) | set(os_.get("pending_on", []))):
+                if g not in corpus:
+                    out.append({"fixture": g, "entry": e, "oracle": o, "tool": t, "outcome": "outside",
+                                "against": "", "waiver": "cell"})
+    return out
+
+
+# ---------------------------------------------------------------- canaries
+
+def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pairs: list[dict]) -> list[dict]:
+    """Plant faults in real agreeing pairs; each must come out at its planted outcome."""
+    agreeing = [p for p in pairs if p["outcome"] == "agree"]
+    pick: dict[str, tuple] = {}
+    for p in agreeing:
+        tol = {"abs": p["abs"], "rel": p["rel"]}
+        if "far" not in pick and (p["abs"] > 0 or p["rel"] > 0):
+            pick["far"] = (p, 2.0, "differs")
+            pick["near"] = (p, 0.5, "agree")
+        if "ulp" not in pick and p["abs"] == 0 and p["rel"] == 0:
+            pick["ulp"] = (p, None, "differs")
+        if len(pick) == 3:
+            break
+    pick["drop"] = (pick["ulp"][0], None, "differs")
+    pick["nan"] = (pick["ulp"][0], None, "differs")
+    out = []
+    for name, (p0, k, expect) in sorted(pick.items()):
+        key = (p0["fixture"], p0["entry"], p0["a"], p0["b"])
+        state = {"done": None}
+
+        def plant(p, va, vb, name=name, k=k):
+            if (p["fixture"], p["entry"], p["a"], p["b"]) != key:
+                return va, vb
+            vb = list(vb)
+            idx = next((i for i, x in enumerate(vb) if math.isfinite(x)), None)
+            if idx is None:
+                return va, vb
+            tol = {"abs": p["abs"], "rel": p["rel"]}
+            if name in ("far", "near"):
+                x = judgemod.planted(va[idx], tol, k)
+                if x is None:
+                    return va, vb
+                vb[idx] = x
+            elif name == "ulp":
+                vb[idx] = math.nextafter(vb[idx], math.inf)
+            elif name == "drop":
+                vb = vb[:-1]
+            elif name == "nan":
+                vb[idx] = math.nan
+            state["done"] = True
+            return va, vb
+
+        sub = [r for r in rows if (r["fixture"], r["entry"]) == key[:2]]
+        got, _ = judge_pairs(refs_dir, sub, known, library, plant=plant)
+        oc = next((p["outcome"] for p in got if (p["a"], p["b"]) == key[2:]), "missing")
+        if not state["done"]:
+            oc = "not_planted"
+        out.append({"canary": name, "row": "/".join(key[:2]) + "/" + key[2] + "~" + key[3], "expect": expect,
+                    "outcome": oc, "ok": oc == expect})
+    return out
+
+
+# ---------------------------------------------------------------- measures
+
+def measure_links(manifest: dict, measures: set, link_map: dict, skip: dict) -> dict:
+    """{(entry, tool): measure} for every entry with that tool among its oracles."""
+    conv = collections.defaultdict(set)
+    for c in json.loads((DATA / "conventions.json").read_text()):
+        conv[(c["variant"], c["tool"])].add(c["measure"])
+    out = {}
+    for e, spec in manifest.items():
+        p = spec.get("params") or {}
+        fn = str(p.get("fn", ""))
+        cid = re.sub(r"_(valid|check)$", "", fn + (":" + str(p["measure"]) if "measure" in p else ""))
+        m = cid if cid in measures else (cid.split(":")[0] if cid.split(":")[0] in measures else None)
+        for o in spec.get("oracles") or {}:
+            t = base(o)
+            if (e, t) in skip:
+                continue
+            mm = link_map.get((e, t)) or m
+            cs = conv.get((e, t), set())
+            if mm is None and len(cs) == 1:
+                mm = next(iter(cs))
+            if mm:
+                out[(e, t)] = mm
+    return out
+
+
+# ------------------------------------------------------------ capabilities
+
+def checked_hash(rows: list[dict]) -> tuple[int, str]:
+    lines = sorted((r["measure"], r["tool"], r["state"], str(r["comparisons_agreeing"]), str(r["comparisons_differing"]))
+                   for r in rows if r["state"].startswith("checked-"))
+    text = "".join(",".join(x) + "\n" for x in lines)
+    return len(lines), hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def words(xs) -> str:
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def state_of(cnt: collections.Counter, old: str) -> str | None:
+    """The checked state the units support, or None. A documented difference the lane could not
+    judge (`documented_unjudged`) forbids checked-agrees: the manifest says the tool differs there."""
+    if old == "checked-defect" and (cnt["differs"] or cnt["convention"]):
+        return "checked-defect"
+    if cnt["differs"]:
+        return None
+    if cnt["convention"]:
+        return "checked-convention"
+    if cnt["agree"] and not cnt["documented_unjudged"]:
+        return "checked-agrees"
+    return None
+
+
+def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tuple[dict, list[str], list[str]]:
+    """New data/capabilities.csv, reasons.json and imported.json texts, problems and change notes."""
+    caps_old = list(csv.DictReader((DATA / "capabilities.csv").open(newline="")))
+    reasons_old = {(r["measure"], r["tool"]): r for r in json.loads((DATA / "reasons.json").read_text())}
+    tools = {t["id"]: t for t in json.loads((DATA / "tools.json").read_text())}
+    per = collections.defaultdict(collections.Counter)
+    where = collections.defaultdict(lambda: collections.defaultdict(list))
+    for u in units:
+        m = links.get((u["entry"], u["tool"]))
+        if m is None:
+            continue
+        u["measure"] = m
+        per[(m, u["tool"])][u["outcome"]] += 1
+        where[(m, u["tool"])][u["outcome"]].append(f"{u['fixture']}/{u['entry']}")
+        if (u["waiver"] and u["outcome"] in UNJUDGED + ("agree",)) or u["outcome"] == "undefined_valued":
+            # documented to differ, and no judged difference here: the lane cannot judge the
+            # documented difference (an agreement under a differs_when tag only shows that the
+            # tag is wider than the difference on this fixture); likewise a value the tool gives
+            # where its row is declared undefined and the definition has a value
+            per[(m, u["tool"])]["documented_unjudged"] += 1
+            where[(m, u["tool"])]["documented_unjudged"].append(f"{u['fixture']}/{u['entry']}")
+    problems, notes = [], []
+    out = {(r["measure"], r["tool"]): dict(r) for r in caps_old}
+    reasons = dict(reasons_old)
+    for k in sorted(set(out) | set(per)):
+        r = out.get(k)
+        old = r["state"] if r else ""
+        cnt = per.get(k, collections.Counter())
+        new = state_of(cnt, old)
+        if r is None:
+            if new is None:
+                continue
+            r = out[k] = {"measure": k[0], "tool": k[1], "api_names": "", "source": "", "state": ""}
+            notes.append(f"{k[0]}/{k[1]}: new row, {new}")
+        if new is None:
+            if old.startswith("checked-") or old == NOT_JUDGED:
+                r.update({"state": NOT_JUDGED, "comparisons_agreeing": str(cnt["agree"]),
+                          "comparisons_differing": str(cnt["convention"] + cnt["differs"])})
+                reasons[k] = not_judged_reason(k, cnt, where[k], tools, tag)
+                if old != NOT_JUDGED:
+                    notes.append(f"{k[0]}/{k[1]}: {old} -> {NOT_JUDGED} ({reasons[k]['short']})")
+            continue
+        r.update({"state": new, "comparisons_agreeing": str(cnt["agree"]),
+                  "comparisons_differing": str(cnt["convention"] + cnt["differs"])})
+        if old == "reported-in-docs":
+            r["source"] = ""
+        if old != new:
+            notes.append(f"{k[0]}/{k[1]}: {old or 'absent'} -> {new} "
+                         f"({cnt['agree']} agree, {cnt['convention']} convention)")
+        prev = reasons_old.get(k)
+        if new == "checked-agrees":
+            reasons.pop(k, None)
+        elif prev and prev["state"] == new:
+            prev = dict(prev)
+            if "comparisons" in prev:
+                prev["comparisons"] = {"agreeing": cnt["agree"], "differing": cnt["convention"] + cnt["differs"]}
+            reasons[k] = prev
+        elif new == "checked-convention":
+            reasons[k] = convention_reason(k, cnt, where[k], tools, tag, manifest)
+        else:
+            problems.append(f"{k[0]}/{k[1]}: new {new} row; write its reason and finding by hand")
+    rows = [out[k] for k in sorted(out)]
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\r\n")
+    w.writeheader()
+    for r in rows:
+        w.writerow({c: r[c] for c in COLUMNS})
+    n, h = checked_hash(rows)
+    rec = json.dumps({"schema": IMPORT_SCHEMA, "file": "capabilities.csv", "checked_rows": n, "content_hash": h},
+                     indent=1) + "\n"
+    rs = [reasons[k] for k in sorted(reasons) if k in out]
+    return ({DATA / "capabilities.csv": buf.getvalue(),
+             DATA / "reasons.json": json.dumps(rs, indent=1, ensure_ascii=False) + "\n",
+             DATA / "imported.json": rec}, problems, notes)
+
+
+def _fixtures_of(items: list[str], k: int = 6) -> str:
+    xs = sorted(items)
+    return words(xs[:k] + ([f"{len(xs) - k} more"] if len(xs) > k else []))
+
+
+def version_of(tool: dict) -> str:
+    return str(tool.get("version_tested", ""))
+
+
+def not_judged_reason(k, cnt, where, tools, tag) -> dict:
+    """The reason of a row the lane does not judge: every cause, the first one in `short`."""
+    t = tools[k[1]]
+    bits, short = [], ""
+    if cnt["differs"]:
+        bits.append(f"its value differs from the other sides, with no documented convention or known key, on "
+                    f"{_fixtures_of(where['differs'])}")
+        short = short or (f"Not judged: an undocumented difference on {cnt['differs']} comparison"
+                          f"{'s' if cnt['differs'] != 1 else ''}.")
+    if cnt["documented_unjudged"]:
+        out = [w for w in where["documented_unjudged"] if w in set(where["outside"])]
+        bits.append(f"the manifest documents a difference on {_fixtures_of(where['documented_unjudged'])}"
+                    + (f" ({len(out)} of them outside the pack's small corpus)" if out else "")
+                    + ", and no other side judges it there")
+        short = short or "Not judged: a documented difference that no other side can judge."
+    if cnt["alone"]:
+        bits.append(f"no other tool or definition oracle has a value on {_fixtures_of(where['alone'])}")
+    if cnt["unconfirmed"]:
+        bits.append(f"it differs only from sides that are documented or at fault on {_fixtures_of(where['unconfirmed'])}")
+    if cnt["known_bug"]:
+        bits.append(f"a known oracle bug covers {_fixtures_of(where['known_bug'])}")
+    if cnt["excluded"]:
+        bits.append(f"a known comparison set-up issue covers {_fixtures_of(where['excluded'])}")
+    if cnt["alone"] or cnt["unconfirmed"] or cnt["known_bug"] or cnt["excluded"]:
+        short = short or "Not judged: no independent value to agree with on the pack's fixtures."
+    if not bits:
+        bits.append("no manifest entry of the pack compares this tool's value for the measure")
+        short = "Not judged: no comparison of it in the reference pack."
+    if cnt["agree"]:
+        bits.append(f"it agrees on {cnt['agree']} unit{'s' if cnt['agree'] != 1 else ''}")
+    text = (f"No checked state for {t['name']}: the cross-tool agreement lane on reference pack {tag} has no "
+            f"judged row that supports one. " + "; ".join(b[0].upper() + b[1:] if i == 0 else b
+                                                          for i, b in enumerate(bits)) + ".")
+    return {"measure": k[0], "tool": k[1], "state": NOT_JUDGED, "reason": text, "short": short,
+            "reason_incomplete": False, "tool_version": version_of(t),
+            "comparisons": {"agreeing": cnt["agree"], "differing": cnt["convention"] + cnt["differs"]}}
+
+
+def convention_reason(k, cnt, where, tools, tag, manifest) -> dict:
+    """A generated reason for a row that becomes checked-convention: per entry, the manifest's reason
+    and the fixtures where the lane judged the difference."""
+    t = tools[k[1]]
+    per = collections.defaultdict(list)
+    for w in where["convention"]:
+        g, e = w.split("/", 1)
+        per[e].append(g)
+    variants, whys = [], []
+    for e, gs in sorted(per.items()):
+        spec = manifest.get(e) or {}
+        o = next(((spec.get("oracles") or {}).get(x) or {} for x in (spec.get("oracles") or {}) if base(x) == k[1]), {})
+        why = " ".join(str(o.get("reason") or o.get("undefined_reason") or "").split())
+        tol = o.get("tolerance") or spec.get("tolerance") or {}
+        variants.append({"variant": e, "outcome": "differs", "reason": why or "not stated in the manifest",
+                         "tolerance": {"abs": float(tol.get("abs", 0)), "rel": float(tol.get("rel", 0))},
+                         "differs_inputs": {"tags": [], "named": sorted(gs)}})
+        if why and why not in whys:
+            whys.append(why)
+    named = sorted({g for gs in per.values() for g in gs})
+    text = (f"{t['name']} {version_of(t)} was run and its value differs from the reference value on "
+            f"{_fixtures_of(named)}, where the manifest documents the difference (reference pack {tag}). "
+            + " ".join(w if w.endswith(".") else w + "." for w in whys)
+            + f" {cnt['convention']} comparison{'s' if cnt['convention'] != 1 else ''} differ and {cnt['agree']} agree.")
+    return {"measure": k[0], "tool": k[1], "state": "checked-convention", "reason": " ".join(text.split()),
+            "short": "Differs by a documented convention on " + _fixtures_of(named, 3) + ".", "reason_incomplete": True,
+            "missing": "the sources do not name the convention class of the difference.",
+            "tool_version": version_of(t), "variants": variants,
+            "inputs": {"differs": {"tags": [], "named": named}, "no_value": {"tags": [], "named": []}},
+            "comparisons": {"agreeing": cnt["agree"], "differing": cnt["convention"]}}
+
+
+# ------------------------------------------------------------------ trace
+
+def trace(data: Path = DATA) -> list[str]:
+    """Checked rows of capabilities.csv without a judged unit of the outcome their state claims."""
+    def read(path):
+        with path.open(newline="") as f:
+            return list(csv.DictReader(f))
+    caps = read(data / "capabilities.csv")
+    units = read(data / "agreement" / "units.csv")
+    pairs = set()
+    for p in read(data / "agreement" / "rows.csv"):
+        pairs |= {(p["fixture"], p["entry"], p["a"]), (p["fixture"], p["entry"], p["b"])}
+    have = collections.defaultdict(set)
+    for u in units:
+        if u["measure"]:
+            if u["outcome"] in ("agree", "convention", "differs") and (u["fixture"], u["entry"], u["oracle"]) not in pairs:
+                continue  # a unit that claims a comparison must have its judged pair
+            have[(u["measure"], u["tool"])].add(u["outcome"])
+    bad = []
+    for r in caps:
+        need = TRACE.get(r["state"])
+        if need is None:
+            continue
+        got = have.get((r["measure"], r["tool"]), set())
+        if not got & set(need):
+            bad.append(f"{r['measure']}/{r['tool']}: {r['state']} but no judged unit "
+                       f"({', '.join(need)}) in data/agreement (units: {', '.join(sorted(got)) or 'none'})")
+    return bad
+
+
+# ------------------------------------------------------------------ driver
+
+def csv_text(cols, items) -> str:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n", extrasaction="ignore")
+    w.writeheader()
+    for it in items:
+        w.writerow(it)
+    return buf.getvalue()
+
+
+def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[str], dict]:
+    pin = load_pin()
+    refs_dir = open_pinned(pack, pin, os.path.join(scratch, "refs"))
+    rows = read_rows(refs_dir)
+    known, kdigest = load_known(kdir)
+    library, _names = tools_info()
+    pairs, sides = judge_pairs(refs_dir, rows, known, library)
+    canaries = run_canaries(refs_dir, rows, known, library, pairs)
+    units = units_of(pairs, sides, library)
+    manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
+    units += outside_units(manifest, {r["fixture"] for r in rows}, library)
+    measures = {m["id"] for m in json.loads((DATA / "measures.json").read_text())}
+    link_map, skip = load_map()
+    links = measure_links(manifest, measures, link_map, skip)
+    files, problems, notes = capabilities(units, links, pin["tag"], manifest)
+    stale_ok = load_stale()
+    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] == "agree"]
+    for u in stale:
+        if (u["fixture"], u["entry"], u["oracle"]) not in stale_ok:
+            problems.append(f"stale waiver: {u['fixture']}/{u['entry']}/{u['oracle']} is listed in differs_on or "
+                            f"pending_on but agrees with {u['against']} (list it in agreement/stale_waivers.toml "
+                            f"for the manifest's owner, or drop the listing)")
+    for c in canaries:
+        if not c["ok"]:
+            problems.append(f"canary {c['canary']} at {c['row']}: {c['outcome']}, planted for {c['expect']}")
+    pcount = collections.Counter(p["outcome"] for p in pairs)
+    ucount = collections.Counter(u["outcome"] for u in units)
+    summary = {"schema": 1, "pack": {"tag": pin["tag"], "commit": pin["commit"], "refpack_sha256": pin["refpack_sha256"]},
+               "known_keys_sha256": kdigest, "pairs": dict(sorted(pcount.items())), "units": dict(sorted(ucount.items())),
+               "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
+               "stale_waivers": [f"{u['fixture']}/{u['entry']}/{u['oracle']}" for u in stale],
+               "canaries": canaries}
+    pcols = ["fixture", "entry", "a", "b", "outcome", "abs", "rel", "known", "detail"]
+    ucols = ["fixture", "entry", "oracle", "tool", "measure", "outcome", "against", "waiver"]
+    for u in units:
+        u.setdefault("measure", "")
+    files.update({OUT / "rows.csv": csv_text(pcols, [dict(p, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]),
+                  OUT / "units.csv": csv_text(ucols, units),
+                  OUT / "summary.json": json.dumps(summary, indent=1) + "\n"})
+    return files, problems, notes, summary
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("cmd", choices=("judge", "check", "trace"))
+    ap.add_argument("--pack", type=Path, help="refpack-TAG.tar.zst of agreement/pin.toml")
+    ap.add_argument("--known", type=Path, default=KNOWN, help="directory of known disagreement keys (*.toml)")
+    ap.add_argument("--data", type=Path, default=DATA, help="trace: the data directory to check (default data/)")
+    ap.add_argument("-v", "--verbose", action="store_true", help="list every state change")
+    a = ap.parse_args(argv)
+    if a.cmd == "trace":
+        bad = trace(a.data)
+        print("\n".join(bad[:50]), file=sys.stderr) if bad else None
+        print(f"trace: {len(bad)} checked row(s) without a judged row" if bad else "trace: every checked row has its judged row")
+        return 1 if bad else 0
+    if not a.pack:
+        ap.error("--pack is required")
+    with tempfile.TemporaryDirectory() as tmp:
+        files, problems, notes, summary = build(a.pack, a.known, tmp)
+    print(f"pairs {summary['pairs']}")
+    print(f"units {summary['units']}")
+    print("canaries " + ", ".join(f"{c['canary']} {c['outcome']}" for c in summary["canaries"]))
+    if a.verbose or notes:
+        print("\n".join(notes) if a.verbose else f"{len(notes)} capability change(s) (-v lists them)")
+    if problems:
+        print("\n".join(problems[:60]), file=sys.stderr)
+        print(f"{len(problems)} problem(s); nothing written", file=sys.stderr)
+        return 1
+    if a.cmd == "check":
+        stale = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.exists() or p.read_bytes() != t.encode()]
+        if stale:
+            print("stale: " + ", ".join(stale) + " (run: python3 scripts/agreement.py judge --pack FILE)", file=sys.stderr)
+            return 1
+        bad = trace()
+        if bad:
+            print("\n".join(bad[:50]), file=sys.stderr)
+            return 1
+        print("agreement current; every checked row has its judged row")
+        return 0
+    OUT.mkdir(parents=True, exist_ok=True)
+    for p, t in files.items():
+        p.write_bytes(t.encode())
+    bad = trace()
+    if bad:
+        print("\n".join(bad[:50]), file=sys.stderr)
+        return 1
+    print("wrote data/agreement/, capabilities.csv, reasons.json, imported.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

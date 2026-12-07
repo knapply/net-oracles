@@ -41,7 +41,7 @@ nx.group_betweenness_centrality(G, [0,1,2], normalized=False, weight='weight')  
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-**Entry:** [Prominent group](measures/centrality/group_prominence.html#nxo_prominent) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Prominent group](measures/centrality/group_prominence.html#nxo_prominent) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/centrality/group_prominence.html#why-nxo_prominent-networkx).
 
 **Observed:** prominent\_group(G, 2) returns (0.0, \[3, 0\])
 
@@ -95,7 +95,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: observed.
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: observed.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Differs by convention (defaults and weights): The tool stops when the L1 change of the iterate falls below n \* tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkx).
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkx).
 
 **Observed:** absolute error 3.4e-11 (relative 4.2e-9) against the exact solution on a 2000-node directed graph, damping 0.85
 
@@ -119,7 +119,7 @@ Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: convention. Status: observ
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: observed.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Differs by convention (defaults and weights): The tool stops when the L1 change of the iterate falls below n \* tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkx).
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkx).
 
 **Observed:** path graph 0-1-2 with a loop at node 1: 0.5745 at node 1
 
@@ -201,7 +201,7 @@ Tool: [keyplayer](tools/keyplayer.html) 1.0.4. Kind: defect. Status: observed.
 
 Tool: [centiserve](tools/centiserve.html) 1.0.0. Kind: defect. Status: reproduced.
 
-**Entry:** [Communicability betweenness](measures/centrality/communicability_betweenness.html#cx_communicability_betweenness) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Communicability betweenness](measures/centrality/communicability_betweenness.html#cx_communicability_betweenness) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/centrality/communicability_betweenness.html#why-cx_communicability_betweenness-centiserve).
 
 **Observed:** error from requireNamespace
 
@@ -415,7 +415,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: observed.
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: observed.
 
-**Entry:** [Label propagation](measures/communities/label_propagation.html#label_propagation) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Differs by convention (defaults, multi-edges and self-loops): NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity. [Full reason](measures/communities/label_propagation.html#why-label_propagation-networkx).
+**Entry:** [Label propagation](measures/communities/label_propagation.html#label_propagation) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/communities/label_propagation.html#why-label_propagation-networkx).
 
 **Observed:** results depend on iteration order
 
@@ -439,7 +439,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: observed.
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-**Entry:** [Node connectivity](measures/components-and-connectivity/node_connectivity.html#ap_node_connectivity) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Node connectivity](measures/components-and-connectivity/node_connectivity.html#ap_node_connectivity) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: no independent value to agree with on the pack's fixtures. [Full reason](measures/components-and-connectivity/node_connectivity.html#why-ap_node_connectivity-networkx).
 
 **Observed:** 2 for one node with a self-loop (6 for the complete digraph on 4 nodes)
 
@@ -529,7 +529,7 @@ References: [hubert1985comparing](references.html#hubert1985comparing)
 
 Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: convention. Status: observed.
 
-**Entry:** [Spinglass](measures/communities/spinglass.html#spinglass) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Spinglass](measures/communities/spinglass.html#spinglass) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/communities/spinglass.html#why-spinglass-igraph).
 
 **Observed:** two parallel edges on two nodes give -0.5
 
@@ -857,7 +857,7 @@ Tool: [NetworKit](tools/networkit.html) 11.2.2. Kind: defect. Status: observed.
 
 Tool: [NetworKit](tools/networkit.html) 11.2.2. Kind: convention. Status: observed.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: a documented difference that no other side can judge. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkit).
 
 **Observed:** a 5% difference on a sparse random graph
 

@@ -16,11 +16,11 @@ Imported in CPython; run on edge lists with several trials.
 
 ## Coverage
 
-<div class="table-wrapper"><table><thead><tr><th>State</th><th>Measures</th></tr></thead><tbody><tr><td><a class="st st-t st-ok" href="../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>State</th><th>Measures</th></tr></thead><tbody><tr><td><a class="st st-t st-nj" href="../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>1</td></tr></tbody></table></div>
 
 Every state other than checked, agrees has a reason, shown in the last column and in full on the measure's page. The states are defined on [How entries are labelled](../method.html).
 
 ## Measures
 
-<div class="table-wrapper"><table><thead><tr><th>Family</th><th>Subfamily</th><th>Concept</th><th>Measure (variant)</th><th>State</th><th>API names</th><th>Why, if not agrees</th></tr></thead><tbody><tr><td>Communities</td><td>Other detection algorithms</td><td><a href="../measures/communities/infomap.html">Infomap</a></td><td><a href="../measures/communities/infomap.html#infomap">Infomap</a></td><td><a class="st st-t st-ok" href="../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Family</th><th>Subfamily</th><th>Concept</th><th>Measure (variant)</th><th>State</th><th>API names</th><th>Why, if not agrees</th></tr></thead><tbody><tr><td>Communities</td><td>Other detection algorithms</td><td><a href="../measures/communities/infomap.html">Infomap</a></td><td><a href="../measures/communities/infomap.html#infomap">Infomap</a></td><td><a class="st st-t st-nj" href="../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td></td><td>Not judged: a documented difference that no other side can judge. <a href="../measures/communities/infomap.html#why-infomap-infomap">details</a></td></tr></tbody></table></div>
 {% endraw %}

@@ -1,0 +1,69 @@
+{
+ "schema": 1,
+ "pack": {
+  "tag": "2026.12.2",
+  "commit": "7b38a6747bff55d63291c7a6c1021fc7a93f2c7e",
+  "refpack_sha256": "f396b564f3dd7d8df9312fb1eb6b58be75a5d893b438bc812c5b1d832fb12358"
+ },
+ "known_keys_sha256": "",
+ "pairs": {
+  "agree": 50923,
+  "bound": 85,
+  "differs": 1,
+  "documented": 2612,
+  "vacuous": 1071,
+  "value_vs_undefined": 11
+ },
+ "units": {
+  "agree": 27556,
+  "alone": 3825,
+  "bound": 103,
+  "convention": 851,
+  "differs": 1,
+  "outside": 42,
+  "unconfirmed": 1,
+  "undefined": 3869,
+  "undefined_valued": 125,
+  "vacuous": 725
+ },
+ "required": 54703,
+ "judged": 54703,
+ "stale_waivers": [],
+ "canaries": [
+  {
+   "canary": "drop",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "far",
+   "row": "complete5_dir/assort_attribute/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "nan",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "near",
+   "row": "complete5_dir/assort_attribute/definition~networkx",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "canary": "ulp",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  }
+ ]
+}
