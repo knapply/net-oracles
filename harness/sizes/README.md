@@ -42,7 +42,11 @@ classify these fixtures too. Real networks come from
 when the data set's stated licence is CC0, public domain, or CC BY without a
 non-commercial or no-derivatives clause (`fetch.ALLOWED`); the file hash is
 pinned in `sources.lock.json`. SNAP data sets state no licence and are not
-used. Nothing downloaded is committed.
+used. Nothing downloaded is committed: a verified copy of each pinned file is
+published as an asset of the release `sized-sources` (workflow
+`sized-sources`), which `fetch.py` reads before the source's own address, so
+a source that republishes a file under the same address cannot change a
+fixture.
 
     python3 sizes/gen.py --list
     python3 sizes/gen.py --tier mid        # build what is missing

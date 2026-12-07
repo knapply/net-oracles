@@ -32,6 +32,13 @@ tolerance (an iterative or sampled oracle; twice the manifest tolerance, the
 bound two runs within it of the reference can be apart), a tool version that
 moved, or unexplained. Exit 1 when a cell is unexplained, a reference file is
 missing from the candidate, or a regenerated file has another shape.
+
+A reference file the regeneration did not write, or a sized value it did not
+compute, is listed with its reason: written by a script kept with candidate
+implementations (KEPT_WITH_CANDIDATES: it evaluates a candidate's own
+partitions, so no reference run can write it; expected), an orphan (no row of
+the pack's rows.tsv reads it), a value the regeneration recorded as skipped
+(its reason), or not written on this run.
 """
 from __future__ import annotations
 
@@ -51,12 +58,20 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import oracle_jobs  # noqa: E402  (manifest rules: tolerances, modes, documented inputs)
 import refpack  # noqa: E402  (pack reading)
 
+# (oracle, manifest area) whose reference outputs are written by scripts that
+# evaluate a candidate implementation's own partitions (communities and
+# subgroups quality checks). Those scripts stay with the candidates, so a run
+# of this repository never writes these files; they are expected here.
+KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups"),
+                        ("networkx", "subgroups")}
+SIZED_FIXTURES = ROOT / "harness" / "fixtures-sized"
+
 
 # ------------------------------------------------------------------ input
 
 def load(path: Path, want_sha: str | None = None) -> dict[str, bytes]:
     """{pack path: bytes} of the golden/, golden-sized/ and manifest files."""
-    keep = ("golden/", "golden-sized/", "manifest/", "fixtures/", "fixtures-extra/", "PACK.json")
+    keep = ("golden/", "golden-sized/", "manifest/", "fixtures/", "fixtures-extra/", "PACK.json", "rows.tsv")
     if path.is_dir():
         out = {}
         for p in sorted(path.rglob("*")):
@@ -233,6 +248,16 @@ def republished() -> dict[str, str]:
             if v.get("previous_sha256")}
 
 
+def sized_tags(fixture: str) -> set[str]:
+    """Tags of a sized fixture from its meta.json (harness/fixtures-sized/,
+    built by sizes/gen.py); empty when the fixture is not built here."""
+    meta = SIZED_FIXTURES / fixture / "meta.json"
+    if not meta.exists():
+        return set()
+    m = json.loads(meta.read_text())
+    return set(m.get("tags", [])) | {"directed" if m.get("directed") else "undirected"}
+
+
 def cause_sized(oracle: str, fixture: str, entry: str, versions_moved: set[str], outside: list) -> str:
     if fixture in republished():
         return (f"input changed: the source republished this network under the same address "
@@ -243,6 +268,10 @@ def cause_sized(oracle: str, fixture: str, entry: str, versions_moved: set[str],
     mode = str(oe.get("compare") or e.get("compare") or "")
     if mode in ("ge", "le"):
         return f"bound: compare {mode} (a heuristic's value; one-sided)"
+    tags = sized_tags(fixture)
+    if (fixture in (oe.get("differs_on") or []) or fixture in (oe.get("undefined_on") or [])
+            or tags & set(oe.get("differs_when") or []) or tags & set(oe.get("undefined_when") or [])):
+        return "documented input (differs_when / differs_on / undefined_on: no unique answer)"
     tt = oe.get("tolerance") or e.get("tolerance") or {}
     tol = (max(2 * float(tt.get("abs", 0)), 1e-9), max(2 * float(tt.get("rel", 0)), 1e-9))
     within = all(
@@ -317,8 +346,20 @@ def main(argv=None) -> int:
     skipped_now: list[dict] = []
     new_values: dict[str, int] = {}
 
-    def nr(tier: str, oracle: str, area: str, cells: int) -> None:
-        k = (tier, oracle, area)
+    read_by_rows = None
+    if "rows.tsv" in ref:
+        read_by_rows = {line.split("\t")[9] for line in ref["rows.tsv"].decode().splitlines()[1:]
+                        if line.count("\t") >= 9}
+
+    def why_not(tier: str, oracle: str, area: str, path: str = "") -> str:
+        if (oracle, area) in KEPT_WITH_CANDIDATES:
+            return "kept with the candidates (expected)"
+        if tier == "small" and read_by_rows is not None and path not in read_by_rows:
+            return "orphan: no row of rows.tsv reads it"
+        return "not written on this run"
+
+    def nr(tier: str, oracle: str, area: str, cells: int, path: str = "") -> None:
+        k = (tier, oracle, area, why_not(tier, oracle, area, path))
         d = not_regen.setdefault(k, {"files": 0, "cells": 0})
         d["files"] += 1
         d["cells"] += cells
@@ -336,7 +377,7 @@ def main(argv=None) -> int:
             if written is not None and path not in written:
                 rows = rows_of(ref[path], path) or []
                 nr("small", p[1], area_of(oracle_jobs.parse_path(golden_rel(path))[2]),
-                   sum(len(r) for r in rows[1:]))
+                   sum(len(r) for r in rows[1:]), path)
                 continue
             files_compared["golden"] += 1
             if ref[path] == new[path]:
@@ -362,8 +403,10 @@ def main(argv=None) -> int:
             for e, rec in sorted(pa["entries"].items()):
                 where = f"{path} {e}"
                 if e not in pb["entries"]:
-                    skipped_now.append({"file": path, "entry": e,
-                                        "reason": pb["skipped"].get(e, "not computed")})
+                    a_ = area_of(e)
+                    reason = ("kept with the candidates (expected)" if (oracle, a_) in KEPT_WITH_CANDIDATES
+                              else pb["skipped"].get(e, "not computed"))
+                    skipped_now.append({"file": path, "entry": e, "area": a_, "reason": reason})
                     continue
                 out = compare_record(rec, pb["entries"][e], sized, where)
                 if out:
@@ -398,7 +441,7 @@ def main(argv=None) -> int:
                     "by_cause": {k: {"files": v[0], "cells": v[1]} for k, v in sorted(by_cause.items())}},
         "unexplained_cells": sum(f["cells"] for f in unexplained),
         "shape_problems": shape, "missing_in_candidate": missing,
-        "not_regenerated": [{"tier": k[0], "oracle": k[1], "area": k[2], **v}
+        "not_regenerated": [{"tier": k[0], "oracle": k[1], "area": k[2], "reason": k[3], **v}
                             for k, v in sorted(not_regen.items())],
         "skipped_in_regeneration": skipped_now,
         "new_values": new_values,
@@ -418,7 +461,8 @@ def main(argv=None) -> int:
          f"| {sum(f['cells'] for f in outside_files if f['tier'] == 'sized')} |",
          "", f"Unexplained cells: {rep['unexplained_cells']}. Shape problems: {len(shape)}. "
          f"Reference files missing from the candidate: {len(missing)}. "
-         f"Sized values not computed in the regeneration: {len(skipped_now)}.", ""]
+         f"Sized values not computed in the regeneration: {len(skipped_now)} "
+         f"({sum(1 for x in skipped_now if x['reason'].startswith('kept with'))} kept with the candidates).", ""]
     if by_cause:
         L += ["| cause of a cell outside the tolerance | files | cells |", "|---|---|---|"]
         L += [f"| {k} | {v[0]} | {v[1]} |" for k, v in sorted(by_cause.items())]
@@ -427,8 +471,9 @@ def main(argv=None) -> int:
         L += ["Tool versions that moved:", ""] + [f"- {o}: {vr[o]} -> {vn[o]}" for o in sorted(moved)] + [""]
     if not_regen:
         L += ["Not regenerated (reference files the regeneration did not write):", "",
-              "| tier | oracle | area | files | cells |", "|---|---|---|---|---|"]
-        L += [f"| {k[0]} | {k[1]} | {k[2]} | {v['files']} | {v['cells']} |" for k, v in sorted(not_regen.items())]
+              "| tier | oracle | area | reason | files | cells |", "|---|---|---|---|---|---|"]
+        L += [f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {v['files']} | {v['cells']} |"
+              for k, v in sorted(not_regen.items())]
         L.append("")
     if outside_files:
         L += [f"Files with cells outside {a.tol:g} (first 60; all in the report):", ""]
@@ -442,8 +487,13 @@ def main(argv=None) -> int:
         L += [f"- `{m}`: missing" for m in missing[:30]]
         L.append("")
     if skipped_now:
-        L += ["Sized values the regeneration did not compute (first 30):", ""]
-        L += [f"- `{s['file']}` {s['entry']}: {s['reason']}" for s in skipped_now[:30]]
+        by: dict[tuple[str, str], int] = {}
+        for x in skipped_now:
+            k = (x["file"].split("/")[1], x["reason"][:90])
+            by[k] = by.get(k, 0) + 1
+        L += ["Sized values the regeneration did not compute, by oracle and reason:", "",
+              "| oracle | reason | values |", "|---|---|---|"]
+        L += [f"| {o} | {r} | {c} |" for (o, r), c in sorted(by.items())]
         L.append("")
     text = "\n".join(L) + "\n"
     print(text)

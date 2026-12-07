@@ -3,15 +3,19 @@
 
     python3 sizes/fetch.py [NAME ...]
     python3 sizes/fetch.py --survey          # sizes of the candidate files
+    python3 sizes/fetch.py --mirror-out DIR  # verified source files, named for the release
 
 The networks are listed in sources.yaml, each with the licence under which
 the source publishes the data and where that statement is made. For each
 network this script
 
-  1. downloads the file (the cache is fixtures-sized/_cache/),
+  1. downloads the file (the cache is fixtures-sized/_cache/): first the
+     verified copy this repository publishes as a release asset (`mirror` in
+     sources.yaml, MIRROR_NAME), then the source's own address,
   2. checks its SHA-256 against sources.lock.json (the first download
      records the hash: commit the lock file; a different hash later is an
-     error, since the source changed),
+     error, since the source changed; a source can republish a file under the
+     same address, which is why the pinned copy is published here),
   3. turns it into a network with the parser of the entry's `kind`, and
   4. writes fixtures-sized/<name>/ like gen.py (edges.csv,
      meta.json with tags, `size`, source, licence).
@@ -127,19 +131,38 @@ def sources() -> list[dict]:
     return (yaml.safe_load((HERE / "sources.yaml").read_text()) or {}).get("networks", [])
 
 
-def download(s: dict, cache: Path) -> bytes:
+def mirror_name(name: str, sha: str) -> str:
+    """The release asset that holds the verified copy of a source file."""
+    return f"{name}-{sha[:16]}.raw"
+
+
+def mirror() -> str:
+    return (yaml.safe_load((HERE / "sources.yaml").read_text()) or {}).get("mirror", "")
+
+
+def download(s: dict, cache: Path, pinned: dict | None = None) -> bytes:
     cache.mkdir(parents=True, exist_ok=True)
     path = cache / (s["name"] + ".raw")
     if not path.exists():
-        path.write_bytes(get(s["url"]))
+        data = None
+        if pinned and mirror():
+            try:
+                data = get(mirror() + mirror_name(s["name"], pinned["sha256"]))
+                if hashlib.sha256(data).hexdigest() != pinned["sha256"]:
+                    print(f"  {s['name']}: the published copy does not match the lock; trying the source")
+                    data = None
+            except Exception as exc:  # noqa: BLE001
+                print(f"  {s['name']}: no published copy ({type(exc).__name__}); trying the source")
+                data = None
+        path.write_bytes(data if data is not None else get(s["url"]))
     return path.read_bytes()
 
 
 def fetch_one(s: dict, lock: dict, cache: Path, out: Path, gen) -> bool:
     name = s["name"]
-    data = download(s, cache)
-    sha = hashlib.sha256(data).hexdigest()
     pinned = lock.get(name)
+    data = download(s, cache, pinned)
+    sha = hashlib.sha256(data).hexdigest()
     if pinned and pinned["sha256"] != sha:
         raise RuntimeError(f"hash {sha} differs from sources.lock.json ({pinned['sha256']}): "
                            "the source changed")
@@ -149,10 +172,13 @@ def fetch_one(s: dict, lock: dict, cache: Path, out: Path, gen) -> bool:
     meta = gen.write_fixture(out, name, s["tier"], n, edges, directed, weights, None, source,
                              {"spec": f"{s['id']}:{sha}", "licence": s["licence"],
                               "url": s["url"]})
-    lock[name] = {"sha256": sha, "bytes": len(data), "n": n, "m": len(edges),
+    entry = dict(pinned or {})     # keeps a repin's record (previous_sha256, repinned, reason)
+    entry.update({"sha256": sha, "bytes": len(data), "n": n, "m": len(edges),
                   "directed": directed, "weighted": weights is not None, "url": s["url"],
-                  "licence": s["licence"]}
-    LOCK.write_text(json.dumps(lock, indent=1, sort_keys=True) + "\n")
+                  "licence": s["licence"]})
+    if entry != pinned:
+        lock[name] = entry
+        LOCK.write_text(json.dumps(lock, indent=1, sort_keys=True) + "\n")
     print(f"  {name}: n={n} m={len(edges)} directed={directed} "
           f"weighted={weights is not None} tags={','.join(meta['tags'])}")
     return True
@@ -204,9 +230,25 @@ def main() -> int:
     if "--survey" in args:
         return survey()
     import gen
+    out_dir = None
+    if "--mirror-out" in args:
+        i = args.index("--mirror-out")
+        out_dir = Path(args[i + 1])
+        args = args[:i] + args[i + 2:]
     names = ensure(["mid", "large"], gen.OUT, [a for a in args if not a.startswith("--")] or None,
                    True)
     print(f"{len(names)} real networks in {gen.OUT}")
+    if out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        lock = load_lock()
+        for name in names:
+            data = (gen.OUT / "_cache" / (name + ".raw")).read_bytes()
+            sha = hashlib.sha256(data).hexdigest()
+            if sha != lock[name]["sha256"]:
+                print(f"  {name}: cache does not match the lock; not published")
+                return 1
+            (out_dir / mirror_name(name, sha)).write_bytes(data)
+            print(f"  {mirror_name(name, sha)}  {sha}")
     return 0
 
 

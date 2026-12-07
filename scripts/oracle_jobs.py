@@ -6,6 +6,7 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py scripts GROUP        # the scripts of one group
     python3 scripts/oracle_jobs.py rpkgs                # R packages the R scripts use
     python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
+    python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
     python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE]
     python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
 
@@ -25,6 +26,11 @@ Groups follow what a script needs installed:
   committed ones cell by cell (scripts/reproduce.py) and then puts them in
   harness/golden-sized/. SIZED_MAX_MINUTES (default 300) stops starting new
   work after that time, so a job ends within the hosted runner's limit.
+
+`guard-sized` compares every changed or deleted pack of harness/golden-sized/
+with the committed one and fails when it computes fewer values or drops a
+value the committed pack has (a group cut short by its time limit, or a tool
+that failed), unless --allow-fewer; the update job runs it before committing.
 
 `needs GROUP` prints what the group's job installs: `main` (the main
 interpreter only), `env NAME` (an isolated environment), `system`, or `r`.
@@ -228,7 +234,12 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
     out = out_root / "golden-sized"
     shutil.rmtree(out_root, ignore_errors=True)
     out.mkdir(parents=True)
-    env = dict(os.environ, NETORACLES_GOLDEN_SIZED_DIR=str(out))
+    # A hosted runner has 4 CPUs and 16 GB: the large tier runs two scripts at
+    # a time under 7 GB each (four at 10 GB lost a runner to memory).
+    if tier == "large":
+        jobs = min(jobs, 2)
+    env = dict(os.environ, NETORACLES_GOLDEN_SIZED_DIR=str(out),
+               SIZES_MEM_GB=os.environ.get("SIZES_MEM_GB", "7" if tier == "large" else "10"))
     cmd = [sys.executable, "sizes/run_sized.py", "--tier", tier, "--jobs", str(jobs),
            "--max-minutes", os.environ.get("SIZED_MAX_MINUTES", "300"), "--known", "golden-sized"]
     for o in oracles:
@@ -255,6 +266,30 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
     print(f"{group}: {len(paths)} packs written")
     shutil.rmtree(out_root, ignore_errors=True)
     return 1 if status or differs else 0
+
+
+def cmd_guard_sized(allow: bool) -> int:
+    out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "harness/golden-sized"],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    bad = []
+    for line in out.splitlines():
+        path = line[3:].split(" -> ")[-1].strip('"')
+        if not path.endswith(".json.gz"):
+            continue
+        old = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True)
+        if old.returncode:
+            continue
+        before = json.loads(gzip.decompress(old.stdout))["entries"]
+        p = ROOT / path
+        after = json.loads(gzip.decompress(p.read_bytes()))["entries"] if p.exists() else {}
+        lost = sorted(set(before) - set(after))
+        if lost or len(after) < len(before):
+            bad.append(f"{path}: {len(before)} values committed, {len(after)} now; dropped {', '.join(lost[:8])}"
+                       + (" ..." if len(lost) > 8 else ""))
+    for b in bad:
+        print(("::warning::" if allow else "::error::") + b)
+    print(f"guard-sized: {len(bad)} pack(s) with fewer computed values" + (" (allowed)" if allow and bad else ""))
+    return 1 if bad and not allow else 0
 
 
 def r_packages() -> list[str]:
@@ -450,6 +485,8 @@ def main(argv: list[str]) -> int:
     if cmd == "rpkgs":
         print(" ".join(r_packages()))
         return 0
+    if cmd == "guard-sized":
+        return cmd_guard_sized("--allow-fewer" in rest)
     if cmd == "needs":
         print(needs(rest[0]))
         return 0

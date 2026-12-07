@@ -4,6 +4,11 @@
 # the entry's meaning changes (it is part of the fixture's identity); the
 # file hash is pinned in sources.lock.json. `survey` lists click floors for
 # `fetch.py --survey`, which prints the network sizes they give.
+# Verified copies of the pinned files, published as assets of the release
+# `sized-sources` (workflow sized-sources): fetch.py reads them first, so a
+# source that republishes a file under the same address cannot change a
+# fixture. Asset names: NAME-<first 16 hex of the sha256>.raw.
+mirror: https://github.com/knapply/net-oracles/releases/download/sized-sources/
 networks:
   - id: v1
     name: real_mid_us_counties

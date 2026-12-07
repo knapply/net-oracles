@@ -36,6 +36,10 @@ on:
         description: "update: rerun every script, not only those whose inputs changed"
         type: boolean
         default: false
+      allow_fewer_sized:
+        description: "update: commit sized packs that compute fewer values than the committed ones"
+        type: boolean
+        default: false
       groups:
         description: "Groups (JSON list, empty for all), from scripts/oracle_jobs.py matrix"
         default: ""
@@ -68,7 +72,7 @@ env:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.m.outputs.groups }}
     steps:
@@ -102,7 +106,7 @@ jobs:
   run:
     needs: plan
     name: ${{ matrix.group }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 345
     strategy:
       fail-fast: false
@@ -229,7 +233,7 @@ jobs:
   reproduce:
     needs: run
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'reproduce' && needs.run.result != 'cancelled' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       REF_TAG: ${{ github.event.inputs.reference }}
@@ -270,6 +274,10 @@ jobs:
           git add -A harness/golden harness/golden-sized
           git commit -q -m "Regenerated reference outputs (not pushed)" || true
           python scripts/refpack.py build regenerated --commit HEAD --out packs-new
+      - name: Sized fixtures (their tags decide documented inputs)
+        continue-on-error: true
+        working-directory: harness
+        run: python sizes/gen.py --tier all
       - name: Compare with the published pack
         id: release
         continue-on-error: true
@@ -312,7 +320,7 @@ jobs:
   update:
     needs: run
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
@@ -340,6 +348,10 @@ jobs:
             cp -a stage/. .
             while read -r p; do [ -e "stage/$p" ] || git rm -q --ignore-unmatch "$p"; done < "$d/paths.txt"
           done
+      - name: No sized pack loses values
+        env:
+          ALLOW: ${{ github.event.inputs.allow_fewer_sized }}
+        run: python3 scripts/oracle_jobs.py guard-sized $([ "$ALLOW" = true ] && echo --allow-fewer)
       - name: Commit to a review branch
         run: |
           git config user.name "knapply"

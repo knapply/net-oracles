@@ -1,7 +1,9 @@
 #!/usr/bin/env Rscript
 # Installs the R packages of tools/locks/r.txt from its dated CRAN snapshot
-# (Linux binaries where the snapshot has them, with their system libraries)
-# and checks every installed version against the lock.
+# (Linux binaries where the snapshot has them, with their system libraries),
+# installs any package the snapshot has at another version from the CRAN
+# archive at the locked version, and checks every installed version against
+# the lock.
 #
 #   Rscript tools/r_install.R [LOCK] [--report FILE]
 #
@@ -51,6 +53,19 @@ if (!ok) {
   # one at a time, so that one failure does not stop the rest
   for (r in refs) tryCatch(pak::pkg_install(r, upgrade = FALSE, ask = FALSE),
                            error = function(e) message("NOT INSTALLED ", r, ": ", conditionMessage(e)))
+}
+
+installed_version <- function(p) tryCatch(as.character(utils::packageVersion(p)), error = function(e) "")
+# A package the snapshot carries at another version than the lock is installed
+# at the locked version from the CRAN archive (pak `pkg@version`), so the lock,
+# not the snapshot date, decides every version.
+for (p in pkgs[want != "-" & !startsWith(src, "github:")]) {
+  v <- installed_version(p)
+  if (!nzchar(v) || package_version(v) != package_version(want[[p]])) {
+    message("pinning ", p, " ", want[[p]], " from the CRAN archive (snapshot has ", if (nzchar(v)) v else "none", ")")
+    tryCatch(pak::pkg_install(sprintf("%s@%s", p, want[[p]]), upgrade = FALSE, ask = FALSE),
+             error = function(e) message("NOT PINNED ", p, ": ", conditionMessage(e)))
+  }
 }
 
 have <- vapply(pkgs, function(p) {

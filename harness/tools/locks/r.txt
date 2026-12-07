@@ -1,8 +1,12 @@
 # R and the R packages the R oracle scripts use. Packages come from one dated
 # snapshot of CRAN (Posit Package Manager: the repository as it was on that
 # day, Linux binaries for the runner's distribution), never from a repository
-# that serves only the latest version. tools/r_install.R installs them and
-# fails, naming each, when an installed version differs from the one below.
+# that serves only the latest version. A package the snapshot has at another
+# version is installed at the version below from the CRAN archive.
+# tools/r_install.R installs them and fails, naming each, when an installed
+# version still differs from the one below. The runner's system (Ubuntu
+# 24.04, `runs-on` in the oracles workflow) fixes the system libraries
+# (GEOS for sf, GLPK for igraph).
 # An upgrade moves the snapshot date and the versions together, reruns every
 # R script and reviews what moved.
 #
