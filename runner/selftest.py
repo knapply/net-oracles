@@ -13,7 +13,7 @@ rows counted apart in rows.toml, each refusal, and an unreviewed overlay change 
 gate's anchor); and the sized plants S* (a sized asset's rows: a mismatch only the summary
 comparison sees, a partition that differs only in its sha256, a golden for an inadmissible size
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
-sized canary, and a tampered asset refused). Each plant must yield
+sized canary, sized rows under both mutations, and a tampered asset refused). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N".
 """
@@ -719,6 +719,23 @@ def part_sized(tmp, cfg, res):
             "dead": [("canary-SZ", "harness_hole", "FAIL")], "none": []}
     res.add("SC", "a canary on a sized row each run", str(seen) if seen != want else "as expected",
             "the sized canary lands, or fails the gate", ok=seen == want)
+    # SU: under both mutations (every value, one value per vector) no sized row passes: each is seen
+    # by the summary (sum, or the sha256 of the partition); the size_limited row ran nothing
+    seen = {}
+    for m in ("all", "one"):
+        _sized_entries(cand_dir)
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir,
+                                                os.path.join(tmp, "out-sized-mut-" + m), canaries=False,
+                                                emit=lambda s: None, mutate=m, sized=[sd])
+            sized_items = [it for it in items if it["id"].startswith("s1/") and it["class"] != "size_limited"]
+            seen[m] = (len(sized_items), sorted(x["id"] for x in verify.survivors(items)),
+                       [p for p in summ["problems"] if p.startswith("mutation:")])
+        except Exception as e:
+            seen[m] = f"{type(e).__name__}: {e}"
+    ok = all(v == (2, [], []) for v in seen.values())
+    res.add("SU", "2 sized rows mutated, no survivor", "as expected" if ok else str(seen),
+            "sized rows under both mutations", ok=ok)
     # ST: the asset is held to its own FILES.sha256, and its archive to the pinned sha256
     clean = sizedmod.check_asset(sd)
     gz = os.path.join(sd, "golden-sized", "clean", "s1.json.gz")

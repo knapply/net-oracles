@@ -307,6 +307,36 @@ def lookup(pack, entry):
     return None
 
 
+def inadmissible_goldens(d, limits, manifest):
+    """Every golden of the directory's packs (values and skip records) that the admission rule does
+    not admit on its fixture, whichever candidate is judged: ["oracle/fixture/entry: why"]. A pack
+    entry the manifest does not name is listed too. `manifest`: references.load_manifest(d)."""
+    specs = {key: spec for _a, key, spec in manifest}
+    out = []
+    gdir = os.path.join(d, GOLDEN)
+    for oracle in sorted(os.listdir(gdir)) if os.path.isdir(gdir) else []:
+        for name in sorted(os.listdir(os.path.join(gdir, oracle))):
+            if not name.endswith(".json.gz"):
+                continue
+            fixture = name[:-len(".json.gz")]
+            mp = os.path.join(d, FIXTURES, fixture, "meta.json")
+            if not os.path.exists(mp):
+                continue
+            with open(mp) as f:
+                meta = json.load(f)
+            pack = read_pack(d, oracle, fixture)
+            for key in sorted(set(pack["entries"]) | set(pack.get("skipped", {}))):
+                spec = specs.get(key)
+                if spec is None or oracle not in (spec.get("oracles") or {}):
+                    out.append(f"{oracle}/{fixture}/{key}: no such (entry, oracle) in the manifest")
+                    continue
+                why = admission(limits, oracle, spec, spec["oracles"][oracle] or {}, meta["n"], meta["m"],
+                                meta.get("size"))
+                if why is not None:
+                    out.append(f"{oracle}/{fixture}/{key}: {why}")
+    return out
+
+
 # ---------------------------------------------------------------------- assets
 
 def _sha_file(path):

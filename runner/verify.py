@@ -181,6 +181,7 @@ class Built:
         self.size_limited = []    # sized rows planned but not run: {id, graph, entry, oracle, detail}
         self.sized_refused = []   # goldens of pairs the admission rule does not admit (never compared)
         self.sized_labels = []
+        self.sized_stale = []     # every golden of the sized assets the admission rule refuses (any candidate)
 
 
 def tools_spec(cand, canaries=None, build=None, mutate=False):
@@ -446,6 +447,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
     catalog = corpus(sdir, sizedmod.FIXTURES)
     label = sizedmod.label(sdir)
     b.sized_labels.append(label)
+    b.sized_stale += [f"{label}: {x}" for x in sizedmod.inadmissible_goldens(sdir, limits, refs.load_manifest(sdir))]
     caps = getattr(cand, "sized_caps", None)
     n_unavail = 0
     for gid, g in catalog.items():
@@ -1195,11 +1197,16 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                             "missing); a mutation run must judge every row")
     summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
     summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
-                        "size_limited": len(b.size_limited), "refused": list(b.sized_refused)}
+                        "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
+                        "refused_in_assets": list(b.sized_stale)}
     if mutate:
         surv = survivors(items)
         _write_jsonl(os.path.join(out_dir, "survivors.jsonl"), surv)
         summary["survivors"] = survivor_counts(surv)
+        summary["mutated"] = {"rows": sum(1 for it in items if not it["canary"] and it["class"] != SIZE_LIMITED),
+                              "sized_rows": sum(1 for it in items if not it["canary"] and b.meta.get(it["id"], {})
+                                                .get("sized") and it["class"] != SIZE_LIMITED),
+                              "size_limited_not_run": len(b.size_limited)}
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1, sort_keys=True)
     return final, items, summary
@@ -1235,10 +1242,14 @@ def waiver_counts(verdict, b, reasons):
 def survivors(items):
     """Rows of a mutation run that still pass, each with the reason it could: `one_sided` (a ge/le
     row within its bound), `empty` (the candidate's vector is empty) or `infinite` (only
-    infinities, which the mutation keeps); anything else is `unexplained`, a hole in the judge."""
+    infinities, which the mutation keeps); anything else is `unexplained`, a hole in the judge. A
+    size_limited sized row ran no candidate cell, so nothing was mutated: it is no survivor (the
+    summary counts it as not run)."""
     out = []
     for it in items:
         if it["canary"] or it["klass"] != "pass" or it["outcome"].startswith("blocked:"):
+            continue
+        if it["class"] == SIZE_LIMITED:
             continue
         n = it.get("ours_n")
         if it["class"] == ONE_SIDED:
@@ -1719,7 +1730,9 @@ def main(argv=None):
         return 2
     if args.mutate:
         surv = summary["survivors"]
-        print(f"mutation ({args.mutate}): {len(items)} rows, {sum(surv.values())} still pass: "
+        mut = summary["mutated"]
+        print(f"mutation ({args.mutate}): {mut['rows']} rows mutated ({mut['sized_rows']} sized; "
+              f"{mut['size_limited_not_run']} size_limited not run), {sum(surv.values())} still pass: "
               + (", ".join(f"{n} {w}" for w, n in surv.items()) or "none"))
         with open(os.path.join(args.out, "survivors.jsonl")) as f:
             bad = [json.loads(x) for x in f if '"unexplained"' in x]
@@ -1743,9 +1756,11 @@ def main(argv=None):
         print(f"FAIL {p}")
     sz = summary.get("sized") or {}
     if sz.get("sources"):
-        print(f"sized: {', '.join(sz['sources'])}: {sz['rows']} rows, {sz['size_limited']} size_limited (not run)"
-              + (f"; {len(sz['refused'])} goldens refused by the admission rule" if sz["refused"] else ""))
-        for x in sz["refused"][:args.max_print]:
+        print(f"sized: {', '.join(sz['sources'])}: {sz['rows']} rows, {sz['size_limited']} size_limited (not run)")
+        # always printed, zero included: goldens the admission rule refuses are stale in the asset
+        print(f"sized goldens refused by the admission rule: {len(sz['refused_in_assets'])} in the assets, "
+              f"{len(sz['refused'])} on rows of this candidate")
+        for x in sz["refused_in_assets"][:args.max_print]:
             print(f"refused {x}")
     print("outcomes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["outcomes"].items(), key=lambda x: -x[1])))
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
