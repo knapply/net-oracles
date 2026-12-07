@@ -268,6 +268,26 @@ jobs:
           d=${DIGEST#sha256:}
           echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Triage in its own job, on the pack the pack job uploaded: the pack job stays well inside its
+  # time limit, and a triage failure leaves the pack and its digest in place.
+  triage:
+    needs: [plan, pack]
+    if: ${{ always() && needs.pack.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r packs/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuzzpack-${{ needs.plan.outputs.seed }}
+          path: dist
+      - name: Check the pack against its sha256
+        run: cd dist && sha256sum -c fuzzpack-*.tar.zst.sha256
       - name: Triage
         run: |
           mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack

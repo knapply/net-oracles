@@ -85,7 +85,9 @@ sys.path.insert(0, str(ROOT / "fuzz"))
 sys.path.insert(0, str(ROOT / "harness"))
 
 PACK_SCHEMA = 1
-ZSTD_LEVEL = 19
+# Level 19 took 20 minutes per build on a 2 GB pack (one thread, so the output does not depend on
+# the runner); level 10 takes under a minute for a pack a third larger.
+ZSTD_LEVEL = 10
 CLASSES = ("value", "bound", "documented", "undefined")
 
 

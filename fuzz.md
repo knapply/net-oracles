@@ -41,7 +41,7 @@ A disagreement key is (entry, side, side). It is **known** when one side is the 
 
 ## Fuzz packs {#packs}
 
-`fuzzpack-DATE-SEED.tar.zst`, with its sha256, in the workflow artifact `fuzzpack-SEED` of each run. Fetch it with `python3 scripts/artifact.py fetch RUN_ID fuzzpack-SEED --out DIR --allow-failed` (the run may have failed only in its triage step), which checks the artifact against the digest the uploading job printed. The pack holds:
+`fuzzpack-DATE-SEED.tar.zst`, with its sha256, in the workflow artifact `fuzzpack-SEED` of each run. Fetch it with `python3 scripts/artifact.py fetch RUN_ID fuzzpack-SEED --out DIR --allow-failed` (the run may have failed only in its triage job), which checks the artifact against the digest the uploading job printed. The pack holds:
 
 | File | Content |
 |---|---|
