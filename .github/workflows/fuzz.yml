@@ -358,6 +358,6 @@ jobs:
             echo
             echo "Check: \`sha256sum -c $pack.sha256\`, then \`python3 scripts/fuzzpack.py verify $pack\`."
           } > notes.md
-          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title "Fuzz pack $SEED" \
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "Fuzz pack $SEED" \
             --notes-file notes.md "$pack" "$pack.sha256" fuzz-pack.json
           echo "fuzz-release $TAG $pack $sha" | tee -a "$GITHUB_STEP_SUMMARY"
