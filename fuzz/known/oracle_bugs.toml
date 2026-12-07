@@ -204,8 +204,7 @@ entry = "eig_adjacency_largest"
 tool = "networkit"
 class = "oracle_bug"
 group = "O10"
-when = ["disconnected"]
-what = "NetworKit's adjacency eigensolver returns a repeated eigenvalue once: with two components of spectral radius sqrt(3) the three largest eigenvalues are 1.802, 1.732, 1.732, and NetworKit gives 1.802, 1.732, 1.618"
+what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618"
 
 [[key]]
 entry = "assort_degree_subset"

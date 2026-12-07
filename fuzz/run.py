@@ -100,6 +100,27 @@ BUDGET_SCALE = {"r_inference.R": 4, "r_blockmodeling.R": 2, "r_communities.R": 2
 # one process, local), so at 180 seconds the run killed the script mid-graph
 # and lost every value it had written for that graph.
 TIMEOUT = {"r_inference.R": 960}
+# Scripts that run a known-key case only when the case is about an entry of
+# their own manifest area. r_inference.R's lnam() runs to its 300-second limit
+# and fails on graphs of two or three nodes (sna 2.7.2 locally: 300 s for one
+# fit, 600 s for two), so the hundred-odd case graphs of other areas, run first,
+# used up its budget before it reached the cases of its own area.
+CASE_AREA = {"r_inference.R": "inference.yaml"}
+
+
+def area_entries(area: str) -> set[str]:
+    import yaml
+    return {k for k, v in (yaml.safe_load((HARNESS / "manifest" / area).read_text()) or {}).items()
+            if isinstance(v, dict)}
+
+
+def case_entries(graph: str) -> set[str]:
+    """The entries a known-key case graph checks (its entry and its `also`)."""
+    f = CASES / graph[len("case-"):] / "case.json"
+    if not f.exists():
+        return set()
+    c = json.loads(f.read_text())
+    return {c["entry"], *c.get("also", [])}
 
 
 def log(msg: str) -> None:
@@ -301,9 +322,9 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     def size(nm):
         meta = json.loads((graphs / nm / "meta.json").read_text())
         return meta["n"] + sum(1 for _ in open(graphs / nm / "edges.csv")) - 1, nm
-    # Known-key cases first (the night fails if one is not reproduced, so they
-    # must never wait on the budget), then the smallest graphs first, so a
-    # script that runs out of budget loses the largest.
+    # Known-key cases first (the night fails if one is not reproduced; the
+    # budget does not stop them), then the smallest graphs first, so a script
+    # that runs out of budget loses the largest.
     names = sorted((p.name for p in graphs.iterdir() if (p / "meta.json").exists()),
                    key=lambda nm: (not nm.startswith("case-"), size(nm)))
     for nm in names:
@@ -316,10 +337,15 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     too_large: list[str] = []
     lock = threading.Lock()
 
+    own = {name: area_entries(area) for name, area in CASE_AREA.items()}
+
     def one(job):
         script, nm = job
         rec = status[script.name]
-        if spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):
+        if script.name in own and nm.startswith("case-") and not case_entries(nm) & own[script.name]:
+            return                                # a case of another area: nothing of this script's to check
+        # The budget stops generated graphs only: a known-key case always runs.
+        if not nm.startswith("case-") and spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):
             with lock:
                 rec["timeouts"].append(nm)
                 rec["status"] = "partial"
