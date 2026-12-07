@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "betweenness_weighted",
+ "group": "O7",
+ "tool": "networkit"
+}

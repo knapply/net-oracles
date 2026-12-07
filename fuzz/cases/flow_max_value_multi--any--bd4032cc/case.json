@@ -1,4 +1,7 @@
 {
+ "also": [
+  "flow_min_cut_largest"
+ ],
  "class": "convention",
  "entry": "flow_max_value_multi",
  "group": "C21",

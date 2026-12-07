@@ -43,7 +43,8 @@ answered there and agrees with the blamed tool. Anything else is
 `unknown`: a disagreement nobody has triaged.
 
 Cases. A graph `case-<name>` comes from fuzz/cases/<name>/; its case.json
-names the entry, the tool and the class it reproduces. The case passes when
+names the entry (and, in `also`, further entries the same graph checks),
+the tool and the class it reproduces. The case passes when
 that tool disagrees there with another side, known with that class (a
 case of a `*` key: any two sides). A case
 may instead carry a reason it cannot be compared between tools:
@@ -236,32 +237,34 @@ def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
         cpath = CASES / g[len("case-"):] / "case.json"
         if not cpath.exists():
             continue
-        case = json.loads(cpath.read_text())
-        anyside = case["tool"] == ANY
-        rows = [r for r in per_graph.get(g, []) if r["entry"] == case["entry"]
-                and (anyside or case["tool"] in (r["a"], r["b"]))]
-        hit = [r for r in rows if r["outcome"] == "differs" and r["status"] == "known"
-               and case["tool"] in r.get("blamed", []) and case["class"] in r["class"].split(",")]
-        sides = (states or {}).get((g, case["entry"]), {})
-        others = {o: s for o, s in sides.items() if o != case["tool"]}
-        if hit:
-            res = "reproduced"
-        elif case.get("not_runnable") and sides.get(case["tool"]) == "values" \
-                and others and all(s != "values" for s in others.values()):
-            res = "not runnable: " + case["not_runnable"]
-        elif case.get("unstable") and sides and all(s == "values" for s in sides.values()):
-            res = "unstable: " + case["unstable"]
-        elif rows:
-            res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"
-                                                         for r in rows}))
-        else:
-            res = "not reproduced: no disagreement of the tool (it agrees, or a side did not run)"
-        if res.startswith("not reproduced") and sides:
-            res += " [sides: " + ", ".join(f"{o} {s}" for o, s in sorted(sides.items())) + "]"
-        out.append({"case": g, "entry": case["entry"], "tool": case["tool"], "class": case["class"],
-                    "group": case.get("group", "-"), "result": res,
-                    "against": sorted({f"{r['a']}/{r['b']}" if anyside else r["b"] if r["a"] == case["tool"]
-                                       else r["a"] for r in hit})})
+        base = json.loads(cpath.read_text())
+        for entry in [base["entry"]] + list(base.get("also", [])):
+            case = dict(base, entry=entry)
+            anyside = case["tool"] == ANY
+            rows = [r for r in per_graph.get(g, []) if r["entry"] == case["entry"]
+                    and (anyside or case["tool"] in (r["a"], r["b"]))]
+            hit = [r for r in rows if r["outcome"] == "differs" and r["status"] == "known"
+                   and case["tool"] in r.get("blamed", []) and case["class"] in r["class"].split(",")]
+            sides = (states or {}).get((g, case["entry"]), {})
+            others = {o: s for o, s in sides.items() if o != case["tool"]}
+            if hit:
+                res = "reproduced"
+            elif case.get("not_runnable") and sides.get(case["tool"]) == "values" \
+                    and others and all(s != "values" for s in others.values()):
+                res = "not runnable: " + case["not_runnable"]
+            elif case.get("unstable") and sides and all(s == "values" for s in sides.values()):
+                res = "unstable: " + case["unstable"]
+            elif rows:
+                res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"
+                                                             for r in rows}))
+            else:
+                res = "not reproduced: no disagreement of the tool (it agrees, or a side did not run)"
+            if res.startswith("not reproduced") and sides:
+                res += " [sides: " + ", ".join(f"{o} {s}" for o, s in sorted(sides.items())) + "]"
+            out.append({"case": g, "entry": case["entry"], "tool": case["tool"], "class": case["class"],
+                        "group": case.get("group", "-"), "result": res,
+                        "against": sorted({f"{r['a']}/{r['b']}" if anyside else r["b"] if r["a"] == case["tool"]
+                                           else r["a"] for r in hit})})
     return out
 
 

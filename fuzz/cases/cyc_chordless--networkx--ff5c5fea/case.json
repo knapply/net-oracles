@@ -1,4 +1,7 @@
 {
+ "also": [
+  "cyc_chordless_bound5"
+ ],
  "class": "convention",
  "entry": "cyc_chordless",
  "group": "C23",

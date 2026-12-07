@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import json
 import os
 import shutil
@@ -345,8 +346,59 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             f"{len(s['timeouts'])} graphs timed out")
     (out / "status.json").write_text(json.dumps({"group": group, "scripts": status, "too_large": too_large},
                                                 indent=1, sort_keys=True) + "\n")
+    write_listing(out)
     shutil.rmtree(work, ignore_errors=True)
     return 0
+
+
+LISTING = "FILES.sha256"
+
+
+def listing_ok(d: Path) -> bool:
+    """d holds exactly the files its FILES.sha256 lists, with those digests."""
+    lst = d / LISTING
+    if not lst.is_file():
+        return False
+    want = dict(reversed(line.split("  ", 1)) for line in lst.read_text().splitlines() if line.strip())
+    have = {f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file() and f.name != LISTING}
+    return have == set(want) and all(hashlib.sha256((d / r).read_bytes()).hexdigest() == h
+                                     for r, h in want.items())
+
+
+def receive(groups_json: str, src: Path, dest: Path, final: bool) -> int:
+    """Copies into dest/GROUP every group that src/*/fuzz-values-GROUP/GROUP holds
+    complete (listing_ok) and dest does not hold yet. Prints, for the workflow,
+    `pattern=` the download pattern of the groups still missing (empty when none);
+    with --final a missing group is an error."""
+    want = json.loads(groups_json)
+    dest.mkdir(parents=True, exist_ok=True)
+    missing = []
+    for g in want:
+        if (dest / g).exists():
+            continue
+        for d in sorted(src.glob(f"*/fuzz-values-{g}/{g}")) + sorted(src.glob(f"*/{g}")):
+            if listing_ok(d):
+                shutil.copytree(d, dest / g)
+                break
+            log(f"{g}: {d} differs from its {LISTING} (an incomplete download)")
+        else:
+            missing.append(g)
+    names = [f"fuzz-values-{g}" for g in missing]
+    pattern = names[0] if len(names) == 1 else ("{" + ",".join(names) + "}" if names else "")
+    print(f"pattern={pattern}")
+    for g in missing:
+        log(f"{'::error::' if final else ''}fuzz-values-{g}: not received complete")
+    return 1 if final and missing else 0
+
+
+def write_listing(out: Path) -> None:
+    """FILES.sha256 in `sha256sum -c` form for every other file under out, so the
+    job that collects the groups can check that it received all of them."""
+    lines = []
+    for f in sorted(out.rglob("*")):
+        if f.is_file() and f.name != LISTING:
+            lines.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out).as_posix()}")
+    (out / LISTING).write_text("\n".join(lines) + "\n")
 
 
 def graphs_out(out: Path, a) -> list[dict]:
@@ -383,6 +435,11 @@ def main(argv=None) -> int:
     o.add_argument("--timeout", type=float, default=180, help="per script and graph, s")
     o.add_argument("--budget", type=float, default=3600, help="per script, s")
     o.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
+    r = sub.add_parser("receive", help="stage the groups' outputs that arrived complete")
+    r.add_argument("--groups", required=True, help="JSON list of the groups")
+    r.add_argument("--from", dest="src", required=True)
+    r.add_argument("--to", dest="dest", required=True)
+    r.add_argument("--final", action="store_true")
     loc = sub.add_parser("local")
     sizes(loc)
     loc.add_argument("--out", required=True)
@@ -411,6 +468,8 @@ def main(argv=None) -> int:
         for p in groups().get(a.group, []):
             print(p.name)
         return 0
+    if a.cmd == "receive":
+        return receive(a.groups, Path(a.src), Path(a.dest), a.final)
     if a.cmd == "oracles":
         return run_group(a.group, Path(a.graphs).resolve(), Path(a.out), a.timeout, a.budget, a.jobs)
     out = Path(a.out)

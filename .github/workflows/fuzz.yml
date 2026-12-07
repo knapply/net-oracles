@@ -198,14 +198,46 @@ jobs:
         with:
           name: fuzz-graphs
           path: stage
+      # Each group's job lists its outputs in FILES.sha256 (fuzz/run.py). A download
+      # of every group at once has ended before some groups were complete, leaving
+      # part of their files: a group is staged only once it arrives complete, and
+      # the groups still missing are downloaded again, up to three tries in all.
       - uses: actions/download-artifact@v4
         with:
           pattern: fuzz-values-*
-          path: values-in
-      - name: Stage the groups' outputs
+          path: values-in/1
+      - id: r1
+        name: Stage the groups that arrived complete (try 1)
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
         run: |
-          mkdir -p stage/groups
-          for d in values-in/fuzz-values-*/*; do [ -d "$d" ] && cp -a "$d" stage/groups/; done
+          set -o pipefail
+          python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups | tee r1.log
+          grep '^pattern=' r1.log >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.r1.outputs.pattern != '' }}
+        with:
+          pattern: ${{ steps.r1.outputs.pattern }}
+          path: values-in/2
+      - id: r2
+        if: ${{ steps.r1.outputs.pattern != '' }}
+        name: Stage the groups that arrived complete (try 2)
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
+        run: |
+          set -o pipefail
+          python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups | tee r2.log
+          grep '^pattern=' r2.log >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.r1.outputs.pattern != '' && steps.r2.outputs.pattern != '' }}
+        with:
+          pattern: ${{ steps.r2.outputs.pattern }}
+          path: values-in/3
+      - name: Every group staged complete
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
+        run: |
+          python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups --final
           ls stage/groups
       - name: Build twice
         run: |

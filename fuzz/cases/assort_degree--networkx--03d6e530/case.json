@@ -1,4 +1,8 @@
 {
+ "also": [
+  "assort_degree_in_in",
+  "assort_degree_out_out"
+ ],
  "class": "harness",
  "entry": "assort_degree",
  "group": "H1",

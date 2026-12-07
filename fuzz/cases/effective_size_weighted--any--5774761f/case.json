@@ -1,4 +1,7 @@
 {
+ "also": [
+  "nxo_directed_clustering_weighted"
+ ],
  "class": "convention",
  "entry": "effective_size_weighted",
  "group": "C21",

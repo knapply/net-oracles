@@ -507,52 +507,12 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
-entry = "betweenness_weighted"
-tool = "*"
-class = "convention"
-group = "C22"
-when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
-
-[[key]]
 entry = "constraint_weighted"
 tool = "*"
 class = "convention"
 group = "C22"
 when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
-
-[[key]]
-entry = "cx_bc_all_distinct_weighted"
-tool = "*"
-class = "convention"
-group = "C22"
-when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
-
-[[key]]
-entry = "cx_bc_sampled_weighted"
-tool = "*"
-class = "convention"
-group = "C22"
-when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
-
-[[key]]
-entry = "cx_bc_subset_nx_weighted"
-tool = "*"
-class = "convention"
-group = "C22"
-when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
-
-[[key]]
-entry = "cx_percolation_weighted"
-tool = "*"
-class = "convention"
-group = "C22"
-when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
 entry = "effective_size_weighted"
@@ -560,7 +520,7 @@ tool = "*"
 class = "convention"
 group = "C22"
 when = ["zero_weights"]
-what = "Zero-weight ties: outside the measure's domain (zero-length or zero-strength ties), each tool reads them its own way"
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
 entry = "cyc_chordless"

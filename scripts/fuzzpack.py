@@ -279,6 +279,27 @@ def pack_name(seed: int, commit: str) -> str:
     return f"fuzzpack-{day:%Y-%m-%d}-{seed}"
 
 
+def check_group(gdir: Path) -> None:
+    """A group's outputs must be exactly the files its FILES.sha256 lists (the
+    runner writes it; fuzz/run.py write_listing): a pack is never built from a
+    partly received group."""
+    lst = gdir / "FILES.sha256"
+    if not lst.exists():
+        raise SystemExit(f"{gdir.name}: no FILES.sha256; the group's outputs cannot be checked")
+    want = {}
+    for line in lst.read_text().splitlines():
+        if line.strip():
+            d, rel = line.split("  ", 1)
+            want[rel] = d
+    have = {str(p.relative_to(gdir)).replace("\\", "/") for p in gdir.rglob("*")
+            if p.is_file() and p.name != "FILES.sha256"}
+    missing, extra = sorted(set(want) - have), sorted(have - set(want))
+    bad = sorted(r for r in set(want) & have if hashlib.sha256((gdir / r).read_bytes()).hexdigest() != want[r])
+    if missing or extra or bad:
+        raise SystemExit(f"{gdir.name}: outputs differ from FILES.sha256: {len(missing)} missing, "
+                         f"{len(extra)} unlisted, {len(bad)} changed (e.g. {(missing + extra + bad)[:3]})")
+
+
 def build(stage: Path, commit: str, out: Path) -> dict:
     idx = json.loads((stage / "graphs.json").read_text())
     files: dict[str, bytes] = {}
@@ -303,6 +324,7 @@ def build(stage: Path, commit: str, out: Path) -> dict:
             files[f"cases/{rel}"] = b
     scripts, conflicts, too_large, versions = {}, [], [], {}
     for gdir in sorted((stage / "groups").iterdir()):
+        check_group(gdir)
         st = gdir / "status.json"
         if st.exists():
             s = json.loads(st.read_text())
