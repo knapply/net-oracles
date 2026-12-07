@@ -1,0 +1,9 @@
+{
+ "also": [
+  "flow_gomory_hu_values"
+ ],
+ "class": "convention",
+ "entry": "distances_weighted",
+ "group": "C21",
+ "tool": "*"
+}

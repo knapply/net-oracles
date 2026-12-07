@@ -1,0 +1,13 @@
+{
+ "also": [
+  "flow_max_value",
+  "gb_maxflow",
+  "group_closeness_weighted",
+  "gt_voronoi_distance",
+  "proximity_prestige_weighted"
+ ],
+ "class": "convention",
+ "entry": "closeness_wf_weighted",
+ "group": "C21",
+ "tool": "*"
+}

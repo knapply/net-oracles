@@ -1,0 +1,11 @@
+{
+  "n": 9,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "multi_edges",
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "case cx_cfb_raw--netrankr--ff5c5fea"
+}

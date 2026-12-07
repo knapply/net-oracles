@@ -1,0 +1,18 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "negative_weights",
+    "no_two_paths",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case blockmodel_criterion_generalized--blockmodeling--b51f4b6a"
+}

@@ -1,0 +1,14 @@
+{
+  "n": 6,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case network_error_model--sna--a0991fd7"
+}

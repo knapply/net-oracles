@@ -1,0 +1,16 @@
+{
+  "n": 108,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case eig_adjacency_largest--networkit--8d00cb8c"
+}

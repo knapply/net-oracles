@@ -1,0 +1,12 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case eigenvector_sna--sna--630f43c7"
+}

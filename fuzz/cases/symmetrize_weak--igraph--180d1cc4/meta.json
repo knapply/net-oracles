@@ -1,0 +1,17 @@
+{
+  "n": 2,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "edge_case",
+    "integer_weights",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "two_nodes",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case symmetrize_weak--igraph--180d1cc4"
+}

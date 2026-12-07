@@ -1,0 +1,13 @@
+{
+  "n": 5,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case girvan_newman_membership--networkx--3d50715f"
+}

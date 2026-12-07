@@ -1,0 +1,18 @@
+{
+  "n": 4,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "negative_weights",
+    "no_two_paths",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case flow_max_value_multi--any--bd4032cc"
+}

@@ -1,0 +1,7 @@
+{
+ "class": "convention",
+ "entry": "twomode_eigenvector",
+ "group": "C13",
+ "tool": "igraph",
+ "unstable": "the leading eigenvalue sqrt(3) is shared by the two components (a path of 5 nodes and a star of 4), so the eigenvector is not unique and each tool may pick either one"
+}

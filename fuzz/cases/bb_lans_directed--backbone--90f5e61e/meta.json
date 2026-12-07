@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "fractional_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case bb_lans_directed--backbone--90f5e61e"
+}

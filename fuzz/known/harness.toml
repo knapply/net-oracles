@@ -1,0 +1,61 @@
+# Known tool-against-tool disagreement keys: the comparison set-up (a
+# tolerance, an undefined value one side does not declare, an input two
+# scripts build differently), not a tool. Read by fuzz/triage.py; the
+# evidence for each group is on the triage page (fuzz.md).
+
+[[key]]
+entry = "assort_degree"
+tool = "networkx"
+against = ["definition"]
+class = "harness"
+group = "H1"
+what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
+
+[[key]]
+entry = "assort_degree_in_in"
+tool = "networkx"
+against = ["definition"]
+class = "harness"
+group = "H1"
+what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
+
+[[key]]
+entry = "assort_degree_out_out"
+tool = "networkx"
+against = ["definition"]
+class = "harness"
+group = "H1"
+what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
+
+[[key]]
+entry = "average_clustering_zero"
+tool = "pyigraph"
+class = "harness"
+group = "H2"
+when = ["null_graph"]
+what = "On the null graph python-igraph returns 0 like igraph, which the manifest declares undefined there; the python-igraph side lacks that declaration"
+
+[[key]]
+entry = "ged"
+tool = "*"
+class = "harness"
+group = "H3"
+when = ["null_graph"]
+what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
+
+[[key]]
+entry = "ged_node_labels"
+tool = "*"
+class = "harness"
+group = "H3"
+when = ["null_graph"]
+what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
+
+[[key]]
+entry = "centralization_eigenvector"
+tool = "definition"
+class = "harness"
+group = "H4"
+against = ["igraph"]
+when = ["symmetric_nodes"]
+what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"

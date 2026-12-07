@@ -1,0 +1,10 @@
+{
+ "also": [
+  "edge_betweenness_weighted",
+  "paths_count_weighted"
+ ],
+ "class": "convention",
+ "entry": "closeness_weighted",
+ "group": "C21",
+ "tool": "*"
+}

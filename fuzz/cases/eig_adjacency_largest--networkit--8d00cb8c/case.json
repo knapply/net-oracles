@@ -1,0 +1,7 @@
+{
+ "class": "oracle_bug",
+ "entry": "eig_adjacency_largest",
+ "group": "O10",
+ "tool": "networkit",
+ "unstable": "the eigenvalue sqrt(3) is repeated (two 4-node star components) and NetworKit's eigensolver gives different results from call to call on the same graph: run locally 240 times (NetworKit 11.3, 6 processes of 40 calls) it returned the repeat 193 times (29 to 35 per process) and dropped it otherwise, so the tools may or may not differ from run to run"
+}

@@ -1,0 +1,16 @@
+{
+  "n": 2,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "edge_case",
+    "integer_weights",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "two_nodes",
+    "weighted"
+  ],
+  "source": "case motif_census_3--sna--59ba0c71"
+}

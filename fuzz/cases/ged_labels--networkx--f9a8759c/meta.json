@@ -1,0 +1,16 @@
+{
+  "n": 2,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "disconnected",
+    "edge_case",
+    "isolates",
+    "loops",
+    "no_two_paths",
+    "not_strongly_connected",
+    "onemode",
+    "two_nodes"
+  ],
+  "source": "case ged_labels--networkx--f9a8759c"
+}

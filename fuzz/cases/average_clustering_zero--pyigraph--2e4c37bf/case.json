@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "average_clustering_zero",
+ "group": "H2",
+ "tool": "pyigraph"
+}

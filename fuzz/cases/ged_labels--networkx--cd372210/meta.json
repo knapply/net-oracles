@@ -1,0 +1,13 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case ged_labels--networkx--cd372210"
+}
