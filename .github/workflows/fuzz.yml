@@ -6,8 +6,11 @@ name: fuzz
 # plan:  the night's graphs, a function of the seed alone (every generator family
 #        in every tier that holds it), plus the known-key cases of fuzz/cases/.
 # run:   one job per oracle job group of scripts/oracle_jobs.py that holds a fuzz
-#        script, installed as the oracles workflow installs it; every script of
-#        the group runs unchanged on the graphs.
+#        script, installed as the oracles workflow installs it (same runner image,
+#        harness/tools/locks/main.txt, and R through .github/actions/r-lock); every
+#        script of the group runs unchanged on the graphs. A script that errors on
+#        every graph it ran means a broken environment, not a disagreement: the
+#        group's summary says so and the group's job fails.
 # pack:  the fuzz pack, built twice (the two builds must give the same bytes) and
 #        verified (graphs regenerated from their seeds, rows and triage
 #        recomputed from the pack); the tool-against-tool triage goes to the job
@@ -61,7 +64,7 @@ env:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       groups: ${{ steps.p.outputs.groups }}
@@ -111,7 +114,7 @@ jobs:
   run:
     needs: plan
     name: ${{ matrix.group }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
       fail-fast: false
@@ -123,9 +126,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Main interpreter: the versions recorded in harness/golden/*/VERSION.
+      # Main interpreter: pinned (harness/tools/locks/main.txt), as in the oracles workflow.
       - name: Install (main interpreter)
-        run: python -m pip install -q networkx==3.7 numpy==2.5.4 scipy==1.18.1 pandas pyyaml sympy
+        run: python -m pip install -q -r harness/tools/locks/main.txt
 
       - name: Install (isolated Python environment)
         if: ${{ startsWith(matrix.group, 'env-') }}
@@ -133,23 +136,12 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
 
-      - name: Install (R)
+      # R and its packages from the lock (shared with the oracles workflow).
+      - name: Install (R from the lock)
+        id: rinstall
         if: ${{ startsWith(matrix.group, 'r.') || matrix.group == 'r' }}
-        run: |
-          . /etc/os-release
-          curl -fsSL "https://raw.githubusercontent.com/eddelbuettel/r2u/master/inst/scripts/add_cranapt_${VERSION_CODENAME}.sh" | sudo bash
-          pkgs=$(python3 scripts/oracle_jobs.py rpkgs)
-          for p in $pkgs; do
-            sudo apt-get install -y -q --no-install-recommends "r-cran-$(echo "$p" | tr 'A-Z' 'a-z')" >/dev/null 2>&1 || echo "no binary: $p"
-          done
-          sudo env PKGS="$pkgs" Rscript -e 'options(bspm.enable = FALSE, repos = c(CRAN = "https://cloud.r-project.org"));
-            want <- strsplit(Sys.getenv("PKGS"), " ")[[1]]
-            gh <- c(homophily = "knapply/homophily", netrankr = "schochastics/netrankr")
-            for (p in setdiff(want, rownames(installed.packages()))) {
-              ok <- tryCatch({ install.packages(p); p %in% rownames(installed.packages()) }, error = function(e) FALSE)
-              if (!ok && p %in% names(gh)) ok <- tryCatch({ remotes::install_github(gh[[p]], upgrade = "never"); TRUE }, error = function(e) FALSE)
-              message(if (ok) "installed " else "NOT INSTALLED ", p)
-            }'
+        continue-on-error: true
+        uses: ./.github/actions/r-lock
 
       - uses: actions/download-artifact@v4
         with:
@@ -159,14 +151,26 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
         run: |
-          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600
+          # exit 2: a script errored on every graph it ran (environment broken)
+          st=0
+          python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600 || st=$?
           python - "$GROUP" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           import json, sys
           s = json.load(open(f"out/{sys.argv[1]}/status.json"))
-          print(f"### {sys.argv[1]}\n\n| script | status | s | stopped on | timed out |\n|---|---|---:|---:|---:|")
+          broken = s.get("broken", [])
+          print(f"### {sys.argv[1]}\n")
+          if broken:
+              print(f"**environment broken**: {', '.join(broken)} errored on every graph they ran\n")
+          print("| script | status | s | stopped on | timed out |\n|---|---|---:|---:|---:|")
           for k, v in sorted(s["scripts"].items()):
               print(f"| {k} | {v['status']} | {v['secs']:.0f} | {len(v['errors'])} | {len(v['timeouts'])} |")
           EOF
+          exit $st
+      - name: R installed as locked
+        if: ${{ steps.rinstall.outcome == 'failure' }}
+        run: |
+          echo "::error title=${{ matrix.group }}::R or an R package is not as harness/tools/locks/r.txt says (Install step)"
+          exit 1
       - uses: actions/upload-artifact@v4
         id: upload
         if: always()
@@ -188,7 +192,7 @@ jobs:
   pack:
     needs: [plan, run]
     if: ${{ always() && needs.plan.result == 'success' && needs.run.result != 'cancelled' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -276,7 +280,7 @@ jobs:
   triage:
     needs: [plan, pack]
     if: ${{ always() && needs.pack.result == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -312,7 +316,7 @@ jobs:
       ${{ needs.plan.result == 'success' && needs.run.result == 'success' && needs.pack.result == 'success'
       && needs.triage.result == 'success' && github.ref == 'refs/heads/main'
       && (github.event_name == 'schedule' || github.event_name == 'push') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
