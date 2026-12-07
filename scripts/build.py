@@ -491,7 +491,7 @@ def legend_html(rel=""):
 
 
 def harness_links(conv_rows, tool_ids, rel="../"):
-    """Links into harness/ (added by a later export); empty while the directory is absent."""
+    """Links into harness/; empty while the directory is absent."""
     if not os.path.isdir(HARNESS): return []
     # harness/ is not part of the website (it is excluded from the site
     # build), so link to the files in the repository instead.

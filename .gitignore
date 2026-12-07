@@ -3,3 +3,5 @@ _site/
 __pycache__/
 runner/.store/
 check-logs/
+harness/fixtures-sized/
+harness/golden-sized-work/

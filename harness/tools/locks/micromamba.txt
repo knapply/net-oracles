@@ -1,0 +1,4 @@
+# micromamba, the installer of the conda environments (graph-tool.conda.lock).
+# Release asset micromamba-linux-64 of mamba-org/micromamba-releases, tag VERSION-0.
+version 2.10.0
+sha256 701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd

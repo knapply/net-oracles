@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Check every manifest entry (manifest/*.yaml) for shape.
+
+Each entry must have `params` (with `fn`), `applies_to`, `tolerance` (with
+`rel` and `abs`), and at least one oracle with a `call`. An oracle entry
+that declares a known convention difference (`differs_when`, `differs_on`)
+needs a `reason`; one that declares fixtures without an answer
+(`undefined_on`, `undefined_when`) needs an `undefined_reason`. Fixture
+tags and names must exist (the sized tier's fixtures included), `compare`
+must be a known mode, a key may appear in only one file and only once in a
+mapping, and sizes/limits.yaml must name only functions some entry calls.
+The `oracles` workflow runs it before any group.
+
+    python3 check_manifest.py        # from harness/
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import (COMPARE_MODES, TAGS, fixture_names, golden_source,  # noqa: E402
+                    load_manifest_by_area, manifest_files)
+
+APPLIES = {"any", "directed", "undirected"}
+ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
+               "undefined_when", "undefined_reason", "note", "only_on", "partial",
+               "tolerance", "tool_version", "pending_on", "pending_reason",
+               "size_limit", "size_reason", "lines"}
+SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
+ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
+              "oracles", "note"}
+
+
+def sized_names() -> set[str]:
+    """Names of the sized tier's fixtures (sizes/gen.py, sizes/sources.yaml):
+    an entry may declare a difference on one of them."""
+    import yaml
+    here = Path(__file__).resolve().parent / "sizes"
+    names = set()
+    for line in (here / "gen.py").read_text().splitlines():
+        line = line.strip()
+        if line.startswith('Spec("'):
+            names.add(line.split('"')[1])
+    names |= {s["name"] for s in (yaml.safe_load((here / "sources.yaml").read_text()) or {})
+              .get("networks", [])}
+    return names
+
+
+def duplicate_keys() -> list[str]:
+    """Keys repeated within one mapping of a manifest file. PyYAML keeps the
+    last value silently (a repeated `undefined_reason` once hid an oracle's
+    other keys), so a repeat is an error."""
+    import yaml
+
+    found: list[str] = []
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    def mapping(loader, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            if key_node.tag == "tag:yaml.org,2002:merge":
+                continue
+            key = loader.construct_object(key_node, deep=deep)
+            if key in seen:
+                found.append(f"{Path(node.start_mark.name).name} line {key_node.start_mark.line + 1}: "
+                             f"duplicate key {key!r}")
+            seen.add(key)
+        return yaml.SafeLoader.construct_mapping(loader, node, deep)
+
+    Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+    for path in sorted((Path(__file__).resolve().parent / "manifest").glob("*.yaml")):
+        with open(path) as f:
+            yaml.load(f, Loader=Loader)
+    return found
+
+
+def check() -> list[str]:
+    problems = duplicate_keys()
+    fixtures = set(fixture_names()) | sized_names()
+    try:
+        areas = load_manifest_by_area(include_presets=True)
+    except ValueError as e:
+        return [str(e)]
+    every = {k: v for entries in areas.values() for k, v in entries.items()}
+
+    for area, entries in areas.items():
+        where = f"manifest/{area}.yaml"
+        if not isinstance(entries, dict):
+            problems.append(f"{where}: not a mapping of measures")
+            continue
+        for key, spec in entries.items():
+            p = f"{where}: {key}"
+            if not isinstance(spec, dict):
+                problems.append(f"{p}: not a mapping")
+                continue
+            for k in spec:
+                if k not in ENTRY_KEYS:
+                    problems.append(f"{p}: unknown key {k!r}")
+            params = spec.get("params")
+            if not isinstance(params, dict) or "fn" not in params:
+                problems.append(f"{p}: needs params: {{fn: ...}}")
+            if spec.get("applies_to") not in APPLIES:
+                problems.append(f"{p}: applies_to must be one of {sorted(APPLIES)}")
+            tol = spec.get("tolerance")
+            if not isinstance(tol, dict) or {"rel", "abs"} - set(tol):
+                problems.append(f"{p}: needs tolerance: {{rel: ..., abs: ...}}")
+            else:
+                for k in ("rel", "abs"):
+                    try:
+                        if float(tol[k]) < 0:
+                            problems.append(f"{p}: tolerance.{k} is negative")
+                    except (TypeError, ValueError):
+                        problems.append(f"{p}: tolerance.{k} is not a number")
+            if spec.get("compare", "values") not in COMPARE_MODES:
+                problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
+            oracles = spec.get("oracles")
+            if not isinstance(oracles, dict) or not oracles:
+                problems.append(f"{p}: needs at least one oracle")
+                continue
+            for oracle, ospec in oracles.items():
+                q = f"{p}: oracle {oracle}"
+                if not isinstance(ospec, dict) or "call" not in ospec:
+                    problems.append(f"{q}: needs call")
+                    continue
+                source, gvariant = golden_source(oracle, key)
+                if source != oracle:
+                    # A convention check reads another entry's golden files:
+                    # that entry must list the oracle, and the check must say
+                    # on which fixtures it runs.
+                    if source not in every.get(gvariant, {}).get("oracles", {}):
+                        problems.append(f"{q}: no entry {gvariant!r} with oracle {source!r}")
+                    if "only_on" not in ospec:
+                        problems.append(f"{q}: a convention check needs only_on")
+                for k in ospec:
+                    if k not in ORACLE_KEYS:
+                        problems.append(f"{q}: unknown key {k!r}")
+                if ("differs_when" in ospec or "differs_on" in ospec) and not ospec.get("reason"):
+                    problems.append(f"{q}: differs_when/differs_on needs a reason")
+                if "reason" in ospec and "differs_when" not in ospec and "differs_on" not in ospec:
+                    problems.append(f"{q}: reason without differs_when or differs_on")
+                if (("undefined_on" in ospec or "undefined_when" in ospec)
+                        and not ospec.get("undefined_reason")):
+                    problems.append(f"{q}: undefined_on/undefined_when needs an undefined_reason")
+                if ("undefined_reason" in ospec and "undefined_on" not in ospec
+                        and "undefined_when" not in ospec and "only_on" not in ospec):
+                    problems.append(f"{q}: undefined_reason without undefined_on or undefined_when")
+                if "compare" in ospec and not (
+                        ospec["compare"] in ("values", "ge", "le")
+                        and spec.get("compare", "values") in ("values", "ge", "le")):
+                    problems.append(f"{q}: an oracle's compare must be values, ge or le, "
+                                    "on an entry compared by value")
+                for k in ("differs_when", "undefined_when"):
+                    for tag in ospec.get(k) or []:
+                        if tag not in TAGS:
+                            problems.append(f"{q}: unknown fixture tag {tag!r} in {k}")
+                if "only_on" in ospec and not ospec.get("undefined_reason"):
+                    problems.append(f"{q}: only_on needs an undefined_reason")
+                if "size_limit" in ospec:
+                    sl = ospec["size_limit"]
+                    if not isinstance(sl, dict) or not sl or set(sl) - SIZE_LIMIT_KEYS:
+                        problems.append(f"{q}: size_limit takes {sorted(SIZE_LIMIT_KEYS)}")
+                    if not ospec.get("size_reason"):
+                        problems.append(f"{q}: size_limit needs a size_reason")
+                if "size_reason" in ospec and "size_limit" not in ospec:
+                    problems.append(f"{q}: size_reason without size_limit")
+                if "pending_on" in ospec and not ospec.get("pending_reason"):
+                    problems.append(f"{q}: pending_on needs a pending_reason naming the finding")
+                if "pending_reason" in ospec and "pending_on" not in ospec:
+                    problems.append(f"{q}: pending_reason without pending_on")
+                for k in ("differs_on", "undefined_on", "only_on", "pending_on"):
+                    for name in ospec.get(k) or []:
+                        if name not in fixtures:
+                            problems.append(f"{q}: unknown fixture {name!r} in {k}")
+    problems += check_sizes(every)
+    return problems
+
+
+def check_sizes(every: dict) -> list[str]:
+    """sizes/limits.yaml: classes and oracles are consistent, and
+    every function it names is one the manifest runs."""
+    import yaml
+    lim = yaml.safe_load((Path(__file__).resolve().parent / "sizes" / "limits.yaml").read_text())
+    problems = []
+    classes = set(lim["classes"])
+    fns = {s["params"]["fn"] for s in every.values() if isinstance(s.get("params"), dict)}
+    for fn, cls in lim["fns"].items():
+        if cls not in classes:
+            problems.append(f"sizes/limits.yaml: fn {fn!r} has unknown class {cls!r}")
+        if fn not in fns:
+            problems.append(f"sizes/limits.yaml: fn {fn!r} is in no manifest entry")
+    for v in lim.get("variants", []):
+        if v["class"] not in classes or v["match"].get("fn") not in fns:
+            problems.append(f"sizes/limits.yaml: bad variant {v}")
+    for o, cfg in lim["oracles"].items():
+        if set(cfg["budget"]) != classes or not set(cfg["tiers"]) <= {"mid", "large"}:
+            problems.append(f"sizes/limits.yaml: oracle {o!r}: budget needs {sorted(classes)}, "
+                            "tiers mid and large")
+    return problems
+
+
+def main() -> int:
+    problems = check()
+    for p in problems:
+        print(p)
+    try:
+        n = sum(len(v) for v in load_manifest_by_area(include_presets=True).values())
+    except ValueError:
+        n = 0  # already reported above
+    print(f"{n} manifest entries, {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    if {"-h", "--help"} & set(sys.argv[1:]):
+        print(__doc__.strip())
+        sys.exit(0)
+    sys.exit(main())
