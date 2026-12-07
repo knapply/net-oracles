@@ -30,6 +30,9 @@ on:
       - "fuzz/**"
       - "scripts/fuzzpack.py"
       - ".github/workflows/fuzz.yml"
+      - ".github/actions/r-lock/**"
+      - "harness/tools/locks/**"
+      - "harness/tools/r_install.R"
   workflow_dispatch:
     inputs:
       seed:
