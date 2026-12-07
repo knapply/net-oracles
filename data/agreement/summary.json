@@ -5,7 +5,7 @@
   "commit": "7b38a6747bff55d63291c7a6c1021fc7a93f2c7e",
   "refpack_sha256": "f396b564f3dd7d8df9312fb1eb6b58be75a5d893b438bc812c5b1d832fb12358"
  },
- "known_keys_sha256": "",
+ "known_keys_sha256": "b309a57d24a87c36d2b4b9716cb15f9b9b2605021719936b3122dd93ab317507",
  "pairs": {
   "agree": 50923,
   "bound": 85,
