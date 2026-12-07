@@ -1,10 +1,10 @@
 # Density, components, fragmentation, centralization, closeness, harmonic
 # centrality, and eigenvector centrality. Format: see ../README.md.
 #
-# Undefined results (NaN) are written as -1 by the engine runner and by
+# Undefined results (NaN) are written as -1 by the candidate adapter and by
 # every oracle, since none of these measures can be negative.
 #
-# Engine options beyond the common keys:
+# Candidate options beyond the common keys:
 #   simple: true      run on the adjacency-matrix reading of the network
 #                     (parallel edges collapsed, self-loops dropped), which
 #                     is how sna and UCINET's documentation read a network.
@@ -17,7 +17,7 @@
 #                     `convention` argument of degree() and betweenness() in R.
 #
 # Entries named *_ucinet check the convention that follows UCINET's published
-# documentation (see crates/engine/src/conventions.rs) against the definition
+# documentation (see the candidate's documentation) against the definition
 # oracle; UCINET is never run (docs/drafts/direction.md).
 
 degree_sna:
@@ -65,7 +65,7 @@ density:
       differs_when: [edge_case]
       reason: >-
         NetworkX returns 0 for a graph with one node, where there are no
-        possible edges; igraph, sna, and this engine report the density as
+        possible edges; igraph, sna, and this candidate report the density as
         undefined.
     igraph:
       call: "igraph::edge_density(g, loops = FALSE)"
@@ -74,7 +74,7 @@ density:
       differs_when: [loops, multi_edges]
       reason: >-
         sna works on adjacency matrices, so parallel edges collapse to one
-        and self-loops are ignored; the engine's density of the simplified
+        and self-loops are ignored; the candidate's density of the simplified
         network (density_simple) matches it.
     pyigraph:
       call: "python-igraph: [g.density(loops=False)]"
@@ -84,7 +84,7 @@ density:
       reason: >-
         A network object holds each tie once and no loops (multiple = FALSE,
         loops = FALSE), so the edge count drops parallel edges and loops that
-        this engine's edge count keeps.
+        this candidate's edge count keeps.
       undefined_on: [single_node]
       undefined_reason: >-
         ergm gives no density for a network of one node.
@@ -145,7 +145,7 @@ density_simple:
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       differs_on:
       - single_node
-      reason: 'The density of a one-node network is undefined (0/0): BCT returns NaN and the engine
+      reason: 'The density of a one-node network is undefined (0/0): BCT returns NaN and the candidate
         its undefined marker -1.'
 
 components_weak:
@@ -214,7 +214,7 @@ fragmentation:
       note: >-
         igraph returns 1 - x with x of order 1 computed in floating point, so a value near
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
-        on a 2500-node network); the engine's value is exact to rounding.
+        on a 2500-node network); the candidate's value is exact to rounding.
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'weak')$csize"
 
 fragmentation_strong:
@@ -229,7 +229,7 @@ fragmentation_strong:
       note: >-
         igraph returns 1 - x with x of order 1 computed in floating point, so a value near
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
-        on a 2500-node network); the engine's value is exact to rounding.
+        on a 2500-node network); the candidate's value is exact to rounding.
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'strong')$csize"
 
 closeness:
@@ -254,7 +254,7 @@ closeness:
       reason: >-
         netrankr takes 1 over the sum of the finite and infinite distances, so
         a node that does not reach every other node gets 0 (an isolated node
-        too); the engine (and igraph) sum over the nodes reached, and leave a
+        too); the candidate (and igraph) sum over the nodes reached, and leave a
         node that reaches none undefined.
       differs_when: [disconnected]
     networkit:
@@ -279,7 +279,7 @@ closeness:
       - weighted_dir
       reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
         and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the engine uses the reachable nodes only (unreachable: ignore) and marks
+        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
         a node reaching no other as undefined. Fixtures listed are those with such nodes.'
     boost:
       call: 'Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 /
@@ -296,7 +296,7 @@ closeness:
       - weighted_dir
       reason: 'BGL''s closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable
         distance, so a node that cannot reach every other node gets about 5.6e-309 (effectively
-        0), and the lone node of a one-node network gets Infinity (1/0); the engine uses the reachable
+        0), and the lone node of a one-node network gets Infinity (1/0); the candidate uses the reachable
         nodes only (unreachable: ignore) and marks a node reaching no other as undefined. Listed
         fixtures contain such nodes.'
 
@@ -308,7 +308,7 @@ closeness_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'closnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
       differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
-      reason: "Gephi's closeness is (nodes reached) / (sum of distances to them), the engine's unreachable: ignore reading, but it gives 0 to a node that reaches no other node (isolated, or a sink in a directed network); the engine leaves closeness undefined there (reported -1). setNormalized does not change it."
+      reason: "Gephi's closeness is (nodes reached) / (sum of distances to them), the candidate's unreachable: ignore reading, but it gives 0 to a node that reaches no other node (isolated, or a sink in a directed network); the candidate leaves closeness undefined there (reported -1). setNormalized does not change it."
     definition:
       call: "reached / sum of exact distances"
     igraph:
@@ -328,7 +328,7 @@ closeness_normalized:
       differs_on: [gnp_dir_sparse, multi_loops_dir, pair, weighted_dir]
       reason: >-
         Closeness() sets the score of every node that does not reach all others
-        to 0 (ranking/closeness.py); the engine ignores unreachable nodes and
+        to 0 (ranking/closeness.py); the candidate ignores unreachable nodes and
         leaves a node that reaches none undefined.
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
       undefined_reason: >-
@@ -355,7 +355,7 @@ closeness_normalized:
       - weighted_dir
       reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
         and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the engine uses the reachable nodes only (unreachable: ignore) and marks
+        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
         a node reaching no other as undefined. Fixtures listed are those with such nodes.'
 
 closeness_in:
@@ -387,7 +387,7 @@ closeness_in:
       - weighted_dir
       reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
         and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the engine uses the reachable nodes only (unreachable: ignore) and marks
+        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
         a node reaching no other as undefined. Fixtures listed are those with such nodes.'
 
 closeness_all:
@@ -398,7 +398,7 @@ closeness_all:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true), setDirected(false)), node column 'closnesscentrality' (oracles/system/gephi/Oracle.java)"
       differs_on: [empty]
-      reason: "Gephi gives 0 to a node that reaches no other node; the engine leaves closeness undefined there (reported -1)."
+      reason: "Gephi gives 0 to a node that reaches no other node; the candidate leaves closeness undefined there (reported -1)."
     definition:
       call: "reached / sum of exact distances, direction ignored"
     igraph:
@@ -487,7 +487,7 @@ closeness_weighted:
       - weighted_dir
       reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
         and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the engine uses the reachable nodes only (unreachable: ignore) and marks
+        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
         a node reaching no other as undefined. Fixtures listed are those with such nodes.'
 
 closeness_wf_weighted:
@@ -560,7 +560,7 @@ harmonic_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, two_triangles_isolate]
-      reason: "Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the engine by n - 1 (the standard normalization); the two agree when every node reaches every other. Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is proposed in docs/drafts/correctness_findings.md."
+      reason: "Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the candidate by n - 1 (the standard normalization); the two agree when every node reaches every other. Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is proposed in docs/drafts/correctness_findings.md."
     definition:
       call: "sum of 1 / distance, divided by n - 1"
     igraph:
@@ -570,7 +570,7 @@ harmonic_normalized:
       differs_when: [edge_case]
       reason: >-
         For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph
-        and this engine report 0, since there are no other nodes.
+        and this candidate report 0, since there are no other nodes.
     pyigraph:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=None, normalized=True)"
     networkit:
@@ -631,7 +631,7 @@ eigenvector:
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
       differs_on: [multi_loops_und]
-      reason: "Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a convergence test, and its result is not the converged eigenvector (about 1e-3 away on most of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02 (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the engine returns the all-ones vector (any vector is an eigenvector of the zero matrix). Gephi counts an undirected self-loop once in the adjacency matrix; the engine's default counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und)."
+      reason: "Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a convergence test, and its result is not the converged eigenvector (about 1e-3 away on most of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02 (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the candidate returns the all-ones vector (any vector is an eigenvector of the zero matrix). Gephi counts an undirected self-loop once in the adjacency matrix; the candidate's default counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und)."
     definition:
       call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py)"
       undefined_on: [two_triangles_isolate]
@@ -645,7 +645,7 @@ eigenvector:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the engine declines. Graphs
+        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
     pyigraph:
       call: "python-igraph: g.eigenvector_centrality(directed=True, weights=None)"
@@ -654,7 +654,7 @@ eigenvector:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the engine declines. Graphs
+        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
 eigenvector_networkx:
   params: {fn: eigenvector, mode: in, scale: unit, loops: once}
@@ -687,7 +687,7 @@ eigenvector_networkx:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
       undefined_on: [pair]
       undefined_reason: >-
         On the single arc A is nilpotent and the power iteration converges only
@@ -713,7 +713,7 @@ eigenvector_weighted:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the engine declines. Graphs
+        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
     pyigraph:
       call: "python-igraph: g.eigenvector_centrality(directed=True, weights=w)"
@@ -722,7 +722,7 @@ eigenvector_weighted:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the engine declines. Graphs
+        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
@@ -744,7 +744,7 @@ eigenvector_weighted_networkx:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
 
 eigenvector_undirected:
   params: {fn: eigenvector, mode: all, scale: max, loops: twice}
@@ -756,7 +756,7 @@ eigenvector_undirected:
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
       differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir, weighted_dir]
-      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge; the engine's undirected reading counts each arc (the symmetric reading reproduces Gephi, a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The iteration is not converged (see eigenvector), so values are compared to 0.02; on a network without edges Gephi returns 0, the engine the all-ones vector."
+      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge; the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi, a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The iteration is not converged (see eigenvector), so values are compared to 0.02; on a network without edges Gephi returns 0, the candidate the all-ones vector."
     definition:
       call: "dense eigendecomposition of A + A^T"
     igraph:

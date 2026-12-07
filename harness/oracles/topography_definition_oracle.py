@@ -3,16 +3,16 @@
 harmonic centrality, centralization, and eigenvector centrality, computed
 directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the engine. All
+This oracle shares no code or algorithmic strategy with the candidate. All
 distances come from the Floyd-Warshall recurrence in exact rational
-arithmetic (the engine uses breadth-first search, Dial's buckets, or
+arithmetic (the candidate uses breadth-first search, Dial's buckets, or
 Dijkstra's algorithm in floating point); components and fragmentation come
-from the boolean transitive closure (the engine uses Tarjan's algorithm and
+from the boolean transitive closure (the candidate uses Tarjan's algorithm and
 breadth-first search); betweenness counts shortest paths pair by pair with
 exact integers; eigenvectors come from a dense eigendecomposition with
-numpy (the engine uses power iteration).
+numpy (the candidate uses power iteration).
 
-Undefined values (NaN) are written as -1, as the engine runner does.
+Undefined values (NaN) are written as -1, as the candidate adapter does.
 
     python3 oracles/topography_definition_oracle.py
 """
@@ -254,7 +254,7 @@ def betweenness(fx, simple):
 
 def freeman_max(n, directed, measure, mode, loops, convention):
     """Largest possible sum of differences from the maximum, from each
-    tool's documentation (see crates/engine/src/conventions.rs)."""
+    tool's documentation (see the candidate's documentation)."""
     mode = mode if directed else "all"
     loops = loops and convention == "igraph"
     if measure == "degree":

@@ -60,7 +60,7 @@ def has_loops(fx) -> bool:
 
 
 def loops_matter(e: dict, fx) -> bool:
-    """True when the engine's loop convention (`loops: twice | ignore`)
+    """True when the candidate's loop convention (`loops: twice | ignore`)
     changes the answer on this fixture and a tool that counts an undirected
     loop once cannot reproduce it."""
     mode = e.get("loops", "once")

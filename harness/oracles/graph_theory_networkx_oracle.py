@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the
 graph theory and combinatorics measures (inputs and encodings:
-../bindings/graph_theory.py): threshold graphs, the weight of a maximum
+the candidate's adapter): threshold graphs, the weight of a maximum
 matching as a bound on approximate ones, travelling salesman tours of the
 metric closure, and distances to the nearest of several centers.
 

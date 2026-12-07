@@ -6,7 +6,7 @@
 #
 # Every fixture is read as its simple graph (loops dropped, repeated edges
 # once, weights ignored) with the positions of derived/
-# models.py. The engine runners are in bindings/models.py; the
+# models.py. The candidate adapters are in the candidate's adapter; the
 # oracle oracles/latent_definition_oracle.py evaluates every
 # pair with dense numpy arrays.
 #
@@ -16,7 +16,7 @@
 # moves to (0.3, -0.2, 0.1, ...), then the gradient after the move,
 # row-major.
 #
-# Engine options:
+# Candidate options:
 #   fn                latent_loglik | latent_move_delta
 #   dim               dimension of the latent space (default 2)
 #   alpha             the intercept

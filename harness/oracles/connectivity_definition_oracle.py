@@ -12,7 +12,7 @@ complete graph); k-components are the maximal node sets whose induced
 subgraph has node connectivity at least k, found among all subsets;
 k-edge-components group nodes with pairwise edge connectivity at least k
 (both ways); local bridges and semiconnectedness come from breadth-first
-search. Encodings follow bindings/connectivity.py.
+search. Encodings follow the candidate's adapter.
 
     python3 oracles/connectivity_definition_oracle.py
 """

@@ -2,8 +2,8 @@
 # Koren, and North 2004; Kamada and Kawai 1989) and Fruchterman-Reingold
 # (1991). A layout is unique only up to rotation, reflection, translation and
 # local optima, so no coordinates are compared; each entry compares a number
-# that does not depend on those. Format: see ../README.md; engine runners and
-# encodings in ../bindings/layout.py. The full property checks stay in
+# that does not depend on those. Format: see ../README.md; candidate adapters and
+# encodings in the candidate's adapter. The full property checks stay in
 # ../layout_check.py.
 #
 # layout_stress_value: the stress sum over pairs of (|x_i - x_j| - d_ij)^2 /
@@ -11,7 +11,7 @@
 #   weights) in the undirected skeleton (loops dropped, parallel edges keep
 #   their smallest weight), over pairs in one component.
 # layout_stress_vs_kamada_kawai: the same after the optimal scaling of the
-#   layout, for the engine's default stress layout of the largest component;
+#   layout, for the candidate's default stress layout of the largest component;
 #   it must be at most that of NetworkX's Kamada-Kawai layout (both minimise
 #   this energy).
 # layout_random_properties: (inside the box, the same call twice identical, the

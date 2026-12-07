@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for graph matrices and spectra (manifest/
-spectral_matrices.yaml; encodings as in ../bindings/spectral_matrices.py).
+spectral_matrices.yaml; encodings as in the candidate's adapter).
 
 Matrices common with the capi entries (adjacency, Laplacians, incidence,
 modularity) come from graph_matrices_definition_oracle.py (exact fractions).

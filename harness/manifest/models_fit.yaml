@@ -6,8 +6,8 @@
 #
 # The description length and log-likelihood themselves are validated in
 # sbm.yaml and latent_space.yaml; here the optimizers and samplers are.
-# Runners: ../bindings/models_fit.py. Oracle: models_fit_definition_oracle.py
-# (exhaustive search and exact enumeration, no code shared with the engine);
+# Runners: the candidate's adapter. Oracle: models_fit_definition_oracle.py
+# (exhaustive search and exact enumeration, no code shared with the candidate);
 # graph-tool (graphtool_oracle.py) and latentnet (r_latentnet.R) run on the
 # heavy runner pool.
 #
@@ -18,14 +18,14 @@
 # not worse than the reference tool's own heuristic (`compare: le` for a
 # minimized description length, `ge` for a maximized log-likelihood).
 # A latent space log-likelihood has many local maxima, so a fit is judged by
-# what a local maximizer must satisfy (the checks below); the engine's
+# what a local maximizer must satisfy (the checks below); the candidate's
 # starting point is classical scaling, and a restart from random positions
 # can end higher (docs/drafts/correctness_findings.md).
 # Samplers are compared by distribution: independent chains with fixed seeds
 # against the exactly enumerated posterior, with a tolerance of five standard
 # errors of the estimate.
 #
-# Engine options:
+# Candidate options:
 #   fn                sbm_fit | sbm_fit_check | sbm_sample_check |
 #                     sbm_sample_posterior | latent_* (below)
 #   degree_corrected  degree-corrected model (default false)
@@ -195,7 +195,7 @@ latent_posterior_d1:
   tolerance: {rel: 0, abs: 0.06}
   oracles:
     definition:
-      call: "quadrature of the exact posterior of the two-node network over (distance, alpha) under N(0, 2^2) coordinate and N(0, 3^2) intercept priors: mean and standard deviation of alpha and of the log-likelihood; engine: three chains of 400000 sweeps (seeds 1 to 3), burn-in 1000"
+      call: "quadrature of the exact posterior of the two-node network over (distance, alpha) under N(0, 2^2) coordinate and N(0, 3^2) intercept priors: mean and standard deviation of alpha and of the log-likelihood; candidate: three chains of 400000 sweeps (seeds 1 to 3), burn-in 1000"
       only_on: [pair]
       undefined_reason: The exact posterior is available by quadrature only for a network of two nodes.
 

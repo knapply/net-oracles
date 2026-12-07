@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the
-combinatorial measures (see ../bindings/combinatorial.py for the inputs and
+combinatorial measures (see the candidate's adapter for the inputs and
 encodings). Every measure reads the simple Graph or DiGraph a fixture
 denotes: nodes 0..n - 1, then the edges in file order, self-loops dropped.
 

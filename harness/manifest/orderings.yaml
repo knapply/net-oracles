@@ -2,7 +2,7 @@
 # (smallest-last) order (Matula and Beck 1983, `matula1983smallest`) and
 # maximum cardinality search (Tarjan and Yannakakis 1984,
 # `tarjan1984simple`). Format: see ../README.md; runners in
-# ../bindings/orderings.py (through the generic net_run), definition oracle
+# the candidate's adapter (through the generic net_run), definition oracle
 # orderings_definition_oracle.py, NetworkX oracle orderings_networkx_oracle.py.
 #
 # The orderings are of the simple undirected network underlying the fixture
@@ -13,7 +13,7 @@
 # and its chordality test checks that the reverse of the search order is a
 # perfect elimination ordering exactly for chordal networks.
 #
-# Engine options:
+# Candidate options:
 #   fn    vertex_orderings
 #   kind  degeneracy | max-cardinality
 #   stat  order | width | chordal (max-cardinality only)

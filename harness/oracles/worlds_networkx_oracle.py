@@ -13,7 +13,7 @@ nx.DiGraph with every node, and then
                     v's component minus 1
 
 NetworkX's closeness and harmonic centrality use the distances into a node
-in directed graphs; the engine runs with mode `in` there.
+in directed graphs; the candidate runs with mode `in` there.
 
     python3 oracles/worlds_networkx_oracle.py
 """

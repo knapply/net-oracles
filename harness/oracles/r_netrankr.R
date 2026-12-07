@@ -9,7 +9,7 @@
 #
 # netrankr is for undirected, unweighted, simple graphs, so every fixture
 # is read that way (igraph::simplify of the undirected reading); the
-# manifest records where that reading differs from the engine's. Two
+# manifest records where that reading differs from the candidate's. Two
 # conventions are mapped here: the pair dependencies of 'depend_sp' and
 # 'depend_curflow' summed over a node count both orderings of an
 # unordered pair (twice the usual betweenness), and 'dist_resist' with

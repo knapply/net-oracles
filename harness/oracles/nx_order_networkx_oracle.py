@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for group
-C's NetworkX-ordered results (see ../bindings/nx_order.py). Each fixture is
+C's NetworkX-ordered results (see the candidate's adapter). Each fixture is
 built by adding nodes 0..n and then its edges in order (a multigraph when
 it has parallel edges), so NetworkX's adjacency order is the edge order.
 
@@ -148,7 +148,7 @@ def compute(fx, e):
         else:
             out = nx.node_classification.harmonic_function(H, max_iter=max_iter)
         # -1 where the best score is tied: NetworkX's argmax then depends on
-        # the platform's rounding, and the engine reports the same -1.
+        # the platform's rounding, and the candidate reports the same -1.
         tied = spreading_ties(H, labelled, method, alpha, max_iter)
         return [-1.0 if t else float(x) for x, t in zip(out, tied)]
     raise ValueError(fn)

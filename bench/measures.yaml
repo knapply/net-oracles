@@ -150,7 +150,7 @@ measures:
     label: "latent space fit (d = 2)"
     reps: 1
     model: true
-    what: "Euclidean latent space model with two dimensions. latentnet samples the posterior (digest: intercept mean and sd); an engine point estimate has no standard errors."
+    what: "Euclidean latent space model with two dimensions. latentnet samples the posterior (digest: intercept mean and sd); a candidate point estimate has no standard errors."
     calls:
       latentnet: "ergmm(nw ~ euclidean(d = 2), control = ergmm.control(burnin, sample.size, interval), seed)"
   tergm_fit:

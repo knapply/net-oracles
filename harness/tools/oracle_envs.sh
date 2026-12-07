@@ -7,9 +7,6 @@
 #
 #   bash tools/oracle_envs.sh              # every environment
 #   bash tools/oracle_envs.sh networkit    # only these
-#   bash tools/oracle_envs.sh --sync-runner   # copy the requirement files
-#                                             # into tools/runner/oracle-envs
-#   bash tools/oracle_envs.sh --check-runner  # fail if those copies drifted
 set -u
 cd "$(dirname "$0")/.."
 ENVS=${NETORACLES_ORACLE_ENVS:-$HOME/oracle-envs}

@@ -19,11 +19,11 @@ which uses directed distances on directed fixtures.
 - Greedy modularity: the modularity of
   `nx.community.greedy_modularity_communities`. NetworkX breaks ties
   between equally good mergers by the order of its floating-point heap,
-  the engine by node order, so the two can end in different partitions.
+  the candidate by node order, so the two can end in different partitions.
   NetworkX's merge sequence is therefore replayed in exact arithmetic:
   when every merger it made was a best merger at the time (a pure
   tie-break difference) and its modularity differs from the one the
-  engine's rule gives, no golden file is written and the fixture is
+  candidate's rule gives, no golden file is written and the fixture is
   reported, so that the manifest can list it under `undefined_on`. A
   merger that was not a best merger would be a NetworkX error, and the
   golden file is written so that the comparison fails loudly.
@@ -115,7 +115,7 @@ def lambda_sets(m, n):
 
 
 class TieBreak(Exception):
-    """NetworkX's greedy path differs from the engine's only by tie-breaking."""
+    """NetworkX's greedy path differs from the candidate's only by tie-breaking."""
 
 
 def greedy_with_tie_check(fx, weighted: bool, gamma: float):
@@ -201,7 +201,7 @@ def mean_reciprocal(fx, weighted: bool) -> float:
 
 
 def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
-    """Modularity of the greedy partition under the engine's tie rule
+    """Modularity of the greedy partition under the candidate's tie rule
     (lowest-numbered groups merge first), in exact arithmetic, as the
     definition oracle computes it."""
     n = fx.n
@@ -293,7 +293,7 @@ def compute(spec: dict, fx):
         else:
             c = nx.transitivity(g)
             # NetworkX reports 0 when there are no connected triples; the
-            # engine reports the value as undefined.
+            # candidate reports the value as undefined.
             if sum(d * (d - 1) for _, d in g.degree()) == 0:
                 c = -1.0
         total, pairs = 0, 0

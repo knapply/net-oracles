@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Definition oracle for traversals and order-exact shortest paths.
 
-Independent of the engine and of NetworkX's code: each search is written
+Independent of the candidate and of NetworkX's code: each search is written
 from its textbook definition (Moore's breadth-first search, Tarjan's
 depth-first search, Dijkstra's algorithm with a queue ordered by distance
 and then insertion, the bidirectional and A* variants, and the
 Bellman-Ford-Moore FIFO queue), visiting each node's neighbours in the
 adjacency order of a graph built from the fixture as NetworkX builds it
 (nodes 0..n - 1, then edges in file order). Distances are
-as floating-point sums, as NetworkX compares them. Encodings follow bindings/traversal.py.
+as floating-point sums, as NetworkX compares them. Encodings follow the candidate's adapter.
 
     python3 oracles/traversal_definition_oracle.py
 """

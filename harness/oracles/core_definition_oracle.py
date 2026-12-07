@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values computed directly from textbook definitions.
 
-This oracle shares no code or algorithmic strategy with the engine or the
+This oracle shares no code or algorithmic strategy with the candidate or the
 other oracles. It is deliberately slow and simple, so it only runs on small
 fixtures. For betweenness it evaluates Freeman's definition (Freeman 1977)
 over all ordered pairs, counting shortest paths with exact rational

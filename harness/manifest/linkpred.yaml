@@ -2,7 +2,7 @@
 # Adar 2003; Zhou, Lu, and Zhang 2009; Ahmad, Akhtar, and Noor 2020;
 # Soundarajan and Hopcroft 2012; Valverde-Rebaza and Lopes 2012), as
 # NetworkX's link_prediction module defines them. Format: see ../README.md;
-# runners and encodings in ../bindings/linkpred.py.
+# runners and encodings in the candidate's adapter.
 #
 # Every fixture is read as the undirected simple graph of its pairs
 # (directions and edge multiplicity ignored, self-loops kept: a looped node

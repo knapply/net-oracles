@@ -1,0 +1,59 @@
+# Real networks of the sized tier, fetched by sizes/fetch.py.
+# Each entry names the licence under which its source publishes the data
+# (and where): only public-domain and open data are used. `id` changes when
+# the entry's meaning changes (it is part of the fixture's identity); the
+# file hash is pinned in sources.lock.json. `survey` lists click floors for
+# `fetch.py --survey`, which prints the network sizes they give.
+# Verified copies of the pinned files, published as assets of the release
+# `sized-sources` (workflow sized-sources): fetch.py reads them first, so a
+# source that republishes a file under the same address cannot change a
+# fixture. Asset names: NAME-<first 16 hex of the sha256>.raw.
+mirror: https://github.com/knapply/net-oracles/releases/download/sized-sources/
+networks:
+  - id: v1
+    name: real_mid_us_counties
+    tier: mid
+    kind: census_adjacency
+    url: https://www2.census.gov/geo/docs/reference/county_adjacency.txt
+    description: US county adjacency (counties and county equivalents that share a boundary)
+    licence: public domain (work of the US Government, 17 U.S.C. 105; US Census Bureau)
+    cite: US Census Bureau, County Adjacency File, www2.census.gov/geo/docs/reference/county_adjacency.txt
+
+  - id: v1
+    name: real_mid_openflights_routes
+    tier: mid
+    kind: openflights_routes
+    url: https://raw.githubusercontent.com/jpatokal/openflights/master/data/routes.dat
+    description: airline routes between airports (one directed edge per route row; parallel edges for airlines on the same pair)
+    licence: Open Database License 1.0 (database), Database Contents License (contents), as stated on openflights.org/data.html
+    cite: OpenFlights.org route database, openflights.org/data.html
+
+  - id: v1
+    name: real_large_clickstream_ukwiki
+    tier: large
+    kind: clickstream
+    url: https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-ukwiki-2026-08.tsv.gz
+    description: Wikimedia Clickstream, Ukrainian Wikipedia, August 2026; article-to-article link clicks (weights)
+    licence: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
+    cite: Wikimedia Foundation, Clickstream dataset, dumps.wikimedia.org/other/clickstream
+    survey: [10]
+
+  - id: v1
+    name: real_large_clickstream_plwiki
+    tier: large
+    kind: clickstream
+    url: https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-plwiki-2026-08.tsv.gz
+    description: Wikimedia Clickstream, Polish Wikipedia, August 2026; article-to-article link clicks (weights)
+    licence: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
+    cite: Wikimedia Foundation, Clickstream dataset, dumps.wikimedia.org/other/clickstream
+    survey: [10]
+
+  - id: v1
+    name: real_large_clickstream_svwiki
+    tier: large
+    kind: clickstream
+    url: https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-svwiki-2026-08.tsv.gz
+    description: Wikimedia Clickstream, Swedish Wikipedia, August 2026; article-to-article link clicks (weights)
+    licence: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
+    cite: Wikimedia Foundation, Clickstream dataset, dumps.wikimedia.org/other/clickstream
+    survey: [10]

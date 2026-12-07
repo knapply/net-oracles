@@ -1,0 +1,14 @@
+# The main interpreter of the oracle scripts (Python 3.12): NetworkX, NumPy,
+# SciPy and exact arithmetic. Every package pinned; the versions are those
+# golden/networkx/VERSION and golden/scipy/VERSION record. An upgrade is a
+# deliberate, dated change that reruns every script (`oracles` workflow,
+# update mode) and reviews what moved.
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.5
+pandas==3.1.1
+python-dateutil==4.0.0
+PyYAML==6.0.4
+scipy==1.18.1
+sympy==1.14.0
+tzdata==2026.6

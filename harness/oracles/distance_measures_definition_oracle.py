@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values for the distance measures computed directly from their
 definitions: exact distances by the Floyd-Warshall recurrence in rational
-arithmetic (the engine uses breadth-first search, Dial's buckets, or
+arithmetic (the candidate uses breadth-first search, Dial's buckets, or
 Dijkstra's algorithm), then each measure as a sum over pairs; closeness
 vitality recomputes the distances of the network without each node; local
 efficiency recomputes the distances inside each neighborhood.

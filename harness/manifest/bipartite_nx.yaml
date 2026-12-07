@@ -9,7 +9,7 @@
 # `barber2007modularity`), König's vertex cover, and maximal extendability
 # (Lakhal and Litzler 1998, `lakhal1998polynomial`), as NetworkX 3.7
 # defines them. Format: see ../README.md; runners, derived inputs, and
-# encodings in ../bindings/bipartite_nx.py. Engine and oracles read the
+# encodings in the candidate's adapter. Candidate and oracles read the
 # simple graph of each fixture.
 
 bipartite_color:
@@ -139,7 +139,7 @@ birank:
   applies_to: undirected
   tolerance: {rel: 5.0e-6, abs: 1.0e-14}
   note: >-
-    The engine iterates as NetworkX does and stops when the mean change of
+    The candidate iterates as NetworkX does and stops when the mean change of
     a step falls below tol = 1e-10; the error left is about that change
     divided by the spectral gap, so it is largest where the gap is small
     (8.8e-7 relative against the definition oracle's exact projection onto
@@ -152,7 +152,7 @@ birank:
       differs_when: [isolates]
       reason: >-
         A node without ties to other nodes has degree 0, by which the
-        normalized matrices divide; the engine reports NaN, the definition
+        normalized matrices divide; the candidate reports NaN, the definition
         oracle the query vector's limit (1).
     networkx:
       call: "nx.bipartite.birank(G, top, max_iter = 1000, tol = 1e-10)"

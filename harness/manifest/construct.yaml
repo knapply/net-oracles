@@ -1,6 +1,6 @@
 # Deterministic graph builders and operations on a shared node set, compared
 # with NetworkX for the exact edge set and with the definition. Runners and
-# encodings: ../bindings/construct.py; derived inputs: ../derived/construct.py;
+# encodings: the candidate's adapter; derived inputs: ../derived/construct.py;
 # oracles construct_definition_oracle.py and construct_networkx_oracle.py.
 #
 # Generators take their size from the fixture's node count n (the graph of
@@ -178,7 +178,7 @@ construct_hypercube:
       differs_when: [null_graph]
       reason: >-
         NetworkX defines the 0-dimensional hypercube as the null graph
-        (nx.hypercube_graph(0) has no node); the engine and the definition
+        (nx.hypercube_graph(0) has no node); the candidate and the definition
         oracle give Q_0 = K_1, one node (2^0 nodes joined when their numbers
         differ in one bit). Convention, on the null graph only.
 

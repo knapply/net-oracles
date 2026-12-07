@@ -2,9 +2,9 @@
 """Definition oracle for k-shells, k-crusts, k-coronas, k-trusses, and
 onion layers, written from the definitions (repeated deletion of nodes
 below degree k, of edges in too few triangles, and layer-by-layer
-removal). Shares no code with the engine. Degrees count each parallel
+removal). Shares no code with the candidate. Degrees count each parallel
 edge and a loop (twice undirected, once in and once out directed), as
-the engine's core numbers do; trusses and onion layers use the simple
+the candidate's core numbers do; trusses and onion layers use the simple
 undirected graph without loops.
 
     python3 oracles/cores_definition_oracle.py

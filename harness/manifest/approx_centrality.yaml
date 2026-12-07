@@ -5,7 +5,7 @@
 # `bergamini2019computing`) and `group_closeness` (Everett and Borgatti 1999,
 # `everett1999centrality`; greedy as in Bergamini et al. 2018,
 # `bergamini2018scaling`). Format: see ../README.md; runners in
-# ../bindings/approx_centrality.py (through the generic net_run), definition
+# the candidate's adapter (through the generic net_run), definition
 # oracle approx_centrality_definition_oracle.py, NetworkX oracle
 # approx_centrality_networkx_oracle.py.
 #
@@ -26,19 +26,19 @@
 # runners' own all-sources run supplies the exact value there, validated by
 # the `all` entries.
 #
-# Conventions. The engine counts the paths through each parallel edge of a
+# Conventions. The candidate counts the paths through each parallel edge of a
 # network (betweenness), and so does the definition oracle. NetworkX reads the fixture as a simple graph: parallel edges
-# collapse to one, the engine counts paths through each parallel edge
+# collapse to one, the candidate counts paths through each parallel edge
 # (betweenness only; closeness and group closeness are distances and agree).
 # NetworkX's closeness and harmonic centrality use the distances INTO a
 # node in directed graphs: the runners use mode `in` there. Group closeness
 # reads directed networks as undirected; NetworkX's directed version is not
 # compared.
 #
-# Engine options:
+# Candidate options:
 #   fn        betweenness_approx | closeness_approx | closeness_top_k |
 #             group_closeness
-#   stat      see ../bindings/approx_centrality.py
+#   stat      see the candidate's adapter
 #   weighted  betweenness_approx: use edge weights as lengths
 
 bcapprox_all:
@@ -51,7 +51,7 @@ bcapprox_all:
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
       differs_when: [multi_edges]
-      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the engine counts the paths through each parallel edge"
+      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate counts the paths through each parallel edge"
 
 bcapprox_all_weighted:
   params: {fn: betweenness_approx, stat: all, weighted: true}
@@ -63,7 +63,7 @@ bcapprox_all_weighted:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
-      undefined_reason: "lengths must be positive: the engine rejects negative weights and NetworkX's path counts at zero weights follow another convention"
+      undefined_reason: "lengths must be positive: the candidate rejects negative weights and NetworkX's path counts at zero weights follow another convention"
       reason: "as bcapprox_all"
 
 bcapprox_mean:

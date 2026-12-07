@@ -1,0 +1,149 @@
+# Which manifest entries run on the mid-size and large fixtures, against
+# which oracles, and up to what size. Read by sizes/sized.py.
+#
+# An (entry, oracle) pair is compared on a sized fixture when
+#   1. the oracle is enabled for the fixture's tier (`oracles.<name>.tiers`),
+#   2. the function the entry calls (`params.fn`) has a cost class (`fns`, refined by
+#      `variants`): functions listed nowhere do not run at these sizes yet
+#      (add them here, with the class that describes their cost),
+#   3. the fixture is within the oracle's budget for that class, and within
+#      its hard limits (`max_nodes`, `max_edges`), and
+#   4. the entry's own oracle block does not set a tighter `size_limit`
+#      (manifest/<area>.yaml: nodes, edges, nm, n_plus_m, with `size_reason`).
+#
+# Cost classes and their measure of a fixture with n nodes and m edge rows:
+#   linear  n + m      one or a few passes over the edges (degrees, components,
+#                      cores, clustering, PageRank, modularity, ...)
+#   paths   n * m      one traversal per node (betweenness, closeness,
+#                      diameter, reach, ...)
+#   dense   n          an n x n result or a dense matrix (all-pairs distances,
+#                      pairwise similarity); the budget is a node count
+#
+# Budgets are per oracle because the tools differ by orders of magnitude:
+# NetworkX is pure Python; igraph, NetworKit, graph-tool, and rustworkx are
+# compiled; the R tools sna and the dense routines of bctpy build n x n
+# matrices.
+
+classes:
+  linear: n_plus_m
+  paths: nm
+  dense: n
+
+oracles:
+  networkx:
+    tiers: [mid]
+    max_nodes: 10000
+    max_edges: 100000
+    budget: {linear: 150000, paths: 30000000, dense: 1500}
+  igraph:
+    tiers: [mid, large]
+    max_nodes: 300000
+    max_edges: 1200000
+    budget: {linear: 2000000, paths: 1000000000, dense: 4000}
+  pyigraph:
+    tiers: [mid, large]
+    max_nodes: 300000
+    max_edges: 1200000
+    budget: {linear: 2000000, paths: 1000000000, dense: 4000}
+  networkit:
+    tiers: [mid, large]
+    max_nodes: 300000
+    max_edges: 1200000
+    budget: {linear: 2000000, paths: 1000000000, dense: 4000}
+  rustworkx:
+    tiers: [mid, large]
+    max_nodes: 300000
+    max_edges: 1200000
+    budget: {linear: 2000000, paths: 500000000, dense: 3000}
+  graphtool:
+    tiers: [mid]
+    max_nodes: 10000
+    max_edges: 100000
+    budget: {linear: 150000, paths: 100000000, dense: 3000}
+  sna:
+    tiers: [mid]
+    max_nodes: 5000
+    max_edges: 100000
+    budget: {linear: 100000, paths: 30000000, dense: 2500}
+
+# Function (params.fn) -> cost class.
+fns:
+  # linear
+  degree: linear
+  degree_simple: linear
+  strength: linear
+  density: linear
+  components: linear
+  fragmentation: linear
+  coreness: linear
+  onion: linear
+  core_subset: linear
+  truss: linear
+  k_truss: linear
+  clustering: linear
+  average_clustering: linear
+  transitivity: linear
+  reciprocity: linear
+  triad_census: linear
+  bridges: linear
+  cut_points: linear
+  bicomponents: linear
+  assortativity_degree: linear
+  assortativity_nominal: linear
+  assortativity_values: linear
+  assort: linear
+  avg_nbr_deg: linear
+  avg_deg_conn: linear
+  mixing: linear
+  rich_club: linear
+  modularity: linear
+  louvain_modularity: linear
+  louvain_quality: linear
+  label_propagation: linear
+  leiden: linear
+  fast_greedy: linear
+  walktrap: linear
+  infomap: linear
+  leading_eigen: linear
+  pagerank: linear
+  hits: linear
+  eigenvector: linear
+  katz: linear
+  nxp_pagerank: linear
+  nxp_hits: linear
+  nxp_eigenvector: linear
+  nxp_katz: linear
+  nxp_google: linear
+  max_cliques: linear
+  clique_number: linear
+  node_clique_number: linear
+  spanning_weight: linear
+  wl_hash: linear
+  # paths
+  betweenness: paths
+  betweenness_simple: paths
+  edge_betweenness: paths
+  closeness: paths
+  harmonic: paths
+  eccentricity: paths
+  diameter: paths
+  radius: paths
+  mean_distance: paths
+  reachability: paths
+  reach: paths
+  centralization: paths
+  ego_size: paths
+  ego_members: paths
+  ego_summary: paths
+  twomode: paths
+  project: linear
+  cx_load: paths
+  # dense
+  distances: dense
+  simrank: dense
+  link_prediction: dense
+
+# Refinements by call parameters (params) (all the keys must match).
+variants:
+  - {match: {fn: centralization, measure: degree}, class: linear}
+  - {match: {fn: link_prediction, pairs: non_edges}, class: dense}

@@ -11,7 +11,7 @@ processes (manifest/epidemics.yaml):
 - continuous time: the mean of 40000 runs of Gillespie's algorithm, one
   event at a time, the next node drawn from the cumulative rates.
 
-Shares no code with the engine and draws from numpy's generator. The
+Shares no code with the candidate and draws from numpy's generator. The
 `valid` statistic is the contract, [1, 1, 1, 1].
 
     python3 oracles/epidemics_definition_oracle.py

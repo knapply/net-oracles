@@ -7,7 +7,7 @@
 #   Rscript oracles/r_descriptive.R
 #
 # Requires the igraph, sna, and yaml packages. Run from the repository root.
-# NaN and NA are written as -999 and infinity as -1000, as the engine runner
+# NaN and NA are written as -999 and infinity as -1000, as the candidate adapter
 # does. Where a measure is 0 / 0 on a fixture, nothing is written, and the
 # manifest declares the fixture with undefined_on.
 

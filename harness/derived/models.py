@@ -1,7 +1,7 @@
 """Deterministic inputs for the block model and latent space validation.
 
-The engine runners (validation/bindings/models.py) and the definition
-oracles (validation/oracles/sbm_definition_oracle.py and
+The candidate adapters (the candidate's adapter) and the definition
+oracles (oracles/sbm_definition_oracle.py and
 latent_definition_oracle.py) read every fixture with these rules, so both
 evaluate the same partitions and positions:
 

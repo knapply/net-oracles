@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for Weisfeiler-Lehman hashes, SimRank, Panther, and
-graph edit distance. Shares no code with the engine:
+graph edit distance. Shares no code with the candidate:
 
 - hashes: the relabelling written out from Shervashidze et al. (2011) and
   NetworkX's documentation (label + sorted neighbour labels, BLAKE2b from

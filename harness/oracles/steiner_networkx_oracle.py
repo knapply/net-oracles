@@ -4,7 +4,7 @@ approximate Steiner trees (manifest/steiner.yaml, entries with
 a `networkx` oracle): the edge positions of
 nx.algorithms.approximation.steiner_tree(G, terminals, weight, method), with
 the terminals every third node. NetworkX's `kou` takes its terminals in the
-iteration order of a set; the engine is given that order.
+iteration order of a set; the candidate is given that order.
 
     python3 oracles/steiner_networkx_oracle.py
 """

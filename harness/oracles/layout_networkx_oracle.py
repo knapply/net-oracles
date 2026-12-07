@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 layouts: the stress sum of a fixed probe layout with NetworkX distances, and
 the optimally scaled stress of kamada_kawai_layout (Kamada and Kawai 1989).
-See ../bindings/layout.py for the derived inputs and encodings.
+See the candidate's adapter for the derived inputs and encodings.
 
     python3 oracles/layout_networkx_oracle.py
 """

@@ -1,0 +1,58 @@
+name: sized-sources
+
+# Publishes verified copies of the real networks of the sized tier
+# (harness/sizes/sources.yaml) as assets of the release `sized-sources`, so a
+# source that republishes a file under the same address can never change a
+# fixture: harness/sizes/fetch.py reads the published copy first and checks
+# it against harness/sizes/sources.lock.json. Each asset is named
+# NAME-<first 16 hex of its sha256>.raw and is uploaded only once (an asset
+# of that name is never replaced). Dispatch it after a pin changes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sized-sources
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r harness/tools/locks/main.txt
+      - name: Fetch and verify every pinned source
+        working-directory: harness
+        run: python sizes/fetch.py --mirror-out ../mirror
+      - name: Every pinned source verified
+        run: |
+          set -euo pipefail
+          want=$(python3 -c 'import json; print(len(json.load(open("harness/sizes/sources.lock.json"))))')
+          have=$(ls mirror | wc -l)
+          echo "verified $have of $want pinned sources"
+          [ "$have" = "$want" ] || { echo "::error::only $have of $want sources match their pins"; exit 1; }
+          (cd mirror && sha256sum *) | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish the copies not yet published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view sized-sources >/dev/null 2>&1; then
+            gh release create sized-sources --latest=false --title "Sized-tier sources" \
+              --notes "Verified copies of the real networks of the sized tier (harness/sizes/sources.yaml), each pinned by sha256 in harness/sizes/sources.lock.json. Licences and citations are in sources.yaml."
+          fi
+          have=$(gh release view sized-sources --json assets --jq '.assets[].name' || true)
+          for f in mirror/*; do
+            n=$(basename "$f")
+            if echo "$have" | grep -qx "$n"; then echo "already published: $n"; continue; fi
+            gh release upload sized-sources "$f"
+            echo "published: $n" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

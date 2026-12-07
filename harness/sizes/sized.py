@@ -1,0 +1,376 @@
+"""The sized tier: which entries run on which fixture, and how its golden
+values are stored and compared.
+
+Golden storage. A full golden file per (oracle, fixture, entry) would put
+tens of megabytes in git, so the sized tier keeps one gzip-compressed JSON
+pack per (oracle, fixture): golden-sized/<oracle>/<fixture>.json.gz,
+
+    {"oracle": ..., "fixture": ..., "version": "networkx 3.x",
+     "entries": {<entry>: <value record>, ...},
+     "skipped": {<entry>: <reason>, ...}}
+
+A value record is, for a vector of at most FULL_MAX values, the vector
+itself (`{"full": [...]}`; a value is a number, a list of numbers for a
+group, null for NaN), and for a longer one a summary (`{"summary": {...}}`):
+
+    n         length
+    kind      "int" (every finite value a whole number), "float", or
+              "tuple" (groups: cliques, sets)
+    nan, pinf, ninf   counts of NaN and infinities
+    sum, sumabs, min, max   over the finite values (math.fsum)
+    q         the 0, 10, ..., 100 percent order statistics of the finite values
+    top       the TOP largest finite values
+    idx, val  SAMPLE entries at seeded positions (sample_indices(n)): the
+              positions depend only on n, so another implementation's vector
+              is sampled at the same places
+    sha       SHA-256 of the canonical text of the vector (kind "int" and
+              "tuple" only)
+
+Comparison (summary_agree): length, kind-independent counts, and the
+sampled entries within the entry's tolerance; the sum, extremes, order
+statistics, and top values within the tolerance too (an elementwise bound
+of rel*|x| + abs implies each of these bounds, so a vector that agrees
+elementwise always passes); and, where the entry has zero tolerance (or
+compares partitions and sets), the hash must be equal: integer vectors,
+partitions, and clique lists are then compared exactly in full. For
+floating-point vectors above FULL_MAX the check is therefore statistical
+plus a seeded sample, not elementwise: that is the price of keeping the
+repository small, and the packs record `n` so the coverage is explicit.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import math
+import os
+import random
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+HARNESS = HERE.parent
+sys.path.insert(0, str(HARNESS))
+
+FIXTURES_SIZED = HARNESS / "fixtures-sized"
+GOLDEN_SIZED = Path(os.environ.get("NETORACLES_GOLDEN_SIZED_DIR") or HARNESS / "golden-sized")
+
+FULL_MAX = 1000
+SAMPLE = 256
+TOP = 16
+ROW_CAP = 32     # members of a sampled group kept in a summary
+
+_limits = None
+
+
+def limits() -> dict:
+    global _limits
+    if _limits is None:
+        _limits = yaml.safe_load((HERE / "limits.yaml").read_text())
+    return _limits
+
+
+# ------------------------------------------------------------------ admission
+
+def cost_class(params: dict) -> str | None:
+    """The cost class of an entry's call (its `params`), or None if it does
+    not run at these sizes."""
+    lim = limits()
+    for v in lim.get("variants", []):
+        if all(params.get(k) == val for k, val in v["match"].items()):
+            return v["class"]
+    return lim["fns"].get(params["fn"])
+
+
+def measure(kind: str, n: int, m: int) -> float:
+    return {"n_plus_m": n + m, "nm": n * m, "n": n}[kind]
+
+
+def admitted(oracle: str, spec: dict, ospec: dict, n: int, m: int, tier: str) -> bool:
+    """Whether the (entry, oracle) pair is compared on a fixture with n nodes
+    and m edge rows in the given tier."""
+    lim = limits()
+    cfg = lim["oracles"].get(oracle)
+    if cfg is None or tier not in cfg["tiers"]:
+        return False
+    if n > cfg["max_nodes"] or m > cfg["max_edges"]:
+        return False
+    cls = cost_class(spec["params"])
+    if cls is None:
+        return False
+    if measure(lim["classes"][cls], n, m) > cfg["budget"][cls]:
+        return False
+    sl = ospec.get("size_limit")
+    if sl:
+        if n > sl.get("nodes", float("inf")) or m > sl.get("edges", float("inf")):
+            return False
+        if n * m > sl.get("nm", float("inf")) or n + m > sl.get("n_plus_m", float("inf")):
+            return False
+    return True
+
+
+def oracle_name(script: Path) -> str | None:
+    """The oracle a Python oracle script writes (None for R scripts, which
+    serve several)."""
+    import re
+    head = "\n".join(script.read_text().splitlines()[:10])
+    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", head, re.M)
+    if m:
+        return m.group(1)
+    stem = script.stem.removesuffix("_oracle")
+    return "networkx" if stem.endswith("_networkx") else stem
+
+
+# ------------------------------------------------------------------ summaries
+
+def sample_indices(n: int) -> list[int]:
+    if n <= SAMPLE:
+        return list(range(n))
+    return sorted(random.Random(n * 1000003 + 17).sample(range(n), SAMPLE))
+
+
+def _tup(v) -> tuple:
+    return tuple(float(x) for x in v) if isinstance(v, tuple) else (float(v),)
+
+
+def _text(vals) -> str:
+    """Canonical text of a vector of numbers or tuples (each element a tuple
+    of numbers; integers without a fraction, NaN as nan)."""
+    out = []
+    for v in vals:
+        out.append(" ".join("nan" if x != x else
+                            str(int(x)) if x.is_integer() and abs(x) < 1e15 else repr(x)
+                            for x in _tup(v)))
+    return "\n".join(out)
+
+
+def summarize(vals: list) -> dict:
+    n = len(vals)
+    if any(isinstance(v, tuple) for v in vals):
+        tl = [_tup(v) for v in vals]
+        flat = [x for t in tl for x in t if x == x and not math.isinf(x)]
+        idx = sample_indices(n)
+        s = {"n": n, "kind": "tuple", "members": sum(len(t) for t in tl),
+             "sum": math.fsum(flat), "sumabs": math.fsum(abs(x) for x in flat),
+             "idx": idx, "len": [len(tl[i]) for i in idx],
+             "val": [list(tl[i][:ROW_CAP]) for i in idx]}
+        if len(flat) == s["members"] and all(x.is_integer() for x in flat):
+            s["sha"] = hashlib.sha256(_text(tl).encode()).hexdigest()
+        return s
+    fin = [v for v in vals if v == v and not math.isinf(v)]
+    s = {"n": n, "nan": sum(1 for v in vals if v != v),
+         "pinf": sum(1 for v in vals if v == math.inf),
+         "ninf": sum(1 for v in vals if v == -math.inf)}
+    s["kind"] = "int" if all(float(v).is_integer() for v in fin) else "float"
+    ordered = sorted(fin)
+    s["sum"] = math.fsum(fin)
+    s["sumabs"] = math.fsum(abs(v) for v in fin)
+    s["min"] = ordered[0] if ordered else None
+    s["max"] = ordered[-1] if ordered else None
+    s["q"] = [ordered[round((len(ordered) - 1) * i / 10)] for i in range(11)] if ordered else []
+    s["top"] = ordered[::-1][:TOP]
+    idx = sample_indices(n)
+    s["idx"] = idx
+    s["val"] = [None if vals[i] != vals[i] else vals[i] for i in idx]
+    if s["kind"] == "int":
+        s["sha"] = hashlib.sha256(_text(vals).encode()).hexdigest()
+    return s
+
+
+def _close(a, b, rel: float, abs_: float) -> bool:
+    if a is None or b is None:
+        return a is None and b is None
+    return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
+
+
+def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
+                  mode: str = "values", exact: bool = False) -> tuple[bool, str]:
+    """Whether a vector `ours` (already canonical for the entry's mode, see
+    canonical()) matches an oracle's summary; (ok, detail)."""
+    if len(ours) != theirs["n"]:
+        return False, f"length {len(ours)} vs {theirs['n']}"
+    mine = summarize(ours)
+    if theirs["kind"] == "tuple" or mine["kind"] == "tuple":
+        if theirs["kind"] != mine["kind"]:
+            return False, "one side is a vector of groups, the other of numbers"
+        if mine["members"] != theirs["members"]:
+            return False, f"group members {mine['members']} vs {theirs['members']}"
+        if exact and "sha" in mine and "sha" in theirs:
+            if mine["sha"] == theirs["sha"]:
+                return True, ""
+            for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"],
+                                       theirs["len"]):
+                if a != b or la != lb:
+                    return False, f"index {i}: ours {a!r}, oracle {b!r}"
+            return False, "groups differ (hash)"
+        nm = mine["members"]
+        if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * max(mine["sumabs"], theirs["sumabs"]):
+            return False, f"sum {mine['sum']!r} vs {theirs['sum']!r}"
+        for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"],
+                                   theirs["len"]):
+            if la != lb or len(a) != len(b) or not all(
+                    (x != x and y != y) or _close(x, y, rel, abs_) for x, y in zip(a, b)):
+                return False, f"index {i}: ours {a!r}, oracle {b!r}"
+        return True, ""
+    for k in ("nan", "pinf", "ninf"):
+        if mine[k] != theirs[k]:
+            return False, f"{k} count {mine[k]} vs {theirs[k]}"
+    if mode in ("ge", "le"):
+        idx = theirs["idx"]
+        for i, a, b in zip(idx, [ours[i] for i in idx], theirs["val"]):
+            if a != a or b is None:
+                continue
+            slack = abs_ + rel * max(abs(a), abs(b))
+            if (mode == "ge" and a < b - slack) or (mode == "le" and a > b + slack):
+                return False, f"index {i}: ours {a!r}, oracle {b!r}"
+        return True, ""
+    if exact and mine["kind"] == "int" and theirs["kind"] == "int" and mine["sha"] != theirs["sha"]:
+        for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
+            if a != b:
+                return False, f"index {i}: ours {a!r}, oracle {b!r}"
+        return False, "integer vectors differ (hash)"
+    nfin = mine["n"] - mine["nan"] - mine["pinf"] - mine["ninf"]
+    if abs(mine["sum"] - theirs["sum"]) > abs_ * nfin + rel * max(mine["sumabs"], theirs["sumabs"]):
+        return False, f"sum {mine['sum']!r} vs {theirs['sum']!r}"
+    for name in ("min", "max"):
+        if not _close(mine[name], theirs[name], rel, abs_):
+            return False, f"{name} {mine[name]!r} vs {theirs[name]!r}"
+    for name in ("q", "top"):
+        for i, (a, b) in enumerate(zip(mine[name], theirs[name])):
+            if not _close(a, b, rel, abs_):
+                return False, f"{name}[{i}] {a!r} vs {b!r}"
+    for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
+        if not _close(a, b, rel, abs_):
+            return False, f"index {i}: ours {a!r}, oracle {b!r}"
+    return True, ""
+
+
+def canonical(values, mode: str):
+    """Puts results in a form where equal answers compare equal.
+
+    values     as given (node-aligned vectors, scalars as one-element lists)
+    sorted     order does not matter
+    partition  group labels are arbitrary: relabel by first appearance
+    sets       a collection of groups (such as cliques): order within and
+               between groups does not matter
+    ge, le     as values (a bound: the comparison is one-sided)
+    """
+    if mode in ("values", "ge", "le"):
+        return list(values)
+    if mode == "sorted":
+        return sorted(values)
+    if mode == "partition":
+        seen = {}
+        return [float(seen.setdefault(v, len(seen))) for v in values]
+    if mode == "sets":
+        groups = [v if isinstance(v, tuple) else (v,) for v in values]
+        return sorted(tuple(sorted(g)) for g in groups)
+    raise ValueError(f"unknown comparison mode {mode!r}")
+
+
+# ---------------------------------------------------------------------- packs
+
+def pack_path(oracle: str, fixture: str, root: Path | None = None) -> Path:
+    return (root or GOLDEN_SIZED) / oracle / f"{fixture}.json.gz"
+
+
+def _enc(v):
+    if isinstance(v, tuple):
+        return [None if x != x else x for x in v]
+    return None if v != v else v
+
+
+def _dec(v):
+    if isinstance(v, list):
+        return tuple(float("nan") if x is None else float(x) for x in v)
+    return float("nan") if v is None else float(v)
+
+
+def record(vals: list) -> dict:
+    members = sum(len(v) if isinstance(v, tuple) else 1 for v in vals)
+    if len(vals) <= FULL_MAX and members <= 4 * FULL_MAX:
+        return {"full": [_enc(v) for v in vals]}
+    return {"summary": summarize(vals)}
+
+
+def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: dict,
+               root: Path | None = None) -> Path:
+    p = pack_path(oracle, fixture, root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    blob = json.dumps({"oracle": oracle, "fixture": fixture, "version": version,
+                       "entries": entries, "skipped": skipped},
+                      separators=(",", ":"), allow_nan=True)
+    with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0,
+                                             compresslevel=9) as gz:
+        gz.write(blob.encode())
+    return p
+
+
+_cache: dict[tuple[str, str], dict | None] = {}
+
+
+def read_pack(oracle: str, fixture: str, root: Path | None = None) -> dict | None:
+    key = (oracle, fixture)
+    if root is None and key in _cache:
+        return _cache[key]
+    p = pack_path(oracle, fixture, root)
+    pack = None
+    if p.exists():
+        with gzip.open(p, "rb") as fh:
+            pack = json.loads(fh.read().decode())
+    if root is None:
+        _cache[key] = pack
+    return pack
+
+
+def lookup(oracle: str, fixture: str, variant: str):
+    """("full", values) | ("summary", dict) | ("skipped", reason) | None."""
+    pack = read_pack(oracle, fixture)
+    if pack is None:
+        return None
+    rec = pack["entries"].get(variant)
+    if rec is not None:
+        if "full" in rec:
+            return "full", [_dec(v) for v in rec["full"]]
+        return "summary", rec["summary"]
+    if variant in pack["skipped"]:
+        return "skipped", pack["skipped"][variant]
+    return None
+
+
+def read_csv(path: Path):
+    """The values of a golden CSV file (common.read_values for any path,
+    without the module's global directory, so that threads can read their own
+    scratch directories): numbers, tuples for lines with several values, None
+    if the file does not exist."""
+    if not path.exists():
+        return None
+    out = []
+    with open(path) as fh:
+        next(fh)
+        for line in fh:
+            parts = ["nan" if x == "NA" else x for x in line.split()]
+            if not parts:
+                out.append(())
+            elif len(parts) == 1:
+                out.append(float(parts[0]))
+            else:
+                out.append(tuple(float(x) for x in parts))
+    return out
+
+
+def versions(oracles) -> dict[str, str]:
+    out = {}
+    for o in oracles:
+        d = GOLDEN_SIZED / o
+        found = set()
+        for p in sorted(d.glob("*.json.gz")) if d.is_dir() else []:
+            pack = read_pack(o, p.name.removesuffix(".json.gz"))
+            if pack:
+                found.add(pack["version"])
+        if found:
+            out[o] = "; ".join(sorted(found))
+    return out

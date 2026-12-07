@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # oracle-env: rustworkx
 """Golden values from rustworkx (Treinish et al. 2022) for the binomial tree of
-manifest/generators_ext.yaml (encodings in bindings/generators_ext.py, cases
+manifest/generators_ext.yaml (encodings in the candidate's adapter, cases
 in derived/generators_ext.py): `rustworkx.generators.binomial_tree_graph`,
 run as a black box, nodes numbered as the library numbers them.
 
@@ -27,8 +27,8 @@ from derived import generators_ext as D  # noqa: E402
 ORACLE = "rustworkx"
 
 
-def compute(engine):
-    family = engine.get("family")
+def compute(params):
+    family = params.get("family")
     out = []
     if family == "binomial_tree":
         for order in D.BINOMIAL_TREE:
@@ -36,7 +36,7 @@ def compute(engine):
             edges = [(int(a), int(b)) for a, b in g.edge_list()]
             out += D.pack(g.num_nodes(), D.normalize(edges, False))
     else:
-        raise ValueError(family or engine["fn"])
+        raise ValueError(family or params["fn"])
     return out
 
 

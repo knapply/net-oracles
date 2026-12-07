@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-structural tests (inputs and encodings: ../bindings/structure_nx.py).
+structural tests (inputs and encodings: the candidate's adapter).
 
     python3 oracles/structure_nx_networkx_oracle.py
 """

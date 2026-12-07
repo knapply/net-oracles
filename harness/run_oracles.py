@@ -73,7 +73,7 @@ R_VERSIONS = ('for (p in commandArgs(TRUE)) cat(p, "==", tryCatch(format(utils::
               'error = function(e) "missing"), "\\n", sep = "")')
 PY_IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
-LOCAL_MODULES = {"common", "engine", "fixtures"}
+LOCAL_MODULES = {"common", "fixtures"}
 
 
 def interpreter(script: Path) -> tuple[list[str] | None, str]:
@@ -140,7 +140,7 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             # derived/ (they hold source times), so they never enter the hash.
             if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
                 add(p)
-    # presets.yaml holds engine-side convention checks only (no oracle
+    # presets.yaml holds candidate-side convention checks only (no oracle
     # computes them), so it never reruns a script.
     manifests = sorted(p for p in (HERE / "manifest").glob("*.yaml")
                        if p.stem != "presets")
@@ -148,7 +148,7 @@ def input_hash(script: Path, cmd: list[str]) -> str:
     entries = ENTRIES_RE.search(head)
     if entries:
         # The script computes only the entries that list its oracle, so only
-        # those (engine options and that oracle's block) enter the hash, and
+        # those (call parameters and that oracle's block) enter the hash, and
         # editing other entries does not rerun it.
         import yaml
         name = entries.group(1)

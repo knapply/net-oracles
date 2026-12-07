@@ -1,7 +1,7 @@
 # Dyadic and node-level inference on a network: logistic regression QAP
 # (LR-QAP; sna's netlogit, UCINET's LR-QAP) and network autocorrelation
 # (sna's nacf; Moran 1950, Geary 1954). Format: see ../README.md; runners
-# in ../bindings/inference.py.
+# in the candidate's adapter.
 #
 # Inputs derived from the node index (0-based v, i, j), shared by the
 # runner and every oracle: the node attribute num7 = (7 v) % 11; dyadic
@@ -19,7 +19,7 @@
 # netlogit passes the intercept to glm as a column). The p-value entries hold Pr(z <= observed), Pr(z >= observed) and
 # Pr(|z| >= |observed|) per coefficient, over the permutation draws only
 # (sna's convention). sna's permutations come from R's generator and the
-# engine's from its own counter-based streams, so the Monte Carlo p-values
+# candidate's from its own counter-based streams, so the Monte Carlo p-values
 # are compared within a binomial band: with 1000 draws on each side the
 # standard deviation of a difference of two estimates of one p is at most
 # sqrt(2 * 0.25 / 1000) = 0.022, and abs 0.1 is about 4.5 of them. The
@@ -51,7 +51,7 @@ lr_qap:
     rel 2e-4: glm stops when the relative change of the deviance falls
     below 1e-8 and takes the standard errors from the working weights of
     its last iteration, one step before the coefficients it reports; the
-    engine iterates until every Newton step is below 1e-10 relative to its
+    candidate iterates until every Newton step is below 1e-10 relative to its
     coefficient and takes the information at the estimate. The
     coefficients and deviances agree to about 1e-8; the standard errors
     and z-values differ by up to 1e-4 (gnp_dir_sparse, cycle7_dir).
@@ -115,7 +115,7 @@ lr_qap_y_p:
         sna 2.8's netlogit gives for nullhyp = 'qapy' exactly the p-values it
         gives for 'qapspp' with the same seed (the golden files of
         lr_qap_y_p and lr_qap_p are identical), so it reports no
-        Y-permutation test; the engine's Y-permutation is checked exactly
+        Y-permutation test; the candidate's Y-permutation is checked exactly
         against the definition oracle's enumeration (lr_qap_y_exact).
       undefined_on: [complete5_dir, complete6, empty, pair, single_node]
       undefined_reason: >-
@@ -158,7 +158,7 @@ network_autocorrelation_moran:
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The engine and the
+        or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN, sna's nacf gives 0.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -176,7 +176,7 @@ network_autocorrelation_geary:
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The engine and the
+        or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN, sna's nacf gives 0.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -194,7 +194,7 @@ network_autocorrelation_correlation:
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The engine and the
+        or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN, sna's nacf gives 0.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -212,7 +212,7 @@ network_autocorrelation_covariance:
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The engine and the
+        or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN, sna's nacf gives 0.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -230,7 +230,7 @@ network_autocorrelation_moran_in:
       differs_on: [complete5_dir, empty, gnp_dir_dense, pair]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The engine and the
+        or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN, sna's nacf gives 0.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -248,7 +248,7 @@ network_autocorrelation_geary_total:
       differs_on: [complete5_dir, empty, gnp_dir_dense, pair]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The engine and the
+        or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN, sna's nacf gives 0.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -283,7 +283,7 @@ network_autocorrelation_geary_exact:
 # (rho, sigma, log-likelihood). rel 5e-4: sna maximizes the full likelihood
 # with optim's BFGS, stopping on a relative change of 1e-10 in the
 # likelihood, where the likelihood is flat in rho: the log-likelihoods
-# agree to 1e-11 and rho and beta to about 3e-4 (uniform_weights); the engine and the
+# agree to 1e-11 and rho and beta to about 3e-4 (uniform_weights); the candidate and the
 # definition oracle maximize the likelihood concentrated in rho over
 # (-1 / r, 1 / r), r the largest absolute row sum of W, which bounds its
 # spectral radius ((-1, 1) for a row-normalized W, the usual parameter
@@ -309,7 +309,7 @@ network_lag_model:
       differs_on: [gnp_dir_dense]
       reason: >-
         The likelihood still rises at rho = -1, the end of the parameter
-        space of a row-normalized W; the engine stops there, sna's
+        space of a row-normalized W; the candidate stops there, sna's
         unconstrained BFGS goes beyond it.
       undefined_on: [complete5_dir, complete6, empty, pair, single_node]
       undefined_reason: >-
@@ -334,7 +334,7 @@ network_error_model:
       differs_on: [gnp_dir_dense, two_triangles_isolate]
       reason: >-
         The likelihood still rises at an end of the parameter space
-        (-1, 1) of a row-normalized W; the engine stops there, sna's
+        (-1, 1) of a row-normalized W; the candidate stops there, sna's
         unconstrained BFGS goes beyond it.
       undefined_on: [complete5_dir, complete6, empty, pair, single_node]
       undefined_reason: >-

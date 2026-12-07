@@ -148,7 +148,7 @@ def compute(fx, spec):
     if fn == "rst_pair_freq":
         return pair_probabilities(fx, weighted)
     if fn == "rst_chi_square":
-        # The engine's draws must pass Pearson's test at level 1e-4: its
+        # The candidate's draws must pass Pearson's test at level 1e-4: its
         # p-value at least this (compare: ge).
         return [1e-4] if enumerable(fx) else []
     raise ValueError(fn)

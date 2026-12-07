@@ -48,8 +48,19 @@ test graphs (`fixtures/`, `fixtures-extra/`, `derived/`), one manifest per
 measure area (`manifest/`, each entry naming its parameters, the inputs it
 applies to and the tools that compute it), the oracle scripts (`oracles/`,
 Python and R, each tool treated as a black box), the reference outputs they
-produced (`golden/<tool>/`, plus `golden-sized/` for the larger graphs) and
-the runner.
+produced (`golden/<tool>/`, plus `golden-sized/` for the larger graphs), the
+sized tier's generators and driver (`sizes/`), the tool locks
+(`tools/locks/`) and the runner. This repository is where all of it is
+edited: a new measure starts here with its manifest entry and oracle, its
+reference outputs come from a hosted run, and the next pack publishes them.
+
+Every tool is installed from a lock: `tools/locks/main.txt` (the main
+Python interpreter), `oracles/envs/NAME.txt` (one isolated environment per
+tool), `tools/locks/graph-tool.conda.lock` (an explicit conda lock), and
+`tools/locks/r.txt` (R and every R package, from one dated CRAN snapshot;
+`Rscript tools/r_install.R` installs them and fails on any version the lock
+does not name). An upgrade is a dated change to a lock, followed by a rerun of
+the scripts it touches and a review of what moved.
 
 ```sh
 cd harness
@@ -58,6 +69,16 @@ python3 run_oracles.py              # reruns only scripts whose inputs changed
 python3 run_oracles.py --all        # every script
 python3 run_oracles.py networkx     # scripts matching a word
 ```
+
+The sized tier (mid-size and large graphs, `sizes/README.md`) is built by
+seeded generators and pinned downloads and regenerated with
+`python3 sizes/run_sized.py`.
+
+On GitHub-hosted runners the `oracles` workflow reruns every group of
+scripts and compares the outputs with the committed ones (verify), commits
+new outputs to a review branch (update), or cuts a pack with every
+regenerated output in place and compares it cell by cell with a published
+pack (reproduce, `scripts/reproduce.py`).
 
 A script reruns when its own code, the shared helpers, the test graphs, its
 manifest or the installed version of the tool it calls change; the input hash

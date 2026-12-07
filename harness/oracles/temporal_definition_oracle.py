@@ -10,15 +10,15 @@ a when b leaves the node where a arrives and the waiting time
 dep(b) - arr(a) satisfies the waiting rule. Optimal walks are found by
 breadth-first search in that graph from every possible first arc, in
 exact rational arithmetic, so walks that revisit nodes are included and
-nothing depends on the order in which contacts are processed. The engine
+nothing depends on the order in which contacts are processed. The candidate
 instead makes one pass over contacts sorted by time (Wu et al. 2014).
 
 Temporal closeness (Pan and Saramaki 2011) integrates the latency over
 starting times piece by piece between consecutive departures, rather than
-through the engine's fastest-path profile and Eq. 1. Burstiness and memory
+through the candidate's fastest-path profile and Eq. 1. Burstiness and memory
 (Goh and Barabasi 2008) use exact rational moments.
 
-Infinities are written as -1000 and NaN as -999, as the engine runner does.
+Infinities are written as -1000 and NaN as -999, as the candidate adapter does.
 
     python3 oracles/temporal_definition_oracle.py
 """

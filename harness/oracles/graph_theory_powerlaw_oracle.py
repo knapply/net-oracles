@@ -3,7 +3,7 @@
 """Golden values from the powerlaw package (Alstott, Bullmore, and Plenz
 2014) for power-law fits of degree distributions: the exponent, the
 Kolmogorov-Smirnov distance and the cut-off. Inputs and encodings:
-../bindings/graph_theory.py. The package is run as a black box with the exact
+the candidate's adapter. The package is run as a black box with the exact
 discrete maximum likelihood (`estimate_discrete=False`), not its
 closed-form approximation.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/generators_ext.yaml (encodings in bindings/generators_ext.py, case
+manifest/generators_ext.yaml (encodings in the candidate's adapter, case
 tables and node numbering in derived/generators_ext.py): the named graph
 generators, Pruefer coding, graphicality tests, complement and the four graph
 products. The lattices label nodes by pairs; the integer is the rank of the
@@ -52,8 +52,8 @@ def product(op, first, second):
     return D.pack(na * nb, D.normalize(edges, da))
 
 
-def compute(engine):
-    fn, family = engine["fn"], engine.get("family")
+def compute(params):
+    fn, family = params["fn"], params.get("family")
     out = []
     if family == "windmill":
         for copies, size in D.WINDMILL:
@@ -114,14 +114,14 @@ def compute(engine):
             out.append((int(nx.is_digraphical(inn, outd)),))
     elif family == "complement":
         for name, loops in D.COMPLEMENT:
-            if bool(loops) != bool(engine.get("loops", False)):
+            if bool(loops) != bool(params.get("loops", False)):
                 continue
             n, edges, directed = D.graph(name)
             out += from_graph(nx.complement(nx_graph(n, edges, directed)), directed)
     elif family == "product":
         for first, second in D.PRODUCT_PAIRS:
             if D.graph(first)[2] == D.graph(second)[2]:
-                out += product(engine["op"], first, second)
+                out += product(params["op"], first, second)
     else:
         raise ValueError(family or fn)
     return out

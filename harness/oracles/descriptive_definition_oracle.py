@@ -3,23 +3,23 @@
 mean distance, diameter, eccentricity, radius, reachability, cut points,
 and bridges, computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the engine:
+This oracle shares no code or algorithmic strategy with the candidate:
 - reciprocity counts dyads in an adjacency set, and its correlation form
-  is a Pearson correlation computed by numpy (the engine uses the closed
+  is a Pearson correlation computed by numpy (the candidate uses the closed
   form of Garlaschelli and Loffredo);
 - transitivity counts ordered two-paths and the closed ones by brute
   force, and local coefficients enumerate every pair of neighbors (the
-  engine lists each triangle once over a degree ordering);
+  candidate lists each triangle once over a degree ordering);
 - weighted coefficients evaluate the published sums over ordered neighbor
   pairs, in exact rational arithmetic for Barrat's;
 - distances come from the Floyd-Warshall recurrence in exact rational
-  arithmetic (the engine uses breadth-first search, Dial's buckets, or
+  arithmetic (the candidate uses breadth-first search, Dial's buckets, or
   Dijkstra's algorithm in floating point);
 - reachability comes from the boolean transitive closure;
 - cut points and bridges are found by deleting each node or edge and
-  counting components (the engine uses one depth-first search).
+  counting components (the candidate uses one depth-first search).
 
-NaN is written as -999 and infinity as -1000, as the engine runner does.
+NaN is written as -999 and infinity as -1000, as the candidate adapter does.
 
     python3 oracles/descriptive_definition_oracle.py
 """

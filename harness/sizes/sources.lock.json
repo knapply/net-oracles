@@ -1,0 +1,61 @@
+{
+ "real_large_clickstream_plwiki": {
+  "bytes": 24162096,
+  "directed": true,
+  "licence": "CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)",
+  "m": 965527,
+  "n": 339588,
+  "previous_sha256": "76dcea46b095e9a79e2d3cf0de3f9acd19e05e733ee89c0e2b9567f2fe26a2f7",
+  "repin_reason": "upstream republished the file under the same dated URL",
+  "repinned": "2026-12-04",
+  "sha256": "737637d8047ec2886f98edd6399faf3dcaeddd28fbbaecf0b333a8d4f0d03e6f",
+  "url": "https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-plwiki-2026-08.tsv.gz",
+  "weighted": true
+ },
+ "real_large_clickstream_svwiki": {
+  "bytes": 6992484,
+  "directed": true,
+  "licence": "CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)",
+  "m": 238862,
+  "n": 125322,
+  "previous_sha256": "c51270919c73ee08fd7440f7c8281d0b3fe28b544ea96d9089cba084d2d8bd9a",
+  "repin_reason": "upstream republished the file under the same dated URL",
+  "repinned": "2026-12-04",
+  "sha256": "6b2820c59ddc3404a78966757a5cdda0bf3f5e44dc7c929ecbe49ad882e21003",
+  "url": "https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-svwiki-2026-08.tsv.gz",
+  "weighted": true
+ },
+ "real_large_clickstream_ukwiki": {
+  "bytes": 8572430,
+  "directed": true,
+  "licence": "CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)",
+  "m": 199071,
+  "n": 103739,
+  "previous_sha256": "b240ce53b9869fc32ab85a089ae5d78208b282e11c165d7455cd44501caead97",
+  "repin_reason": "upstream republished the file under the same dated URL",
+  "repinned": "2026-12-04",
+  "sha256": "09ab0bb8925bc3d39623d610a2bc9d73309cc00c0c7bca1ddc57290de8cd429f",
+  "url": "https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-ukwiki-2026-08.tsv.gz",
+  "weighted": true
+ },
+ "real_mid_openflights_routes": {
+  "bytes": 2377148,
+  "directed": true,
+  "licence": "Open Database License 1.0 (database), Database Contents License (contents), as stated on openflights.org/data.html",
+  "m": 67663,
+  "n": 3425,
+  "sha256": "bd373706238134f619c624c606dccc74c05c2582a977c489c81de501735f2390",
+  "url": "https://raw.githubusercontent.com/jpatokal/openflights/master/data/routes.dat",
+  "weighted": false
+ },
+ "real_mid_us_counties": {
+  "bytes": 726724,
+  "directed": false,
+  "licence": "public domain (work of the US Government, 17 U.S.C. 105; US Census Bureau)",
+  "m": 9483,
+  "n": 3224,
+  "sha256": "b6df774db9ad5b94c47036379e207dd4622e46ef22c01ca2b7603453a4901014",
+  "url": "https://www2.census.gov/geo/docs/reference/county_adjacency.txt",
+  "weighted": false
+ }
+}

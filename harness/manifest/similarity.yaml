@@ -2,13 +2,13 @@
 # SimRank (Jeh and Widom 2002), Panther (Zhang et al. 2015), and exact
 # graph edit distance (Sanfeliu and Fu 1983; Abu-Aisheh et al. 2015), as
 # NetworkX 3.7 defines them. Format: see ../README.md; runners, derived
-# inputs, and encodings in ../bindings/similarity.py.
+# inputs, and encodings in the candidate's adapter.
 #
 # The hashes must equal NetworkX's strings exactly (tolerance 0 on their
 # digits). Every oracle reads a fixture as a NetworkX Graph or DiGraph
 # (parallel edges merged), with labels str(v % 3) on nodes and str(e % 2)
 # on edges; edge labels are undefined on fixtures with parallel edges.
-# Panther scores are estimates from random paths: the engine and NetworkX
+# Panther scores are estimates from random paths: the candidate and NetworkX
 # draw different paths, and the definition oracle computes the exact
 # expected score (the probability that a random path visits both nodes),
 # so the tolerance is about five standard errors of the estimate.
@@ -146,7 +146,7 @@ simrank_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the engine declines (no value) where
+        probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkx:
       call: "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges)"
@@ -188,7 +188,7 @@ panther:
         is directed or too large.
       differs_when: [isolates]
       reason: >-
-        Where the source has no ties to other nodes the engine reports
+        Where the source has no ties to other nodes the candidate reports
         undefined, while the definition oracle lists the similarities (all 0).
     networkx:
       call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)"
@@ -221,7 +221,7 @@ ged:
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary
         edge at no cost when the loop's node is mapped onto one endpoint ((1,
-        1) against (0, 1), edit distance 0); the engine and the definition
+        1) against (0, 1), edit distance 0); the candidate and the definition
         count deleting the loop and inserting the edge (2).
 
 ged_node_labels:
@@ -250,7 +250,7 @@ ged_node_labels:
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary
         edge at no cost when the loop's node is mapped onto one endpoint ((1,
-        1) against (0, 1), edit distance 0); the engine and the definition
+        1) against (0, 1), edit distance 0); the candidate and the definition
         count deleting the loop and inserting the edge (2).
 
 ged_labels:

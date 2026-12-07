@@ -72,7 +72,7 @@ degree_all_noloops:
       - multi_loops_dir
       - multi_loops_und
       reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the engine counts
+        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
         every edge.'
 
 degree_out:
@@ -102,7 +102,7 @@ degree_out:
       differs_on:
       - multi_loops_dir
       reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the engine counts
+        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
         every edge.'
 
 degree_in:
@@ -132,7 +132,7 @@ degree_in:
       differs_on:
       - multi_loops_dir
       reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the engine counts
+        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
         every edge.'
 
 strength_all:
@@ -154,9 +154,9 @@ strength_all:
       differs_when: [loops, isolates, zero_weights]
       reason: >-
         tnet drops self-loops from the strength (two nodes, one edge and a
-        loop at a node, all of weight 1: tnet 1, where the engine counts an
+        loop at a node, all of weight 1: tnet 1, where the candidate counts an
         undirected loop at both ends, 3), and reports NaN for a node without
-        ties (the engine 0), which includes a node whose only ties have
+        ties (the candidate 0), which includes a node whose only ties have
         weight 0 (tnet drops zero-weight ties, so the node has none left).
     networkit:
       call: "G.weightedDegree(v, countSelfLoopsTwice = True)"
@@ -181,7 +181,7 @@ betweenness:
       differs_when: [multi_edges]
       reason: >-
         NetworkX traverses neighbor sets, so parallel edges count as a single
-        shortest path. igraph and this engine count each parallel edge as a
+        shortest path. igraph and this candidate count each parallel edge as a
         distinct path.
     igraph:
       call: "igraph::betweenness(g, weights = NA, normalized = FALSE)"
@@ -202,7 +202,7 @@ betweenness:
       differs_when: [multi_edges, loops]
       reason: >-
         netrankr reads the simple undirected graph (parallel edges collapsed,
-        loops dropped), while the engine counts parallel edges as distinct
+        loops dropped), while the candidate counts parallel edges as distinct
         shortest paths. The oracle halves netrankr's sum over ordered pairs.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = False)"
@@ -219,7 +219,7 @@ betweenness:
       differs_when: [multi_edges]
       reason: >-
         BCT works on a connection matrix, so parallel edges collapse to one tie
-        (one shortest path per pair of neighbours); the engine counts each
+        (one shortest path per pair of neighbours); the candidate counts each
         edge.
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
@@ -233,9 +233,9 @@ betweenness:
       differs_when:
       - undirected
       reason: 'BCT''s betweenness_bin counts ordered pairs, so an undirected network''s value
-        is exactly twice the engine''s (checked on every undirected network with a nonzero value);
+        is exactly twice the candidate''s (checked on every undirected network with a nonzero value);
         a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges:
-        the driver keeps one arc per ordered pair and drops loops, while the engine counts every
+        the driver keeps one arc per ordered pair and drops loops, while the candidate counts every
         edge (multi_loops_dir).'
 
 betweenness_normalized:
@@ -246,7 +246,7 @@ betweenness_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)"
       differs_when: [edge_case]
-      reason: "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); this engine, like NetworkX, returns 0, since no node can lie between two others."
+      reason: "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); this candidate, like NetworkX, returns 0, since no node can lie between two others."
     definition:
       call: "direct evaluation of the definition (core_definition_oracle.py)"
     networkx:
@@ -258,7 +258,7 @@ betweenness_normalized:
       differs_when: [edge_case]
       reason: >-
         With fewer than three nodes the normalizing constant (n-1)(n-2) is
-        zero. igraph returns NaN; this engine, like NetworkX, returns 0,
+        zero. igraph returns NaN; this candidate, like NetworkX, returns 0,
         since no node can lie between two others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
@@ -285,7 +285,7 @@ betweenness_normalized:
       - undirected
       reason: 'JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2:
         every nonzero value on all 16 undirected networks with at least three nodes is exactly
-        half the engine''s (raw betweenness agrees).'
+        half the candidate''s (raw betweenness agrees).'
     boost:
       call: Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality
         (oracles/system/boost/oracle.cpp)
@@ -298,7 +298,7 @@ betweenness_normalized:
       - real_weights_dir
       - single_node
       - weighted_dir
-      reason: relative_betweenness_centrality gives exactly twice the engine's normalized value
+      reason: relative_betweenness_centrality gives exactly twice the candidate's normalized value
         on every directed network (checked on all six directed networks with at least three nodes),
         and 0/0 = NaN where n < 3 (pair, single_node); undirected networks agree.
 
@@ -314,9 +314,9 @@ betweenness_weighted:
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts one shortest path per neighbour pair, so parallel edges of equal weight
-        do not multiply the path count; the engine, igraph and NetworKit count each edge as a
+        do not multiply the path count; the candidate, igraph and NetworKit count each edge as a
         path (checked: 0->1 twice, 1->2, 0->3, 3->2, all weights 1, gives 2/3 and 1/3 for nodes
-        1 and 3 in the engine, 1/2 and 1/2 in NetworkX).
+        1 and 3 in the candidate, 1/2 and 1/2 in NetworkX).
       call: "nx.betweenness_centrality(G, weight = 'weight', normalized = False)"
     igraph:
       call: "igraph::betweenness(g, weights = E(g)$weight, normalized = FALSE)"
@@ -329,7 +329,7 @@ betweenness_weighted:
       differs_when: [multi_edges]
       reason: >-
         BCT works on a connection matrix, so parallel edges collapse to one tie
-        (the shortest one); the engine counts each edge.
+        (the shortest one); the candidate counts each edge.
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     boost:
@@ -340,7 +340,7 @@ betweenness_weighted:
       differs_when:
       - undirected
       reason: BCT's betweenness_wei counts ordered pairs, so an undirected network's value is
-        exactly twice the engine's (all five weighted undirected networks with a nonzero value).
+        exactly twice the candidate's (all five weighted undirected networks with a nonzero value).
 
 betweenness_weighted_strength:
   params: {fn: betweenness, weighted: true, normalized: false, weights_as: strength}
@@ -357,7 +357,7 @@ betweenness_weighted_strength:
         Reciprocals of whole-number weights often give path lengths that tie
         exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating
         point. NetworkX compares lengths exactly and drops one of the tied
-        paths; this engine (like igraph) compares with a relative tolerance
+        paths; this candidate (like igraph) compares with a relative tolerance
         and agrees with the exact-arithmetic definition oracle.
     igraph:
       call: "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE)"
@@ -368,10 +368,10 @@ betweenness_weighted_strength:
       differs_when: [isolates, multi_edges]
       reason: >-
         tnet reports NaN for a node without ties (its strength is 0 and the
-        measure divides by it); the engine reports 0 betweenness. tnet also
+        measure divides by it); the candidate reports 0 betweenness. tnet also
         takes parallel edges as one tie of their summed weight (tnet rejects
         repeated pairs, so the oracle script sums them), which shortens its
-        paths; the engine keeps the parallel edges apart, as the definition
+        paths; the candidate keeps the parallel edges apart, as the definition
         oracle, NetworkX and igraph do, and the four agree on the multigraph.
 
 triad_census:
@@ -393,7 +393,7 @@ triad_census:
       differs_when: [multi_edges]
       reason: >-
         igraph's triad census does not support multigraphs: parallel edges
-        change its counts. This engine, sna, and the definition oracle
+        change its counts. This candidate, sna, and the definition oracle
         classify each dyad as tied or not, so parallel edges count once.
     sna:
       call: "sna::triad.census(m, mode = 'digraph')"
@@ -404,16 +404,16 @@ triad_census:
       differs_when: [undirected, edge_case]
       reason: >-
         sna returns NaN for networks with fewer than three nodes, which have
-        no triads; this engine returns zero counts. For undirected graphs sna
+        no triads; this candidate returns zero counts. For undirected graphs sna
         reports only the four undirected triad
-        classes, while igraph and this engine report all 16 types with every
+        classes, while igraph and this candidate report all 16 types with every
         edge treated as mutual.
     pyigraph:
       call: "python-igraph: list(g.triad_census()),"
       differs_when: [multi_edges]
       reason: >-
         igraph's triad census does not support multigraphs: parallel edges
-        change its counts. This engine, sna, and the definition oracle
+        change its counts. This candidate, sna, and the definition oracle
         classify each dyad as tied or not, so parallel edges count once.
     ergm:
       call: "summary(nw ~ triadcensus(0:15))"

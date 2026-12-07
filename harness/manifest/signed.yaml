@@ -1,9 +1,9 @@
 # Signed ties and balanced triads: positive-negative (PN) centrality
 # (Everett and Borgatti 2014) and the number of balanced triads (ergm's
 # `balance` term; Holland and Leinhardt 1970). Format: see ../README.md;
-# runners in ../bindings/signed.py.
+# runners in the candidate's adapter.
 #
-# Signs. The engine reads the sign of each edge's weight (an unweighted
+# Signs. The candidate reads the sign of each edge's weight (an unweighted
 # edge is positive). The tie of a pair is the sign of the sum of the
 # weights of its parallel edges (0: no tie); self-loops are dropped. With
 # `signs: rule` the runner and the oracles give edge (u, v) the weight -1
@@ -32,7 +32,7 @@ pn_centrality:
         system of Everett and Borgatti (2014, eq. 3): on the directed
         7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of
         the node's one tie, as if the ties of the other nodes did not enter;
-        the engine and the exact rational solve of the definition oracle
+        the candidate and the exact rational solve of the definition oracle
         agree. Undirected graphs match.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -57,7 +57,7 @@ pn_centrality_signed:
         system of Everett and Borgatti (2014, eq. 3): on the directed
         7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of
         the node's one tie, as if the ties of the other nodes did not enter;
-        the engine and the exact rational solve of the definition oracle
+        the candidate and the exact rational solve of the definition oracle
         agree. Undirected graphs match.
       undefined_when: [one_node]
       undefined_reason: >-
@@ -78,7 +78,7 @@ pn_centrality_signed_in:
         system of Everett and Borgatti (2014, eq. 3): on the directed
         7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of
         the node's one tie, as if the ties of the other nodes did not enter;
-        the engine and the exact rational solve of the definition oracle
+        the candidate and the exact rational solve of the definition oracle
         agree. Undirected graphs match.
 
 balanced_triads:

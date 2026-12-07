@@ -7,7 +7,7 @@ NetworkX defines several of these only on (strongly) connected graphs.
 Where it does, the oracle checks that its own function agrees with the
 value computed from NetworkX's shortest-path lengths, which are what it
 writes, so disconnected fixtures are covered too. NaN is written as -999
-and infinity as -1000, as the engine runner does.
+and infinity as -1000, as the candidate adapter does.
 
     python3 oracles/descriptive_networkx_oracle.py
 """

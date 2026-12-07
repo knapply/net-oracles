@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 matchings, greedy colouring, maximal independent sets, square clustering,
-and generalized degree (see ../bindings/matching.py for the derived inputs
+and generalized degree (see the candidate's adapter for the derived inputs
 and encodings).
 
     python3 oracles/matching_networkx_oracle.py

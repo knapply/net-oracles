@@ -14,7 +14,7 @@ over i < j (undirected) or all i != j (directed), d l / d alpha = sum
 y_ij - p_ij (+ y_ji - p_ji when directed), by numpy array operations. The
 move-delta variants evaluate l before and after moving node 0 from
 scratch and subtract, and recompute the gradient after the move; the
-engine updates them in O(n d) from the pairs of node 0 only.
+candidate updates them in O(n d) from the pairs of node 0 only.
 
     python3 oracles/latent_definition_oracle.py
 """

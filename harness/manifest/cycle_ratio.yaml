@@ -1,14 +1,14 @@
 # Minimum and maximum cycle ratio and cycle mean of a directed graph: the
 # measure `cycle_ratio` (Karp 1978, `karp1978characterization`, for the mean;
 # Dasdan and Gupta 1998, `dasdan1998faster`, on the ratio algorithms).
-# Format: see ../README.md; runners in ../bindings/cycle_ratio.py (through
+# Format: see ../README.md; runners in the candidate's adapter (through
 # the generic net_run), definition oracle cycle_ratio_definition_oracle.py,
 # NetworkX oracle cycle_ratio_networkx_oracle.py.
 #
 # The fixtures carry few usable weights, so the runners give every directed
 # fixture synthetic costs c_e = ((7e + 3) mod 11) - 3 (negative, zero and
 # positive) and times t_e = 1 + (e mod 3) by edge position, and run the
-# engine on a copy with those costs as weights. Karp's algorithm (unit times)
+# candidate on a copy with those costs as weights. Karp's algorithm (unit times)
 # and Dinkelbach's iteration (with times) are compared with
 #   definition  Lawler's characterization: the least lambda with no negative
 #               cycle of c - lambda t, by bisection and Bellman-Ford, an
@@ -22,7 +22,7 @@
 # A network without a directed cycle gives NaN, encoded -999. Undirected
 # fixtures are not applicable (the measure rejects them).
 #
-# Engine options:
+# Candidate options:
 #   fn       cycle_ratio
 #   extreme  minimum | maximum
 #   costs    pattern (synthetic, default) | fixture (the fixture's weights)

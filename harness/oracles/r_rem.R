@@ -169,7 +169,7 @@ run_fit <- function(ev, n, spec) {
   # remstimate's standard errors are not compared (written as NaN, skipped
   # by the `partial` comparison): they come from its optimizer's curvature
   # approximation and differ from the inverse information by up to a few
-  # percent; the definition oracle checks the engine's.
+  # percent; the definition oracle checks the candidate's.
   as.list(c(cf[idx] / decay_scale(spec), rep(NaN, length(idx))))
 }
 

@@ -5,7 +5,7 @@ ties are settled.
 
 Graphs are NetworkX multigraphs of the fixture: nodes 0..n - 1, then the
 edges in file order keyed by their position, with the fixture's weight as
-the "weight" attribute. Encodings follow bindings/traversal.py.
+the "weight" attribute. Encodings follow the candidate's adapter.
 
     python3 oracles/traversal_networkx_oracle.py
 """

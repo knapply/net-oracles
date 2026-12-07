@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from the definitions for manifest/implicit.yaml (encodings
-in bindings/implicit.py, case tables and node numbering in
+in the candidate's adapter, case tables and node numbering in
 derived/implicit.py): each family's edge set from its defining rule on the
 node pairs or words.
 
@@ -65,12 +65,12 @@ def build(family, directed, case):
     raise ValueError(family)
 
 
-def compute(engine):
-    fn = engine["fn"]
+def compute(params):
+    fn = params["fn"]
     if fn == "implicit_family":
         out = []
-        for case in D.cases(engine["family"]):
-            out += D.pack(*build(engine["family"], bool(engine.get("directed")), case))
+        for case in D.cases(params["family"]):
+            out += D.pack(*build(params["family"], bool(params.get("directed")), case))
         return out
     if fn == "implicit_q0":
         return D.pack(1, [])  # the empty bit string: one node, no edge

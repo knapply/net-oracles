@@ -4,12 +4,12 @@
 # implements: dyad census, degree distribution, Krackhardt's dimensions
 # (sna), symmetrize, dichotomize (sna::event2dichot), cocitation and
 # bibliographic coupling (igraph), and the motif census (igraph::motifs,
-# igraph::triad_census, sna::triad.census). Encodings: bindings/descriptive_more.py.
+# igraph::triad_census, sna::triad.census). Encodings: the candidate's adapter.
 #
 #   Rscript oracles/r_descriptive_more.R
 #
 # Requires igraph, sna and yaml. Run from the repository root. NaN and NA are
-# written as -999, as the engine runner does. A tool that has no value on a
+# written as -999, as the candidate adapter does. A tool that has no value on a
 # fixture writes nothing and the manifest declares it with undefined_on.
 # Both tools are black boxes: the calls below only run their exported
 # functions.
@@ -86,7 +86,7 @@ pair_rows <- function(m, directed) {
   matrix(idx - 1, ncol = 2)
 }
 
-# Population statistics of a degree sequence, as the engine reports them.
+# Population statistics of a degree sequence, as the candidate reports them.
 degree_summary <- function(deg) {
   n <- length(deg)
   s <- sort(deg)
@@ -200,7 +200,7 @@ attempt <- function(oracle, variant, name, expr) {
   })
 }
 
-# The 4-node undirected classes of igraph::motifs in the engine's order
+# The 4-node undirected classes of igraph::motifs in the candidate's order
 # (star, path, cycle, paw, diamond, clique), found by asking igraph which
 # of its 11 classes each shape is.
 FOUR <- {

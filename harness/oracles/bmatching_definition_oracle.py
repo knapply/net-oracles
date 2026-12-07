@@ -6,7 +6,7 @@ weighted, have weight above zero), solved exactly by HiGHS through
 scipy.optimize.milp with a zero optimality gap; fixtures of at most 18
 usable edges are also solved by exhaustive search and the two must agree.
 Direction is ignored and parallel edges are separate variables. The
-capacity of node v is b(v) = 1 + v % 3 (../bindings/bmatching.py).
+capacity of node v is b(v) = 1 + v % 3 (the candidate's adapter).
 
     python3 oracles/bmatching_definition_oracle.py
 

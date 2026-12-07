@@ -3,7 +3,7 @@
 # locally adaptive network sparsification (LANS; Foti, Hughes and Rockmore
 # 2011) and the marginal likelihood filter (MLF; Dianati 2016), and the
 # edges below alpha. Format: see ../README.md; runner and encoding in
-# ../bindings/backbone.py, definition oracle backbone_definition_oracle.py
+# the candidate's adapter, definition oracle backbone_definition_oracle.py
 # (exact fractions for the disparity filter and LANS, an exact binomial sum
 # for MLF), NetworKit (networkit_oracle.py: MultiscaleScore, which is 1 -
 # the disparity p-value) and the R package backbone (r_backbone.R:
@@ -11,7 +11,7 @@
 #
 # Encoding: one value per input edge, in edge order: its p-value (stat
 # pvalues) or 1 when it is kept at alpha, else 0 (stat kept); -999 for a
-# self-loop's p-value (none). Nothing when the engine reports an error
+# self-loop's p-value (none). Nothing when the candidate reports an error
 # (MLF on weights that are not whole numbers).
 #
 # Conventions. Self-loops are not part of any node's strength or degree
@@ -28,7 +28,7 @@
 # The R package backbone reads an adjacency matrix: parallel edges are
 # summed there, so multigraphs differ; it drops self-loops.
 #
-# Engine options:
+# Candidate options:
 #   fn     weighted_backbone
 #   model  disparity | lans | mlf
 #   alpha  significance level (default 0.05)
@@ -47,14 +47,14 @@ bb_disparity:
       differs_when: [multi_edges, loops]
       reason: >-
         NetworKit's graph keeps loops in a node's degree and strength and
-        indexes parallel edges by node pair; the engine leaves loops out and
+        indexes parallel edges by node pair; the candidate leaves loops out and
         scores each parallel edge on its own.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values at each edge's node pair"
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry; the engine scores each edge on its own.
+        are summed into one entry; the candidate scores each edge on its own.
 
 bb_disparity_kept:
   params: {fn: weighted_backbone, model: disparity, alpha: 0.2, stat: kept}
@@ -115,9 +115,9 @@ bb_lans_directed:
       reason: >-
         backbone's directed LANS tests an edge only among its source's
         out-edges (its p-values equal the source-side share on every edge of
-        both fixtures); the engine also tests it among its target's in-edges
+        both fixtures); the candidate also tests it among its target's in-edges
         and keeps the smaller p-value, as the directed disparity filter does
-        (Serrano et al.), where backbone agrees with the engine.
+        (Serrano et al.), where backbone agrees with the candidate.
 
 bb_mlf:
   params: {fn: weighted_backbone, model: mlf}
@@ -132,7 +132,7 @@ bb_mlf:
       undefined_when: [fractional_weights]
       undefined_reason: >-
         the marginal likelihood filter is a binomial model of whole-number
-        weights; the engine refuses other weights.
+        weights; the candidate refuses other weights.
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
@@ -151,7 +151,7 @@ bb_mlf_directed:
       undefined_when: [fractional_weights]
       undefined_reason: >-
         the marginal likelihood filter is a binomial model of whole-number
-        weights; the engine refuses other weights.
+        weights; the candidate refuses other weights.
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges

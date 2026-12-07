@@ -5,15 +5,15 @@
 # sets, square clustering (Lind, Gonzalez, and Herrmann 2005; Zhang et al.
 # 2008), and generalized degree (Zlatic, Garlaschelli, and Caldarelli
 # 2012), as NetworkX 3.7 defines them. Format: see ../README.md; runners,
-# derived inputs, and encodings in ../bindings/matching.py.
+# derived inputs, and encodings in the candidate's adapter.
 #
 # Matchings are compared by size, total weight, and validity: when several
-# matchings are optimal NetworkX and the engine may return different ones.
+# matchings are optimal NetworkX and the candidate may return different ones.
 # NetworkX rejects multigraphs for matchings, so its oracle reads the
 # simple graph with the heaviest (for minimum weight, lightest) copy of
-# each pair, which is the engine's convention. Colourings by largest
+# each pair, which is the candidate's convention. Colourings by largest
 # first and DSATUR must equal NetworkX's; the other deterministic
-# strategies break ties as the engine documents and are compared with the
+# strategies break ties as the candidate documents and are compared with the
 # definition oracle, which implements the same rules independently.
 
 matching_max:
@@ -108,7 +108,7 @@ color_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the largest_first order with the engine's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the largest_first order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'largest_first')"
 
@@ -118,7 +118,7 @@ color_saturation_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the saturation_largest_first order with the engine's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the saturation_largest_first order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'saturation_largest_first')"
 
@@ -128,7 +128,7 @@ color_smallest_last:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the smallest_last order with the engine's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the smallest_last order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
 
 color_independent_set:
   params: {fn: greedy_color, strategy: independent_set}
@@ -136,7 +136,7 @@ color_independent_set:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the independent_set order with the engine's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the independent_set order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
 
 color_connected_sequential_bfs:
   params: {fn: greedy_color, strategy: connected_sequential_bfs}
@@ -144,14 +144,14 @@ color_connected_sequential_bfs:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the connected_sequential_bfs order with the engine's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the connected_sequential_bfs order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
         (not the smallest when the component's nodes are large numbers); the
-        engine visits neighbours in increasing node order and starts from the
+        candidate visits neighbours in increasing node order and starts from the
         smallest node (the order used by the definition oracle). The two agree
         on connected graphs with a sorted edge list.
       differs_when: [unsorted_edges, disconnected]
@@ -162,14 +162,14 @@ color_connected_sequential_dfs:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the connected_sequential_dfs order with the engine's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the connected_sequential_dfs order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
         (not the smallest when the component's nodes are large numbers); the
-        engine visits neighbours in increasing node order and starts from the
+        candidate visits neighbours in increasing node order and starts from the
         smallest node (the order used by the definition oracle). The two agree
         on connected graphs with a sorted edge list.
       differs_when: [unsorted_edges, disconnected]
@@ -180,7 +180,7 @@ color_smallest_last_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "proper colouring and colour count within the bound, on the colouring of the engine's documented order (matching_definition_oracle.py)"
+      call: "proper colouring and colour count within the bound, on the colouring of the candidate's documented order (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'smallest_last') of the loop-free simple graph"
 
@@ -190,7 +190,7 @@ color_independent_set_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "proper colouring and colour count within the bound, on the colouring of the engine's documented order (matching_definition_oracle.py)"
+      call: "proper colouring and colour count within the bound, on the colouring of the candidate's documented order (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'independent_set') of the loop-free simple graph"
 
@@ -200,7 +200,7 @@ mis_check:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the engine's set is independent, maximal, and contains its starting node (the oracle writes 1, 1, 1) (matching_definition_oracle.py)"
+      call: "the candidate's set is independent, maximal, and contains its starting node (the oracle writes 1, 1, 1) (matching_definition_oracle.py)"
     networkx:
       call: "1, 1, 1 for nx.maximal_independent_set(G, [start], seed = 11), checked the same way"
 
@@ -220,7 +220,7 @@ square_clustering:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.
       undefined_when: [directed]
       undefined_reason: >-
         graphblas-algorithms' square_clustering fails on a DiGraph (KeyError
@@ -240,4 +240,4 @@ generalized_degree:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the engine counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge.

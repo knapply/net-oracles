@@ -1,7 +1,7 @@
 # Shortest paths: parents, predecessor lists, bidirectional and A* search,
 # negative lengths (Bellman-Ford, Goldberg-Radzik, Johnson, Floyd-Warshall),
 # counts and lists of shortest paths, and k shortest simple paths. Format:
-# see ../README.md; engine runners in ../bindings/paths.py, which also
+# see ../README.md; candidate adapters in the candidate's adapter, which also
 # documents the options and the edge lengths (`lengths`).
 #
 # Every runner checks each returned path (each step is an arc, the path
@@ -241,7 +241,7 @@ paths_goldberg_radzik_shift:
       reason: >-
         NetworkX raises NetworkXUnbounded for any negative self-loop,
         reachable from the source or not (checked with nx.goldberg_radzik and
-        bellman_ford_predecessor_and_distance); the engine and the definition
+        bellman_ford_predecessor_and_distance); the candidate and the definition
         oracle report the unreachable node and no negative cycle.
 
 paths_negative_cycle_shift:

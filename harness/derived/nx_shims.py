@@ -1,7 +1,7 @@
 """Deterministic inputs for the NetworkX-order routines of
-validation/manifest.d/nx_shims.yaml.
+manifest/nx_shims.yaml.
 
-The engine runners (validation/bindings/nx_shims.py) and both oracles
+The candidate adapters (the candidate's adapter) and both oracles
 (nx_shims_definition_oracle.py, nx_shims_networkx_oracle.py) derive their
 inputs from a fixture with these rules, so all three see the same graphs:
 

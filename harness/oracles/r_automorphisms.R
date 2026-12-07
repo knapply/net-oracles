@@ -14,7 +14,7 @@
 # number of parallel edges (the group order and the orbits of the original
 # nodes are those of the multigraph). The order is
 # `igraph::count_automorphisms(g, colors)$group_size` (an exact decimal
-# string), written as 16-bit limbs, least significant first, as the engine's
+# string), written as 16-bit limbs, least significant first, as the candidate's
 # runner does. The orbits are the classes of the original nodes joined by
 # the generators of `igraph::automorphism_group`. The `generators` entry has
 # the order's value. Canonical forms: for each of 8 seeded relabelings, and

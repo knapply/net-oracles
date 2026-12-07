@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Self-test of the packed golden format and the summary comparison
+(sizes/sized.py): vectors that agree pass, and every kind of
+disagreement the summary can see is caught.
+
+    python3 sizes/selftest.py
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sized  # noqa: E402
+
+
+def main() -> int:
+    rng = random.Random(7)
+    n = 5000
+    floats = [rng.random() * 10 for _ in range(n)]
+    ints = [float(rng.randrange(50)) for _ in range(n)]
+    with_nan = floats[:]
+    with_nan[3] = float("nan")
+    groups = [tuple(sorted(rng.sample(range(100), 3))) for _ in range(3000)]
+    problems = []
+
+    def expect(name, got, want):
+        if got != want:
+            problems.append(f"{name}: got {got}, wanted {want}")
+
+    # Round trip through a pack.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        small = [1.0, float("nan"), 3.5, (1.0, 2.0)[0]]
+        sized.write_pack("t", "f", "v", {"a": sized.record(small), "b": sized.record(floats),
+                                         "c": sized.record(groups)}, {"d": "timeout"}, root)
+        pack = sized.read_pack("t", "f", root)
+        expect("full record", "full" in pack["entries"]["a"], True)
+        expect("summary record", "summary" in pack["entries"]["b"], True)
+        expect("skipped", pack["skipped"], {"d": "timeout"})
+        got = [sized._dec(v) for v in pack["entries"]["a"]["full"]]
+        expect("full values", [v if v == v else None for v in got], [1.0, None, 3.5, 1.0])
+
+    s_f, s_i, s_n, s_g = (sized.summarize(v) for v in (floats, ints, with_nan, groups))
+    ok = lambda ours, theirs, rel=1e-9, a=1e-12, mode="values", exact=False: \
+        sized.summary_agree(ours, theirs, rel, a, mode, exact)[0]
+    expect("equal floats", ok(floats, s_f), True)
+    expect("float jitter within tolerance", ok([x * (1 + 1e-12) for x in floats], s_f), True)
+    expect("equal ints exact", ok(ints, s_i, 0, 0, exact=True), True)
+    expect("equal groups", ok(groups, s_g, 0, 0, exact=True), True)
+    expect("nan equal", ok(with_nan, s_n), True)
+    bumped = floats[:]
+    bumped[17] += 1.0
+    expect("one sampled-or-not float changed by 1 (sum differs)", ok(bumped, s_f), False)
+    swapped = floats[:]
+    swapped[0], swapped[1] = swapped[1], swapped[0]
+    idx = set(sized.sample_indices(n))
+    expect("swap of two entries (seen only if sampled)", ok(swapped, s_f), not ({0, 1} & idx))
+    changed = ints[:]
+    changed[100], changed[200] = changed[200] + 1, changed[100] - 1
+    expect("integer vectors differing, sum preserved", ok(changed, s_i, 0, 0, exact=True), False)
+    expect("length", ok(floats[:-1], s_f), False)
+    expect("nan count", ok(floats, s_n), False)
+    regrouped = groups[:]
+    regrouped[0] = (0, 1, 2)
+    expect("one group differs", ok(regrouped, s_g, 0, 0, exact=True), False)
+    expect("ge accepts equal", ok(floats, s_f, mode="ge"), True)
+    lowered = [x - 1.0 for x in floats]
+    expect("ge rejects lower", ok(lowered, s_f, mode="ge"), False)
+    expect("le accepts lower", ok(lowered, s_f, mode="le"), True)
+    expect("inf kept apart", sized.summarize([1.0, math.inf])["pinf"], 1)
+    expect("sample positions depend on n only", sized.sample_indices(n), sorted(idx))
+    for p in problems:
+        print("FAIL", p)
+    print(f"{len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

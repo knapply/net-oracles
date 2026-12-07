@@ -2,12 +2,12 @@
 # (VF2++; Juttner and Madarasi 2018), the quick isomorphism checks, and tree
 # isomorphism (Aho, Hopcroft, and Ullman 1974), as NetworkX 3.7 defines
 # them. Format: see ../README.md; runners, derived inputs, and encodings
-# in ../bindings/isomorphism.py.
+# in the candidate's adapter.
 #
 # Every oracle reads a fixture as a NetworkX Graph or DiGraph, or a
 # MultiGraph or MultiDiGraph when it has parallel edges (VF2++ then
 # matches edge multiplicities). Counts of mappings are capped at 5000;
-# the engine's iterator and its count must agree, and its first mapping
+# the candidate's iterator and its count must agree, and its first mapping
 # must be valid. The order in which mappings come is not compared
 # (NetworkX's depends on Python set order).
 
@@ -26,7 +26,7 @@ vf2pp_iso:
       differs_when: [null_graph]
       reason: >-
         Two null graphs: the empty map is an isomorphism, as the definition
-        oracle reports; the engine reproduces NetworkX's vf2pp_is_isomorphic,
+        oracle reports; the candidate reproduces NetworkX's vf2pp_is_isomorphic,
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G)))), 5000)"
@@ -34,7 +34,7 @@ vf2pp_iso:
       call: pynauty.autgrp group order when the network is isomorphic to its node-reversed copy,
         capped at 5000
       undefined_reason: 'nauty graphs are simple: parallel edges (edge multiplicities, which the
-        engine and the definition oracle respect) cannot be represented.'
+        candidate and the definition oracle respect) cannot be represented.'
       undefined_when:
       - multi_edges
 
@@ -53,14 +53,14 @@ vf2pp_iso_labels:
       differs_when: [null_graph]
       reason: >-
         Two null graphs: the empty map is an isomorphism, as the definition
-        oracle reports; the engine reproduces NetworkX's vf2pp_is_isomorphic,
+        oracle reports; the candidate reproduces NetworkX's vf2pp_is_isomorphic,
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
     nauty:
       call: as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000
       undefined_reason: 'nauty graphs are simple: parallel edges (edge multiplicities, which the
-        engine and the definition oracle respect) cannot be represented.'
+        candidate and the definition oracle respect) cannot be represented.'
       undefined_when:
       - multi_edges
 

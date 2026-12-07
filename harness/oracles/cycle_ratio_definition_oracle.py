@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for cycle ratios (manifest/cycle_ratio.yaml;
-synthetic costs and times as in ../bindings/cycle_ratio.py).
+synthetic costs and times as in the candidate's adapter).
 
 The minimum cycle ratio is the least lambda for which no cycle has negative
 total of c_e - lambda t_e (Lawler 1967: a negative cycle exists exactly when

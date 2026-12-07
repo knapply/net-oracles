@@ -10,8 +10,8 @@ VoteRank, Laplacian centrality, trophic levels, and reaching centrality.
 Networks are MultiGraph or MultiDiGraph objects with the fixture weights in
 "weight" (simple Graph objects for the functions NetworkX defines only for
 graphs; the manifest marks multigraph fixtures there). Node sets, states,
-dispersion pairs, and sampled sources repeat bindings/
-centrality_extra.py. A NetworkX error is written as -999, like NaN; Inf is
+dispersion pairs, and sampled sources repeat the definition
+oracle's rules. A NetworkX error is written as -999, like NaN; Inf is
 -1000.
 
     python3 oracles/centrality_extra_networkx_oracle.py

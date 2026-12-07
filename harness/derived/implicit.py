@@ -1,6 +1,6 @@
 """Deterministic inputs for the formula families of
-validation/manifest.d/implicit.yaml, shared by the engine runner
-(bindings/implicit.py) and both oracles.
+manifest/implicit.yaml, shared by the candidate adapter
+(the candidate's adapter) and both oracles.
 
 Every family is checked on a table of cases that covers the empty graph,
 one node, two nodes, the smallest valid sizes and a few larger ones, so the

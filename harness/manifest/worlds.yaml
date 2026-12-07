@@ -2,7 +2,7 @@
 # (possible-world semantics, Potamias et al. 2010, `potamias2010nearest`;
 # robustness to missing ties, Frantz, Cataldo and Carley 2009,
 # `frantz2009robustness`, Smith and Moody 2013, `smith2013structural`).
-# Format: see ../README.md; runner in ../bindings/worlds.py, definition
+# Format: see ../README.md; runner in the candidate's adapter, definition
 # oracle worlds_definition_oracle.py, NetworkX oracle
 # worlds_networkx_oracle.py.
 #
@@ -21,7 +21,7 @@
 # (mode `in`), as NetworkX's closeness and harmonic centrality do. Closeness
 # is the normalized Wasserman-Faust form (NetworkX `wf_improved = True`).
 #
-# Engine options:
+# Candidate options:
 #   fn       centrality_worlds
 #   stat     closeness | harmonic | reach | summary (closeness summaries)
 #   keep     tie keep probability

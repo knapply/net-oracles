@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/implicit.yaml (encodings in bindings/implicit.py, case tables and
+manifest/implicit.yaml (encodings in the candidate's adapter, case tables and
 node numbering in derived/implicit.py). NetworkX has no de Bruijn or Kautz
 generator: both are built as iterated line digraphs, the node of the line
 digraph being an arc whose word is the tail's word plus the head's last
@@ -88,10 +88,10 @@ def build(family, directed, case):
     return g.number_of_nodes(), D.normalize(edges, g.is_directed())
 
 
-def compute(engine):
+def compute(params):
     out = []
-    for case in D.cases(engine["family"]):
-        out += D.pack(*build(engine["family"], bool(engine.get("directed")), case))
+    for case in D.cases(params["family"]):
+        out += D.pack(*build(params["family"], bool(params.get("directed")), case))
     return out
 
 

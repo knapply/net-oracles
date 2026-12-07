@@ -1,6 +1,6 @@
 """Shared helpers for fixtures, golden files, and the manifest.
 
-Every Python oracle and engine binding imports from here, so the layout of
+Every Python oracle and candidate adapter imports from here, so the layout of
 the corpus is defined once:
 
     fixtures/<name>/edges.csv, meta.json   the corpus (fixtures.py)
@@ -247,7 +247,7 @@ def fixture_names() -> list[str]:
     return sorted(p.name for p in FIXTURES.iterdir() if (p / "meta.json").exists())
 
 
-# Convention checks (README "Convention presets"): engine runs with a
+# Convention checks (README "Convention presets"): candidate runs with a
 # reference tool's convention, compared with the golden files of another
 # entry. Their oracle keys name `<oracle>/<variant>`, so no oracle script
 # computes them; only compare.py and check_manifest.py read this file.

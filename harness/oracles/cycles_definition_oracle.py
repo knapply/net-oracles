@@ -2,7 +2,7 @@
 """Definition oracle for cycle bases, minimum cycle bases, simple and
 chordless cycles, and girth.
 
-Independent of the engine: the size of a cycle basis is m - n + c
+Independent of the candidate: the size of a cycle basis is m - n + c
 (Kirchhoff); the weights of a minimum cycle basis come from Horton's
 (1987) method (every cycle made of an edge and the two shortest paths from
 some node to its ends, sorted by weight, kept greedily while independent
@@ -12,7 +12,7 @@ cycle's lowest (small fixtures only), and chordless cycles are those among
 them whose nodes induce exactly as many edges as the cycle is long; the
 girth is the least, over all edges u-v, of one plus the distance from v
 back to u without that edge. Encodings follow
-bindings/cycles.py.
+the candidate's adapter.
 
     python3 oracles/cycles_definition_oracle.py
 """

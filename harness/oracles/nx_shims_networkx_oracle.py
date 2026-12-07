@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the
 routines of manifest/nx_shims.yaml that reproduce its results and order
-(encodings in bindings/nx_shims.py, derived inputs in derived/nx_shims.py).
+(encodings in the candidate's adapter, derived inputs in derived/nx_shims.py).
 
 Graphs are built by adding nodes 0..n - 1 and then the edges in file order,
 as a MultiGraph/MultiDiGraph where the function accepts one.

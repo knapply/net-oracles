@@ -5,7 +5,7 @@ greedy b-matching: BSuitorMatcher, a 1/2-approximate maximum-weight
 b-matching by the b-Suitor algorithm (Khan et al. 2016), which matches the
 greedy choice by decreasing weight when no two weights tie. The weight is
 that of the matched edges, and the matching is checked with `isProper`.
-Capacity b(v) = 1 + v % 3 (../bindings/bmatching.py). NetworKit is run as a
+Capacity b(v) = 1 + v % 3 (the candidate's adapter). NetworKit is run as a
 black box.
 
     ~/oracle-envs/networkit/bin/python oracles/bmatching_networkit_oracle.py

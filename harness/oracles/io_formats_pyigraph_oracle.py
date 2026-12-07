@@ -70,8 +70,8 @@ def read_file(text, suffix, reader):
         return packed(g, "weight" if "weight" in g.es.attributes() else None)
 
 
-def compute(engine):
-    fn, subset = engine["fn"], engine.get("cases")
+def compute(params):
+    fn, subset = params["fn"], params.get("cases")
     if fn == "io_dimacs" and subset == "flow":
         return [row for text in D.DIMACS_FLOW for row in dimacs_flow(text)]
     if fn == "io_leda" and subset == "igraph":
