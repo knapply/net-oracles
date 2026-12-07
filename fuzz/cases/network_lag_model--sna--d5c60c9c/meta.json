@@ -1,0 +1,13 @@
+{
+  "n": 7,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "multi_edges",
+    "not_strongly_connected",
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "case network_lag_model--sna--d5c60c9c"
+}

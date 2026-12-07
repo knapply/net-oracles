@@ -1,0 +1,13 @@
+{
+  "n": 24,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case cx_cbc--networkx--7042a882"
+}

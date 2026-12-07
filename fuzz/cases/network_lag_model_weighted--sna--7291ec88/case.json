@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "network_lag_model_weighted",
+ "group": "C17",
+ "tool": "sna"
+}

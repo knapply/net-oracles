@@ -1,0 +1,13 @@
+{
+  "n": 24,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case constraint_weighted--any--7042a882"
+}

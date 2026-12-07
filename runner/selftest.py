@@ -7,7 +7,10 @@ for the relative, the absolute and the per-unit term, and one ulp off for a
 zero tolerance); the verify lane's plants V* (its session executor's load
 checks, its one-sided, partial and pinned rows at 2 and 0.5 times their
 tolerance, and an unreadable reference); and the known lane's plants K* (rows
-built by runner.known_run at the catalog's tolerance). Each plant must yield
+built by runner.known_run at the catalog's tolerance); and the overlay plants O* (a candidate's
+overlay.yaml: a row that must be a mismatch, a canary landing on an overlay row in every run, its
+rows counted apart in rows.toml, each refusal, and an unreviewed overlay change refused by the
+gate's anchor). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N".
 """
@@ -285,6 +288,185 @@ def part_known(res):
         res.add(pid, oc, str(v.rows[0].outcome), note)
 
 
+# ------------------------------------------------------------ the overlay
+
+OVERLAY_ADAPTER = """
+import csv
+from runner import known
+from runner.adapters.host import Unsupported
+
+
+class Fixture:
+    def __init__(self, graph):
+        self.n = int(graph["n"])
+        with open(graph["path"], newline="") as f:
+            rows = csv.reader(f)
+            next(rows)
+            self.edges = [(int(r[0]), int(r[1])) for r in rows if r]
+
+
+def hello():
+    return {"tool": "selftest-overlay", "version": "1.0", "build": "selftest"}
+
+
+def prepare(graph):
+    return Fixture(graph)
+
+
+def load_report(h):
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges)}
+
+
+def measure(entry, settings, h):
+    call = settings["call"]
+    if call.get("fn") != "degree":
+        raise Unsupported(str(call))
+    d = [0.0] * h.n
+    for a, b in h.edges:
+        d[a] += 1
+        d[b] += 1
+    return [x * float(call.get("scale", 1)) for x in d]
+"""
+
+OVERLAY_GOOD = """
+degree_preset:
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    clean/degree:
+      only_on: [g6]
+"""
+
+# id, overlay.yaml text, the words the refusal must hold, note
+OVERLAY_REFUSALS = [
+    ("OR1", "degree:\n  oracles:\n    clean/degree: {only_on: [g6]}\n", "'degree' is already in the public manifest",
+     "an overlay key of the public manifest"),
+    ("OR2", "degree_preset:\n  oracles:\n    clean: {only_on: [g6]}\n", "oracle key 'clean' is not of the form",
+     "an oracle key not <tool>/<entry>"),
+    ("OR3", "degree_preset:\n  oracles:\n    clean/degree: {lines: [0]}\n", "'degree_preset': oracle 'clean/degree' has no `only_on`",
+     "an overlay oracle without only_on"),
+    ("OR4", "degree_preset:\n  oracles:\n    clean/closeness: {only_on: [g6]}\n",
+     "'degree_preset': oracle 'clean/closeness': 'closeness' has no golden", "an <entry> with no golden in the pack"),
+    ("OR5", OVERLAY_GOOD.replace("degree_preset", "degree_other"), "'degree_other' has no call in entries.toml",
+     "an overlay entry with no call"),
+]
+
+
+def _overlay_world(tmp):
+    """A reference directory (one fixture, one public entry `degree` with oracle `clean`) and a
+    candidate whose overlay row `degree_preset` reads clean's degree goldens with a call that scales
+    every value by 2: the public row must match, the overlay row must be a mismatch."""
+    refs_dir = os.path.join(tmp, "overlay-refs")
+    fx = os.path.join(refs_dir, "fixtures", "g6")
+    os.makedirs(fx)
+    os.makedirs(os.path.join(refs_dir, "manifest"))
+    os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    with open(os.path.join(fx, "meta.json"), "w") as f:
+        json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
+    with open(os.path.join(fx, "edges.csv"), "w") as f:
+        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
+    with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
+        f.write("degree:\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
+        f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
+    cand = os.path.join(tmp, "overlay-cand")
+    os.makedirs(cand)
+    with open(os.path.join(cand, "adapter.py"), "w") as f:
+        f.write(OVERLAY_ADAPTER)
+    with open(os.path.join(cand, "candidate.toml"), "w") as f:
+        f.write('name = "selftest-overlay"\nprotocol = 1\nbuild = "selftest"\n'
+                'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_overlay", '
+                '"--file", "{dir}/adapter.py", "--offline"]\n')
+    with open(os.path.join(cand, "entries.toml"), "w") as f:
+        f.write('[verify]\ndegree = {fn = "degree"}\ndegree_preset = {fn = "degree", scale = 2}\n')
+    with open(os.path.join(cand, "overlay.yaml"), "w") as f:
+        f.write(OVERLAY_GOOD)
+    return refs_dir, cand
+
+
+def part_overlay(tmp, cfg, res):
+    """A candidate's overlay.yaml: a row that must fail, each refusal, its count apart in rows.toml,
+    and the anchor refusing an unreviewed change to it in gate mode."""
+    import contextlib
+    import io
+    from runner import candidate as candmod, references as refs
+    refs_dir, cand_dir = _overlay_world(tmp)
+    # OM: the overlay row reads the other entry's golden and is a mismatch; the public row matches
+    cand = candmod.load(cand_dir)
+    try:
+        _v, items, _s = verify.run_verify(cfg, cand, refs_dir, os.path.join(tmp, "out-overlay"), canaries=False,
+                                          emit=lambda s: None)
+        got = {it["id"]: it["outcome"] for it in items}
+    except Exception as e:                                    # a refusal of a valid overlay is a miss
+        got = {"error": f"{type(e).__name__}: {e}"}
+    want = {"g6/degree/clean": "match", "g6/degree_preset/clean/degree": "mismatch.value"}
+    res.add("OM", "overlay row mismatch.value, public row match", str(got), "an overlay row with a wrong value",
+            ok=got == want)
+    # OC: with overlay rows, a canary lands on the first overlay row the run passed (its last value
+    # dropped: mismatch.shape); with none passed, the gate's OVL canary is a harness hole; with no
+    # overlay rows, no OVL canary is asked for
+    seen = {}
+    for name, overlay, scale in (("live", True, 1), ("dead", True, 2), ("none", False, 1)):
+        with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+            f.write(f'[verify]\ndegree = {{fn = "degree"}}\ndegree_preset = {{fn = "degree", scale = {scale}}}\n')
+        if overlay:
+            with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+                f.write(OVERLAY_GOOD)
+        elif os.path.exists(os.path.join(cand_dir, "overlay.yaml")):
+            os.remove(os.path.join(cand_dir, "overlay.yaml"))
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir,
+                                                os.path.join(tmp, "out-overlay-canary-" + name), gate=True,
+                                                emit=lambda s: None)
+            seen[name] = sorted((it["id"], it["outcome"], it["klass"]) for it in items
+                                if it["canary"] and it["id"].startswith("canary-OVL"))
+        except Exception as e:
+            seen[name] = f"{type(e).__name__}: {e}"
+    want = {"live": [("canary-OVL/g6/degree_preset/clean/degree", "mismatch.shape", "pass")],
+            "dead": [("canary-OVL", "harness_hole", "FAIL")], "none": []}
+    res.add("OC", "a canary on an overlay row each run", str(seen) if seen != want else "as expected",
+            "the overlay canary lands, or fails the gate", ok=seen == want)
+    with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+        f.write('[verify]\ndegree = {fn = "degree"}\ndegree_preset = {fn = "degree", scale = 2}\n')
+    with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+        f.write(OVERLAY_GOOD)
+    # OS: the overlay rows are counted apart in expect/rows.toml
+    b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
+    shape = verify.plan_shape(b.spec["rows"])
+    back = verify.parse_shape(verify.shape_text(shape))
+    ok = sorted(shape) == ["g6", "overlay.g6"] and shape["overlay.g6"]["rows"] == 1 and back == shape
+    res.add("OS", "[g6] and [overlay.g6]", str(sorted(shape)), "overlay rows counted apart in rows.toml", ok=ok)
+    # OR*: each refusal names the key
+    for pid, text, words, note in OVERLAY_REFUSALS:
+        with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+            f.write(text)
+        try:
+            verify.build(candmod.load(cand_dir), refs_dir, "selftest", {}, {}, emit=lambda s: None)
+            msg = "accepted"
+        except refs.ReferenceError_ as e:
+            msg = str(e)
+        res.add(pid, "refused", msg[:80], note, ok=words in msg)
+    with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+        f.write(OVERLAY_GOOD)
+    # OA, OAN: an overlay changed or added against the protected copy fails the gate unless accepted
+    base = os.path.join(tmp, "overlay-base")
+    shutil.copytree(cand_dir, base)
+    for pid, change, how, note in (("OA", "changed", "edit", "an unreviewed overlay change, gate mode"),
+                                   ("OAN", "added", "remove", "an unreviewed new overlay, gate mode")):
+        if how == "edit":
+            with open(os.path.join(cand_dir, "overlay.yaml"), "a") as f:
+                f.write("      lines: [0]\n")
+        else:
+            with open(os.path.join(cand_dir, "overlay.yaml"), "w") as f:
+                f.write(OVERLAY_GOOD)
+            os.remove(os.path.join(base, "overlay.yaml"))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = verify.main(["--candidate", cand_dir, "--gate", "--base", base, "--pack", os.path.join(tmp, "none"),
+                              "--out", os.path.join(tmp, "out-anchor-" + pid)])
+        line = f"FAIL anchor: overlay.yaml {change} against the protected copy"
+        res.add(pid, "gate fails on the anchor", f"rc {rc}", note, ok=rc == 1 and line in out.getvalue())
+
+
 def _git(repo, *args):
     return subprocess.run(["git", "-C", repo, "-c", "user.name=selftest", "-c",
                            "user.email=selftest@example.invalid", *args],
@@ -405,6 +587,8 @@ def main(only=None, verbose=False):
             part_verify(tmp, cfg, res, emit)
         if only is None or any(p.startswith("K") for p in only):
             part_known(res)
+        if only is None or any(p.startswith("O") for p in only):
+            part_overlay(tmp, cfg, res)
         keys = {}
         if only is None or {"P16", "F16"} & set(only):
             keys = part_keys(tmp, cfg, res)

@@ -1,0 +1,17 @@
+{
+  "n": 2,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "edge_case",
+    "edgeless",
+    "isolates",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "two_nodes"
+  ],
+  "source": "case network_lag_model--definition--adb03f8b"
+}

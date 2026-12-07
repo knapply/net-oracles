@@ -63,6 +63,14 @@ ids = "c1a684732b25676b"
 rows = 38
 ids = "2d54a013e5e98f0e"
 
+[overlay.florentine]
+rows = 1
+ids = "6b14e246f2844299"
+
+[overlay.karate]
+rows = 2
+ids = "3445d92c24585cad"
+
 [pair]
 rows = 61
 ids = "e97ae80ede41cb9e"

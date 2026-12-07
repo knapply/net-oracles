@@ -1,0 +1,16 @@
+{
+  "n": 9,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case network_autocorrelation_geary_total--sna--07be986c"
+}

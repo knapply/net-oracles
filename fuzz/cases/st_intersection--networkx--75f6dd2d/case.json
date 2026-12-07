@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "st_intersection",
+ "group": "O8",
+ "tool": "networkx"
+}

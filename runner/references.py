@@ -156,9 +156,11 @@ def pack_meta(refs):
 
 # ------------------------------------------------------- the manifest
 
-def load_manifest(refs, keys=None):
+def load_manifest(refs, keys=None, overlay=None):
     """Manifest entries [(file stem, key, spec)] in file order; `keys` (a container) keeps only
-    the entries a candidate implements. A key may appear once."""
+    the entries a candidate implements. A key may appear once. `overlay`: the path of a
+    candidate's overlay.yaml (entries beyond the public manifest, appended under the stem
+    `overlay`; see load_overlay), or None."""
     import yaml
     out, seen = [], set()
     mdir = os.path.join(refs, "manifest")
@@ -172,6 +174,57 @@ def load_manifest(refs, keys=None):
                 seen.add(key)
                 if keys is None or key in keys:
                     out.append((name[:-5], key, spec))
+    if overlay is not None and os.path.exists(overlay):
+        for key, spec in load_overlay(refs, overlay, seen):
+            if keys is None or key in keys:
+                out.append((OVERLAY_AREA, key, spec))
+    return out
+
+
+OVERLAY_AREA = "overlay"
+
+
+def load_overlay(refs, path, public):
+    """The entries of a candidate's overlay.yaml [(key, spec)]: rows beyond the public manifest,
+    written as manifest entries, each of whose oracles reads another entry's goldens. Refused,
+    naming the key: a key of the public manifest (`public`), an oracle key not of the form
+    `<tool>/<entry>`, an oracle without `only_on`, and an `<entry>` with no golden in the pack
+    on a fixture of its `only_on`."""
+    import yaml
+    with open(path) as f:
+        try:
+            data = yaml.safe_load(f)
+        except yaml.YAMLError as e:
+            raise ReferenceError_(f"overlay.yaml: not YAML ({str(e).splitlines()[0]})")
+    if data is None:
+        return []
+    if not isinstance(data, dict):
+        raise ReferenceError_("overlay.yaml: not a mapping of entry keys to manifest entries")
+    fixtures = os.path.join(refs, "fixtures")
+    out = []
+    for key, spec in data.items():
+        where = f"overlay.yaml: entry {key!r}"
+        if key in public:
+            raise ReferenceError_(f"{where} is already in the public manifest")
+        if not isinstance(spec, dict) or not isinstance(spec.get("oracles"), dict) or not spec["oracles"]:
+            raise ReferenceError_(f"{where}: needs `oracles`, a mapping of `<tool>/<entry>` keys")
+        for oracle, os_ in spec["oracles"].items():
+            parts = str(oracle).split("/")
+            if len(parts) != 2 or not all(parts):
+                raise ReferenceError_(f"{where}: oracle key {oracle!r} is not of the form <tool>/<entry> "
+                                      "(an overlay row reads another entry's goldens)")
+            only = (os_ or {}).get("only_on") if isinstance(os_, dict) else None
+            if not isinstance(only, list) or not only:
+                raise ReferenceError_(f"{where}: oracle {oracle!r} has no `only_on` (the fixtures it is read on)")
+            tool, entry = parts
+            undefined = set(os_.get("undefined_on", []))
+            for fx in only:
+                if not os.path.isfile(os.path.join(fixtures, str(fx), "meta.json")):
+                    raise ReferenceError_(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                if fx not in undefined and not os.path.isfile(golden_path(refs, tool, str(fx), entry)):
+                    raise ReferenceError_(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} "
+                                          f"on {fx!r} in the pack")
+        out.append((key, spec))
     return out
 
 

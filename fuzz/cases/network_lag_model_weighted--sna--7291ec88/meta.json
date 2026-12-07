@@ -1,0 +1,12 @@
+{
+  "n": 7,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case network_lag_model_weighted--sna--7291ec88"
+}

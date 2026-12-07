@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "network_autocorrelation_moran",
+ "group": "C16",
+ "tool": "sna"
+}

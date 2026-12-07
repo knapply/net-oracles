@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "cx_ecfb",
+ "group": "C6",
+ "tool": "networkx"
+}

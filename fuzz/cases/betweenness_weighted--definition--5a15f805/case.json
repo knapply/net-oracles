@@ -1,0 +1,11 @@
+{
+ "also": [
+  "cx_bc_all_distinct_weighted",
+  "cx_bc_sampled_weighted",
+  "cx_percolation_weighted"
+ ],
+ "class": "oracle_bug",
+ "entry": "betweenness_weighted",
+ "group": "O7",
+ "tool": "definition"
+}

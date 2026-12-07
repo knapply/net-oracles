@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "edge_betweenness_weighted_strength",
+ "group": "C9",
+ "tool": "networkx"
+}

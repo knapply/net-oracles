@@ -1,0 +1,9 @@
+{
+ "also": [
+  "ged_node_labels"
+ ],
+ "class": "harness",
+ "entry": "ged",
+ "group": "H3",
+ "tool": "*"
+}
