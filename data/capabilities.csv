@@ -1889,7 +1889,7 @@ katz,rustworkx,checked-agrees,digraph_katz_centrality; graph_katz_centrality; ka
 katz,sknetwork,reported-in-docs,Katz,0,0,API listing
 katz,ucinet,reported-in-docs,"Katz family (replaced Katz-Hubbell, 6.771)",0,0,published documentation
 kpp_optimum:distance_fragmentation,keyplayer,checked-agrees,,14,0,
-kpp_optimum:distance_reach,keyplayer,not-judged,,25,1,
+kpp_optimum:distance_reach,keyplayer,checked-defect,,25,1,
 kpp_optimum:fragmentation,ucinet,reported-in-docs,,0,0,published documentation
 kpp_optimum:m_reach,keyplayer,checked-agrees,kpcent,26,0,
 kpp_single:distance_fragmentation,keyplayer,checked-convention,fragment,20,2,

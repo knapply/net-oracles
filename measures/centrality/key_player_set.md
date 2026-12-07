@@ -66,17 +66,21 @@ Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: an undocumented difference on 1 comparison. <a href="#why-kpp_optimum-distance_reach-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Distance-weighted reach is -Inf on a network without edges; the definition gives 0.4. <a href="#why-kpp_optimum-distance_reach-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-kpp_optimum-distance_reach-keyplayer"></a>**[keyplayer](../../tools/keyplayer.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for keyplayer: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. Its value differs from the other sides, with no documented convention or known key, on empty/kpp\_distance\_reach\_optimum\_k2; it agrees on 25 units.
+- <a id="why-kpp_optimum-distance_reach-keyplayer"></a>**[keyplayer](../../tools/keyplayer.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> keyplayer 1.0.4 was run (kpcent with 'mreach.closeness', M = Inf, binary = TRUE) and on the edgeless five-node fixture empty it gives -Inf for the best set of two nodes, where the published definition gives (\|S\| + the sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5 = 0.4, as the definition oracle computes: an unreachable node contributes 0, not -Inf. On every other fixture it agrees with the definition oracle. Finding F091. Findings: [F091](../../findings.html#f091).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>kpp_distance_reach_optimum_k2</code></td><td>keyplayer</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-14, rel 1e-12</td><td><code>maximum over every pair S of (|S| + (n - |S|) kpcent(adjacency, S, 'mreach.closeness', M = Inf, method = 'min', binary = TRUE, cmode = 'outdegree')) / n</code></td><td>no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/resilience.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/resilience.yaml); [harness/golden/keyplayer/](https://github.com/knapply/net-oracles/tree/main/harness/golden/keyplayer/)
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f091">F091</a></td><td>keyplayer</td><td>defect</td><td>Distance-weighted reach is -Inf on a network without edges</td></tr></tbody></table></div>
 
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
 

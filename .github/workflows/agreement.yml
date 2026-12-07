@@ -7,7 +7,10 @@ name: agreement
 # tools, and fail unless data/agreement/, capabilities.csv, reasons.json and
 # imported.json are exactly what the judged rows give, the canaries come out at
 # their planted outcomes, and every checked row of capabilities.csv traces to a
-# judged row. A planted untraceable row must make the trace fail.
+# judged row. A planted untraceable row must make the trace fail. The full
+# tables (one judged pair, one unit per line) are not committed: their sha256 is
+# in data/agreement/summary.json, and they are published as the artifact
+# agreement-tables (fetch with scripts/artifact.py).
 on:
   workflow_dispatch:
   push:
@@ -69,7 +72,33 @@ jobs:
           TAG: ${{ steps.pin.outputs.tag }}
         run: |
           set -o pipefail
-          python3 scripts/agreement.py check --pack "dist/refpack-$TAG.tar.zst" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/agreement.py check --pack "dist/refpack-$TAG.tar.zst" --tables tables | tee -a "$GITHUB_STEP_SUMMARY"
+          # the full tables must be the ones whose sha256 data/agreement/summary.json records
+          python3 - <<'PY'
+          import hashlib, json, sys
+          rec = json.load(open("data/agreement/summary.json"))["tables"]
+          for name, want in sorted(rec.items()):
+              have = hashlib.sha256(open(f"tables/{name}", "rb").read()).hexdigest()
+              if have != want["sha256"]:
+                  sys.exit(f"tables/{name}: sha256 {have}, summary.json records {want['sha256']}")
+              print(f"{name} {have}")
+          PY
+          (cd tables && sha256sum rows.csv units.csv > FILES.sha256)
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: agreement-tables
+          path: tables/
+          retention-days: 90
+      - name: Artifact digest
+        env:
+          NAME: agreement-tables
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Trace, and a planted untraceable row fails it
         run: |
           python3 scripts/agreement.py trace
@@ -81,7 +110,7 @@ jobs:
           if python3 scripts/agreement.py trace --data "$plant" 2> planted.txt; then
             echo "::error title=agreement::the trace passed a planted untraceable row"; exit 1
           fi
-          grep -q '^degree/planted-tool: checked-agrees but no judged unit' planted.txt
+          grep -q '^degree/planted-tool: checked-agrees but no judged row' planted.txt
           echo "planted untraceable row refused: $(head -1 planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pages current
         run: python3 scripts/build.py --check

@@ -90,14 +90,30 @@ loses its state becomes `not-judged`, with a reason naming its units. New
 (measure, tool) rows are added for measures of measures.json and tools of
 tools.json; a new non-agreeing row gets a generated reason.
 
-Outputs (data/agreement/): rows.csv, one judged pair per line; units.csv, one
-unit per line with its measure; summary.json, the pack, the known keys'
-digest, counts, stale waivers, and the canaries. Then data/capabilities.csv,
-data/reasons.json and data/imported.json. `trace` checks the committed files
-alone: every checked row of capabilities.csv must have a unit in units.csv of
-its measure and tool with the outcome its state claims (agree for
-checked-agrees; convention for checked-convention; convention or differs for
-checked-defect), and every unit of rows.csv's pairs must be there.
+Outputs (data/agreement/): states.csv, per (measure, tool) with a checked or
+not-judged state, the state and the number of units of each outcome;
+followups.csv, the (entry, tool) pairs whose differs_when tag is wider than the
+difference (the tool agrees on fixtures carrying it); summary.json, the pack,
+the known keys' digest, counts, stale waivers, the canaries and the sha256 of
+the full tables. The full tables (rows.csv, one judged pair per line;
+units.csv, one unit per line with its measure) are not committed: `--tables
+DIR` writes them, and the agreement workflow publishes them as an artifact
+whose files must match the digests. Then data/capabilities.csv,
+data/reasons.json and data/imported.json.
+
+Defects. agreement/defects.toml lists a tool's value judged wrong under the
+definition on named fixtures, with its finding: that unit is `defect` (a
+judged difference, not an undocumented one) and the row checked-defect, with
+the reason written there. A listed fixture whose unit is anything else fails.
+
+Trace. `trace` checks the committed files alone: every checked row of
+capabilities.csv must have its row in states.csv with the same state and at
+least one unit of the outcome its state claims (agree for checked-agrees;
+convention for checked-convention; defect, convention or differs for
+checked-defect). `judge` and `check` also hold the full tables to states.csv:
+every unit that claims a comparison has its judged pair, and the counts are
+the units'. `check` regenerates everything and fails on any byte of
+difference, the table digests included.
 
 Canaries. Before the outputs are written, faults are planted in real pairs
 and must come out at the exact outcome they were planted for: a value moved
@@ -132,6 +148,7 @@ from runner.schema import Outcome  # noqa: E402
 PIN = ROOT / "agreement" / "pin.toml"
 MAP = ROOT / "agreement" / "map.toml"
 STALE = ROOT / "agreement" / "stale_waivers.toml"
+DEFECTS = ROOT / "agreement" / "defects.toml"
 KNOWN = ROOT / "fuzz" / "known"
 DATA = ROOT / "data"
 OUT = DATA / "agreement"
@@ -146,7 +163,10 @@ NOT_JUDGED = "not-judged"
 UNJUDGED = ("alone", "vacuous", "bound", "notrun", "outside")
 # Unit outcomes each checked state needs one of, for `trace`.
 TRACE = {"checked-agrees": ("agree",), "checked-convention": ("convention",),
-         "checked-defect": ("convention", "differs"), "checked-no-value": ("undefined",)}
+         "checked-defect": ("defect", "convention", "differs"), "checked-no-value": ("undefined",)}
+# Unit outcomes counted per (measure, tool) in data/agreement/states.csv.
+OUTCOMES = ("agree", "convention", "defect", "differs", "documented_unjudged", "unconfirmed", "known_bug", "excluded",
+            "alone", "vacuous", "bound", "undefined", "undefined_valued", "notrun", "outside")
 
 
 # ------------------------------------------------------------------ inputs
@@ -188,6 +208,19 @@ def load_map(path: Path = MAP) -> tuple[dict, dict]:
     links = {(m["entry"], m["tool"]): m["measure"] for m in d.get("map", [])}
     skip = {(s["entry"], s["tool"]): s["why"] for s in d.get("skip", [])}
     return links, skip
+
+
+def load_defects(path: Path = DEFECTS) -> dict:
+    """{(entry, tool): record}: a tool's value judged wrong under the definition on the listed fixtures,
+    with its finding (data/findings.json) and the words of its reason."""
+    d = tomllib.loads(path.read_text()) if path.exists() else {}
+    out = {}
+    for r in d.get("defect", []):
+        for f in ("entry", "tool", "fixtures", "finding", "observed", "expected", "reason", "short"):
+            if not r.get(f):
+                raise SystemExit(f"{path}: {r.get('entry')}/{r.get('tool')}: no {f}")
+        out[(r["entry"], r["tool"])] = r
+    return out
 
 
 def load_stale(path: Path = STALE) -> dict:
@@ -375,7 +408,7 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     return "differs", against
 
 
-def units_of(pairs: list[dict], sides: dict, library: dict) -> list[dict]:
+def units_of(pairs: list[dict], sides: dict, library: dict, defects: dict | None = None) -> list[dict]:
     mine = collections.defaultdict(list)
     for p in pairs:
         mine[(p["fixture"], p["entry"], p["a"])].append(p)
@@ -387,6 +420,9 @@ def units_of(pairs: list[dict], sides: dict, library: dict) -> list[dict]:
             if t == DEFINITION or t not in library:
                 continue
             oc, against = settle_unit(s, sd, mine.get((g, e, s), []))
+            d = (defects or {}).get((e, t))
+            if oc == "differs" and d and g in d["fixtures"]:
+                oc = "defect"
             out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
                         "waiver": sd[s]["waiver"]})
     return out
@@ -507,10 +543,12 @@ def words(xs) -> str:
 def state_of(cnt: collections.Counter, old: str) -> str | None:
     """The checked state the units support, or None. A documented difference the lane could not
     judge (`documented_unjudged`) forbids checked-agrees: the manifest says the tool differs there."""
-    if old == "checked-defect" and (cnt["differs"] or cnt["convention"]):
+    if old == "checked-defect" and (cnt["differs"] or cnt["convention"] or cnt["defect"]):
         return "checked-defect"
     if cnt["differs"]:
         return None
+    if cnt["defect"]:
+        return "checked-defect"
     if cnt["convention"]:
         return "checked-convention"
     if cnt["agree"] and not cnt["documented_unjudged"]:
@@ -518,7 +556,8 @@ def state_of(cnt: collections.Counter, old: str) -> str | None:
     return None
 
 
-def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tuple[dict, list[str], list[str]]:
+def capabilities(units: list[dict], links: dict, tag: str, manifest: dict,
+                 defects: dict | None = None) -> tuple[dict, list[str], list[str]]:
     """New data/capabilities.csv, reasons.json and imported.json texts, problems and change notes."""
     caps_old = list(csv.DictReader((DATA / "capabilities.csv").open(newline="")))
     reasons_old = {(r["measure"], r["tool"]): r for r in json.loads((DATA / "reasons.json").read_text())}
@@ -555,13 +594,13 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
         if new is None:
             if old.startswith("checked-") or old == NOT_JUDGED:
                 r.update({"state": NOT_JUDGED, "comparisons_agreeing": str(cnt["agree"]),
-                          "comparisons_differing": str(cnt["convention"] + cnt["differs"])})
+                          "comparisons_differing": str(cnt["convention"] + cnt["differs"] + cnt["defect"])})
                 reasons[k] = not_judged_reason(k, cnt, where[k], tools, tag)
                 if old != NOT_JUDGED:
                     notes.append(f"{k[0]}/{k[1]}: {old} -> {NOT_JUDGED} ({reasons[k]['short']})")
             continue
         r.update({"state": new, "comparisons_agreeing": str(cnt["agree"]),
-                  "comparisons_differing": str(cnt["convention"] + cnt["differs"])})
+                  "comparisons_differing": str(cnt["convention"] + cnt["differs"] + cnt["defect"])})
         if old == "reported-in-docs":
             r["source"] = ""
         if old != new:
@@ -573,10 +612,15 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
         elif prev and prev["state"] == new:
             prev = dict(prev)
             if "comparisons" in prev:
-                prev["comparisons"] = {"agreeing": cnt["agree"], "differing": cnt["convention"] + cnt["differs"]}
+                prev["comparisons"] = {"agreeing": cnt["agree"],
+                                       "differing": cnt["convention"] + cnt["differs"] + cnt["defect"]}
             reasons[k] = prev
         elif new == "checked-convention":
             reasons[k] = convention_reason(k, cnt, where[k], tools, tag, manifest)
+        elif new == "checked-defect" and cnt["defect"]:
+            entries = {w.split("/", 1)[1] for w in where[k]["defect"]}
+            recs = [(defects or {})[(e, k[1])] for e in sorted(entries)]
+            reasons[k] = defect_reason(k, cnt, where[k], tools, recs)
         else:
             problems.append(f"{k[0]}/{k[1]}: new {new} row; write its reason and finding by hand")
     rows = [out[k] for k in sorted(out)]
@@ -589,9 +633,13 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
     rec = json.dumps({"schema": IMPORT_SCHEMA, "file": "capabilities.csv", "checked_rows": n, "content_hash": h},
                      indent=1) + "\n"
     rs = [reasons[k] for k in sorted(reasons) if k in out]
+    states = [dict({"measure": k[0], "tool": k[1], "state": out[k]["state"]},
+                   **{o: per.get(k, collections.Counter())[o] for o in OUTCOMES})
+              for k in sorted(out) if out[k]["state"].startswith("checked-") or out[k]["state"] == NOT_JUDGED]
     return ({DATA / "capabilities.csv": buf.getvalue(),
              DATA / "reasons.json": json.dumps(rs, indent=1, ensure_ascii=False) + "\n",
-             DATA / "imported.json": rec}, problems, notes)
+             DATA / "imported.json": rec,
+             OUT / "states.csv": csv_text(["measure", "tool", "state", *OUTCOMES], states)}, problems, notes)
 
 
 def _fixtures_of(items: list[str], k: int = 6) -> str:
@@ -641,6 +689,19 @@ def not_judged_reason(k, cnt, where, tools, tag) -> dict:
             "comparisons": {"agreeing": cnt["agree"], "differing": cnt["convention"] + cnt["differs"]}}
 
 
+def defect_reason(k, cnt, where, tools, recs) -> dict:
+    """The reason of a checked-defect row, in the words of agreement/defects.toml."""
+    t = tools[k[1]]
+    named = sorted({w.split("/", 1)[0] for w in where["defect"]})
+    return {"measure": k[0], "tool": k[1], "state": "checked-defect",
+            "reason": " ".join(" ".join(r["reason"].split()) for r in recs), "short": recs[0]["short"],
+            "reason_incomplete": False, "tool_version": version_of(t),
+            "observed": "; ".join(r["observed"] for r in recs), "expected": "; ".join(r["expected"] for r in recs),
+            "findings": sorted({r["finding"] for r in recs}),
+            "inputs": {"differs": {"tags": [], "named": named}, "no_value": {"tags": [], "named": []}},
+            "comparisons": {"agreeing": cnt["agree"], "differing": cnt["convention"] + cnt["differs"] + cnt["defect"]}}
+
+
 def convention_reason(k, cnt, where, tools, tag, manifest) -> dict:
     """A generated reason for a row that becomes checked-convention: per entry, the manifest's reason
     and the fixtures where the lane judged the difference."""
@@ -676,30 +737,46 @@ def convention_reason(k, cnt, where, tools, tag, manifest) -> dict:
 # ------------------------------------------------------------------ trace
 
 def trace(data: Path = DATA) -> list[str]:
-    """Checked rows of capabilities.csv without a judged unit of the outcome their state claims."""
+    """Checked rows of capabilities.csv whose (measure, tool) row of data/agreement/states.csv does not
+    have the same state and at least one judged unit of the outcome the state claims."""
     def read(path):
         with path.open(newline="") as f:
             return list(csv.DictReader(f))
-    caps = read(data / "capabilities.csv")
-    units = read(data / "agreement" / "units.csv")
-    pairs = set()
-    for p in read(data / "agreement" / "rows.csv"):
-        pairs |= {(p["fixture"], p["entry"], p["a"]), (p["fixture"], p["entry"], p["b"])}
-    have = collections.defaultdict(set)
-    for u in units:
-        if u["measure"]:
-            if u["outcome"] in ("agree", "convention", "differs") and (u["fixture"], u["entry"], u["oracle"]) not in pairs:
-                continue  # a unit that claims a comparison must have its judged pair
-            have[(u["measure"], u["tool"])].add(u["outcome"])
+    states = {(r["measure"], r["tool"]): r for r in read(data / "agreement" / "states.csv")}
     bad = []
-    for r in caps:
+    for r in read(data / "capabilities.csv"):
         need = TRACE.get(r["state"])
         if need is None:
             continue
-        got = have.get((r["measure"], r["tool"]), set())
-        if not got & set(need):
-            bad.append(f"{r['measure']}/{r['tool']}: {r['state']} but no judged unit "
-                       f"({', '.join(need)}) in data/agreement (units: {', '.join(sorted(got)) or 'none'})")
+        st = states.get((r["measure"], r["tool"]))
+        if st is None or st["state"] != r["state"]:
+            bad.append(f"{r['measure']}/{r['tool']}: {r['state']} but no judged row in data/agreement/states.csv"
+                       + (f" (it reads {st['state']})" if st else ""))
+        elif not any(int(st[o]) > 0 for o in need):
+            have = ", ".join(f"{o} {st[o]}" for o in OUTCOMES if int(st[o])) or "none"
+            bad.append(f"{r['measure']}/{r['tool']}: {r['state']} but no judged unit ({', '.join(need)}); units: {have}")
+    return bad
+
+
+def trace_full(states_text: str, units: list[dict], pairs: list[dict]) -> list[str]:
+    """The full tables against states.csv: every unit that claims a comparison has its judged pair, and
+    the counts of states.csv are those of the units."""
+    have = set()
+    for p in pairs:
+        have |= {(p["fixture"], p["entry"], p["a"]), (p["fixture"], p["entry"], p["b"])}
+    bad = []
+    cnt = collections.defaultdict(collections.Counter)
+    for u in units:
+        if u.get("measure"):
+            if u["outcome"] in ("agree", "convention", "differs", "defect") and \
+                    (u["fixture"], u["entry"], u["oracle"]) not in have:
+                bad.append(f"{u['fixture']}/{u['entry']}/{u['oracle']}: {u['outcome']} without its judged pair")
+            cnt[(u["measure"], u["tool"])][u["outcome"]] += 1
+    for r in csv.DictReader(io.StringIO(states_text)):
+        k = (r["measure"], r["tool"])
+        for o in ("agree", "convention", "defect", "differs"):
+            if int(r[o]) != cnt[k][o]:
+                bad.append(f"{k[0]}/{k[1]}: states.csv counts {o} {r[o]}, the units {cnt[k][o]}")
     return bad
 
 
@@ -714,7 +791,20 @@ def csv_text(cols, items) -> str:
     return buf.getvalue()
 
 
-def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[str], dict]:
+def followups(units: list[dict], caps_text: str) -> list[dict]:
+    """(entry, tool) pairs documented to differ by a differs_when tag that agree on fixtures carrying the
+    tag: the tag is wider than the difference, and the agreement is no evidence (the manifest's owner
+    narrows the tag)."""
+    state = {(r["measure"], r["tool"]): r["state"] for r in csv.DictReader(io.StringIO(caps_text))}
+    by = collections.defaultdict(list)
+    for u in units:
+        if u["waiver"] == "tag" and u["outcome"] == "agree":
+            by[(u["entry"], u["tool"], u.get("measure", ""))].append(u["fixture"])
+    return [{"entry": e, "tool": t, "measure": m, "row_state": state.get((m, t), ""), "fixtures": ";".join(sorted(gs))}
+            for (e, t, m), gs in sorted(by.items())]
+
+
+def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[str], dict, dict]:
     pin = load_pin()
     refs_dir = open_pinned(pack, pin, os.path.join(scratch, "refs"))
     rows = read_rows(refs_dir)
@@ -722,13 +812,20 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     library, _names = tools_info()
     pairs, sides = judge_pairs(refs_dir, rows, known, library)
     canaries = run_canaries(refs_dir, rows, known, library, pairs)
-    units = units_of(pairs, sides, library)
+    defects = load_defects()
+    units = units_of(pairs, sides, library, defects)
     manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
     units += outside_units(manifest, {r["fixture"] for r in rows}, library)
     measures = {m["id"] for m in json.loads((DATA / "measures.json").read_text())}
     link_map, skip = load_map()
     links = measure_links(manifest, measures, link_map, skip)
-    files, problems, notes = capabilities(units, links, pin["tag"], manifest)
+    files, problems, notes = capabilities(units, links, pin["tag"], manifest, defects)
+    for (e, t), d in sorted(defects.items()):
+        for g in d["fixtures"]:
+            got = [u["outcome"] for u in units if (u["fixture"], u["entry"], u["tool"]) == (g, e, t)]
+            if got != ["defect"]:
+                problems.append(f"agreement/defects.toml: {g}/{e}/{t} is listed as a defect but its unit is "
+                                f"{', '.join(got) or 'missing'}")
     stale_ok = load_stale()
     stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] == "agree"]
     for u in stale:
@@ -750,10 +847,15 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     ucols = ["fixture", "entry", "oracle", "tool", "measure", "outcome", "against", "waiver"]
     for u in units:
         u.setdefault("measure", "")
-    files.update({OUT / "rows.csv": csv_text(pcols, [dict(p, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]),
-                  OUT / "units.csv": csv_text(ucols, units),
+    tables = {"rows.csv": csv_text(pcols, [dict(p, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]),
+              "units.csv": csv_text(ucols, units)}
+    summary["tables"] = {n: {"sha256": hashlib.sha256(t.encode()).hexdigest(), "lines": t.count("\n") - 1}
+                         for n, t in tables.items()}
+    problems += trace_full(files[OUT / "states.csv"], units, pairs)
+    follow = followups(units, files[DATA / "capabilities.csv"])
+    files.update({OUT / "followups.csv": csv_text(["entry", "tool", "measure", "row_state", "fixtures"], follow),
                   OUT / "summary.json": json.dumps(summary, indent=1) + "\n"})
-    return files, problems, notes, summary
+    return files, problems, notes, summary, tables
 
 
 def main(argv=None) -> int:
@@ -762,6 +864,8 @@ def main(argv=None) -> int:
     ap.add_argument("--pack", type=Path, help="refpack-TAG.tar.zst of agreement/pin.toml")
     ap.add_argument("--known", type=Path, default=KNOWN, help="directory of known disagreement keys (*.toml)")
     ap.add_argument("--data", type=Path, default=DATA, help="trace: the data directory to check (default data/)")
+    ap.add_argument("--tables", type=Path, help="judge, check: write the full pair and unit tables (rows.csv, "
+                    "units.csv; their sha256 is in summary.json) into this directory")
     ap.add_argument("-v", "--verbose", action="store_true", help="list every state change")
     a = ap.parse_args(argv)
     if a.cmd == "trace":
@@ -772,7 +876,11 @@ def main(argv=None) -> int:
     if not a.pack:
         ap.error("--pack is required")
     with tempfile.TemporaryDirectory() as tmp:
-        files, problems, notes, summary = build(a.pack, a.known, tmp)
+        files, problems, notes, summary, tables = build(a.pack, a.known, tmp)
+    if a.tables:
+        a.tables.mkdir(parents=True, exist_ok=True)
+        for n, t in tables.items():
+            (a.tables / n).write_bytes(t.encode())
     print(f"pairs {summary['pairs']}")
     print(f"units {summary['units']}")
     print("canaries " + ", ".join(f"{c['canary']} {c['outcome']}" for c in summary["canaries"]))

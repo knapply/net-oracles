@@ -19,7 +19,7 @@
   "alone": 3825,
   "bound": 103,
   "convention": 851,
-  "differs": 1,
+  "defect": 1,
   "outside": 42,
   "unconfirmed": 1,
   "undefined": 3869,
@@ -65,5 +65,15 @@
    "outcome": "differs",
    "ok": true
   }
- ]
+ ],
+ "tables": {
+  "rows.csv": {
+   "sha256": "60d71373f4ba42a02f548f99ac9c34c45fbcf90cf03a3e8e3363feeae10f0b22",
+   "lines": 54703
+  },
+  "units.csv": {
+   "sha256": "b966c0e5cbc32f9d14e6df504964f142d39bb1dc9e2e8282d275fd947a36c488",
+   "lines": 37098
+  }
+ }
 }

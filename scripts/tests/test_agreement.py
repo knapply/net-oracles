@@ -87,6 +87,8 @@ class Units(unittest.TestCase):
         self.assertEqual(ag.state_of(C(agree=3, differs=1), "checked-defect"), "checked-defect")
         self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1), "checked-agrees"))
         self.assertIsNone(ag.state_of(C(alone=5), "checked-agrees"))
+        self.assertEqual(ag.state_of(C(agree=3, defect=1), "not-judged"), "checked-defect")
+        self.assertIsNone(ag.state_of(C(agree=3, defect=1, differs=1), ""))
 
 
 class Trace(unittest.TestCase):
@@ -129,15 +131,28 @@ class Trace(unittest.TestCase):
         bad, planted = self._planted(edit)
         self.assertEqual(sorted(b.split(": ")[0] for b in bad), sorted(planted))
 
-    def test_unit_without_its_pair_fails(self):
+    def test_states_row_without_the_claimed_unit_fails(self):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         shutil.copy(ag.DATA / "capabilities.csv", tmp / "capabilities.csv")
         (tmp / "agreement").mkdir()
-        shutil.copy(ag.DATA / "agreement" / "units.csv", tmp / "agreement" / "units.csv")
-        with (ag.DATA / "agreement" / "rows.csv").open() as f:
-            (tmp / "agreement" / "rows.csv").write_text(f.readline())   # the header only
-        self.assertGreater(len(ag.trace(tmp)), 0)
+        rows = list(csv.DictReader((ag.DATA / "agreement" / "states.csv").open(newline="")))
+        r = next(r for r in rows if r["state"] == "checked-agrees")
+        r["agree"] = "0"
+        with (tmp / "agreement" / "states.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        self.assertEqual([b.split(": ")[0] for b in ag.trace(tmp)], [f"{r['measure']}/{r['tool']}"])
+
+    def test_full_tables(self):
+        states = "measure,tool,state," + ",".join(ag.OUTCOMES) + "\n" + "m,x,checked-agrees," + \
+            ",".join("1" if o == "agree" else "0" for o in ag.OUTCOMES) + "\n"
+        unit = {"fixture": "g", "entry": "e", "oracle": "x", "tool": "x", "measure": "m", "outcome": "agree"}
+        pair = {"fixture": "g", "entry": "e", "a": "definition", "b": "x"}
+        self.assertEqual(ag.trace_full(states, [unit], [pair]), [])
+        self.assertEqual(len(ag.trace_full(states, [unit], [])), 1)            # a unit without its pair
+        self.assertEqual(len(ag.trace_full(states, [unit, dict(unit, fixture="h")], [pair, dict(pair, fixture="h")])), 1)
 
 
 if __name__ == "__main__":

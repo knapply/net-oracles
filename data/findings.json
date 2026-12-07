@@ -1332,5 +1332,19 @@
   "references": [
    "brandes2001faster"
   ]
+ },
+ {
+  "id": "F091",
+  "tool": "keyplayer",
+  "version": "1.0.4",
+  "measure": "kpp_optimum:distance_reach",
+  "kind": "defect",
+  "status": "observed",
+  "title": "Distance-weighted reach is -Inf on a network without edges",
+  "reproduction": null,
+  "observed": "-Inf for the best set of two nodes on the edgeless 5-node fixture `empty` (kpcent 'mreach.closeness', M = Inf, binary = TRUE)",
+  "expected": "0.4: (|S| + sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5, since no other node is reachable",
+  "evidence": "The definition oracle and the formula give 0.4; the tool was used as a black box and the cause is unknown.",
+  "references": []
  }
 ]
