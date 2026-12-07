@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for NetworkX's power iterations and the Google matrix
-(see ../bindings/nx_power.py): each iteration written out from its
+(see the candidate's adapter): each iteration written out from its
 definition in plain Python over the edge list (no NetworkX), with the
 start vector, update, stopping rule, and iteration cap that NetworkX
 documents.

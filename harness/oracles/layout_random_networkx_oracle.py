@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the random layout entries of
 manifest/layout.yaml (derived/layout_random.py): `nx.random_layout`, run as a black box.
 The tool draws from its own random stream, so the coordinates are not compared;
-the same statements the engine must satisfy (inside the box, repeatable,
+the same statements the candidate must satisfy (inside the box, repeatable,
 independent of the edges, seed-dependent, and uniform) are evaluated on its
 output, mapped to the box [-1, 1).
 
@@ -37,8 +37,8 @@ def layout_of(fx):
     return layout
 
 
-def compute(fx, engine):
-    if engine["mode"] == "distribution":
+def compute(fx, params):
+    if params["mode"] == "distribution":
         return [L.distribution_flags(layout_of(fx), LOW, HIGH)]
     return [L.property_flags(layout_of(fx), fx.n, LOW, HIGH)]
 

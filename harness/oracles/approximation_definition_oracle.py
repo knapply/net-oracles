@@ -6,7 +6,7 @@ node connectivity bounds the approximation from above (written as the
 exact value only where the approximation is exact by construction, the
 minimum degree bound being tight); for the remaining measures the
 definition oracle has no independent value (see the manifest). Inputs and
-encodings: ../bindings/approximation.py.
+encodings: the candidate's adapter.
 
     python3 oracles/approximation_definition_oracle.py
 """
@@ -38,7 +38,7 @@ def _nc_any(fx, e):
     least NetworkX degree, first in node order; its non-neighbours, then
     non-adjacent pairs of its neighbours), started from the least loop-free
     degree (least of out- and in-degree in a digraph), which bounds the node
-    connectivity: the engine's `simple` start. The local searches are
+    connectivity: the candidate's `simple` start. The local searches are
     NetworkX's public local_node_connectivity."""
     import itertools
 

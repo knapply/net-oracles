@@ -1,7 +1,7 @@
-# Formula families of implicit graphs (crates/engine/src/storage/implicit.rs,
-# C interface crates/capi/src/implicit.rs): the edge set of each family on a
+# Formula families of implicit graphs (the candidate's documentation,
+# C interface the candidate's source): the edge set of each family on a
 # table of cases (derived/implicit.py) against the defining rule and NetworkX.
-# Runners and encodings: ../bindings/implicit.py; oracles
+# Runners and encodings: the candidate's adapter; oracles
 # implicit_definition_oracle.py and implicit_networkx_oracle.py.
 #
 # The cases do not use the fixture graph: they cover the empty graph, one
@@ -19,7 +19,7 @@
 # it has its own definition-only entry. A wheel needs n >= 4, a Kautz graph
 # a word length of at least 2.
 #
-# implicit_invalid lists parameters outside the domain; the engine must
+# implicit_invalid lists parameters outside the domain; the candidate must
 # refuse each with a message that says why (1 = refused with the expected
 # words).
 

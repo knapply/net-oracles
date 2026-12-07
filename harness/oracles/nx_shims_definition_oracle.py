@@ -1,8 +1,8 @@
 # oracle-entries: definition
 """Golden values for the routines of manifest/nx_shims.yaml from their
-definitions (encodings in bindings/nx_shims.py, derived inputs in
+definitions (encodings in the candidate's adapter, derived inputs in
 derived/nx_shims.py): union-find and brute force on the derived graphs,
-sharing no code with the engine.
+sharing no code with the candidate.
 
     python3 oracles/nx_shims_definition_oracle.py
 """

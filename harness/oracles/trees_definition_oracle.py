@@ -3,7 +3,7 @@
 directed acyclic graphs.
 
 Independent evaluations of the definitions, sharing no code with the
-engine: spanning-forest weights by Jarnik's (Prim's) algorithm on a dense
+candidate: spanning-forest weights by Jarnik's (Prim's) algorithm on a dense
 matrix of the lightest (or heaviest) edge between each pair; optimum
 branchings and arborescences by trying every choice of at most one
 incoming arc per node on small networks; generations as longest-path
@@ -12,7 +12,7 @@ reachability; longest paths by enumerating every path; dominators from
 the definition (d dominates v when v is unreachable from the start once d
 is removed) and dominance frontiers from theirs (Cytron et al. 1991);
 lowest common ancestors from ancestor sets. Derived networks and
-encodings follow bindings/trees.py.
+encodings follow the candidate's adapter.
 
     python3 oracles/trees_definition_oracle.py
 """

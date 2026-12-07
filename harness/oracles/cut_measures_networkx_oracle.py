@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for cut
-measures (see ../bindings/cut_measures.py for the sets and encodings).
+measures (see the candidate's adapter for the sets and encodings).
 
     python3 oracles/cut_measures_networkx_oracle.py
 """

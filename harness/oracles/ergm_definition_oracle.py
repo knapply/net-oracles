@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for the ERGM and SAOM kernels. Shares no code with the
-engine:
+candidate:
 
 - statistics by direct counting over node pairs and triples;
 - change statistics as g(x with the tie) - g(x without it), each side

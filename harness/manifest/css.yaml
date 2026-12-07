@@ -2,7 +2,7 @@
 # a stack of informant reports, and each informant's accuracy against the
 # consensus. sna's consensus() and hdist(); UCINET's CSS routine (reported
 # in its documentation). Format: see ../README.md; runners in
-# ../bindings/css.py.
+# the candidate's adapter.
 #
 # Reports. One informant per node (m = n). Informant k reports the simple
 # 0/1 adjacency A of the fixture (loops dropped, parallel edges once) with
@@ -125,7 +125,7 @@ css_consensus_romney_batchelder:
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-8}
   note: >-
-    Oracle-only: the engine has no Romney-Batchelder consensus yet
+    Oracle-only: the candidate has no Romney-Batchelder consensus yet
     (maxiter capped at 30).
   oracles:
     sna:

@@ -6,7 +6,7 @@ entries with a `networkx` oracle).
   end     the share of 20000 paths of 4 moves from node 0 that end at each
           node, from nx.generate_random_paths(G, 20000, path_length = 4,
           source = 0, seed = 1): NetworkX's own sampler, compared with the
-          engine's by distribution
+          candidate's by distribution
   visits  the personalized PageRank of node 0 with damping 0.8 and dangling
           nodes returning to node 0, nx.pagerank: the stationary distribution
           of a walk that restarts at node 0 with probability 0.2

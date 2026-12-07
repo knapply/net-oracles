@@ -6,7 +6,7 @@
 # Harary 1967, `chartrand1967planar`) and the de Fraysseix, Pach and Pollack
 # straight-line drawing (`defraysseix1990draw`, `chrobak1995linear`). Every
 # entry reads the simple undirected graph underlying the fixture; runners and
-# encodings: ../bindings/planarity.py, checkers: ../planarity_check.py.
+# encodings: the candidate's adapter, checkers: ../planarity_check.py.
 #
 # The definition oracle decides planarity by path addition (Demoucron,
 # Malgrange and Pertuiset 1964, `demoucron1964graphes`) on each biconnected
@@ -37,7 +37,7 @@ pl_embedding:
     definition:
       call: "no closed form (NetworkX's construction picks one of the embeddings)"
       undefined_when: [directed, undirected]
-      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction, which is the engine's default convention
+      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction, which is the candidate's default convention
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; [-1] if not planar"
 

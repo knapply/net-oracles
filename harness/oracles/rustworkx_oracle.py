@@ -124,7 +124,7 @@ def compute(variant: str, spec: dict, fx):
                              if a != b])
         return ordered(rx.core_number(g), n)
     if fn == "transitivity" and e.get("undefined") == "zero":
-        # The undirected simple reading, as the engine reads a directed
+        # The undirected simple reading, as the candidate reads a directed
         # network here.
         g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         return [float(rx.transitivity(g))]

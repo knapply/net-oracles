@@ -5,8 +5,8 @@
 # Every fixture is read as a stream of directed events by
 # derived/rem.py (self-loops dropped, each edge repeated one to
 # three times, some occurrences reversed, a fixed pseudo-random order,
-# time k + 1 for the k-th event). The engine runners are in
-# bindings/rem.py; the oracle oracles/
+# time k + 1 for the k-th event). The candidate adapters are in
+# the candidate's adapter; the oracle oracles/
 # rem_definition_oracle.py recomputes every count from the whole history
 # at every event (numpy arrays, no incremental state) and fits by its own
 # Newton iteration on the dense design.
@@ -20,11 +20,11 @@
 # rem_fit results: the coefficients, then their standard errors. When the
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
-# are no events, every value is written as -999; the engine reports this
+# are no events, every value is written as -999; the candidate reports this
 # as non-convergence and the definition oracle by no convergence in 200
 # iterations.
 #
-# Engine options:
+# Candidate options:
 #   fn          rem_statistic | rem_fit
 #   stat        (rem_statistic) inertia | reciprocity | sender_out |
 #               sender_in | receiver_out | receiver_in | transitive |
@@ -553,19 +553,19 @@ rem_fit_basic:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN):
         remstimate stops its optimizer at a looser tolerance than the
-        engine's Newton iteration, so coefficients agree to at most 3e-4
+        candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
-        engine agree to 1e-11).
+        candidate agree to 1e-11).
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the engine and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the engine agrees with the definition oracle's Newton
+        fixtures, while the candidate agrees with the definition oracle's Newton
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_closure:
@@ -583,19 +583,19 @@ rem_fit_closure:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN):
         remstimate stops its optimizer at a looser tolerance than the
-        engine's Newton iteration, so coefficients agree to at most 3e-4
+        candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
-        engine agree to 1e-11).
+        candidate agree to 1e-11).
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the engine and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the engine agrees with the definition oracle's Newton
+        fixtures, while the candidate agrees with the definition oracle's Newton
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_activity:
@@ -613,19 +613,19 @@ rem_fit_activity:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN):
         remstimate stops its optimizer at a looser tolerance than the
-        engine's Newton iteration, so coefficients agree to at most 3e-4
+        candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
-        engine agree to 1e-11).
+        candidate agree to 1e-11).
       undefined_on: [cycle7_dir, davis_twomode, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the engine and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the engine agrees with the definition oracle's Newton
+        fixtures, while the candidate agrees with the definition oracle's Newton
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_recency:
@@ -643,9 +643,9 @@ rem_fit_recency:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN):
         remstimate stops its optimizer at a looser tolerance than the
-        engine's Newton iteration, so coefficients agree to at most 3e-4
+        candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
-        engine agree to 1e-11).
+        candidate agree to 1e-11).
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
 
@@ -668,7 +668,7 @@ rem_fit_decay:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the engine and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
 
 rem_fit_window:
@@ -686,14 +686,14 @@ rem_fit_window:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN):
         remstimate stops its optimizer at a looser tolerance than the
-        engine's Newton iteration, so coefficients agree to at most 3e-4
+        candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
-        engine agree to 1e-11).
+        candidate agree to 1e-11).
       undefined_on: [davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, pair, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the engine and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
 
 rem_fit_ties:

@@ -3,8 +3,8 @@
 hubs and authorities, assortativity, mixing matrices, the E-I index, and
 within-group tie shares, computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the engine. The
-engine iterates (power iteration, fixed-point series, the Lanczos method);
+This oracle shares no code or algorithmic strategy with the candidate. The
+candidate iterates (power iteration, fixed-point series, the Lanczos method);
 here every walk-based measure is the solution of its defining linear
 system or eigenproblem on the dense adjacency matrix, found with numpy
 (LU solves and symmetric eigendecomposition). Assortativity, mixing
@@ -12,7 +12,7 @@ matrices, the E-I index, and tie shares are counted pair by pair in exact
 rational arithmetic.
 
 Undefined values are written as empty lines. Node attributes come from the
-rules in bindings/spectral.py (restated here, not imported).
+rules in the candidate's adapter (restated here, not imported).
 
     python3 oracles/spectral_definition_oracle.py
 """

@@ -2,7 +2,7 @@
 """Definition oracle for layouts: the stress sum of a fixed probe layout by
 Floyd-Warshall distances in exact rational arithmetic (weights as given
 decimals), and the statement of the properties every layout must have.
-Shares no code with the engine.
+Shares no code with the candidate.
 
     python3 oracles/layout_definition_oracle.py
 """

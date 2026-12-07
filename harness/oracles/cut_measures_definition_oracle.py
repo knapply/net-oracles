@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for cut measures: every formula evaluated over the
 fixture's edge list in exact fractions, with IEEE results where a
-denominator is zero. Shares no code with the engine.
+denominator is zero. Shares no code with the candidate.
 
     python3 oracles/cut_measures_definition_oracle.py
 """

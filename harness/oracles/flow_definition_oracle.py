@@ -11,10 +11,10 @@ intersection, so the smallest and largest source sides are the
 intersection and the union of every minimum cut's source side. Node cuts
 are found by trying node sets in increasing size. Minimum-cost flows are
 solved as linear programs (scipy's HiGHS), independently of any flow
-algorithm. Nothing here shares code with the engine.
+algorithm. Nothing here shares code with the candidate.
 
 The flow problem of a fixture (terminals, capacities, costs, node
-capacities) is the one documented in bindings/flow.py.
+capacities) is the one documented in the candidate's adapter.
 Results that do not exist are written as -1.
 
     python3 oracles/flow_definition_oracle.py

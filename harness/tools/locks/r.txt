@@ -1,0 +1,46 @@
+# R and the R packages the R oracle scripts use. Packages come from one dated
+# snapshot of CRAN (Posit Package Manager: the repository as it was on that
+# day, Linux binaries for the runner's distribution), never from a repository
+# that serves only the latest version. A package the snapshot has at another
+# version is installed at the version below from the CRAN archive.
+# tools/r_install.R installs them and fails, naming each, when an installed
+# version still differs from the one below. The runner's system (Ubuntu
+# 24.04, `runs-on` in the oracles workflow) fixes the system libraries
+# (GEOS for sf, GLPK for igraph).
+# An upgrade moves the snapshot date and the versions together, reruns every
+# R script and reviews what moved.
+#
+# Lines: `snapshot DATE`, `R VERSION`, then `PACKAGE VERSION [SOURCE]`.
+# VERSION `-` takes whatever the snapshot has (recorded in the job's log).
+# SOURCE `github:OWNER/REPO@COMMIT` installs that commit instead of CRAN.
+snapshot 2026-11-30
+R 4.6.2
+backbone 3.0.4
+blockmodeling 1.1.8
+centiserve 1.0.0
+egor 1.25.10
+ergm 4.12.0
+expm 1.0-1
+homophily 0.0.0.9000 github:knapply/homophily@78dc6841895fa580ff1e12dc73ca8fbe6a483bc4
+igraph 2.3.4
+influenceR 0.1.5
+keyplayer 1.0.4
+latentnet 2.12.0
+manynet 2.5.0
+migraph -
+netrankr 2.0.0
+netrics 1.2.0
+network 1.20.0
+networkDynamic 0.12.0
+remify 4.1.0
+remotes 2.5.0
+remstats 4.1.0
+remstimate 3.1.0
+RSiena 1.6.6
+s2 1.1.13
+sf 1.1-3
+signnet 1.1.0
+sna 2.8
+tnet 3.0.16
+tsna 0.3.6
+yaml 2.3.12

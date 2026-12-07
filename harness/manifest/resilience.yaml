@@ -1,11 +1,11 @@
 # Key players (Borgatti 2006), group centrality (Everett and Borgatti
 # 1999), and flow betweenness (Freeman, Borgatti, and White 1991). Format: see
-# ../README.md; engine runners in ../bindings/resilience.py.
+# ../README.md; candidate adapters in the candidate's adapter.
 #
-# Undefined results (NaN) are written as -1 by the engine runner and by
+# Undefined results (NaN) are written as -1 by the candidate adapter and by
 # every oracle, since none of these measures can be negative.
 #
-# Engine functions:
+# Candidate functions:
 #   kpp_single        the criterion for every single-node set {v}, as a
 #                     node-aligned vector
 #   kpp_optimum       the best value over all sets of size k (exact
@@ -65,7 +65,7 @@ kpp_distance_fragmentation_single_weighted:
       call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
       differs_on: [real_weights_und, uniform_weights]
       reason: >-
-        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The engine equals the definition oracle (exact shortest paths). Unresolved without reading the tool; see docs/drafts/correctness_findings.md.
+        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The candidate equals the definition oracle (exact shortest paths). Unresolved without reading the tool; see docs/drafts/correctness_findings.md.
       undefined_when: [directed, edgeless]
       undefined_reason: >-
         keyplayer's fragmentation is not directional, so it is compared on
@@ -112,7 +112,7 @@ kpp_distance_reach_single_weighted:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
       differs_on: [real_weights_dir, real_weights_und, uniform_weights]
       reason: >-
-        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The engine equals the definition oracle (exact shortest paths). Unresolved without reading the tool; see docs/drafts/correctness_findings.md.
+        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The candidate equals the definition oracle (exact shortest paths). Unresolved without reading the tool; see docs/drafts/correctness_findings.md.
       undefined_when: [edgeless]
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),
@@ -278,7 +278,7 @@ group_betweenness:
       call: "nx.group_betweenness_centrality(G, C, normalized = True) on the simple graph"
       differs_when: [multi_edges]
       reason: >-
-        NetworkX counts parallel edges as one path; the engine counts them
+        NetworkX counts parallel edges as one path; the candidate counts them
         as distinct shortest paths, as igraph's betweenness does.
       undefined_on: [single_node, pair]
       undefined_reason: NetworkX requires at least two non-members.
@@ -315,13 +315,13 @@ group_betweenness_weighted:
         real_weights_dir; 7 against 6 on an 8-node digraph, where integer
         weights scaled by 1e6 give 6: a NetworkX defect,
         docs/drafts/correctness_findings.md). The definition oracle, in exact
-        arithmetic, agrees with the engine.
+        arithmetic, agrees with the candidate.
       undefined_on: [real_weights_dir, real_weights_und]
       undefined_reason: >-
         NetworkX compares floating-point path lengths exactly, so paths whose
         non-integer lengths are equal in exact arithmetic can compare unequal
         and be dropped (306 against 310 paths on real_weights_dir). The
-        definition oracle, in exact arithmetic, agrees with the engine there.
+        definition oracle, in exact arithmetic, agrees with the candidate there.
         (the oracle script skips these fixtures; on other graphs the tag
         declarations apply)
 
@@ -341,7 +341,7 @@ flow_betweenness:
       differs_when: [multi_edges]
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
-        tie of capacity 1; the engine adds their capacities.
+        tie of capacity 1; the candidate adds their capacities.
       undefined_on: [single_node]
       undefined_reason: sna's flow routines need at least two nodes.
 
@@ -361,7 +361,7 @@ flow_betweenness_normalized:
       undefined_on: [empty, single_node, pair]
       undefined_reason: >-
         No flow passes between pairs of other nodes, so the normalized
-        score is 0/0; the engine reports NaN.
+        score is 0/0; the candidate reports NaN.
 
 flow_betweenness_fractional:
   params: {fn: flow_betweenness, scale: fractional}

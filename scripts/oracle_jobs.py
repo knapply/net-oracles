@@ -5,7 +5,9 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py matrix               # JSON list of the groups (for the workflow matrix)
     python3 scripts/oracle_jobs.py scripts GROUP        # the scripts of one group
     python3 scripts/oracle_jobs.py rpkgs                # R packages the R scripts use
-    python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE]
+    python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
+    python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
+    python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE]
     python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
 
 Groups follow what a script needs installed:
@@ -15,7 +17,25 @@ Groups follow what a script needs installed:
   harness/oracles/envs/NAME.txt, or a conda environment for graph-tool);
 - system: scripts driving native tools through oracles/system_run.py
   (Octave, Boost, nauty, JVM tools), bootstrapped by harness/tools/oracle_env.sh;
-- r: the R scripts.
+- r: the R scripts;
+- sized-ORACLE-TIER (sized-r-TIER for the R tools): the sized tier
+  (harness/sizes/), one group per oracle and tier that sizes/limits.yaml
+  enables. `run` builds the tier's fixtures, regenerates into an empty
+  directory every value the committed packs of that oracle hold (pairs that
+  timed out before are not retried), compares the new packs with the
+  committed ones cell by cell (scripts/reproduce.py) and then puts them in
+  harness/golden-sized/. SIZED_MAX_MINUTES (default 300) stops starting new
+  work after that time, so a job ends within the hosted runner's limit.
+
+`guard-sized` compares every changed or deleted pack of harness/golden-sized/
+with the committed one and fails when it computes fewer values or drops a
+value the committed pack has (a group cut short by its time limit, or a tool
+that failed), unless --allow-fewer; the update job runs it before committing.
+
+`needs GROUP` prints what the group's job installs: `main` (the main
+interpreter only), `env NAME` (an isolated environment), `system`, or `r`.
+`--written FILE` records the reference outputs the run wrote, one per line
+(scripts/reproduce.py counts every other file as not regenerated).
 
 `run` calls harness/run_oracles.py's own runner for each script of the group
 (the same hashing and records), so a group run here is what
@@ -62,6 +82,7 @@ ORACLES = HARNESS / "oracles"
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
 BASE_SHARDS = 4
+R_SIZED = ("igraph", "sna")           # sized-tier oracles the R scripts serve
 TOL = 1e-9
 _ENTRIES: dict[str, dict] | None = None
 _TAGS: dict[str, set[str]] = {}
@@ -140,7 +161,135 @@ def groups() -> dict[str, list[Path]]:
     for i in range(BASE_SHARDS):
         g[f"base-{i + 1}"] = sorted(base[i::BASE_SHARDS])
     g["r"] = sorted(ORACLES.glob("*.R"))
+    for oracle, tiers in sized_oracles().items():
+        for tier in tiers:
+            name = f"sized-{'r' if oracle in R_SIZED else oracle}-{tier}"
+            g.setdefault(name, [])
     return dict(sorted(g.items()))
+
+
+def sized_oracles() -> dict[str, list[str]]:
+    """{oracle: [tier]} of harness/sizes/limits.yaml (read without PyYAML:
+    the plan job has only the standard library)."""
+    f = HARNESS / "sizes" / "limits.yaml"
+    if not f.exists():
+        return {}
+    out, inside, name = {}, False, None
+    for line in f.read_text().splitlines():
+        if re.match(r"^oracles:\s*$", line):
+            inside = True
+            continue
+        if inside and re.match(r"^\S", line):
+            break
+        m = re.match(r"^  ([A-Za-z0-9_.-]+):\s*$", line)
+        if inside and m:
+            name = m.group(1)
+            continue
+        m = re.match(r"^    tiers:\s*\[(.*)\]", line)
+        if inside and name and m:
+            out[name] = [t.strip() for t in m.group(1).split(",") if t.strip()]
+    return out
+
+
+def script_oracle(script: Path) -> str:
+    """The oracle a Python script writes (as harness/sizes/sized.py names it)."""
+    head = "\n".join(script.read_text().splitlines()[:10])
+    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", head, re.M)
+    if m:
+        return m.group(1)
+    stem = script.stem.removesuffix("_oracle")
+    return "networkx" if stem.endswith("_networkx") else stem
+
+
+def needs(group: str) -> str:
+    """What a group's job installs: main, env NAME, system or r."""
+    if group == "r" or group.startswith("sized-r-"):
+        return "r"
+    if group == "system":
+        return "system"
+    if group.startswith("env-"):
+        return "env " + group[4:]
+    if group.startswith("sized-"):
+        oracle = group[len("sized-"):].rsplit("-", 1)[0]
+        envs = set()
+        for s in ORACLES.glob("*_oracle.py"):
+            if not s.name.endswith("_definition_oracle.py") and script_oracle(s) == oracle:
+                m = ENV_RE.search("\n".join(s.read_text().splitlines()[:10]))
+                envs.add(m.group(1) if m else "")
+        envs.discard("")
+        return f"env {sorted(envs)[0]}" if envs else "main"
+    return "main"
+
+
+def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) -> int:
+    """Regenerate one oracle's (or the R tools') packs of one tier into an
+    empty directory, compare them with the committed packs, then put them in
+    harness/golden-sized/."""
+    import os
+    import shutil
+    rest = group[len("sized-"):]
+    oracle, tier = rest.rsplit("-", 1)
+    oracles = list(R_SIZED) if oracle == "r" else [oracle]
+    out_root = HARNESS / "golden-sized-new"
+    out = out_root / "golden-sized"
+    shutil.rmtree(out_root, ignore_errors=True)
+    out.mkdir(parents=True)
+    # A hosted runner has 4 CPUs and 16 GB: the large tier runs two scripts at
+    # a time under 7 GB each (four at 10 GB lost a runner to memory).
+    if tier == "large":
+        jobs = min(jobs, 2)
+    env = dict(os.environ, NETORACLES_GOLDEN_SIZED_DIR=str(out),
+               SIZES_MEM_GB=os.environ.get("SIZES_MEM_GB", "7" if tier == "large" else "10"))
+    cmd = [sys.executable, "sizes/run_sized.py", "--tier", tier, "--jobs", str(jobs),
+           "--max-minutes", os.environ.get("SIZED_MAX_MINUTES", "300"), "--known", "golden-sized"]
+    for o in oracles:
+        cmd += ["--oracle", o]
+    print("$ " + " ".join(cmd), flush=True)
+    status = subprocess.run(cmd, cwd=HARNESS, env=env).returncode
+    if status:
+        print(f"{group}: run_sized.py exit {status}", file=sys.stderr)
+    cmp = [sys.executable, str(ROOT / "scripts" / "reproduce.py"), "--reference", str(HARNESS),
+           "--candidate", str(out_root), "--tier", "sized", "--present-only", "--label", group]
+    if report:
+        cmp += ["--report", str(report)]
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        cmp += ["--summary", os.environ["GITHUB_STEP_SUMMARY"]]
+    differs = subprocess.run(cmp, cwd=ROOT).returncode
+    paths = []
+    for p in sorted(out.glob("*/*.json.gz")):
+        dest = HARNESS / "golden-sized" / p.parent.name / p.name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(p, dest)
+        paths.append(dest.relative_to(ROOT).as_posix())
+    if written:
+        written.write_text("".join(x + "\n" for x in paths))
+    print(f"{group}: {len(paths)} packs written")
+    shutil.rmtree(out_root, ignore_errors=True)
+    return 1 if status or differs else 0
+
+
+def cmd_guard_sized(allow: bool) -> int:
+    out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "harness/golden-sized"],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    bad = []
+    for line in out.splitlines():
+        path = line[3:].split(" -> ")[-1].strip('"')
+        if not path.endswith(".json.gz"):
+            continue
+        old = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True)
+        if old.returncode:
+            continue
+        before = json.loads(gzip.decompress(old.stdout))["entries"]
+        p = ROOT / path
+        after = json.loads(gzip.decompress(p.read_bytes()))["entries"] if p.exists() else {}
+        lost = sorted(set(before) - set(after))
+        if lost or len(after) < len(before):
+            bad.append(f"{path}: {len(before)} values committed, {len(after)} now; dropped {', '.join(lost[:8])}"
+                       + (" ..." if len(lost) > 8 else ""))
+    for b in bad:
+        print(("::warning::" if allow else "::error::") + b)
+    print(f"guard-sized: {len(bad)} pack(s) with fewer computed values" + (" (allowed)" if allow and bad else ""))
+    return 1 if bad and not allow else 0
 
 
 def r_packages() -> list[str]:
@@ -150,15 +299,19 @@ def r_packages() -> list[str]:
     return sorted(pkgs - {"utils", "base", "stats", "methods", "graphics", "grDevices", "tools", "parallel"})
 
 
-def cmd_run(group: str, force: bool, jobs: int, report: Path | None) -> int:
+def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Path | None = None) -> int:
     sys.path.insert(0, str(HARNESS))
     import run_oracles  # noqa: E402  (the harness's own runner)
 
+    if group.startswith("sized-") and group in groups():
+        return run_sized(group, jobs, report, written)
     scripts = groups().get(group)
     if scripts is None:
         print(f"unknown group {group!r}; groups: {', '.join(groups())}", file=sys.stderr)
         return 2
     scripts = sorted(scripts, key=lambda s: -s.stat().st_size)
+    import time
+    started = time.time() - 1
     results = []
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         futs = [pool.submit(run_oracles.run, s, force) for s in scripts]
@@ -167,7 +320,8 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None) -> int:
             results.append({"script": name, "status": status, "output": out[-4000:]})
             if status != "unchanged":
                 print(f"== {name}: {status}", flush=True)
-                if out and not status.startswith("ran"):
+                if out:
+                    # a script that ran prints what it declined or could not compute
                     print("   " + out[-2000:].replace("\n", "\n   "), flush=True)
     counts: dict[str, int] = {}
     for r in results:
@@ -177,6 +331,11 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None) -> int:
     if report:
         report.write_text(json.dumps({"group": group, "counts": counts,
                                       "results": sorted(results, key=lambda r: r["script"])}, indent=1))
+    if written:
+        # every reference output the scripts wrote, changed or not
+        paths = [p.relative_to(ROOT).as_posix() for p in (HARNESS / "golden").rglob("*")
+                 if p.is_file() and p.stat().st_mtime >= started and "/.hashes/" not in p.as_posix()]
+        written.write_text("".join(x + "\n" for x in sorted(paths)))
     return 1 if counts.get("FAILED") else 0
 
 
@@ -262,8 +421,9 @@ def classify(path: str) -> str:
 
 
 def changed_outputs() -> list[str]:
+    # golden-sized/ is compared cell by cell by the sized groups themselves (run_sized).
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--",
-                          "harness/golden", "harness/golden-sized"],
+                          "harness/golden"],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
     paths = []
     for line in out.splitlines():
@@ -326,9 +486,15 @@ def main(argv: list[str]) -> int:
     if cmd == "rpkgs":
         print(" ".join(r_packages()))
         return 0
+    if cmd == "guard-sized":
+        return cmd_guard_sized("--allow-fewer" in rest)
+    if cmd == "needs":
+        print(needs(rest[0]))
+        return 0
     if cmd == "run":
-        rep = opt("--report")
-        return cmd_run(rest[0], "--all" in rest, int(opt("--jobs") or 4), Path(rep) if rep else None)
+        rep, wr = opt("--report"), opt("--written")
+        return cmd_run(rest[0], "--all" in rest, int(opt("--jobs") or 4), Path(rep) if rep else None,
+                       Path(wr) if wr else None)
     if cmd == "compare":
         rep, summ = opt("--report"), opt("--summary")
         return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None)

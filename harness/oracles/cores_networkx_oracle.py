@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 k-cores, k-shells, k-crusts, k-coronas, k-trusses, and onion layers (see
-../bindings/cores.py for the encodings).
+the candidate's adapter for the encodings).
 
     python3 oracles/cores_networkx_oracle.py
 """

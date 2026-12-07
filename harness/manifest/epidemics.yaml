@@ -2,11 +2,11 @@
 # and SEIR epidemics on the nodes of a network, in synchronous discrete
 # steps (graph-tool's SIState, SISState, SIRState and SIRSState) or in
 # continuous time (Gillespie's algorithm; igraph's sir). Format: see
-# ../README.md; runner and statistics in ../bindings/epidemics.py,
+# ../README.md; runner and statistics in the candidate's adapter,
 # definition oracle epidemics_definition_oracle.py, igraph in
 # r_epidemics.R, graph-tool in graphtool_oracle.py (heavy pool).
 #
-# The engine and the tools draw from different random generators, so runs
+# The candidate and the tools draw from different random generators, so runs
 # are compared by distribution: each runner returns the mean share of nodes
 # in each compartment over many seeded runs, and the oracles return the
 # exact expectation (the Markov chain of the process, enumerated, for
@@ -21,7 +21,7 @@
 #           0 .. steps, event times increase within a run, and 1 and 4
 #           threads give the same rows
 # A share is a mean of at most 1 per run, so its standard error is at most
-# 0.5 / sqrt(runs): 0.0079 for the engine's 4000 runs, 0.0025 for 40000
+# 0.5 / sqrt(runs): 0.0079 for the candidate's 4000 runs, 0.0025 for 40000
 # simulated by the definition oracle, 0.0050 for igraph's and graph-tool's
 # 10000. Tolerances are abs 0.04, about 4.5 standard errors of the
 # difference in the worst case (shares near 1/2); typical shares are far
@@ -35,7 +35,7 @@
 # next. igraph's sir starts from a uniformly random node and reads the
 # graph as simple; graph-tool's states start from the given node.
 #
-# Engine options (and runner-only ones):
+# Candidate options (and runner-only ones):
 #   fn            epidemic_simulate
 #   model         si | sis | sir | sirs | seir
 #   time          discrete | continuous
@@ -120,7 +120,7 @@ epi_sir_continuous:
       differs_when: [multi_edges]
       reason: >-
         igraph's sir reads a multigraph's parallel edges as one contact
-        (rate beta per infected neighbour); the engine counts each parallel
+        (rate beta per infected neighbour); the candidate counts each parallel
         edge (rate beta per infectious arc).
 
 epi_sis_continuous:

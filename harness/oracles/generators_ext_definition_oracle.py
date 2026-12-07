@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from the definitions for manifest/generators_ext.yaml
-(encodings in bindings/generators_ext.py, case tables and node numbering in
+(encodings in the candidate's adapter, case tables and node numbering in
 derived/generators_ext.py): each family's edge set from its defining rule on
 node pairs, the textbook Pruefer coding, exhaustive search for graphicality,
 and independent implementations of the documented realization rules whose
@@ -243,8 +243,8 @@ def navigable(n, p, dim):
     return D.pack(len(nodes), D.normalize(arcs, True))
 
 
-def compute(engine):
-    fn, family = engine["fn"], engine.get("family")
+def compute(params):
+    fn, family = params["fn"], params.get("family")
     if fn == "generators_ext_invalid":
         return [1 for _ in D.INVALID]
     out = []
@@ -302,12 +302,12 @@ def compute(engine):
             out += gale_ryser(rows, columns)
     elif family == "complement":
         for name, loops in D.COMPLEMENT:
-            if bool(loops) == bool(engine.get("loops", False)):
+            if bool(loops) == bool(params.get("loops", False)):
                 out += complement(name, loops)
     elif family == "product":
         for first, second in D.PRODUCT_PAIRS:
             if D.graph(first)[2] == D.graph(second)[2]:
-                out += product(engine["op"], first, second)
+                out += product(params["op"], first, second)
     elif family == "full_citation":
         for n in (0, 1, 2, 5):
             for directed in (False, True):

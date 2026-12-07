@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for isomorphism, induced subgraph isomorphism,
 monomorphism, the quick isomorphism checks, and tree isomorphism. Shares
-no code with the engine:
+no code with the candidate:
 
 - mappings: injective node maps built one node at a time, each partial map
   checked against the definition (equal edge multiplicities for every pair

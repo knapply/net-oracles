@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Golden values for shortest paths computed directly from the definitions.
 
-This oracle shares no code or algorithmic strategy with the engine:
+This oracle shares no code or algorithmic strategy with the candidate:
 - distances come from rounds of relaxing every arc (the Bellman-Ford
   recurrence) in exact rational arithmetic, from every source separately;
   a change in round n means a negative cycle reachable from the source
-  (the engine uses breadth-first search, Dijkstra's algorithm with a heap,
+  (the candidate uses breadth-first search, Dijkstra's algorithm with a heap,
   a FIFO label-correcting queue, Goldberg-Radzik scans, Johnson
   reweighting, or Floyd-Warshall, in floating point);
 - predecessors are the arcs u -> v with d(u) + len(u, v) = d(v) exactly;
@@ -15,7 +15,7 @@ This oracle shares no code or algorithmic strategy with the engine:
 - k shortest simple paths come from enumerating every simple path
   (networks with at most 10 nodes).
 
-The edge lengths repeat bindings/paths.py. Markers:
+The edge lengths repeat the candidate's adapter. Markers:
 unreachable -1e9, negative cycle -2e9.
 
     python3 oracles/paths_definition_oracle.py

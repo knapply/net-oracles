@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from the definitions for manifest/construct.yaml (encodings
-in bindings/construct.py): brute-force set logic on the edge lists of
+in the candidate's adapter): brute-force set logic on the edge lists of
 derived/construct.py, and closed-form edge lists for the generators.
 
     python3 oracles/construct_definition_oracle.py
@@ -112,16 +112,16 @@ def simple_paths(fx, cutoff):
     return sorted(found)
 
 
-def compute(engine, fx):
-    fn = engine["fn"]
+def compute(params, fx):
+    fn = params["fn"]
     if fn == "deterministic_generators":
-        n, edges = shape(engine["shape"], fx.n)
+        n, edges = shape(params["shape"], fx.n)
         return [n] + [list(e) for e in edges]
     if fn == "line_graph":
         n, edges = line_graph(fx)
         return [n] + [list(e) for e in edges]
     if fn == "paths_simple":
-        return simple_paths(fx, engine["cutoff"])
+        return simple_paths(fx, params["cutoff"])
     a, b = set(D.first(fx)), set(D.second(fx))
     if fn == "op_union":
         edges = a | b

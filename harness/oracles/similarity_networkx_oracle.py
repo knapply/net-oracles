@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 Weisfeiler-Lehman graph and subgraph hashes, SimRank, Panther similarity,
 and graph edit distance, on the simple Graph or DiGraph of each fixture
-(see ../bindings/similarity.py for the derived inputs and encodings).
+(see the candidate's adapter for the derived inputs and encodings).
 
     python3 oracles/similarity_networkx_oracle.py
 """

@@ -7,7 +7,7 @@
 #
 # The fixtures have no group attribute, so brokerage uses a deterministic
 # grouping: `groups: mod3` puts node index v (0-based) in group v % 3. The
-# engine runner, the definition oracle, and the sna oracle all use it.
+# candidate adapter, the definition oracle, and the sna oracle all use it.
 
 constraint:
   params: {fn: constraint, weighted: false}
@@ -22,27 +22,27 @@ constraint:
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
         the node's total tie volume and lowers every p_ij. Burt's measure
-        concerns ties to others; this engine and igraph ignore loops.
+        concerns ties to others; this candidate and igraph ignore loops.
     igraph:
       call: "igraph::constraint(g) on a copy without the weight attribute"
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the engine and the definition oracle;
+        constraint is undefined for the candidate and the definition oracle;
         igraph reports 0.
     pyigraph:
       call: "python-igraph: gu.constraint()"
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the engine and the definition oracle;
+        constraint is undefined for the candidate and the definition oracle;
         python-igraph reports 0.
     manynet:
       call: "manynet::node_constraint(g) (node_by_constraint in newer versions)"
       differs_when: [isolates]
       reason: >-
         A node without ties to other nodes (one whose only tie is a self-loop)
-        has undefined constraint for the engine and the definition oracle;
+        has undefined constraint for the candidate and the definition oracle;
         manynet reports 0.
 
 constraint_weighted:
@@ -58,7 +58,7 @@ constraint_weighted:
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the engine and the definition oracle;
+        constraint is undefined for the candidate and the definition oracle;
         NetworkX counts the loop as a tie to itself (4 for one loop of weight
         2).
     igraph:
@@ -66,14 +66,14 @@ constraint_weighted:
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the engine and the definition oracle;
+        constraint is undefined for the candidate and the definition oracle;
         igraph reports 0.
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the engine and the definition oracle;
+        constraint is undefined for the candidate and the definition oracle;
         python-igraph reports 0.
 effective_size:
   params: {fn: effective_size, weighted: false}
@@ -87,15 +87,15 @@ effective_size:
       differs_when: [loops]
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
-        the node's tie volume and can be its strongest tie. This engine
+        the node's tie volume and can be its strongest tie. This candidate
         ignores loops.
     manynet:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) returns a different value from the engine on
+        manynet (netrics) returns a different value from the candidate on
         directed networks, on multigraphs with loops, and on the two-node
-        network (about half the engine's on a directed cycle and on
+        network (about half the candidate's on a directed cycle and on
         directed random graphs); the cause was not traced. Simple
         undirected networks agree.
 
@@ -130,9 +130,9 @@ efficiency:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) returns a different value from the engine on
+        manynet (netrics) returns a different value from the candidate on
         directed networks, on multigraphs with loops, and on the two-node
-        network (about half the engine's on a directed cycle and on
+        network (about half the candidate's on a directed cycle and on
         directed random graphs); the cause was not traced. Simple
         undirected networks agree.
 
@@ -166,9 +166,9 @@ structural_equivalence_euclidean:
         node: sedist compares pairs of nodes, and there is no pair.
       reason: >-
         On a symmetric matrix (every undirected fixture and complete5_dir)
-        blockmodeling::sedist agrees with the engine. On an asymmetric one it
+        blockmodeling::sedist agrees with the candidate. On an asymmetric one it
         compares full row and column profiles including the entries for the
-        two nodes themselves (k = i, j), where the engine, like sna::sedist,
+        two nodes themselves (k = i, j), where the candidate, like sna::sedist,
         leaves them out; node 0 against node 1 on cycle7_dir is 2 against
         sqrt(2), and on pair 0 against sqrt(2).
       differs_when: [directed]
@@ -213,9 +213,9 @@ structural_equivalence_euclidean_weighted:
       call: "blockmodeling::sedist(W, method = 'euclidean')"
       reason: >-
         On a symmetric matrix (every undirected fixture and complete5_dir)
-        blockmodeling::sedist agrees with the engine. On an asymmetric one it
+        blockmodeling::sedist agrees with the candidate. On an asymmetric one it
         compares full row and column profiles including the entries for the
-        two nodes themselves (k = i, j), where the engine, like sna::sedist,
+        two nodes themselves (k = i, j), where the candidate, like sna::sedist,
         leaves them out; node 0 against node 1 on cycle7_dir is 2 against
         sqrt(2), and on pair 0 against sqrt(2).
       differs_when: [directed]

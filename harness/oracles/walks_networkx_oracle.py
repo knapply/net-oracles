@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-personalized PageRank (see ../bindings/walks.py). Fixtures with parallel
+personalized PageRank (see the candidate's adapter). Fixtures with parallel
 edges are read as multigraphs, whose parallel edges add their weights.
 
     python3 oracles/walks_networkx_oracle.py

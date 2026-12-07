@@ -3,7 +3,7 @@
 on networks of at most 16 nodes), the matching tests, the documented
 colouring orders, maximal independent sets, square clustering (the
 published pairwise formula), and generalized degree. Shares no code with
-the engine.
+the candidate.
 
     python3 oracles/matching_definition_oracle.py
 """

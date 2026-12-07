@@ -3,11 +3,11 @@
 # average neighbour degree (Barrat et al. 2004), and average degree
 # connectivity (Pastor-Satorras, Vazquez, and Vespignani 2001). Format:
 # see ../README.md; runners, derived inputs, and encodings in
-# ../bindings/assortativity.py.
+# the candidate's adapter.
 #
 # The NetworkX oracle reads each fixture as a Graph or DiGraph, or a
 # MultiGraph or MultiDiGraph when it has parallel edges (pairs then come
-# once per edge, as the engine counts them). NaN is written as -999.
+# once per edge, as the candidate counts them). NaN is written as -999.
 
 mixing_degree:
   params: {fn: mixing, kind: degree}
@@ -84,15 +84,15 @@ assort_degree:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
     bctpy:
       call: "bct.assortativity_bin(A binary, flag = 0)"
       differs_when: [multi_edges]
       reason: >-
         BCT works on the binary matrix, so parallel edges collapse and degrees
-        count distinct neighbours; NetworkX and the engine count every edge.
+        count distinct neighbours; NetworkX and the candidate count every edge.
       undefined_when: [directed]
       undefined_reason: >-
         assortativity_bin(flag = 0) is the undirected coefficient; directed
@@ -112,8 +112,8 @@ assort_degree_in_in:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
 
 assort_degree_out_out:
@@ -130,8 +130,8 @@ assort_degree_out_out:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
 
 assort_degree_weighted:
@@ -149,8 +149,8 @@ assort_degree_weighted:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
     bctpy:
       call: "bct.assortativity_wei(W summed, flag = 0)"
@@ -173,8 +173,8 @@ assort_degree_subset:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        engine and the definition oracle agree on to 1e-12. Oracle
-        quirk, not an engine difference: the looser tolerance applies to
+        candidate and the definition oracle agree on to 1e-12. Oracle
+        quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
 
 assort_degree_pearson:
@@ -190,7 +190,7 @@ assort_degree_pearson:
       note: >-
         The tool sums degree products in floating point in its own order; on
         large multigraphs (79 nodes, 6164 edges) that leaves it 2e-9
-        (relative) from the exact value, which the engine and the definition
+        (relative) from the exact value, which the candidate and the definition
         oracle agree on to 1e-12, hence the looser tolerance for the tool.
 
 assort_attribute:
@@ -245,7 +245,7 @@ avg_nbr_deg:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_nbr_deg_in_in:
@@ -260,7 +260,7 @@ avg_nbr_deg_in_in:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_nbr_deg_total:
@@ -275,7 +275,7 @@ avg_nbr_deg_total:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_nbr_deg_out_in:
@@ -290,7 +290,7 @@ avg_nbr_deg_out_in:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_nbr_deg_weighted:
@@ -306,7 +306,7 @@ avg_nbr_deg_weighted:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_nbr_deg_subset:
@@ -321,7 +321,7 @@ avg_nbr_deg_subset:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_deg_conn:
@@ -336,7 +336,7 @@ avg_deg_conn:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_deg_conn_out_out:
@@ -351,7 +351,7 @@ avg_deg_conn_out_out:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_deg_conn_in_in:
@@ -366,7 +366,7 @@ avg_deg_conn_in_in:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_deg_conn_weighted:
@@ -382,7 +382,7 @@ avg_deg_conn_weighted:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.
 
 avg_deg_conn_subset:
@@ -397,5 +397,5 @@ avg_deg_conn_subset:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the engine counts every
+        dividing by the degree with multiplicity; the candidate counts every
         parallel edge in both.

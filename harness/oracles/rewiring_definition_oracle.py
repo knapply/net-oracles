@@ -4,7 +4,7 @@ coefficient: the contract a rewired graph must satisfy (degrees kept,
 simple, connected where required, as many edges), or [-1] where the
 procedure cannot run (too few nodes or edges, a disconnected input, or,
 found by exhaustive search, no swap at all); and the rich-club
-coefficient by direct counting. Shares no code with the engine.
+coefficient by direct counting. Shares no code with the candidate.
 
     python3 oracles/rewiring_definition_oracle.py
 """

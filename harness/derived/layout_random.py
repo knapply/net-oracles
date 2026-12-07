@@ -1,7 +1,7 @@
 """Shared inputs and tests of the random layout entries of
-validation/manifest.d/layout.yaml (layout_random_properties and
-layout_random_distribution), used by the engine runner
-(bindings/layout.py) and the oracles, so every tool is judged by the same
+manifest/layout.yaml (layout_random_properties and
+layout_random_distribution), used by the candidate adapter
+(the candidate's adapter) and the oracles, so every tool is judged by the same
 statements.
 
 A layout of n nodes is an (n, 2) array. A tool draws in its own box; the

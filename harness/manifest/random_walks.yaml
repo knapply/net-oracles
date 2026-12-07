@@ -1,7 +1,7 @@
 # Random walks and random-walk sampling, the measures `random_walk` and
 # `random_walk_sampling` (Lovasz 1993, `lovasz1993random`; Leskovec and
 # Faloutsos 2006, `leskovec2006sampling`). Format: see ../README.md; runners
-# in ../bindings/random_walks.py (through the generic net_run), definition
+# in the candidate's adapter (through the generic net_run), definition
 # oracle random_walks_definition_oracle.py, NetworkX oracle
 # random_walks_networkx_oracle.py.
 #
@@ -14,16 +14,16 @@
 # restart probability 0.2 (relaxation time about ten moves) at most 0.0035
 # (visits); NetworkX's estimate adds its own 0.0035, so 0.03 there.
 #
-# Engine options:
+# Candidate options:
 #   fn        random_walk | random_walk_sampling
 #   stat      random_walk: valid | end; random_walk_sampling: visits | nodes
 #   weighted  follow arcs in proportion to their weights (default false)
 #
-# Conventions. An undirected self-loop is one arc of the engine's rows (it
+# Conventions. An undirected self-loop is one arc of the candidate's rows (it
 # is chosen with the probability of one arc); NetworkX's adjacency counts it
-# once too. Parallel edges are separate arcs of the engine, so a walker leaves
+# once too. Parallel edges are separate arcs of the candidate, so a walker leaves
 # along a pair of parallel edges twice as often; NetworkX's simple graph
-# keeps one edge per pair. At a node with no way out the engine ends a walk
+# keeps one edge per pair. At a node with no way out the candidate ends a walk
 # (stuck = stop, igraph's "return"); the sampling walk returns to its start.
 # NetworkX's generate_random_paths fails at such nodes (division by zero), so
 # those fixtures are undefined for it.
@@ -58,7 +58,7 @@ rw_end:
       differs_when: [multi_edges]
       undefined_when: [null_graph, isolates, not_strongly_connected]
       undefined_reason: "NetworkX divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
-      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the engine's walker leaves along each parallel edge"
+      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate's walker leaves along each parallel edge"
 
 rw_end_weighted:
   params: {fn: random_walk, stat: end, weighted: true}
@@ -86,7 +86,7 @@ rws_visits:
     networkx:
       call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = None, tol = 1e-14)"
       differs_when: [multi_edges]
-      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the engine's walker leaves along each parallel edge"
+      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate's walker leaves along each parallel edge"
 
 rws_visits_weighted:
   params: {fn: random_walk_sampling, stat: visits, weighted: true}

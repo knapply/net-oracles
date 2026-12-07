@@ -86,8 +86,8 @@ def partitions(subset):
     return out
 
 
-def compute(engine):
-    fn, subset = engine["fn"], engine.get("cases")
+def compute(params):
+    fn, subset = params["fn"], params.get("cases")
     out = []
     if fn == "io_edgelist" and subset == "int":
         for text, directed in D.EDGELIST_INT:

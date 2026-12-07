@@ -1,6 +1,6 @@
-"""Cases of the file-format entries of validation/manifest.d/io_formats.yaml
-(edge list, DIMACS, graph6, LEDA, Matrix Market), shared by the engine
-runner (bindings/io_formats.py) and the oracles. Each case is the text of a
+"""Cases of the file-format entries of manifest/io_formats.yaml
+(edge list, DIMACS, graph6, LEDA, Matrix Market), shared by the candidate
+runner (the candidate's adapter) and the oracles. Each case is the text of a
 file; the result of reading it is packed the same way by every tool:
 
     (directed, n, m)                     one row
@@ -10,7 +10,7 @@ with a and b the positions of the endpoints in the node order of the file
 (first mention for edge lists, the numbers for the numbered formats), an
 undirected edge written with a <= b, and `value` the edge value that the
 format carries (weight, capacity or cost; 0 when there is none). Node ids
-are text in the engine and ids or integers in the oracles, so only positions
+are text in the candidate and ids or integers in the oracles, so only positions
 are compared. `directed` may be forced for an edge list (None: the format
 decides; an edge list is undirected).
 """

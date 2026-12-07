@@ -7,7 +7,7 @@ Simple cycles, chordless cycles, and find_cycle run on NetworkX's
 multigraph of the fixture (nodes 0..n - 1, then the edges in file order,
 keyed by their position); cycle bases and girth, which NetworkX refuses
 for multigraphs, run on its simple graph built the same way. Encodings
-follow bindings/cycles.py.
+follow the candidate's adapter.
 
     python3 oracles/cycles_networkx_oracle.py
 """

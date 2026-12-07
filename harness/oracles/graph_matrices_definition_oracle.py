@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for graph matrices and the Fiedler vector (see
-../bindings/graph_matrices.py for the encodings).
+the candidate's adapter for the encodings).
 
 Matrices are built entry by entry from the edge list with exact fractions:
 A[u][v] adds w for every edge (and A[v][u] for undirected edges between
@@ -140,7 +140,7 @@ def fiedler(fx, weighted, normalized, output):
 
 
 # Entries at most this fraction of the largest |entry| count as zero when
-# the Fiedler vector's sign is chosen (the engine's SIGN_TIE).
+# the Fiedler vector's sign is chosen (the candidate's SIGN_TIE).
 SIGN_TIE = 1e-9
 
 

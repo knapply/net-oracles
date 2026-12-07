@@ -190,9 +190,9 @@ as_network <- function(fx) {
 stat <- function(nw, f) as.numeric(summary(f, basis = nw))
 
 # A manifest term ("gwesp:0.5", "nodematch:mod3", "nodefactor:mod3:1", ...;
-# bindings/ergm.py) as an ergm term. Consecutive nodefactor
+# the candidate's adapter) as an ergm term. Consecutive nodefactor
 # levels of one attribute become one nodefactor() term, which drops the
-# first level as the manifest's engine terms do.
+# first level as the manifest's candidate terms do.
 term_r <- function(t) {
   p <- strsplit(t, ":", fixed = TRUE)[[1]]
   gw <- function(name) sprintf("%s(%s, fixed = TRUE, cutoff = 100)", name, p[2])

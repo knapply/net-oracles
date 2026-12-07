@@ -4,7 +4,7 @@ NetworkX (Hagberg, Schult, and Swart 2008; nx.simple_cycles, Johnson 1975)
 and taking the least or greatest total cost over total time; the optimum is
 attained on a simple cycle. Only the small fixtures without parallel edges
 (manifest/cycle_ratio.yaml, `only_on`); synthetic costs and
-times as in ../bindings/cycle_ratio.py.
+times as in the candidate's adapter.
 
     python3 oracles/cycle_ratio_networkx_oracle.py
 """

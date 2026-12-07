@@ -5,8 +5,8 @@
 #
 # Every fixture is read as a multigraph (weights ignored, parallel edges
 # with multiplicity) with the partitions of derived/models.py:
-# node i in block (7 i + 3) mod k. The engine runners are in
-# bindings/models.py; the oracle oracles/
+# node i in block (7 i + 3) mod k. The candidate adapters are in
+# the candidate's adapter; the oracle oracles/
 # sbm_definition_oracle.py evaluates the formulas on dense matrices with
 # math.lgamma and, for moves, recomputes the whole description length.
 #
@@ -16,7 +16,7 @@
 # sbm_move_delta results: the change in the total when node 0 moves to
 # block (b_0 + 1) mod k, or to a new block when k = 1.
 #
-# Engine options:
+# Candidate options:
 #   fn                sbm_description_length | sbm_move_delta
 #   blocks            k, the number of labels of the partition
 #   degree_corrected  degree-corrected model (default false)
@@ -24,8 +24,8 @@
 # graph-tool (`peixoto2014graphtool`), the reference implementation, runs on
 # the heavy runner pool (oracles/graphtool_oracle.py) and gives the
 # same description lengths and move deltas. Fitted partitions are checked by
-# planted partition recovery on the engine's SBM and LFR generators and by
-# exact posterior sampling on all partitions of five nodes (crates/engine/src/
+# planted partition recovery on the candidate's SBM and LFR generators and by
+# exact posterior sampling on all partitions of five nodes (the candidate's source
 # sbm/tests.rs).
 
 sbm_dl_b1:

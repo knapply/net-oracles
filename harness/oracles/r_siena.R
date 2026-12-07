@@ -7,7 +7,7 @@
 # list a `rsiena` oracle. RSiena is run as a black box through its documented
 # interface (siena07 with simOnly = TRUE and returnDeps = TRUE); its source is
 # not read. The simulated networks are returned by the tool, and the
-# statistics below are computed here from them, in the engine's terms:
+# statistics below are computed here from them, in the candidate's terms:
 # the mean over runs of the sum over actors of each effect's statistic at the
 # end of the period, then the mean number of changed ties.
 #

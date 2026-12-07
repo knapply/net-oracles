@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for centrality across sampled possible worlds
-(manifest/worlds.yaml; statistics as in ../bindings/worlds.py).
+(manifest/worlds.yaml; statistics as in the candidate's adapter).
 
 Worlds. Edge e (fixture order) exists in world w when bit w % 64 of its
 mask word w // 64 is set. The word is drawn from Philox4x32-10 (Salmon et
@@ -11,7 +11,7 @@ U = 0.r1 r2 r3 ... (r_i = bit b of the i-th draw) is below the keep
 probability, compared bit by bit with the probability's binary expansion
 until every bit is decided or the expansion ends (an exact Bernoulli
 draw). Implemented here from those definitions, sharing no code with the
-engine.
+candidate.
 
 Values. In each world, from scratch: breadth-first distances (edge
 weights ignored, loops never on a path), then

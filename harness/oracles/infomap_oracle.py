@@ -8,17 +8,17 @@ Two uses, one per kind of variant:
 
 - `infomap_native*`: the codelength Infomap reports for its own best two-level
   partition of an undirected network (flow of Rosvall and Bergstrom 2008,
-  visit rates proportional to node strength, no teleportation). The engine
+  visit rates proportional to node strength, no teleportation). The candidate
   must find a codelength no larger; both are heuristics, so `le` is the
   comparison.
 - `infomap_partition*`: Infomap's partition, scored with the definition oracle's
   map equation (map_equation.py; two levels,
-  teleportation 0.15 recorded on directed networks). The engine's codelength
+  teleportation 0.15 recorded on directed networks). The candidate's codelength
   must again be no larger. This isolates the search from flow conventions
   that differ between the tools for directed networks.
 
 Ten trials, seed 1 on Infomap's side too. A network without edges has no
-random walk and is written as -1, as the engine reports it.
+random walk and is written as -1, as the candidate reports it.
 
     ~/oracle-envs/infomap/bin/python oracles/infomap_oracle.py
 """

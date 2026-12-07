@@ -4,7 +4,7 @@ space models (manifest/models_fit.yaml), from the definitions.
 
 Deterministic fits are checked against exhaustive search and the defining
 formulas; samplers against the exact distribution they target, found by
-enumeration or quadrature. Nothing here shares code with the engine.
+enumeration or quadrature. Nothing here shares code with the candidate.
 
 Stochastic block models (Peixoto 2017), on fixtures of 2 to 8 nodes with
 edges:
@@ -16,8 +16,8 @@ edges:
                       probability that nodes i and j share a block (i < j,
                       row-major), then the probability of b blocks, b = 1..n
   *_check             a vector of ones: the property checks run in the
-                      binding (bindings/models_fit.py), which evaluates the
-                      engine's output with this oracle's formulas
+                      binding (the candidate's adapter), which evaluates the
+                      candidate's output with this oracle's formulas
 
 Latent space models (Hoff, Raftery and Handcock 2002): see the functions
 below the block model part.

@@ -3,7 +3,7 @@
 a plain parser of each format written from its description (edge list;
 DIMACS challenge formats; McKay's graph6; LEDA; Matrix Market; METIS; SNAP;
 KONECT; graph-tool binary; NCOL; LGL; adjacency matrices; CSV; TSPLIB;
-partition and cover files), sharing no code with the engine. Cases and the packed encoding are in
+partition and cover files), sharing no code with the candidate. Cases and the packed encoding are in
 derived/io_formats.py.
 
     python3 oracles/io_formats_definition_oracle.py
@@ -385,8 +385,8 @@ def membership(text, first):
     return C.pack_cover(pairs)
 
 
-def compute(engine):
-    fn, subset = engine["fn"], engine.get("cases")
+def compute(params):
+    fn, subset = params["fn"], params.get("cases")
     out = []
     if fn == "io_edgelist" and subset == "int":
         for text, directed in D.EDGELIST_INT:

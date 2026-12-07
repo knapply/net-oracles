@@ -41,10 +41,10 @@ def read(text):
     return D.pack(symmetry != "symmetric", rows, edges)
 
 
-def compute(engine):
-    if engine["fn"] != "io_mtx":
+def compute(params):
+    if params["fn"] != "io_mtx":
         return None
-    cases = D.MTX_COORDINATE if engine.get("cases") == "coordinate" else D.MTX
+    cases = D.MTX_COORDINATE if params.get("cases") == "coordinate" else D.MTX
     out = []
     for text in cases:
         out += read(text)

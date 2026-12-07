@@ -98,8 +98,8 @@ def results():
 def main() -> None:
     cache = {}
 
-    def compute(engine):
-        key = (engine["fn"], engine.get("cases"))
+    def compute(params):
+        key = (params["fn"], params.get("cases"))
         if key not in cases():
             return None
         if not cache:

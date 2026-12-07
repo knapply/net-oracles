@@ -10,14 +10,14 @@ and Snijders 2009), the event counts, and the last event times, using only
 events strictly before the event's time. Every statistic is then evaluated
 for all ordered pairs at once with dense array formulas, e.g. transitive
 closure sum_h min(x_sh, x_hr) as the minimum over an n x n x n array; the
-engine instead updates its counters incrementally as each event arrives.
+candidate instead updates its counters incrementally as each event arrives.
 
 The fit maximizes the Cox partial likelihood of the ordinal model (Butts
 2008) by Newton's method with step halving on the dense design (events x
 dyads x statistics), with the information matrix inverted by numpy. When
 the iteration does not converge in 200 steps or a coefficient passes 1e4
 (the estimate does not exist: the likelihood is monotone, and the
-iterates keep growing), every value is written as -999, as the engine
+iterates keep growing), every value is written as -999, as the candidate
 runner does.
 
     python3 oracles/rem_definition_oracle.py

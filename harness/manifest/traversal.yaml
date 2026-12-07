@@ -1,10 +1,10 @@
 # Traversals (breadth-first, depth-first, over edges, beam search) and the
 # shortest-path searches whose results depend on how ties are settled
 # (insertion-ordered Dijkstra, bidirectional searches, A*, the
-# Bellman-Ford-Moore queue). Format: see ../README.md; engine runners and
-# encodings in ../bindings/traversal.py.
+# Bellman-Ford-Moore queue). Format: see ../README.md; candidate adapters and
+# encodings in the candidate's adapter.
 #
-# The engine reads the fixture's adjacency in NetworkX's order (nodes
+# The candidate reads the fixture's adjacency in NetworkX's order (nodes
 # 0..n - 1, then edges in file order); NetworkX runs on its multigraph of the
 # fixture with edge keys equal to positions. The definition oracle
 # (traversal_definition_oracle.py) writes each search from its textbook

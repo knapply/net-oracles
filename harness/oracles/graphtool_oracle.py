@@ -14,7 +14,7 @@ fixture is read as a multigraph (weights ignored, parallel edges kept) with
 the partitions of derived/models.py. The pieces come from
 state.entropy() with its terms switched on one at a time, in nats: the
 adjacency term, the partition prior, the edge-count prior, and (degree
-corrected) the degree prior with the uniform kind, which is the engine's.
+corrected) the degree prior with the uniform kind, which is the candidate's.
 A move's change is the entropy of the state after the move minus before,
 each built afresh from the partition.
 
@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import graph_tool.all as gt
 
-from tool_common import run  # noqa: I001  (puts  on the path)
+from tool_common import run  # noqa: I001  (puts the harness on the path)
 from derived.models import blocks, move_target  # noqa: E402
 
 ORACLE = "graphtool"
@@ -58,7 +58,7 @@ FIT_RUNS = 10
 
 
 def fit_length(fx, dc):
-    """The least description length (uniform degree prior, as the engine's)
+    """The least description length (uniform degree prior, as the candidate's)
     over FIT_RUNS seeded runs of graph-tool's agglomerative minimization,
     each refined by greedy sweeps under the same entropy."""
     import numpy as np

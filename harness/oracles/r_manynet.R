@@ -163,6 +163,17 @@ run_oracle <- function(oracle, version, compute) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
+# manynet 2.0.0 moved these measures to netrics (manynet keeps stubs that
+# only raise an error), so netrics must load beside the installed manynet.
+load_errors <- character()
+for (p in c("netrics", "migraph")) {
+  if (nzchar(system.file(package = p)))
+    tryCatch(loadNamespace(p), error = function(err)
+      load_errors[[p]] <<- conditionMessage(err))
+}
+provider <- if (requireNamespace("netrics", quietly = TRUE))
+  sprintf("netrics %s, ", utils::packageVersion("netrics")) else ""
+
 pick <- function(...) {
   for (p in unique(c("netrics", pkg, "manynet", "migraph"))) {
     if (!requireNamespace(p, quietly = TRUE)) next
@@ -181,8 +192,13 @@ compute <- function(variant, spec, fx) {
     efficiency = pick("node_efficiency", "node_by_efficiency"),
     hierarchy = pick("node_hierarchy", "node_by_hierarchy"),
     NULL)
-  if (is.null(f)) return(NULL)
+  if (is.null(f)) stop(sprintf("no function for %s in %s%s", e$fn,
+                               paste(intersect(c("netrics", pkg, "manynet", "migraph"),
+                                               loadedNamespaces()), collapse = ", "),
+                               if (length(load_errors)) paste0("; did not load: ",
+                                 paste(names(load_errors), load_errors, sep = ": ", collapse = "; "))
+                               else ""))
   as.numeric(f(g))
 }
 
-run_oracle("manynet", sprintf("%s %s", pkg, utils::packageVersion(pkg)), compute)
+run_oracle("manynet", sprintf("%s%s %s", provider, pkg, utils::packageVersion(pkg)), compute)

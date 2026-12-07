@@ -7,7 +7,7 @@
 #   Rscript oracles/r_groups.R
 #
 # Requires the igraph and yaml packages. Run from the repository root.
-# Undefined values (NaN or NA) are written as -1, as the engine runner does.
+# Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
 # Node sets and partitions use 0-based node positions.
 
 suppressPackageStartupMessages(library(igraph))
@@ -65,7 +65,7 @@ simple_undirected <- function(g) igraph::simplify(igraph::as_undirected(g, mode 
 
 # The simple graph with parallel edges counted in a weight attribute, for
 # routines that refuse multigraphs. Loops are dropped too; they would count
-# toward degree and modularity in the engine, so fixtures with loops are
+# toward degree and modularity in the candidate, so fixtures with loops are
 # listed as undefined for this oracle in the manifest.
 collapse_weights <- function(g, weighted) {
   igraph::E(g)$weight <- if (weighted) igraph::E(g)$weight else 1

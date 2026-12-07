@@ -3,7 +3,7 @@
 matrix written down entry by entry from the fixture's edges, every
 eigenpair from numpy's LAPACK solver (`eigh`), the requested end kept, each
 eigenvector scaled to length 1 and signed by its largest entry. Shares no
-code with the engine. Encoding: see manifest/eigenvectors.yaml.
+code with the candidate. Encoding: see manifest/eigenvectors.yaml.
 
     python3 oracles/eigenvectors_definition_oracle.py
 """

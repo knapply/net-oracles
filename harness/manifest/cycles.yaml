@@ -1,13 +1,13 @@
 # Cycle bases (Paton 1969), minimum cycle bases (de Pina 1995), simple
 # cycles (Johnson 1975), chordless cycles (Dias et al. 2013), girth, and
-# find_cycle. Format: see ../README.md; engine runners and encodings in
-# ../bindings/cycles.py.
+# find_cycle. Format: see ../README.md; candidate adapters and encodings in
+# the candidate's adapter.
 #
 # Simple and chordless cycles, and find_cycle, are compared with NetworkX
 # on its multigraph of the fixture, whose cycles they define the same way
-# (one cycle per node sequence; see the engine module). Cycle bases and
+# (one cycle per node sequence; see the candidate module). Cycle bases and
 # girth, which NetworkX defines only for simple graphs, are compared with
-# its simple graph; on fixtures with parallel edges the engine's results
+# its simple graph; on fixtures with parallel edges the candidate's results
 # include their cycles, which NetworkX's simple graph cannot hold.
 #
 # The definition oracle enumerates simple cycles by brute force on fixtures
@@ -23,7 +23,7 @@ cyc_basis:
       differs_when: [multi_edges]
       reason: >-
         NetworkX's simple graph merges parallel edges and repeated loops,
-        whose cycles the engine lists after NetworkX's basis (the basis of
+        whose cycles the candidate lists after NetworkX's basis (the basis of
         the multigraph has m - n + c cycles).
 
 cyc_basis_check:
@@ -64,7 +64,7 @@ cyc_min_basis_weights_weighted:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
       differs_when: [multi_edges]
       reason: >-
-        Two parallel edges form a cycle of their total weight for the engine
+        Two parallel edges form a cycle of their total weight for the candidate
         and the definition (two parallel loops, two cycles); NetworkX's simple
         graph keeps one edge per pair and has no such cycle.
 
@@ -158,7 +158,7 @@ cyc_girth:
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
       differs_when: [multi_edges]
       reason: >-
-        Parallel edges form a cycle of length 2 in the engine's multigraph;
+        Parallel edges form a cycle of length 2 in the candidate's multigraph;
         NetworkX's simple graph merges them.
 
 cyc_find_cycle:

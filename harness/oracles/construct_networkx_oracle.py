@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/construct.yaml (encodings in bindings/construct.py, derived
+manifest/construct.yaml (encodings in the candidate's adapter, derived
 inputs in derived/construct.py).
 
     python3 oracles/construct_networkx_oracle.py
@@ -85,17 +85,17 @@ def line_graph(fx):
     return [len(edges)] + [list(e) for e in out]
 
 
-def compute(engine, fx):
-    fn = engine["fn"]
+def compute(params, fx):
+    fn = params["fn"]
     if fn == "deterministic_generators":
-        return build(engine["shape"], fx.n)
+        return build(params["shape"], fx.n)
     if fn == "line_graph":
         return line_graph(fx)
     if fn == "paths_simple":
         if fx.n < 2:
             return []
         g = graph_of(D.loop_free(D.first(fx)), fx)
-        return sorted(nx.all_simple_paths(g, 0, fx.n - 1, cutoff=engine["cutoff"]))
+        return sorted(nx.all_simple_paths(g, 0, fx.n - 1, cutoff=params["cutoff"]))
     g, h = graph_of(D.first(fx), fx), graph_of(D.second(fx), fx)
     if fn == "op_union":
         r = nx.compose(g, h)

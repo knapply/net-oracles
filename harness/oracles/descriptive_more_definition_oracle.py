@@ -3,11 +3,11 @@
 dimensions, ego composition, symmetrize, dichotomize, Simmelian ties,
 cocitation, partition quality and the motif census: every quantity
 evaluated by enumeration over the fixture's edge list (exact fractions where
-a formula divides), sharing no code with the engine.
+a formula divides), sharing no code with the candidate.
 
     python3 oracles/descriptive_more_definition_oracle.py
 
-Encodings: see ../bindings/descriptive_more.py (NaN is -999).
+Encodings: see the candidate's adapter (NaN is -999).
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 # b-matching: a set of edges in which node v has at most b(v) edges. Every
 # fixture uses the capacity b(v) = 1 + v % 3; direction is ignored, parallel
 # edges are separate, self-loops and (weighted) edges of weight zero or less
-# never join a matching. Runners and encodings: ../bindings/bmatching.py.
+# never join a matching. Runners and encodings: the candidate's adapter.
 #
 # No NetworkX, igraph, sna or UCINET function computes a b-matching. The
 # definition oracle is the integer program (scipy.optimize.milp, HiGHS, zero
@@ -42,7 +42,7 @@ bmatching_greedy_half:
   compare: ge
   oracles:
     definition:
-      call: "the optimum weight of the integer program; the engine value is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
+      call: "the optimum weight of the integer program; the candidate value is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
 
 bmatching_greedy_upper:
   params: {fn: bmatching_greedy_weight}
@@ -68,4 +68,4 @@ bmatching_greedy_bsuitor:
         ambiguous or the input leaves its scope: equal weights (integer
         weights tie) are broken by neighbour order, parallel edges and
         self-loops are not part of its simple-graph model, and edges of weight
-        zero or less are not excluded as the engine excludes them.
+        zero or less are not excluded as the candidate excludes them.

@@ -8,7 +8,7 @@
 #
 # Requires the sna and yaml packages; keyplayer is used when installed.
 # Run from the repository root. Undefined values (NaN or NA) are written as
-# -1, as the engine runner does.
+# -1, as the candidate adapter does.
 
 suppressPackageStartupMessages(library(sna))
 has_keyplayer <- requireNamespace("keyplayer", quietly = TRUE)

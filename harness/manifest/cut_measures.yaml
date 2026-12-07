@@ -2,12 +2,12 @@
 # (Kannan, Vempala, and Vetta 2004), and edge, mixing, node, and boundary
 # expansion (Hoory, Linial, and Wigderson 2006), as NetworkX 3.7's
 # algorithms.cuts defines them. Format: see ../README.md; runner, derived
-# sets, and encodings in ../bindings/cut_measures.py.
+# sets, and encodings in the candidate's adapter.
 #
 # The NetworkX oracle reads each fixture as a Graph or DiGraph, or a
 # multigraph when it has parallel edges (edges then count once each, as in
-# the engine). Where NetworkX raises ZeroDivisionError the oracle writes
-# the IEEE value the engine returns (inf, or NaN for 0/0). NetworkX's
+# the candidate). Where NetworkX raises ZeroDivisionError the oracle writes
+# the IEEE value the candidate returns (inf, or NaN for 0/0). NetworkX's
 # cut_size of a directed graph raises TypeError without T, so the oracle
 # passes the complement of S explicitly.
 

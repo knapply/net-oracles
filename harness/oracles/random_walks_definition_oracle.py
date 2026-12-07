@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Definition oracle for random walks and random-walk sampling
 (manifest/random_walks.yaml; statistics as in
-../bindings/random_walks.py).
+the candidate's adapter).
 
-The exact values come from the Markov chain the engine samples: from node v
+The exact values come from the Markov chain the candidate samples: from node v
 a walker follows arc (v, x) with probability w(v, x) / sum of w(v, .) (1 per
 arc when unweighted; parallel arcs add; an undirected self-loop is one arc),
 and stays put at a node with no arc of positive weight.
