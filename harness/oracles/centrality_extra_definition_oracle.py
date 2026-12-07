@@ -23,7 +23,9 @@ This oracle shares no code or algorithmic strategy with the candidate:
   node for the mean first passage times, as published (the candidate uses the
   fundamental matrix);
 - communicability: scipy's matrix exponential (the candidate uses an
-  eigendecomposition per component);
+  eigendecomposition per component); communicability betweenness: the walks
+  through each node as a series of non-negative terms in extended precision
+  (no subtraction of exponentials);
 - Laplacian centrality: the Laplacian energy before and after deleting each
   node, from explicit matrices (the candidate uses a closed form);
 - trophic levels: Gaussian elimination in rational arithmetic;
@@ -529,26 +531,77 @@ def binary(fx):
     return a
 
 
+def walk_series(a, n):
+    """The scaled powers A^k / k!, k = 0..K, in extended precision, with K
+    large enough that the tail of the series past K is below 1e-24 of the
+    smallest positive entry of e^A (and K >= n, so every pair joined by a walk
+    has its first term). Every term is non-negative, so the sums lose no
+    digits to cancellation."""
+    rho = float(a.sum(axis=1).max()) if n else 0.0
+    p = np.eye(n, dtype=np.longdouble)
+    powers = [p]
+    total = p.copy()
+    k = 0
+    while True:
+        k += 1
+        p = a @ p / k
+        powers.append(p)
+        total += p
+        # tail past k: sum_{j>k} rho^j / j! <= rho^(k+1)/(k+1)! / (1 - rho/(k+2))
+        if k >= n and k + 2 > 2 * rho:
+            nxt = math.exp((k + 1) * math.log(rho) - math.lgamma(k + 2)) if rho > 0 else 0.0
+            tail = nxt / (1 - rho / (k + 2))
+            if tail <= 1e-24 * float(total[total > 0].min()):
+                return powers, total
+
+
 def communicability_betweenness(fx):
+    """Estrada, Higham and Hatano's communicability betweenness:
+    sum over p != q (both != r, G_pq > 0) of (G - G^(r))_pq / G_pq,
+    G = e^A, G^(r) = e^A with node r's edges removed. The difference counts
+    the walks from p to q that visit r, weighted by 1/length!. Splitting each
+    such walk at its first visit to r gives
+        (G - G^(r))_pq = sum_{i>=1, j>=0} h_i(p) w_j(q) / (i+j)!,
+    h_i = B^(i-1) A e_r (walks reaching r first at step i, B = A without r's
+    edges), w_j = (A^j)_r. (Removing r's edges is a subtraction of two nearly
+    equal exponentials on long cycles, which loses most digits in double
+    precision; this form adds non-negative terms only.) Extended precision
+    (long double) throughout."""
     n = fx.n
-    a = binary(fx)
-    g = scipy.linalg.expm(a)
+    if n == 0:
+        return []
+    a = binary(fx).astype(np.longdouble)
+    powers, g = walk_series(a, n)
+    K = len(powers) - 1
+    # c[i, j] = i! j! / (i+j)!, so that h_i/i! * c * w_j/j! = h_i w_j / (i+j)!
+    c = np.ones((K + 1, K + 1), dtype=np.longdouble)
+    for i in range(1, K + 1):
+        for j in range(K + 1):
+            c[i, j] = c[i - 1, j] * i / (i + j)
+    w = np.stack([pk[:, :] for pk in powers])  # w[j] = A^j / j!
     out = []
     for r in range(n):
         b = a.copy()
         b[r, :] = 0
         b[:, r] = 0
-        gr = scipy.linalg.expm(b)
-        total = 0.0
+        h = np.zeros((K + 1, n), dtype=np.longdouble)  # h[i] = B^(i-1) A e_r / i!
+        h[1] = a[:, r]
+        for i in range(2, K + 1):
+            h[i] = b @ h[i - 1] / i
+        wr = w[:, r, :]  # (A^j / j!)_{r, q}
+        d = h.T @ c @ wr
+        total = np.longdouble(0)
         for p_ in range(n):
+            if p_ == r:
+                continue
             for q in range(n):
-                if p_ == q or r in (p_, q) or g[p_, q] == 0.0:
+                if q == p_ or q == r or g[p_, q] <= 0:
                     continue
-                total += (g[p_, q] - gr[p_, q]) / g[p_, q]
+                total += d[p_, q] / g[p_, q]
         out.append(total)
     if n > 2:
         out = [x / ((n - 1) ** 2 - (n - 1)) for x in out]
-    return out
+    return [float(x) for x in out]
 
 
 def laplacian_centrality(fx, weighted, normalized):
