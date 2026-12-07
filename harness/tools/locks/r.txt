@@ -26,9 +26,10 @@ igraph 2.3.4
 influenceR 0.1.5
 keyplayer 1.0.4
 latentnet 2.12.0
-manynet 2.4.0
+manynet 2.5.0
 migraph -
 netrankr 2.0.0
+netrics 1.2.0
 network 1.20.0
 networkDynamic 0.12.0
 remify 4.1.0
