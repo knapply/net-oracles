@@ -41,7 +41,7 @@ A disagreement key is (entry, side, side). It is **known** when one side is the 
 
 ## Fuzz packs {#packs}
 
-`fuzzpack-DATE-SEED.tar.zst`, with its sha256, in the workflow artifact `fuzzpack-SEED` of each run. Fetch it with `python3 scripts/artifact.py fetch RUN_ID fuzzpack-SEED --out DIR --allow-failed` (the run may have failed only in its triage job), which checks the artifact against the digest the uploading job printed. The pack holds:
+`fuzzpack-DATE-SEED.tar.zst`, with its sha256, in the workflow artifact `fuzzpack-SEED` of each run. A green run of the schedule or of a push to main also publishes it on the release `fuzz-SEED` (one release per seed, never marked latest; the first green run of a seed publishes it and its assets are never replaced), with `fuzz-pack.json` (seed, run, commit, pack name and sha256): that is the routine way to fetch a pack, over plain HTTPS from `https://github.com/knapply/net-oracles/releases/download/fuzz-SEED/<pack>`, checked against a sha256 the reader pins. Any other run's pack is fetched with `python3 scripts/artifact.py fetch RUN_ID fuzzpack-SEED --out DIR --allow-failed` (the run may have failed only in its triage job), which checks the artifact against the digest the uploading job printed. The pack holds:
 
 | File | Content |
 |---|---|
