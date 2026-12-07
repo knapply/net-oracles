@@ -10,7 +10,10 @@ tolerance, and an unreadable reference); and the known lane's plants K* (rows
 built by runner.known_run at the catalog's tolerance); and the overlay plants O* (a candidate's
 overlay.yaml: a row that must be a mismatch, a canary landing on an overlay row in every run, its
 rows counted apart in rows.toml, each refusal, and an unreviewed overlay change refused by the
-gate's anchor). Each plant must yield
+gate's anchor); and the sized plants S* (a sized asset's rows: a mismatch only the summary
+comparison sees, a partition that differs only in its sha256, a golden for an inadmissible size
+refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
+sized canary, sized rows under both mutations, and a tampered asset refused). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N".
 """
@@ -467,6 +470,287 @@ def part_overlay(tmp, cfg, res):
         res.add(pid, "gate fails on the anchor", f"rc {rc}", note, ok=rc == 1 and line in out.getvalue())
 
 
+# ------------------------------------------------------------ the sized tier
+
+SIZED_N = 1500
+
+SIZED_ADAPTER = """
+import csv
+from runner import known, references
+from runner.adapters.host import Unsupported
+
+
+class Fixture:
+    def __init__(self, graph):
+        self.n = int(graph["n"])
+        with open(graph["path"], newline="") as f:
+            rows = csv.reader(f)
+            next(rows)
+            self.edges = [(int(r[0]), int(r[1])) for r in rows if r]
+
+
+def hello():
+    return {"tool": "selftest-sized", "version": "1.0", "build": "selftest"}
+
+
+def prepare(graph):
+    return Fixture(graph)
+
+
+def load_report(h):
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges)}
+
+
+def measure(entry, settings, h):
+    call = settings["call"]
+    if call.get("fn") == "degree":
+        out = [0.0] * h.n
+        for a, b in h.edges:
+            out[a] += 1
+            out[b] += 1
+        for i in call.get("bump", []):
+            if i < h.n and h.n > 1000:
+                out[i] += 0.5
+    elif call.get("fn") == "labels":
+        out = [float(i % 5) for i in range(h.n)]
+        for i, j in call.get("swap", []):
+            if max(i, j) < h.n:
+                out[i], out[j] = out[j], out[i]
+    elif call.get("fn") == "betweenness":
+        out = [0.0] * h.n
+    else:
+        raise Unsupported(str(call))
+    return references.mode_values(out, settings["mode"])
+"""
+
+SIZED_MANIFEST = """
+degree:
+  params: {fn: degree}
+  tolerance: {rel: 1.0e-9, abs: 0}
+  oracles:
+    clean: {}
+labels:
+  params: {fn: components}
+  compare: partition
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    clean: {}
+degree_capped:
+  params: {fn: degree}
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    clean:
+      size_limit: {nodes: 1000}
+      size_reason: selftest
+heavy:
+  params: {fn: betweenness}
+  tolerance: {rel: 1.0e-9, abs: 0}
+  oracles:
+    clean: {}
+"""
+
+SIZED_LIMITS = """
+classes: {linear: n_plus_m, paths: nm, dense: n}
+oracles:
+  clean:
+    tiers: [mid]
+    max_nodes: 100000
+    max_edges: 1000000
+    budget: {linear: 1000000, paths: 1000000000000, dense: 5000}
+fns: {degree: linear, components: linear, betweenness: paths}
+"""
+
+
+def _sized_edges():
+    n = SIZED_N
+    out = [(i, (i + 1) % n) for i in range(n)]
+    out += [(i, (i * 7 + 3) % n) for i in range(0, n, 3) if (i * 7 + 3) % n not in (i, (i + 1) % n, (i - 1) % n)]
+    return out
+
+
+def _seal_asset(sd):
+    import hashlib
+    with open(os.path.join(sd, "SIZED.json"), "w") as f:
+        json.dump({"schema": 1, "kind": "sized", "tier": "mid", "version": "2000.01.1", "harness_commit": "0" * 40,
+                   "fixtures": ["s1"]}, f)
+    lines = []
+    for root, _d, files in os.walk(sd):
+        for name in files:
+            rel = os.path.relpath(os.path.join(root, name), sd)
+            if rel != "FILES.sha256":
+                with open(os.path.join(root, name), "rb") as fh:
+                    lines.append((rel, hashlib.sha256(fh.read()).hexdigest()))
+    with open(os.path.join(sd, "FILES.sha256"), "w") as f:
+        f.write("".join(f"{d}  {p}\n" for p, d in sorted(lines)))
+
+
+def _sized_world(tmp):
+    """The overlay world's references and candidate (no overlay; its adapter and entries the sized
+    ones), and a sized asset directory: one generated fixture `s1` of SIZED_N nodes, the clean
+    tool's packed goldens of it (summaries: every vector is longer than FULL_MAX), the manifest and
+    the admission rule. Returns (refs_dir, cand_dir, sized_dir)."""
+    import gzip
+    from runner import references as refs, sized as sizedmod
+    refs_dir, cand = _overlay_world(tmp)
+    os.remove(os.path.join(cand, "overlay.yaml"))
+    with open(os.path.join(cand, "adapter.py"), "w") as f:
+        f.write(SIZED_ADAPTER)
+    _sized_entries(cand)
+    sd = os.path.join(tmp, "sized-asset")
+    fx = os.path.join(sd, "fixtures-sized", "s1")
+    for d in (fx, os.path.join(sd, "manifest"), os.path.join(sd, "sizes"), os.path.join(sd, "golden-sized", "clean")):
+        os.makedirs(d)
+    edges = _sized_edges()
+    with open(os.path.join(fx, "meta.json"), "w") as f:
+        json.dump({"n": SIZED_N, "directed": False, "weighted": False, "tags": ["size_mid"],
+                   "source": "synthetic: selftest", "size": "mid", "m": len(edges)}, f)
+    with open(os.path.join(fx, "edges.csv"), "w") as f:
+        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in edges))
+    with open(os.path.join(sd, "manifest", "core.yaml"), "w") as f:
+        f.write(SIZED_MANIFEST)
+    with open(os.path.join(sd, "sizes", "limits.yaml"), "w") as f:
+        f.write(SIZED_LIMITS)
+    deg = [0.0] * SIZED_N
+    for a, b in edges:
+        deg[a] += 1
+        deg[b] += 1
+    labels = refs.mode_values([float(i % 5) for i in range(SIZED_N)], "partition")
+    entries = {"degree": {"summary": sizedmod.summarize(deg)}, "labels": {"summary": sizedmod.summarize(labels)},
+               "degree_capped": {"summary": sizedmod.summarize(deg)},
+               "heavy": {"summary": sizedmod.summarize([0.0] * SIZED_N)}}
+    with gzip.open(os.path.join(sd, "golden-sized", "clean", "s1.json.gz"), "wt") as f:
+        json.dump({"oracle": "clean", "fixture": "s1", "version": "1", "entries": entries, "skipped": {}}, f)
+    _seal_asset(sd)
+    return refs_dir, cand, sd
+
+
+def _sized_entries(cand, bump=(), swap=(), budget=100000):
+    with open(os.path.join(cand, "entries.toml"), "w") as f:
+        f.write('[verify]\ndegree = {fn = "degree", bump = %s}\nlabels = {fn = "labels", swap = %s}\n'
+                'degree_capped = {fn = "degree"}\nheavy = {fn = "betweenness"}\n\n[sized]\nlinear = %d\n'
+                % (json.dumps(list(bump)), json.dumps([list(x) for x in swap]), budget))
+
+
+def part_sized(tmp, cfg, res):
+    """The sized tier through run_verify: summary comparison, exact partition hash, admission,
+    size_limited and its budget, the plan's [sized.*] shape and the anchor in gate mode, the sized
+    canary, and the asset's own checks."""
+    import contextlib
+    import io
+    from runner import candidate as candmod, sized as sizedmod
+    tmp = os.path.join(tmp, "sized")
+    os.makedirs(tmp)
+    refs_dir, cand_dir, sd = _sized_world(tmp)
+    idx = set(sizedmod.sample_indices(SIZED_N))
+    hidden = [i for i in range(SIZED_N) if i not in idx]
+    # two nodes past every sampled position, in different groups: the swap keeps every count, sum,
+    # order statistic and sampled label, so only the sha256 of the canonical text can see it
+    a = hidden[-1]
+    b_ = next(i for i in reversed(hidden) if i % 5 != a % 5)
+    os.makedirs(os.path.join(cand_dir, "expect"), exist_ok=True)
+    with open(os.path.join(cand_dir, "expect", "budget.toml"), "w") as f:
+        f.write("[verify]\nsize_limited = 0\n")
+
+    def run(name, bump=(), swap=(), gate=False, sized=True, canaries=False):
+        _sized_entries(cand_dir, bump, swap)
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir,
+                                                os.path.join(tmp, "out-sized-" + name), canaries=canaries,
+                                                gate=gate, emit=lambda s: None, sized=[sd] if sized else None)
+            return {it["id"]: it for it in items}, summ
+        except Exception as e:                                     # a refusal of a valid world is a miss
+            return {"error": {"outcome": f"{type(e).__name__}: {e}", "detail": "", "class": ""}}, {}
+
+    # SM: one value moved by 0.5 where the summary does not sample it: the sum sees it
+    got, _s = run("sm", bump=[hidden[0]])
+    row = got.get("s1/degree/clean", got.get("error", {}))
+    ok = (row.get("outcome") == "mismatch.value" and "(summary" in row.get("detail", "")
+          and got.get("g6/degree/clean", {}).get("outcome") == "match"
+          and got.get("s1/labels/clean", {}).get("outcome") == "match")
+    res.add("SM", "mismatch.value (summary)", f"{row.get('outcome')} {row.get('detail', '')[:40]}",
+            "a sized value off the sample, summary_agree", ok=ok)
+    # SX: a partition equal in every count, sum, statistic and sampled label; the hash differs
+    got, _s = run("sx", swap=[(a, b_)])
+    row = got.get("s1/labels/clean", got.get("error", {}))
+    ok = row.get("outcome") == "mismatch.value" and "sha256" in row.get("detail", "")
+    res.add("SX", "mismatch.value (sha256)", f"{row.get('outcome')} {row.get('detail', '')[:40]}",
+            "a partition differing in its hash only", ok=ok)
+    # SA and SL on the clean run: the golden of an inadmissible size is refused (no row, listed);
+    # a row over the candidate's [sized] budget is size_limited, and over the budget's cap of 0
+    got, summ = run("clean")
+    refused = (summ.get("sized") or {}).get("refused", [])
+    ok = "s1/degree_capped/clean" not in got and any(x.startswith("s1/degree_capped/clean:") for x in refused) \
+        and got.get("s1/degree/clean", {}).get("outcome") == "match"
+    res.add("SA", "refused, not compared", "refused" if ok else str(refused or got.get("error"))[:60],
+            "a golden for an inadmissible size", ok=ok)
+    row = got.get("s1/heavy/clean", {})
+    probs = summ.get("problems", [])
+    ok = row.get("class") == "size_limited" and any("size_limited = 1 rows, the budget allows 0" in p for p in probs)
+    res.add("SL", "size_limited, over its cap", f"{row.get('class')} {probs[:1]}", "a row over the candidate's budget",
+            ok=ok)
+    # SG: the plan's sized rows are held to expect/rows.toml under [sized.s1] in gate mode, and a
+    # change to rows.toml against the protected copy fails on the anchor
+    b = verify.build(candmod.load(cand_dir), refs_dir, "selftest", {}, {}, emit=lambda s: None, sized=[sd])
+    shape = verify.plan_shape(b.spec["rows"] + b.size_limited)
+    with open(os.path.join(cand_dir, "expect", "rows.toml"), "w") as f:
+        f.write(verify.shape_text({k: v for k, v in shape.items() if not k.startswith("sized.")}))
+    _got, summ = run("sg", gate=True, canaries=True)
+    plan_fail = any(p.startswith("plan: sized.s1: planned (3 rows)") for p in summ.get("problems", []))
+    base = os.path.join(tmp, "sized-base")
+    shutil.copytree(cand_dir, base)
+    with open(os.path.join(cand_dir, "expect", "rows.toml"), "w") as f:
+        f.write(verify.shape_text(shape))
+    back = verify.parse_shape(verify.shape_text(shape)) == shape and shape.get("sized.s1", {}).get("rows") == 3
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = verify.main(["--candidate", cand_dir, "--gate", "--base", base, "--pack", os.path.join(tmp, "none"),
+                          "--out", os.path.join(tmp, "out-sized-anchor")])
+    anchor = rc == 1 and "FAIL anchor: expect/rows.toml changed against the protected copy" in out.getvalue()
+    res.add("SG", "refused in gate mode", f"plan {plan_fail} shape {back} anchor rc {rc}",
+            "a sized row change, no --accept-expect-change", ok=plan_fail and back and anchor)
+    # SC: with sized rows, a canary lands on a passed sized row (mismatch.value); with every sized
+    # row failing, the gate's SZ canary is a harness hole; with no sized rows, none is asked for
+    seen = {}
+    for name, kw in (("live", {}), ("dead", {"bump": [0], "swap": [(a, b_)]}), ("none", {"sized": False})):
+        got, _s = run("sc-" + name, gate=True, canaries=True, **kw)
+        seen[name] = got["error"]["outcome"] if "error" in got else sorted(
+            (k, v["outcome"], v["klass"]) for k, v in got.items() if v["canary"] and k.startswith("canary-SZ"))
+    want = {"live": [("canary-SZ/s1/degree/clean", "mismatch.value", "pass")],
+            "dead": [("canary-SZ", "harness_hole", "FAIL")], "none": []}
+    res.add("SC", "a canary on a sized row each run", str(seen) if seen != want else "as expected",
+            "the sized canary lands, or fails the gate", ok=seen == want)
+    # SU: under both mutations (every value, one value per vector) no sized row passes: each is seen
+    # by the summary (sum, or the sha256 of the partition); the size_limited row ran nothing
+    seen = {}
+    for m in ("all", "one"):
+        _sized_entries(cand_dir)
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir,
+                                                os.path.join(tmp, "out-sized-mut-" + m), canaries=False,
+                                                emit=lambda s: None, mutate=m, sized=[sd])
+            sized_items = [it for it in items if it["id"].startswith("s1/") and it["class"] != "size_limited"]
+            seen[m] = (len(sized_items), sorted(x["id"] for x in verify.survivors(items)),
+                       [p for p in summ["problems"] if p.startswith("mutation:")])
+        except Exception as e:
+            seen[m] = f"{type(e).__name__}: {e}"
+    ok = all(v == (2, [], []) for v in seen.values())
+    res.add("SU", "2 sized rows mutated, no survivor", "as expected" if ok else str(seen),
+            "sized rows under both mutations", ok=ok)
+    # ST: the asset is held to its own FILES.sha256, and its archive to the pinned sha256
+    clean = sizedmod.check_asset(sd)
+    gz = os.path.join(sd, "golden-sized", "clean", "s1.json.gz")
+    with open(gz, "ab") as f:
+        f.write(b"\0")
+    tampered = sizedmod.check_asset(sd)
+    try:
+        sizedmod.open_asset(gz, "0" * 64, os.path.join(tmp, "sized-open"))
+        pinned = "accepted"
+    except sizedmod.SizedError as e:
+        pinned = str(e)
+    ok = not clean and any("s1.json.gz: sha256 differs" in x for x in tampered) and "is not the pinned" in pinned
+    res.add("ST", "refused", f"{clean[:1]} {tampered[:1]}", "a tampered sized asset", ok=ok)
+
+
 def _git(repo, *args):
     return subprocess.run(["git", "-C", repo, "-c", "user.name=selftest", "-c",
                            "user.email=selftest@example.invalid", *args],
@@ -589,6 +873,8 @@ def main(only=None, verbose=False):
             part_known(res)
         if only is None or any(p.startswith("O") for p in only):
             part_overlay(tmp, cfg, res)
+        if only is None or any(p.startswith("S") for p in only):
+            part_sized(tmp, cfg, res)
         keys = {}
         if only is None or {"P16", "F16"} & set(only):
             keys = part_keys(tmp, cfg, res)

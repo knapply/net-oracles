@@ -7,9 +7,10 @@
 one_sided = 56      # ge/le rows: a bound, not a value
 partial = 2         # partial tables: published entries compared, the rest pinned
 undefined = 43      # declared undefined by the manifest, value pinned
-documented = 6      # waived by the manifest (differs_when, differs_on), value pinned
+documented = 10     # waived by the manifest (differs_when, differs_on), value pinned (4 sized)
 waived_match = 0
 vacuous = 0
+size_limited = 135  # sized rows not run: over entries.toml [sized] or skipped by the reference
 file_waivers = 0    # entries of expect/documented.toml
 reasons = 0         # entries of expect/reasons.toml
 

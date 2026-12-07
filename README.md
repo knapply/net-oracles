@@ -123,14 +123,17 @@ entries whose oracle keys `<tool>/<entry>` read another entry's goldens, each
 with `only_on`; refused when a key is already public, an oracle key is not of
 that form, `only_on` is missing, or the pack has no such golden), and `expect/`
 with the facts about it: pins of rows that are not value-checked, reasons, row
-counts (overlay rows apart, under `[overlay.<fixture>]`), a waiver budget). `examples/candidate-networkx/` is a
+counts (overlay rows apart, under `[overlay.<fixture>]`, sized rows under `[sized.<fixture>]`), a waiver budget).
+`examples/candidate-networkx/` is a
 complete example. Python 3.12 or later; dependencies in `runner/requirements.txt`.
 
 ```sh
 python3 -m runner selftest                                   # every planted fault at its exact outcome
 python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --base BASE --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256> --out EMPTY_DIR
+    --base BASE --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256> \
+    --sized dist/sized-mid-2026.12.3.tar.zst --out EMPTY_DIR
+python3 scripts/refpack.py sized TAG --tier mid --commit SHA  # a sized asset, rebuilt from its commit
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --write-expect       # write expect/rows.toml
 python3 -m runner verify --candidate DIR --mutate [all|one]   # what the judge cannot see
@@ -142,13 +145,31 @@ non-empty `--out`, plants thirteen canaries (each must come out at the exact
 outcome it was planted for: values at twice and at half their row's
 tolerance, a dropped value, a load report that loses a node, an edge or its
 degree digest, and the one-sided, partial, waived and undefined rows' faults;
-with an overlay, a fourteenth on the first overlay row the run passed)
+with an overlay, one more on the first overlay row the run passed; with sized
+rows, one more on the first sized row the run passed)
 and holds the plan to the candidate's `expect/rows.toml`. What the gate is held
 to (`pin.toml`, `entries.toml`, `overlay.yaml`, `expect/`) is read from a protected copy,
 `--base BASE` (the merge base's copy of the candidate directory); the gate fails,
 naming each file, when the candidate's own copies differ. A change to them goes
 through `--accept-expect-change`, which prints their diff for a human to review,
 and `expect/budget.toml` caps the rows of each class that is not value-checked.
+
+Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
+(tag, commit, sha256) is judged in gate mode on that sized asset too
+(`--sized FILE`; `scripts/refpack.py sized` builds it from the commit, and the
+packs workflow publishes it with the release): the tier's generated fixtures
+(never the downloaded networks), their packed goldens, the manifest and
+`harness/sizes/limits.yaml`, checked file by file like a pack. A row is planned
+where the admission rule of limits.yaml admits the (entry, oracle) pair at the
+fixture's size (a golden recorded for a pair it does not admit is refused and
+listed). A golden of at most 1,000 values is compared in full; a longer one is
+a summary (length, counts of NaN and infinities, sum, extremes, order
+statistics, top values and 256 values at seeded positions, within the row's
+tolerance; the sha256 of the canonical text where the tolerance is zero or the
+mode is partition or sets). A row the oracle skipped (timeout, rejection), or
+one over the candidate's own budget (`entries.toml [sized]`, a size per cost
+class: `linear = 40000` covers n + m up to 40,000), is `size_limited`: planned,
+not run, and capped by `expect/budget.toml [verify] size_limited`.
 
 Pins. A row that is not value-checked (declared undefined, waived, or a partial
 table with an unpublished entry) is held by its pin in `expect/pins.tsv`, which

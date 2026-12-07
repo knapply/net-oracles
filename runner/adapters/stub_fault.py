@@ -83,16 +83,33 @@ def _spin(seconds):
         pass
 
 
+BURN_RATIO = 2.0      # P13: CPU seconds per wall second the burn reaches before it stops
+BURN_CAP_S = 3.0      # ... or this much wall time (under the selftest's wall limit of 5 s)
+
+
 def _burn_threads(n, seconds):
-    end = time.perf_counter() + seconds
-    chunk = b"x" * (1 << 20)
+    """P13: n threads hashing (sha256 releases the GIL; 16 MB chunks keep the time spent holding it
+    small), until at least `seconds` have passed AND this process has used BURN_RATIO CPU seconds
+    per wall second since the start, or BURN_CAP_S. Stopping on the CPU used rather than on the
+    clock alone keeps the plant's ratio well above the judge's threads threshold (1 + threads_margin)
+    when other processes load the machine: the burn then runs longer instead of ending with less
+    parallel work done."""
+    t0, c0 = time.perf_counter(), time.process_time()
+    chunk = b"x" * (16 << 20)
+    stop = threading.Event()
 
     def work():
-        while time.perf_counter() < end:
-            hashlib.sha256(chunk).digest()          # releases the GIL
+        while not stop.is_set():
+            hashlib.sha256(chunk).digest()
     ts = [threading.Thread(target=work) for _ in range(n)]
     for t in ts:
         t.start()
+    while True:
+        time.sleep(0.01)
+        wall = time.perf_counter() - t0
+        if (wall >= seconds and time.process_time() - c0 >= BURN_RATIO * wall) or wall >= BURN_CAP_S:
+            break
+    stop.set()
     for t in ts:
         t.join()
 

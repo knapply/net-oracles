@@ -6,7 +6,9 @@ name: packs
 # trial, never published). On a tag YYYY.MM.N, build that tag's pack twice,
 # check that both builds give the same bytes and that every file equals the
 # source commit's, then publish the archives (refpack, harness and, from
-# 2026.12.2 on, runner) and their sha256 files as the tag's release. A runner
+# 2026.12.2 on, runner; and the sized assets of the mid and large tiers where
+# the source commit has harness/sizes/gen.py) and their sha256 files as the
+# tag's release. A runner
 # asset is extracted outside the checkout and must pass the runner's selftest
 # and the example candidate's known answers on its own. A dispatch with a tag
 # does the same and creates the tag on the dispatched commit. A release that
@@ -78,6 +80,11 @@ jobs:
           while read -r tag commit dir <&3; do
             python3 scripts/refpack.py build "$tag" --commit "$commit" --out "$dir"
             python3 scripts/refpack.py build "$tag" --commit "$commit" --out "$dir-again" > /dev/null
+            for tier in mid large; do
+              for d in "$dir" "$dir-again"; do
+                python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out "$d" --if-present > /dev/null
+              done
+            done
             # the same files, byte for byte: archives and sha256 files (refpack, harness, runner)
             diff -r "$dir" "$dir-again"
             echo "$dir:" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -152,4 +159,5 @@ jobs:
           gh release create "$TAG" "$where" --title "Reference pack $TAG" --notes-file notes.md \
             dist/refpack-$TAG.tar.zst dist/refpack-$TAG.tar.zst.sha256 \
             dist/harness-$TAG.tar.zst dist/harness-$TAG.tar.zst.sha256 \
-            $(test -f "dist/runner-$TAG.tar.zst" && echo "dist/runner-$TAG.tar.zst dist/runner-$TAG.tar.zst.sha256")
+            $(test -f "dist/runner-$TAG.tar.zst" && echo "dist/runner-$TAG.tar.zst dist/runner-$TAG.tar.zst.sha256") \
+            $(for t in mid large; do test -f "dist/sized-$t-$TAG.tar.zst" && echo "dist/sized-$t-$TAG.tar.zst dist/sized-$t-$TAG.tar.zst.sha256"; done)

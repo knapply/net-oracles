@@ -1,12 +1,18 @@
 """A candidate implementation: a directory outside the runner, passed as --candidate DIR.
 
     pin.toml         the reference pack the candidate is gated against: tag, commit,
-                     refpack_sha256 (and harness_sha256); verify --gate requires it
+                     refpack_sha256 (and harness_sha256); verify --gate requires it. Optional
+                     [sized.<tier>] tables (tag, commit, sha256) pin the sized assets the gate
+                     also judges the candidate on (runner.sized; verify --sized)
     candidate.toml   name, protocol = 1, cmd = [...], optional version (a pin the
                      adapter's hello must report), build (an id hello must report
                      as `build`), env (extra variables for the child), threads
     entries.toml     [verify]: manifest entry key -> call spec the adapter understands
                      [known]:  known-answer entry -> call spec
+                     [sized]:  optional, the candidate's own budget on the sized tier, a size per
+                               cost class of sizes/limits.yaml (linear = n + m, paths = n * m,
+                               dense = n); a sized row over it, or of a class it does not name, is
+                               planned as size_limited and not run. No table: no limit of its own
     overlay.yaml     optional rows beyond the public manifest, written as manifest entries: each
                      oracle key is `<tool>/<entry>` (the row reads that entry's goldens) with
                      `only_on`, and optionally `lines` or `partial`; each key needs a call in
@@ -22,7 +28,8 @@
                      known_rows.toml the known lane's candidate rows: count and digest of
                                     their ids (runner known --write-expect)
                      budget.toml    the most rows of each class that is not value-checked
-                                    ([verify] and [known]) the gate allows
+                                    ([verify] and [known]) the gate allows; [verify]
+                                    size_limited caps the sized rows that are not run
 
 What the gate is held to (pin.toml, entries.toml, overlay.yaml and everything under expect/) can be anchored to
 a protected copy (`--base DIR`, see anchor_differences): the runner then reads those files from the
@@ -79,6 +86,7 @@ class Candidate:
             ent = {}
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
+        self.sized_caps = _sized_caps(ent)
         self.expect = os.path.join(self.dir, "expect")
         self.overlay = os.path.join(self.dir, OVERLAY)
         try:
@@ -112,6 +120,7 @@ class Candidate:
         ent = _toml(os.path.join(base, "entries.toml")) or {}
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
+        self.sized_caps = _sized_caps(ent)
         self.pin = _toml(os.path.join(base, "pin.toml"))
         self.expect = os.path.join(base, "expect")
         self.overlay = os.path.join(base, OVERLAY)
@@ -136,6 +145,25 @@ class Candidate:
 
 def load(path):
     return Candidate(path)
+
+
+SIZED_CLASSES = ("linear", "paths", "dense")
+
+
+def _sized_caps(ent):
+    """entries.toml [sized] as {cost class: size}, or None when there is no such table."""
+    t = ent.get("sized")
+    if t is None:
+        return None
+    if not isinstance(t, dict):
+        raise CandidateError("entries.toml: [sized] is a table of cost class = size")
+    out = {}
+    for k, v in t.items():
+        if k not in SIZED_CLASSES or isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+            raise CandidateError(f"entries.toml: [sized] {k} = {v!r}: a size per cost class "
+                                 f"({', '.join(SIZED_CLASSES)}), a number at least 0")
+        out[k] = v
+    return out
 
 
 def _toml(path):

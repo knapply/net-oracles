@@ -18,6 +18,13 @@ gt_match_upper_bound = {fn = "max_weight_matching"}
 degree_all_preset = {fn = "degree", mode = "all"}
 degree_all_head = {fn = "degree", mode = "all", lines = [0, 1, 2]}
 
+# The candidate's own budget on the sized tier (pin.toml [sized.*]), a size per cost class of
+# sizes/limits.yaml: linear n + m, paths n * m, dense n. A sized row over it, or of a class not
+# named, is planned as size_limited and not run (expect/budget.toml caps them). Kept small so the
+# hosted runner judges the linear rows of the mid tier only.
+[sized]
+linear = 40000
+
 # Known-answer entries (runner/catalog/known.toml): the adapter answers them by
 # their own names and settings.
 [known]
