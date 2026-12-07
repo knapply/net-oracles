@@ -1,0 +1,7 @@
+{
+ "class": "convention",
+ "entry": "network_lag_model_weighted",
+ "group": "C20",
+ "not_runnable": "sna rejects the input: lnam() on a weight matrix without ties (an edgeless graph of two nodes) raises an error, so only the definition oracle answers",
+ "tool": "definition"
+}

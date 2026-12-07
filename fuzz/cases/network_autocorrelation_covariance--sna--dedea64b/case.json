@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "network_autocorrelation_covariance",
+ "group": "C16",
+ "tool": "sna"
+}

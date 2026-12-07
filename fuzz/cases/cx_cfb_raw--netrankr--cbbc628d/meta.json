@@ -1,0 +1,13 @@
+{
+  "n": 4,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case cx_cfb_raw--netrankr--cbbc628d"
+}

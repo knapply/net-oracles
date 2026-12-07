@@ -1,0 +1,13 @@
+{
+  "n": 140,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "fractional_weights",
+    "isolates",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case betweenness_weighted_strength--networkx--a9fc0937"
+}

@@ -1,0 +1,7 @@
+{
+ "class": "convention",
+ "entry": "lr_qap",
+ "group": "C16",
+ "not_runnable": "the definition oracle has no estimate on an edgeless graph (every dyad is 0, so the logistic fit has no finite maximum; the manifest declares both sides undefined on its empty fixture), so only sna answers",
+ "tool": "sna"
+}

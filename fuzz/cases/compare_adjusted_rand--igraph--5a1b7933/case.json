@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "compare_adjusted_rand",
+ "group": "C5",
+ "tool": "igraph"
+}

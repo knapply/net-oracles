@@ -191,6 +191,7 @@ a.st:hover, a.st:focus-visible { box-shadow: inset 0 0 0 2px var(--st-fg); }
 .st-defect { --st-bg: var(--defect-bg); --st-fg: var(--defect-fg); --st-bd: var(--defect-bd); }
 .st-nov { --st-bg: var(--nov-bg); --st-fg: var(--nov-fg); --st-bd: var(--nov-bd); }
 .st-docs { --st-bg: var(--docs-bg); --st-fg: var(--docs-fg); --st-bd: var(--docs-bd); }
+.st-nj { --st-bg: var(--docs-bg); --st-fg: var(--docs-fg); --st-bd: var(--docs-bd); }
 .st-info { --st-bg: var(--info-bg); --st-fg: var(--info-fg); --st-bd: var(--info-bd); }
 .st-docs.st-g { font-size: 1.2rem; font-weight: 800; }
 .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 1rem 0; padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; }

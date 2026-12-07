@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "ged_labels",
+ "group": "C12",
+ "tool": "networkx"
+}

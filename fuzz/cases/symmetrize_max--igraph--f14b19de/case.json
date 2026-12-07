@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "symmetrize_max",
+ "group": "O2",
+ "tool": "igraph"
+}

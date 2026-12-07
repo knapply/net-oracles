@@ -46,7 +46,11 @@ Measure id: `sbm_fit`. Original family: Statistical fitting.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: no independent value to agree with on the pack's fixtures. <a href="#why-sbm_fit-graphtool">details</a></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-sbm_fit-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for graph-tool: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/sbm\_fit\_dc\_vs\_graphtool, complete5\_dir/sbm\_fit\_vs\_graphtool, complete6/sbm\_fit\_dc\_vs\_graphtool, complete6/sbm\_fit\_vs\_graphtool, cycle7\_dir/sbm\_fit\_dc\_vs\_graphtool, cycle7\_dir/sbm\_fit\_vs\_graphtool and 46 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

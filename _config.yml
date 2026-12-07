@@ -17,6 +17,7 @@ exclude:
   - runner/
   - examples/
   - packs/
+  - fuzz/
   - README.md
   - CITATION.cff
   - .github/

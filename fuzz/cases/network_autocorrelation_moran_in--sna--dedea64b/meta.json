@@ -1,0 +1,20 @@
+{
+  "n": 2,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "edge_case",
+    "edgeless",
+    "integer_weights",
+    "isolates",
+    "no_two_paths",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "two_nodes",
+    "weighted"
+  ],
+  "source": "case network_autocorrelation_moran_in--sna--dedea64b"
+}

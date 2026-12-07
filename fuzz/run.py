@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+"""Differential fuzzing of the tools against each other: seeded random graphs,
+every oracle script of harness/ run on them unchanged, and the values they
+write collected for a fuzz pack (scripts/fuzzpack.py) and its triage
+(fuzz/triage.py).
+
+    python3 fuzz/run.py plan --seed S [--small K] [--medium K] [--large K]
+    python3 fuzz/run.py graphs OUT --seed S [...] [--cases]   # OUT/graphs/, OUT/graphs.json
+    python3 fuzz/run.py groups                                # JSON list of job groups
+    python3 fuzz/run.py scripts GROUP                         # the scripts of a group
+    python3 fuzz/run.py oracles GROUP --graphs DIR --out DIR [--timeout S] [--jobs N]
+    python3 fuzz/run.py local --seed S --out DIR [...]        # all groups in this machine
+
+Graphs. A night's graphs are a function of the seed alone: in each tier,
+graph i is `generators.draw(seed + i, tier, family)` with the families taken
+in turn (FAMILIES, every family K times in the small tier, every family
+that the tier can hold K times in the medium tier, and the large tier's K
+graphs cycling through the families from an offset given by the seed), so
+every night covers every generator family. A graph is named
+`<tier letter><index>_<family>` (s000_empty, m016_tree, l002_sbm). With
+--cases the triaged known-key cases of fuzz/cases/ are added, named
+`case-<case>`, so the known keys are checked on every run.
+
+Oracles. A graph directory is written as a fixture directory
+(edges.csv, meta.json per graph, with the tags of harness/common.py), and
+NETORACLES_FIXTURES_DIR and NETORACLES_GOLDEN_DIR point each oracle script
+at it and at a scratch golden directory: nothing in the scripts is
+reimplemented. The scripts are those of the scheduled oracle job groups
+(scripts/oracle_jobs.py), restricted to the ones the fuzz runs (SELECT): the
+definition and NetworkX scripts of each area (except the areas listed in
+SKIP_AREAS, whose oracles are stochastic, need derived inputs a generated
+graph does not have, or are too slow per graph), the igraph (Python),
+NetworKit and rustworkx tool scripts, and the R scripts but R_SKIP.
+
+A script is written for the curated corpus and may stop on a generated
+graph (the null graph, negative weights, a division by zero), or take far
+longer on one graph than on the rest. So every script runs once per graph,
+on a fixture directory that holds that graph alone: a failure or a timeout
+(--timeout per graph) costs that graph only, and is recorded with the
+script's last lines of output. Graphs run from the smallest; a script stops
+starting new graphs once it has used --budget seconds, and the graphs left
+are recorded as timed out. Every
+script runs under an address-space limit (NETORACLES_FUZZ_MEM_MB, default
+4096) in its own process group.
+
+Output of `oracles`: OUT/values/<oracle>/<graph>/<entry>.csv (the golden
+layout; files over MAX_VALUE_BYTES are left out and counted), the VERSION
+file of each oracle, and OUT/status.json (per script: status, seconds,
+errors with the graph and the last lines of output, graphs timed out).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+HARNESS = ROOT / "harness"
+ORACLES_DIR = HARNESS / "oracles"
+CASES = HERE / "cases"
+sys.path.insert(0, str(HARNESS))
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(HERE))
+
+from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E402
+
+# Areas whose oracles are stochastic, need derived inputs that do not exist
+# for generated graphs (event streams, contact times, models), or are far too
+# slow to run per graph.
+SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
+              "models"}
+# Tool scripts (not named after an area) run on generated graphs; cdlib is the
+# second side of the partition comparisons (igraph the first).
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py"]
+R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
+MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
+MAX_VALUE_BYTES = 40_000_000
+DEFAULTS = {"small": 2, "medium": 1, "large": 4}
+# Oracle job groups split into shards of at most this many scripts, one CI job each.
+SHARD = 8
+# Scripts whose per-graph work is long by design (permutation tests, model
+# fits) get this many times the --budget.
+BUDGET_SCALE = {"r_inference.R": 4, "r_blockmodeling.R": 2, "r_communities.R": 2}
+# Per-graph time limit of scripts whose own limits allow more than --timeout:
+# r_inference.R gives each of its three lnam() fits up to 300 seconds, and
+# lnam alone takes 64 to 142 seconds on graphs of 7 to 11 nodes (sna 2.7.2,
+# one process, local), so at 180 seconds the run killed the script mid-graph
+# and lost every value it had written for that graph.
+TIMEOUT = {"r_inference.R": 960}
+# Scripts that run a known-key case only when the case is about an entry of
+# their own manifest area. r_inference.R's lnam() runs to its 300-second limit
+# and fails on graphs of two or three nodes (sna 2.7.2 locally: 300 s for one
+# fit, 600 s for two), so the hundred-odd case graphs of other areas, run first,
+# used up its budget before it reached the cases of its own area.
+CASE_AREA = {"r_inference.R": "inference.yaml"}
+
+
+def area_entries(area: str) -> set[str]:
+    import yaml
+    return {k for k, v in (yaml.safe_load((HARNESS / "manifest" / area).read_text()) or {}).items()
+            if isinstance(v, dict)}
+
+
+def case_entries(graph: str) -> set[str]:
+    """The entries a known-key case graph checks (its entry and its `also`)."""
+    f = CASES / graph[len("case-"):] / "case.json"
+    if not f.exists():
+        return set()
+    c = json.loads(f.read_text())
+    return {c["entry"], *c.get("also", [])}
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+# ------------------------------------------------------------------ graphs
+
+def night_seed(day: dt.date | None = None) -> int:
+    return int((day or dt.datetime.now(dt.timezone.utc).date()).strftime("%Y%m%d")) * 1000
+
+
+def plan(seed: int, small: int, medium: int, large: int) -> list[tuple[str, int, str, str]]:
+    """[(name, seed, tier, family)]: every family `small` times in the small
+    tier, every family the medium tier holds `medium` times, and `large`
+    large graphs cycling through those families from an offset of the seed."""
+    out = []
+    fams = list(FAMILIES)
+    big = [f for f in fams if f not in SMALL_ONLY]
+    i = 0
+    for _ in range(small):
+        for f in fams:
+            out.append((f"s{i:03d}_{f}", seed + i, "small", f))
+            i += 1
+    i = 0
+    for _ in range(medium):
+        for f in big:
+            out.append((f"m{i:03d}_{f}", seed + i, "medium", f))
+            i += 1
+    off = seed % len(big)
+    for i in range(large):
+        f = big[(off + i) % len(big)]
+        out.append((f"l{i:03d}_{f}", seed + i, "large", f))
+    return out
+
+
+def write_fixture(d: Path, name: str, g: FuzzGraph, source: str) -> None:
+    p = d / name
+    p.mkdir(parents=True, exist_ok=True)
+    with open(p / "edges.csv", "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["from", "to"] + (["weight"] if g.weights is not None else []))
+        for i, (a, b) in enumerate(g.edges):
+            w.writerow([a, b] + ([repr(float(g.weights[i]))] if g.weights is not None else []))
+    meta = {"n": g.n, "directed": g.directed, "weighted": g.weights is not None,
+            "tags": g.tags(), "source": source}
+    if g.types is not None:
+        meta["type"] = g.types
+    (p / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+
+def read_fixture(p: Path) -> FuzzGraph:
+    meta = json.loads((p / "meta.json").read_text())
+    edges, w = [], []
+    with open(p / "edges.csv", newline="") as fh:
+        for row in csv.DictReader(fh):
+            edges.append((int(row["from"]), int(row["to"])))
+            if meta["weighted"]:
+                w.append(float(row["weight"]))
+    return FuzzGraph(meta["n"], edges, meta["directed"], w if meta["weighted"] else None,
+                     meta.get("type"))
+
+
+def case_names() -> list[str]:
+    return sorted(p.name for p in CASES.iterdir() if (p / "meta.json").exists()) if CASES.exists() else []
+
+
+def write_graphs(out: Path, seed: int, small: int, medium: int, large: int, cases: bool) -> list[dict]:
+    """Writes the graphs as a fixture directory; returns the index rows."""
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for name, s, tier, fam in plan(seed, small, medium, large):
+        g = draw(s, tier, fam)
+        write_fixture(out, name, g, f"fuzz {tier} {s} {fam}")
+        rows.append({"graph": name, "kind": "generated", "tier": tier, "seed": s, "family": g.family,
+                     "params": json.dumps(g.params, sort_keys=True), "n": g.n, "m": len(g.edges),
+                     "directed": g.directed, "weighted": g.weights is not None})
+    if cases:
+        for c in case_names():
+            g = read_fixture(CASES / c)
+            write_fixture(out, f"case-{c}", g, f"case {c}")
+            rows.append({"graph": f"case-{c}", "kind": "case", "tier": "-", "seed": "-", "family": "-",
+                         "params": "{}", "n": g.n, "m": len(g.edges), "directed": g.directed,
+                         "weighted": g.weights is not None})
+    return rows
+
+
+# ----------------------------------------------------------------- scripts
+
+def selected(script: Path) -> bool:
+    name = script.name
+    if name.endswith(".R"):
+        return name.startswith("r_") and name not in R_SKIP
+    if name.endswith("_definition_oracle.py") or name.endswith("_networkx_oracle.py"):
+        return name.rsplit("_", 2)[0] not in SKIP_AREAS
+    return name in TOOL_SCRIPTS
+
+
+def groups() -> dict[str, list[Path]]:
+    """Job groups: the oracle job groups of scripts/oracle_jobs.py restricted
+    to the fuzz scripts, a group of more than SHARD scripts split round-robin
+    by size into GROUP.1, GROUP.2, ... (each installed as GROUP)."""
+    import oracle_jobs
+    out = {}
+    for g, scripts in oracle_jobs.groups().items():
+        keep = sorted((s for s in scripts if selected(s)), key=lambda s: -s.stat().st_size)
+        if not keep:
+            continue
+        k = -(-len(keep) // SHARD)
+        if k == 1:
+            out[g] = sorted(keep)
+        else:
+            for i in range(k):
+                out[f"{g}.{i + 1}"] = sorted(keep[i::k])
+    return out
+
+
+def _limit_memory():
+    try:
+        import resource
+        b = MEM_LIMIT_MB * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (b, b))
+    except (ImportError, ValueError, OSError):
+        pass
+
+
+def run_bounded(cmd: list[str], env: dict, timeout: float) -> tuple[int | None, str]:
+    """Runs a command in its own process group with output to a file; on
+    timeout the whole group is killed. Returns (exit code or None, output)."""
+    with tempfile.TemporaryFile(mode="w+") as out:
+        p = subprocess.Popen(cmd, cwd=HARNESS, env=env, stdout=out, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True, preexec_fn=_limit_memory if os.name == "posix" else None)
+        try:
+            code = p.wait(timeout=max(1.0, timeout))
+        except subprocess.TimeoutExpired:
+            code = None
+        finally:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            p.wait()
+        out.seek(0)
+        return code, out.read()
+
+
+def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str]:
+    """(status, last lines of output); status ok, timeout, skipped or error."""
+    from run_oracles import interpreter
+    cmd, why = interpreter(script)
+    if cmd is None:
+        return "skipped", why
+    env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
+               PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    env.pop("NETORACLES_MANIFEST_ONLY", None)
+    code, text = run_bounded(cmd + [str(script)], env, timeout)
+    if code is None:
+        return "timeout", ""
+    tail = " | ".join(text.strip().splitlines()[-3:])[-500:]
+    if code == 3:
+        return "skipped", tail
+    if code:
+        return "error", tail or f"exit status {code} without output"
+    return "ok", tail
+
+
+def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
+    """Copies <oracle>/<graph>/<entry>.csv and VERSION files into dest;
+    returns conflicts (one file written with different bytes twice)."""
+    conflicts = []
+    if not src.exists():
+        return conflicts
+    for f in sorted(src.glob("*/*/*.csv")) + sorted(src.glob("*/VERSION")):
+        rel = f.relative_to(src)
+        if f.name != "VERSION" and f.stat().st_size > MAX_VALUE_BYTES:
+            too_large.append(str(rel))
+            continue
+        t = dest / rel
+        if t.exists() and t.read_bytes() != f.read_bytes():
+            if f.name != "VERSION":
+                conflicts.append(str(rel))
+            continue
+        t.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, t)
+    return conflicts
+
+
+def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float, jobs: int) -> int:
+    """Every script of the group on every graph, one process per (script,
+    graph): a script that fails or times out on a graph loses that graph
+    only. A script stops starting new graphs once it has used `budget`
+    seconds; the graphs left are recorded as timed out."""
+    scripts = groups().get(group)
+    if scripts is None:
+        log(f"no fuzz scripts in group {group!r}")
+        scripts = []
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="fuzz-"))
+    def size(nm):
+        meta = json.loads((graphs / nm / "meta.json").read_text())
+        return meta["n"] + sum(1 for _ in open(graphs / nm / "edges.csv")) - 1, nm
+    # Known-key cases first (the night fails if one is not reproduced; the
+    # budget does not stop them), then the smallest graphs first, so a script
+    # that runs out of budget loses the largest.
+    names = sorted((p.name for p in graphs.iterdir() if (p / "meta.json").exists()),
+                   key=lambda nm: (not nm.startswith("case-"), size(nm)))
+    for nm in names:
+        shutil.copytree(graphs / nm, work / "in" / nm / nm)
+    log(f"{group}: {len(scripts)} scripts on {len(names)} graphs, {timeout:.0f}s per graph, "
+        f"{budget:.0f}s per script")
+    spent: dict[str, float] = {s.name: 0.0 for s in scripts}
+    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": []}
+              for s in scripts}
+    too_large: list[str] = []
+    lock = threading.Lock()
+
+    own = {name: area_entries(area) for name, area in CASE_AREA.items()}
+
+    def one(job):
+        script, nm = job
+        rec = status[script.name]
+        if script.name in own and nm.startswith("case-") and not case_entries(nm) & own[script.name]:
+            return                                # a case of another area: nothing of this script's to check
+        # The budget stops generated graphs only: a known-key case always runs.
+        if not nm.startswith("case-") and spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):
+            with lock:
+                rec["timeouts"].append(nm)
+                rec["status"] = "partial"
+            return
+        t0 = time.monotonic()
+        dest = work / "out" / script.stem / nm
+        st, tail = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
+        secs = time.monotonic() - t0
+        with lock:
+            spent[script.name] += secs
+            rec["secs"] = round(rec["secs"] + secs, 1)
+            if st == "skipped":
+                rec["status"] = "skipped"
+            elif st == "timeout":
+                rec["timeouts"].append(nm)
+                rec["status"] = "partial"
+            elif st == "error":
+                rec["errors"].append({"graph": nm, "tail": tail})
+                rec["status"] = "partial"
+            if st in ("ok", "error"):
+                # An error on one graph may come after the values it did compute.
+                rec["conflicts"] += collect(dest, out / "values", too_large)
+        shutil.rmtree(dest, ignore_errors=True)
+
+    # Scripts first by size (a rough proxy for time), graphs from the smallest.
+    todo = [(s, nm) for s in sorted(scripts, key=lambda s: -s.stat().st_size) for nm in names]
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        list(pool.map(one, todo))
+    for name, s in sorted(status.items()):
+        s["errors"].sort(key=lambda e: e["graph"])
+        s["timeouts"].sort()
+        log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
+            f"{len(s['timeouts'])} graphs timed out")
+    (out / "status.json").write_text(json.dumps({"group": group, "scripts": status, "too_large": too_large},
+                                                indent=1, sort_keys=True) + "\n")
+    write_listing(out)
+    shutil.rmtree(work, ignore_errors=True)
+    return 0
+
+
+LISTING = "FILES.sha256"
+
+
+def listing_ok(d: Path) -> bool:
+    """d holds exactly the files its FILES.sha256 lists, with those digests."""
+    lst = d / LISTING
+    if not lst.is_file():
+        return False
+    want = dict(reversed(line.split("  ", 1)) for line in lst.read_text().splitlines() if line.strip())
+    have = {f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file() and f.name != LISTING}
+    return have == set(want) and all(hashlib.sha256((d / r).read_bytes()).hexdigest() == h
+                                     for r, h in want.items())
+
+
+def receive(groups_json: str, src: Path, dest: Path, final: bool) -> int:
+    """Copies into dest/GROUP every group that src/*/fuzz-values-GROUP/GROUP holds
+    complete (listing_ok) and dest does not hold yet. Prints, for the workflow,
+    `pattern=` the download pattern of the groups still missing (empty when none);
+    with --final a missing group is an error."""
+    want = json.loads(groups_json)
+    dest.mkdir(parents=True, exist_ok=True)
+    missing = []
+    for g in want:
+        if (dest / g).exists():
+            continue
+        for d in sorted(src.glob(f"*/fuzz-values-{g}/{g}")) + sorted(src.glob(f"*/{g}")):
+            if listing_ok(d):
+                shutil.copytree(d, dest / g)
+                break
+            log(f"{g}: {d} differs from its {LISTING} (an incomplete download)")
+        else:
+            missing.append(g)
+    names = [f"fuzz-values-{g}" for g in missing]
+    pattern = names[0] if len(names) == 1 else ("{" + ",".join(names) + "}" if names else "")
+    print(f"pattern={pattern}")
+    for g in missing:
+        log(f"{'::error::' if final else ''}fuzz-values-{g}: not received complete")
+    return 1 if final and missing else 0
+
+
+def write_listing(out: Path) -> None:
+    """FILES.sha256 in `sha256sum -c` form for every other file under out, so the
+    job that collects the groups can check that it received all of them."""
+    lines = []
+    for f in sorted(out.rglob("*")):
+        if f.is_file() and f.name != LISTING:
+            lines.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out).as_posix()}")
+    (out / LISTING).write_text("\n".join(lines) + "\n")
+
+
+def graphs_out(out: Path, a) -> list[dict]:
+    """OUT/graphs/ (the fixture directory) and OUT/graphs.json (the index)."""
+    rows = write_graphs(out / "graphs", a.seed, a.small, a.medium, a.large, a.cases)
+    idx = {"seed": a.seed, "small": a.small, "medium": a.medium, "large": a.large, "cases": a.cases,
+           "graphs": rows}
+    (out / "graphs.json").write_text(json.dumps(idx, indent=1) + "\n")
+    return rows
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def sizes(p):
+        p.add_argument("--seed", type=int, default=None, help="default: the date's seed YYYYMMDD000 (UTC)")
+        for t, k in DEFAULTS.items():
+            p.add_argument(f"--{t}", type=int, default=k, help=f"graphs per family in the {t} tier"
+                           if t != "large" else "graphs in the large tier")
+        p.add_argument("--cases", action="store_true", help="add the known-key cases of fuzz/cases/")
+
+    sizes(sub.add_parser("plan"))
+    g = sub.add_parser("graphs")
+    g.add_argument("dir")
+    sizes(g)
+    sub.add_parser("groups")
+    s = sub.add_parser("scripts")
+    s.add_argument("group")
+    o = sub.add_parser("oracles")
+    o.add_argument("group")
+    o.add_argument("--graphs", required=True)
+    o.add_argument("--out", required=True)
+    o.add_argument("--timeout", type=float, default=180, help="per script and graph, s")
+    o.add_argument("--budget", type=float, default=3600, help="per script, s")
+    o.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
+    r = sub.add_parser("receive", help="stage the groups' outputs that arrived complete")
+    r.add_argument("--groups", required=True, help="JSON list of the groups")
+    r.add_argument("--from", dest="src", required=True)
+    r.add_argument("--to", dest="dest", required=True)
+    r.add_argument("--final", action="store_true")
+    loc = sub.add_parser("local")
+    sizes(loc)
+    loc.add_argument("--out", required=True)
+    loc.add_argument("--groups", nargs="*", default=None)
+    loc.add_argument("--timeout", type=float, default=180)
+    loc.add_argument("--budget", type=float, default=3600)
+    loc.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
+    a = ap.parse_args(argv)
+    if a.cmd in ("plan", "graphs", "local") and a.seed is None:
+        a.seed = night_seed()
+    if a.cmd == "plan":
+        for row in plan(a.seed, a.small, a.medium, a.large):
+            print("\t".join(map(str, row)))
+        if a.cases:
+            for c in case_names():
+                print(f"case-{c}")
+        return 0
+    if a.cmd == "graphs":
+        rows = graphs_out(Path(a.dir), a)
+        log(f"{len(rows)} graphs in {a.dir}/graphs, seed {a.seed}")
+        return 0
+    if a.cmd == "groups":
+        print(json.dumps(sorted(groups())))
+        return 0
+    if a.cmd == "scripts":
+        for p in groups().get(a.group, []):
+            print(p.name)
+        return 0
+    if a.cmd == "receive":
+        return receive(a.groups, Path(a.src), Path(a.dest), a.final)
+    if a.cmd == "oracles":
+        return run_group(a.group, Path(a.graphs).resolve(), Path(a.out), a.timeout, a.budget, a.jobs)
+    out = Path(a.out)
+    graphs_out(out, a)
+    for grp in a.groups or sorted(groups()):
+        run_group(grp, (out / "graphs").resolve(), out / "groups" / grp, a.timeout, a.budget, a.jobs)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

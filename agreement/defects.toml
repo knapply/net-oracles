@@ -1,0 +1,18 @@
+# Tool values judged wrong under the definition (scripts/agreement.py): a difference
+# from the definition oracle on the listed fixtures is a defect of the tool, with its
+# finding in data/findings.json, not an undocumented difference. A listed fixture
+# whose unit is anything but that difference fails the lane.
+
+[[defect]]
+entry = "kpp_distance_reach_optimum_k2"
+tool = "keyplayer"
+fixtures = ["empty"]
+finding = "F091"
+observed = "-Inf on the edgeless fixture empty"
+expected = "0.4 = (2 + 0) / 5"
+short = "Distance-weighted reach is -Inf on a network without edges; the definition gives 0.4."
+reason = """keyplayer 1.0.4 was run (kpcent with 'mreach.closeness', M = Inf, binary = TRUE) and on the
+edgeless five-node fixture empty it gives -Inf for the best set of two nodes, where the published
+definition gives (|S| + the sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5 = 0.4, as the
+definition oracle computes: an unreachable node contributes 0, not -Inf. On every other fixture it
+agrees with the definition oracle. Finding F091."""

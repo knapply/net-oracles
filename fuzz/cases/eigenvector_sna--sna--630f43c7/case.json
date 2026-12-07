@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "eigenvector_sna",
+ "group": "C11",
+ "tool": "sna"
+}

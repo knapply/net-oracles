@@ -1,0 +1,19 @@
+{
+  "n": 2,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "edge_case",
+    "edgeless",
+    "integer_weights",
+    "isolates",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "two_nodes",
+    "weighted"
+  ],
+  "source": "case network_autocorrelation_covariance--sna--8a99db0a"
+}

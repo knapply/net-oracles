@@ -34,6 +34,14 @@ reads that line from the run's job logs through the API: exactly one digest must
 printed for the name, it must equal the artifact's own `digest` field where the API
 gives one, and the downloaded zip must hash to it.
 
+Jobs without a log. A job that was skipped never ran, so it uploaded and printed
+nothing: its log is not read. A job that ran but whose log the API no longer serves
+(404, for example a runner lost mid-job) cannot be shown not to have printed a
+conflicting digest, so it is accepted only when the API records the artifact's digest
+(an artifact name is unique in a run, so that record names the one file) and that
+digest equals the one printed by a readable job; each such job is named in a warning
+and in the result. Any other error reading a log refuses.
+
 Unpacking. Into DIR, which must not exist and must lie outside any git repository:
 regular files and directories only (no symlinks or other types), no absolute paths,
 drive letters, backslashes or `..`, no duplicate names, no encrypted entries, at most
@@ -60,7 +68,7 @@ from pathlib import Path, PurePosixPath
 
 REPO = "knapply/net-oracles"
 ALLOWED_EVENTS = ("push", "schedule", "workflow_dispatch")
-ALLOWED_WORKFLOWS = ("fuzz.yml", "packs.yml", "bench.yml", "runner.yml", "oracles.yml")
+ALLOWED_WORKFLOWS = ("fuzz.yml", "packs.yml", "bench.yml", "runner.yml", "oracles.yml", "agreement.yml")
 MAX_FILES = 200_000
 MAX_FILE_BYTES = 2 * 1024**3
 MAX_TOTAL_BYTES = 8 * 1024**3
@@ -145,19 +153,30 @@ def pick_artifact(listing: dict, name: str, run: dict) -> dict:
     return a
 
 
-def printed_digest(api, run_id: int, name: str) -> str:
-    """The one digest the run's job logs print for the artifact name."""
+def printed_digest(api, run_id: int, name: str) -> tuple[str, list[str]]:
+    """The one digest the run's readable job logs print for the artifact name, and the
+    jobs that ran but whose log the API does not serve (404)."""
     seen: dict[str, list[str]] = {}
+    missing: list[str] = []
     page = 1
     while True:
         jobs = api.json(f"repos/{REPO}/actions/runs/{run_id}/jobs?filter=latest&per_page=100&page={page}")
         batch = jobs.get("jobs", [])
         for job in batch:
-            text = api.raw(f"repos/{REPO}/actions/jobs/{job['id']}/logs").decode("utf-8", errors="replace")
+            label = str(job.get("name", job["id"]))
+            if job.get("conclusion") == "skipped":
+                continue
+            try:
+                text = api.raw(f"repos/{REPO}/actions/jobs/{job['id']}/logs").decode("utf-8", errors="replace")
+            except Refused as e:
+                if job.get("status") == "completed" and is_not_found(e):
+                    missing.append(label)
+                    continue
+                raise
             for line in text.splitlines():
                 m = LINE_RE.match(line)
                 if m and m.group(1) == name:
-                    seen.setdefault(m.group(2), []).append(str(job.get("name", job["id"])))
+                    seen.setdefault(m.group(2), []).append(label)
         if len(batch) < 100:
             break
         page += 1
@@ -165,7 +184,12 @@ def printed_digest(api, run_id: int, name: str) -> str:
         raise Refused("no_digest", f"no job of run {run_id} printed 'artifact-sha256 {name} HEX'")
     if len(seen) > 1:
         raise Refused("ambiguous_digest", f"run {run_id} printed {len(seen)} different digests for {name!r}")
-    return next(iter(seen))
+    return next(iter(seen)), missing
+
+
+def is_not_found(e: "Refused") -> bool:
+    text = str(e)
+    return "HTTP 404" in text or "Not Found" in text
 
 
 # -------------------------------------------------------------- unpack
@@ -314,10 +338,16 @@ def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=Non
     run = api.json(f"repos/{REPO}/actions/runs/{run_id}")
     check_run(run, run_id, allow_failed)
     art = pick_artifact(api.json(f"repos/{REPO}/actions/runs/{run_id}/artifacts?per_page=100&name={name}"), name, run)
-    want = printed_digest(api, run_id, name)
+    want, missing = printed_digest(api, run_id, name)
     api_digest = art.get("digest")
     if api_digest and api_digest.split(":", 1)[-1] != want:
         raise Refused("digest_mismatch", f"the run printed {want}, the API records {api_digest}")
+    if missing:
+        if not api_digest:
+            raise Refused("log_missing", f"job(s) {', '.join(missing)} of run {run_id} have no log and the API "
+                          "records no digest for the artifact, so a conflicting printed digest cannot be ruled out")
+        log(f"warning: job(s) {', '.join(missing)} of run {run_id} have no log; accepted because the API's "
+            f"digest for {name} equals the printed one")
     data = api.raw(f"repos/{REPO}/actions/artifacts/{art['id']}/zip")
     have = hashlib.sha256(data).hexdigest()
     if have != want:
@@ -334,7 +364,8 @@ def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=Non
         raise Refused("zip", f"{type(e).__name__}: {e}")
     return {"run": run_id, "artifact": name, "artifact_id": art["id"], "workflow": run.get("path"),
             "event": run.get("event"), "conclusion": run.get("conclusion"), "head_sha": run.get("head_sha"),
-            "sha256": have, "files": len(hashes), "checked_against_listings": checked, "out": str(out)}
+            "sha256": have, "files": len(hashes), "checked_against_listings": checked, "out": str(out),
+            "jobs_without_log": missing}
 
 
 def main(argv=None) -> int:

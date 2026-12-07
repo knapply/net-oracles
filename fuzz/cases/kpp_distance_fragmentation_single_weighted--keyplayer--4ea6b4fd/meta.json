@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case kpp_distance_fragmentation_single_weighted--keyplayer--4ea6b4fd"
+}

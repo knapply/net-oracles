@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "girvan_newman",
+ "group": "C24",
+ "tool": "networkx"
+}

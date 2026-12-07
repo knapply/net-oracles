@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case bb_disparity--backbone--c090f3ea"
+}
