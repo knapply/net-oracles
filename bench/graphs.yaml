@@ -30,9 +30,35 @@ graphs:
   urand20: {family: urand, scale: 20}
   kron22:  {family: kron,  scale: 22}
   urand22: {family: urand, scale: 22}
+  # Directed graphs (the edge file's directed flag is set; rounds.py sends it in `load`). dgnm: exactly
+  # 8 x 2^S distinct arcs, uniform over ordered pairs; dkron: R-MAT pairs read as arcs (no symmetrizing).
+  dgnm8:   {family: dgnm,  scale: 8}
+  dkron8:  {family: dkron, scale: 8}
+  dgnm10:  {family: dgnm,  scale: 10}
+  dkron10: {family: dkron, scale: 10}
+  dgnm12:  {family: dgnm,  scale: 12}
+  dkron12: {family: dkron, scale: 12}
+  dgnm14:  {family: dgnm,  scale: 14}
+  dkron14: {family: dkron, scale: 14}
+  dgnm16:  {family: dgnm,  scale: 16}
+  dkron16: {family: dkron, scale: 16}
+  dgnm18:  {family: dgnm,  scale: 18}
+  dkron18: {family: dkron, scale: 18}
+  dgnm20:  {family: dgnm,  scale: 20}
+  dkron20: {family: dkron, scale: 20}
+  dgnm22:  {family: dgnm,  scale: 22}
+  dkron22: {family: dkron, scale: 22}
   # A download: pin sha256 of the file as served (run.py prints it with --allow-unpinned).
+  # Downloads are fetched at run time and never redistributed; `python3 bench/graphs.py downloads`
+  # prints the sha256 of each (the bench workflow's selftest job runs it).
   ca-grqc:
-    download: {url: "https://snap.stanford.edu/data/ca-GrQc.txt.gz", sha256: "", directed: false}
+    download: {url: "https://snap.stanford.edu/data/ca-GrQc.txt.gz", sha256: "a254442cdf5d684712578b630c2e0d7543518ab154ef2341cabb607572ce7230", directed: false}
+  # Netzschleuder matpower/case_SyntheticUSA (synthetic US power grid, 104,121 branches); the archive's
+  # edges.csv. Directed as the source publishes it: each branch from its "from" bus to its "to" bus
+  # (parallel branches become one arc here). Netzschleuder states no licence for its data sets.
+  syntheticusa:
+    download: {url: "https://networks.skewed.de/net/matpower/files/case_SyntheticUSA.csv.zip",
+               sha256: "191edc0ba5909fa3ed78dd182af71d3c19600dc2cc6153f2aef6fb410d598c21", directed: true}
 
   # Model fits (measures.yaml: models). Datasets come from R packages (data/export_statnet.R).
   florentine: {family: rdata, dataset: flomarriage, model: florentine}
@@ -59,6 +85,7 @@ suites:
   ladder-mid:    {tag: size-ladder,  budget: 240,  graphs: [kron16, urand16, road16, kron18, urand18, road18]}
   ladder-full:   {tag: size-ladder,  budget: 240,  graphs: [kron12, urand12, road12, lfr12, kron14, urand14, road14, lfr14,
                                                            kron16, urand16, road16, lfr16, kron18, urand18, road18, lfr18]}
+  directed-small: {tag: directed,   budget: 60,   graphs: [dgnm8, dkron8, dgnm10, dkron10]}
   gap-reduced:   {tag: gap-kernels,  budget: 120,  graphs: [kron20, urand20]}
   gap-full:      {tag: gap-kernels,  budget: 600,  graphs: [kron22, urand22]}
   # Statistical-model suites: `measures` and `tools` replace the defaults (all measures, all adapters).
@@ -73,11 +100,13 @@ suites:
 # every tool runs inside one job on the same machine, interleaved in rounds. Sized so that a job fits
 # a GitHub-hosted runner (4 cores, 16 GB, 6-hour job limit); budget is seconds per call.
 groups:
-  g12: {budget: 60, graphs: [kron12, urand12, road12, lfr12]}
-  g14: {budget: 60, graphs: [kron14, urand14, road14, lfr14]}
-  g16: {budget: 60, graphs: [kron16, urand16, road16, lfr16]}
-  g18: {budget: 60, graphs: [kron18, urand18, road18]}
+  g12: {budget: 60, graphs: [kron12, urand12, road12, lfr12, dgnm12, dkron12]}
+  g14: {budget: 60, graphs: [kron14, urand14, road14, lfr14, dgnm14, dkron14]}
+  g16: {budget: 60, graphs: [kron16, urand16, road16, lfr16, dgnm16, dkron16]}
+  g18: {budget: 60, graphs: [kron18, urand18, road18, dgnm18, dkron18]}
+  # small directed graphs: every tool within its size gates (sna's triad census and closeness grow with n^3 and n^2)
+  d8: {budget: 60, graphs: [dgnm8, dkron8, dgnm10, dkron10]}
   # statistical-model tools (R): fits on the datasets and the small size ladder; A/A pair on `network`
   statnet: {budget: 240, tools: [network, ergm, latentnet, tergm, rsiena], aa: network,
             graphs: [florentine, mesa, lazega, sampson, s50, gnm50, gnm100, gnm200]}
-  plants: {budget: 30, graphs: [road8]}
+  plants: {budget: 30, graphs: [road8, dkron8]}

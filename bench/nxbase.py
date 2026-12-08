@@ -1,7 +1,7 @@
 """NetworkX measure calls, shared by the NetworkX adapters (plain and backends)."""
 import os
 
-from common import Adapter, sig, vec
+from common import MAN, Adapter, census_digest, closeness_digest, sig, vec
 
 
 class NetworkXBase(Adapter):
@@ -32,9 +32,19 @@ class NetworkXBase(Adapter):
                             if not self.backend else
                             (lambda G, c: (lambda r: lambda: {"sum_sampled": sig(sum(r.values()))})(
                                 nx.betweenness_centrality(G, k=len(c.sources), seed=1, **kw)))),
-            "closeness": lambda G, c: (lambda r: lambda: vec(r.values()))(nx.closeness_centrality(G, **kw)),
+            # NetworkX's closeness of u uses the distances towards u (in-arcs) on a directed graph: the reversed
+            # view (no copy) gives the distances from u along out-arcs, the direction every tool is pinned to
+            "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r[v] for v in range(c.n)))(
+                nx.closeness_centrality(nx.reverse_view(G) if c.directed else G, **kw)),
+            "triad_census": self._triad_census,
         }
         self.calls = {k: f for k, f in calls.items() if self.measures is None or k in self.measures}
+
+    def _triad_census(self, G, c):
+        if not c.directed:
+            raise NotImplementedError("triadic_census is defined for directed graphs only")
+        r = self.nx.triadic_census(G)
+        return lambda: census_digest(r[k] for k in MAN)  # a dict keyed by MAN name, read by name
 
     def version(self):
         if not self.backend:

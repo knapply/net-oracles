@@ -66,14 +66,15 @@ def write_edges(path, n, directed, u, v):
     os.replace(tmp, path)
 
 
-def pick_sources(edges, n, seed, k=16, graph_path=None):
-    """k search sources among nodes with at least one edge, drawn once per graph (seeded
-    by the graph name, so every tool uses the same ones; the runner writes them to
-    PATH.sources so that adapters in other languages read the same list)."""
+def pick_sources(edges, n, seed, k=16, graph_path=None, directed=False):
+    """k search sources among nodes with at least one edge (on a directed graph, at least one
+    out-arc, so that no search starts at a sink), drawn once per graph (seeded by the graph name,
+    so every tool uses the same ones; the runner writes them to PATH.sources so that adapters in
+    other languages read the same list)."""
     import numpy as np
     if graph_path and os.path.exists(graph_path + ".sources"):  # written by the runner, read by every language
         return [int(x) for x in open(graph_path + ".sources").read().split()]
-    live = np.flatnonzero(np.bincount(edges.ravel(), minlength=n))
+    live = np.flatnonzero(np.bincount(edges[:, 0] if directed else edges.ravel(), minlength=n))
     rng = random.Random(seed)
     return sorted(int(live[i]) for i in rng.sample(range(len(live)), min(k, len(live))))
 
@@ -123,6 +124,27 @@ def vec(values):
     return {"sum": sig(sum(vals)), "max": sig(max(vals)) if vals else 0.0}
 
 
+def closeness_digest(values):
+    """vec() plus the proof of the search direction: `unreached`, the number of nodes whose closeness is
+    0 or undefined (nodes that reach no other node: on a directed graph searched along out-arcs, the
+    nodes without out-arcs; isolated nodes when undirected), and `unreached_id_sum`, the sum of their ids."""
+    vals = [float(x) for x in values]
+    dead = [i for i, x in enumerate(vals) if not math.isfinite(x) or x == 0]
+    return vec(vals) | {"unreached": len(dead), "unreached_id_sum": sum(dead)}
+
+
+# Holland and Leinhardt's 16 triad types in MAN order (the order of measures.yaml triad_census).
+MAN = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
+
+
+def census_digest(counts):
+    """Digest of a triad census given in MAN order: the 16 exact counts, their total, and a short hash."""
+    c = [int(x) for x in counts]
+    if len(c) != 16:
+        raise ValueError(f"a triad census has 16 counts, got {len(c)}")
+    return {"census": c, "triads": sum(c), "census_sha": hashlib.sha256(",".join(map(str, c)).encode()).hexdigest()[:16]}
+
+
 # ---- driver -------------------------------------------------------------------
 
 class Context:
@@ -159,12 +181,19 @@ def report(a, args, extra):
     print(json.dumps(row), flush=True)
 
 
-def degree_proof(edges, n):
+def degree_proof(edges, n, directed=False):
     """Proof that the right graph was read: node and edge counts and the sum of squared degrees
-    (every endpoint counted). bench/session.py computes the same from the file."""
+    (every endpoint counted); on a directed graph also the direction flag and the sum of squared
+    out-degrees (`out_sq`, which a reversed or symmetrized graph does not match). bench/session.py
+    computes the same from the file."""
     import numpy as np
-    d = np.bincount(np.asarray(edges).ravel(), minlength=n).astype(np.int64) if len(edges) else np.zeros(n, dtype=np.int64)
-    return {"n": int(n), "m": int(len(edges)), "deg_sq": int((d * d).sum()), "deg_max": int(d.max()) if n else 0}
+    e = np.asarray(edges)
+    d = np.bincount(e.ravel(), minlength=n).astype(np.int64) if len(e) else np.zeros(n, dtype=np.int64)
+    out = {"n": int(n), "m": int(len(e)), "deg_sq": int((d * d).sum()), "deg_max": int(d.max()) if n else 0, "directed": bool(directed)}
+    if directed:
+        o = np.bincount(e[:, 0], minlength=n).astype(np.int64) if len(e) else np.zeros(n, dtype=np.int64)
+        out["out_sq"] = int((o * o).sum())
+    return out
 
 
 def digest_of(r):
@@ -193,7 +222,7 @@ def session(cls, stdin=None, stdout=None):
             elif op == "load":
                 used = a.threads(int(req.get("threads") or 0))
                 n, directed, edges = read_edges(req["path"])
-                proof = degree_proof(edges, n)
+                proof = degree_proof(edges, n, directed)
                 ctx = Context(n, directed, edges, pick_sources(edges, n, os.path.basename(req["path"]), graph_path=req["path"]), used)
                 gc.collect()
                 base = rss_mb()

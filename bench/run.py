@@ -194,7 +194,7 @@ def main():
     for gname in suite["graphs"]:
         spec = gr["graphs"][gname]
         path = G.materialize(gname, spec, gr["seed"], a.cache, a.allow_unpinned)
-        nodes, _ = G.common.read_header(path)
+        nodes, directed = G.common.read_header(path)
         edges = (os.path.getsize(path) - 24) // 8
         model = meas.get("models", {}).get(spec.get("model")) if spec.get("model") else None
         if model:
@@ -206,9 +206,15 @@ def main():
                 m = meas["measures"][mid]
                 if bool(m.get("model")) != bool(model) or (model and mid not in model.get("tasks", [])):
                     continue  # model tasks run on model graphs only, and the other way round
+                if m.get("applies_to", "any") == "directed" and not directed:
+                    continue
                 lim = meas.get("limits", {})
                 if edges > lim.get("max_edges", {}).get(tool, float("inf")):
                     continue
+                if mid == "triad_census":
+                    gate = lim.get("triad_census_max_nodes", {})
+                    if nodes > gate.get(tool, gate.get("default", float("inf"))):
+                        continue
                 if mid == "closeness":
                     gate = lim["closeness_max_nodes_times_edges"]
                     if nodes * edges > gate.get(tool, gate["default"]):

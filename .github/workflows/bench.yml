@@ -3,12 +3,16 @@ name: bench
 # Timings of other tools on GitHub-hosted runners (shared hardware: hosted-runner timings with
 # intervals, never a defended scoreboard; bench/README.md, data/benchmarks/method.md).
 #
-# - selftest: the timing-truth plants (clock, threads, unequal work), the example candidate on the
-#   session protocol, the tools-only export and outside adapters (bench/selftest.py).
+# - selftest: the unit tests (bench/tests), the timing-truth plants (clock, threads, unequal work,
+#   direction), the example candidate on the session protocol, the tools-only export and outside
+#   adapters (bench/selftest.py), the oracle check of the installed tools (bench/oracle.py) and the
+#   sha256 of every download (bench/graphs.py downloads).
 # - smoke: one job per tool; fails loudly when the tool does not install or a documented measure
 #   does not come out ok, through run.py and through the session protocol (bench/smoke.py).
-# - group: one job per graph group and replicate; every tool in the same job, interleaved in rotated
-#   rounds with an A/A pair (bench/rounds.py). Separate replicates run on separate machines.
+# - group: one job per graph group and replicate; first the oracle check on small directed graphs
+#   (bench/oracle.py: triad census against a brute-force census, closeness direction), then every tool
+#   in the same job, interleaved in rotated rounds with an A/A pair (bench/rounds.py). Separate
+#   replicates run on separate machines.
 # - publish: ratios with bootstrap intervals, the A/A widths and the page (bench/verdict.py), as an
 #   artifact; on main the rows and the page are committed.
 on:
@@ -18,7 +22,7 @@ on:
     inputs:
       groups:
         description: "Graph groups (JSON list), from bench/graphs.yaml groups"
-        default: '["g12", "g14", "g16", "g18", "statnet"]'
+        default: '["d8", "g12", "g14", "g16", "g18", "statnet"]'
       replicates:
         description: "Replicate jobs per group (JSON list of labels)"
         default: '["r1", "r2", "r3"]'
@@ -53,10 +57,16 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: bash bench/install.sh networkx pyigraph
+      - name: Unit tests (direction, triad census digest)
+        run: python -m unittest discover -s bench/tests -v
       - name: Adapters against measures.yaml
         run: python bench/run.py --check
       - name: Timing-truth plants, example candidate, A/A, export
         run: python bench/selftest.py --keep selftest-out
+      - name: Oracle check (triad census, closeness direction) of the installed tools
+        run: python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph --candidate bench/example_candidate --require
+      - name: Downloads (sha256 against the pins)
+        run: python bench/graphs.py downloads --cache "$BENCH_CACHE"
       - uses: actions/upload-artifact@v5
         id: upload
         if: always()
@@ -130,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ fromJSON(github.event_name == 'push' && '["g12"]' || github.event.inputs.groups || '["g12", "g14", "g16", "g18", "statnet"]') }}
+        group: ${{ fromJSON(github.event_name == 'push' && '["d8", "g12"]' || github.event.inputs.groups || '["d8", "g12", "g14", "g16", "g18", "statnet"]') }}
         replicate: ${{ fromJSON(github.event_name == 'push' && '["r1"]' || github.event.inputs.replicates || '["r1", "r2", "r3"]') }}
     steps:
       - uses: actions/checkout@v5
@@ -155,6 +165,12 @@ jobs:
             bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel igraph sna
             "$MAMBA_ROOT_PREFIX/envs/gt/bin/python" -c "import graph_tool; print('graph-tool', graph_tool.__version__)"
           fi
+      - name: Oracle first (triad census against a brute-force census, closeness direction)
+        if: ${{ matrix.group != 'statnet' }}
+        run: |
+          export GRAPH_TOOL_PY="${MAMBA_ROOT_PREFIX:-/none}/envs/gt/bin/python"
+          python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph,networkit,graphtool,igraph,sna \
+            --candidate bench/example_candidate --require
       - name: Interleaved rounds
         run: |
           export GRAPH_TOOL_PY="${MAMBA_ROOT_PREFIX:-/none}/envs/gt/bin/python"

@@ -96,7 +96,7 @@ def session():
                 if not os.path.exists(graph + ".sg"):
                     prepare(graph)
                 n, directed, edges = common.read_edges(graph)
-                resp |= {"threads": threads, "seconds": []} | common.degree_proof(edges, n)
+                resp |= {"threads": threads, "seconds": []} | common.degree_proof(edges, n, directed)
             except Exception as e:
                 resp |= {"ok": False, "status": "error", "note": f"{type(e).__name__}: {str(e)[:200]}"}
         elif op == "call":

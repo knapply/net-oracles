@@ -18,6 +18,11 @@ DESCRIPTION = {
     "urand": "uniform random pairs (edge factor 8), 2^{scale} nodes, seed {seed}; self-loops and duplicates "
              "dropped, undirected, node ids randomly permuted",
     "road": "square lattice {side}x{side} with 10% of edges removed at random, seed {seed}; node ids randomly permuted",
+    "dkron": "directed R-MAT (Graph500 parameters a=0.57, b=0.19, c=0.19; edge factor 16), 2^{scale} nodes, seed {seed}; "
+             "each generated pair is an arc from its first to its second node; self-loops and duplicate arcs dropped, "
+             "node ids randomly permuted",
+    "dgnm": "directed G(n, m): exactly {arcs} distinct arcs drawn uniformly from the n(n-1) ordered pairs of 2^{scale} "
+            "nodes (edge factor 8), seed {seed}; node ids randomly permuted",
     "lfr": "LFR benchmark (NetworKit LFRGenerator), 2^{scale} nodes, average degree 20, degree exponent 2.5, "
            "community sizes exponent 1.5, mixing 0.3, seed {seed}",
 }
@@ -34,12 +39,39 @@ def simple_undirected(n, a, b, rng):
     return perm[key // n], perm[key % n]
 
 
+def simple_directed(n, a, b, rng):
+    """Drop self-loops and duplicate arcs (a -> b and b -> a are different arcs), permute node ids."""
+    import numpy as np
+    keep = a != b
+    a, b = a[keep].astype(np.int64), b[keep].astype(np.int64)
+    key = np.unique(a * n + b)
+    perm = rng.permutation(n)
+    return perm[key // n], perm[key % n]
+
+
+def gnm_directed(n, m, rng):
+    """Exactly m distinct arcs, uniform over the n(n-1) ordered pairs without self-loops (sorted by key)."""
+    import numpy as np
+    if m > n * (n - 1):
+        raise ValueError("more arcs than ordered pairs")
+    key = np.zeros(0, dtype=np.int64)
+    while len(key) < m:
+        a, b = rng.integers(0, n, 2 * (m - len(key)) + 16), rng.integers(0, n, 2 * (m - len(key)) + 16)
+        k = (a * n + b)[a != b]
+        _, first = np.unique(k, return_index=True)  # first occurrence of each new key, in draw order
+        new = k[np.sort(first)]
+        new = new[~np.isin(new, key)]
+        key = np.concatenate([key, new[:m - len(key)]])
+    return key // n, key % n
+
+
 def generate(family: str, scale: int, seed: int, path: str) -> dict:
     """Write the generated graph to `path`; returns its description."""
     import numpy as np
     rng = np.random.Generator(np.random.PCG64(seed))
     fmt = {"scale": scale, "seed": seed}
-    if family == "kron":
+    directed = family in ("dkron", "dgnm")
+    if family in ("kron", "dkron"):
         n, m = 1 << scale, 16 << scale
         a = np.zeros(m, dtype=np.int64)
         b = np.zeros(m, dtype=np.int64)
@@ -49,10 +81,16 @@ def generate(family: str, scale: int, seed: int, path: str) -> dict:
             jb = r2 < np.where(ib, 0.05 / 0.24, 0.19 / 0.76)  # b or d quadrant: target bit set
             a |= ib.astype(np.int64) << bit
             b |= jb.astype(np.int64) << bit
-        u, v = simple_undirected(n, a, b, rng)
+        u, v = (simple_directed if directed else simple_undirected)(n, a, b, rng)
     elif family == "urand":
         n, m = 1 << scale, 8 << scale
         u, v = simple_undirected(n, rng.integers(0, n, m), rng.integers(0, n, m), rng)
+    elif family == "dgnm":
+        n, m = 1 << scale, 8 << scale
+        fmt["arcs"] = m
+        a, b = gnm_directed(n, m, rng)
+        perm = rng.permutation(n)
+        u, v = perm[a], perm[b]
     elif family == "road":
         side = 1 << (scale // 2)
         n = side * side
@@ -79,8 +117,8 @@ def generate(family: str, scale: int, seed: int, path: str) -> dict:
         u, v = simple_undirected(n, e[:, 0], e[:, 1], rng)
     else:
         raise ValueError("unknown family " + family)
-    common.write_edges(path, n, False, u, v)
-    return {"nodes": int(n), "edges": int(len(u)), "directed": False, "source": DESCRIPTION[family].format(**fmt)}
+    common.write_edges(path, n, directed, u, v)
+    return {"nodes": int(n), "edges": int(len(u)), "directed": directed, "source": DESCRIPTION[family].format(**fmt)}
 
 
 def sha256(path: str) -> str:
@@ -91,12 +129,10 @@ def sha256(path: str) -> str:
     return h.hexdigest()
 
 
-def download(spec: dict, path: str, allow_unpinned: bool = False) -> dict:
-    """Fetch spec['url'], check spec['sha256'], and convert the edge list (text, one 'u v' per
-    line, '#' comments, ids renumbered densely; undirected unless spec['directed']) to `path`."""
-    import numpy as np
-    raw = path + ".download"
+def fetch(spec: dict, raw: str, allow_unpinned: bool = False) -> str:
+    """Fetch spec['url'] to `raw` (once) and check it against spec['sha256']; returns the sha256 of the file."""
     if not os.path.exists(raw):
+        os.makedirs(os.path.dirname(os.path.abspath(raw)), exist_ok=True)
         with urllib.request.urlopen(spec["url"], timeout=600) as r, open(raw + ".part", "wb") as f:
             shutil.copyfileobj(r, f, 1 << 20)
         os.replace(raw + ".part", raw)
@@ -107,9 +143,32 @@ def download(spec: dict, path: str, allow_unpinned: bool = False) -> dict:
             os.remove(raw)
             raise RuntimeError(f"sha256 of {spec['url']} is {got}, expected {want or '(none pinned)'}")
         print(f"unpinned download {spec['url']}: sha256 {got}", file=sys.stderr)
-    op = gzip.open if spec["url"].endswith(".gz") else open
+    return got
+
+
+def edge_lines(spec: dict, raw: str):
+    """Text lines of the edge list in the downloaded file: plain, gzip, or one member of a zip archive
+    (spec['member'], default edges.csv, as Netzschleuder's .csv.zip files hold it)."""
+    import io
+    import zipfile
+    url = spec["url"]
+    if url.endswith(".zip"):
+        with zipfile.ZipFile(raw) as z, z.open(spec.get("member", "edges.csv")) as f:
+            yield from io.TextIOWrapper(f, encoding="utf-8")
+        return
+    op = gzip.open if url.endswith(".gz") else open
     with op(raw, "rt") as f:
-        rows = [tuple(map(int, ln.split()[:2])) for ln in f if ln.strip() and not ln.startswith(("#", "%"))]
+        yield from f
+
+
+def download(spec: dict, path: str, allow_unpinned: bool = False) -> dict:
+    """Fetch spec['url'], check spec['sha256'], and convert the edge list (text, one 'u v' or 'u,v,...'
+    per line, '#' and '%' comments, ids renumbered densely; undirected unless spec['directed']) to `path`."""
+    import numpy as np
+    raw = path + ".download"
+    got = fetch(spec, raw, allow_unpinned)
+    rows = [tuple(map(int, re.split(r"[\s,]+", ln.strip())[:2])) for ln in edge_lines(spec, raw)
+            if ln.strip() and not ln.startswith(("#", "%"))]
     arr = np.array(rows, dtype=np.int64)
     ids, inv = np.unique(arr, return_inverse=True)
     arr = inv.reshape(-1, 2)
@@ -172,8 +231,60 @@ def materialize(name: str, spec: dict, seed: int, cache: str, allow_unpinned: bo
         with open(path + ".txt", "w") as f:
             f.write(info["source"] + "\n")
     if not os.path.exists(path + ".sources"):
-        n, _, edges = common.read_edges(path)
-        src = common.pick_sources(edges, n, os.path.basename(path))
+        n, directed, edges = common.read_edges(path)
+        src = common.pick_sources(edges, n, os.path.basename(path), directed=directed)
         with open(path + ".sources", "w") as f:
             f.write("\n".join(map(str, src)) + "\n")
     return path
+
+
+def check_downloads(argv=None) -> int:
+    """Fetch every download of graphs.yaml and print its sha256 against the pin (the bench workflow runs
+    this): a pinned file that differs fails; an unpinned file or an unreachable host is a warning."""
+    import argparse
+    import yaml
+    ap = argparse.ArgumentParser(prog="graphs.py downloads")
+    ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
+    a = ap.parse_args(argv)
+    gr = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "graphs.yaml")))
+    bad = 0
+    for name, spec in gr["graphs"].items():
+        if "download" not in spec:
+            continue
+        d = spec["download"]
+        raw = os.path.join(a.cache, "downloads", name + ".edges.download")  # the raw file download() reads
+        try:
+            got = fetch(d, raw, allow_unpinned=True)
+        except RuntimeError as e:
+            print(f"::error title=bench download {name}::{e}", flush=True)
+            bad += 1
+            continue
+        except OSError as e:
+            print(f"::warning title=bench download {name}::not fetched ({type(e).__name__}: {e})", flush=True)
+            continue
+        state = "pinned" if d.get("sha256") == got else "UNPINNED"
+        print(f"download {name}: sha256 {got} ({state}), {os.path.getsize(raw)} bytes, {d['url']}", flush=True)
+        if state == "UNPINNED":
+            print(f"::warning title=bench download {name}::unpinned, sha256 {got}", flush=True)
+        if d["url"].endswith(".zip"):
+            import zipfile
+            with zipfile.ZipFile(raw) as z:
+                print(f"  members: {', '.join(z.namelist())}")
+                for member in ("gprops.csv",):
+                    if member in z.namelist():
+                        print("  " + z.read(member).decode("utf-8", "replace")[:600].replace("\n", "\n  "))
+        lines = 0
+        for ln in edge_lines(d, raw):
+            if lines < 3:
+                print("  " + ln.rstrip()[:120])
+            lines += 1
+        print(f"  {lines} lines in the edge list")
+        info = download(d, os.path.join(a.cache, "downloads", name + ".edges"), allow_unpinned=True)  # the conversion runs too
+        print(f"  edge file: {info['nodes']} nodes, {info['edges']} {'arcs' if info['directed'] else 'edges'}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["downloads"]:
+        sys.exit(check_downloads(sys.argv[2:]))
+    sys.exit("usage: graphs.py downloads [--cache DIR]")

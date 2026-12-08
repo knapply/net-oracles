@@ -15,7 +15,7 @@ import sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GRAPHS = "kron8,road8,urand8"
+GRAPHS = "kron8,road8,urand8,dgnm8,dkron8"  # two directed graphs: direction handling and the triad census
 # statistical-model tools: the graphs whose model lists their tasks (graphs.yaml, measures.yaml models)
 MODEL_GRAPHS = {"network": "florentine,gnm50", "ergm": "florentine,gnm50", "latentnet": "florentine",
                 "tergm": "sampson", "rsiena": "s50"}
