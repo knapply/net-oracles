@@ -48,7 +48,7 @@ Measure id: `nxs_colliders`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-nxs_colliders-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/nxs\_colliders\_order, complete5\_dir/nxs\_v\_structures\_order, cycle7\_dir/nxs\_colliders\_order, cycle7\_dir/nxs\_v\_structures\_order, empty/nxs\_colliders\_order, empty/nxs\_v\_structures\_order and 12 more.
+- <a id="why-nxs_colliders-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/nxs\_colliders\_order, complete5\_dir/nxs\_v\_structures\_order, cycle7\_dir/nxs\_colliders\_order, cycle7\_dir/nxs\_v\_structures\_order, empty/nxs\_colliders\_order, empty/nxs\_v\_structures\_order and 12 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

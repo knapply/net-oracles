@@ -88,7 +88,7 @@ Measure id: `layout_stress_quality`. Original family: Layout.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-layout_stress_quality-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/layout\_stress\_vs\_kamada\_kawai, complete6/layout\_stress\_vs\_kamada\_kawai, cycle7\_dir/layout\_stress\_vs\_kamada\_kawai, davis\_twomode/layout\_stress\_vs\_kamada\_kawai, empty/layout\_stress\_vs\_kamada\_kawai, florentine/layout\_stress\_vs\_kamada\_kawai and 29 more.
+- <a id="why-layout_stress_quality-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/layout\_stress\_vs\_kamada\_kawai, complete6/layout\_stress\_vs\_kamada\_kawai, cycle7\_dir/layout\_stress\_vs\_kamada\_kawai, davis\_twomode/layout\_stress\_vs\_kamada\_kawai, empty/layout\_stress\_vs\_kamada\_kawai, florentine/layout\_stress\_vs\_kamada\_kawai and 29 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -180,7 +180,7 @@ Measure id: `layout_stress`. Original family: Layout.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-layout_stress-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No manifest entry of the pack compares this tool's value for the measure.
+- <a id="why-layout_stress-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No manifest entry of the pack compares this tool's value for the measure.
 - <a id="why-layout_stress-graphlayouts"></a>**[graphlayouts](../../tools/graphlayouts.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. graphlayouts (1.2.5) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of graphlayouts 1.2.5: help topics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_graphlayouts](../../references.html#tool_graphlayouts)

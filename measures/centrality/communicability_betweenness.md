@@ -50,7 +50,7 @@ Measure id: `cx_communicability_betweenness`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_communicability_betweenness-centiserve"></a>**[centiserve](../../tools/centiserve.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for centiserve: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. The manifest documents a difference on gnp\_und\_sparse/cx\_cbc, multi\_loops\_und/cx\_cbc and two\_triangles\_isolate/cx\_cbc, and no other side judges it there; it agrees on 15 units.
+- <a id="why-cx_communicability_betweenness-centiserve"></a>**[centiserve](../../tools/centiserve.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for centiserve: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on gnp\_und\_sparse/cx\_cbc, multi\_loops\_und/cx\_cbc and two\_triangles\_isolate/cx\_cbc, and no other side judges it there; it agrees on 15 units.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

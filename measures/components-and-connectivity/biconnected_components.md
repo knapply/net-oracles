@@ -74,7 +74,7 @@ Measure id: `nxo_biconnected`. Original family: Components and connectivity.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-nxo_biconnected-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete6/nxo\_biconnected, davis\_twomode/nxo\_biconnected, florentine/nxo\_biconnected, gnp\_und\_dense/nxo\_biconnected, gnp\_und\_sparse/nxo\_biconnected, karate/nxo\_biconnected and 12 more.
+- <a id="why-nxo_biconnected-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete6/nxo\_biconnected, davis\_twomode/nxo\_biconnected, florentine/nxo\_biconnected, gnp\_und\_dense/nxo\_biconnected, gnp\_und\_sparse/nxo\_biconnected, karate/nxo\_biconnected and 12 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
