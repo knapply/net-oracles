@@ -435,11 +435,13 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="tool_manynet"></a>`tool_manynet` (n.d.) manynet: Many Ways to Make, Manipulate, Map, Mark and Measure Networks. https://cran.r-project.org/package=manynet
 - <a id="tool_misssbm"></a>`tool_misssbm` (n.d.) missSBM: Handling Missing Data in Stochastic Block Models. https://cran.r-project.org/package=missSBM
 - <a id="tool_netseg"></a>`tool_netseg` (n.d.) netseg: Measures of Network Segregation. https://cran.r-project.org/package=netseg
+- <a id="tool_network"></a>`tool_network` (n.d.) network: classes for relational data. https://cran.r-project.org/package=network
 - <a id="tool_nxparallel"></a>`tool_nxparallel` (n.d.) nx-parallel: a NetworkX backend that uses joblib for parallelization. https://github.com/networkx/nx-parallel
 - <a id="tool_rustworkx"></a>`tool_rustworkx` (n.d.) rustworkx. https://github.com/Qiskit/rustworkx
 - <a id="tool_s2"></a>`tool_s2` (n.d.) s2: Spherical Geometry Operators Using the S2 Geometry Library. https://cran.r-project.org/package=s2
 - <a id="tool_signnet"></a>`tool_signnet` (n.d.) signnet: Methods to Analyse Signed Networks. https://cran.r-project.org/package=signnet
 - <a id="tool_sknetwork"></a>`tool_sknetwork` (n.d.) scikit-network: Graph Analysis in Python. https://github.com/sknetwork-team/scikit-network
+- <a id="tool_tergm"></a>`tool_tergm` (n.d.) tergm: fit, simulate and diagnose models for network evolution based on exponential-family random graph models. https://cran.r-project.org/package=tergm
 - <a id="torgerson1952multidimensional"></a>`torgerson1952multidimensional` Torgerson, W.S. (1952) Multidimensional scaling: I. Theory and method. \*Psychometrika\*, 17(4), 401–419. doi:10.1007/BF02288916
 - <a id="traag2009community"></a>`traag2009community` Traag, V.A.; Bruggeman, J. (2009) Community Detection in Networks with Positive and Negative Links. \*Physical Review E\*, 80(3), 036115. doi:10.1103/PhysRevE.80.036115
 - <a id="traag2011narrow"></a>`traag2011narrow` Traag, V.A.; Van Dooren, P.; Nesterov, Y. (2011) Narrow Scope for Resolution-Limit-Free Community Detection. \*Physical Review E\*, 84(1), 016114. doi:10.1103/PhysRevE.84.016114
