@@ -267,6 +267,79 @@ class SideFileTests(Tmp):
         self.assertEqual(bits(parts["values"]), bits([float(i) for i in range(20)] + EDGE))
         self.assertFalse(os.path.exists(fetch["file"]))
 
+    def refused(self, path, n, what):
+        ex = self.executor()
+        t0 = time.monotonic()
+        with self.assertRaises(rm.CellFail) as cm:
+            ex._values({"ok": True, "len": n, "file": path}, path)
+        self.assertEqual(cm.exception.status, Status.garbage)
+        self.assertIn(what, cm.exception.detail)
+        self.assertLess(time.monotonic() - t0, 5)
+
+    def test_fifo_fails_fast(self):
+        path = os.path.join(self.tmp, "v.bin")
+        os.mkfifo(path)                                          # no writer: a blocking open would hang
+        self.refused(path, 4, "not a regular file")
+
+    def test_link_refused(self):
+        path = os.path.join(self.tmp, "v.bin")
+        os.symlink("/dev/zero", path)
+        self.refused(path, 4, "unreadable")
+        real = os.path.join(self.tmp, "real.bin")
+        self.write(real, [1.0, 2.0])
+        os.unlink(path)
+        os.symlink(real, path)                                   # a link to a good file is refused too
+        self.refused(path, 2, "unreadable")
+
+    def test_wrong_size_refused(self):
+        path = os.path.join(self.tmp, "v.bin")
+        self.write(path, [1.0, 2.0, 3.0])
+        self.refused(path, 4, "holds 24 bytes, expected 32")
+        with open(path, "wb") as f:
+            f.write(b"\0" * 33)
+        self.refused(path, 4, "holds 33 bytes, expected 32")
+
+    def test_offered_path_cleared_after_every_fetch(self):
+        """A file the adapter left at the offered path is removed even when it answered inline, and
+        so is a link it left there; the target of the link is untouched."""
+        target = os.path.join(self.tmp, "target.bin")
+        self.write(target, [5.0])
+        for leave in ("file", "link"):
+            class Probe:
+                peak_kb = 0
+
+                def rpc(self, req, before_hello=False):
+                    if req["op"] == "call":
+                        return {"ok": True, "inner_s": [0.0], "token": "t", "fn": "f"}, 0.0, 0.0
+                    if leave == "file":
+                        with open(req["file"], "wb") as f:
+                            f.write(b"x" * 8)
+                    else:
+                        os.symlink(target, req["file"])
+                    self.path = req["file"]
+                    return {"ok": True, "len": 2, "values": [1.0, 2.0]}, 0.0, 0.0
+
+            class Cell:
+                entry, settings, loops, key = "e", {}, 1, leave * 16
+            ex = verify.SessionExecutor(config.load(), None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
+                                        emit=lambda s: None, commit="c")
+            probe, parts = Probe(), {"calib": {}}
+            ex._call(probe, Cell(), parts, {})
+            self.assertEqual(list(parts["values"]), [1.0, 2.0])
+            self.assertFalse(os.path.lexists(probe.path), leave)
+        self.assertTrue(os.path.exists(target))
+
+    def test_executor_clears_the_offered_path(self):
+        ex = self.executor()
+        path = os.path.join(self.tmp, "left.bin")
+        self.write(path, [1.0])
+        rm.clear_offered(path)
+        self.assertFalse(os.path.lexists(path))
+        os.mkfifo(path)
+        rm.clear_offered(path)                                   # anything else is left alone
+        self.assertTrue(os.path.lexists(path))
+        rm.clear_offered(os.path.join(self.tmp, "absent.bin"))
+
 
 if __name__ == "__main__":
     unittest.main()
