@@ -695,6 +695,32 @@
   "api_listing": null
  },
  {
+  "id": "network",
+  "name": "network (statnet)",
+  "library": "network",
+  "language": "R",
+  "version_tested": "1.20.0",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://cran.r-project.org/package=network",
+  "citation_key": "tool_network",
+  "role": "benchmarked-only",
+  "how_run": "Called from R; network objects built from and converted to edge-list data frames (benchmark data only).",
+  "api_listing": null
+ },
+ {
+  "id": "tergm",
+  "name": "tergm (statnet)",
+  "library": "tergm",
+  "language": "R",
+  "version_tested": "",
+  "license": "GPL-3.0-only",
+  "homepage": "https://cran.r-project.org/package=tergm",
+  "citation_key": "tool_tergm",
+  "role": "benchmarked-only",
+  "how_run": "Called from R; temporal ERGM fits on network panels (benchmark data only).",
+  "api_listing": null
+ },
+ {
   "id": "definition",
   "name": "Published definition",
   "library": "definition",
