@@ -387,7 +387,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
                     "lane": "verify", "judge": "verify", "overlay": area == refs.OVERLAY_AREA,
                     "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": decl == "undefined",
-                    "limits": {"wall_s": 600.0}})
+                    "limits": {"wall_s": wall_for("small")}})
                 other = os_.get("other_side", spec.get("other_side")) if special in ("ge", "le") else None
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
@@ -533,7 +533,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                     "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
                     "lane": "verify", "judge": "verify", "overlay": False, "sized": True,
                     "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": False,
-                    "limits": {"wall_s": 600.0}})
+                    "limits": {"wall_s": wall_for(g["tier"])}})
                 other = os_.get("other_side", spec.get("other_side")) if special else None
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
@@ -564,6 +564,21 @@ def make_plan(b, host_ctx):
         if m is not None:
             j.ref = m["ref"]
     return plan
+
+
+# The wall limit of one candidate cell, by the tier of its fixture: the small corpus and the mid
+# tier keep 600 s; a large-tier fixture (up to 1,000,000 nodes, sizes/limits.yaml) gets 1800 s, the
+# limit of the comparison step this runner replaced (repeated-trial community quality on a 40,000-node
+# fixture takes about 10 minutes). It is set here from the fixture's tier, never by the candidate (its
+# files have no say in limits), and is bounded: an unknown tier is refused. A cell past it is
+# `timeout`, a named failure, as before.
+WALL_S = {"small": 600.0, "mid": 600.0, "large": 1800.0}
+
+
+def wall_for(tier):
+    if tier not in WALL_S:
+        raise ValueError(f"no wall limit for tier {tier!r}")
+    return WALL_S[tier]
 
 
 # ----------------------------------------------------------------- the executor
@@ -707,11 +722,16 @@ class SessionExecutor(runmod.Executor):
         inner = [float(sum(resp["inner_s"]))]
         token, fn = resp["token"], resp.get("fn")
         child.t0 = time.monotonic()
-        resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": None})
+        # the side file is offered as run.py offers it: a long vector travels as 8 bytes a value
+        # instead of a JSON line (an adapter may still answer inline; the runner reads only this path)
+        fdir = os.path.join(self.out_dir, "fetch")
+        os.makedirs(fdir, exist_ok=True)
+        fpath = os.path.join(fdir, cell.key[:16] + ".bin")
+        resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
         if resp["ok"] is False:
             raise runmod.failure_of("fetch", resp)
         runmod.check_shape("fetch", resp)
-        values = self._values(resp, "")
+        values = self._values(resp, fpath)
         parts["timing"] = {"inner_s": inner, "outer_s": [outer], "cpu_s": [cpu], "fetch_s": fetch_s,
                            "loops": cell.loops, "noop_s": None}
         parts["fn"] = fn
