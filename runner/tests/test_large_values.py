@@ -217,6 +217,7 @@ class SideFileTests(Tmp):
         self.write(path, EDGE)
         vals = ex._values({"ok": True, "len": len(EDGE), "file": path}, path)
         self.assertEqual(bits(vals), bits(EDGE))
+        rm.clear_offered(path)                                   # the fetch's caller clears the path
         self.assertFalse(os.path.exists(path))
 
     def test_side_file_must_be_the_offered_path(self):
@@ -330,7 +331,6 @@ class SideFileTests(Tmp):
         self.assertTrue(os.path.exists(target))
 
     def test_executor_clears_the_offered_path(self):
-        ex = self.executor()
         path = os.path.join(self.tmp, "left.bin")
         self.write(path, [1.0])
         rm.clear_offered(path)

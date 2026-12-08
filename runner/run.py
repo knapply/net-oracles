@@ -14,6 +14,7 @@ import json
 import os
 import select
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -34,6 +35,12 @@ PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
 # a double, its separator, and room for spaces), 800 MB, under 1 GiB with room for the rest of the
 # response (runner/tests/test_large_values.py holds the bound against the packed goldens). A
 # longer vector, or any long one, belongs in the fetch side file (8 bytes a value).
+# Memory: a line at the limit costs the runner about 2.5 GiB while it is parsed (the 1 GiB buffer,
+# then its 1 GiB decoded text, then about 40,000,000 parsed floats at 32 bytes each, 1.3 GB, beside
+# that text; the 8-byte array that is kept after), per cell in flight. The line is not checked
+# against its `len` before parsing: JSON allows any whitespace between values and the fields come
+# in any order, so no byte length can be refused without reading the line, and a byte count is no
+# memory bound either; the limit and the side file are the bounds.
 LINE_BYTES_PER_VALUE = 32
 MAX_LINE = 1 << 30
 READ_CHUNK = 1 << 20
@@ -292,7 +299,8 @@ def failure_of(op, resp):
 def doubles(values):
     """A value vector as array('d') (8 bytes a value), bit for bit: NaN payloads, -0.0, subnormals
     and infinities kept. An array('d') is taken as it is. A float is held as it is; an int only
-    where a double holds it exactly. Anything else (None, a bool, a string, an int a double would
+    where a double holds it exactly (protocol 1, clarified: an integer value above 2^53 that a double
+    does not hold must be sent as a double, or the cell is garbage). Anything else (None, a bool, a string, an int a double would
     round) is refused by its index, never converted."""
     if isinstance(values, array) and values.typecode == "d":
         return values
@@ -311,6 +319,53 @@ def doubles(values):
             raise TypeError(f"value at index {i} is the integer {str(v)[:40]}, which a double does not hold exactly")
         raise TypeError(f"value at index {i} is {type(v).__name__} {str(v)[:40]!r}, not a number")
     return array("d", (float(v) for v in values))
+
+
+def read_side_file(path, n):
+    """The n doubles of a fetch side file, little-endian, bit for bit. Opened without following a
+    link and without blocking (a FIFO or a device at the path fails at once instead of hanging the
+    runner), and read only when it is a regular file of exactly 8 * n bytes, straight into the array
+    (the raw bytes and the array are never held at once)."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as e:
+        raise CellFail(Status.garbage, f"fetch file unreadable: {e.strerror or e} (a link is refused)")
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise CellFail(Status.garbage, "fetch file is not a regular file")
+        if st.st_size != 8 * n:
+            raise CellFail(Status.garbage, f"fetch file holds {st.st_size} bytes, expected {8 * n}")
+        values = array("d", bytes(8)) * n if n else array("d")
+        view = memoryview(values).cast("B")
+        got = 0
+        while got < len(view):
+            k = os.readv(fd, [view[got:]])
+            if k <= 0:
+                raise CellFail(Status.garbage, f"fetch file ended after {got} bytes, expected {8 * n}")
+            got += k
+        view.release()
+    finally:
+        os.close(fd)
+    if sys.byteorder != "little":
+        values.byteswap()
+    return values
+
+
+def clear_offered(path):
+    """Remove what an adapter left at an offered side-file path: a regular file or a link (never
+    what a link points to). Anything else there is left alone; the path is the runner's own."""
+    if not path:
+        return
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return
+    if stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
 def summarize(values):
@@ -603,11 +658,14 @@ class Executor:
         fdir = os.path.join(self.out_dir, "fetch")
         os.makedirs(fdir, exist_ok=True)
         fpath = os.path.join(fdir, cell.key[:16] + ".bin")
-        resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
-        if resp["ok"] is False:
-            raise failure_of("fetch", resp)
-        check_shape("fetch", resp)
-        values = self._values(resp, fpath)
+        try:
+            resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
+            if resp["ok"] is False:
+                raise failure_of("fetch", resp)
+            check_shape("fetch", resp)
+            values = self._values(resp, fpath)
+        finally:
+            clear_offered(fpath)
         if resp.get("quality") is not None and not isinstance(resp["quality"], dict):
             raise CellFail(Status.garbage, "fetch response: quality is not an object")
         noop = parts["calib"].get("noop", {}).get("inner_s")
@@ -665,23 +723,7 @@ class Executor:
             if not fpath or resp["file"] != fpath:
                 raise CellFail(Status.garbage, f"fetch response: file {str(resp['file'])[:120]!r} is not the path "
                                                f"the runner offered")
-            try:
-                with open(resp["file"], "rb") as f:
-                    raw = f.read()
-            except OSError as e:
-                raise CellFail(Status.garbage, f"fetch file unreadable: {e}")
-            finally:
-                try:
-                    os.unlink(resp["file"])
-                except OSError:
-                    pass
-            if len(raw) != 8 * n:
-                raise CellFail(Status.garbage, f"fetch file holds {len(raw)} bytes, expected {8 * n}")
-            values = array("d")
-            values.frombytes(raw)
-            del raw
-            if sys.byteorder != "little":
-                values.byteswap()
+            values = read_side_file(fpath, n)
         else:
             values = resp.pop("values", None)                  # the response keeps no second copy
             if not isinstance(values, list) or len(values) != n:

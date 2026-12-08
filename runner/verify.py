@@ -727,11 +727,14 @@ class SessionExecutor(runmod.Executor):
         fdir = os.path.join(self.out_dir, "fetch")
         os.makedirs(fdir, exist_ok=True)
         fpath = os.path.join(fdir, cell.key[:16] + ".bin")
-        resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
-        if resp["ok"] is False:
-            raise runmod.failure_of("fetch", resp)
-        runmod.check_shape("fetch", resp)
-        values = self._values(resp, fpath)
+        try:
+            resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
+            if resp["ok"] is False:
+                raise runmod.failure_of("fetch", resp)
+            runmod.check_shape("fetch", resp)
+            values = self._values(resp, fpath)
+        finally:
+            runmod.clear_offered(fpath)
         parts["timing"] = {"inner_s": inner, "outer_s": [outer], "cpu_s": [cpu], "fetch_s": fetch_s,
                            "loops": cell.loops, "noop_s": None}
         parts["fn"] = fn

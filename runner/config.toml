@@ -9,7 +9,7 @@ jobs = 2                  # cells running at once (exclusive cells run alone)
 
 [limits]                  # per cell; not part of any key
 wall_s = 600.0            # hard wall limit of one cell, child start to end
-stall_s = 60.0            # no CPU time used for this long while a request is open
+stall_s = 60.0            # no CPU time and no output for this long while a request is open
 mem_mb = 8192             # resident memory of the child's process group
 sample_s = 0.05           # /proc sampling interval
 shutdown_s = 5.0          # wait for a clean exit after the last request
