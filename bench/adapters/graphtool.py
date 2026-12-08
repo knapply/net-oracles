@@ -27,11 +27,20 @@ class GraphTool(Adapter):
             "bfs": lambda G, c: (lambda r: lambda: {"reached": int((r.a < 2**31 - 1).sum())})(gt.shortest_distance(G, source=G.vertex(c.sources[0]))),
             "components": components,
             "pagerank": lambda G, c: (lambda r: lambda: vec(r.a))(gt.pagerank(G, damping=0.85, epsilon=1e-6, max_iter=100)),
-            "triangles": lambda G, c: (lambda r: lambda: {"clustering_mean": sig(float(r.a.mean()))})(gt.local_clustering(G, undirected=True)),
+            "triangles": self._triangles,
             "betweenness": lambda G, c: (lambda r: lambda: {"sum": sig(float(r[0].a.sum()))})(gt.betweenness(G, pivots=[G.vertex(s) for s in c.sources])),
             # on a directed graph graph-tool's closeness uses the distances from each node along out-arcs
             "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r.a))(gt.closeness(G)),
         }
+
+    def _triangles(self, G, c):
+        if c.directed:
+            # local_clustering(undirected=True) keeps a reciprocal pair of arcs as two parallel edges, so its
+            # clustering differs from the simple undirected skeleton the other tools use (flagged unequal-work
+            # in run 48060372888): not the same work
+            raise NotImplementedError("local_clustering(undirected=True) counts reciprocal arcs as parallel edges")
+        r = self.gt.local_clustering(G, undirected=True)
+        return lambda: {"clustering_mean": sig(float(r.a.mean()))}
 
     def version(self):
         return self.gt.__version__.split()[0]

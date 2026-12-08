@@ -66,14 +66,15 @@ def write_edges(path, n, directed, u, v):
     os.replace(tmp, path)
 
 
-def pick_sources(edges, n, seed, k=16, graph_path=None):
-    """k search sources among nodes with at least one edge, drawn once per graph (seeded
-    by the graph name, so every tool uses the same ones; the runner writes them to
-    PATH.sources so that adapters in other languages read the same list)."""
+def pick_sources(edges, n, seed, k=16, graph_path=None, directed=False):
+    """k search sources among nodes with at least one edge (on a directed graph, at least one
+    out-arc, so that no search starts at a sink), drawn once per graph (seeded by the graph name,
+    so every tool uses the same ones; the runner writes them to PATH.sources so that adapters in
+    other languages read the same list)."""
     import numpy as np
     if graph_path and os.path.exists(graph_path + ".sources"):  # written by the runner, read by every language
         return [int(x) for x in open(graph_path + ".sources").read().split()]
-    live = np.flatnonzero(np.bincount(edges.ravel(), minlength=n))
+    live = np.flatnonzero(np.bincount(edges[:, 0] if directed else edges.ravel(), minlength=n))
     rng = random.Random(seed)
     return sorted(int(live[i]) for i in rng.sample(range(len(live)), min(k, len(live))))
 

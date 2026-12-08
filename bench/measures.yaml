@@ -83,7 +83,10 @@ measures:
   triangles:
     label: triangles
     reps: 3
-    what: Per-node triangle counts (clustering coefficient where the tool offers only that); the digest says which.
+    what: >-
+      Per-node triangle counts (clustering coefficient where the tool offers only that); the digest says which.
+      On a directed graph, of its simple undirected skeleton (a reciprocal pair of arcs is one edge);
+      graph-tool (reciprocal arcs as parallel edges) and NetworKit (not implemented) are unsupported there.
     work: {default: "triangles at every node (counts or local clustering)", check: {triangles: 0, clustering_mean: 0.000001}}
     calls:
       networkx: "triangles(G)"

@@ -224,6 +224,16 @@ class Direction(unittest.TestCase):
         self.assertEqual(cand["work"]["closeness"], w["default"])
         self.assertEqual(cand["work"]["triad_census"], meas["measures"]["triad_census"]["work"]["default"])
 
+    def test_directed_sources_have_out_arcs(self):
+        path = os.path.join(self.tmp, "dkron8.edges")
+        graphs.materialize("dkron8", {"family": "dkron", "scale": 8}, 20261028, self.tmp)
+        n, _, e = common.read_edges(path)
+        tails = set(int(u) for u in e[:, 0])
+        with open(path + ".sources") as f:
+            src = [int(x) for x in f.read().split()]
+        self.assertEqual(len(src), 16)
+        self.assertTrue(all(s in tails for s in src))
+
     def test_closeness_digest(self):
         d = common.closeness_digest([0.5, 0.0, float("nan"), 0.25])
         self.assertEqual((d["unreached"], d["unreached_id_sum"]), (2, 3))

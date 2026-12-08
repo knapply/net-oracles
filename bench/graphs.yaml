@@ -52,10 +52,13 @@ graphs:
   # Downloads are fetched at run time and never redistributed; `python3 bench/graphs.py downloads`
   # prints the sha256 of each (the bench workflow's selftest job runs it).
   ca-grqc:
-    download: {url: "https://snap.stanford.edu/data/ca-GrQc.txt.gz", sha256: "", directed: false}
-  # Netzschleuder matpower/case_SyntheticUSA (synthetic US power grid); the archive's edges.csv.
+    download: {url: "https://snap.stanford.edu/data/ca-GrQc.txt.gz", sha256: "a254442cdf5d684712578b630c2e0d7543518ab154ef2341cabb607572ce7230", directed: false}
+  # Netzschleuder matpower/case_SyntheticUSA (synthetic US power grid, 104,121 branches); the archive's
+  # edges.csv. Directed as the source publishes it: each branch from its "from" bus to its "to" bus
+  # (parallel branches become one arc here). Netzschleuder states no licence for its data sets.
   syntheticusa:
-    download: {url: "https://networks.skewed.de/net/matpower/files/case_SyntheticUSA.csv.zip", sha256: "", directed: false}
+    download: {url: "https://networks.skewed.de/net/matpower/files/case_SyntheticUSA.csv.zip",
+               sha256: "191edc0ba5909fa3ed78dd182af71d3c19600dc2cc6153f2aef6fb410d598c21", directed: true}
 
   # Model fits (measures.yaml: models). Datasets come from R packages (data/export_statnet.R).
   florentine: {family: rdata, dataset: flomarriage, model: florentine}

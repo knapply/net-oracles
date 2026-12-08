@@ -231,8 +231,8 @@ def materialize(name: str, spec: dict, seed: int, cache: str, allow_unpinned: bo
         with open(path + ".txt", "w") as f:
             f.write(info["source"] + "\n")
     if not os.path.exists(path + ".sources"):
-        n, _, edges = common.read_edges(path)
-        src = common.pick_sources(edges, n, os.path.basename(path))
+        n, directed, edges = common.read_edges(path)
+        src = common.pick_sources(edges, n, os.path.basename(path), directed=directed)
         with open(path + ".sources", "w") as f:
             f.write("\n".join(map(str, src)) + "\n")
     return path
@@ -252,7 +252,7 @@ def check_downloads(argv=None) -> int:
         if "download" not in spec:
             continue
         d = spec["download"]
-        raw = os.path.join(a.cache, "downloads", name + ".download")
+        raw = os.path.join(a.cache, "downloads", name + ".edges.download")  # the raw file download() reads
         try:
             got = fetch(d, raw, allow_unpinned=True)
         except RuntimeError as e:
@@ -279,6 +279,8 @@ def check_downloads(argv=None) -> int:
                 print("  " + ln.rstrip()[:120])
             lines += 1
         print(f"  {lines} lines in the edge list")
+        info = download(d, os.path.join(a.cache, "downloads", name + ".edges"), allow_unpinned=True)  # the conversion runs too
+        print(f"  edge file: {info['nodes']} nodes, {info['edges']} {'arcs' if info['directed'] else 'edges'}")
     return 1 if bad else 0
 
 
