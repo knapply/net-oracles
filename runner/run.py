@@ -14,10 +14,12 @@ import json
 import os
 import select
 import signal
+import stat
 import subprocess
 import sys
 import threading
 import time
+from array import array
 
 from runner import config, graphio, plan as planmod, schema
 from runner.schema import Status
@@ -27,7 +29,21 @@ CLK = os.sysconf("SC_CLK_TCK")
 # serves is re-executed and compared, whatever a caller or the configuration asks for.
 MIN_AUDIT_FRACTION = 0.02
 PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
-MAX_LINE = 1 << 28
+# The longest response line read. The longest vector the sized tier holds is the Google matrix of
+# its 5,000-node fixture, 25,000,000 values; written out inline it takes at most
+# LINE_BYTES_PER_VALUE bytes a value (the 24 characters of the longest shortest-round-trip form of
+# a double, its separator, and room for spaces), 800 MB, under 1 GiB with room for the rest of the
+# response (runner/tests/test_large_values.py holds the bound against the packed goldens). A
+# longer vector, or any long one, belongs in the fetch side file (8 bytes a value).
+# Memory: a line at the limit costs the runner about 2.5 GiB while it is parsed (the 1 GiB buffer,
+# then its 1 GiB decoded text, then about 40,000,000 parsed floats at 32 bytes each, 1.3 GB, beside
+# that text; the 8-byte array that is kept after), per cell in flight. The line is not checked
+# against its `len` before parsing: JSON allows any whitespace between values and the fields come
+# in any order, so no byte length can be refused without reading the line, and a byte count is no
+# memory bound either; the limit and the side file are the bounds.
+LINE_BYTES_PER_VALUE = 32
+MAX_LINE = 1 << 30
+READ_CHUNK = 1 << 20
 
 
 class CellFail(Exception):
@@ -141,7 +157,7 @@ class Child:
         self.pgid = self.proc.pid
         self.fd = self.proc.stdout.fileno()
         os.set_blocking(self.fd, False)
-        self.buf = b""
+        self.buf = bytearray()
         self.peak_kb = 0
         self.cpu_ticks = 0
         self.dead = False
@@ -205,43 +221,59 @@ class Child:
         t_req = time.monotonic()
         cpu0 = group_stats(self.pgid)[0]
         last_ticks, last_progress = cpu0, t_req
-        while True:
-            if b"\n" in self.buf:
-                break
+        last_sample = t_req
+        # the buffer grows in place and only the bytes just read are searched for the newline: a
+        # line of hundreds of megabytes is read in time linear in its length. Output is progress
+        # for the stall rule (a child blocked writing its answer uses no CPU and is not stalled);
+        # /proc is sampled once per sample_s however many reads happen between.
+        end = self.buf.find(b"\n")
+        while end < 0:
             r, _, _ = select.select([self.fd], [], [], lim["sample_s"])
+            now = time.monotonic()
             if r:
                 try:
-                    chunk = os.read(self.fd, 1 << 20)
+                    chunk = os.read(self.fd, READ_CHUNK)
                 except BlockingIOError:
                     chunk = None
                 if chunk == b"":
                     raise self.exit_failure(before_hello)
                 if chunk:
+                    start = len(self.buf)
                     self.buf += chunk
-                    if len(self.buf) > MAX_LINE:
-                        raise CellFail(Status.garbage, "response line too long")
-                    if b"\n" in self.buf:
-                        break
-            now = time.monotonic()
+                    end = self.buf.find(b"\n", start)
+                    if (end if end >= 0 else len(self.buf)) > MAX_LINE:
+                        raise CellFail(Status.garbage, f"response line longer than the limit of {MAX_LINE} bytes "
+                                                       f"(a long vector goes in the fetch side file)")
+                    last_progress = now
+                    if end >= 0 or now - last_sample < lim["sample_s"]:
+                        continue
+            last_sample = now
             ticks, rss = self.sample()
             if ticks > last_ticks:
                 last_ticks, last_progress = ticks, now
             if rss > lim["mem_mb"] * 1024:
                 raise CellFail(Status.oom, f"resident memory {rss // 1024} MB crossed the limit of {lim['mem_mb']} MB")
             if now - last_progress >= lim["stall_s"]:
-                raise CellFail(Status.stalled, f"no CPU time used for {lim['stall_s']:g} s")
+                held = f"; {len(self.buf)} bytes of an unfinished response line" if self.buf else ""
+                raise CellFail(Status.stalled, f"no CPU time used and no output for {lim['stall_s']:g} s{held}")
             if now - self.t0 >= lim["wall_s"]:
                 raise CellFail(Status.timeout, f"wall limit of {lim['wall_s']:g} s reached")
-        line, _, self.buf = self.buf.partition(b"\n")
+        line, self.buf = self.buf, self.buf[end + 1:]      # the line keeps the buffer; no copy of it
+        del line[end:]
         outer = time.monotonic() - t_req
         ticks, _ = self.sample()
         cpu = max(0.0, (ticks - cpu0) / CLK)
+        head = bytes(line[:60])
         try:
-            resp = json.loads(line.decode("utf-8", "strict"))
+            text = line.decode("utf-8", "strict")
+            del line                                       # a long line is held once, not twice
+            resp = json.loads(text)
         except ValueError:
-            raise CellFail(Status.garbage, f"not JSON: {line[:60]!r}")
+            raise CellFail(Status.garbage, f"not JSON: {head!r}")
+        finally:
+            text = None
         if not isinstance(resp, dict) or not isinstance(resp.get("ok"), bool):
-            raise CellFail(Status.garbage, f"response is not an object with ok: {line[:60]!r}")
+            raise CellFail(Status.garbage, f"response is not an object with ok: {head!r}")
         return resp, outer, cpu
 
 
@@ -264,10 +296,85 @@ def failure_of(op, resp):
     return CellFail(Status.error, str(resp.get("error", "tool reported an error"))[:250])
 
 
+def doubles(values):
+    """A value vector as array('d') (8 bytes a value), bit for bit: NaN payloads, -0.0, subnormals
+    and infinities kept. An array('d') is taken as it is. A float is held as it is; an int only
+    where a double holds it exactly (protocol 1, clarified: an integer value above 2^53 that a double
+    does not hold must be sent as a double, or the cell is garbage). Anything else (None, a bool, a string, an int a double would
+    round) is refused by its index, never converted."""
+    if isinstance(values, array) and values.typecode == "d":
+        return values
+    kinds = set(map(type, values))
+    if kinds <= {float}:
+        return array("d", values)
+    for i, v in enumerate(values):
+        if isinstance(v, float):
+            continue
+        if isinstance(v, int) and not isinstance(v, bool):
+            try:
+                if int(float(v)) == v:
+                    continue
+            except OverflowError:
+                pass
+            raise TypeError(f"value at index {i} is the integer {str(v)[:40]}, which a double does not hold exactly")
+        raise TypeError(f"value at index {i} is {type(v).__name__} {str(v)[:40]!r}, not a number")
+    return array("d", (float(v) for v in values))
+
+
+def read_side_file(path, n):
+    """The n doubles of a fetch side file, little-endian, bit for bit. Opened without following a
+    link and without blocking (a FIFO or a device at the path fails at once instead of hanging the
+    runner), and read only when it is a regular file of exactly 8 * n bytes, straight into the array
+    (the raw bytes and the array are never held at once)."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as e:
+        raise CellFail(Status.garbage, f"fetch file unreadable: {e.strerror or e} (a link is refused)")
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise CellFail(Status.garbage, "fetch file is not a regular file")
+        if st.st_size != 8 * n:
+            raise CellFail(Status.garbage, f"fetch file holds {st.st_size} bytes, expected {8 * n}")
+        values = array("d", bytes(8)) * n if n else array("d")
+        view = memoryview(values).cast("B")
+        got = 0
+        while got < len(view):
+            k = os.readv(fd, [view[got:]])
+            if k <= 0:
+                raise CellFail(Status.garbage, f"fetch file ended after {got} bytes, expected {8 * n}")
+            got += k
+        view.release()
+    finally:
+        os.close(fd)
+    if sys.byteorder != "little":
+        values.byteswap()
+    return values
+
+
+def clear_offered(path):
+    """Remove what an adapter left at an offered side-file path: a regular file or a link (never
+    what a link points to). Anything else there is left alone; the path is the runner's own."""
+    if not path:
+        return
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return
+    if stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
 def summarize(values):
-    nums = [v for v in values if v == v]
-    return {"min": min(nums) if nums else None, "max": max(nums) if nums else None,
-            "sum": float(sum(nums)) if nums else 0.0, "nan": len(values) - len(nums)}
+    """min, max, sum and NaN count, in passes over the vector (no copy of a long one)."""
+    count = sum(1 for v in values if v == v)
+    if not count:
+        return {"min": None, "max": None, "sum": 0.0, "nan": len(values)}
+    return {"min": min(v for v in values if v == v), "max": max(v for v in values if v == v),
+            "sum": float(sum(v for v in values if v == v)), "nan": len(values) - count}
 
 
 def _jsonable_summary(s):
@@ -297,7 +404,7 @@ class Executor:
         self.running = {}                 # cell id -> [start, cpu_s]
         self.hits = {}                    # key -> cached record served
         self.audit_rows = []
-        self.mem_blobs = {}               # digest -> values (store-less runs judge from memory)
+        self.mem_blobs = {}               # digest -> array('d') of the values (store-less runs judge from memory)
         self.host = planmod.host_context(self.cfg)
         self._cond = threading.Condition()
         self._active = 0
@@ -551,11 +658,14 @@ class Executor:
         fdir = os.path.join(self.out_dir, "fetch")
         os.makedirs(fdir, exist_ok=True)
         fpath = os.path.join(fdir, cell.key[:16] + ".bin")
-        resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
-        if resp["ok"] is False:
-            raise failure_of("fetch", resp)
-        check_shape("fetch", resp)
-        values = self._values(resp, fpath)
+        try:
+            resp, fetch_s, _ = child.rpc({"op": "fetch", "token": token, "file": fpath})
+            if resp["ok"] is False:
+                raise failure_of("fetch", resp)
+            check_shape("fetch", resp)
+            values = self._values(resp, fpath)
+        finally:
+            clear_offered(fpath)
         if resp.get("quality") is not None and not isinstance(resp["quality"], dict):
             raise CellFail(Status.garbage, "fetch response: quality is not an object")
         noop = parts["calib"].get("noop", {}).get("inner_s")
@@ -586,7 +696,7 @@ class Executor:
 
         def get(name):
             if name in self.mem_blobs:
-                return list(self.mem_blobs[name])
+                return self.mem_blobs[name].tolist()          # a fresh list: the readers' own copy
             try:
                 with open(os.path.join(self.out_dir, "blobs", name + ".json"), "rb") as f:
                     raw = f.read()
@@ -600,32 +710,28 @@ class Executor:
 
     def keep_blob(self, values):
         """Hold a value vector in memory under its digest (the name blob_getter serves it by)."""
-        digest = schema.values_digest(values)
-        self.mem_blobs[digest] = [float(v) for v in values]
+        held = doubles(values)
+        digest = schema.values_digest(held)
+        self.mem_blobs[digest] = held
         return digest
 
     def _values(self, resp, fpath):
+        """The fetched vector as array('d'): from the side file the runner offered (`fpath`; 8 bytes a
+        value, little-endian, read bit for bit) or from the response's `values`."""
         n = resp["len"]
         if "file" in resp:
-            import struct
-            try:
-                with open(resp["file"], "rb") as f:
-                    raw = f.read()
-            except OSError as e:
-                raise CellFail(Status.garbage, f"fetch file unreadable: {e}")
-            finally:
-                try:
-                    os.unlink(resp["file"])
-                except OSError:
-                    pass
-            if len(raw) != 8 * n:
-                raise CellFail(Status.garbage, f"fetch file holds {len(raw)} bytes, expected {8 * n}")
-            values = list(struct.unpack(f"<{n}d", raw))
+            if not fpath or resp["file"] != fpath:
+                raise CellFail(Status.garbage, f"fetch response: file {str(resp['file'])[:120]!r} is not the path "
+                                               f"the runner offered")
+            values = read_side_file(fpath, n)
         else:
-            values = resp.get("values")
-            if not isinstance(values, list) or len(values) != n or not all(_is_num(v) for v in values):
+            values = resp.pop("values", None)                  # the response keeps no second copy
+            if not isinstance(values, list) or len(values) != n:
                 raise CellFail(Status.garbage, "fetch response: values are not a numeric list of the declared length")
-            values = [float(v) for v in values]
+            try:
+                values = doubles(values)
+            except TypeError as e:
+                raise CellFail(Status.garbage, f"fetch response: {e}")
         return values
 
     def _record(self, cell, status, detail, parts, log_path):
@@ -671,9 +777,11 @@ class Executor:
                 "alloc_kb": c.get("alloc_64mb", {}).get("rss_delta_kb")}
 
     def _blob(self, values, digest):
-        self.mem_blobs[digest] = [float(v) for v in values]
+        held = doubles(values)
+        self.mem_blobs[digest] = held
         path = os.path.join(self.out_dir, "blobs")
         os.makedirs(path, exist_ok=True)
         with open(os.path.join(path, digest + ".json"), "w") as f:
-            f.write(schema.values_text(values))
+            for piece in schema.values_pieces(held):
+                f.write(piece)
         return digest

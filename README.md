@@ -114,7 +114,11 @@ python3 scripts/refpack.py verify dist/refpack-2026.12.1.tar.zst
 
 `runner/` is the runner that judges an implementation against the reference
 pack: planner, executor (one child process per candidate and graph, speaking
-JSON lines, with wall, stall and memory limits and a scrubbed environment),
+JSON lines, with wall, stall and memory limits and a scrubbed environment; a
+fetched vector may come back in a side file at the path the runner offers, 8
+bytes a value as little-endian IEEE doubles, instead of on a JSON line of at
+most 1 GiB; an inline integer a double does not hold exactly, above 2^53, makes
+the cell garbage, so such values are sent as doubles),
 judge, a selftest of planted faults, and the known-answer catalog. A candidate
 is a directory passed as `--candidate DIR` (`candidate.toml` with the command
 to start, `entries.toml` mapping manifest entries to the candidate's own call
@@ -169,7 +173,11 @@ tolerance; the sha256 of the canonical text where the tolerance is zero or the
 mode is partition or sets). A row the oracle skipped (timeout, rejection), or
 one over the candidate's own budget (`entries.toml [sized]`, a size per cost
 class: `linear = 40000` covers n + m up to 40,000), is `size_limited`: planned,
-not run, and capped by `expect/budget.toml [verify] size_limited`.
+not run, and capped by `expect/budget.toml [verify] size_limited`. A candidate
+cell's wall limit follows its fixture's tier (600 s on the small corpus and the
+mid tier, 1800 s on the large tier; `runner/verify.py` WALL_S), never the
+candidate's own files. It applies to the call and again to the fetch (each
+starts the clock anew); past it the cell is `timeout`.
 
 Pins. A row that is not value-checked (declared undefined, waived, or a partial
 table with an unpublished entry) is held by its pin in `expect/pins.tsv`, which

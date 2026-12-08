@@ -40,7 +40,15 @@ caps the rows of each waiver class (budget_problems).
 `cmd` is started once per (candidate, graph) with a scrubbed environment and speaks the
 adapter protocol (hello, load, call, fetch, calib) as JSON lines on stdin and stdout; `{dir}`
 in it is the candidate directory and `{python}` the runner's interpreter. The runner never
-computes a reference in the candidate's process.
+computes a reference in the candidate's process. A fetch request carries `file`, a path the runner
+offers: the adapter may write the vector there (8 bytes a value, little-endian IEEE doubles, read
+back bit for bit) and answer {ok, len, file} with that same path, or answer the values inline
+({ok, len, values}); a response line is at most runner.run.MAX_LINE bytes (1 GiB), so a long vector
+(the sized tier has vectors of 25,000,000 values) is best sent in the file. The file must be a
+regular file (a link, a FIFO or a device at the path is refused) of exactly 8 * len bytes; the runner
+removes whatever file or link is left at the path after every fetch. Inline values are numbers; an
+integer is taken only where a double holds it exactly (a protocol-1 clarification: an exact integer
+above 2^53 must be sent as a double, or the cell is garbage).
 
 The subject key of a candidate's cells covers its build id and every file of the directory
 but expect/, so editing the adapter or the entry map never reuses an old record.

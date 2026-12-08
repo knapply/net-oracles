@@ -1,0 +1,345 @@
+"""Large value vectors: the executor's memory of them and the protocol line that carries them.
+
+- a vector held by the executor (mem_blobs) reads back bit for bit: NaN (its payload
+  included), both infinities, -0.0, subnormals and the extremes, and the store is compact;
+- anything that is not a double, or an integer a double does not hold exactly, is refused by
+  name, never converted;
+- the canonical text and digest of a vector, written in pieces, are the one-shot text's;
+- a response line just over the old 256 MiB limit is read, in time, and without the stall
+  rule firing while the runner itself reads it;
+- a line over the limit, a partial line followed by silence, and a side file at a path the
+  runner did not offer each fail with a named reason.
+"""
+import gzip
+import glob
+import hashlib
+import json
+import math
+import os
+import shutil
+import struct
+import sys
+import tempfile
+import textwrap
+import time
+import unittest
+
+from runner import config, run as rm, schema, verify
+from runner.schema import Status
+
+NAN_PAYLOAD = struct.unpack("<d", struct.pack("<Q", 0x7FF8_0000_0000_0123))[0]
+NEG_NAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8_0000_0000_0000))[0]
+EDGE = [0.0, -0.0, 1.0, -1.0, 0.1, float("nan"), NAN_PAYLOAD, NEG_NAN, float("inf"), float("-inf"),
+        5e-324, -5e-324, 2.225073858507201e-308, 2.2250738585072014e-308, 1.7976931348623157e308,
+        -1.7976931348623157e308, 2.0 ** 53, 1e-310, 3.7500000000000003e-05]
+
+
+def bits(values):
+    return [struct.pack("<d", v) for v in values]
+
+
+def one_shot_text(values):
+    """The canonical text as it was written before it was written in pieces."""
+    return json.dumps([float(v) for v in values], separators=(",", ":"), allow_nan=True)
+
+
+class Tmp(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+
+class MemBlobTests(Tmp):
+    def executor(self):
+        return rm.Executor(config.load(), None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
+                           emit=lambda s: None, commit="c")
+
+    def test_round_trip_is_bit_exact(self):
+        ex = self.executor()
+        name = ex.keep_blob(list(EDGE))
+        got = ex.blob_getter()(name)
+        self.assertIsInstance(got, list)
+        self.assertEqual(bits(got), bits(EDGE))
+        got[0] = 99.0                                          # the caller's copy, not the store
+        self.assertEqual(bits(ex.blob_getter()(name)), bits(EDGE))
+
+    def test_store_is_compact(self):
+        ex = self.executor()
+        name = ex.keep_blob([float(i) for i in range(1000)])
+        held = ex.mem_blobs[name]
+        self.assertEqual(held.typecode, "d")
+        self.assertEqual(held.itemsize * len(held), 8000)
+
+    def test_written_blob_round_trips_and_names_itself(self):
+        ex = self.executor()
+        name = schema.values_digest(EDGE)
+        self.assertEqual(ex._blob(list(EDGE), name), name)
+        self.assertEqual(bits(ex.blob_getter()(name)), bits(EDGE))
+        ex.mem_blobs.clear()                                   # from disk: NaN payloads are not text
+        back = ex.blob_getter()(name)
+        self.assertEqual([math.isnan(v) for v in back], [math.isnan(v) for v in EDGE])
+        self.assertEqual([b for v, b in zip(EDGE, bits(back)) if v == v], [b for v, b in zip(EDGE, bits(EDGE)) if v == v])
+
+    def test_ints_held_exactly_or_refused(self):
+        ex = self.executor()
+        name = ex.keep_blob([3, 2 ** 53, -7])
+        self.assertEqual(bits(ex.blob_getter()(name)), bits([3.0, 2.0 ** 53, -7.0]))
+        for bad, what in (([1.0, None], "index 1"), ([2 ** 53 + 1], "index 0"), ([True], "index 0"),
+                          (["1.0"], "index 0"), ([1.0, 2.0, 10 ** 400], "index 2")):
+            with self.assertRaises(TypeError) as cm:
+                ex.keep_blob(bad)
+            self.assertIn(what, str(cm.exception))
+
+    def test_empty_vector(self):
+        ex = self.executor()
+        name = ex.keep_blob([])
+        self.assertEqual(ex.blob_getter()(name), [])
+
+
+class CanonicalTextTests(unittest.TestCase):
+    def test_pieces_equal_one_shot(self):
+        old = schema.VALUES_CHUNK
+        self.addCleanup(setattr, schema, "VALUES_CHUNK", old)
+        for chunk in (1, 2, 7, old):
+            schema.VALUES_CHUNK = chunk
+            for n in (0, 1, 6, 7, 8, 14, 15, 19, 40):
+                vals = [EDGE[i % len(EDGE)] for i in range(n)]
+                self.assertEqual(schema.values_text(vals), one_shot_text(vals), (chunk, n))
+                self.assertEqual(schema.values_digest(vals), hashlib.sha256(one_shot_text(vals).encode()).hexdigest())
+
+    def test_array_input_is_the_list_input(self):
+        from array import array
+        self.assertEqual(schema.values_digest(array("d", EDGE)), schema.values_digest(EDGE))
+
+
+# ------------------------------------------------------------- the protocol line
+
+WRITER = textwrap.dedent("""
+    import os, sys, time
+    mode, n = sys.argv[1], int(sys.argv[2])
+    sys.stdin.readline()
+    if mode == "line":          # one valid response line of about n bytes, in one write
+        os.write(1, b'{"ok":true,"pad":"' + b"a" * n + b'"}\\n')
+    elif mode == "trickle":     # a line in pieces, sleeping between them (no CPU, but output)
+        os.write(1, b'{"ok":true,"pad":"')
+        for _ in range(n):
+            time.sleep(0.3)
+            os.write(1, b"a" * 65536)
+        os.write(1, b'"}\\n')
+    elif mode == "partial":     # part of a line, then silence
+        os.write(1, b'{"ok":true,"pad":"' + b"a" * n)
+    elif mode == "endless":     # bytes with no newline, as fast as the pipe takes them
+        chunk = b"a" * (1 << 20)
+        while True:
+            os.write(1, chunk)
+    sys.stdin.readline()
+    time.sleep(60)
+""")
+
+
+class LineTests(Tmp):
+    def child(self, mode, n, **lim):
+        src = os.path.join(self.tmp, "writer.py")
+        with open(src, "w") as f:
+            f.write(WRITER)
+        limits = {"sample_s": 0.05, "stall_s": 2.0, "wall_s": 120.0, "mem_mb": 100000}
+        limits.update(lim)
+        c = rm.Child([sys.executable, src, mode, str(n)], {}, self.tmp,
+                     os.path.join(self.tmp, "err.log"), limits, time.monotonic(), lambda cpu: None)
+        self.addCleanup(c.kill)
+        return c
+
+    def test_line_just_over_the_old_limit_is_read(self):
+        n = (1 << 28) + 4096
+        c = self.child("line", n)
+        t0 = time.monotonic()
+        resp, _outer, _cpu = c.rpc({"op": "fetch"})
+        self.assertEqual(len(resp["pad"]), n)
+        self.assertLess(time.monotonic() - t0, 60)
+
+    def test_output_is_progress(self):
+        # 10 pieces 0.3 s apart with a stall rule of 1 s: the child uses no CPU, but it is answering
+        c = self.child("trickle", 10, stall_s=1.0)
+        resp, _, _ = c.rpc({"op": "fetch"})
+        self.assertEqual(len(resp["pad"]), 10 * 65536)
+
+    def test_partial_line_then_silence_is_a_named_stall(self):
+        c = self.child("partial", 1000, stall_s=1.0)
+        with self.assertRaises(rm.CellFail) as cm:
+            c.rpc({"op": "fetch"})
+        self.assertEqual(cm.exception.status, Status.stalled)
+        self.assertIn("no CPU time used and no output for 1 s", cm.exception.detail)
+        self.assertIn("1018 bytes of an unfinished response line", cm.exception.detail)
+
+    def test_line_over_the_limit_is_a_named_failure(self):
+        old = rm.MAX_LINE
+        self.addCleanup(setattr, rm, "MAX_LINE", old)
+        rm.MAX_LINE = 8 << 20
+        c = self.child("endless", 0)
+        t0 = time.monotonic()
+        with self.assertRaises(rm.CellFail) as cm:
+            c.rpc({"op": "fetch"})
+        self.assertEqual(cm.exception.status, Status.garbage)
+        self.assertIn("response line longer than the limit of 8388608 bytes", cm.exception.detail)
+        self.assertLess(time.monotonic() - t0, 30)
+
+    def test_limit_holds_the_largest_sized_vector(self):
+        """MAX_LINE carries the longest vector the sized goldens hold, written out inline at
+        LINE_BYTES_PER_VALUE bytes a value, with room for the response's other fields."""
+        files = glob.glob(os.path.join(config.REPO, "harness", "golden-sized", "*", "*.json.gz"))
+        if not files:
+            self.skipTest("no harness/golden-sized here (an extracted runner asset)")
+        longest = 0
+        for path in files:
+            with gzip.open(path, "rt") as f:
+                d = json.load(f)
+            for rec in d["entries"].values():
+                if isinstance(rec, dict) and "summary" in rec:
+                    longest = max(longest, int(rec["summary"]["n"]))
+                elif isinstance(rec, list):
+                    longest = max(longest, len(rec))
+        self.assertGreaterEqual(longest, 25_000_000)        # the Google matrix of a 5,000-node graph
+        self.assertLessEqual(longest * rm.LINE_BYTES_PER_VALUE + (1 << 20), rm.MAX_LINE)
+
+
+class SideFileTests(Tmp):
+    def executor(self):
+        return rm.Executor(config.load(), None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
+                           emit=lambda s: None, commit="c")
+
+    def write(self, path, values):
+        with open(path, "wb") as f:
+            f.write(struct.pack(f"<{len(values)}d", *values))
+
+    def test_side_file_is_bit_exact(self):
+        ex = self.executor()
+        path = os.path.join(self.tmp, "v.bin")
+        self.write(path, EDGE)
+        vals = ex._values({"ok": True, "len": len(EDGE), "file": path}, path)
+        self.assertEqual(bits(vals), bits(EDGE))
+        rm.clear_offered(path)                                   # the fetch's caller clears the path
+        self.assertFalse(os.path.exists(path))
+
+    def test_side_file_must_be_the_offered_path(self):
+        ex = self.executor()
+        path, other = os.path.join(self.tmp, "v.bin"), os.path.join(self.tmp, "elsewhere.bin")
+        self.write(other, [1.0])
+        for offered in (path, None, ""):
+            with self.assertRaises(rm.CellFail) as cm:
+                ex._values({"ok": True, "len": 1, "file": other}, offered)
+            self.assertEqual(cm.exception.status, Status.garbage)
+            self.assertIn("not the path the runner offered", cm.exception.detail)
+        self.assertTrue(os.path.exists(other))                  # never read, never removed
+
+    def test_inline_values_typed(self):
+        ex = self.executor()
+        self.assertEqual(bits(ex._values({"ok": True, "len": 3, "values": [1, -0.0, 2.5]}, "")), bits([1.0, -0.0, 2.5]))
+        for vals, what in (([1.0, None], "index 1"), ([2 ** 60 + 1], "index 0"), ([True], "index 0")):
+            with self.assertRaises(rm.CellFail) as cm:
+                ex._values({"ok": True, "len": len(vals), "values": vals}, "")
+            self.assertEqual(cm.exception.status, Status.garbage)
+            self.assertIn(what, cm.exception.detail)
+
+    def test_session_executor_offers_the_side_file(self):
+        """verify's executor offers a side file in fetch (protocol 1 has always carried the field), so
+        a candidate may answer a long vector in 8 bytes a value instead of a JSON line."""
+        seen = []
+
+        class Probe:
+            def rpc(self, req, before_hello=False):
+                seen.append(req)
+                if req["op"] == "call":
+                    return {"ok": True, "inner_s": [0.0], "token": "t", "fn": "f"}, 0.0, 0.0
+                vals = [float(i) for i in range(20)] + list(EDGE)
+                with open(req["file"], "wb") as f:
+                    f.write(struct.pack(f"<{len(vals)}d", *vals))
+                return {"ok": True, "len": len(vals), "file": req["file"]}, 0.0, 0.0
+            peak_kb = 0
+
+        class Cell:
+            entry, settings, loops, key = "e", {}, 1, "k" * 64
+        ex = verify.SessionExecutor(config.load(), None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
+                                    emit=lambda s: None, commit="c")
+        parts = {"calib": {}}
+        ex._call(Probe(), Cell(), parts, {})
+        fetch = seen[-1]
+        self.assertEqual(fetch["op"], "fetch")
+        self.assertTrue(fetch["file"] and fetch["file"].startswith(ex.out_dir))
+        self.assertEqual(bits(parts["values"]), bits([float(i) for i in range(20)] + EDGE))
+        self.assertFalse(os.path.exists(fetch["file"]))
+
+    def refused(self, path, n, what):
+        ex = self.executor()
+        t0 = time.monotonic()
+        with self.assertRaises(rm.CellFail) as cm:
+            ex._values({"ok": True, "len": n, "file": path}, path)
+        self.assertEqual(cm.exception.status, Status.garbage)
+        self.assertIn(what, cm.exception.detail)
+        self.assertLess(time.monotonic() - t0, 5)
+
+    def test_fifo_fails_fast(self):
+        path = os.path.join(self.tmp, "v.bin")
+        os.mkfifo(path)                                          # no writer: a blocking open would hang
+        self.refused(path, 4, "not a regular file")
+
+    def test_link_refused(self):
+        path = os.path.join(self.tmp, "v.bin")
+        os.symlink("/dev/zero", path)
+        self.refused(path, 4, "unreadable")
+        real = os.path.join(self.tmp, "real.bin")
+        self.write(real, [1.0, 2.0])
+        os.unlink(path)
+        os.symlink(real, path)                                   # a link to a good file is refused too
+        self.refused(path, 2, "unreadable")
+
+    def test_wrong_size_refused(self):
+        path = os.path.join(self.tmp, "v.bin")
+        self.write(path, [1.0, 2.0, 3.0])
+        self.refused(path, 4, "holds 24 bytes, expected 32")
+        with open(path, "wb") as f:
+            f.write(b"\0" * 33)
+        self.refused(path, 4, "holds 33 bytes, expected 32")
+
+    def test_offered_path_cleared_after_every_fetch(self):
+        """A file the adapter left at the offered path is removed even when it answered inline, and
+        so is a link it left there; the target of the link is untouched."""
+        target = os.path.join(self.tmp, "target.bin")
+        self.write(target, [5.0])
+        for leave in ("file", "link"):
+            class Probe:
+                peak_kb = 0
+
+                def rpc(self, req, before_hello=False):
+                    if req["op"] == "call":
+                        return {"ok": True, "inner_s": [0.0], "token": "t", "fn": "f"}, 0.0, 0.0
+                    if leave == "file":
+                        with open(req["file"], "wb") as f:
+                            f.write(b"x" * 8)
+                    else:
+                        os.symlink(target, req["file"])
+                    self.path = req["file"]
+                    return {"ok": True, "len": 2, "values": [1.0, 2.0]}, 0.0, 0.0
+
+            class Cell:
+                entry, settings, loops, key = "e", {}, 1, leave * 16
+            ex = verify.SessionExecutor(config.load(), None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
+                                        emit=lambda s: None, commit="c")
+            probe, parts = Probe(), {"calib": {}}
+            ex._call(probe, Cell(), parts, {})
+            self.assertEqual(list(parts["values"]), [1.0, 2.0])
+            self.assertFalse(os.path.lexists(probe.path), leave)
+        self.assertTrue(os.path.exists(target))
+
+    def test_executor_clears_the_offered_path(self):
+        path = os.path.join(self.tmp, "left.bin")
+        self.write(path, [1.0])
+        rm.clear_offered(path)
+        self.assertFalse(os.path.lexists(path))
+        os.mkfifo(path)
+        rm.clear_offered(path)                                   # anything else is left alone
+        self.assertTrue(os.path.lexists(path))
+        rm.clear_offered(os.path.join(self.tmp, "absent.bin"))
+
+
+if __name__ == "__main__":
+    unittest.main()
