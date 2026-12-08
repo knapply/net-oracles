@@ -1,6 +1,6 @@
 # The reference pack the cross-tool agreement lane judges (scripts/agreement.py).
 # CI fetches refpack-TAG.tar.zst from the tag's release and refuses it unless its
 # sha256, PACK.json's tag and harness commit are these.
-tag = "2026.12.2"
-commit = "7b38a6747bff55d63291c7a6c1021fc7a93f2c7e"
-refpack_sha256 = "f396b564f3dd7d8df9312fb1eb6b58be75a5d893b438bc812c5b1d832fb12358"
+tag = "2026.12.4"
+commit = "86e9e1b97cda5f7022b6a31b0c57c36786b3c92c"
+refpack_sha256 = "b8cb405c574c82fee22eac05936d454499fcd043a97a13b92d7774e831a3745a"

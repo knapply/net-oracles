@@ -46,7 +46,7 @@ Measure id: `st_cds`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-st_cds-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete6/st\_cds, davis\_twomode/st\_cds, florentine/st\_cds, gnp\_und\_dense/st\_cds, gnp\_und\_sparse/st\_cds, karate/st\_cds and 13 more.
+- <a id="why-st_cds-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete6/st\_cds, davis\_twomode/st\_cds, florentine/st\_cds, gnp\_und\_dense/st\_cds, gnp\_und\_sparse/st\_cds, karate/st\_cds and 13 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

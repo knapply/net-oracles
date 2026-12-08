@@ -52,7 +52,7 @@ Measure id: `clique_number`. Original family: Cohesion and subgroups.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-clique_number-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for JGraphT: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. The manifest documents a difference on complete5\_dir/clique\_number, cycle7\_dir/clique\_number, empty/clique\_number, gnp\_dir\_dense/clique\_number, gnp\_dir\_sparse/clique\_number, pair/clique\_number and 2 more, and no other side judges it there; it agrees on 18 units.
+- <a id="why-clique_number-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for JGraphT: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on complete5\_dir/clique\_number, cycle7\_dir/clique\_number, empty/clique\_number, gnp\_dir\_dense/clique\_number, gnp\_dir\_sparse/clique\_number, pair/clique\_number and 2 more, and no other side judges it there; it agrees on 18 units.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

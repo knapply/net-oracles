@@ -81,7 +81,7 @@ Measure id: `nxs_euler_circuit`. Original family: Graph theory and combinatorics
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-nxs_euler_circuit-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/nxs\_euler\_circuit, complete6/nxs\_euler\_circuit, cycle7\_dir/nxs\_euler\_circuit, davis\_twomode/nxs\_euler\_circuit, florentine/nxs\_euler\_circuit, gnp\_dir\_dense/nxs\_euler\_circuit and 18 more.
+- <a id="why-nxs_euler_circuit-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/nxs\_euler\_circuit, complete6/nxs\_euler\_circuit, cycle7\_dir/nxs\_euler\_circuit, davis\_twomode/nxs\_euler\_circuit, florentine/nxs\_euler\_circuit, gnp\_dir\_dense/nxs\_euler\_circuit and 18 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

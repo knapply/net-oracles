@@ -52,7 +52,7 @@ Measure id: `cx_edge_load`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_edge_load-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.2 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/cx\_edge\_load, complete5\_dir/cx\_edge\_load\_cutoff, complete6/cx\_edge\_load, complete6/cx\_edge\_load\_cutoff, cycle7\_dir/cx\_edge\_load, cycle7\_dir/cx\_edge\_load\_cutoff and 50 more.
+- <a id="why-cx_edge_load-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/cx\_edge\_load, complete5\_dir/cx\_edge\_load\_cutoff, complete6/cx\_edge\_load, complete6/cx\_edge\_load\_cutoff, cycle7\_dir/cx\_edge\_load, cycle7\_dir/cx\_edge\_load\_cutoff and 50 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
