@@ -21,7 +21,9 @@ def hash_for(seconds):
 def serve(name, mode):
     """mode: clock-slow (reports half the time), clock-fast (reports twice the time),
     threads (four busy threads, declares one), halfwork (searches half the graph, declares the full search),
-    wrong-graph (its load answer does not match the file)."""
+    wrong-graph (its load answer does not match the file), reversed (reads every arc backwards: its load
+    answer differs from a directed file in out_sq), ignore-direction (searches a directed graph as if it
+    were undirected while declaring the search along out-arcs)."""
     adj = sources = None
     n = 0
     for line in sys.stdin:
@@ -31,13 +33,16 @@ def serve(name, mode):
         if op == "hello":
             r |= {"name": name, "version": "1", "protocol": 1, "entries": ["bfs", "clock", "load", "spin"], "work": {}, "outside_clock": ""}
         elif op == "load":
-            n, _, edges = common.read_edges(req["path"])
+            n, directed, edges = common.read_edges(req["path"])
+            sources = common.pick_sources(edges, n, "", graph_path=req["path"])
+            if mode == "reversed":
+                edges = edges[:, ::-1]
             adj = [[] for _ in range(n)]
             for u, v in edges.tolist():
                 adj[u].append(v)
-                adj[v].append(u)
-            sources = common.pick_sources(edges, n, "", graph_path=req["path"])
-            r |= common.degree_proof(edges, n) | {"threads": 1, "seconds": [0.0]}
+                if not directed or mode == "ignore-direction":
+                    adj[v].append(u)
+            r |= common.degree_proof(edges, n, directed) | {"threads": 1, "seconds": [0.0]}
             if mode == "wrong-graph":
                 r["deg_sq"] += 2  # as if one edge had been read wrong
         elif op == "call":

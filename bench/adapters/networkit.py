@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, main, sig, vec  # noqa: E402
+from common import Adapter, closeness_digest, main, sig, vec  # noqa: E402
 
 
 def _mean(xs):
@@ -37,15 +37,20 @@ class NetworKit(Adapter):
         def closeness(G, c):
             cv = nk.centrality.ClosenessVariant
             cl = nk.centrality.Closeness(G, False, getattr(cv, "GENERALIZED", None) or cv.Generalized)
-            cl.run()
-            return lambda: vec(cl.scores())
+            cl.run()  # on a directed graph NetworKit searches from each node along out-arcs
+            return lambda: closeness_digest(cl.scores())
+
+        def triangles(G, c):
+            if c.directed:
+                raise NotImplementedError("NetworKit's local clustering coefficient is not implemented for directed graphs")
+            r = nk.centrality.LocalClusteringCoefficient(G, turbo=True).run()
+            return lambda: {"clustering_mean": sig(_mean(r.scores()))}
 
         self.calls = {
             "bfs": self._bfs,
             "components": components,
             "pagerank": pagerank,
-            "triangles": lambda G, c: (lambda r: lambda: {"clustering_mean": sig(_mean(r.scores()))})(
-                nk.centrality.LocalClusteringCoefficient(G, turbo=True).run()),
+            "triangles": triangles,
             # random pivots: not the same sources as the exact tools
             "betweenness": lambda G, c: (lambda r: lambda: {"sum_sampled": sig(sum(r.scores()))})(
                 nk.centrality.EstimateBetweenness(G, len(c.sources), False, True).run()),

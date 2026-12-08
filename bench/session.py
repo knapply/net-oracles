@@ -146,7 +146,8 @@ class Session:
 
 
 def graph_proof(path):
-    """What a correct `load` answer must report for the edge file at `path` (common.degree_proof)."""
+    """What a correct `load` answer must report for the edge file at `path` (common.degree_proof),
+    with `directed` read from the file's header."""
     import common
-    n, _, edges = common.read_edges(path)
-    return common.degree_proof(edges, n)
+    n, directed, edges = common.read_edges(path)
+    return common.degree_proof(edges, n, directed)

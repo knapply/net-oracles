@@ -17,6 +17,12 @@ bench_main(
     pagerank = function(G, ctx) vec(page_rank(G, damping = 0.85)$vector),
     triangles = function(G, ctx) list(clustering_mean = sig(mean(transitivity(G, type = "local", isolates = "zero")))),
     betweenness = function(G, ctx) unsupported("no source subset in the R interface"),
-    closeness = function(G, ctx) vec(closeness(G, normalized = TRUE))
+    # mode = "out": the distances from each node along out-arcs (the direction every tool is pinned to)
+    closeness = function(G, ctx) closeness_digest(closeness(G, mode = "out", normalized = TRUE)),
+    # an unnamed vector in MAN order
+    triad_census = function(G, ctx) {
+      if (!ctx$directed) unsupported("the census is timed on directed graphs only")
+      census_digest(triad_census(G))
+    }
   )
 )

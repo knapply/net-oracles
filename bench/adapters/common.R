@@ -27,6 +27,19 @@ reset_peak <- function() try(cat("5", file = "/proc/self/clear_refs"), silent = 
 # Digest helpers: numbers rounded to 6 significant digits.
 sig <- function(x) signif(as.numeric(x), 6)
 vec <- function(x) { x <- x[is.finite(x)]; list(sum = sig(sum(x)), max = if (length(x)) sig(max(x)) else 0) }
+# Closeness digest (common.py closeness_digest): vec plus the nodes whose closeness is 0 or undefined
+# (ids from 0), which proves the direction of the search.
+closeness_digest <- function(x) {
+  dead <- which(!is.finite(x) | x == 0) - 1
+  c(vec(x), list(unreached = length(dead), unreached_id_sum = sum(as.numeric(dead))))
+}
+MAN <- c("003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300")
+# Triad census digest (common.py census_digest, without the hash): the 16 counts in MAN order and their total.
+census_digest <- function(x) {
+  x <- as.numeric(x)
+  if (length(x) != 16) stop("a triad census has 16 counts, got ", length(x))
+  list(census = x, triads = sum(x))
+}
 
 read_edges <- function(path) {
   con <- file(path, "rb"); on.exit(close(con))
@@ -85,12 +98,15 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
         d <- read_edges(req$path); m <- d$m
         src <- if (file.exists(paste0(req$path, ".sources"))) as.integer(scan(paste0(req$path, ".sources"), quiet = TRUE)) else integer()
         deg <- tabulate(d$edges + 1L, nbins = d$n)
+        outdeg <- if (d$m) tabulate(d$edges[seq(1, length(d$edges), by = 2)] + 1L, nbins = d$n) else integer(d$n)
         ctx <- list(n = d$n, directed = d$directed, edges = d$edges, sources = src, threads = used, graph = req$path)
         invisible(gc()); base <- rss_mb()
         t <- .now(); G <- load(ctx); dt <- .now() - t
         ctx$edges <- NULL; rm(d); invisible(gc())
-        list(op = op, ok = TRUE, threads = used, seconds = list(dt), graph_megabytes = round(max(rss_mb() - base, 0), 1),
-             n = ctx$n, m = m, deg_sq = sum(as.numeric(deg)^2), deg_max = if (length(deg)) max(deg) else 0)
+        ans <- list(op = op, ok = TRUE, threads = used, seconds = list(dt), graph_megabytes = round(max(rss_mb() - base, 0), 1),
+                    n = ctx$n, m = m, deg_sq = sum(as.numeric(deg)^2), deg_max = if (length(deg)) max(deg) else 0, directed = ctx$directed)
+        if (ctx$directed) ans$out_sq <- sum(as.numeric(outdeg)^2)
+        ans
       } else if (identical(op, "call")) {
         mid <- req$entry
         if (!(mid %in% names(calls))) list(op = op, status = "unsupported", seconds = list(), note = "not implemented by the adapter")

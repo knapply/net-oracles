@@ -17,6 +17,16 @@ class NxParallel(NetworkXBase):
     backend = 'parallel'
     measures = {"components", "triangles", "betweenness"}  # what nx-parallel implements of the measures
 
+    def __init__(self):
+        super().__init__()
+        undirected_only = self.calls["components"]
+
+        def components(G, c):
+            if c.directed:  # number_connected_components is not defined for directed graphs
+                raise NotImplementedError("nx-parallel has no weak components of a directed graph")
+            return undirected_only(G, c)
+        self.calls["components"] = components
+
     def threads(self, requested):
         import os
         n = requested or len(os.sched_getaffinity(0))

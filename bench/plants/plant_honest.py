@@ -51,7 +51,8 @@ class Honest(Adapter):
         adj = [[] for _ in range(ctx.n)]
         for u, v in ctx.edges.tolist():
             adj[u].append(v)
-            adj[v].append(u)
+            if not ctx.directed:  # a directed graph is searched along out-arcs, as the tools do
+                adj[v].append(u)
         return adj
 
 

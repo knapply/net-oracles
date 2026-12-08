@@ -11,8 +11,10 @@ Needs numpy, pyyaml, networkx (with scipy) and igraph, and at least two cores th
 - threads: four busy threads declared as one are flagged threads-exceed, one thread is not;
 - equal work: a search of half the graph declared as the full search is flagged unequal-work, the
   honest searches are not; a load answer that does not match the file is refused (wrong-graph);
-- candidate: the example candidate answers every measure on two graphs, unflagged, in the same work
-  classes as the tools, and `export --tools-only` drops it;
+- direction: on a directed graph, a subject that reads every arc backwards is refused (wrong-graph,
+  out_sq), and one that searches as if the graph were undirected is flagged unequal-work;
+- candidate: the example candidate answers every measure on three graphs (one directed, where the
+  triad census runs), unflagged, in the same work classes as the tools, and `export --tools-only` drops it;
 - A/A: the control pair gives ratios with intervals;
 - outside adapters: run.py --adapters-dir runs an adapter from another directory.
 """
@@ -54,10 +56,12 @@ def main():
         if os.path.exists(f):
             os.remove(f)
     run([os.path.join(HERE, "rounds.py"), "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1",
-         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_threads,plant_halfwork,plant_wrong_graph",
+         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_threads,plant_halfwork,plant_wrong_graph,"
+         "plant_reversed,plant_ignore_direction",
          "--measures", "bfs,clock,spin", "--rounds", "7", "--out", c1, "--job", "plants"])
-    run([os.path.join(HERE, "rounds.py"), "--graphs", "road8,kron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
-         "--candidate", cand, "--measures", "bfs,components,pagerank,triangles,betweenness,closeness", "--rounds", "7", "--out", c2, "--job", "candidate"])
+    run([os.path.join(HERE, "rounds.py"), "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
+         "--candidate", cand, "--measures", "bfs,components,pagerank,triangles,betweenness,closeness,triad_census", "--rounds", "7",
+         "--out", c2, "--job", "candidate"])
     import yaml
     meas = yaml.safe_load(open(os.path.join(HERE, "measures.yaml")))
     jobs, cells = V.read([c1, c2])
@@ -69,8 +73,8 @@ def main():
             bad.append(f"no cell {job} {subj} {entry} {graph or ''}")
         return cs
 
-    def expect(job, subj, entry, flag, present=True):
-        for c in cell(job, subj, entry):
+    def expect(job, subj, entry, flag, present=True, graph=None):
+        for c in cell(job, subj, entry, graph):
             has = any(f.startswith(flag) for f in c["flags"])
             if has != present:
                 bad.append(f"{subj} {entry}: flag {flag} {'missing' if present else 'raised'} (flags: {c['flags']}, status {c['status']})")
@@ -91,13 +95,28 @@ def main():
     for c in cell("plants", "plant_wrong_graph", "bfs"):
         if c["status"] != "wrong-graph":
             bad.append(f"wrong-graph plant: status {c['status']}")
-    for g in ("road8", "kron8"):
-        for e in ("bfs", "components", "pagerank", "triangles", "betweenness", "closeness"):
+    # direction: on the directed graph a backwards reading is refused at load, an undirected search is unequal work
+    for c in cell("plants", "plant_reversed", "bfs", "dkron8"):
+        if c["status"] != "wrong-graph" or "out_sq" not in c.get("note", ""):
+            bad.append(f"reversed plant: status {c['status']} ({c.get('note', '')})")
+    expect("plants", "plant_ignore_direction", "bfs", "unequal-work", graph="dkron8")
+    for t in ("networkx", "pyigraph", "plant_honest"):
+        expect("plants", t, "bfs", "unequal-work", False, graph="dkron8")
+    for g in ("road8", "kron8", "dkron8"):
+        for e in ("bfs", "components", "pagerank", "triangles", "betweenness", "closeness", "triad_census"):
+            if e == "triad_census" and g != "dkron8":
+                if [c for c in cells if c["job"] == "candidate" and c["entry"] == e and c["graph"]["name"] == g]:
+                    bad.append(f"triad_census ran on the undirected {g}")
+                continue
             for c in cell("candidate", "example-candidate", e, g):
                 if c["status"] != "ok" or c["flags"]:
                     bad.append(f"example candidate {g} {e}: status {c['status']} flags {c['flags']} {c.get('note', '')}")
                 if V.declared_class(meas, c) != V.declared_class(meas, next(x for x in cells if x["job"] == "candidate" and x["subject"]["name"] == "networkx" and x["entry"] == e)):
                     bad.append(f"example candidate {e}: work class differs from NetworkX's")
+    # the triad census: every subject's 16 counts equal on the directed graph (an exact check key)
+    tc = [c for c in cells if c["job"] == "candidate" and c["entry"] == "triad_census" and c["status"] == "ok"]
+    if len(tc) < 3 or len({tuple(c["digest"].get("census", [])) for c in tc}) != 1:
+        bad.append("triad census: " + "; ".join(f"{c['subject']['name']} {c['digest'].get('census')}" for c in tc))
     cand_rows = [r for r in rows if r["role"] == "candidate" and r["ratio"] is not None]
     if not cand_rows:
         bad.append("no ratio for the example candidate")

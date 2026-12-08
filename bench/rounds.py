@@ -91,14 +91,18 @@ class Subject:
         self.hello = h
         self.work = {**self.work, **(h.get("work") or {})}
         size = os.path.getsize(path)
+        # `directed` is the edge file's own flag (graph_proof reads the header), never a constant
         ld, outer, _ = self.s.request({"op": "load", "path": path, "format": "netedge1", "n": proof["n"], "m": proof["m"],
-                                       "directed": False, "sha256": "", "bytes": size, "threads": threads}, 8 * budget)
+                                       "directed": proof["directed"], "sha256": "", "bytes": size, "threads": threads}, 8 * budget)
         if not ld or not ld.get("ok"):
             self.failure = ("over-budget" if self.s.dead == "timeout" else "error", (ld or {}).get("note") or self.s.dead or "load failed")
             return False
-        bad = [k for k in ("n", "m", "deg_sq") if int(ld.get(k, -1)) != proof[k]]
+        bad = [k for k in proof_keys(proof) if int(ld.get(k, -1)) != proof[k]]
+        if "directed" in ld and bool(ld["directed"]) != proof["directed"]:
+            bad.append(f"directed ({ld['directed']} vs {proof['directed']})")
         if bad:
-            self.failure = ("wrong-graph", "load answer differs from the file in " + ", ".join(f"{k} ({ld.get(k)} vs {proof[k]})" for k in bad))
+            self.failure = ("wrong-graph", "load answer differs from the file in " + ", ".join(
+                k if k.startswith("directed") else f"{k} ({ld.get(k)} vs {proof[k]})" for k in bad))
             return False
         self.loaded = ld | {"outer": outer}
         return True
@@ -110,6 +114,17 @@ class Subject:
         if self.s:
             self.s.close()
         self.s = None
+
+
+def proof_keys(proof):
+    """The load-answer keys checked against the file: counts and squared degrees, and on a directed
+    graph the squared out-degrees too (a reversed or symmetrized reading does not match them)."""
+    return ("n", "m", "deg_sq", "out_sq") if proof.get("directed") else ("n", "m", "deg_sq")
+
+
+def applies(meas, mid, directed):
+    """False when the measure is declared for directed graphs only (measures.yaml `applies_to`) and the graph is not."""
+    return (meas["measures"].get(mid, {}) or {}).get("applies_to", "any") != "directed" or bool(directed)
 
 
 def plan_subjects(a, adapters, meas):
@@ -142,6 +157,10 @@ def gated(subj, mid, nodes, edges, meas):
         gate = lim["closeness_max_nodes_times_edges"]
         if nodes * edges > own.get("closeness_max_nodes_times_edges", gate.get(subj.limits_as, gate["default"])):
             return "size gate (closeness_max_nodes_times_edges)"
+    if mid == "triad_census":
+        gate = lim.get("triad_census_max_nodes", {})
+        if nodes > own.get("triad_census_max_nodes", gate.get(subj.limits_as, gate.get("default", float("inf")))):
+            return "size gate (triad_census_max_nodes)"
     return ""
 
 
@@ -211,7 +230,7 @@ def main():
         for subj in subjects:  # anything an adapter builds once per graph (not measured)
             if subj.role == "tool" and subj.adapter in adapters:
                 R.spawn(R.command(subj.adapter, adapters[subj.adapter]) + ["--prepare", "--graph", path, "--threads", str(a.threads)], 8 * a.budget)
-        ginfo = {"name": gname, "n": nodes, "m": edges, "sha256": digest_file}
+        ginfo = {"name": gname, "n": nodes, "m": edges, "directed": proof["directed"], "sha256": digest_file}
         for subj in subjects:
             subj.stop()
             subj.failure = None
@@ -222,6 +241,8 @@ def main():
             m_is_model = bool(meas["measures"].get(mid, {}).get("model"))
             if m_is_model != bool(model) or (model and mid not in model.get("tasks", [])):
                 continue  # model tasks run on model graphs only, and the other way round (as in run.py)
+            if not applies(meas, mid, proof["directed"]):
+                continue  # a directed-only measure on an undirected graph: no record
             base = {"schema": SCHEMA, "kind": "cell", "job": job, "run": a.run_id, "graph": ginfo, "entry": mid,
                     "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
 

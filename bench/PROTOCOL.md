@@ -24,14 +24,18 @@ No reference value is ever computed in the subject's process.
 | Request | Fields | Answer |
 |---|---|---|
 | `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything) |
-| `load` | `path`, `format` (`netedge1`), `n`, `m`, `directed`, `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `threads` used, `seconds` (build time) |
+| `load` | `path`, `format` (`netedge1`), `n`, `m`, `directed` (the edge file's own flag), `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `directed` (optional), on a directed graph `out_sq` (sum over nodes of the squared out-degree), `threads` used, `seconds` (build time) |
 | `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (one per repeat, the subject's own clock around the call only), `threads` used, `handle` when `keep` is true, `note` |
 | `fetch` | `handle` | `ok`, `digest`: small deterministic numbers computed from the kept result, outside the clock |
 | `calib` | none | `seconds` of an empty call (the adapter's own overhead) |
 | `quit` | none | `ok`, then the process exits |
 
-The `load` answer is checked against the file: a subject whose `n`, `m` or `deg_sq` differs is
-refused for that graph (status `wrong-graph`). Edge files are `NETEDGE1` (see `bench/README.md`) with
+The `load` answer is checked against the file: a subject whose `n`, `m` or `deg_sq` differs, or on a
+directed graph whose `out_sq` differs (a graph read backwards or symmetrized), or whose `directed`
+differs from the file's flag, is refused for that graph (status `wrong-graph`). The `directed` of the
+request is always the flag in the file's header. A directed graph is searched along out-arcs unless
+the measure's work class says otherwise; measures with `applies_to: directed` in `measures.yaml`
+(the triad census) are asked on directed graphs only. Edge files are `NETEDGE1` (see `bench/README.md`) with
 `PATH.sources`, the 16 seeded search sources every subject uses.
 
 ## Candidates

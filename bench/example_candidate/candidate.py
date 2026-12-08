@@ -23,16 +23,23 @@ def read_graph(path):
         e.frombytes(f.read())
     if sys.byteorder != "little":
         e.byteswap()
-    adj = [[] for _ in range(n)]
+    adj = [[] for _ in range(n)]  # out-arcs (every edge both ways when undirected)
+    und = [[] for _ in range(n)] if directed else adj  # direction ignored: weak components, triangles
     for i in range(0, len(e), 2):
         u, v = e[i], e[i + 1]
         adj[u].append(v)
-        if not directed:
+        if directed:
+            und[u].append(v)
+            und[v].append(u)
+        else:
             adj[v].append(u)
     deg = [0] * n
     for x in e:
         deg[x] += 1
-    return n, len(e) // 2, adj, deg
+    outdeg = [0] * n
+    for i in range(0, len(e), 2):
+        outdeg[e[i]] += 1
+    return n, len(e) // 2, adj, und, deg, outdeg, directed
 
 
 def bfs_dist(adj, s):
@@ -91,7 +98,7 @@ def pagerank(adj, alpha=0.85, tol=1e-6, max_iter=100):
 
 
 def triangles(adj):
-    nb = [set(a) for a in adj]
+    nb = [set(a) - {u} for u, a in enumerate(adj)]
     tri = [0] * len(adj)
     for u in range(len(adj)):
         for v in nb[u]:
@@ -133,7 +140,7 @@ def brandes(adj, sources):
 
 
 def closeness(adj):
-    """Wasserman-Faust closeness (reachable nodes, scaled by the reachable share)."""
+    """Wasserman-Faust closeness (reachable nodes, scaled by the reachable share), along out-arcs."""
     n = len(adj)
     out = []
     for s in range(n):
@@ -141,6 +148,59 @@ def closeness(adj):
         tot, r = sum(d.values()), len(d) - 1
         out.append((r / tot) * (r / (n - 1)) if tot > 0 and n > 1 else 0.0)
     return out
+
+
+MAN = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
+
+
+def triad_type(code):
+    """MAN type of a triple (v, u, w) from its six arcs, bits v->u 1, u->v 2, v->w 4, w->v 8, u->w 16, w->u 32."""
+    arcs = [(0, 1, 1), (1, 0, 2), (0, 2, 4), (2, 0, 8), (1, 2, 16), (2, 1, 32)]
+    has = {(a, b) for a, b, bit in arcs if code & bit}
+    dyads = [(0, 1), (0, 2), (1, 2)]
+    mut = [d for d in dyads if d in has and d[::-1] in has]
+    asym = [d if d in has else d[::-1] for d in dyads if (d in has) != (d[::-1] in has)]
+    out = [sum((x, y) in has for y in range(3)) for x in range(3)]
+    inn = [sum((y, x) in has for y in range(3)) for x in range(3)]
+    base = f"{len(mut)}{len(asym)}{3 - len(mut) - len(asym)}"
+    if base == "021":
+        return "021D" if 2 in out else "021U" if 2 in inn else "021C"
+    if base == "111":  # D: the asymmetric arc points into the mutual dyad; U: out of it
+        return "111D" if asym[0][1] in mut[0] else "111U"
+    if base == "030":
+        return "030C" if out == [1, 1, 1] else "030T"
+    if base == "120":  # the node outside the mutual dyad sends both arcs (D), receives both (U), or one of each (C)
+        third = ({0, 1, 2} - set(mut[0])).pop()
+        return "120D" if out[third] == 2 else "120U" if inn[third] == 2 else "120C"
+    return base
+
+
+TRIAD = [MAN.index(triad_type(c)) for c in range(64)]
+
+
+def triad_census(adj, und):
+    """Batagelj and Mrvar's subquadratic census: each connected triple once, from its smallest dyad;
+    003 = n choose 3 minus the rest."""
+    n = len(adj)
+    succ = [set(a) - {u} for u, a in enumerate(adj)]
+    nb = [set(a) - {u} for u, a in enumerate(und)]
+    count = [0] * 16
+
+    def code(v, u, w):
+        return ((u in succ[v]) | (v in succ[u]) << 1 | (w in succ[v]) << 2 | (v in succ[w]) << 3
+                | (w in succ[u]) << 4 | (u in succ[w]) << 5)
+
+    for v in range(n):
+        for u in nb[v]:
+            if u <= v:
+                continue
+            s = (nb[u] | nb[v]) - {u, v}
+            count[TRIAD[(u in succ[v]) | (v in succ[u]) << 1]] += n - len(s) - 2  # the dyad and a node tied to neither
+            for w in s:
+                if u < w or (v < w < u and v not in nb[w]):
+                    count[TRIAD[code(v, u, w)]] += 1
+    count[0] = n * (n - 1) * (n - 2) // 6 - sum(count[1:])
+    return count
 
 
 def sig(x):
@@ -164,24 +224,27 @@ def main():
         try:
             if op == "hello":
                 resp |= {"name": "example-candidate", "version": "1", "protocol": 1, "outside_clock": "",
-                         "entries": ["bfs", "betweenness", "closeness", "components", "load", "pagerank", "triangles"]}
+                         "entries": ["bfs", "betweenness", "closeness", "components", "load", "pagerank", "triad_census", "triangles"]}
             elif op == "load":
                 t = time.perf_counter()
-                n, m, adj, deg = read_graph(req["path"])
+                n, m, adj, und, deg, outdeg, directed = read_graph(req["path"])
                 dt = time.perf_counter() - t
                 src_path = req["path"] + ".sources"
                 sources = [int(x) for x in open(src_path).read().split()] if os.path.exists(src_path) else [0]
-                g = {"n": n, "adj": adj, "sources": sources}
+                g = {"n": n, "adj": adj, "und": und, "sources": sources, "directed": directed}
                 resp |= {"n": n, "m": m, "deg_sq": sum(d * d for d in deg), "deg_max": max(deg) if deg else 0,
-                         "threads": 1, "seconds": [round(dt, 6)]}
+                         "directed": directed, "threads": 1, "seconds": [round(dt, 6)]}
+                if directed:
+                    resp["out_sq"] = sum(d * d for d in outdeg)
             elif op == "call":
-                e, adj = req["entry"], g["adj"]
+                e, adj, und = req["entry"], g["adj"], g["und"]
                 fn = {"bfs": lambda: bfs_dist(adj, g["sources"][0]),
-                      "components": lambda: components(adj),
+                      "components": lambda: components(und),
                       "pagerank": lambda: pagerank(adj),
-                      "triangles": lambda: triangles(adj),
+                      "triangles": lambda: triangles(und),
                       "betweenness": lambda: brandes(adj, g["sources"]),
-                      "closeness": lambda: closeness(adj)}.get(e)
+                      "closeness": lambda: closeness(adj),
+                      "triad_census": (lambda: triad_census(adj, und)) if g["directed"] else None}.get(e)
                 if fn is None:
                     resp |= {"status": "unsupported", "seconds": []}
                 else:
@@ -205,6 +268,11 @@ def main():
                     tri, nb = r
                     cc = [2 * t / (len(s) * (len(s) - 1)) if len(s) > 1 else 0.0 for t, s in zip(tri, nb)]
                     d = {"triangles": sum(tri) // 3, "clustering_mean": sig(sum(cc) / max(len(cc), 1))}
+                elif e == "closeness":
+                    dead = [i for i, x in enumerate(r) if x == 0]
+                    d = vec(r) | {"unreached": len(dead), "unreached_id_sum": sum(dead)}
+                elif e == "triad_census":
+                    d = {"census": r, "triads": sum(r)}
                 else:
                     d = vec(r)
                 resp["digest"] = d

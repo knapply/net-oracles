@@ -4,12 +4,17 @@
 # class (`default`, or the class named under `tools` by adapter name; a candidate names its own in
 # candidate.toml). `check` lists digest keys that every subject of a class reporting them must agree on
 # (relative tolerance); a subject that disagrees is flagged as doing unequal work and gets no ratio.
+# `applies_to: directed` runs a measure on directed graphs only (the edge file's flag).
+# `conventions` (per measure and tool) declares how a tool's raw answer is turned into the digest: an
+# ordering or a definition that differs between tools is written here, never mapped silently.
 version: 1
 # Size gates: the runner skips a (tool, graph) pair above these instead of timing it out.
 limits:
   max_edges: {networkx: 200000, sna: 200000, graphblas: 2000000, nx_parallel: 1000000}
   # sna's closeness builds an n x n geodesic matrix (memory grows with n squared)
   closeness_max_nodes_times_edges: {default: 10000000000, networkit: 60000000000, graphtool: 60000000000, gapbs: 0, networkx: 300000000, sna: 100000000}
+  # sna's triad census takes time in n cubed (0.5 s at 256 nodes, 4.3 s at 512 nodes on one core)
+  triad_census_max_nodes: {default: 100000000, sna: 600}
 # Adapters that bench/rounds.py leaves out by default (statistical-model tools: they have no measure in the graph groups).
 timing_exclude: [network, ergm, latentnet, tergm, rsiena]
 measures:
@@ -109,15 +114,47 @@ measures:
   closeness:
     label: closeness
     reps: 1
-    what: Closeness of every node (skipped by the runner above a size gate).
-    work: {default: "a search from every node"}
+    what: >-
+      Closeness of every node (skipped by the runner above a size gate). On directed graphs every tool is
+      pinned to the distances from the node along out-arcs; NetworkX measures distances towards the node
+      (in-arcs), so its adapter passes the reversed view of the graph (nx.reverse_view, no copy).
+    # The direction is part of the work class: a search along out-arcs and a search that ignores
+    # direction are never compared as equal work. `unreached` (nodes whose closeness is 0 or undefined:
+    # on a directed graph, the nodes without out-arcs) and `unreached_id_sum` prove the direction.
+    work:
+      default: "a search from every node along out-arcs (every edge when undirected)"
+      tools:
+        # sna's Freeman closeness is 0 for every node when some pair is unreachable, so its digest has no
+        # unreached keys; the search is the same, out-arcs (cmode = 'directed')
+        sna: "a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable"
+      check: {unreached: 0, unreached_id_sum: 0}
     calls:
-      networkx: "closeness_centrality(G)"
-      pyigraph: "G.closeness()"
-      networkit: "centrality.Closeness(G, False, GENERALIZED).run()"
-      graphtool: "closeness(G)"
-      igraph: "closeness(g)"
-      sna: "closeness(el, cmode='undirected')"
+      networkx: "closeness_centrality(G), or closeness_centrality(reverse_view(G)) if directed (out-arcs)"
+      pyigraph: "G.closeness(mode='out')"
+      networkit: "centrality.Closeness(G, False, GENERALIZED).run() (out-arcs on directed graphs)"
+      graphtool: "closeness(G) (out-arcs on directed graphs)"
+      igraph: "closeness(g, mode='out', normalized=TRUE)"
+      sna: "closeness(el, gmode='digraph', cmode='directed') if directed, else cmode='undirected'"
+  triad_census:
+    label: "triad census (16 MAN counts)"
+    reps: 3
+    applies_to: directed
+    what: >-
+      Holland and Leinhardt's triad census of a directed graph: the number of node triples of each of
+      the 16 MAN types, in MAN order 003 012 102 021D 021U 021C 111D 111U 030T 030C 201 120D 120U 120C
+      210 300. The null triad 003 is included (every tool reports it; the counts sum to n choose 3).
+      bench/oracle.py checks every tool against a brute-force census over every triple before timing.
+    work: {default: "all 16 MAN counts of the directed graph, 003 included", check: {census: 0, triads: 0}}
+    conventions:
+      networkx: "returns a dict keyed by MAN name; the digest reads it by name in MAN order"
+      pyigraph: "returns a TriadCensus in MAN order; the digest is list(result)"
+      igraph: "returns an unnamed numeric vector in MAN order; the digest is the vector"
+      sna: "returns a 1 x 16 matrix with MAN column names; the adapter checks the names and reads them in MAN order"
+    calls:
+      networkx: "triadic_census(G)"
+      pyigraph: "G.triad_census()"
+      igraph: "triad_census(g)"
+      sna: "triad.census(el, mode='digraph')"
   network_build:
     label: "network build from edge-list frame"
     reps: 3
