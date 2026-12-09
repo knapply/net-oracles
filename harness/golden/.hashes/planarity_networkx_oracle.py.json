@@ -1,8 +1,6 @@
 {
- "inputs": "a2916cd71a80ce2b8d03e20cc3c67566b2bfcfa5d7086060b481344d8c0fdb1e",
+ "inputs": "272df25cc0379cdd921e67cc58a5f49176f9c72b6c1ab109327ce5e83148eba4",
  "oracles": [
-  "definition",
-  "influencer",
   "networkx"
  ]
 }

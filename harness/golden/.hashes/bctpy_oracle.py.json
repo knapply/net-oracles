@@ -1,7 +1,6 @@
 {
- "inputs": "5bafdfe6153d6aaa5a6f8181e7988e1d84944e19997beae5b4cf1be9177d6e0a",
+ "inputs": "e1f706dfccf9ec8660a3af48f7f24cb0bc40698a54b1042e1a1e01fc97e595c2",
  "oracles": [
-  "bctpy",
-  "definition"
+  "bctpy"
  ]
 }

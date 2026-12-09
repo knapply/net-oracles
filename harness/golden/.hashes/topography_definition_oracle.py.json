@@ -1,13 +1,7 @@
 {
- "inputs": "a794b63c96cab609a93b349bf44a3056d388b2f5c90fa2aefcf941e526c3cf2a",
+ "inputs": "9d5cacd90ff7d51a38cc072b0c67f22e291a08b9a975859334721d2f6f600729",
  "oracles": [
   "definition",
-  "homophily",
-  "igraph",
-  "networkit",
-  "networkx",
-  "pyigraph",
-  "sna",
-  "tnet"
+  "networkx"
  ]
 }

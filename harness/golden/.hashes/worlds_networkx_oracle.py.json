@@ -1,16 +1,8 @@
 {
- "inputs": "16aba564f36d3c4b64f6aee2d461b3bcbf23705c07ccfd66e3f4deba93b1ebc3",
+ "inputs": "d470f75c50622efd7c1842303e906dd5acbe5d467ce9a3da283c291fceb04d0c",
  "oracles": [
-  "bct",
-  "boost",
-  "cdlib",
   "definition",
-  "igraph",
-  "infomap",
-  "jgrapht",
-  "networkit",
   "networkx",
-  "pyigraph",
-  "remstats"
+  "scipy"
  ]
 }

@@ -1,13 +1,8 @@
 {
- "inputs": "f9b6b42687d9252d9ebd8eee6594992898ce4781ec40a9d2b0bdbad5c691f4df",
+ "inputs": "6b71ba16842ea016a05194e29ca1a2f0d721f9d7bd6b74f13e81d093c9c8999a",
  "oracles": [
-  "blockmodeling",
   "definition",
-  "igraph",
-  "influencer",
-  "manynet",
   "networkx",
-  "rsiena",
   "scipy"
  ]
 }

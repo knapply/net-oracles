@@ -1,7 +1,6 @@
 {
- "inputs": "72d59424397f764dc006d643052a01beccefbc766ec9a20d9c158bae842b67d9",
+ "inputs": "546f324776f78de6816b5f3569932737b9ac2add05c6843cca1d2791defd4df5",
  "oracles": [
-  "igraph",
-  "networkx"
+  "igraph"
  ]
 }

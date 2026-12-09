@@ -1,7 +1,6 @@
 {
- "inputs": "42471dfeb30298e460a3242dc962ae17813f56e9220c15edb803cfcdc44d14fd",
+ "inputs": "c79e589b2193ef8c8f221ed11f1032e54bdf6dc85d4f61f023ff4bcbefe7db62",
  "oracles": [
-  "manynet",
-  "networkx"
+  "manynet"
  ]
 }

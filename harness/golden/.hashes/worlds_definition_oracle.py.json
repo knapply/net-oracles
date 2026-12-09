@@ -1,12 +1,8 @@
 {
- "inputs": "11114444065673b8392d8a673b4b2180c2d348bf5bfe7d965f90c9295352b009",
+ "inputs": "b3376da4cf66daed08b11b03102de60934192b3a3f020175ed335e29779a5e5f",
  "oracles": [
-  "bctpy",
   "definition",
-  "igraph",
-  "nauty",
   "networkx",
-  "sna",
-  "tsna"
+  "published"
  ]
 }

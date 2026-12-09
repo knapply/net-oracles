@@ -1,18 +1,7 @@
 {
- "inputs": "cfb1d4b47a102314ffb70e3009186e371bba6e2e8f2327fdd14c529d1e4d2990",
+ "inputs": "e066e6cd055b8efa9f8dcfc435f9f88a1cc73dd0defbeef10808e19a282550af",
  "oracles": [
-  "bctpy",
-  "blockmodeling",
   "definition",
-  "igraph",
-  "influencer",
-  "manynet",
-  "nauty",
-  "networkx",
-  "rsiena",
-  "rustworkx",
-  "scipy",
-  "sna",
-  "tsna"
+  "networkx"
  ]
 }

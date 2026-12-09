@@ -1,8 +1,6 @@
 {
- "inputs": "2b12b0d4e36349cbd360f119392f056b46a9775e3d3d5323cb3176155792a5b4",
+ "inputs": "370354e83551b609d1bcd54816371183f0121279471ccece2521d8451bf034a1",
  "oracles": [
-  "blockmodeling",
-  "signnet",
-  "sna"
+  "blockmodeling"
  ]
 }

@@ -1,9 +1,6 @@
 {
- "inputs": "5e1bd467c83906256be906dd573b5de52f3d7b9f3abce0d72e0f9fb3a42ad3cd",
+ "inputs": "03a2efab6fbaee281b2470bcaeb267ca88187390b2de39201e98cfca2a786912",
  "oracles": [
-  "definition",
-  "igraph",
-  "networkit",
-  "sknetwork"
+  "igraph"
  ]
 }

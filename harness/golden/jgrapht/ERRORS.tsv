@@ -16,6 +16,8 @@ multi_loops_und	coreness_all	IllegalArgumentException: Graph must be simple
 multi_loops_und	max_cliques	IllegalArgumentException: Graph must be simple
 pair	transitivity	IllegalArgumentException: Graph must be undirected
 pair	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_taxonomy_hominoidea	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_taxonomy_hominoidea	coreness_all	IllegalArgumentException: Graph must be undirected
 real_weights_dir	transitivity	IllegalArgumentException: Graph must be undirected
 real_weights_dir	coreness_all	IllegalArgumentException: Graph must be undirected
 weighted_dir	transitivity	IllegalArgumentException: Graph must be undirected
