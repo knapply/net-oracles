@@ -58,6 +58,9 @@ READ_CHUNK = 1 << 20
 HOLD_VALUES = 1 << 16
 
 
+_PLATFORM_NOTED = False      # the platform's limitations are printed by the first executor of a process
+
+
 class CellFail(Exception):
     def __init__(self, status, detail):
         super().__init__(detail)
@@ -290,6 +293,9 @@ class Child:
         except (BrokenPipeError, OSError):
             raise self.exit_failure(before_hello)
         t_req = time.monotonic()
+        # outer time on the high-resolution clock: the same CLOCK_MONOTONIC as monotonic() on Linux,
+        # but monotonic() ticks in 15.6 ms on Windows (Python 3.12), too coarse for one exchange
+        t_req_hr = time.perf_counter()
         cpu0 = group_stats(self.pgid)[0]
         last_ticks, last_progress = cpu0, t_req
         last_sample = t_req
@@ -327,7 +333,7 @@ class Child:
                 raise CellFail(Status.timeout, f"wall limit of {lim['wall_s']:g} s reached")
         line, self.buf = self.buf, self.buf[end + 1:]      # the line keeps the buffer; no copy of it
         del line[end:]
-        outer = time.monotonic() - t_req
+        outer = time.perf_counter() - t_req_hr
         ticks, _ = self.sample()
         cpu = max(0.0, (ticks - cpu0) / CLK)
         head = bytes(line[:60])
@@ -480,8 +486,11 @@ class Executor:
         self._excl_active = False
         self._excl_pending = 0
         os.makedirs(os.path.join(self.out_dir, "logs"), exist_ok=True)
-        for note in portable.limitations():                      # [] on Linux
-            self.emit(f"[platform] {portable.OS}: {note}")
+        global _PLATFORM_NOTED
+        if not _PLATFORM_NOTED:                                  # once per process; [] on Linux
+            _PLATFORM_NOTED = True
+            for note in portable.limitations():
+                self.emit(f"[platform] {portable.OS}: {note}")
 
     def emit(self, s):
         with self._emit_lock:

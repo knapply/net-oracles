@@ -1,0 +1,81 @@
+---
+title: Platforms
+layout: default
+nav_order: 12
+---
+
+{% raw %}
+
+# Platforms: the tools on Linux, macOS and Windows
+
+The reference outputs of this repository are written on Linux. The same oracle scripts, with the same pinned tool versions, are also run on macOS and Windows, and every output is compared with the Linux one. Where a tool answers differently on another platform, or cannot be installed there, that is recorded as data: [`harness/platforms/`](https://github.com/knapply/net-oracles/tree/main/harness/platforms). The measuring runner (`runner/`) is checked on the three platforms too.
+
+## What runs
+
+The `platforms` workflow (`.github/workflows/platforms.yml`) runs on GitHub-hosted runners: `ubuntu-latest`, `macos-latest` and `windows-latest`. It runs on demand, and on every push to `main` that changes `runner/`, `scripts/`, `harness/platforms/` or the workflow.
+
+- **runner**, on each platform: the runner's selftest (every planted fault at its exact outcome), its unit tests, the known-answer catalog against its generator, the example candidate on the known answers, and `verify` of the example candidate on the reference pack it pins.
+- **oracles**, on each platform, one job per set of scripts: `base` (the scripts of the main interpreter: NetworkX, NumPy, SciPy and exact arithmetic), `envs` (each tool in its own Python environment), `graph-tool`, `system` (native tools: Boost, nauty, Octave, the JVM tools) and `r`. Every script of the oracle workflow runs, with `--all`, on the pinned small inputs (`harness/fixtures`); the sized tier is not run.
+
+Tools are installed from the oracle workflow's locks: the main interpreter from `harness/tools/locks/main.txt`, each Python environment from `harness/oracles/envs/`, R and its packages from the dated CRAN snapshot of `harness/tools/locks/r.txt`. Where a lock exists for Linux only (the explicit conda lock of graph-tool), the other platforms install the locked versions of graph-tool and Python from conda-forge, and the job's log says so. The native tools' private prefix (`harness/tools/oracle_env.sh`) uses the conda-forge build of each tool for the platform.
+
+An install that fails does not stop the job: it is recorded with its log, and every script of the set still runs. A script whose tool is missing exits as skipped, and is recorded as **unavailable** on that platform, with the reason (the script's own message and the end of the install log). Nothing is dropped silently.
+
+Text files are read and written as UTF-8 on every platform (`PYTHONUTF8=1`), and the checkout keeps the committed line endings (`core.autocrlf false`).
+
+## How outputs are compared
+
+`scripts/platforms.py collect` runs in each job after the scripts. It compares every reference output a script rewrote with the committed (Linux) file by the rules of the oracle workflow (`classify` in `scripts/oracle_jobs.py`): byte for byte; else every number within the tolerance of its manifest entry, doubled (the tolerance bounds each run's distance from the reference value, so two runs can be twice as far apart), and never tighter than 1e-9, with every other cell equal; `compare: sets` and `sorted` ignore row order, `partition` ignores group labels, `ge` and `le` entries are bounds; an input that the manifest names as one where the oracle's answer is not unique is a documented input. No tolerance is added or loosened for platforms. Beside the outcome it measures the largest absolute and relative difference over the numbers compared.
+
+The Linux jobs of the same run are the control: a script that does not run on Linux in that run is not compared on the other platforms (it is named in the job summary). The oracle workflow is what checks Linux against the committed outputs.
+
+## The data
+
+`harness/platforms/differences.tsv` has one row per output that is not byte for byte identical on a platform, and one per script that could not run there. Tab-separated, with a header, sorted by its first five columns:
+
+| Column | Meaning |
+|---|---|
+| `platform` | `linux`, `macos` or `windows` |
+| `tool` | the oracle directory of the output (`harness/golden/TOOL/...`), or `script:NAME` for a script that could not run |
+| `measure` | the manifest entry of the output (its file name), `VERSION` for the tool version, `*` for a script |
+| `input` | the fixture, `*` for a script or a version |
+| `kind` | the outcome (below) |
+| `max_abs`, `max_rel` | the largest absolute and relative difference over the numbers compared (three significant digits; empty where no numbers line up; `inf` where one side is infinite or NaN and the other not) |
+| `detail` | what else differs (row counts, non-numeric cells), the version change, or why a script could not run |
+
+Kinds: `within_tolerance` (every number within the tolerance; `max_abs` 0 means the values are equal and only the bytes differ, such as line endings), `bound` (a one-sided heuristic entry), `documented_input`, `differs`, `new`, `removed`, `version` (the tool reports another version on that platform), `unavailable` (the script was skipped: its tool is not installed there) and `fails` (the script ran and failed).
+
+`harness/platforms/summary.tsv` counts, per platform and tool, the outputs of each kind, `identical` included.
+
+Neither file holds a time or a run id: a run that finds the same differences regenerates the same rows.
+
+## The check
+
+The workflow's last job compares the run with the recorded data and fails when a row of kind `differs`, `new`, `removed`, `version`, `unavailable` or `fails` appears that `differences.tsv` does not record, or when a platform and set left no results. New rows of the other kinds, and recorded rows the run no longer shows, are listed in the job summary without failing. Rows match on platform, tool, measure, input and kind. The data regenerated from the run is uploaded as the `platform-data` artifact.
+
+To record a run's differences after reviewing them:
+
+```
+python3 scripts/platforms.py fetch RUN_ID --dir DIR      # DIR outside the repository
+python3 scripts/platforms.py merge DIR                   # writes harness/platforms/
+```
+
+`fetch` downloads through `scripts/artifact.py`, which checks each artifact's origin and digest.
+
+## The runner on each platform
+
+The runner was written for Linux, where it reads `/proc` for the CPU time and memory of an adapter's process group. `runner/portable.py` holds every platform difference in one place; on Linux nothing changed. Each run prints what its platform measures differently (`[platform]` lines, and `platform` in `summary.json` of `verify`).
+
+| What | Linux | macOS | Windows |
+|---|---|---|---|
+| CPU time and memory of an adapter (the stall rule and the memory limit) | `/proc`, the process group | libproc, each process of the group (CPU of processes that already exited is not counted) | a job object holding the adapter and what it starts (a process started before the adapter is placed in the job is not counted) |
+| Peak memory | sampled group RSS and the adapter's high-water mark | the largest sampled RSS | the adapter's peak working set |
+| Ending an adapter and what it started | `killpg` | `killpg` | the job object |
+| Reading an adapter's output | `select` | `select` | a reader thread (same bytes, same order) |
+| Side files (long vectors) | one open with `O_NOFOLLOW` and `O_NONBLOCK` | the same | `lstat` refuses a link or anything but a regular file, then the opened file must be the one checked (`st_dev`, `st_ino`); binary mode |
+| `pool.sized_jobs` "auto" | cgroup limit and `MemTotal` | the machine's memory | the machine's memory |
+| Store writer lock | `flock` | `flock` | `msvcrt.locking` |
+
+Where no memory size can be read at all, "auto" takes one sized session at a time. A peak that cannot be measured is reported as unavailable (empty), never as 0. The tests of every fallback (`runner/tests/test_portable.py`) run on the three platforms, the Windows paths forced on Linux and macOS where they can run there.
+
+{% endraw %}

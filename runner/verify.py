@@ -381,7 +381,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                         b.refs[rk] = refs.reference_record(
                             key=rk, oracle=src, version=refs.oracle_version(refs_dir, src), pin=pin,
                             graph=dict(b.spec["graphs"][gid], id=gid), variant=gvar,
-                            path_rel=os.path.relpath(path, refs_dir), file_sha=fsha, mode=mode,
+                            path_rel=os.path.relpath(path, refs_dir).replace(os.sep, "/"), file_sha=fsha, mode=mode,
                             lines=os_.get("lines"), flat=flat, blob=digest, run=run, host=host)
                     ref = {"cell": rk}
                 b.spec["rows"].append({
@@ -532,7 +532,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                         b.refs[rk] = refs.reference_record(
                             key=rk, oracle=oracle, version=(packs[(oracle, gid)] or {}).get("version"), pin=pin,
                             graph=dict(b.spec["graphs"][gid], id=gid), variant=key,
-                            path_rel=os.path.relpath(path, sdir) + "#" + key, file_sha=fsha, mode=mode,
+                            path_rel=os.path.relpath(path, sdir).replace(os.sep, "/") + "#" + key, file_sha=fsha, mode=mode,
                             lines=None, flat=flat, blob=schema.values_digest(flat), run=run, host=host)
                     ref = {"cell": rk}
                 b.spec["rows"].append({
@@ -555,7 +555,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
 def unavailable_record(key, oracle, gid, variant, graph, pin, host, run, path, refs_dir):
     return {
         "v": schema.SCHEMA_VERSION, "key": key, "lane": "golden", "status": "input_unavailable",
-        "detail": ("golden file absent: " + os.path.relpath(path, refs_dir))[:300],
+        "detail": ("golden file absent: " + os.path.relpath(path, refs_dir).replace(os.sep, "/"))[:300],
         "subject": {"tool": oracle, "version": None, "adapter_rev": pin[:40]},
         "graph": {"id": gid, "sha256": graph["sha256"], "n": graph["n"], "m": graph["m"],
                   "loaded_n": None, "loaded_m": None, "loaded_proof": None},

@@ -1,4 +1,5 @@
 import copy
+import glob
 import os
 import shutil
 import signal
@@ -49,7 +50,10 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(r["timing"]["inner_s"]), 2)
         self.assertEqual(r["timing"]["loops"], 3)
         self.assertIsNotNone(r["timing"]["noop_s"])
-        self.assertAlmostEqual(r["host"]["calib"]["sleep_s"], 0.2, delta=0.05)
+        # a sleep never ends early; hosted macOS and Windows machines oversleep by more than Linux
+        late = 0.05 if sys.platform.startswith("linux") else 0.3
+        self.assertGreaterEqual(r["host"]["calib"]["sleep_s"], 0.2 - 0.05)
+        self.assertLessEqual(r["host"]["calib"]["sleep_s"], 0.2 + late)
         self.assertGreater(r["memory"]["peak_kb"], 1000)
         self.assertNotIn("log_tail", r)
         records = os.path.join(self.tmp, "o", "records.jsonl")
@@ -134,7 +138,9 @@ class RunTests(unittest.TestCase):
         expect |= set(self.cfg["children"]["thread_vars"]["names"])
         if os.name == "nt":
             expect.add("SYSTEMROOT")                 # config.child_env: Windows processes need it
-        self.assertEqual(int(n), len(expect))
+        logs = "".join(open(p, encoding="utf-8", errors="replace").read()
+                       for p in glob.glob(os.path.join(ex.out_dir, "logs", "*.err")))
+        self.assertEqual(int(n), len(expect), f"expected {sorted(expect)}; the child's log: {logs[-2000:]}")
 
     def test_cwd_is_the_repository(self):
         rows = [self.row("e", tool="probe", entry="cwd")]

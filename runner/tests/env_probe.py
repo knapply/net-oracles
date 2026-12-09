@@ -18,7 +18,9 @@ def prepare(graph):
 
 def measure(entry, settings, handle):
     if entry == "count":
-        return [float(len(names()))]
+        seen = names()
+        print("environment names:", " ".join(seen), file=sys.stderr)
+        return [float(len(seen))]
     if entry == "cwd":
         return [float(len(os.getcwd()))]
     raise ValueError("unknown entry")

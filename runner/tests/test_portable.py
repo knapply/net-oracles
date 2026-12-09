@@ -278,7 +278,8 @@ class ReportedTests(unittest.TestCase):
         lines = []
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
-        with mock.patch.object(portable, "limitations", return_value=["a check done otherwise"]):
+        with mock.patch.object(portable, "limitations", return_value=["a check done otherwise"]), \
+                mock.patch.object(rm, "_PLATFORM_NOTED", False):
             rm.Executor(config.load(), None, out_dir=d, run_id="t", emit=lines.append, commit="c")
         self.assertIn(f"[platform] {portable.OS}: a check done otherwise", lines)
 

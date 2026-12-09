@@ -576,7 +576,7 @@ def _seal_asset(sd):
     lines = []
     for root, _d, files in os.walk(sd):
         for name in files:
-            rel = os.path.relpath(os.path.join(root, name), sd)
+            rel = os.path.relpath(os.path.join(root, name), sd).replace(os.sep, "/")
             if rel != "FILES.sha256":
                 with open(os.path.join(root, name), "rb") as fh:
                     lines.append((rel, hashlib.sha256(fh.read()).hexdigest()))
