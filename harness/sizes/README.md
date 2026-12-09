@@ -118,6 +118,20 @@ sha256 values and goldens stay). New per-network fields belong in the
 entries, never in the oracle code; edit an entry and rerun `views.py`, never
 the views.
 
+### Real networks in the small corpus
+
+Small catalogue entries become committed fixtures (`harness/fixtures/<id>/`,
+edges.csv and meta.json in the corpus format) through
+`fetch.py --small --sources DIR`, built from their verified mirror units;
+`fetch.py --check-small --sources DIR` rebuilds them and fails on any
+difference. meta.json records the catalogue id, `fixture_sha256`, the licence
+and the source file's sha256. Only entries whose licence leaves no terms to
+carry (`fetch.COMMITTABLE`: CC0, public domain, US Government works) are
+written: the repository's own LICENSE reserves all rights, which CC BY
+(no added restrictions) and ODbL (share-alike) do not allow on their data, so
+those entries stay adopted and pinned but are held out of the corpus until the
+repository states other terms for them.
+
 ## Which entries run where
 
 `limits.yaml` decides, per (entry, oracle) and fixture: the oracle must be
