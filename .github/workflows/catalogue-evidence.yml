@@ -1,0 +1,69 @@
+name: catalogue-evidence
+
+# Fetches the licence evidence of every network of the catalogue
+# (harness/sizes/catalogue/entries/), and the source files of the tiers asked
+# for, on a GitHub-hosted runner, and keeps what was fetched as an artifact:
+# index.json (URL, final URL, HTTP status, UTC retrieval time, bytes, sha256)
+# and the fetched pages and files. Quotes are taken from the stored pages
+# afterwards (python3 harness/sizes/catalogue/licence.py), so the evidence of
+# a licence is the page itself and its hash. Nothing is committed or published.
+#
+# requests: a JSON list of requests (see catalogue/evidence.py) to fetch
+#   instead of the catalogue's own list; for finding the address of a file.
+# raw_tiers: the tiers whose source files are fetched too (comma-separated;
+#   empty: licence pages only).
+on:
+  workflow_dispatch:
+    inputs:
+      requests:
+        description: "JSON list of requests instead of the catalogue's (empty: the catalogue's)"
+        default: ""
+      raw_tiers:
+        description: "tiers whose source files are fetched too (e.g. small,mid; empty for none)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q PyYAML==6.0.4
+      - name: Requests
+        env:
+          REQUESTS: ${{ github.event.inputs.requests }}
+          RAW_TIERS: ${{ github.event.inputs.raw_tiers }}
+        run: |
+          set -euo pipefail
+          if [ -n "$REQUESTS" ]; then
+            printf '%s' "$REQUESTS" > requests.yaml
+          else
+            python3 harness/sizes/catalogue/requests.py --raw-tiers "$RAW_TIERS" > requests.yaml
+          fi
+          python3 -c 'import yaml; print(len(yaml.safe_load(open("requests.yaml"))), "requests")'
+      - name: Fetch
+        run: python3 harness/sizes/catalogue/evidence.py requests.yaml evidence
+      - name: Summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          print("| key | status | bytes | sha256 |\n|---|---|---|---|")
+          for r in json.load(open("evidence/index.json")):
+              print(f"| {r['key']} | {r.get('status')} | {r.get('bytes', '')} | {str(r.get('sha256', ''))[:16]} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: catalogue-evidence-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
+      - name: Artifact digest
+        env:
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: echo "artifact-sha256 catalogue-evidence-${{ github.run_id }} ${DIGEST#sha256:}" | tee -a "$GITHUB_STEP_SUMMARY"
