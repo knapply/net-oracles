@@ -27,8 +27,8 @@ licence:
   evidence_url: https://string-db.org/cgi/access?footer_active_subpage=licensing
   evidence_quote: All data and download files in STRING are freely available under the Creative Commons
     Attribution 4.0 (CC BY 4.0) license.
-  evidence_sha256: f36c99b8d22a55b4e8184aff2ce2dd116e348f4651d748449d573e3064b033d4
-  evidence_retrieved: '2026-12-09T12:03:01Z'
+  evidence_sha256: 458f9c4cfa1371a566727b6d52bc8ce379884eff926855024d6487332317b3a0
+  evidence_retrieved: '2026-12-09T12:26:39Z'
   verified: '2026-12-09'
   share_alike: false
   attribution: STRING v12.0

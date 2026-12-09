@@ -29,8 +29,8 @@ licence:
   evidence_url: https://www.wikidata.org/wiki/Wikidata:Licensing
   evidence_quote: All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is
     released into the public domain under Creative Commons Zero
-  evidence_sha256: dca81633a567f8f63dcfd809f79ed5cd28ad53cb79f1691a558d85855204f491
-  evidence_retrieved: '2026-12-09T12:11:30Z'
+  evidence_sha256: 546489793016dddec187e9a34c4bd951107d3a49b7ef61475588508ff584ff89
+  evidence_retrieved: '2026-12-09T12:29:43Z'
   verified: '2026-12-09'
   share_alike: false
   attribution: Wikidata (CC0), query of P47 'shares border with' between sovereign states of Africa

@@ -27,8 +27,8 @@ licence:
   statement: CC BY 4.0 (SuiteSparse Matrix Collection)
   evidence_url: https://sparse.tamu.edu/about
   evidence_quote: The matrices themselves are under the CC-BY 4.0 License.
-  evidence_sha256: 3d70318b4ca2f91eed071450412da57870ddad8d309c60a571ee2e28a84217dd
-  evidence_retrieved: '2026-12-09T12:03:15Z'
+  evidence_sha256: 460150e0a1f81d4efc3c6fa77983e1ef05e8ade466fa8f7d601a5d69750b9d37
+  evidence_retrieved: '2026-12-09T12:26:48Z'
   verified: '2026-12-09'
   share_alike: false
   attribution: T. A. Davis and Y. Hu, The University of Florida Sparse Matrix Collection, ACM TOMS 38(1)

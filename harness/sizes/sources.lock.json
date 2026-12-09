@@ -158,6 +158,16 @@
   "url": "https://raw.githubusercontent.com/jpatokal/openflights/master/data/routes.dat",
   "weighted": false
  },
+ "real_mid_osm_town": {
+  "bytes": 2740307,
+  "directed": true,
+  "licence": "Open Database License 1.0 (OpenStreetMap contributors)",
+  "m": 2870,
+  "n": 1394,
+  "sha256": "9e2358f3370920d1955f60254bdb16405895c178efc14047661fe5284dc0bfb3",
+  "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Axml%5D%5Btimeout%3A180%5D%5Bdate%3A%222026-12-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22highway%22%5D%2861.99%2C-6.83%2C62.04%2C-6.74%29%3B%29%3B%28._%3B%3E%3B%29%3Bout%20body%3B",
+  "weighted": true
+ },
  "real_mid_string_ecoli": {
   "bytes": 8646512,
   "directed": false,

@@ -19,17 +19,18 @@ source:
   files:
   - name: vik.osm
     url: https://overpass-api.de/api/interpreter?data=%5Bout%3Axml%5D%5Btimeout%3A90%5D%5Bdate%3A%222026-12-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22highway%22%5D%2863.414%2C-19.025%2C63.425%2C-18.990%29%3B%29%3B%28._%3B%3E%3B%29%3Bout%20body%3B
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 58dbf8b5866d14b51b3716310e1b91db67c2a6730731a77a66f7f818331d6a6a
+    bytes: 226664
+    retrieved: '2026-12-09'
+    mirror: real_small_osm_village-58dbf8b5866d14b5.raw
 licence:
   spdx: ODbL-1.0
   statement: Open Database License 1.0 (OpenStreetMap contributors)
   evidence_url: https://www.openstreetmap.org/copyright
   evidence_quote: OpenStreetMap is open data, licensed under the Open Data Commons Open Database License
     (ODbL) by the OpenStreetMap Foundation (OSMF).
-  evidence_sha256: 2e6d97bdea7f282f397d6a13dcf5665c3f156fe5a78a9e279ec221554c438227
-  evidence_retrieved: '2026-12-09T12:02:59Z'
+  evidence_sha256: 00324c9a0e6542c0b18827c519156b32ac51c42d7818c8b90d98271b437810af
+  evidence_retrieved: '2026-12-09T12:26:39Z'
   verified: '2026-12-09'
   share_alike: true
   attribution: OpenStreetMap contributors (ODbL), Overpass API snapshot 2026-12-01
@@ -40,7 +41,7 @@ licence:
     database and stays under the same terms (share-alike), with this attribution.
 derivation:
   converter: osm_streets
-  converter_version: null
+  converter_version: 1
   params:
     bbox:
     - 63.414
@@ -71,8 +72,40 @@ derivation:
     is oneway=yes (oneway=-1 reverses it)
   - 'weight: number of OSM segments in the edge (integer); node attribute: none; edge attribute: street
     name'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 1806002cc081b71e9c5f1c8319d02868e25b867fb64158410b425e7815aa1c65
+graph:
+  nodes: 106
+  edge_rows: 220
+  directed: true
+  weights:
+    name: segments
+    type: integer
+    min: 1
+    max: 72
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes:
+  - name
+  id_kind: integer
+  tags:
+  - directed
+  - high_reciprocity
+  - integer_id_gaps
+  - integer_weights
+  - odd_ids
+  - onemode
+  - pendant_path
+  - planar
+  - size_small
+  - symmetric_nodes
+  - unicode_labels
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
 coverage_cells:
 - planar
 - pendant_path

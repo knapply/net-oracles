@@ -3859,6 +3859,21 @@
   "spdx": "ODbL-1.0",
   "tier": "mid"
  },
+ "real_mid_osm_town@v1": {
+  "bytes": 2740307,
+  "files": [
+   {
+    "bytes": 2740307,
+    "name": "torshavn.osm",
+    "sha256": "9e2358f3370920d1955f60254bdb16405895c178efc14047661fe5284dc0bfb3"
+   }
+  ],
+  "fixture_sha256": "0c42bd0e32e7c18f97635b561b7e7d5fa9f5ca5dad8470275f8dd47e0d993d8d",
+  "mirror": "real_mid_osm_town-9e2358f3370920d1.raw",
+  "sha256": "9e2358f3370920d1955f60254bdb16405895c178efc14047661fe5284dc0bfb3",
+  "spdx": "ODbL-1.0",
+  "tier": "mid"
+ },
  "real_mid_string_ecoli@v1": {
   "bytes": 8646512,
   "files": [
@@ -3982,6 +3997,21 @@
   "mirror": "real_small_go_slim-a28d9dd0364e39a6.raw",
   "sha256": "a28d9dd0364e39a6dc926599bd628c524d3c389017b5398642c8cf2484d9f111",
   "spdx": "CC-BY-4.0",
+  "tier": "small"
+ },
+ "real_small_osm_village@v1": {
+  "bytes": 226664,
+  "files": [
+   {
+    "bytes": 226664,
+    "name": "vik.osm",
+    "sha256": "58dbf8b5866d14b51b3716310e1b91db67c2a6730731a77a66f7f818331d6a6a"
+   }
+  ],
+  "fixture_sha256": "1806002cc081b71e9c5f1c8319d02868e25b867fb64158410b425e7815aa1c65",
+  "mirror": "real_small_osm_village-58dbf8b5866d14b5.raw",
+  "sha256": "58dbf8b5866d14b51b3716310e1b91db67c2a6730731a77a66f7f818331d6a6a",
+  "spdx": "ODbL-1.0",
   "tier": "small"
  },
  "real_small_senate_month@v1": {

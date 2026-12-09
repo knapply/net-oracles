@@ -1,7 +1,7 @@
 id: real_small_chilean_web
 variant: v1
-status: adopted
-judged: now
+status: excluded
+judged: never
 reference: oracle
 origin: real
 title: Chilean intertidal multiplex ecological network (trophic and non-trophic)
@@ -37,8 +37,8 @@ licence:
   evidence_url: https://datadryad.org/stash/reuse
   evidence_quote: All datasets on Dryad are published under the CC0 (Creative Commons Zero) Public Domain
     Dedication.
-  evidence_sha256: 74d7d01c9fb5fca91bb1cd5e0b3bdfd32d844599510171649e53e99115474ef2
-  evidence_retrieved: '2026-12-09T12:18:41Z'
+  evidence_sha256: e42803dab51c366cbf1dee07a4c4d01811a2bb43dc318c06b5ee9bf64b3a9f40
+  evidence_retrieved: '2026-12-09T12:31:54Z'
   verified: '2026-12-09'
   share_alike: false
   attribution: 'Kéfi S, Miele V, Wieters EA, Navarrete SA, Berlow EL (2016) How structured is the entangled
@@ -64,3 +64,6 @@ coverage_cells:
 - negative_weights
 - dense
 - multi_edges
+exclusion_reason: 'the licence is confirmed (CC0, Dryad), but Dryad serves the files only to authenticated
+  clients: HTTP 401 from /api/v2/files/<id>/download and HTTP 403 from /downloads/file_stream/<id> to
+  a hosted runner on 2026-12-09, so no unattended workflow can fetch and pin them'

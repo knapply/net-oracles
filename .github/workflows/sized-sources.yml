@@ -17,15 +17,15 @@ name: sized-sources
 # small fixtures committed in harness/fixtures/ must rebuild byte for byte
 # from their units. Dispatch it after a pin changes.
 #
-# evidence_run: the run id of a `catalogue-evidence` run whose artifact holds
-#   source files fetched then; a source whose address answers with other
+# evidence_run: run ids (space separated) of `catalogue-evidence` runs whose
+#   artifacts hold source files fetched then; a source whose address answers with other
 #   bytes today (a query result, a file republished in place) can only be
 #   published from there. Every file is still checked against its pin.
 on:
   workflow_dispatch:
     inputs:
       evidence_run:
-        description: "catalogue-evidence run id whose artifact holds pinned source files (optional)"
+        description: "catalogue-evidence run ids, space separated, whose artifacts hold pinned source files (optional)"
         default: ""
 
 permissions:
@@ -55,15 +55,18 @@ jobs:
           RUN: ${{ github.event.inputs.evidence_run }}
         run: |
           set -euo pipefail
-          echo "$RUN" | grep -Eqx '[0-9]+'
-          # the one sanctioned download path: this repository's own run, digest checked, data only
-          python3 scripts/artifact.py fetch "$RUN" "catalogue-evidence-$RUN" --out "$RUNNER_TEMP/evidence"
-          echo "EVIDENCE=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
+          echo "$RUN" | grep -Eqx '[0-9]+( [0-9]+)*'
+          ev=""
+          for r in $RUN; do
+            # the one sanctioned download path: this repository's own run, digest checked, data only
+            python3 scripts/artifact.py fetch "$r" "catalogue-evidence-$r" --out "$RUNNER_TEMP/evidence-$r"
+            ev="$ev --evidence $RUNNER_TEMP/evidence-$r"
+          done
+          echo "EVIDENCE_ARGS=$ev" >> "$GITHUB_ENV"
       - name: Fetch every pinned unit into the mirror directory
         run: |
           set -euo pipefail
-          ev=""; [ -n "${EVIDENCE:-}" ] && ev="--evidence $EVIDENCE"
-          python harness/sizes/catalogue/mirror.py --out mirror $ev
+          python harness/sizes/catalogue/mirror.py --out mirror ${EVIDENCE_ARGS:-}
       - name: Refuse unless every file is exactly the pinned one
         run: |
           set -euo pipefail

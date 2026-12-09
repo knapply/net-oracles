@@ -30,9 +30,9 @@ licence:
   evidence_url: https://openflights.org/data.php
   evidence_quote: The OpenFlights Airport, Airline, Plane and Route Databases are made available under
     the Open Database License
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 02ba9b548f622aaee4968cf7500c924b8988c1139c8ec327d725fd34e3218b20
+  evidence_retrieved: '2026-12-09T12:28:48Z'
+  verified: '2026-12-09'
   share_alike: true
   attribution: OpenFlights.org route database, openflights.org/data.html
   citation_keys: []

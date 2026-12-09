@@ -872,6 +872,17 @@ networks:
     params: {"member": "minnesota/minnesota.mtx"}
 
   - id: v1
+    name: real_mid_osm_town
+    tier: mid
+    kind: osm_streets
+    url: https://overpass-api.de/api/interpreter?data=%5Bout%3Axml%5D%5Btimeout%3A180%5D%5Bdate%3A%222026-12-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22highway%22%5D%2861.99%2C-6.83%2C62.04%2C-6.74%29%3B%29%3B%28._%3B%3E%3B%29%3Bout%20body%3B
+    description: Street network of Tórshavn, Faroe Islands (OpenStreetMap)
+    licence: Open Database License 1.0 (OpenStreetMap contributors)
+    cite: OpenStreetMap contributors (ODbL), Overpass API snapshot 2026-12-01
+    params: {"bbox": [61.99, -6.83, 62.04, -6.74], "highway": ["living_street", "motorway", "motorway_link", "primary", "primary_link", "residential", "road", "secondary", "secondary_link", "tertiary", "tertiary_link", "trunk", "trunk_link", "unclassified"]}
+    notice: Contains data from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). A fixture derived from it is a derivative database and stays under the same terms (share-alike), with this attribution.
+
+  - id: v1
     name: real_mid_string_ecoli
     tier: mid
     kind: string_links

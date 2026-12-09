@@ -37,7 +37,7 @@ licence:
   evidence_url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/cldf-metadata.json
   evidence_quote: '"dc:license": "https://creativecommons.org/licenses/by/4.0/"'
   evidence_sha256: 9b347525564e41e4e202d4cb015c55f566cd20e6eecfac85e5319a9530ae7407
-  evidence_retrieved: '2026-12-09T12:03:16Z'
+  evidence_retrieved: '2026-12-09T12:26:49Z'
   verified: '2026-12-09'
   share_alike: false
   attribution: Hammarström, Harald, Forkel, Robert, Haspelmath, Martin and Bank, Sebastian. Glottolog
