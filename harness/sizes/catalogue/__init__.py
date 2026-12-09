@@ -23,7 +23,8 @@ from pathlib import Path
 
 import yaml
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent     # harness/sizes: sources.yaml and the lock
+CATALOGUE = Path(__file__).resolve().parent      # this package: entries, schema, readers
 
 LOCK = HERE / "sources.lock.json"
 

@@ -6,7 +6,7 @@ access (the `catalogue-evidence` workflow), and record what was fetched.
 
 LIST.yaml is a list of requests: {key, url, method: GET | HEAD (default GET), max_bytes
 (default 50 MB; a larger body is not kept, only its size and hash), accept, kind: page | raw |
-api}. For each request OUT_DIR/index.json records the HTTP status, final URL, content type,
+api, delay (seconds to wait first), retries, wait}. For each request OUT_DIR/index.json records the HTTP status, final URL, content type,
 bytes, sha256 of the body, the UTC time it was retrieved, and the file it was saved as
 (OUT_DIR/files/<key>). Nothing is interpreted here: quotes are taken from the saved pages
 afterwards (`catalogue.licence`), so the evidence is the page itself and its hash.
@@ -27,6 +27,20 @@ UA = "net-oracles-catalogue/1"
 
 
 def fetch(req: dict, out: Path) -> dict:
+    """One request, retried on HTTP 429 and 5xx (up to `retries` times, waiting Retry-After or
+    `wait` seconds, default 65)."""
+    import time
+    rec = {}
+    for attempt in range(int(req.get("retries", 3)) + 1):
+        rec = fetch_once(req, out)
+        if rec.get("status") not in (429, 500, 502, 503, 504) and rec.get("status") is not None:
+            return rec
+        time.sleep(float(rec.pop("retry_after", None) or req.get("wait", 65)))
+        rec["attempts"] = attempt + 2
+    return rec
+
+
+def fetch_once(req: dict, out: Path) -> dict:
     url, method = req["url"], req.get("method", "GET")
     cap = int(req.get("max_bytes", 50_000_000))
     headers = {"User-Agent": UA}
@@ -61,6 +75,9 @@ def fetch(req: dict, out: Path) -> dict:
         rec.update(bytes=n, sha256=h.hexdigest(), saved=f"files/{req['key']}" if kept else None)
     except urllib.error.HTTPError as exc:
         rec.update(status=exc.code, error=f"HTTPError {exc.code} {exc.reason}")
+        ra = exc.headers.get("Retry-After") if exc.headers else None
+        if ra and ra.isdigit():
+            rec["retry_after"] = min(int(ra), 300)
     except Exception as exc:  # noqa: BLE001
         rec.update(status=None, error=f"{type(exc).__name__}: {exc}")
     return rec
@@ -72,7 +89,10 @@ def main(argv: list[str]) -> int:
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
     recs = []
+    import time
     for req in reqs:
+        if req.get("delay"):
+            time.sleep(float(req["delay"]))
         rec = fetch(req, out)
         print(f"{rec.get('status')!s:>5} {rec.get('bytes', '-')!s:>11} {req['key']}  {rec.get('error', '')}",
               flush=True)
