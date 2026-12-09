@@ -6,6 +6,8 @@ offline = true            # any network access by a child is an error
 [pool]
 name = "local"
 jobs = 2                  # cells running at once (exclusive cells run alone)
+sized_jobs = "auto"       # verify: sessions on sized fixtures at once, within jobs (SessionExecutor);
+                          # "auto": from the cgroup memory limit, 2 GB each after 2.5 GB, 1 to 3; 2 with no limit
 
 [limits]                  # per cell; not part of any key
 wall_s = 600.0            # hard wall limit of one cell, child start to end

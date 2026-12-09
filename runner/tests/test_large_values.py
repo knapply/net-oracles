@@ -2,6 +2,9 @@
 
 - a vector held by the executor (mem_blobs) reads back bit for bit: NaN (its payload
   included), both infinities, -0.0, subnormals and the extremes, and the store is compact;
+- a vector over HOLD_VALUES is held on disk, not in memory, reads back bit for bit, and a held
+  file that changed (a byte, its length, a link in its place, gone) is a missing blob; a verify run
+  that holds every vector on disk judges exactly as one that holds them all in memory;
 - anything that is not a double, or an integer a double does not hold exactly, is refused by
   name, never converted;
 - the canonical text and digest of a vector, written in pieces, are the one-shot text's;
@@ -94,6 +97,117 @@ class MemBlobTests(Tmp):
         ex = self.executor()
         name = ex.keep_blob([])
         self.assertEqual(ex.blob_getter()(name), [])
+
+
+class HeldOnDiskTests(Tmp):
+    def executor(self):
+        return rm.Executor(config.load(), None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
+                           emit=lambda s: None, commit="c")
+
+    def long_vector(self):
+        return [EDGE[i % len(EDGE)] for i in range(rm.HOLD_VALUES + 1)]
+
+    def test_long_vector_is_held_on_disk_bit_exact(self):
+        ex = self.executor()
+        vals = self.long_vector()
+        name = ex.keep_blob(vals)
+        self.assertNotIn(name, ex.mem_blobs)
+        path = ex.held[name][0]
+        self.assertEqual(os.path.getsize(path), 8 * len(vals))
+        got = ex.blob_getter()(name)
+        self.assertIsInstance(got, list)
+        self.assertEqual(bits(got), bits(vals))
+        short = ex.keep_blob(vals[:rm.HOLD_VALUES])              # at the bound: in memory
+        self.assertIn(short, ex.mem_blobs)
+        self.assertNotIn(short, ex.held)
+
+    def test_threads_holding_one_vector_write_it_once(self):
+        """Sessions hold vectors from many threads: the check, the write and the record of a digest
+        are one step, so threads holding the same vector leave one file and one record."""
+        import threading
+        ex = self.executor()
+        vals = rm.doubles(self.long_vector())
+        digest = schema.values_digest(vals)
+        writes = []
+        start = threading.Barrier(8)
+
+        def hold():
+            start.wait()
+            ex._hold(vals, digest)
+        orig = ex._write_held
+        ex._write_held = lambda path, held: (writes.append(path), orig(path, held))[1]
+        threads = [threading.Thread(target=hold) for _ in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(os.listdir(os.path.join(ex.out_dir, "held")), [digest + ".f64"])
+        self.assertEqual(bits(ex.blob_getter()(digest)), bits(vals.tolist()))
+
+    def test_a_planted_temp_file_is_refused(self):
+        """The temporary file is created new (O_EXCL, O_NOFOLLOW): a link planted at its name is
+        refused and what it points at is left as it was."""
+        import threading
+        ex = self.executor()
+        vals = rm.doubles(self.long_vector())
+        digest = schema.values_digest(vals)
+        d = os.path.join(ex.out_dir, "held")
+        os.makedirs(d)
+        victim = os.path.join(self.tmp, "victim")
+        with open(victim, "w") as f:
+            f.write("keep")
+        os.symlink(victim, os.path.join(d, f"{digest}.f64.{os.getpid()}.{threading.get_ident()}.tmp"))
+        with self.assertRaises(OSError):
+            ex._hold(vals, digest)
+        with open(victim) as f:
+            self.assertEqual(f.read(), "keep")
+        self.assertNotIn(digest, ex.held)
+
+    def test_written_long_blob_is_held_and_its_json_copy_written(self):
+        ex = self.executor()
+        vals = self.long_vector()
+        name = schema.values_digest(vals)
+        self.assertEqual(ex._blob(vals, name), name)
+        self.assertNotIn(name, ex.mem_blobs)
+        self.assertTrue(os.path.isfile(os.path.join(ex.out_dir, "blobs", name + ".json")))
+        self.assertEqual(bits(ex.blob_getter()(name)), bits(vals))
+        self.assertEqual(ex._blob(vals, name), name)            # a second cell with the same values
+        self.assertEqual(bits(ex.blob_getter()(name)), bits(vals))
+
+    def test_drop_held_removes_the_scratch(self):
+        ex = self.executor()
+        name = ex.keep_blob(self.long_vector())
+        ex.drop_held()
+        self.assertFalse(os.path.exists(os.path.join(ex.out_dir, "held")))
+        self.assertIsNone(ex.blob_getter()(name))
+
+    def test_a_changed_held_file_is_a_missing_blob(self):
+        vals = self.long_vector()
+
+        def flip(path):
+            with open(path, "r+b") as f:
+                f.seek(8 * 6 + 1)                                # inside the NaN with a payload
+                b = f.read(1)
+                f.seek(8 * 6 + 1)
+                f.write(bytes([b[0] ^ 1]))
+
+        def truncate(path):
+            with open(path, "r+b") as f:
+                f.truncate(8 * (len(vals) - 1))
+
+        def link(path):
+            other = path + ".other"
+            os.replace(path, other)
+            os.symlink(other, path)
+
+        for change in (flip, truncate, link, os.remove):
+            with self.subTest(change=change.__name__):
+                ex = rm.Executor(config.load(), None, out_dir=os.path.join(self.tmp, change.__name__), run_id="t",
+                                 emit=lambda s: None, commit="c")
+                name = ex.keep_blob(vals)
+                change(ex.held[name][0])
+                self.assertIsNone(ex.blob_getter()(name))
 
 
 class CanonicalTextTests(unittest.TestCase):

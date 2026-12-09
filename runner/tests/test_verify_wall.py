@@ -34,6 +34,8 @@ class WallTests(unittest.TestCase):
         cfg = config.load()
         run = {"id": "t", "commit": "c", "started": "x", "cache": "miss", "origin_run": None}
         b = verify.build(candmod.load(cand), refs_dir, "pin", {}, run, emit=lambda s: None, sized=[sd])
+        self.assertEqual(b.sized_graphs, {"s1"})                # the sessions held to pool.sized_jobs
+        self.b = b
         plan = verify.make_plan(b, planmod.host_context(cfg))
         ex = verify.SessionExecutor(cfg, None, out_dir=os.path.join(self.tmp, "o"), run_id="t",
                                     emit=lambda s: None, commit="c")
@@ -51,6 +53,12 @@ class WallTests(unittest.TestCase):
             self.assertEqual(set(small), {600.0})
             # the other limits are the configuration's, untouched
             self.assertEqual(walls["s1"]["stall_s"], config.load()["limits"]["stall_s"])
+
+    def test_the_assets_tier_is_loaded(self):
+        """The tiers a run loaded (which pins it can judge) take the asset's own tier (SIZED.json)
+        besides its fixtures' tiers."""
+        self.plan("large")
+        self.assertEqual(self.b.sized_tiers, {"mid", "large"})
 
     def test_candidate_cannot_set_its_wall(self):
         walls = self.plan("mid", '\n[limits]\nwall_s = 99999.0\n')

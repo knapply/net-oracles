@@ -182,6 +182,8 @@ class Built:
         self.sized_refused = []   # goldens of pairs the admission rule does not admit (never compared)
         self.sized_labels = []
         self.sized_stale = []     # every golden of the sized assets the admission rule refuses (any candidate)
+        self.sized_graphs = set()  # the fixtures of the sized directories (their sessions: SessionExecutor.sized_jobs)
+        self.sized_tiers = set()   # the tiers of the sized directories loaded (stale_pins: which pins the run can judge)
 
 
 def tools_spec(cand, canaries=None, build=None, mutate=False):
@@ -447,6 +449,9 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
     catalog = corpus(sdir, sizedmod.FIXTURES)
     label = sizedmod.label(sdir)
     b.sized_labels.append(label)
+    own = sizedmod.asset_meta(sdir)
+    if own:
+        b.sized_tiers.add(own["tier"])           # the asset's own tier, whatever its fixtures say
     b.sized_stale += [f"{label}: {x}" for x in sizedmod.inadmissible_goldens(sdir, limits, refs.load_manifest(sdir))]
     caps = getattr(cand, "sized_caps", None)
     n_unavail = 0
@@ -454,9 +459,11 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
         if gid in b.catalog:
             raise refs.ReferenceError_(f"sized fixture {gid!r} is also a fixture of the corpus ({label})")
         b.catalog[gid] = g
+        b.sized_tiers.add(g.get("tier"))
         if fixtures and gid not in fixtures:
             continue
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags", "tier")}
+        b.sized_graphs.add(gid)
     packs = {}
     for area, key, spec in manifest:
         if sel and not sel.search(key):
@@ -581,12 +588,91 @@ def wall_for(tier):
     return WALL_S[tier]
 
 
+# pool.sized_jobs "auto": sessions on sized fixtures at once from the memory the run may use. A
+# candidate process on a mid fixture holds up to about 2 GB; 2.5 GB is kept for the runner, the
+# small corpus beside them and the references. 1 to 3 (3 measured on a 14 GB cgroup: 10.3 GB at
+# most); 2 where no limit can be read. A 7.0 GB container gets 2.
+SIZED_JOB_MB, SIZED_RESERVE_MB, SIZED_JOBS_MAX, SIZED_JOBS_UNLIMITED = 2048, 2560, 3, 2
+
+
+def _read_ascii(path):
+    """The stripped text of a small file when it is ASCII, else None (unreadable or not ASCII)."""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(1 << 16)
+    except OSError:
+        return None
+    return raw.decode("ascii").strip() if raw.isascii() else None
+
+
+def _whole_number(text):
+    return int(text) if text is not None and text.isascii() and text.isdigit() else None
+
+
+def memory_limit_mb(fs="/sys/fs/cgroup", proc="/proc/self/cgroup", meminfo="/proc/meminfo"):
+    """The tightest memory limit, in MB, of the machine (MemTotal) and of this process's cgroup
+    and its ancestors (cgroup v2 memory.max, or v1 memory.limit_in_bytes), or None where none
+    can be read. A file that is not ASCII or not a whole number is no limit."""
+    limits = []
+    for line in (_read_ascii(meminfo) or "").splitlines():
+        key, _, rest = line.partition(":")
+        fields = rest.split()
+        if key == "MemTotal" and len(fields) == 2 and fields[1] == "kB" and _whole_number(fields[0]) is not None:
+            limits.append(_whole_number(fields[0]) // 1024)
+    files = []
+    for line in (_read_ascii(proc) or "").splitlines():
+        parts = line.split(":", 2)
+        if len(parts) != 3:
+            continue
+        _hid, ctrl, path = parts
+        if "memory" in ctrl.split(","):
+            files.append((os.path.join(fs, "memory"), path, "memory.limit_in_bytes"))
+        elif ctrl == "":
+            files.append((fs, path, "memory.max"))
+    for base, path, name in files:
+        parts = [p for p in path.split("/") if p and p not in (".", "..")]
+        for i in range(len(parts) + 1):
+            n = _whole_number(_read_ascii(os.path.join(base, *parts[:i], name)))
+            if n is not None and n < 1 << 60:
+                limits.append(n // (1024 * 1024))
+    return min(limits) if limits else None
+
+
+def resolve_sized_jobs(value, limit_mb):
+    """{sized_jobs, from}: pool.sized_jobs, a whole number of at least 1 taken as given, or "auto"
+    from the memory limit (MB, or None). Anything else is a ValueError (pool_problems)."""
+    if value != "auto":
+        if type(value) is not int or value < 1:
+            raise ValueError(f"pool.sized_jobs is {value!r}: \"auto\" or a whole number of at least 1")
+        return {"sized_jobs": value, "from": "pool.sized_jobs"}
+    if limit_mb is None:
+        return {"sized_jobs": SIZED_JOBS_UNLIMITED, "from": "auto: no memory limit"}
+    n = min(SIZED_JOBS_MAX, max(1, (limit_mb - SIZED_RESERVE_MB) // SIZED_JOB_MB))
+    return {"sized_jobs": n, "from": f"auto: memory limit {limit_mb} MB"}
+
+
+def pool_problems(cfg):
+    """The configuration's pool.sized_jobs checked once, before a run: [] or one message."""
+    try:
+        resolve_sized_jobs(cfg["pool"].get("sized_jobs", "auto"), None)
+    except ValueError as e:
+        return [str(e)]
+    return []
+
+
 # ----------------------------------------------------------------- the executor
 
 class SessionExecutor(runmod.Executor):
     """The executor of run.py with the protocol's grain: one child process per (tool, graph)
     answering many cells, instead of one child per cell. Limits, sampling, statuses and records
-    are the executor's own (Child, failure_of, check_shape, _values, _record)."""
+    are the executor's own (Child, failure_of, check_shape, _values, _record).
+
+    Sessions on a sized fixture (`sized_graphs`) run at most `sized_jobs` at once (config
+    pool.sized_jobs, verify --sized-jobs), on their own share of the `jobs` workers, started first:
+    a candidate process on a mid or large fixture can hold gigabytes (up to 2 GB on the 5,000-node
+    mid fixtures), and every sized session at once does not fit the memory a check job has. The
+    small corpus runs on the rest of the workers meanwhile. Which session runs when never changes
+    a record."""
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
@@ -594,18 +680,37 @@ class SessionExecutor(runmod.Executor):
         self._last_beat = time.monotonic()
         self.done = 0
         self.total = 0
+        self.sized_graphs = set()
 
     def run_cells(self, cells):
         groups = {}
         for c in cells:
             groups.setdefault((c.tool["name"], c.graph["id"]), []).append(c)
         order = sorted(groups.values(), key=lambda g: -len(g))
+        sized = [g for g in order if g[0].graph["id"] in self.sized_graphs]
+        small = [g for g in order if g[0].graph["id"] not in self.sized_graphs]
+        jobs = max(1, int(self.cfg["pool"]["jobs"]))
+        value = self.cfg["pool"].get("sized_jobs", "auto")
+        self.sized_jobs_chosen = resolve_sized_jobs(value, memory_limit_mb() if str(value) == "auto" else None)
+        sized_jobs = self.sized_jobs_chosen["sized_jobs"]
+        if sized and small and jobs > 1:
+            pools = [(sized, min(sized_jobs, jobs - 1)), (small, jobs - min(sized_jobs, jobs - 1))]
+        else:
+            pools = [(sized + small, min(sized_jobs, jobs) if sized and not small else jobs)]
         self.total, self.done = len(cells), 0
-        self.emit(f"[plan] {self.total} cells in {len(order)} sessions, jobs={self.cfg['pool']['jobs']}")
+        self.emit(f"[plan] {self.total} cells in {len(order)} sessions, jobs={self.cfg['pool']['jobs']}"
+                  + (f" (sized sessions {len(sized)}, at most {pools[0][1]} at once; sized_jobs "
+                     f"{sized_jobs}, {self.sized_jobs_chosen['from']})" if sized else ""))
         recs = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(self.cfg["pool"]["jobs"]))) as pool:
-            for out in pool.map(self.run_group, order):
-                recs.update(out)
+        execs = [concurrent.futures.ThreadPoolExecutor(max_workers=n) for _groups, n in pools]
+        try:
+            runs = [ex.map(self.run_group, groups) for ex, (groups, _n) in zip(execs, pools)]
+            for run in runs:
+                for out in run:
+                    recs.update(out)
+        finally:
+            for ex in execs:
+                ex.shutdown(wait=True)
         return recs
 
     def _beat(self, cell):
@@ -936,6 +1041,30 @@ def pin_digest(pin):
     return None
 
 
+def _pin_in_scope(rid, catalog, loaded_tiers, pinned_tiers):
+    """Whether a run can tell a pin is needed: its fixture is one the run loaded (catalog: the corpus
+    and the sized directories given), or every sized tier the candidate pins was loaded, so a fixture
+    in no catalog is in no tier. A run given no --sized asset of a pinned tier cannot judge the
+    pins of that tier's rows."""
+    return rid.split("/", 1)[0] in catalog or set(pinned_tiers) <= set(loaded_tiers)
+
+
+def stale_pins(pins, needing, catalog, loaded_tiers, pinned_tiers):
+    """(stale, unchecked) of a whole-plan run, each sorted: the pins no row of the run needs among
+    those the run can judge (_pin_in_scope), and the pins the run cannot judge."""
+    stale, unchecked = [], []
+    for k in sorted(set(pins) - set(needing)):
+        (stale if _pin_in_scope(k, catalog, loaded_tiers, pinned_tiers) else unchecked).append(k)
+    return stale, unchecked
+
+
+def kept_pins(pins, planned, held, whole, catalog, loaded_tiers, pinned_tiers):
+    """The pins --pin keeps besides those the run writes: a held pin (its row is blocked), and a pin
+    of a row the run did not plan, unless the run is the whole plan and can judge that pin."""
+    return {k: v for k, v in pins.items() if k in held or (k not in planned and not (
+        whole and _pin_in_scope(k, catalog, loaded_tiers, pinned_tiers)))}
+
+
 def load_pins(path):
     """{row id: {relation, values}} from expect/pins.tsv; a long pin loads as {relation, values None,
     length, digest}. A line in an older form (a short digest and no values) loads with values None
@@ -1139,100 +1268,115 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
     pin = refs.label(refs_dir)
     os.makedirs(out_dir, exist_ok=True)
     ex = SessionExecutor(cfg, None, out_dir=out_dir, emit=lambda s: print(s, file=sys.stderr, flush=True))
-    run = {"id": ex.run_id, "commit": ex.commit, "started": runmod._now_iso(), "cache": "miss", "origin_run": None}
-    b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id, mutate=mutate,
-              sized=sized)
-    plan = make_plan(b, planmod.host_context(cfg))
-    emit(f"[verify] references {pin}; {len(b.spec['graphs'])} graphs, {len(plan.cells)} candidate cells, "
-         f"{plan.required} judgements, {b.counts['refs']} reference records "
-         f"({b.counts['unavailable_refs']} unavailable)")
-    # the references are judged from the values parsed before any candidate process started, held
-    # in memory (keep_blob); the copies written to out_dir are for reading, never read back
-    for rk, rec in b.refs.items():
-        if rec["value"] is not None:
-            if ex.keep_blob(b.flats[rk]) != rec["value"]["digest"]:
-                raise RuntimeError(f"reference record {rk[:12]}: its digest is not its values'")
-    records = ex.run_cells(plan.cells)
-    for rk, rec in b.refs.items():
-        records[rk] = rec
-        if rec["value"] is not None:
-            ex._blob(b.flats[rk], rec["value"]["digest"])
-    blobs = ex.blob_getter()
-    pins_path, reasons_path = cand.expect_path("pins.tsv"), cand.expect_path("reasons.toml")
-    pins, reasons = load_pins(pins_path), load_reasons(reasons_path)
-    verdict = judge_all(plan, records, blobs, cfg, b, pins, reasons)
-    planned = {r["id"] for r in b.spec["rows"]}
-    if pin_mode:
-        # the rows of this run replace their pins; pins of rows outside the run stay unless the run
-        # is the whole plan, where a pin with no row needing it is dropped
-        now = {r.id: r.info["pin_now"] for r in verdict.rows if "pin_now" in r.info}
-        held = {r.id for r in verdict.rows if r.outcome.startswith("blocked:") and r.id in pins}
-        keep = {k: v for k, v in pins.items() if (k not in planned and not (fixtures is None and entries is None))
-                or k in held}
-        pins = dict(keep, **now)
-        os.makedirs(cand.expect, exist_ok=True)
-        write_pins(pins_path, pins)
-        emit(f"[verify] wrote {len(pins)} pins to {pins_path} ({len(now)} from this run)")
+    try:
+        # the vectors held on disk (out_dir/held) are removed however the run ends
+        run = {"id": ex.run_id, "commit": ex.commit, "started": runmod._now_iso(), "cache": "miss", "origin_run": None}
+        b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id,
+                  mutate=mutate, sized=sized)
+        ex.sized_graphs = set(b.sized_graphs)
+        plan = make_plan(b, planmod.host_context(cfg))
+        emit(f"[verify] references {pin}; {len(b.spec['graphs'])} graphs, {len(plan.cells)} candidate cells, "
+             f"{plan.required} judgements, {b.counts['refs']} reference records "
+             f"({b.counts['unavailable_refs']} unavailable)")
+        # the references are judged from the values parsed before any candidate process started, held
+        # by the executor (keep_blob: in memory, or a long vector in its own file checked against the
+        # sha256 of its bytes, run.HOLD_VALUES); the JSON copies written to out_dir are for reading,
+        # never read back
+        for rk, rec in b.refs.items():
+            if rec["value"] is not None:
+                if ex.keep_blob(b.flats[rk]) != rec["value"]["digest"]:
+                    raise RuntimeError(f"reference record {rk[:12]}: its digest is not its values'")
+        records = ex.run_cells(plan.cells)
+        for rk, rec in b.refs.items():
+            records[rk] = rec
+            if rec["value"] is not None:
+                ex._blob(b.flats[rk], rec["value"]["digest"])
+        blobs = ex.blob_getter()
+        pins_path, reasons_path = cand.expect_path("pins.tsv"), cand.expect_path("reasons.toml")
+        pins, reasons = load_pins(pins_path), load_reasons(reasons_path)
         verdict = judge_all(plan, records, blobs, cfg, b, pins, reasons)
-    run_rows = verdict
-    verdict = with_size_limited(verdict, b)
-    n_main = len(verdict.rows)
-    rows = list(verdict.rows)
-    not_planted = []
-    if canaries:
-        canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, run_rows, b, gate, pins, reasons,
-                                                build_id)
-        rows += canary_rows
-    final = judgemod.Verdict(rows, verdict.required, verdict.judged)
-    items = _row_items(final, plan, records, blobs, b)
-    _write_jsonl(os.path.join(out_dir, "rows.jsonl"), items)
-    ex._write_records(list(records.values()))
-    problems = list(b.declared_problems)
-    problems += ["entries.toml: " + k + " is not in the manifest" for k in b.counts["entries_not_in_manifest"]]
-    problems += stale_declarations(b.declared, items, planned)
-    problems += ["expect/reasons.toml: " + x for x in declared_problems(reasons, b.manifest, b.catalog)]
-    for fx, key, oracle in sorted(reasons):
-        rid = f"{fx}/{key}/{oracle}"
-        if rid in planned and b.meta[rid]["decl"] != "undefined":
-            problems.append(f"expect/reasons.toml: {rid} is not declared undefined")
-    if fixtures is None and entries is None and not mutate:
-        needing = {r.id for r in verdict.rows if "pin_now" in r.info or r.outcome.startswith("blocked:")}
-        problems += [f"expect/pins.tsv: {k} pins a row that needs no pin (python3 -m runner verify --pin)"
-                     for k in sorted(set(pins) - needing)]
-    if gate:
-        try:
-            with open(cand.expect_path("rows.toml")) as f:
-                expected = parse_shape(f.read())
-        except FileNotFoundError:
-            expected = {}
-            problems.append("plan: the candidate has no expect/rows.toml (python3 -m runner verify --write-expect)")
-        problems += ["plan: " + x for x in shape_problems(expected, plan_shape(b.spec["rows"] + b.size_limited))]
-    whole = fixtures is None and entries is None and not mutate
-    if whole:
-        counts = waiver_counts(final, b, reasons)
-        problems += candmod.budget_problems(candmod.load_budget(cand), "verify", counts, required=gate)
-    if mutate:
-        # the floor: a mutation run judges values, so every row's candidate cell must have answered
-        blocked_n = sum(1 for r in final.rows if not r.canary and (r.outcome.startswith("blocked:")
-                                                                   or r.outcome == Outcome.missing))
-        if blocked_n or not final.rows:
-            problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value (blocked or "
-                            "missing); a mutation run must judge every row")
-    summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
-    summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
-                        "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
-                        "refused_in_assets": list(b.sized_stale)}
-    if mutate:
-        surv = survivors(items)
-        _write_jsonl(os.path.join(out_dir, "survivors.jsonl"), surv)
-        summary["survivors"] = survivor_counts(surv)
-        summary["mutated"] = {"rows": sum(1 for it in items if not it["canary"] and it["class"] != SIZE_LIMITED),
-                              "sized_rows": sum(1 for it in items if not it["canary"] and b.meta.get(it["id"], {})
-                                                .get("sized") and it["class"] != SIZE_LIMITED),
-                              "size_limited_not_run": len(b.size_limited)}
-    with open(os.path.join(out_dir, "summary.json"), "w") as f:
-        json.dump(summary, f, indent=1, sort_keys=True)
-    return final, items, summary
+        planned = {r["id"] for r in b.spec["rows"]}
+        pinned_tiers = set(((cand.pin or {}).get("sized") or {}))
+        unchecked_pins = []
+        if pin_mode:
+            # the rows of this run replace their pins; pins of rows outside the run stay unless the run
+            # is the whole plan, where a pin with no row needing it is dropped
+            now = {r.id: r.info["pin_now"] for r in verdict.rows if "pin_now" in r.info}
+            held = {r.id for r in verdict.rows if r.outcome.startswith("blocked:") and r.id in pins}
+            keep = kept_pins(pins, planned, held, fixtures is None and entries is None, b.catalog, b.sized_tiers,
+                             pinned_tiers)
+            pins = dict(keep, **now)
+            os.makedirs(cand.expect, exist_ok=True)
+            write_pins(pins_path, pins)
+            emit(f"[verify] wrote {len(pins)} pins to {pins_path} ({len(now)} from this run)")
+            verdict = judge_all(plan, records, blobs, cfg, b, pins, reasons)
+        run_rows = verdict
+        verdict = with_size_limited(verdict, b)
+        n_main = len(verdict.rows)
+        rows = list(verdict.rows)
+        not_planted = []
+        if canaries:
+            canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, run_rows, b, gate, pins, reasons,
+                                                    build_id)
+            rows += canary_rows
+        final = judgemod.Verdict(rows, verdict.required, verdict.judged)
+        items = _row_items(final, plan, records, blobs, b)
+        _write_jsonl(os.path.join(out_dir, "rows.jsonl"), items)
+        ex._write_records(list(records.values()))
+        problems = list(b.declared_problems)
+        problems += ["entries.toml: " + k + " is not in the manifest" for k in b.counts["entries_not_in_manifest"]]
+        problems += stale_declarations(b.declared, items, planned)
+        problems += ["expect/reasons.toml: " + x for x in declared_problems(reasons, b.manifest, b.catalog)]
+        for fx, key, oracle in sorted(reasons):
+            rid = f"{fx}/{key}/{oracle}"
+            if rid in planned and b.meta[rid]["decl"] != "undefined":
+                problems.append(f"expect/reasons.toml: {rid} is not declared undefined")
+        if fixtures is None and entries is None and not mutate:
+            needing = {r.id for r in verdict.rows if "pin_now" in r.info or r.outcome.startswith("blocked:")}
+            stale, unchecked_pins = stale_pins(pins, needing, b.catalog, b.sized_tiers, pinned_tiers)
+            problems += [f"expect/pins.tsv: {k} pins a row that needs no pin (python3 -m runner verify --pin)"
+                         for k in stale]
+            if unchecked_pins:
+                missing = sorted(pinned_tiers - b.sized_tiers)
+                emit(f"[verify] {len(unchecked_pins)} pins of fixtures outside this run (sized tier "
+                     f"{', '.join(missing)} not given) are not checked for staleness")
+        if gate:
+            try:
+                with open(cand.expect_path("rows.toml")) as f:
+                    expected = parse_shape(f.read())
+            except FileNotFoundError:
+                expected = {}
+                problems.append("plan: the candidate has no expect/rows.toml (python3 -m runner verify --write-expect)")
+            problems += ["plan: " + x for x in shape_problems(expected, plan_shape(b.spec["rows"] + b.size_limited))]
+        whole = fixtures is None and entries is None and not mutate
+        if whole:
+            counts = waiver_counts(final, b, reasons)
+            problems += candmod.budget_problems(candmod.load_budget(cand), "verify", counts, required=gate)
+        if mutate:
+            # the floor: a mutation run judges values, so every row's candidate cell must have answered
+            blocked_n = sum(1 for r in final.rows if not r.canary and (r.outcome.startswith("blocked:")
+                                                                       or r.outcome == Outcome.missing))
+            if blocked_n or not final.rows:
+                problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value "
+                                "(blocked or missing); a mutation run must judge every row")
+        summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
+        summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
+                            "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
+                            "refused_in_assets": list(b.sized_stale), "pins_unchecked": len(unchecked_pins),
+                            "sized_jobs": getattr(ex, "sized_jobs_chosen", None)}
+        if mutate:
+            surv = survivors(items)
+            _write_jsonl(os.path.join(out_dir, "survivors.jsonl"), surv)
+            summary["survivors"] = survivor_counts(surv)
+            summary["mutated"] = {"rows": sum(1 for it in items if not it["canary"] and it["class"] != SIZE_LIMITED),
+                                  "sized_rows": sum(1 for it in items if not it["canary"] and b.meta.get(it["id"], {})
+                                                    .get("sized") and it["class"] != SIZE_LIMITED),
+                                  "size_limited_not_run": len(b.size_limited)}
+        with open(os.path.join(out_dir, "summary.json"), "w") as f:
+            json.dump(summary, f, indent=1, sort_keys=True)
+        return final, items, summary
+    finally:
+        ex.drop_held()
 
 
 def with_size_limited(verdict, b):
@@ -1650,6 +1794,8 @@ def main(argv=None):
     ap.add_argument("--fixtures", default="", help="comma-separated fixture names (default: all)")
     ap.add_argument("--entries", default="", help="regular expression on manifest keys")
     ap.add_argument("--jobs", type=int, default=0)
+    ap.add_argument("--sized-jobs", type=int, default=0,
+                    help="sessions on sized fixtures at once (default: config pool.sized_jobs); within --jobs")
     ap.add_argument("--no-canaries", action="store_true")
     ap.add_argument("--write-expect", action="store_true",
                     help="regenerate the candidate's expect/rows.toml from the plan (no run) and stop")
@@ -1742,6 +1888,14 @@ def main(argv=None):
     cfg = config.load()
     if args.jobs:
         cfg["pool"]["jobs"] = args.jobs
+    if args.sized_jobs < 0:
+        ap.error("--sized-jobs is a count of sessions")
+    if args.sized_jobs:
+        cfg["pool"]["sized_jobs"] = args.sized_jobs
+    bad = pool_problems(cfg)
+    if bad:
+        print(f"INFRA verify: {bad[0]}")
+        return 2
     try:
         verdict, items, summary = run_verify(cfg, cand, refs_dir, args.out,
                                              set(args.fixtures.split(",")) if args.fixtures else None,

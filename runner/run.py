@@ -10,9 +10,11 @@ environment (config.child_env).
 import concurrent.futures
 import copy
 import datetime
+import hashlib
 import json
 import os
 import select
+import shutil
 import signal
 import stat
 import subprocess
@@ -44,6 +46,13 @@ PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
 LINE_BYTES_PER_VALUE = 32
 MAX_LINE = 1 << 30
 READ_CHUNK = 1 << 20
+# The longest vector a store-less executor holds in memory between its cell and the judging. A
+# longer one is written once to out_dir/held/<digest>.f64 (its 8-byte doubles, as held) and only
+# the sha256 of those bytes is kept; blob_getter reads it back bit for bit and serves it only when
+# that sha256 matches, so a file changed on disk is a missing blob, never another value. A whole
+# plan holds every vector until it is judged, and the large sized tier's (up to 1,000,000 values
+# each, about two thousand cells) would otherwise sit in memory together: many gigabytes.
+HOLD_VALUES = 1 << 16
 
 
 class CellFail(Exception):
@@ -405,6 +414,8 @@ class Executor:
         self.hits = {}                    # key -> cached record served
         self.audit_rows = []
         self.mem_blobs = {}               # digest -> array('d') of the values (store-less runs judge from memory)
+        self._hold_lock = threading.Lock()  # one _hold at a time: its check, write and record are one step
+        self.held = {}                    # digest -> (path, len, sha256 of the bytes): a vector over HOLD_VALUES
         self.host = planmod.host_context(self.cfg)
         self._cond = threading.Condition()
         self._active = 0
@@ -688,15 +699,19 @@ class Executor:
 
     def blob_getter(self):
         """name -> values. Values this executor produced (and any registered with keep_blob) are
-        served from memory; anything read from disk is checked against its name (a digest of its
-        canonical text) and refused when it differs, so a blob edited after it was written is a
-        missing blob, never another value."""
+        served from what it holds: memory, or for a vector over HOLD_VALUES its own file, checked
+        against the sha256 of the bytes it wrote. Anything else read from disk is checked against
+        its name (a digest of its canonical text) and refused when it differs, so a blob edited
+        after it was written is a missing blob, never another value."""
         if self.store is not None:
             return self.store.get_blob
 
         def get(name):
             if name in self.mem_blobs:
                 return self.mem_blobs[name].tolist()          # a fresh list: the readers' own copy
+            if name in self.held:
+                got = self._read_held(name)
+                return None if got is None else got.tolist()
             try:
                 with open(os.path.join(self.out_dir, "blobs", name + ".json"), "rb") as f:
                     raw = f.read()
@@ -709,11 +724,71 @@ class Executor:
         return get
 
     def keep_blob(self, values):
-        """Hold a value vector in memory under its digest (the name blob_getter serves it by)."""
+        """Hold a value vector under its digest (the name blob_getter serves it by): in memory up to
+        HOLD_VALUES values, else on disk (_hold). Returns the digest."""
         held = doubles(values)
         digest = schema.values_digest(held)
-        self.mem_blobs[digest] = held
+        self._hold(held, digest)
         return digest
+
+    def _hold(self, held, digest):
+        """Keep array('d') `held` under `digest` until the run is judged: in memory up to HOLD_VALUES
+        values, else on disk with the sha256 of its bytes in memory (HOLD_VALUES)."""
+        with self._hold_lock:
+            if len(held) <= HOLD_VALUES:
+                self.mem_blobs[digest] = held
+                return
+            if digest in self.held:
+                return
+            d = os.path.join(self.out_dir, "held")
+            os.makedirs(d, exist_ok=True)
+            path = os.path.join(d, digest + ".f64")
+            self._write_held(path, held)
+            self.held[digest] = (path, len(held), hashlib.sha256(memoryview(held)).hexdigest())
+
+    @staticmethod
+    def _write_held(path, held):
+        """Write `held`'s bytes to `path` through a temporary file created new (O_EXCL, O_NOFOLLOW):
+        a file or link already at its name is refused (OSError), never written through."""
+        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                held.tofile(f)
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+
+    def drop_held(self):
+        """Remove the vectors held on disk (out_dir/held) once nothing reads them: scratch, gigabytes
+        on a whole plan, never evidence (the JSON copies under out_dir/blobs are)."""
+        self.held.clear()
+        shutil.rmtree(os.path.join(self.out_dir, "held"), ignore_errors=True)
+
+    def _read_held(self, name):
+        """The array('d') of a vector held on disk, or None when its file is not the regular file of
+        the bytes written (size and sha256)."""
+        path, n, sha = self.held[name]
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError:
+            return None
+        with os.fdopen(fd, "rb") as f:
+            st = os.fstat(f.fileno())
+            if not stat.S_ISREG(st.st_mode) or st.st_size != 8 * n:
+                return None
+            got = array("d")
+            try:
+                got.fromfile(f, n)
+            except (EOFError, OSError):
+                return None
+        if hashlib.sha256(memoryview(got)).hexdigest() != sha:
+            return None
+        return got
 
     def _values(self, resp, fpath):
         """The fetched vector as array('d'): from the side file the runner offered (`fpath`; 8 bytes a
@@ -778,7 +853,7 @@ class Executor:
 
     def _blob(self, values, digest):
         held = doubles(values)
-        self.mem_blobs[digest] = held
+        self._hold(held, digest)
         path = os.path.join(self.out_dir, "blobs")
         os.makedirs(path, exist_ok=True)
         with open(os.path.join(path, digest + ".json"), "w") as f:
