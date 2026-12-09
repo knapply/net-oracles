@@ -75,6 +75,89 @@ class CarryOver(unittest.TestCase):
             self.assertEqual(areas.get(e), "subgroups", e)
 
 
+NOT_ATTEMPTED = "not attempted: the job's time budget of 300 min ended before r_groups.R ran on this fixture"
+
+
+class NotAttempted(unittest.TestCase):
+    """A pair whose script never started (the job's time budget ran out) is not a loss: the
+    committed value stays; a pair that ran and failed is still dropped."""
+    areas = {"leading_eigen": "communities"}
+
+    def test_a_pair_never_started_keeps_its_committed_value(self):
+        old = pack("igraph", "large_x", {"leading_eigen": REC}, {})
+        new = pack("igraph", "large_x", {}, {"leading_eigen": NOT_ATTEMPTED})
+        self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), ["leading_eigen"])
+        self.assertEqual(new["entries"], {"leading_eigen": REC})
+        self.assertEqual(new["skipped"], {})
+
+    def test_a_pair_that_ran_and_failed_is_not_kept(self):
+        for why in ("no result within 4260 s", "tool error: boom", "rejected by the tool: x"):
+            old = pack("igraph", "large_x", {"leading_eigen": REC}, {})
+            new = pack("igraph", "large_x", {}, {"leading_eigen": why})
+            self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [], why)
+            self.assertIn("leading_eigen", new["skipped"])
+
+    def test_a_never_started_pair_without_a_committed_value_stays_recorded(self):
+        old = pack("igraph", "large_x", {}, {})
+        new = pack("igraph", "large_x", {}, {"leading_eigen": NOT_ATTEMPTED})
+        self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
+        self.assertEqual(new["skipped"], {"leading_eigen": NOT_ATTEMPTED})
+
+    def test_run_sized_records_unstarted_tasks(self):
+        text = (ROOT / "harness" / "sizes" / "run_sized.py").read_text()
+        self.assertIn("unstarted.append(task)", text)
+        self.assertIn('"not attempted: the job', text)
+        self.assertEqual(oracle_jobs.NOT_ATTEMPTED, "not attempted")
+
+
+class NotPlanned(unittest.TestCase):
+    """A committed value whose pair the current plan no longer includes is recorded as skipped,
+    "not planned", and guard-sized accepts it as gone; a missing value of a planned pair is
+    still a loss."""
+
+    def dropped(self, o, f, k):
+        return "not admitted at this size (size_limit {'nodes': 5000})" if k == "nxp_google" else None
+
+    def test_marks_only_pairs_the_plan_dropped(self):
+        old = pack("networkx", "real_mid_x", {"nxp_google": REC, "pagerank": REC}, {}, sha="aa")
+        new = pack("networkx", "real_mid_x", {}, {}, sha="aa")
+        self.assertEqual(oracle_jobs.mark_unplanned(old, new, self.dropped), ["nxp_google"])
+        self.assertTrue(new["skipped"]["nxp_google"].startswith("not planned: "))
+        self.assertNotIn("pagerank", new["skipped"])               # still planned: a loss
+
+    def test_nothing_marked_on_another_source_file_or_over_a_recorded_reason(self):
+        old = pack("networkx", "real_mid_x", {"nxp_google": REC}, {}, sha="aa")
+        self.assertEqual(oracle_jobs.mark_unplanned(old, pack("networkx", "real_mid_x", {}, {}, sha="bb"),
+                                                    self.dropped), [])
+        new = pack("networkx", "real_mid_x", {}, {"nxp_google": "tool error: boom"}, sha="aa")
+        self.assertEqual(oracle_jobs.mark_unplanned(old, new, self.dropped), [])
+        self.assertEqual(new["skipped"]["nxp_google"], "tool error: boom")
+
+    def guard(self, old, new):
+        return GuardAfterUpdate().guard(old, new)
+
+    def test_guard_accepts_a_planned_out_value_and_still_fails_a_planned_one(self):
+        old = pack("networkx", "real_mid_x", {"nxp_google": REC, "pagerank": REC}, {}, sha="aa")
+        new = pack("networkx", "real_mid_x", {"pagerank": REC}, {}, sha="aa")
+        self.assertEqual(self.guard(old, new), 1)                     # unmarked: a loss
+        oracle_jobs.mark_unplanned(old, new, self.dropped)
+        self.assertEqual(self.guard(old, new), 0)
+        new = pack("networkx", "real_mid_x", {"nxp_google": REC}, {"pagerank": "tool error: boom"}, sha="aa")
+        self.assertEqual(self.guard(old, new), 1)                     # a failure is no plan change
+
+    def test_the_google_matrix_is_planned_to_5000_nodes_only(self):
+        sys.path.insert(0, str(ROOT / "harness"))
+        sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+        import common
+        import sized
+        spec = common.load_area("nx_power")["nxp_google"]
+        o = spec["oracles"]["networkx"]
+        self.assertTrue(sized.admitted("networkx", spec, o, 5000, 25000, "mid"))
+        for n in (9600, 10000):
+            self.assertFalse(sized.admitted("networkx", spec, o, n, 3 * n, "mid"))
+        self.assertTrue(o.get("size_reason"))
+
+
 class GuardAfterUpdate(unittest.TestCase):
     def run_guard(self, carry):
         with tempfile.TemporaryDirectory() as d:

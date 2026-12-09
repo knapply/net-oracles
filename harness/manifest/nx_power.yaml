@@ -113,3 +113,9 @@ nxp_google:
       call: "alpha (row-normalized A, dangling rows uniform) + (1 - alpha) / n"
     networkx:
       call: "nx.google_matrix(G, weight = None)"
+      size_limit: {nodes: 5000}
+      size_reason: >-
+        the output is the dense n x n Google matrix, n * n values on one response line; a
+        candidate returns at most 5,000 x 5,000 (25 million) values inline (runner/run.py
+        MAX_LINE), so larger fixtures are not planned. The cost class stays linear: the
+        computation is cheap, the output is not.

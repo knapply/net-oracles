@@ -140,6 +140,35 @@ def entry_areas() -> dict[str, str]:
     return out
 
 
+NOT_ATTEMPTED = "not attempted"     # run_sized.py: the pair's script never started (time budget)
+NOT_PLANNED = "not planned"         # the current plan no longer includes the pair (mark_unplanned)
+
+
+def mark_unplanned(old: dict | None, new: dict, dropped=None) -> list[str]:
+    """Record, in the regenerated pack `new`, the committed values `old` that the current plan no
+    longer asks for (a size_limit or budget now excludes the pair, the manifest dropped the entry
+    or its oracle, undefined_on now lists the input): each leaves the pack as skipped with
+    "not planned: <why>", which is what guard-sized accepts as gone. A value whose pair is still
+    planned and that is missing stays a loss. `dropped(oracle, fixture, entry)` is the reason
+    the plan no longer includes the pair, or None (default: reproduce.manifest_drop on the
+    sized tier). Nothing is marked on a pack computed on another source file. Returns the
+    entries marked."""
+    if not old or old.get("source_sha256") != new.get("source_sha256"):
+        return []
+    if dropped is None:
+        import reproduce
+        dropped = lambda o, f, k: reproduce.manifest_drop("sized", o, f, k)  # noqa: E731
+    marked = []
+    for key in old["entries"]:
+        if key in new["entries"] or key in new["skipped"]:
+            continue
+        why = dropped(new["oracle"], new["fixture"], key)
+        if why:
+            new["skipped"][key] = f"{NOT_PLANNED}: {why}"
+            marked.append(key)
+    return sorted(marked)
+
+
 def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
     """Put back into the regenerated pack `new` the committed values `old` that no
     regeneration can write here, so that an update does not drop a reference value:
@@ -168,6 +197,9 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
         if why is None:
             continue
         kept = (new["oracle"], areas.get(key)) in KEPT_WITH_CANDIDATES and why.startswith("declined")
+        # never started: the job's time budget ran out first (run_sized.py), so nothing was run
+        # that could have failed; the committed value stays and is not a loss
+        kept = kept or why.startswith(NOT_ATTEMPTED)
         slow = ((new["oracle"], new["fixture"], key) in SLOW_ON_HOSTED
                 and why.startswith("no result within"))
         if kept or slow:
@@ -336,13 +368,18 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
         new = json.loads(gzip.decompress(p.read_bytes()))
         old = json.loads(gzip.decompress(dest.read_bytes())) if dest.exists() else None
         carried = carry_over(old, new, areas)
-        if carried:
+        unplanned = mark_unplanned(old, new)
+        if carried or unplanned:
             blob = json.dumps(new, separators=(",", ":"), allow_nan=True).encode()
             with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0,
                                                      compresslevel=9) as gz:
                 gz.write(blob)
+        if carried:
             print(f"{dest.relative_to(ROOT).as_posix()}: {len(carried)} committed value(s) kept "
-                  f"(no regeneration writes them here): {', '.join(carried)}")
+                  f"(no regeneration writes them here, or their script never started): {', '.join(carried)}")
+        if unplanned:
+            print(f"{dest.relative_to(ROOT).as_posix()}: {len(unplanned)} committed value(s) no longer "
+                  f"planned (recorded as skipped, not planned): {', '.join(unplanned)}")
         shutil.copyfile(p, dest)
         paths.append(dest.relative_to(ROOT).as_posix())
     if written:
@@ -368,11 +405,18 @@ def cmd_guard_sized(allow: bool) -> int:
         p = ROOT / path
         after_pack = json.loads(gzip.decompress(p.read_bytes())) if p.exists() else {}
         after = after_pack.get("entries", {})
-        lost = sorted(set(before) - set(after))
+        # a value gone because the current plan no longer includes its pair (mark_unplanned)
+        # is recorded as such; every other missing value is a loss
+        skipped_after = after_pack.get("skipped", {}) if after_pack else {}
+        planned_out = sorted(k for k in set(before) - set(after)
+                             if str(skipped_after.get(k, "")).startswith(NOT_PLANNED + ":"))
+        for k in planned_out:
+            print(f"::notice::{path}: {k} is no longer planned ({skipped_after[k]})")
+        lost = sorted(set(before) - set(after) - set(planned_out))
         if (after_pack.get("source_sha256") and before_pack.get("source_sha256") != after_pack["source_sha256"]
                 and all(k in after_pack["skipped"] for k in lost)):
             continue    # computed on another file than the committed values (sized.stale); each loss has its reason
-        if lost or len(after) < len(before):
+        if lost or len(after) + len(planned_out) < len(before):
             bad.append(f"{path}: {len(before)} values committed, {len(after)} now; dropped {', '.join(lost[:8])}"
                        + (" ..." if len(lost) > 8 else ""))
     for b in bad:
