@@ -20,7 +20,7 @@ name: platforms
 on:
   workflow_dispatch:
   push:
-    branches: [main, on-platforms]
+    branches: [main]
     paths:
       - "runner/**"
       - "scripts/**"
@@ -31,8 +31,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: platforms-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   PYTHONUTF8: "1"           # text files as UTF-8 on every platform (Windows defaults to its code page)

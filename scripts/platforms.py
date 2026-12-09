@@ -22,15 +22,18 @@ difference over the numbers compared), and per oracle the count of outputs writt
 identical.
 
 `merge` writes the data (DATA, default harness/platforms/) from the collected files of one run:
-- differences.tsv: one row per output that is not byte for byte identical on a platform, and per
-  script that could not run there: platform, tool, measure, input, kind, max_abs, max_rel, detail.
+- differences.tsv: one row per output of a strict kind (below) on a platform, and per script that
+  could not run there: platform, tool, measure, input, kind, max_abs, max_rel, detail.
 - summary.tsv: per platform and tool, the count of outputs of each kind.
-Both are tab-separated with a header line, sorted, and hold no time or run id, so a rerun that
-finds the same differences writes the same bytes (detail texts aside, which `check` ignores).
+Both are tab-separated with a header line, sorted, and hold no time or run id. Outputs within the
+tolerance are counted, not listed: which of them differ in the last bits, and by how much, changes
+from run to run (iterative and threaded solvers), so listing them would not be reproducible. The
+strict rows are: a rerun that finds the same differences writes the same rows (detail texts aside,
+which `check` ignores); the counts of summary.tsv can move by a few between runs for the same reason.
 
 Kinds (the outcome of classify, plus three of the run): identical; equal_values (within the
 tolerance with every number equal: only the bytes differ, such as line endings or number
-formatting; counted in summary.tsv, not listed in differences.tsv); within_tolerance (every number
+formatting); within_tolerance (every number
 within the tolerance, every other cell equal); bound (a one-sided heuristic entry, not reproduced); documented_input
 (a fixture the manifest names as one where the oracle's answer is not unique); differs; new;
 removed; version (the tool reports another version); unavailable (the script was skipped: its tool
@@ -38,8 +41,8 @@ is not installed on that platform; detail says why); fails (the script ran and f
 
 `check` compares a run's collected files with the recorded data and fails (exit 1) when a row of
 kind differs, new, removed, version, unavailable or fails appears that the data does not record,
-or when a platform and set of the run left no collected file. Other new rows, and recorded rows
-the run no longer shows, are listed as notes. A script that did not run on Linux in the same run
+or when a platform and set of the run left no collected file. Recorded rows the run no longer
+shows are listed as notes. A script that did not run on Linux in the same run
 (the control) is not compared on the other platforms: its rows are listed as uncontrolled. Rows
 match on (platform, tool, measure, input, kind); the numbers and the detail are not compared.
 """
@@ -367,7 +370,7 @@ def write_data(rows: list[dict], counts: dict, data: Path) -> None:
     data.mkdir(parents=True, exist_ok=True)
     out = [list(COLUMNS)]
     for x in rows:
-        if x["kind"] == "identical":
+        if x["kind"] not in STRICT:       # counted in summary.tsv only
             continue
         out.append([x["platform"], x["tool"], x["measure"], x["input"], x["kind"], _fmt(x["max_abs"]),
                     _fmt(x["max_rel"]), x["detail"]])
@@ -402,7 +405,6 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
     errors = [f"no collected results for {m} (the job failed before collect, or its artifact is missing)"
               for m in missing_jobs(runs)]
     new_strict = [x for x in rows if x["kind"] in STRICT and key(x) not in recorded]
-    new_other = [x for x in rows if x["kind"] not in STRICT and key(x) not in recorded]
     gone = sorted(recorded - seen)
     gone = [g for g in gone if any(p == g[0] for p, _ in runs)]
     for x in new_strict:
@@ -424,10 +426,6 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
         lines += [f"**{len(errors)} unrecorded** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR` with DIR outside the "
                   "repository, `python3 scripts/platforms.py merge DIR`, then review and commit harness/platforms/):", ""]
         lines += [f"- {e}" for e in errors[:200]]
-        lines.append("")
-    if new_other:
-        lines += [f"New rows that need no review ({len(new_other)}, first 30):", ""]
-        lines += ["- " + " ".join(key(x)) for x in new_other[:30]]
         lines.append("")
     if gone:
         lines += [f"Recorded rows this run no longer shows ({len(gone)}, first 30):", ""]

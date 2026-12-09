@@ -31,7 +31,7 @@ The Linux jobs of the same run are the control: a script that does not run on Li
 
 ## The data
 
-`harness/platforms/differences.tsv` has one row per output that is not byte for byte identical on a platform, and one per script that could not run there. Tab-separated, with a header, sorted by its first five columns:
+`harness/platforms/differences.tsv` has one row per output whose outcome on a platform is a strict kind (`differs`, `new`, `removed`, `version`), and one per script that could not run there (`unavailable`, `fails`). Tab-separated, with a header, sorted by its first five columns:
 
 | Column | Meaning |
 |---|---|
@@ -43,11 +43,11 @@ The Linux jobs of the same run are the control: a script that does not run on Li
 | `max_abs`, `max_rel` | the largest absolute and relative difference over the numbers compared (three significant digits; empty where no numbers line up; `inf` where one side is infinite or NaN and the other not) |
 | `detail` | what else differs (row counts, non-numeric cells), the version change, or why a script could not run |
 
-Kinds: `within_tolerance` (every number within the tolerance), `bound` (a one-sided heuristic entry), `documented_input`, `differs`, `new`, `removed`, `version` (the tool reports another version on that platform), `unavailable` (the script was skipped: its tool is not installed there) and `fails` (the script ran and failed).
+Kinds, counted per platform and tool in `summary.tsv`: `identical` (byte for byte), `equal_values` (every number equal, only the bytes differ, such as line endings or the formatting of a number), `within_tolerance` (every number within the tolerance), `bound` (a one-sided heuristic entry), `documented_input`, `differs`, `new`, `removed`, `version` (the tool reports another version on that platform), `unavailable` (the script was skipped: its tool is not installed there) and `fails` (the script ran and failed).
 
-`harness/platforms/summary.tsv` counts, per platform and tool, the outputs of each kind, with two kinds that have no rows in `differences.tsv`: `identical` (byte for byte) and `equal_values` (every number equal, only the bytes differ, such as line endings or the formatting of a number). The `linux` rows are the Linux job of the same run against the committed outputs: drift of the tools since the outputs were written, not a platform difference, and the reference for reading the other two.
+Outputs of the other kinds are counted in `summary.tsv`, not listed: which outputs differ from the reference in their last bits, and by how much, changes from run to run even on Linux (iterative and threaded solvers), so a list of them would not be reproducible; the counts can move by a few between runs for the same reason. The `linux` rows are the Linux job of the same run against the committed outputs: drift of the tools since the outputs were written, not a platform difference, and the reference for reading the other two.
 
-Neither file holds a time or a run id: a run that finds the same differences regenerates the same rows. Rows are keyed by fixture id (the `input` column, the name of the network in `harness/fixtures`), never by a file path or a host: the details have every absolute path of the machine that ran the job cut to its last component. The data keeps to its own folder, so it can be read per network wherever the fixtures are published.
+Neither file holds a time or a run id: a run that finds the same differences regenerates the same rows of `differences.tsv`. Rows are keyed by fixture id (the `input` column, the name of the network in `harness/fixtures`), never by a file path or a host: the details have every absolute path of the machine that ran the job cut to its last component. The data keeps to its own folder, so it can be read per network wherever the fixtures are published.
 
 ## What differs
 
@@ -60,7 +60,7 @@ Recorded from the run of the platforms workflow on the pinned small inputs; `dif
 
 ## The check
 
-The workflow's last job compares the run with the recorded data and fails when a row of kind `differs`, `new`, `removed`, `version`, `unavailable` or `fails` appears that `differences.tsv` does not record, or when a platform and set left no results. New rows of the other kinds, and recorded rows the run no longer shows, are listed in the job summary without failing. Rows match on platform, tool, measure, input and kind. The data regenerated from the run is uploaded as the `platform-data` artifact.
+The workflow's last job compares the run with the recorded data and fails when a row of kind `differs`, `new`, `removed`, `version`, `unavailable` or `fails` appears that `differences.tsv` does not record, or when a platform and set left no results. Recorded rows the run no longer shows are listed in the job summary without failing. Rows match on platform, tool, measure, input and kind. The data regenerated from the run is uploaded as the `platform-data` artifact.
 
 To record a run's differences after reviewing them:
 
