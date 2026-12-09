@@ -1,0 +1,48 @@
+id: real_mid_faostat_trade
+variant: v1
+status: gated
+judged: after_lock
+reference: oracle
+origin: real
+title: FAOSTAT detailed trade matrix, one commodity
+domain:
+- trade
+- economic
+tier: mid
+tier_history: []
+source:
+  publisher: FAO
+  landing_url: https://www.fao.org/faostat/
+  version: null
+  doi: null
+  snapshot_date: null
+  files:
+  - name: Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip
+    url: https://bulks-faostat.fao.org/production/Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 unless the dataset's metadata says otherwise (FAO database terms)
+  evidence_url: https://www.fao.org/contact-us/terms/db-terms-of-use/en
+  evidence_quote: Unless specified otherwise in their metadata or webpage, all datasets disseminated through
+    FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons
+    Attribution-4.0 International licence (CC BY 4.0)
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: FAO, FAOSTAT Detailed trade matrix
+  citation_keys: []
+  notices: []
+derivation:
+  converter: none
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells: []
+notes: gated until the detailed trade matrix's own metadata is read (the terms defer to it); the bulk
+  file is 410 MB

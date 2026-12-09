@@ -1,0 +1,52 @@
+id: real_xlarge_taxonomy_full
+variant: v1
+status: adopted
+judged: after_lock
+reference: regression
+origin: real
+title: NCBI Taxonomy, complete
+domain:
+- biological
+tier: xlarge
+tier_history: []
+source:
+  publisher: NCBI
+  landing_url: https://www.ncbi.nlm.nih.gov/taxonomy
+  version: taxdump archive 2026-12-01
+  doi: null
+  snapshot_date: null
+  files:
+  - name: taxdmp_2026-12-01.zip
+    url: https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump_archive/taxdmp_2026-12-01.zip
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain (NCBI, a US Government work; NCBI's disclaimer travels with the data)
+  evidence_url: https://www.ncbi.nlm.nih.gov/home/about/policies/
+  evidence_quote: Information that is created by or for the US government on this site is within the public
+    domain.
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: NCBI Taxonomy, taxdump archive 2026-12-01
+  citation_keys: []
+  notices:
+  - NCBI Taxonomy, National Center for Biotechnology Information, US National Library of Medicine. The
+    US Government does not warrant or assume any legal liability or responsibility for the accuracy, completeness,
+    or usefulness of any information, apparatus, product, or process disclosed (NCBI website and data
+    usage policies and disclaimers).
+derivation:
+  converter: ncbi_taxdump
+  converter_version: null
+  params:
+    clade: null
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- tree
+- loops
+- hub_ge_65536

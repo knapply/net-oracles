@@ -1,0 +1,58 @@
+id: real_small_state_migration
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: US state-to-state migration flows, ACS 1-year 2023
+domain:
+- demography
+- economic
+tier: small
+tier_history: []
+source:
+  publisher: US Census Bureau
+  landing_url: https://www.census.gov/data/tables/time-series/demo/geographic-mobility/state-to-state-migration.html
+  version: ACS 1-year 2023
+  doi: null
+  snapshot_date: null
+  files:
+  - name: State_to_State_Migration_Table_2023_T13.xlsx
+    url: https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2023/state-to-state-migration/State_to_State_Migration_Table_2023_T13.xlsx
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
+  evidence_url: https://www.govinfo.gov/about/policies
+  evidence_quote: The intent of the section is to place in the public domain all work of the United States
+    Government
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: US Census Bureau, State-to-State Migration Flows, American Community Survey 1-year 2023
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://www.copyright.gov/title17/92chap1.html
+derivation:
+  converter: census_state_migration
+  converter_version: null
+  params: {}
+  steps:
+  - 'nodes: the 50 states, the District of Columbia and Puerto Rico, in table order'
+  - edge origin -> destination weighted by the estimated number of movers (current residence = destination,
+    residence one year ago = origin)
+  - 'self-loop: movers within the same state (the table''s ''same state of residence 1 year ago, different
+    house'' column is not used; the diagonal is the within-state mover count when the table gives one,
+    else no loop)'
+  - margins of error are kept as the edge column `moe`
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- dense
+- heavy_tailed_weights
+- integer_weights
+- high_reciprocity

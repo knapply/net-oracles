@@ -1,0 +1,52 @@
+id: real_mid_clics3
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: CLICS3 colexification network (3 or more families)
+domain:
+- linguistic
+tier: mid
+tier_history: []
+source:
+  publisher: CLICS
+  landing_url: https://github.com/clics/clics3
+  version: clics3 repository file (pinned)
+  doi: null
+  snapshot_date: null
+  files:
+  - name: clics3-network.gml.zip
+    url: https://raw.githubusercontent.com/clics/clics3/master/clics3-network.gml.zip
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (CLICS3 README)
+  evidence_url: https://raw.githubusercontent.com/clics/clics3/master/README.md
+  evidence_quote: This data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Rzymski C, Tresoldi T et al. The Database of Cross-Linguistic Colexifications. Scientific
+    Data 7, 13 (2020)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: clics_gml
+  converter_version: null
+  params:
+    weight: FamilyWeight
+  steps:
+  - the GML graph of the archive; nodes in file order with ids as the concept ids (`ID`)
+  - one undirected edge per GML edge, weight = FamilyWeight; WordWeight and LanguageWeight kept as edge
+    columns
+  - 'node attributes: Gloss, Semanticfield, Category'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- integer_weights
+- weight_ties
+- node_attributes

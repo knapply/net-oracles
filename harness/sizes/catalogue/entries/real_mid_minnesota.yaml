@@ -1,0 +1,52 @@
+id: real_mid_minnesota
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Minnesota road network (SuiteSparse Gleich/minnesota)
+domain:
+- transport
+- spatial
+tier: mid
+tier_history: []
+source:
+  publisher: SuiteSparse Matrix Collection
+  landing_url: https://sparse.tamu.edu/Gleich/minnesota
+  version: SuiteSparse id 2331
+  doi: null
+  snapshot_date: null
+  files:
+  - name: minnesota.tar.gz
+    url: https://suitesparse-collection-website.herokuapp.com/MM/Gleich/minnesota.tar.gz
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (SuiteSparse Matrix Collection)
+  evidence_url: https://sparse.tamu.edu/about
+  evidence_quote: The matrices themselves are under the CC-BY 4.0 License.
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: T. A. Davis and Y. Hu, The University of Florida Sparse Matrix Collection, ACM TOMS 38(1)
+    (2011); matrix Gleich/minnesota (D. Gleich)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: matrix_market
+  converter_version: null
+  params:
+    member: minnesota/minnesota.mtx
+  steps:
+  - the Matrix Market file; nodes 1..n in index order; one undirected edge per stored entry of the lower
+    triangle
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- planar
+- high_diameter
+- sparse
+- pendant_path

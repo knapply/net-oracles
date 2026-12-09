@@ -1,0 +1,54 @@
+id: real_small_activsg200
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: realistic_synthetic
+title: ACTIVSg200 synthetic power grid (Illinois footprint)
+domain:
+- infrastructure
+tier: small
+tier_history: []
+source:
+  publisher: MATPOWER
+  landing_url: https://github.com/MATPOWER/matpower
+  version: MATPOWER commit b6c85b0323d2
+  doi: null
+  snapshot_date: null
+  files:
+  - name: case_ACTIVSg200.m
+    url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg200.m
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (stated in the header of the MATPOWER case file)
+  evidence_url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg200.m
+  evidence_quote: Licensed under the Creative Commons Attribution 4.0
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics
+    as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265
+    (2017); file from MATPOWER (R. D. Zimmerman, C. E. Murillo-Sanchez, R. J. Thomas)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: matpower_case
+  converter_version: null
+  params:
+    weight: x
+  steps:
+  - 'nodes: buses in bus-table order (bus numbers as ids)'
+  - one undirected edge per branch row (from bus, to bus) with weight = reactance x; parallel branches
+    kept
+  - 'node attributes: bus type, base kV, area'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- fractional_weights
+- integer_id_gaps
+- node_attributes
+- planar

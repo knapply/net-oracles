@@ -1,0 +1,54 @@
+id: real_mid_biogrid_pombe
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: BioGRID interactions of S. pombe 972h-
+domain:
+- biological
+tier: mid
+tier_history: []
+source:
+  publisher: BioGRID
+  landing_url: https://thebiogrid.org
+  version: BioGRID 5.0.264
+  doi: null
+  snapshot_date: null
+  files:
+  - name: BIOGRID-ORGANISM-5.0.264.tab2.zip
+    url: https://downloads.thebiogrid.org/Download/BioGRID/Release-Archive/BIOGRID-5.0.264/BIOGRID-ORGANISM-5.0.264.tab2.zip
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: MIT
+  statement: MIT License (BioGRID)
+  evidence_url: https://downloads.thebiogrid.org/File/LICENSE.txt
+  evidence_quote: All data provided are 100% freely available to both academic and commercial users under
+    the MIT License
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: 'Oughtred R et al. The BioGRID database: a comprehensive biomedical resource of curated
+    protein, genetic, and chemical interactions. Protein Science 30, 187-200 (2021); release 5.0.264'
+  citation_keys: []
+  notices: []
+derivation:
+  converter: biogrid_tab2
+  converter_version: null
+  params:
+    member: BIOGRID-ORGANISM-Schizosaccharomyces_pombe_972h-5.0.264.tab2.txt
+  steps:
+  - the organism file of the archive; one undirected edge per interaction row (Entrez Gene A, Entrez Gene
+    B), so repeated experiments give repeated edges and homodimers self-loops
+  - 'nodes: Entrez gene ids, first appearance; layer = Experimental System Type (physical, genetic)'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- multi_edges
+- loops
+- multi_loops
+- multiplex
+- heavy_tailed_degree

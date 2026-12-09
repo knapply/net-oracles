@@ -1,0 +1,50 @@
+id: real_large_clickstream_svwiki
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Wikimedia Clickstream, Swedish Wikipedia, August 2026; article-to-article link clicks (weights)
+domain:
+- information
+tier: large
+tier_history: []
+source:
+  publisher: Wikimedia Foundation
+  landing_url: https://dumps.wikimedia.org/other/clickstream/
+  version: 2026-08
+  doi: null
+  snapshot_date: null
+  files:
+  - name: clickstream-svwiki-2026-08.tsv.gz
+    url: https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-svwiki-2026-08.tsv.gz
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC0-1.0
+  statement: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
+  evidence_url: https://dumps.wikimedia.org/other/clickstream/readme.html
+  evidence_quote: All Analytics datasets are available under the Creative Commons CC0 dedication
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Wikimedia Foundation, Clickstream dataset, dumps.wikimedia.org/other/clickstream
+  citation_keys: []
+  notices: []
+derivation:
+  converter: clickstream
+  converter_version: null
+  params:
+    survey:
+    - 10
+  steps:
+  - directed edge prev -> curr for rows of type link, weighted by clicks; nodes in sorted label order
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- heavy_tailed_weights
+- integer_weights
+- unicode_labels
+- directed

@@ -1,0 +1,58 @@
+id: real_small_go_slim
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Gene Ontology slim (generic)
+domain:
+- biological
+tier: small
+tier_history: []
+source:
+  publisher: Gene Ontology Consortium
+  landing_url: https://geneontology.org/docs/download-ontology/
+  version: GO release 2026-08-05
+  doi: null
+  snapshot_date: null
+  files:
+  - name: goslim_generic.obo
+    url: https://release.geneontology.org/2026-08-05/ontology/subsets/goslim_generic.obo
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (Gene Ontology Consortium)
+  evidence_url: https://geneontology.org/docs/go-citation-policy/
+  evidence_quote: Gene Ontology Consortium data and data products are licensed under the Creative Commons
+    Attribution 4.0 Unported License
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Gene Ontology Consortium, The Gene Ontology knowledgebase in 2023, Genetics 224(1) (2023);
+    release 2026-08-05
+  citation_keys: []
+  notices: []
+derivation:
+  converter: obo
+  converter_version: null
+  params:
+    relations:
+    - is_a
+    - part_of
+    - regulates
+    - positively_regulates
+    - negatively_regulates
+  steps:
+  - 'nodes: the non-obsolete terms, in file order'
+  - edge term -> parent for is_a and for each listed relationship, with the relation as layer
+  - 'node attribute: namespace'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- dag
+- multiplex
+- reciprocity_zero
+- node_attributes

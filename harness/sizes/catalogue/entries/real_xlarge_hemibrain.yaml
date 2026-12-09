@@ -1,0 +1,46 @@
+id: real_xlarge_hemibrain
+variant: v1
+status: adopted
+judged: after_lock
+reference: regression
+origin: real
+title: Drosophila hemibrain v1.2, whole traced connectome
+domain:
+- biological
+tier: xlarge
+tier_history: []
+source:
+  publisher: Janelia FlyEM
+  landing_url: https://www.janelia.org/project-team/flyem/hemibrain
+  version: hemibrain v1.2
+  doi: null
+  snapshot_date: null
+  files:
+  - name: exported-traced-adjacencies-v1.2.tar.gz
+    url: https://storage.googleapis.com/hemibrain/v1.2/exported-traced-adjacencies-v1.2.tar.gz
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: LicenseRef-CC-BY-unversioned
+  statement: CC BY (Janelia FlyEM hemibrain page; version not stated)
+  evidence_url: https://www.janelia.org/project-team/flyem/hemibrain
+  evidence_quote: Hemibrain is licensed under CC-BY
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Scheffer LK et al. eLife 9, e57443 (2020)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: hemibrain_roi
+  converter_version: null
+  params:
+    roi: null
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- loops
+- heavy_tailed_weights

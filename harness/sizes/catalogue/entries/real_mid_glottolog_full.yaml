@@ -1,0 +1,57 @@
+id: real_mid_glottolog_full
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Glottolog classification of all languoids
+domain:
+- linguistic
+tier: mid
+tier_history: []
+source:
+  publisher: Glottolog
+  landing_url: https://glottolog.org
+  version: Glottolog 5.4 (CLDF v5.4)
+  doi: 10.5281/zenodo.3260727
+  snapshot_date: null
+  files:
+  - name: languages.csv
+    url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: values.csv
+    url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/values.csv
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (Glottolog CLDF metadata, dc:license)
+  evidence_url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/cldf-metadata.json
+  evidence_quote: '"dc:license": "https://creativecommons.org/licenses/by/4.0/"'
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Hammarström, Harald, Forkel, Robert, Haspelmath, Martin and Bank, Sebastian. Glottolog
+    5.4 (CLDF dataset glottolog/glottolog-cldf v5.4)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: glottolog_tree
+  converter_version: null
+  params:
+    family: null
+  steps:
+  - as real_small_glottolog_chibchan, every languoid
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- forest
+- many_components
+- isolates
+- pairs
+- unicode_labels
+- node_attributes

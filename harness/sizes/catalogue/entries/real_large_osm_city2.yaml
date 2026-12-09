@@ -1,0 +1,47 @@
+id: real_large_osm_city2
+variant: v1
+status: adopted
+judged: after_lock
+reference: oracle
+origin: real
+title: Street network of a second large city, non-Latin script (OpenStreetMap)
+domain:
+- transport
+- spatial
+tier: large
+tier_history: []
+source:
+  publisher: OpenStreetMap contributors
+  landing_url: https://www.openstreetmap.org
+  version: null
+  doi: null
+  snapshot_date: null
+  files: []
+licence:
+  spdx: ODbL-1.0
+  statement: Open Database License 1.0 (OpenStreetMap contributors)
+  evidence_url: https://www.openstreetmap.org/copyright
+  evidence_quote: OpenStreetMap is open data, licensed under the Open Data Commons Open Database License
+    (ODbL) by the OpenStreetMap Foundation (OSMF).
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: true
+  attribution: OpenStreetMap contributors (ODbL)
+  citation_keys: []
+  notices:
+  - Contains data from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database
+    License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). A fixture derived from it is a derivative
+    database and stays under the same terms (share-alike), with this attribution.
+derivation:
+  converter: osm_streets
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- planar
+- high_diameter
+- unicode_labels
+notes: replaces real_large_roads_ny (excluded); chosen when the large tier is judged

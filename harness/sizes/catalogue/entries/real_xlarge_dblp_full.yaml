@@ -1,0 +1,43 @@
+id: real_xlarge_dblp_full
+variant: v1
+status: adopted
+judged: after_lock
+reference: regression
+origin: real
+title: 'dblp: all authors by all papers'
+domain:
+- information
+tier: xlarge
+tier_history: []
+source:
+  publisher: dblp
+  landing_url: https://dblp.org
+  version: null
+  doi: null
+  snapshot_date: null
+  files: []
+licence:
+  spdx: CC0-1.0
+  statement: CC0 1.0 (dblp)
+  evidence_url: https://www.dagstuhl.de/en/dblp/news/2019/license-change-to-cc0
+  evidence_quote: Starting today, all of dblp’s data will be released under the CC0 1.0 Creative Commons
+    Public Domain License
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: dblp computer science bibliography (CC0)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: dblp_xml
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- twomode
+- hypergraph
+- unicode_labels
+notes: monthly release chosen when the xlarge tier is built

@@ -1,0 +1,56 @@
+id: real_mid_commuting_counties
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: US county-to-county commuting flows, ACS 2016-2020
+domain:
+- transport
+- economic
+tier: mid
+tier_history: []
+source:
+  publisher: US Census Bureau
+  landing_url: https://www.census.gov/topics/employment/commuting/guidance/flows.html
+  version: ACS 5-year 2016-2020
+  doi: null
+  snapshot_date: null
+  files:
+  - name: table1.xlsx
+    url: https://www2.census.gov/programs-surveys/demo/tables/metro-micro/2020/commuting-flows-2020/table1.xlsx
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
+  evidence_url: https://www.govinfo.gov/about/policies
+  evidence_quote: The intent of the section is to place in the public domain all work of the United States
+    Government
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: US Census Bureau, 2016-2020 5-Year ACS Commuting Flows
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://www.copyright.gov/title17/92chap1.html
+derivation:
+  converter: census_commuting
+  converter_version: null
+  params: {}
+  steps:
+  - 'nodes: counties by 5-digit FIPS code (state + county, leading zeros kept), first appearance'
+  - edge residence county -> workplace county weighted by workers; rows with a workplace outside the US
+    counties (foreign, Puerto Rico not in the table) are dropped
+  - 'self-loop: people who live and work in the same county; margin of error kept as edge column moe'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- loops
+- heavy_tailed_weights
+- leading_zero_ids
+- odd_ids
+- integer_weights

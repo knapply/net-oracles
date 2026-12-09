@@ -1,0 +1,54 @@
+id: real_mid_string_ecoli
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: STRING v12.0 protein network of E. coli K-12 MG1655, combined score >= 400
+domain:
+- biological
+tier: mid
+tier_history: []
+source:
+  publisher: STRING
+  landing_url: https://string-db.org
+  version: STRING v12.0
+  doi: null
+  snapshot_date: null
+  files:
+  - name: 511145.protein.links.detailed.v12.0.txt.gz
+    url: https://stringdb-downloads.org/download/protein.links.detailed.v12.0/511145.protein.links.detailed.v12.0.txt.gz
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (STRING)
+  evidence_url: https://string-db.org/cgi/access?footer_active_subpage=licensing
+  evidence_quote: All data and download files in STRING are freely available under the Creative Commons
+    Attribution 4.0 (CC BY 4.0) license.
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Szklarczyk D et al. The STRING database in 2023. Nucleic Acids Research 51(D1), D638-D646
+    (2023)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: string_links
+  converter_version: null
+  params:
+    min_score: 400
+  steps:
+  - rows with combined_score >= 400; STRING lists each pair in both orders, the row with protein1 < protein2
+    is kept
+  - 'nodes: proteins by first appearance; undirected edge weighted by combined_score'
+  - channel scores (neighborhood ... textmining) kept as edge columns, many of them 0
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- integer_weights
+- weight_ties
+- high_clustering
+- heavy_tailed_degree

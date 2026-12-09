@@ -1,0 +1,64 @@
+id: real_small_seychelles_visitors
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Seychelles plant and flower-visitor networks, three seasons
+domain:
+- ecological
+tier: small
+tier_history: []
+source:
+  publisher: Dryad
+  landing_url: https://doi.org/10.5061/dryad.44j0zpcww
+  version: Dryad version 3
+  doi: 10.5061/dryad.44j0zpcww
+  snapshot_date: null
+  files:
+  - name: Early_Oct.csv
+    url: https://datadryad.org/api/v2/files/4845709/download
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: Mid_Nov.csv
+    url: https://datadryad.org/api/v2/files/4845711/download
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: Late_Dec.csv
+    url: https://datadryad.org/api/v2/files/4845710/download
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC0-1.0
+  statement: CC0 1.0 (Dryad publishes every dataset under CC0)
+  evidence_url: https://datadryad.org/stash/reuse
+  evidence_quote: All datasets on Dryad are published under the CC0 (Creative Commons Zero) Public Domain
+    Dedication.
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: 'Data from: Seasonal shifts in network structure and species roles in a tropical island
+    plant-flower visitor community, Dryad doi:10.5061/dryad.44j0zpcww'
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.44j0zpcww
+derivation:
+  converter: dryad_bipartite_seasons
+  converter_version: null
+  params: {}
+  steps:
+  - 'each file: plants by flower-visitor visit counts; one layer per season (Early_Oct, Mid_Nov, Late_Dec)'
+  - 'nodes: plants then visitors, first appearance across the files in that order'
+  - edge plant -> visitor per nonzero cell, weight = number of visits, layer = season, time = season index
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- twomode
+- multiplex
+- temporal
+- integer_weights

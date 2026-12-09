@@ -1,0 +1,42 @@
+id: real_xlarge_biogrid_all
+variant: v1
+status: adopted
+judged: after_lock
+reference: regression
+origin: real
+title: BioGRID, all organisms
+domain:
+- biological
+tier: xlarge
+tier_history: []
+source:
+  publisher: BioGRID
+  landing_url: https://thebiogrid.org
+  version: null
+  doi: null
+  snapshot_date: null
+  files: []
+licence:
+  spdx: MIT
+  statement: MIT License (BioGRID)
+  evidence_url: https://downloads.thebiogrid.org/File/LICENSE.txt
+  evidence_quote: All data provided are 100% freely available to both academic and commercial users under
+    the MIT License
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: BioGRID
+  citation_keys: []
+  notices: []
+derivation:
+  converter: biogrid_tab2
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- multi_loops
+- multiplex
+notes: release chosen when the xlarge tier is built

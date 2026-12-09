@@ -1,0 +1,50 @@
+id: real_mid_openflights_routes
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: airline routes between airports (one directed edge per route row; parallel edges for airlines on
+  the same pair)
+domain:
+- transport
+tier: mid
+tier_history: []
+source:
+  publisher: OpenFlights.org
+  landing_url: https://openflights.org/data.html
+  version: null
+  doi: null
+  snapshot_date: null
+  files:
+  - name: routes.dat
+    url: https://raw.githubusercontent.com/jpatokal/openflights/master/data/routes.dat
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: ODbL-1.0
+  statement: Open Database License 1.0 (database), Database Contents License (contents), as stated on
+    openflights.org/data.html
+  evidence_url: https://openflights.org/data.html
+  evidence_quote: The OpenFlights Airport, Airline, Plane and Route Databases are made available under
+    the Open Database License
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: true
+  attribution: OpenFlights.org route database, openflights.org/data.html
+  citation_keys: []
+  notices: []
+derivation:
+  converter: openflights_routes
+  converter_version: null
+  params: {}
+  steps:
+  - one directed edge per route row, airports by code, sorted label order; airlines on the same pair give
+    parallel edges
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- multi_edges
+- directed

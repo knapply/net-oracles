@@ -1,0 +1,48 @@
+id: real_large_string_human700
+variant: v1
+status: adopted
+judged: after_lock
+reference: oracle
+origin: real
+title: STRING v12.0 human protein network, combined score >= 700
+domain:
+- biological
+tier: large
+tier_history: []
+source:
+  publisher: STRING
+  landing_url: https://string-db.org
+  version: STRING v12.0
+  doi: null
+  snapshot_date: null
+  files:
+  - name: 9606.protein.links.detailed.v12.0.txt.gz
+    url: https://stringdb-downloads.org/download/protein.links.detailed.v12.0/9606.protein.links.detailed.v12.0.txt.gz
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (STRING)
+  evidence_url: https://string-db.org/cgi/access?footer_active_subpage=licensing
+  evidence_quote: All data and download files in STRING are freely available under the Creative Commons
+    Attribution 4.0 (CC BY 4.0) license.
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: STRING v12.0
+  citation_keys: []
+  notices: []
+derivation:
+  converter: string_links
+  converter_version: null
+  params:
+    min_score: 700
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- integer_weights
+- weight_ties
+- high_clustering

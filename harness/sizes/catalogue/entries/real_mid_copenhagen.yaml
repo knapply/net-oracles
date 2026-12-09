@@ -1,0 +1,72 @@
+id: real_mid_copenhagen
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: 'Copenhagen Networks Study: calls, sms and Facebook friendships'
+domain:
+- social
+tier: mid
+tier_history: []
+source:
+  publisher: figshare (Sapiezynski et al.)
+  landing_url: https://doi.org/10.6084/m9.figshare.7267433
+  version: figshare version 1
+  doi: 10.6084/m9.figshare.7267433.v1
+  snapshot_date: null
+  files:
+  - name: calls.csv
+    url: https://ndownloader.figshare.com/files/14579972
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: sms.csv
+    url: https://ndownloader.figshare.com/files/14579975
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: fb_friends.csv
+    url: https://ndownloader.figshare.com/files/13389320
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: genders.csv
+    url: https://ndownloader.figshare.com/files/13389440
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: MIT
+  statement: MIT License (DataCite record of the figshare DOI)
+  evidence_url: https://api.datacite.org/dois/10.6084/m9.figshare.7267433
+  evidence_quote: '"rights":"MIT License"'
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: Sapiezynski P, Stopczynski A, Lassen DD, Lehmann S. Interaction data from the Copenhagen
+    Networks Study. Scientific Data 6, 315 (2019)
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://api.figshare.com/v2/articles/7267433
+derivation:
+  converter: copenhagen
+  converter_version: null
+  params: {}
+  steps:
+  - 'nodes: user ids, first appearance in calls, sms, fb_friends, then genders'
+  - 'calls: directed caller -> callee, layer calls, weight duration in seconds (negative or zero for missed
+    calls as published), time = timestamp'
+  - 'sms: directed sender -> recipient, layer sms, weight 1, time = timestamp'
+  - 'fb_friends: one edge per row, layer fb, weight 1, no time'
+  - 'node attribute: gender (as published)'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- multiplex
+- temporal
+- multi_edges
+- node_attributes
+- directed

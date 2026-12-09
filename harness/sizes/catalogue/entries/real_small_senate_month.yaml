@@ -1,0 +1,192 @@
+id: real_small_senate_month
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: US Senate roll-call votes, January 2025, as a signed two-mode network
+domain:
+- political
+- social
+tier: small
+tier_history: []
+source:
+  publisher: United States Senate
+  landing_url: https://www.senate.gov/legislative/votes_new.htm
+  version: 119th Congress, 1st session, votes 1-28
+  doi: null
+  snapshot_date: null
+  files:
+  - name: vote_119_1_00001.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00001.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00002.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00002.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00003.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00003.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00004.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00004.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00005.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00005.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00006.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00006.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00007.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00008.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00008.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00009.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00009.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00010.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00010.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00011.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00011.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00012.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00012.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00013.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00013.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00014.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00014.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00015.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00015.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00016.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00016.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00017.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00017.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00018.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00018.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00019.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00019.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00020.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00020.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00021.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00021.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00022.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00022.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00023.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00023.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00024.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00024.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00025.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00025.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00026.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00026.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00027.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00027.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: vote_119_1_00028.xml
+    url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00028.xml
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
+  evidence_url: https://www.govinfo.gov/about/policies
+  evidence_quote: The intent of the section is to place in the public domain all work of the United States
+    Government
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: United States Senate, roll call votes of the 119th Congress, 1st session (senate.gov XML)
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://www.copyright.gov/title17/92chap1.html
+derivation:
+  converter: senate_votes
+  converter_version: null
+  params: {}
+  steps:
+  - 'nodes: senators (lis_member_id, first appearance) then votes (vote number)'
+  - 'edge senator -> vote: weight +1 for Yea or Guilty, -1 for Nay or Not Guilty, 0 for Present or Not
+    Voting'
+  - 'node attributes: senator party and state; vote question'
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- twomode
+- signed
+- zero_weights
+- hypergraph
+- symmetric_nodes
+- node_attributes

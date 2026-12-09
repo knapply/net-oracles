@@ -1,0 +1,40 @@
+id: real_large_roads_ny
+variant: v1
+status: excluded
+judged: never
+reference: oracle
+origin: real
+title: New York road network (DIMACS 9, TIGER/Line 2000)
+domain:
+- transport
+tier: large
+tier_history: []
+source:
+  publisher: DIMACS Implementation Challenge 9
+  landing_url: https://www.diag.uniroma1.it/challenge9/download.shtml
+  version: null
+  doi: null
+  snapshot_date: null
+  files: []
+licence:
+  spdx: NOASSERTION
+  statement: none found
+  evidence_url: https://www.diag.uniroma1.it/challenge9/download.shtml
+  evidence_quote: null
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: DIMACS Implementation Challenge 9
+  citation_keys: []
+  notices: []
+derivation:
+  converter: none
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells: []
+exclusion_reason: 'as real_mid_roads_dc: no licence stated and the source answered HTTP 404 on 2026-12-09;
+  replaced by real_large_osm_city2'
