@@ -65,6 +65,8 @@ class CarryOver(unittest.TestCase):
         new = pack("networkx", "real_mid_x", {}, {"clique_number": DECLINED}, sha="bb")
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
         self.assertEqual(oracle_jobs.carry_over(None, new, self.areas), [])
+        self.assertNotIn("clique_number", new["entries"])
+        self.assertTrue(new["skipped"]["clique_number"].startswith("not computed on the pinned source file"))
 
     def test_real_manifest_places_the_dropped_entries(self):
         areas = oracle_jobs.entry_areas()
@@ -88,6 +90,29 @@ class GuardAfterUpdate(unittest.TestCase):
             if carry:
                 oracle_jobs.carry_over(old, new, {"clique_number": "subgroups"})
             new["entries"]["kept"] = {"full": [9.0]}        # a changed value is no loss
+            (root / rel).write_bytes(gzip.compress(json.dumps(new).encode()))
+            saved, oracle_jobs.ROOT = oracle_jobs.ROOT, root
+            try:
+                return oracle_jobs.cmd_guard_sized(False)
+            finally:
+                oracle_jobs.ROOT = saved
+
+    def test_guard_accepts_recorded_losses_on_a_newly_pinned_file(self):
+        old = pack("networkx", "real_mid_x", {"clique_number": REC, "kept": REC}, {})
+        new = pack("networkx", "real_mid_x", {"kept": REC}, {"clique_number": "why"}, sha="bb")
+        self.assertEqual(self.guard(old, new), 0)
+        new["skipped"] = {}                       # lost without a reason: fails
+        self.assertEqual(self.guard(old, new), 1)
+
+    def guard(self, old, new):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            rel = "harness/golden-sized/networkx/real_mid_x.json.gz"
+            (root / rel).parent.mkdir(parents=True)
+            (root / rel).write_bytes(gzip.compress(json.dumps(old).encode()))
+            for cmd in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.org",
+                                                        "commit", "-q", "-m", "x"]):
+                subprocess.run(["git", *cmd], cwd=root, check=True)
             (root / rel).write_bytes(gzip.compress(json.dumps(new).encode()))
             saved, oracle_jobs.ROOT = oracle_jobs.ROOT, root
             try:

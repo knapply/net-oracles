@@ -30,7 +30,9 @@ Groups follow what a script needs installed:
 `guard-sized` compares every changed or deleted pack of harness/golden-sized/
 with the committed one and fails when it computes fewer values or drops a
 value the committed pack has (a group cut short by its time limit, or a tool
-that failed), unless --allow-fewer; the update job runs it before committing.
+that failed), unless --allow-fewer; a pack now computed on a pinned real-network file
+that the committed one did not record may lose values only where each is recorded as
+skipped with its reason; the update job runs it before committing.
 `run` of a sized group keeps, in the packs it writes, the committed values that no
 regeneration here can write (carry_over): the networkx values of the subgroups area
 (their scripts stay with the candidates) and the sna triad census that a hosted
@@ -144,8 +146,19 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
     entries of an (oracle, area) kept with the candidates that the scripts declined,
     and the SLOW_ON_HOSTED values the hosted run timed out on. Returns the entries
     carried; they leave `new["skipped"]`. Nothing is carried from a pack computed on
-    another source file than the new one."""
-    if not old or old.get("source_sha256") != new.get("source_sha256"):
+    another source file than the new one (sized.stale): its committed values stay out of
+    the new pack, and a value of a kept-with-candidates area is recorded as skipped with
+    that reason instead of the script's bare "declined"."""
+    if not old:
+        return []
+    if old.get("source_sha256") != new.get("source_sha256"):
+        for key in old["entries"]:
+            why = new["skipped"].get(key)
+            if (key not in new["entries"] and why and why.startswith("declined")
+                    and (new["oracle"], areas.get(key)) in KEPT_WITH_CANDIDATES):
+                new["skipped"][key] = ("not computed on the pinned source file: its script stays with "
+                                       "the candidates, and the committed value was computed on a file "
+                                       "that is not the pinned one")
         return []
     carried = []
     for key, rec in old["entries"].items():
@@ -350,10 +363,15 @@ def cmd_guard_sized(allow: bool) -> int:
         old = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True)
         if old.returncode:
             continue
-        before = json.loads(gzip.decompress(old.stdout))["entries"]
+        before_pack = json.loads(gzip.decompress(old.stdout))
+        before = before_pack["entries"]
         p = ROOT / path
-        after = json.loads(gzip.decompress(p.read_bytes()))["entries"] if p.exists() else {}
+        after_pack = json.loads(gzip.decompress(p.read_bytes())) if p.exists() else {}
+        after = after_pack.get("entries", {})
         lost = sorted(set(before) - set(after))
+        if (after_pack.get("source_sha256") and before_pack.get("source_sha256") != after_pack["source_sha256"]
+                and all(k in after_pack["skipped"] for k in lost)):
+            continue    # computed on another file than the committed values (sized.stale); each loss has its reason
         if lost or len(after) < len(before):
             bad.append(f"{path}: {len(before)} values committed, {len(after)} now; dropped {', '.join(lost[:8])}"
                        + (" ..." if len(lost) > 8 else ""))
