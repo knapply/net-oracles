@@ -74,11 +74,12 @@ def unit_for(e: dict, ev: dict, base: str) -> bytes:
     return data
 
 
-def licences_all(es: list[dict]) -> str:
-    out = ["Licences and attribution of the real networks of the catalogue.",
-           "Each .raw file is a verbatim copy of what its source publishes, or, for a network of",
-           "several files, an uncompressed tar archive of verbatim copies; each is checked against",
-           "the sha256 of its pin before it is published or used.", ""]
+def licences_all(es: list[dict], header: list[str] | None = None) -> str:
+    out = header if header is not None else [
+        "Licences and attribution of the real networks of the catalogue.",
+        "Each .raw file is a verbatim copy of what its source publishes, or, for a network of",
+        "several files, an uncompressed tar archive of verbatim copies; each is checked against",
+        "the sha256 of its pin before it is published or used.", ""]
     for e in sorted(es, key=lambda x: x["id"]):
         if not pinned(e):
             continue

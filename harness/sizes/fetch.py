@@ -208,24 +208,30 @@ def small_fixture(e: dict, data: bytes) -> dict[str, bytes]:
     return {"edges.csv": buf.getvalue().encode(), "meta.json": (json.dumps(meta, indent=2) + "\n").encode()}
 
 
-# Licences whose data may sit in this repository's committed fixtures under its own LICENSE
-# (all rights reserved): no copyright, or waived. CC BY forbids adding restrictions on the
-# material and ODbL requires derived databases under the ODbL, so a fixture under either (or any
-# other licence) is held back until the repository states other terms for it.
-COMMITTABLE = {"CC0-1.0", "LicenseRef-Public-Domain", "LicenseRef-US-Government-Work"}
-
-
-def small_entries(held: list | None = None) -> list[dict]:
+def small_entries() -> list[dict]:
+    """The pinned small catalogue entries. Every one is `adopted`, so its licence is an open
+    licence of the catalogue (schema.py OPEN_LICENCES); the data stays under that licence
+    (THIRD_PARTY_DATA.md) and its notice is written beside the committed fixtures
+    (LICENCES.txt, `small_licences_text`)."""
     from catalogue import entries as E
     from catalogue.views import pinned
-    out = []
-    for e in E.load_all():
-        if e["tier"] == "small" and pinned(e):
-            if e["licence"]["spdx"] in COMMITTABLE:
-                out.append(e)
-            elif held is not None:
-                held.append(e)
-    return out
+    return [e for e in E.load_all() if e["tier"] == "small" and pinned(e)]
+
+
+SMALL_LICENCES_HEADER = [
+    "Licences and attribution of the real networks among the small fixtures (fixtures/real_small_*).",
+    "Each fixture is built from a file its publisher released under the licence below and stays",
+    "under that licence (THIRD_PARTY_DATA.md); a fixture built from share-alike data (ODbL) is",
+    "made available under that licence, with its notice. Each fixture's meta.json names its",
+    "catalogue entry, licence and source hash.", ""]
+
+
+def small_licences_text(out: Path) -> str:
+    """The notice committed next to the real small fixtures: the catalogue's own notice text
+    (catalogue/mirror.py licences_all) for the pinned small entries whose fixture is in `out`."""
+    from catalogue.mirror import licences_all
+    return licences_all([e for e in small_entries() if (out / e["id"]).is_dir()],
+                        header=SMALL_LICENCES_HEADER)
 
 
 def build_small(src: Path, out: Path, check: bool) -> int:
@@ -234,8 +240,7 @@ def build_small(src: Path, out: Path, check: bool) -> int:
     from catalogue import entries as E
     from catalogue.schema import source_unit
     bad = 0
-    held: list[dict] = []
-    for e in small_entries(held):
+    for e in small_entries():
         if check and not (out / e["id"]).exists():
             # admission to the small corpus is a separate step (the manifests' undefined_on lists
             # and the oracle scripts must take the fixture): an entry not in `out` is not checked
@@ -262,12 +267,13 @@ def build_small(src: Path, out: Path, check: bool) -> int:
                 d.mkdir(parents=True, exist_ok=True)
                 (d / name).write_bytes(data)
         print(f"  {e['id']}: {'checked' if check else 'written'}")
-    for e in held:
-        print(f"  {e['id']}: held back, licence {e['licence']['spdx']} is not one the repository's "
-              f"LICENSE can carry (COMMITTABLE)")
-        if (out / e["id"]).exists():
-            print(f"  {e['id']}: {out / e['id']} exists and must not be committed")
+    notice = out / "LICENCES.txt"
+    if check:
+        if not notice.is_file() or notice.read_text() != small_licences_text(out):
+            print(f"  {notice}: differs from the catalogue's notice of the small networks")
             bad += 1
+    else:
+        notice.write_text(small_licences_text(out))
     return bad
 
 
