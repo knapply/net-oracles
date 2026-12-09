@@ -31,6 +31,10 @@ Groups follow what a script needs installed:
 with the committed one and fails when it computes fewer values or drops a
 value the committed pack has (a group cut short by its time limit, or a tool
 that failed), unless --allow-fewer; the update job runs it before committing.
+`run` of a sized group keeps, in the packs it writes, the committed values that no
+regeneration here can write (carry_over): the networkx values of the subgroups area
+(their scripts stay with the candidates) and the sna triad census that a hosted
+runner cannot finish in the tier's time limit (SLOW_ON_HOSTED).
 
 `needs GROUP` prints what the group's job installs: `main` (the main
 interpreter only), `env NAME` (an isolated environment), `system`, or `r`.
@@ -84,6 +88,22 @@ R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\
 BASE_SHARDS = 4
 R_SIZED = ("igraph", "sna")           # sized-tier oracles the R scripts serve
 TOL = 1e-9
+# (oracle, manifest area) whose reference outputs are written by scripts that
+# evaluate a candidate implementation's own partitions (communities and
+# subgroups quality checks). Those scripts stay with the candidates, so a run
+# of this repository never writes these files; they are expected here, and an
+# update keeps the committed values (carry_over).
+KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups"),
+                        ("networkx", "subgroups")}
+# Sized values a hosted runner cannot finish within the tier's time limit
+# (measured: the run of 9 December 2026 timed both out at 180 s); the reference
+# value was computed with a longer limit and is kept, also by an update.
+_SNA_SLOW = ("slow on hosted runners: sna's triad census on a directed network of 3,000 to 4,000 "
+             "nodes runs past the mid tier's 180 s; the reference value (longer limit) stays")
+SLOW_ON_HOSTED = {
+    ("sna", "mid_plc_dir_4000", "triad_census"): _SNA_SLOW,
+    ("sna", "mid_sbm_dir_3000", "triad_census"): _SNA_SLOW,
+}
 _ENTRIES: dict[str, dict] | None = None
 _TAGS: dict[str, set[str]] = {}
 
@@ -102,6 +122,46 @@ def entries() -> dict[str, dict]:
                 if isinstance(e, dict):
                     _ENTRIES[key] = e
     return _ENTRIES
+
+
+def entry_areas() -> dict[str, str]:
+    """Manifest area (file stem) of every entry key."""
+    out: dict[str, str] = {}
+    try:
+        import yaml
+    except ImportError:
+        return out
+    for f in sorted((HARNESS / "manifest").glob("*.yaml")):
+        for key, e in (yaml.safe_load(f.read_text()) or {}).items():
+            if isinstance(e, dict):
+                out[key] = f.stem
+    return out
+
+
+def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
+    """Put back into the regenerated pack `new` the committed values `old` that no
+    regeneration can write here, so that an update does not drop a reference value:
+    entries of an (oracle, area) kept with the candidates that the scripts declined,
+    and the SLOW_ON_HOSTED values the hosted run timed out on. Returns the entries
+    carried; they leave `new["skipped"]`. Nothing is carried from a pack computed on
+    another source file than the new one."""
+    if not old or old.get("source_sha256") != new.get("source_sha256"):
+        return []
+    carried = []
+    for key, rec in old["entries"].items():
+        if key in new["entries"]:
+            continue
+        why = new["skipped"].get(key)
+        if why is None:
+            continue
+        kept = (new["oracle"], areas.get(key)) in KEPT_WITH_CANDIDATES and why.startswith("declined")
+        slow = ((new["oracle"], new["fixture"], key) in SLOW_ON_HOSTED
+                and why.startswith("no result within"))
+        if kept or slow:
+            new["entries"][key] = rec
+            del new["skipped"][key]
+            carried.append(key)
+    return sorted(carried)
 
 
 def fixture_tags(name: str) -> set[str]:
@@ -256,9 +316,20 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
         cmp += ["--summary", os.environ["GITHUB_STEP_SUMMARY"]]
     differs = subprocess.run(cmp, cwd=ROOT).returncode
     paths = []
+    areas = entry_areas()
     for p in sorted(out.glob("*/*.json.gz")):
         dest = HARNESS / "golden-sized" / p.parent.name / p.name
         dest.parent.mkdir(parents=True, exist_ok=True)
+        new = json.loads(gzip.decompress(p.read_bytes()))
+        old = json.loads(gzip.decompress(dest.read_bytes())) if dest.exists() else None
+        carried = carry_over(old, new, areas)
+        if carried:
+            blob = json.dumps(new, separators=(",", ":"), allow_nan=True).encode()
+            with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0,
+                                                     compresslevel=9) as gz:
+                gz.write(blob)
+            print(f"{dest.relative_to(ROOT).as_posix()}: {len(carried)} committed value(s) kept "
+                  f"(no regeneration writes them here): {', '.join(carried)}")
         shutil.copyfile(p, dest)
         paths.append(dest.relative_to(ROOT).as_posix())
     if written:

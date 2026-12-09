@@ -58,12 +58,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import oracle_jobs  # noqa: E402  (manifest rules: tolerances, modes, documented inputs)
 import refpack  # noqa: E402  (pack reading)
 
-# (oracle, manifest area) whose reference outputs are written by scripts that
-# evaluate a candidate implementation's own partitions (communities and
-# subgroups quality checks). Those scripts stay with the candidates, so a run
-# of this repository never writes these files; they are expected here.
-KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups"),
-                        ("networkx", "subgroups")}
+# KEPT_WITH_CANDIDATES and SLOW_ON_HOSTED live in oracle_jobs: the update carries those values over.
+KEPT_WITH_CANDIDATES = oracle_jobs.KEPT_WITH_CANDIDATES
 SIZED_FIXTURES = ROOT / "harness" / "fixtures-sized"
 SMALL_FIXTURES = ROOT / "harness" / "fixtures"
 
@@ -77,13 +73,7 @@ DECLINED = {
     "golden/graphtool/empty/sbm_":
         "stale in the old pack: graphtool_oracle.py writes no SBM value for a graph without edges",
 }
-# Sized values a hosted runner cannot finish within the tier's time limit;
-# the reference value was computed with a longer limit and is kept.
-SLOW_ON_HOSTED = {
-    ("sna", "mid_plc_dir_4000", "triad_census"):
-        "slow on hosted runners: sna's triad census on 4,000 nodes runs past the "
-        "mid tier's 180 s; the reference value (longer limit) stays",
-}
+SLOW_ON_HOSTED = oracle_jobs.SLOW_ON_HOSTED
 
 
 # ------------------------------------------------------------------ input
