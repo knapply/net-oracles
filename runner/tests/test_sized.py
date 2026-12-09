@@ -1,10 +1,15 @@
 """runner/sized.py against the harness's generating copy (harness/sizes/sized.py): the same
 admission decisions on the repository's limits and manifest, the same summaries, and the same
 verdicts of the summary comparison; and the flat-vector round trip the judge relies on."""
+import gzip
+import hashlib
 import importlib.util
+import json
 import math
 import os
 import random
+import shutil
+import tempfile
 import unittest
 
 from runner import config, references, sized
@@ -96,6 +101,161 @@ class Flat(unittest.TestCase):
         self.assertIn("over", sized.candidate_admission({"linear": 100}, lim, spec, 40, 61))
         self.assertIn("names no paths", sized.candidate_admission({"linear": 100}, lim,
                                                                   {"params": {"fn": "betweenness"}}, 4, 6))
+
+
+RAW = b"a-pinned-source-file\n" * 40
+
+
+def _sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+class RealNetworks(unittest.TestCase):
+    """A sized asset that holds a real network is admitted only when everything ties it to its pin:
+    the raw file, meta.json, the edge rows and every golden pack. Each plant breaks one tie."""
+
+    NAME = "real_mid_test"
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.d = os.path.join(self.tmp, "asset")
+        self.rows = [(i, (i + 1) % 6) for i in range(6)]
+        self.pin = {"sha256": _sha(RAW), "bytes": len(RAW), "n": 6, "m": 6, "directed": False,
+                    "weighted": False, "url": "https://example.invalid/f.txt", "licence": "public domain"}
+        self.meta = {"n": 6, "m": 6, "directed": False, "weighted": False, "tags": ["size_mid"],
+                     "source": "a network (https://example.invalid/f.txt); licence: public domain",
+                     "size": "mid", "spec": "v1:" + _sha(RAW), "licence": "public domain",
+                     "url": "https://example.invalid/f.txt", "pinned_source": self.NAME,
+                     "source_sha256": _sha(RAW)}
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def build(self, lock=None, meta=None, raw=RAW, rows=None, pack_sha="same", licences=True, generated=True):
+        d = self.d
+        shutil.rmtree(d, ignore_errors=True)
+        fx = os.path.join(d, "fixtures-sized", self.NAME)
+        os.makedirs(fx)
+        os.makedirs(os.path.join(d, "manifest"))
+        os.makedirs(os.path.join(d, "sizes"))
+        with open(os.path.join(d, "sizes", "limits.yaml"), "w") as f:
+            f.write("classes: {}\n")
+        with open(os.path.join(d, "sizes", "sources.lock.json"), "w") as f:
+            json.dump({self.NAME: self.pin} if lock is None else lock, f)
+        with open(os.path.join(fx, "edges.csv"), "w") as f:
+            f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in (self.rows if rows is None else rows)))
+        with open(os.path.join(fx, "meta.json"), "w") as f:
+            json.dump(self.meta if meta is None else meta, f)
+        if raw is not None:
+            with open(os.path.join(fx, "source.raw"), "wb") as f:
+                f.write(raw)
+        if licences:
+            with open(os.path.join(d, "LICENCES.txt"), "w") as f:
+                f.write(f"{self.NAME}\n  licence: public domain\n")
+        pack = {"oracle": "igraph", "fixture": self.NAME, "version": "x", "entries": {}, "skipped": {}}
+        if pack_sha is not None:
+            pack["source_sha256"] = _sha(RAW) if pack_sha == "same" else pack_sha
+        os.makedirs(os.path.join(d, "golden-sized", "igraph"))
+        with gzip.open(os.path.join(d, "golden-sized", "igraph", self.NAME + ".json.gz"), "wb") as f:
+            f.write(json.dumps(pack).encode())
+        self.seal()
+
+    def seal(self):
+        d = self.d
+        with open(os.path.join(d, "SIZED.json"), "w") as f:
+            json.dump({"schema": 1, "kind": "sized", "tier": "mid", "version": "2000.01.1",
+                       "harness_commit": "0" * 40, "fixtures": [self.NAME]}, f)
+        lines = []
+        for root, _dirs, files in os.walk(d):
+            for name in files:
+                rel = os.path.relpath(os.path.join(root, name), d).replace(os.sep, "/")
+                if rel != "FILES.sha256":
+                    with open(os.path.join(root, name), "rb") as fh:
+                        lines.append((rel, hashlib.sha256(fh.read()).hexdigest()))
+        with open(os.path.join(d, "FILES.sha256"), "w") as f:
+            f.write("".join(f"{h}  {p}\n" for p, h in sorted(lines)))
+
+    def problems(self):
+        return sized.check_asset(self.d)
+
+    def refused(self, *words):
+        out = self.problems()
+        self.assertTrue(out, "a fixture that is not tied to its pin was admitted")
+        text = "; ".join(out)
+        for w in words:
+            self.assertIn(w, text)
+
+    def test_tied_real_network_is_admitted(self):
+        self.build()
+        self.assertEqual(self.problems(), [])
+
+    def test_wrong_sha256_of_the_raw_file(self):
+        other = RAW + b"one more line\n"
+        self.build(raw=other)                      # sealed: FILES.sha256 agrees, the pin does not
+        self.refused("source.raw sha256 is not the pinned", "bytes")
+
+    def test_pin_with_another_sha256(self):
+        self.pin["sha256"] = _sha(b"something else")
+        self.build()
+        self.refused("is not the pinned")
+
+    def test_unpinned_source(self):
+        self.build(lock={})
+        self.refused("is not pinned")
+
+    def test_source_pinned_under_another_name(self):
+        self.build(lock={"real_mid_other": self.pin})
+        self.refused("is not pinned")
+
+    def test_no_raw_file(self):
+        self.build(raw=None)
+        self.refused("no source.raw")
+
+    def test_meta_names_another_hash(self):
+        self.meta["source_sha256"] = _sha(b"x")
+        self.build()
+        self.refused("meta.json source_sha256")
+
+    def test_meta_disagrees_with_the_pin(self):
+        self.meta["n"] = 7
+        self.build()
+        self.refused("meta.json n 7")
+
+    def test_edge_rows_disagree_with_the_pin(self):
+        self.build(rows=self.rows[:-1])
+        self.refused("edges.csv has 5 edge rows")
+
+    def test_tampered_file_in_the_asset(self):
+        self.build()
+        with open(os.path.join(self.d, "fixtures-sized", self.NAME, "edges.csv"), "a") as f:
+            f.write("0,3\n")                      # not resealed
+        self.refused("sha256 differs from FILES.sha256")
+        with open(os.path.join(self.d, "fixtures-sized", self.NAME, "source.raw"), "ab") as f:
+            f.write(b"x")
+        self.refused("source.raw: sha256 differs from FILES.sha256")
+
+    def test_golden_computed_on_another_file(self):
+        self.build(pack_sha=_sha(b"the file before the republication"))
+        self.refused("golden-sized/igraph", "not the pinned")
+
+    def test_golden_without_the_pin_recorded(self):
+        self.build(pack_sha=None)
+        self.refused("golden-sized/igraph", "None")
+
+    def test_no_licence_notice(self):
+        self.build(licences=False)
+        self.refused("LICENCES.txt")
+
+    def test_generated_fixture_is_unchanged(self):
+        self.build()
+        meta = dict(self.meta, source="synthetic: gnm; sizes/gen.py v1")
+        for k in ("pinned_source", "source_sha256"):
+            meta.pop(k)
+        self.build(meta=meta, lock={}, raw=None, licences=False, pack_sha=None)
+        self.assertEqual(self.problems(), [])
+
+    def test_wrong_tier(self):
+        self.meta["size"] = "large"
+        self.build()
+        self.refused("tier 'large'")
 
 
 if __name__ == "__main__":

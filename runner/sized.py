@@ -2,19 +2,25 @@
 candidate run on them, and how a candidate's vector is compared with a packed golden value.
 
 A sized asset (sized-TIER-TAG.tar.zst, built by scripts/refpack.py sized) holds, at one harness
-commit, the generated fixtures of one tier and what judging them needs, at their harness/ paths:
+commit, the fixtures of one tier and what judging them needs, at their harness/ paths:
 
     SIZED.json        schema, kind "sized", tier, version, harness commit, fixture names
     FILES.sha256      sha256 of every other file of the archive
-    fixtures-sized/   <fixture>/edges.csv and meta.json, built by sizes/gen.py at the commit
+    fixtures-sized/   <fixture>/edges.csv and meta.json, built by sizes/gen.py (seeded fixtures)
+                      or sizes/fetch.py (real networks, which also hold source.raw)
     golden-sized/     <oracle>/<fixture>.json.gz, the packed goldens of those fixtures
     manifest/         the manifest the goldens were computed under
     sizes/limits.yaml the admission rule
+    sizes/sources.lock.json, LICENCES.txt   (only with real networks) the pins and the notices
 
-Only seeded fixtures are in an asset: the networks sizes/fetch.py downloads are never part of
-the gate form (open_asset refuses a fixture whose meta.json does not name the generator). A
-harness/ directory with fixtures-sized/ built holds the same layout and may be read outside the
-gate (downloaded networks included).
+A fixture is admitted when it is generated (its meta.json `source` names the generator) or when
+it is a real network tied to a pin (real_problems): its meta.json names a source of
+sources.lock.json (`pinned_source`), the raw file it was built from (source.raw) has the pinned
+sha256 and size, the fixture's own counts and direction are the pin's, and every golden pack of
+the fixture records that same sha256 (`source_sha256`), so a value computed on a file the source
+has since republished is refused. Nothing else is admitted: a downloaded network without that
+tie, or with any difference from it, is refused (check_asset). A harness/ directory with
+fixtures-sized/ built holds the same layout and may be read outside the gate.
 
 Admission (admitted): an (entry, oracle) pair is compared on a sized fixture when the oracle is
 enabled for the fixture's tier, the function the entry calls (`params.fn`, refined by
@@ -49,6 +55,9 @@ LIMITS = os.path.join("sizes", "limits.yaml")
 FIXTURES = "fixtures-sized"
 GOLDEN = "golden-sized"
 GENERATED = "synthetic: "          # the start of `source` in a generated fixture's meta.json
+SOURCES = os.path.join("sizes", "sources.lock.json")    # the pins of the real networks
+RAW = "source.raw"                 # a real fixture's source file, in its directory
+LICENCES = "LICENCES.txt"          # attribution and licence notices of the real networks
 
 
 class SizedError(RuntimeError):
@@ -355,9 +364,56 @@ def asset_meta(d):
         return json.load(f)
 
 
+def _data_rows(path):
+    with open(path, "rb") as f:
+        return max(0, sum(1 for _ in f) - 1)
+
+
+def real_problems(d, name, fm, lock):
+    """Why a fixture that is not a generated one is not admitted ([] when it is): a real network
+    built from a pinned source file. `lock`: the asset's sizes/sources.lock.json."""
+    out = []
+    pin = lock.get(fm.get("pinned_source")) if isinstance(lock, dict) else None
+    if not isinstance(pin, dict) or not pin.get("sha256"):
+        return [f"{name}: not a generated fixture and its source {fm.get('pinned_source')!r} is not pinned "
+                f"in {SOURCES}"]
+    if fm.get("pinned_source") != name:
+        out.append(f"{name}: built from the pinned source {fm.get('pinned_source')!r}, not its own")
+    want = pin["sha256"]
+    raw = os.path.join(d, FIXTURES, name, RAW)
+    if not os.path.isfile(raw):
+        out.append(f"{name}: no {RAW} to check against the pin")
+    else:
+        if _sha_file(raw) != want:
+            out.append(f"{name}: {RAW} sha256 is not the pinned {want}")
+        if os.path.getsize(raw) != pin.get("bytes"):
+            out.append(f"{name}: {RAW} is {os.path.getsize(raw)} bytes, the pin has {pin.get('bytes')}")
+    if fm.get("source_sha256") != want:
+        out.append(f"{name}: meta.json source_sha256 {fm.get('source_sha256')!r} is not the pinned {want}")
+    if not str(fm.get("spec", "")).endswith(":" + want):
+        out.append(f"{name}: meta.json spec {fm.get('spec')!r} does not name the pinned sha256")
+    for k_meta, k_pin in (("n", "n"), ("m", "m"), ("directed", "directed"), ("weighted", "weighted"),
+                          ("url", "url"), ("licence", "licence")):
+        if fm.get(k_meta) != pin.get(k_pin):
+            out.append(f"{name}: meta.json {k_meta} {fm.get(k_meta)!r} is not the pin's {pin.get(k_pin)!r}")
+    edges = os.path.join(d, FIXTURES, name, "edges.csv")
+    if os.path.isfile(edges) and _data_rows(edges) != pin.get("m"):
+        out.append(f"{name}: edges.csv has {_data_rows(edges)} edge rows, the pin has {pin.get('m')}")
+    gdir = os.path.join(d, GOLDEN)
+    for oracle in sorted(os.listdir(gdir)):
+        pack = os.path.join(gdir, oracle, name + ".json.gz")
+        if os.path.isfile(pack):
+            with gzip.open(pack, "rb") as fh:
+                have = json.loads(fh.read().decode()).get("source_sha256")
+            if have != want:
+                out.append(f"{GOLDEN}/{oracle}/{name}.json.gz: computed on {have!r}, not the pinned {want}")
+    return out
+
+
 def check_asset(d):
     """Problems of an extracted sized asset: SIZED.json, every file against FILES.sha256, the
-    parts judging needs, and only generated fixtures (meta.json `source`) of the asset's tier."""
+    parts judging needs, and only admitted fixtures of the asset's tier: generated ones (meta.json
+    `source`), or real networks tied to their pin (real_problems)."""
     out = []
     meta = asset_meta(d)
     listing = os.path.join(d, "FILES.sha256")
@@ -394,12 +450,25 @@ def check_asset(d):
                    if os.path.isfile(os.path.join(d, FIXTURES, x, "meta.json")))
     if names != sorted(meta.get("fixtures") or []):
         out.append(f"SIZED.json lists fixtures {meta.get('fixtures')}, the asset holds {names}")
+    lock = None
     for name in names:
         with open(os.path.join(d, FIXTURES, name, "meta.json")) as f:
             fm = json.load(f)
         if not str(fm.get("source", "")).startswith(GENERATED):
-            out.append(f"{name}: not a generated fixture (source {fm.get('source')!r}): downloaded "
-                       "networks are not part of the gate form")
+            if lock is None:
+                try:
+                    with open(os.path.join(d, SOURCES)) as f:
+                        lock = json.load(f)
+                except (OSError, ValueError):
+                    lock = {}
+            out += real_problems(d, name, fm, lock)
+            lp = os.path.join(d, LICENCES)
+            notice = ""
+            if os.path.isfile(lp):
+                with open(lp, encoding="utf-8") as f:
+                    notice = f.read()
+            if name not in notice:
+                out.append(f"{name}: {LICENCES} does not carry its attribution and licence notice")
         if fm.get("size") != meta.get("tier"):
             out.append(f"{name}: tier {fm.get('size')!r}, the asset's is {meta.get('tier')!r}")
     return out

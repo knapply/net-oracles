@@ -72,9 +72,27 @@ jobs:
           fi
           { echo "builds<<EOF"; echo "$builds"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           echo "$builds"
+      - name: Verified copies of the real networks of the sized tier
+        id: sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the release `sized-sources` (workflow sized-sources); refpack.py checks every file against
+          # the commit's sizes/sources.lock.json, whatever the name, and builds a real network only
+          # from a file that is the pinned one
+          mkdir -p sources
+          if gh release view sized-sources >/dev/null 2>&1; then
+            gh release download sized-sources -D sources -p '*.raw'
+            ls -l sources | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "args=--sources $PWD/sources" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::no release sized-sources: the sized assets hold the generated fixtures only"
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build twice
         env:
           BUILDS: ${{ steps.t.outputs.builds }}
+          SOURCES_ARGS: ${{ steps.sources.outputs.args }}
         run: |
           set -o pipefail
           while read -r tag commit dir <&3; do
@@ -82,7 +100,7 @@ jobs:
             python3 scripts/refpack.py build "$tag" --commit "$commit" --out "$dir-again" > /dev/null
             for tier in mid large; do
               for d in "$dir" "$dir-again"; do
-                python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out "$d" --if-present > /dev/null
+                python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out "$d" --if-present $SOURCES_ARGS > /dev/null
               done
             done
             # the same files, byte for byte: archives and sha256 files (refpack, harness, runner)

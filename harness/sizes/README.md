@@ -37,20 +37,58 @@ components with isolates, two-mode, and a dense graph; directed variants
 real weights, and variants with self-loops and repeated edges. Node labels
 are shuffled. Tags are computed by `common.structure_tags`, like the main
 corpus, so the manifest's `differs_when` / `undefined_when` declarations
-classify these fixtures too. Real networks come from
-[Netzschleuder](https://networks.skewed.de) (Peixoto 2020) and are used only
-when the data set's stated licence is CC0, public domain, or CC BY without a
-non-commercial or no-derivatives clause (`fetch.ALLOWED`); the file hash is
-pinned in `sources.lock.json`. SNAP data sets state no licence and are not
-used. Nothing downloaded is committed: a verified copy of each pinned file is
-published as an asset of the release `sized-sources` (workflow
-`sized-sources`), which `fetch.py` reads before the source's own address, so
-a source that republishes a file under the same address cannot change a
-fixture.
+classify these fixtures too. The real networks (`sources.yaml`) are used only
+where their publisher releases the data into the public domain or under an
+open licence (public domain for the US Census Bureau file, CC0 for the
+Wikimedia Clickstream, the Open Database License with the Database Contents
+License for OpenFlights routes); SNAP data sets state no licence and
+Netzschleuder states none for its data sets, so neither is used. The
+file hash is pinned in `sources.lock.json`. Nothing downloaded is committed:
+a verified copy of each pinned file is published as an asset of the release
+`sized-sources` (workflow `sized-sources`, with `LICENCES.txt`: the
+attribution and licence notice of each network, which also travels with a
+sized asset that holds the network), which `fetch.py` reads before the
+source's own address, so a source that republishes a file under the same
+address cannot change a fixture.
 
     python3 sizes/gen.py --list
     python3 sizes/gen.py --tier mid        # build what is missing
     python3 sizes/fetch.py --survey        # licences and sizes on offer
+
+## Real networks in the judged release
+
+A sized asset (`scripts/refpack.py sized TAG --tier TIER --sources DIR`, run by
+the `packs` workflow with the files of the release `sized-sources`) holds a
+real network next to the generated fixtures only when everything ties it to
+its pin; the judge (`runner/sized.py`, `check_asset`) refuses the asset
+otherwise:
+
+- the build reads the network only from a copy of the pinned file whose
+  sha256 and size are the lock's, and the network it parses to (nodes, edge
+  rows, direction, weights) is the lock's (`fetch.build_pinned`);
+- the fixture's directory holds that file as `source.raw`; its sha256 and
+  size must be the pin's, its `meta.json` (`pinned_source`, `source_sha256`,
+  `spec`, counts, url, licence) must agree with the pin, and `edges.csv` must
+  have the pin's number of edge rows;
+- every golden pack of the fixture records `source_sha256`, the sha256 of the
+  file its values were computed on (`run_sized.py` writes it; a pack that
+  names another file, or none, is discarded and recomputed there, never
+  extended), so a value computed before a source republished its file is
+  refused;
+- `sizes/sources.lock.json` and `LICENCES.txt` are in the asset (with the
+  OpenFlights attribution and the ODbL / DbCL notice).
+
+A network the build cannot tie like this is left out of the asset and listed
+with its reason under `excluded_real` in `SIZED.json`. A mirror file is never
+trusted by its name: it is hashed against the lock.
+
+Which oracle runs on which real network is decided by the admission rule
+below, like any other fixture: a network above an oracle's hard limits or
+budget gets no row for it, and an oracle that times out or rejects the
+network is recorded as skipped with the reason. `real_large_clickstream_plwiki`
+(339,588 nodes) is above the 300,000 node limit of every oracle enabled for
+the large tier, so it has no golden pack and is not in an asset until
+`limits.yaml` admits it.
 
 ## Which entries run where
 
