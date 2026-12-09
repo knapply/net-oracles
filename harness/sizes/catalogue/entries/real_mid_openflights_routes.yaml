@@ -27,7 +27,7 @@ licence:
   spdx: ODbL-1.0
   statement: Open Database License 1.0 (database), Database Contents License (contents), as stated on
     openflights.org/data.html
-  evidence_url: https://openflights.org/data.html
+  evidence_url: https://openflights.org/data.php
   evidence_quote: The OpenFlights Airport, Airline, Plane and Route Databases are made available under
     the Open Database License
   evidence_sha256: null
@@ -37,6 +37,8 @@ licence:
   attribution: OpenFlights.org route database, openflights.org/data.html
   citation_keys: []
   notices: []
+  more_evidence_urls:
+  - https://raw.githubusercontent.com/jpatokal/openflights/2e38b7b630b1ad1341e36357ede6eb8b8247d544/data/LICENSE
 derivation:
   converter: openflights_routes
   converter_version: 1

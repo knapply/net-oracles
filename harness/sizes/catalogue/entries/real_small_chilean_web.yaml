@@ -17,17 +17,17 @@ source:
   snapshot_date: null
   files:
   - name: chilean_TI.txt
-    url: https://datadryad.org/api/v2/files/102797/download
+    url: https://datadryad.org/downloads/file_stream/102797
     sha256: null
     bytes: null
     retrieved: null
   - name: chilean_NTIpos.txt
-    url: https://datadryad.org/api/v2/files/102798/download
+    url: https://datadryad.org/downloads/file_stream/102798
     sha256: null
     bytes: null
     retrieved: null
   - name: chilean_NTIneg.txt
-    url: https://datadryad.org/api/v2/files/102800/download
+    url: https://datadryad.org/downloads/file_stream/102800
     sha256: null
     bytes: null
     retrieved: null

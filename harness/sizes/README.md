@@ -95,17 +95,28 @@ the large tier, so it has no golden pack and is not in an asset until
 
 ### The catalogue boundary
 
-`catalogue.py`, `sources.yaml` and `sources.lock.json` hold everything about
-the real networks themselves (provenance, licence and citation, the pinned
-hash and graph facts, how a file is verified and read) and import nothing of
-the oracle or judging code; `fetch.py`, `gen.py`, `run_sized.py`,
-`scripts/refpack.py` and `runner/sized.py` are the consumers. The catalogue
-can therefore move to a data repository of its own: the copies are named
-`<name>-<first 16 hex of the sha256>.raw` whatever hosts them, fixture ids and
-hashes do not depend on the host, and only `mirror:` in `sources.yaml` names
-the host, so a move changes that address alone (ids, sha256 values and goldens
-stay). New per-network fields belong in `sources.yaml` or `sources.lock.json`,
-not in the oracle code.
+Everything about the real networks themselves lives in `catalogue/` (the
+package) and in the two views it generates, `sources.yaml` and
+`sources.lock.json`:
+
+- `catalogue/entries/<id>.yaml`, one file per network, keyed by fixture id:
+  provenance, licence with its evidence, derivation, graph facts, tags and
+  coverage cells (`catalogue/SCHEMA.md` is the frozen schema; `schema.py`
+  validates it);
+- the code that fetches, bundles, pins, reads and verifies those files
+  (`evidence.py`, `requests.py`, `pin.py`, `bundle.py`, `readers.py`,
+  `graph.py`, `tags.py`, `mirror.py`, `views.py`).
+
+The package imports nothing of the oracle or judging code (a test checks
+this); `fetch.py`, `gen.py`, `run_sized.py`, `scripts/refpack.py` and
+`runner/sized.py` are its consumers. It can therefore move to a data
+repository of its own: mirror copies are named
+`<id>-<first 16 hex of the sha256>.raw` whatever hosts them, fixture ids and
+`fixture_sha256` hash only the graph, never the host, and only `mirror:` in
+`sources.yaml` names the host, so a move changes that address alone (ids,
+sha256 values and goldens stay). New per-network fields belong in the
+entries, never in the oracle code; edit an entry and rerun `views.py`, never
+the views.
 
 ## Which entries run where
 

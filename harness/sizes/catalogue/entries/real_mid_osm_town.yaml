@@ -47,8 +47,24 @@ derivation:
     - -6.83
     - 62.04
     - -6.74
+    highway:
+    - living_street
+    - motorway
+    - motorway_link
+    - primary
+    - primary_link
+    - residential
+    - road
+    - secondary
+    - secondary_link
+    - tertiary
+    - tertiary_link
+    - trunk
+    - trunk_link
+    - unclassified
   steps:
-  - as real_small_osm_village
+  - ways tagged highway of the classes in params.highway (roads people drive or live on; service ways,
+    paths and tracks left out) in the bounding box; their nodes from the same response
   fixture_sha256: null
 graph: null
 coverage_cells:

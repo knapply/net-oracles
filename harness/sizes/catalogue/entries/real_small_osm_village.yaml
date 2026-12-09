@@ -47,8 +47,24 @@ derivation:
     - -19.025
     - 63.425
     - -18.99
+    highway:
+    - living_street
+    - motorway
+    - motorway_link
+    - primary
+    - primary_link
+    - residential
+    - road
+    - secondary
+    - secondary_link
+    - tertiary
+    - tertiary_link
+    - trunk
+    - trunk_link
+    - unclassified
   steps:
-  - ways tagged highway in the bounding box; their nodes from the same response
+  - ways tagged highway of the classes in params.highway (roads people drive or live on; service ways,
+    paths and tracks left out) in the bounding box; their nodes from the same response
   - 'graph nodes: way end points and nodes shared by two or more ways (intersections); first appearance
     order'
   - one directed edge per way segment between consecutive graph nodes, plus its reverse unless the way

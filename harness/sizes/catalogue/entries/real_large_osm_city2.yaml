@@ -36,7 +36,22 @@ licence:
 derivation:
   converter: osm_streets
   converter_version: null
-  params: {}
+  params:
+    highway:
+    - living_street
+    - motorway
+    - motorway_link
+    - primary
+    - primary_link
+    - residential
+    - road
+    - secondary
+    - secondary_link
+    - tertiary
+    - tertiary_link
+    - trunk
+    - trunk_link
+    - unclassified
   steps: []
   fixture_sha256: null
 graph: null

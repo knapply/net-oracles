@@ -4,7 +4,7 @@ status: adopted
 judged: now
 reference: oracle
 origin: real
-title: 'Drosophila hemibrain v1.2: connectome within the mushroom body (right)'
+title: 'Drosophila hemibrain v1.2: connectome within the mushroom body calyx (right, CA(R))'
 domain:
 - biological
 tier: mid
@@ -38,7 +38,7 @@ derivation:
   converter: hemibrain_roi
   converter_version: null
   params:
-    roi: MB(R)
+    roi: CA(R)
   steps:
   - 'traced-roi-connections.csv rows whose roi is the region; nodes: body ids, first appearance; edge
     pre -> post weighted by synapse count'

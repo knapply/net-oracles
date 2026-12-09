@@ -17,17 +17,17 @@ source:
   snapshot_date: null
   files:
   - name: Early_Oct.csv
-    url: https://datadryad.org/api/v2/files/4845709/download
+    url: https://datadryad.org/downloads/file_stream/4845709
     sha256: null
     bytes: null
     retrieved: null
   - name: Mid_Nov.csv
-    url: https://datadryad.org/api/v2/files/4845711/download
+    url: https://datadryad.org/downloads/file_stream/4845711
     sha256: null
     bytes: null
     retrieved: null
   - name: Late_Dec.csv
-    url: https://datadryad.org/api/v2/files/4845710/download
+    url: https://datadryad.org/downloads/file_stream/4845710
     sha256: null
     bytes: null
     retrieved: null

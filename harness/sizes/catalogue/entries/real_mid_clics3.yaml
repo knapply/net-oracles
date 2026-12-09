@@ -12,19 +12,19 @@ tier_history: []
 source:
   publisher: CLICS
   landing_url: https://github.com/clics/clics3
-  version: clics3 repository file (pinned)
+  version: clics3 repository, commit 19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf
   doi: null
   snapshot_date: null
   files:
   - name: clics3-network.gml.zip
-    url: https://raw.githubusercontent.com/clics/clics3/master/clics3-network.gml.zip
+    url: https://raw.githubusercontent.com/clics/clics3/19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf/clics3-network.gml.zip
     sha256: null
     bytes: null
     retrieved: null
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (CLICS3 README)
-  evidence_url: https://raw.githubusercontent.com/clics/clics3/master/README.md
+  evidence_url: https://raw.githubusercontent.com/clics/clics3/19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf/README.md
   evidence_quote: This data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   evidence_sha256: null
   evidence_retrieved: null
