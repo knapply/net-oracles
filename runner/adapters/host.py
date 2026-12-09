@@ -22,13 +22,12 @@ import importlib
 import importlib.util
 import json
 import os
-import resource
 import struct
 import sys
 import time
 import traceback
 
-from runner import graphio
+from runner import graphio, portable
 
 _proto_fd = None
 
@@ -47,11 +46,9 @@ def _send(obj):
 
 
 def _rss_kb():
-    try:
-        with open("/proc/self/statm") as f:
-            return int(f.read().split()[1]) * (os.sysconf("SC_PAGE_SIZE") // 1024)
-    except (OSError, ValueError, IndexError):
-        return 0
+    """Resident memory of this process in kB (/proc on Linux; runner/portable.py elsewhere), 0
+    where it cannot be read."""
+    return portable.self_rss_kb() or 0
 
 
 def _block_network():
@@ -90,7 +87,9 @@ def _calib(kind):
         buf = bytearray(64 << 20)
         for i in range(0, len(buf), 4096):
             buf[i] = 1
-        extra["rss_delta_kb"] = _rss_kb() - before
+        after = _rss_kb()
+        # unreadable (0 on either side) is reported as unavailable, never as a difference of zero
+        extra["rss_delta_kb"] = after - before if before and after else None
         del buf
     else:
         raise ValueError(f"unknown calib kind {kind!r}")
@@ -122,7 +121,7 @@ def serve(mod, options, name):
                 else:
                     tool, version = getattr(mod, "NAME", name), mod.version()
                 _send({"ok": True, "tool": str(tool), "version": str(version),
-                       "pid": os.getpid(), "threads": len(os.sched_getaffinity(0)),
+                       "pid": os.getpid(), "threads": portable.usable_cpus(),
                        **({"build": str(build)} if build is not None else {})})
             elif op == "load":
                 graph = {k: v for k, v in req.items() if k != "op"}
@@ -135,7 +134,7 @@ def serve(mod, options, name):
                     d = mod.load_report(handle[0])
                     _send({"ok": True, "loaded_n": int(d["loaded_n"]), "loaded_m": int(d["loaded_m"]),
                            "degree_digest": str(d["degree_digest"]), "seconds": dt,
-                           "peak_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss})
+                           "peak_kb": portable.self_peak_kb()})
                     continue
                 if hasattr(mod, "describe"):
                     d = mod.describe(handle[0])
@@ -145,7 +144,7 @@ def serve(mod, options, name):
                     n, m = graph["n"], len(edges)
                     degs = graphio.degree_sequence(n, edges, graph["directed"])
                 _send({"ok": True, "loaded_n": n, "loaded_m": m, "degree_digest": graphio.degree_digest(degs),
-                       "seconds": dt, "peak_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss})
+                       "seconds": dt, "peak_kb": portable.self_peak_kb()})
             elif op == "call":
                 entry, settings, loops = req["entry"], req.get("settings") or {}, int(req.get("loops", 1))
                 inner, result = [], None

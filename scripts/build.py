@@ -629,6 +629,7 @@ def build(d):
              ("benchmarks.html", "Benchmarks", "Method and %d timing rows." % len(d["results"])),
              ("references.html", "References", "Every cited package and paper."),
              ("data.html", "Data and schemas", "File formats, joins and the state vocabulary."),
+             ("platforms.html", "Platforms", "How each tool's outputs differ on Linux, macOS and Windows."),
              ("llms.txt", "llms.txt", "Every data file, its schema and how the files join, as plain text.")]
     cards_html = '<nav class="cards" aria-label="Sections">' + "".join('<a class="card" href="%s"><strong>%s</strong><span>%s</span></a>' % c for c in cards) + "</nav>"
     body = f"""{hero}

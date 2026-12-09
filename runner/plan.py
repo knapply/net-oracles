@@ -204,7 +204,8 @@ class _Ctx:
 def host_context(cfg=None):
     import platform
     cfg = cfg or config.load()
-    return {"machine": platform.node(), "pool": cfg["pool"]["name"], "cpus": len(os.sched_getaffinity(0))}
+    from runner import portable
+    return {"machine": platform.node(), "pool": cfg["pool"]["name"], "cpus": portable.usable_cpus()}
 
 
 def cell_key(lane, subject_key, akey, graph_sha, entry, settings, work, host=None, threads=None):

@@ -10,7 +10,7 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
-ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA")
+ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT")
 
 
 def env(name, default=None):
@@ -59,6 +59,9 @@ def child_env(cfg, threads=None, extra=None):
         for name in cfg["children"]["thread_vars"]["names"]:
             e[name] = str(int(threads))
     e["PYTHONPATH"] = REPO
+    if os.name == "nt" and env("SYSTEMROOT"):
+        # Windows: a process without SYSTEMROOT cannot start its socket and crypto libraries
+        e["SYSTEMROOT"] = env("SYSTEMROOT")
     if extra:
         e.update({k: str(v) for k, v in extra.items()})
     return e

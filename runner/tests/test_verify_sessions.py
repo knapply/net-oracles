@@ -90,7 +90,7 @@ class SessionPoolTests(unittest.TestCase):
 
 class SizedJobsTests(unittest.TestCase):
     """pool.sized_jobs "auto": about 2 GB per sized session once 2.5 GB is kept for the rest of the
-    run, from the memory limit of the run's cgroup, 1 to 3; 2 where no limit is set. A number is
+    run, from the memory limit of the run's cgroup, 1 to 3; 1 where no limit can be read. A number is
     taken as given."""
 
     def test_a_number_is_kept(self):
@@ -108,7 +108,7 @@ class SizedJobsTests(unittest.TestCase):
 
     def test_auto(self):
         r = verify.resolve_sized_jobs
-        self.assertEqual(r("auto", None)["sized_jobs"], 2)
+        self.assertEqual(r("auto", None)["sized_jobs"], 1)       # nothing readable: the safe value
         self.assertEqual(r("auto", 7168)["sized_jobs"], 2)       # a 7.0 GB container
         self.assertEqual(r("auto", 14000)["sized_jobs"], 3)
         self.assertEqual(r("auto", 6000)["sized_jobs"], 1)
