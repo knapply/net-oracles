@@ -118,7 +118,16 @@ igraph_values <- function(spec, g, meta) {
       # routine can pick it up.
       gl <- if (isTRUE(e$weighted)) g else unweighted(g)
       w <- if (isTRUE(e$weighted)) igraph::E(g)$weight else NULL
-      cl <- tryCatch(igraph::cluster_leading_eigen(gl, weights = w), error = function(err) NULL)
+      # ARPACK starts from a random vector and on a large network may not converge
+      # from some of them (error: "ARPACK did not converge"). Retry from fixed
+      # seeds, so that a failure of one start does not leave the value unwritten.
+      cl <- NULL
+      for (attempt in 1:20) {
+        set.seed(attempt)
+        cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(gl, weights = w)),
+                       error = function(err) NULL)
+        if (!is.null(cl)) break
+      }
       if (is.null(cl)) return(NULL)
       if (identical(e$output, "membership")) {
         as.integer(igraph::membership(cl)) - 1L
