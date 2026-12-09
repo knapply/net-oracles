@@ -5,7 +5,9 @@ to a log file. The executor owns the pool; every cell gets exactly one record.
 It times every exchange, samples /proc for CPU time and resident memory of the
 child's process group, and kills the group on the wall limit, the stall rule
 (no CPU for stall_s) or the memory limit. Children start with a scrubbed
-environment (config.child_env).
+environment (config.child_env). On macOS and Windows the sampling, the group
+and the kill go through runner/portable.py (libproc, a job object), which
+lists what those platforms measure differently; every run prints that list.
 """
 import concurrent.futures
 import copy
@@ -13,6 +15,7 @@ import datetime
 import hashlib
 import json
 import os
+import queue
 import select
 import shutil
 import signal
@@ -23,14 +26,14 @@ import threading
 import time
 from array import array
 
-from runner import config, graphio, plan as planmod, schema
+from runner import config, graphio, plan as planmod, portable, schema
 from runner.schema import Status
 
-CLK = os.sysconf("SC_CLK_TCK")
+CLK = portable.CLK
 # The cache audit never stops: at least this share (and at least one) of the cached records a run
 # serves is re-executed and compared, whatever a caller or the configuration asks for.
 MIN_AUDIT_FRACTION = 0.02
-PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
+PAGE_KB = portable.PAGE_KB
 # The longest response line read. The longest vector the sized tier holds is the Google matrix of
 # its 5,000-node fixture, 25,000,000 values; written out inline it takes at most
 # LINE_BYTES_PER_VALUE bytes a value (the 24 characters of the longest shortest-round-trip form of
@@ -66,7 +69,14 @@ class CellFail(Exception):
 
 def group_stats(pgid):
     """(cpu_ticks, rss_kb) summed over the live processes of a process group;
-    reaped children of those processes are included in the ticks."""
+    reaped children of those processes are included in the ticks. macOS: libproc (the ticks of
+    processes that exited are not included); Windows: `pgid` is the child's job object."""
+    if not portable.HAS_PROC:
+        if hasattr(pgid, "stats"):
+            return pgid.stats()
+        if portable.OS == "macos":
+            return portable.mac_group_stats(pgid)
+        return 0, 0
     ticks = rss = 0
     for name in os.listdir("/proc"):
         if not name.isdigit():
@@ -85,6 +95,9 @@ def group_stats(pgid):
 
 
 def hwm_kb(pid):
+    """The kernel's high-water mark of a process's resident memory (Linux VmHWM), 0 where none."""
+    if not portable.HAS_PROC:
+        return 0
     try:
         with open(f"/proc/{pid}/status") as f:
             for line in f:
@@ -164,19 +177,63 @@ class Child:
             self.log.close()
             raise
         self.pgid = self.proc.pid
+        self.job = None
+        if os.name == "nt":
+            # the group of a Windows child is a job object: its accounting and its kill
+            try:
+                self.job = self.pgid = portable.WinJob(self.proc)
+            except OSError:
+                self.proc.kill()
+                self.proc.wait()
+                self.log.close()
+                raise
         self.fd = self.proc.stdout.fileno()
-        os.set_blocking(self.fd, False)
+        self._chunks = None
+        if portable.PIPE_SELECT:
+            os.set_blocking(self.fd, False)
+        else:
+            # select() takes no pipes here: a reader thread hands over what the child writes, in order
+            self._chunks = queue.Queue()
+            threading.Thread(target=self._reader, daemon=True).start()
         self.buf = bytearray()
         self.peak_kb = 0
         self.cpu_ticks = 0
         self.dead = False
+
+    def _reader(self):
+        """(No select on pipes.) Every chunk of the child's output in order, then b"" at its end."""
+        while True:
+            try:
+                chunk = os.read(self.fd, READ_CHUNK)
+            except OSError:
+                chunk = b""
+            self._chunks.put(chunk)
+            if not chunk:
+                return
+
+    def _read_ready(self, timeout):
+        """The next chunk of output within `timeout` s: bytes, b"" at the end of the output, or None
+        when none came (or none could be read without blocking)."""
+        if self._chunks is not None:
+            try:
+                return self._chunks.get(timeout=timeout)
+            except queue.Empty:
+                return None
+        r, _, _ = select.select([self.fd], [], [], timeout)
+        if not r:
+            return None
+        try:
+            return os.read(self.fd, READ_CHUNK)
+        except BlockingIOError:
+            return None
 
     # -- sampling and limits
     def sample(self):
         ticks, rss = group_stats(self.pgid)
         if ticks > self.cpu_ticks or rss:
             self.cpu_ticks = max(self.cpu_ticks, ticks)
-        self.peak_kb = max(self.peak_kb, rss, hwm_kb(self.pid))
+        hwm = self.job.peak_kb() if self.job is not None else hwm_kb(self.pid)
+        self.peak_kb = max(self.peak_kb, rss, hwm)
         self.track(self.cpu_ticks / CLK)
         return ticks, rss
 
@@ -189,15 +246,20 @@ class Child:
 
     def kill(self):
         if not self.dead:
-            try:
-                os.killpg(self.pgid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+            if self.job is not None:
+                self.job.kill()
+            else:
+                try:
+                    os.killpg(self.pgid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
             self.dead = True
         try:
             self.proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
+        if self.job is not None:
+            self.job.close()
         for f in (self.proc.stdin, self.proc.stdout, self.log):
             try:
                 f.close()
@@ -237,13 +299,9 @@ class Child:
         # /proc is sampled once per sample_s however many reads happen between.
         end = self.buf.find(b"\n")
         while end < 0:
-            r, _, _ = select.select([self.fd], [], [], lim["sample_s"])
+            chunk = self._read_ready(lim["sample_s"])
             now = time.monotonic()
-            if r:
-                try:
-                    chunk = os.read(self.fd, READ_CHUNK)
-                except BlockingIOError:
-                    chunk = None
+            if chunk is not None:
                 if chunk == b"":
                     raise self.exit_failure(before_hello)
                 if chunk:
@@ -336,7 +394,7 @@ def read_side_file(path, n):
     runner), and read only when it is a regular file of exactly 8 * n bytes, straight into the array
     (the raw bytes and the array are never held at once)."""
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        fd = portable.open_regular(path)
     except OSError as e:
         raise CellFail(Status.garbage, f"fetch file unreadable: {e.strerror or e} (a link is refused)")
     try:
@@ -349,7 +407,7 @@ def read_side_file(path, n):
         view = memoryview(values).cast("B")
         got = 0
         while got < len(view):
-            k = os.readv(fd, [view[got:]])
+            k = portable.read_into(fd, view[got:])
             if k <= 0:
                 raise CellFail(Status.garbage, f"fetch file ended after {got} bytes, expected {8 * n}")
             got += k
@@ -422,6 +480,8 @@ class Executor:
         self._excl_active = False
         self._excl_pending = 0
         os.makedirs(os.path.join(self.out_dir, "logs"), exist_ok=True)
+        for note in portable.limitations():                      # [] on Linux
+            self.emit(f"[platform] {portable.OS}: {note}")
 
     def emit(self, s):
         with self._emit_lock:
@@ -559,7 +619,7 @@ class Executor:
             ch = parts.get("child")
             if ch is not None:
                 if parts["mem"] is None:
-                    parts["mem"] = {"base_kb": None, "peak_kb": ch.peak_kb or None, "method": "proc_rss_sampled"}
+                    parts["mem"] = {"base_kb": None, "peak_kb": ch.peak_kb or None, "method": portable.MEM_METHOD}
                 ch.kill()
         return self._record(cell, status, detail, parts, log_path)
 
@@ -684,7 +744,7 @@ class Executor:
                            "loops": cell.loops, "noop_s": noop}
         parts["fn"] = fn
         parts["values"] = values
-        parts["mem"] = {"base_kb": base_kb, "peak_kb": child.peak_kb, "method": "proc_rss_sampled"}
+        parts["mem"] = {"base_kb": base_kb, "peak_kb": child.peak_kb or None, "method": portable.MEM_METHOD}
 
         # orderly shutdown: the adapter must exit 0 after its input closes
         try:
@@ -751,7 +811,7 @@ class Executor:
         """Write `held`'s bytes to `path` through a temporary file created new (O_EXCL, O_NOFOLLOW):
         a file or link already at its name is refused (OSError), never written through."""
         tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        fd = portable.create_new(tmp, 0o600)
         try:
             with os.fdopen(fd, "wb") as f:
                 held.tofile(f)
@@ -774,7 +834,7 @@ class Executor:
         the bytes written (size and sha256)."""
         path, n, sha = self.held[name]
         try:
-            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            fd = portable.open_regular(path)
         except OSError:
             return None
         with os.fdopen(fd, "rb") as f:

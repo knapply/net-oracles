@@ -68,7 +68,8 @@ from pathlib import Path, PurePosixPath
 
 REPO = "knapply/net-oracles"
 ALLOWED_EVENTS = ("push", "schedule", "workflow_dispatch")
-ALLOWED_WORKFLOWS = ("fuzz.yml", "packs.yml", "bench.yml", "runner.yml", "oracles.yml", "agreement.yml")
+ALLOWED_WORKFLOWS = ("fuzz.yml", "packs.yml", "bench.yml", "runner.yml", "oracles.yml", "agreement.yml",
+                     "platforms.yml")
 MAX_FILES = 200_000
 MAX_FILE_BYTES = 2 * 1024**3
 MAX_TOTAL_BYTES = 8 * 1024**3

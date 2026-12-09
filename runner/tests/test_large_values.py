@@ -37,6 +37,26 @@ EDGE = [0.0, -0.0, 1.0, -1.0, 0.1, float("nan"), NAN_PAYLOAD, NEG_NAN, float("in
         -1.7976931348623157e308, 2.0 ** 53, 1e-310, 3.7500000000000003e-05]
 
 
+def can_symlink():
+    """Whether this process may create symbolic links (Windows needs a privilege or developer mode)."""
+    import tempfile
+    d = tempfile.mkdtemp()
+    try:
+        os.symlink(d, os.path.join(d, "l"))
+        return True
+    except (OSError, NotImplementedError):
+        return False
+    finally:
+        import shutil
+        shutil.rmtree(d, True)
+
+
+def symlink_or_skip(test, target, path):
+    if not can_symlink():
+        test.skipTest("symbolic links cannot be created here")
+    os.symlink(target, path)
+
+
 def bits(values):
     return [struct.pack("<d", v) for v in values]
 
@@ -157,7 +177,7 @@ class HeldOnDiskTests(Tmp):
         victim = os.path.join(self.tmp, "victim")
         with open(victim, "w") as f:
             f.write("keep")
-        os.symlink(victim, os.path.join(d, f"{digest}.f64.{os.getpid()}.{threading.get_ident()}.tmp"))
+        symlink_or_skip(self, victim, os.path.join(d, f"{digest}.f64.{os.getpid()}.{threading.get_ident()}.tmp"))
         with self.assertRaises(OSError):
             ex._hold(vals, digest)
         with open(victim) as f:
@@ -201,7 +221,8 @@ class HeldOnDiskTests(Tmp):
             os.replace(path, other)
             os.symlink(other, path)
 
-        for change in (flip, truncate, link, os.remove):
+        changes = [flip, truncate, os.remove] + ([link] if can_symlink() else [])
+        for change in changes:
             with self.subTest(change=change.__name__):
                 ex = rm.Executor(config.load(), None, out_dir=os.path.join(self.tmp, change.__name__), run_id="t",
                                  emit=lambda s: None, commit="c")
@@ -391,6 +412,7 @@ class SideFileTests(Tmp):
         self.assertIn(what, cm.exception.detail)
         self.assertLess(time.monotonic() - t0, 5)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no FIFOs on this platform")
     def test_fifo_fails_fast(self):
         path = os.path.join(self.tmp, "v.bin")
         os.mkfifo(path)                                          # no writer: a blocking open would hang
@@ -398,7 +420,7 @@ class SideFileTests(Tmp):
 
     def test_link_refused(self):
         path = os.path.join(self.tmp, "v.bin")
-        os.symlink("/dev/zero", path)
+        symlink_or_skip(self, os.devnull, path)
         self.refused(path, 4, "unreadable")
         real = os.path.join(self.tmp, "real.bin")
         self.write(real, [1.0, 2.0])
@@ -419,7 +441,7 @@ class SideFileTests(Tmp):
         so is a link it left there; the target of the link is untouched."""
         target = os.path.join(self.tmp, "target.bin")
         self.write(target, [5.0])
-        for leave in ("file", "link"):
+        for leave in ("file", "link") if can_symlink() else ("file",):
             class Probe:
                 peak_kb = 0
 
@@ -449,7 +471,10 @@ class SideFileTests(Tmp):
         self.write(path, [1.0])
         rm.clear_offered(path)
         self.assertFalse(os.path.lexists(path))
-        os.mkfifo(path)
+        if hasattr(os, "mkfifo"):
+            os.mkfifo(path)
+        else:
+            os.mkdir(path)
         rm.clear_offered(path)                                   # anything else is left alone
         self.assertTrue(os.path.lexists(path))
         rm.clear_offered(os.path.join(self.tmp, "absent.bin"))

@@ -1,0 +1,499 @@
+#!/usr/bin/env python3
+"""Platform differences of the oracle outputs: each oracle script rerun on Linux, macOS and Windows
+(the `platforms` workflow) and every output compared with the committed reference outputs (written
+on Linux) by the oracle workflow's own rules (scripts/oracle_jobs.py: classify, the manifest
+tolerance of each entry doubled, compare modes, documented inputs).
+
+    python3 scripts/platforms.py groups SET                    # the oracle groups of a set (JSON list)
+    python3 scripts/platforms.py collect --os OS --set SET --dir OUT
+    python3 scripts/platforms.py fetch RUN_ID --dir DIR         # a run's artifacts (scripts/artifact.py)
+    python3 scripts/platforms.py merge DIR [--data DATA]        # regenerate the recorded data
+    python3 scripts/platforms.py check DIR [--data DATA] [--summary FILE]
+
+Sets (one CI job each per platform): base (base-1..4: the main interpreter), envs (the isolated
+Python environments but graph-tool), graph-tool, system (native tools) and r. Only the pinned small
+inputs (harness/fixtures) are run: the sized tier is not.
+
+`collect` runs in the job after `oracle_jobs.py run GROUP --all --report OUT/report-GROUP.json
+--written OUT/written-GROUP.txt` for each group of the set, with OUT/install.tsv (component,
+status, log file) written by the install steps. It writes OUT/platform-OS-SET.json: every script
+with its status, every changed output classified and measured (largest absolute and relative
+difference over the numbers compared), and per oracle the count of outputs written byte for byte
+identical.
+
+`merge` writes the data (DATA, default harness/platforms/) from the collected files of one run:
+- differences.tsv: one row per output that is not byte for byte identical on a platform, and per
+  script that could not run there: platform, tool, measure, input, kind, max_abs, max_rel, detail.
+- summary.tsv: per platform and tool, the count of outputs of each kind.
+Both are tab-separated with a header line, sorted, and hold no time or run id, so a rerun that
+finds the same differences writes the same bytes (detail texts aside, which `check` ignores).
+
+Kinds (the outcome of classify, plus three of the run): identical; within_tolerance (every number
+within the tolerance, every other cell equal; max_abs 0 means the values are equal and only the
+bytes differ, such as line endings); bound (a one-sided heuristic entry, not reproduced); documented_input
+(a fixture the manifest names as one where the oracle's answer is not unique); differs; new;
+removed; version (the tool reports another version); unavailable (the script was skipped: its tool
+is not installed on that platform; detail says why); fails (the script ran and failed).
+
+`check` compares a run's collected files with the recorded data and fails (exit 1) when a row of
+kind differs, new, removed, version, unavailable or fails appears that the data does not record,
+or when a platform and set of the run left no collected file. Other new rows, and recorded rows
+the run no longer shows, are listed as notes. A script that did not run on Linux in the same run
+(the control) is not compared on the other platforms: its rows are listed as uncontrolled. Rows
+match on (platform, tool, measure, input, kind); the numbers and the detail are not compared.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import oracle_jobs as oj  # noqa: E402  (the oracle workflow's comparison rules)
+
+DATA = ROOT / "harness" / "platforms"
+PLATFORMS = ("linux", "macos", "windows")
+SETS = ("base", "envs", "graph-tool", "system", "r")
+KINDS = ("identical", "within_tolerance", "bound", "documented_input", "differs", "new", "removed",
+         "version", "unavailable", "fails")
+STRICT = {"differs", "new", "removed", "version", "unavailable", "fails"}
+COLUMNS = ("platform", "tool", "measure", "input", "kind", "max_abs", "max_rel", "detail")
+
+
+def set_groups(name: str) -> list[str]:
+    small = [g for g in oj.groups() if not g.startswith("sized-")]
+    if name == "base":
+        return [g for g in small if g.startswith("base-")]
+    if name == "envs":
+        return [g for g in small if g.startswith("env-") and g != "env-graph-tool"]
+    if name == "graph-tool":
+        return ["env-graph-tool"]
+    if name in ("system", "r"):
+        return [name]
+    raise SystemExit(f"unknown set {name!r}; sets: {', '.join(SETS)}")
+
+
+# ------------------------------------------------------------------ measuring one output
+
+def _num(c: str) -> float | None:
+    try:
+        return float(c)
+    except ValueError:
+        return None
+
+
+def _cells(a: list[list[str]], b: list[list[str]]):
+    for ra, rb in zip(a, b):
+        for x, y in zip(ra, rb):
+            if " " in x.strip() or " " in y.strip():
+                xa, xb = x.split(), y.split()
+                if len(xa) != len(xb):
+                    yield x, y, "length"
+                    continue
+                for u, v in zip(xa, xb):
+                    yield u, v, None
+            else:
+                yield x, y, None
+
+
+def measure(path: str, old: bytes, new: bytes) -> tuple[float | None, float | None, str]:
+    """(max_abs, max_rel, detail) between the committed and the new bytes of one output, over the
+    cells classify compares (same order rules); None where no numbers line up."""
+    _, mode, _, _ = oj.entry_rules(path)
+    a, b = oj._rows(old, path), oj._rows(new, path)
+    if a is None or b is None:
+        return None, None, "not readable as a table"
+    if a[:1] != b[:1]:
+        return None, None, "header differs"
+    a, b = a[1:], b[1:]
+    if mode in ("sets", "sorted"):
+        a, b = sorted(a, key=oj._num_key), sorted(b, key=oj._num_key)
+    elif mode == "partition":
+        a, b = oj._canonical_partition(a), oj._canonical_partition(b)
+    notes = []
+    if len(a) != len(b):
+        notes.append(f"rows {len(a)} -> {len(b)}")
+    if any(len(ra) != len(rb) for ra, rb in zip(a, b)):
+        notes.append("row lengths differ")
+    mabs = mrel = 0.0
+    numeric = text = 0
+    for x, y, bad in _cells(a, b):
+        if bad:
+            text += 1
+            continue
+        if x == y:
+            u = _num(x)
+            numeric += u is not None
+            continue
+        u, v = _num(x), _num(y)
+        if u is None or v is None:
+            text += 1
+            continue
+        numeric += 1
+        if math.isnan(u) and math.isnan(v):
+            continue
+        if math.isnan(u) or math.isnan(v) or math.isinf(u) or math.isinf(v):
+            mabs = mrel = math.inf
+            continue
+        d = abs(u - v)
+        mabs = max(mabs, d)
+        scale = max(abs(u), abs(v))
+        mrel = max(mrel, d / scale if scale else 0.0)
+    if text:
+        notes.append(f"{text} non-numeric cells differ")
+    if not numeric:
+        return None, None, "; ".join(notes)
+    return mabs, mrel, "; ".join(notes)
+
+
+def _fmt(x: float | None) -> str:
+    if x is None:
+        return ""
+    if math.isinf(x):
+        return "inf"
+    return f"{x:.3g}"
+
+
+def _one_line(text: str, limit: int = 240) -> str:
+    text = re.sub(r"\(\d+(\.\d+)?s\)", "", text or "")            # durations
+    text = " ".join(text.replace("\t", " ").split())
+    return text[:limit]
+
+
+# ------------------------------------------------------------------ collect (in each job)
+
+def _show_head(path: str) -> bytes | None:
+    r = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _script_oracles(script: str) -> list[str]:
+    raw = _show_head(f"harness/golden/.hashes/{script}.json")
+    try:
+        return sorted(json.loads(raw).get("oracles", [])) if raw else []
+    except ValueError:
+        return []
+
+
+def _installs(out: Path) -> dict[str, dict]:
+    res = {}
+    f = out / "install.tsv"
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 2:
+                res[parts[0]] = {"status": parts[1], "log": parts[2] if len(parts) > 2 else ""}
+    return res
+
+
+def _log_tail(out: Path, name: str, n: int = 6) -> str:
+    p = out / name if name else None
+    if not p or not p.exists():
+        return ""
+    lines = [ln for ln in p.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    return " | ".join(lines[-n:])
+
+
+def _component(group: str) -> str:
+    """The install step a group depends on (install.tsv): main for base-N, else the group."""
+    return "main" if group.startswith("base-") else group
+
+
+def collect(os_name: str, set_name: str, out: Path) -> dict:
+    installs = _installs(out)
+    scripts = []
+    for g in set_groups(set_name):
+        rep = out / f"report-{g}.json"
+        if not rep.exists():
+            for s in oj.groups().get(g, []):
+                scripts.append({"script": s.name, "group": g, "status": "not run",
+                                "reason": "the group's run left no report", "oracles": _script_oracles(s.name)})
+            continue
+        data = json.loads(rep.read_text(encoding="utf-8"))
+        comp = installs.get(_component(g), {})
+        for r in data["results"]:
+            status = r["status"].split()[0]
+            reason = ""
+            if status in ("skipped", "FAILED"):
+                reason = _one_line(r.get("output", "")[-600:])
+                if comp and comp.get("status") != "ok":
+                    reason = _one_line(f"install of {_component(g)} {comp.get('status')}: "
+                                       f"{_log_tail(out, comp.get('log', ''))}; script: {reason}", 400)
+            scripts.append({"script": r["script"], "group": g, "status": status, "reason": reason,
+                            "oracles": _script_oracles(r["script"])})
+    written: set[str] = set()
+    for g in set_groups(set_name):
+        w = out / f"written-{g}.txt"
+        if w.exists():
+            written |= {x for x in w.read_text(encoding="utf-8").splitlines() if x}
+    files = []
+    for path in oj.changed_outputs():
+        if path.endswith("/VERSION"):
+            old = (_show_head(path) or b"").decode("utf-8", "replace").strip()
+            p = ROOT / path
+            new = p.read_text(encoding="utf-8", errors="replace").strip() if p.exists() else ""
+            if old.replace("\r", "") != new.replace("\r", ""):
+                files.append({"path": path, "kind": "version", "max_abs": None, "max_rel": None,
+                              "detail": _one_line(f"{old} -> {new}")})
+            continue
+        kind = oj.classify(path).replace(" ", "_")
+        mabs = mrel = None
+        detail = ""
+        old, p = _show_head(path), ROOT / path
+        if kind in ("within_tolerance", "differs", "documented_input", "bound") and old is not None and p.exists():
+            mabs, mrel, detail = measure(path, old, p.read_bytes())
+        files.append({"path": path, "kind": kind, "max_abs": mabs, "max_rel": mrel, "detail": detail})
+    changed = {f["path"] for f in files}
+    identical: dict[str, int] = {}
+    for path in written - changed:
+        where = oj.parse_path(path)
+        if where and not path.endswith("/VERSION"):
+            identical[where[0]] = identical.get(where[0], 0) + 1
+    res = {"os": os_name, "set": set_name, "groups": set_groups(set_name), "installs": installs,
+           "scripts": sorted(scripts, key=lambda s: s["script"]), "files": sorted(files, key=lambda f: f["path"]),
+           "identical": dict(sorted(identical.items()))}
+    dest = out / f"platform-{os_name}-{set_name}.json"
+    dest.write_text(json.dumps(res, indent=1, sort_keys=True, default=_json_num) + "\n", encoding="utf-8")
+    counts: dict[str, int] = {}
+    for f in files:
+        counts[f["kind"]] = counts.get(f["kind"], 0) + 1
+    st: dict[str, int] = {}
+    for s in scripts:
+        st[s["status"]] = st.get(s["status"], 0) + 1
+    print(f"{os_name} {set_name}: scripts " + ", ".join(f"{v} {k}" for k, v in sorted(st.items()))
+          + f"; outputs identical {sum(identical.values())}, "
+          + (", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "nothing else"))
+    return res
+
+
+def _json_num(x):
+    raise TypeError(repr(x))
+
+
+# ------------------------------------------------------------------ rows of a run
+
+def load_run(d: Path) -> dict[tuple[str, str], dict]:
+    runs = {}
+    for f in sorted(d.rglob("platform-*-*.json")):
+        r = json.loads(f.read_text(encoding="utf-8"))
+        runs[(r["os"], r["set"])] = r
+    return runs
+
+
+def _num_in(x) -> float | None:
+    if x is None:
+        return None
+    return float(x)
+
+
+def rows_of(runs: dict) -> tuple[list[dict], dict, list[str]]:
+    """(rows, counts {(platform, tool): {kind: n}}, notes). Rows of scripts that did not run on
+    Linux in the same run are dropped (uncontrolled) and named in the notes."""
+    notes = []
+    control_bad = set()
+    for (os_name, _), r in runs.items():
+        if os_name == "linux":
+            control_bad |= {s["script"] for s in r["scripts"] if s["status"] not in ("ran", "unchanged")}
+    rows, counts = [], {}
+
+    def count(platform, tool, kind, n=1):
+        c = counts.setdefault((platform, tool), {})
+        c[kind] = c.get(kind, 0) + n
+
+    for (os_name, set_name), r in sorted(runs.items()):
+        bad_oracles = set()
+        for s in r["scripts"]:
+            if s["script"] in control_bad and os_name != "linux":
+                notes.append(f"{os_name}: {s['script']} not compared: it did not run on linux in this run")
+                bad_oracles |= set(s["oracles"])
+                continue
+            if s["status"] in ("skipped", "FAILED", "not run"):
+                kind = "unavailable" if s["status"] in ("skipped", "not run") else "fails"
+                rows.append({"platform": os_name, "tool": "script:" + s["script"], "measure": "*", "input": "*",
+                             "kind": kind, "max_abs": None, "max_rel": None,
+                             "detail": _one_line(f"oracles {', '.join(s['oracles']) or '?'}: {s['reason']}", 400)})
+                count(os_name, "script:" + s["script"], kind)
+        for f in r["files"]:
+            where = oj.parse_path(f["path"])
+            if where:
+                tool, fixture, entry = where
+            else:
+                parts = f["path"].split("/")
+                tool, fixture, entry = (parts[2] if len(parts) > 2 else "?"), "*", "VERSION"
+            if os_name != "linux" and tool in bad_oracles:
+                continue
+            rows.append({"platform": os_name, "tool": tool, "measure": entry, "input": fixture, "kind": f["kind"],
+                         "max_abs": _num_in(f["max_abs"]), "max_rel": _num_in(f["max_rel"]),
+                         "detail": _one_line(f["detail"])})
+            count(os_name, tool, f["kind"])
+        for tool, n in r["identical"].items():
+            count(os_name, tool, "identical", n)
+    rows.sort(key=lambda x: (x["platform"], x["tool"], x["measure"], x["input"], x["kind"]))
+    return rows, counts, notes
+
+
+def _tsv(rows: list[list[str]]) -> str:
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+    for r in rows:
+        w.writerow(r)
+    return buf.getvalue()
+
+
+def write_data(rows: list[dict], counts: dict, data: Path) -> None:
+    data.mkdir(parents=True, exist_ok=True)
+    out = [list(COLUMNS)]
+    for x in rows:
+        if x["kind"] == "identical":
+            continue
+        out.append([x["platform"], x["tool"], x["measure"], x["input"], x["kind"], _fmt(x["max_abs"]),
+                    _fmt(x["max_rel"]), x["detail"]])
+    (data / "differences.tsv").write_text(_tsv(out), encoding="utf-8", newline="")
+    summ = [["platform", "tool", *KINDS]]
+    for (platform, tool), c in sorted(counts.items()):
+        summ.append([platform, tool, *[str(c.get(k, 0)) for k in KINDS]])
+    (data / "summary.tsv").write_text(_tsv(summ), encoding="utf-8", newline="")
+
+
+def read_data(data: Path) -> list[dict]:
+    f = data / "differences.tsv"
+    if not f.exists():
+        return []
+    rows = list(csv.DictReader(io.StringIO(f.read_text(encoding="utf-8")), delimiter="\t"))
+    return rows
+
+
+def key(x: dict) -> tuple:
+    return (x["platform"], x["tool"], x["measure"], x["input"], x["kind"])
+
+
+def missing_jobs(runs: dict) -> list[str]:
+    return [f"{p} {s}" for p in PLATFORMS for s in SETS if (p, s) not in runs]
+
+
+def check(d: Path, data: Path, summary: Path | None) -> int:
+    runs = load_run(d)
+    rows, counts, notes = rows_of(runs)
+    recorded = {key(x) for x in read_data(data)}
+    seen = {key(x) for x in rows}
+    errors = [f"no collected results for {m} (the job failed before collect, or its artifact is missing)"
+              for m in missing_jobs(runs)]
+    new_strict = [x for x in rows if x["kind"] in STRICT and key(x) not in recorded]
+    new_other = [x for x in rows if x["kind"] not in STRICT and key(x) not in recorded]
+    gone = sorted(recorded - seen)
+    gone = [g for g in gone if any(p == g[0] for p, _ in runs)]
+    for x in new_strict:
+        errors.append("unrecorded " + " ".join(key(x)) + (f": {x['detail']}" if x["detail"] else ""))
+    lines = ["## Platform differences", "",
+             "| Platform | Tool outputs | identical | within tolerance | differs | unavailable or failing scripts |",
+             "|---|---|---|---|---|---|"]
+    for p in PLATFORMS:
+        c = {}
+        for (pp, _), kc in counts.items():
+            if pp == p:
+                for k, n in kc.items():
+                    c[k] = c.get(k, 0) + n
+        tot = sum(v for k, v in c.items() if k not in ("unavailable", "fails"))
+        lines.append(f"| {p} | {tot} | {c.get('identical', 0)} | {c.get('within_tolerance', 0)} | "
+                     f"{c.get('differs', 0)} | {c.get('unavailable', 0) + c.get('fails', 0)} |")
+    lines.append("")
+    if errors:
+        lines += [f"**{len(errors)} unrecorded** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR` with DIR outside the "
+                  "repository, `python3 scripts/platforms.py merge DIR`, then review and commit harness/platforms/):", ""]
+        lines += [f"- {e}" for e in errors[:200]]
+        lines.append("")
+    if new_other:
+        lines += [f"New rows that need no review ({len(new_other)}, first 30):", ""]
+        lines += ["- " + " ".join(key(x)) for x in new_other[:30]]
+        lines.append("")
+    if gone:
+        lines += [f"Recorded rows this run no longer shows ({len(gone)}, first 30):", ""]
+        lines += ["- " + " ".join(g) for g in gone[:30]]
+        lines.append("")
+    if notes:
+        lines += [f"Not compared ({len(notes)}):", ""] + [f"- {n}" for n in notes[:50]] + [""]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    for e in errors[:50]:
+        print(f"::error title=platforms::{e}")
+    if summary:
+        with summary.open("a", encoding="utf-8") as f:
+            f.write(text)
+    return 1 if errors else 0
+
+
+def merge(d: Path, data: Path) -> int:
+    runs = load_run(d)
+    if not runs:
+        print(f"no platform-*.json under {d}", file=sys.stderr)
+        return 2
+    miss = missing_jobs(runs)
+    if miss:
+        print("missing: " + ", ".join(miss) + " (the data would lose their rows; not written)", file=sys.stderr)
+        return 1
+    rows, counts, notes = rows_of(runs)
+    write_data(rows, counts, data)
+    for n in notes:
+        print(n)
+    k = {}
+    for x in rows:
+        k[(x["platform"], x["kind"])] = k.get((x["platform"], x["kind"]), 0) + 1
+    print(f"wrote {data / 'differences.tsv'} and summary.tsv: "
+          + ", ".join(f"{p} {kind} {n}" for (p, kind), n in sorted(k.items())))
+    return 0
+
+
+def fetch(run_id: str, d: Path) -> int:
+    """Each platforms-OS-SET artifact of a run, through scripts/artifact.py (the one sanctioned
+    download: the run's origin and the uploading job's digest are checked), into d/NAME. d must lie
+    outside any git repository."""
+    d.mkdir(parents=True, exist_ok=True)
+    got = 0
+    for p in PLATFORMS:
+        for s in SETS:
+            name = f"platforms-{p}-{s}"
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "artifact.py"), "fetch", run_id, name,
+                                "--out", str(d / name), "--allow-failed"])
+            if r.returncode == 0:
+                got += 1
+            else:
+                print(f"{name}: not fetched (exit {r.returncode})", file=sys.stderr)
+    print(f"{got} of {len(PLATFORMS) * len(SETS)} artifacts of run {run_id} under {d}")
+    return 0 if got == len(PLATFORMS) * len(SETS) else 1
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    cmd, rest = argv[0], argv[1:]
+
+    def opt(name, default=None):
+        return rest[rest.index(name) + 1] if name in rest else default
+
+    data = Path(opt("--data", str(DATA)))
+    if cmd == "groups":
+        print(json.dumps(set_groups(rest[0])))
+        return 0
+    if cmd == "collect":
+        collect(opt("--os"), opt("--set"), Path(opt("--dir", "out")))
+        return 0
+    if cmd == "fetch":
+        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")))
+    if cmd == "merge":
+        return merge(Path(rest[0]), data)
+    if cmd == "check":
+        s = opt("--summary")
+        return check(Path(rest[0]), data, Path(s) if s else None)
+    print(f"unknown command {cmd!r}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

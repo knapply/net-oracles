@@ -28,8 +28,8 @@ import time
 
 import math
 
-from runner import config, graphio, judge as judgemod, known_run, plan as planmod, run as runmod, schema, \
-    store as storemod, verify
+from runner import config, graphio, judge as judgemod, known_run, plan as planmod, portable, run as runmod, \
+    schema, store as storemod, verify
 from runner.adapters import stub_fault
 
 STUB = "runner.adapters.stub_fault"
@@ -860,7 +860,7 @@ def part_cache(tmp, cfg, res, keys):
 
 def main(only=None, verbose=False):
     t0 = time.monotonic()
-    cfg = config.load(overrides={"pool": {"jobs": max(2, min(4, len(os.sched_getaffinity(0))))},
+    cfg = config.load(overrides={"pool": {"jobs": max(2, min(4, portable.usable_cpus()))},
                                  "limits": LIMITS, "progress": {"heartbeat_s": 30.0}})
     emit = (lambda s: print(s, file=sys.stderr, flush=True)) if verbose else (lambda s: None)
     tmp = tempfile.mkdtemp(prefix="runner-selftest-")

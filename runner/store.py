@@ -7,12 +7,11 @@ One writer: a writer holds an exclusive lock on root/.writer.lock. A record
 is verified on read (checksum, schema, key); a corrupt record is a miss and
 is reported. Only cacheable statuses are stored.
 """
-import fcntl
 import json
 import os
 import threading
 
-from runner import schema
+from runner import portable, schema
 
 
 def atomic_write(path, data: bytes):
@@ -84,7 +83,7 @@ class Store:
         if writer:
             self._lock = open(os.path.join(self.root, ".writer.lock"), "a")
             try:
-                fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                portable.lock_exclusive(self._lock)
             except OSError:
                 self._lock.close()
                 self._lock = None
@@ -92,7 +91,7 @@ class Store:
 
     def close(self):
         if self._lock is not None:
-            fcntl.flock(self._lock, fcntl.LOCK_UN)
+            portable.unlock(self._lock)
             self._lock.close()
             self._lock = None
 

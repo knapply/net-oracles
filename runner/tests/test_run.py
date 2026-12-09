@@ -132,6 +132,8 @@ class RunTests(unittest.TestCase):
         n = ex.blob_getter()(r["value"]["blob"])[0]
         expect = {"PATH", "PYTHONPATH", "LC_ALL", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "PYTHONUNBUFFERED"}
         expect |= set(self.cfg["children"]["thread_vars"]["names"])
+        if os.name == "nt":
+            expect.add("SYSTEMROOT")                 # config.child_env: Windows processes need it
         self.assertEqual(int(n), len(expect))
 
     def test_cwd_is_the_repository(self):
@@ -277,6 +279,7 @@ class RunTests(unittest.TestCase):
 
 
 class ChildKillTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "no sh; test_portable.ChildTests.test_kill_ends_the_group covers Windows")
     def test_group_kill_leaves_no_orphan(self):
         lim = dict(config.load()["limits"])
         d = tempfile.mkdtemp()
@@ -285,7 +288,6 @@ class ChildKillTests(unittest.TestCase):
                       os.path.join(d, "log"), lim, time.monotonic(), lambda c: None)
         time.sleep(0.3)
         self.assertGreaterEqual(rm.group_stats(ch.pgid)[1], 0)
-        procs_before = [n for n in os.listdir("/proc") if n.isdigit()]
         ch.kill()
         time.sleep(0.2)
         self.assertEqual(rm.group_stats(ch.pgid), (0, 0))

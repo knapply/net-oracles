@@ -6,19 +6,32 @@
 #
 #     source tools/oracle_env.sh [pkg ...]     # puts the prefix on PATH
 #
-# Default packages: openjdk, libboost-devel, nauty, octave, cmake, make, gxx.
+# Default packages: openjdk, libboost-devel, nauty, octave, cmake, make, gxx
+# (the system's C++ compiler package of conda-forge off Linux). The micromamba
+# binary is the one of this system (Linux, macOS or Windows under Git Bash).
 set -euo pipefail
 ORACLE_ENV="${ORACLE_ENV:-$HOME/.cache/oracle-env}"
 MM="${MM:-$HOME/.cache/micromamba}"
 PKGS=("$@")
-[ ${#PKGS[@]} -gt 0 ] || PKGS=(openjdk libboost-devel nauty octave cmake make gxx_linux-64)
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) MM_ASSET=micromamba-linux-64 ;;
+  Linux-aarch64) MM_ASSET=micromamba-linux-aarch64 ;;
+  Darwin-arm64) MM_ASSET=micromamba-osx-arm64 ;;
+  Darwin-x86_64) MM_ASSET=micromamba-osx-64 ;;
+  MINGW*|MSYS*|CYGWIN*) MM_ASSET=micromamba-win-64 ;;
+  *) echo "oracle_env.sh: no micromamba for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+esac
+CXX_PKG=gxx_linux-64
+[ "$MM_ASSET" = micromamba-linux-64 ] || CXX_PKG=cxx-compiler
+[ ${#PKGS[@]} -gt 0 ] || PKGS=(openjdk libboost-devel nauty octave cmake make "$CXX_PKG")
 mkdir -p "$HOME/.cache"
 # One bootstrap at a time: oracle scripts run in parallel.
 (
-  flock 9
+  # macOS and Git Bash have no flock: there the caller bootstraps once before scripts run in parallel
+  if command -v flock >/dev/null; then flock 9; fi
   if [ ! -x "$MM" ]; then
     mkdir -p "$(dirname "$MM")"
-    curl -fsSL https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-linux-64 -o "$MM"
+    curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/latest/download/$MM_ASSET" -o "$MM"
     chmod +x "$MM"
   fi
   if [ ! -d "$ORACLE_ENV/conda-meta" ]; then
