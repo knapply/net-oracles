@@ -74,6 +74,19 @@ def main() -> int:
     expect("le accepts lower", ok(lowered, s_f, mode="le"), True)
     expect("inf kept apart", sized.summarize([1.0, math.inf])["pinf"], 1)
     expect("sample positions depend on n only", sized.sample_indices(n), sorted(idx))
+    # A pack of a real network records the file it was computed on; another file makes it stale.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        sized.write_pack("t", "real", "v", {}, {}, root, source_sha256="aa")
+        sized.write_pack("t", "gen", "v", {}, {}, root)
+        real, gen_ = sized.read_pack("t", "real", root), sized.read_pack("t", "gen", root)
+        expect("pack records its source", real.get("source_sha256"), "aa")
+        expect("generated pack records none", "source_sha256" in gen_, False)
+        expect("pack on the pinned file is current", sized.stale(real, "aa"), False)
+        expect("pack on another file is stale", sized.stale(real, "bb"), True)
+        expect("pack with no record is stale for a real network", sized.stale(gen_, "aa"), True)
+        expect("generated fixture has no pin to be stale against", sized.stale(gen_, None), False)
+        expect("no pack is not stale", sized.stale(None, "aa"), False)
     for p in problems:
         print("FAIL", p)
     print(f"{len(problems)} problem(s)")

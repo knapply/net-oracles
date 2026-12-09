@@ -162,7 +162,9 @@ Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too
 (`--sized FILE`; `scripts/refpack.py sized` builds it from the commit, and the
 packs workflow publishes it with the release): the tier's generated fixtures
-(never the downloaded networks), their packed goldens, the manifest and
+and the real networks tied to their pinned source files (the file itself, its
+sha256 against `harness/sizes/sources.lock.json`, and goldens that record that
+sha256; see `harness/sizes/README.md`), their packed goldens, the manifest and
 `harness/sizes/limits.yaml`, checked file by file like a pack. A row is planned
 where the admission rule of limits.yaml admits the (entry, oracle) pair at the
 fixture's size (a golden recorded for a pair it does not admit is refused and

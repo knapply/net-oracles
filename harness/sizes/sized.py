@@ -297,16 +297,27 @@ def record(vals: list) -> dict:
 
 
 def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: dict,
-               root: Path | None = None) -> Path:
+               root: Path | None = None, source_sha256: str | None = None) -> Path:
+    """`source_sha256`: for a real network, the sha256 of the pinned source file the values were
+    computed on (meta.json `source_sha256`); the judge refuses a pack that does not name the
+    pin. Generated fixtures have none."""
     p = pack_path(oracle, fixture, root)
     p.parent.mkdir(parents=True, exist_ok=True)
-    blob = json.dumps({"oracle": oracle, "fixture": fixture, "version": version,
-                       "entries": entries, "skipped": skipped},
-                      separators=(",", ":"), allow_nan=True)
+    rec = {"oracle": oracle, "fixture": fixture, "version": version,
+           "entries": entries, "skipped": skipped}
+    if source_sha256:
+        rec["source_sha256"] = source_sha256
+    blob = json.dumps(rec, separators=(",", ":"), allow_nan=True)
     with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0,
                                              compresslevel=9) as gz:
         gz.write(blob.encode())
     return p
+
+
+def stale(pack: dict | None, source_sha: str | None) -> bool:
+    """A pack of a real network computed on another file than the pinned one (or on none
+    recorded): its values must not be kept or extended."""
+    return bool(pack) and bool(source_sha) and pack.get("source_sha256") != source_sha
 
 
 _cache: dict[tuple[str, str], dict | None] = {}

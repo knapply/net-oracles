@@ -6,7 +6,12 @@ name: sized-sources
 # fixture: harness/sizes/fetch.py reads the published copy first and checks
 # it against harness/sizes/sources.lock.json. Each asset is named
 # NAME-<first 16 hex of its sha256>.raw and is uploaded only once (an asset
-# of that name is never replaced). Dispatch it after a pin changes.
+# of that name is never replaced). LICENCES.txt (the attribution and licence
+# notice of every network, the ODbL / DbCL notice of OpenFlights among them)
+# is published beside the files. Nothing is uploaded unless every pinned
+# source file hashes to its pin and nothing else is in the mirror directory;
+# a published asset is read back and checked again. Dispatch it after a pin
+# changes.
 on:
   workflow_dispatch:
 
@@ -29,17 +34,48 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r harness/tools/locks/main.txt
-      - name: Fetch and verify every pinned source
+      - name: Fetch every pinned source into the mirror directory
         working-directory: harness
         run: python sizes/fetch.py --mirror-out ../mirror
-      - name: Every pinned source verified
+      - name: Refuse unless every file is exactly the pinned one
         run: |
           set -euo pipefail
-          want=$(python3 -c 'import json; print(len(json.load(open("harness/sizes/sources.lock.json"))))')
-          have=$(ls mirror | wc -l)
-          echo "verified $have of $want pinned sources"
-          [ "$have" = "$want" ] || { echo "::error::only $have of $want sources match their pins"; exit 1; }
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          lock = json.load(open("harness/sizes/sources.lock.json"))
+          want = {f"{k}-{v['sha256'][:16]}.raw": (k, v) for k, v in lock.items()}
+          have = sorted(os.listdir("mirror"))
+          bad = []
+          for extra in sorted(set(have) - set(want)):
+              bad.append(f"{extra}: not a pinned source")
+          for name, (k, v) in sorted(want.items()):
+              path = os.path.join("mirror", name)
+              if not os.path.isfile(path):
+                  bad.append(f"{name}: missing (the source did not match its pin, or could not be fetched)")
+                  continue
+              data = open(path, "rb").read()
+              if hashlib.sha256(data).hexdigest() != v["sha256"]:
+                  bad.append(f"{name}: sha256 {hashlib.sha256(data).hexdigest()} is not the pinned {v['sha256']}")
+              if len(data) != v["bytes"]:
+                  bad.append(f"{name}: {len(data)} bytes, the pin has {v['bytes']}")
+          for b in bad:
+              print(f"::error::{b}")
+          if bad:
+              sys.exit(1)
+          print(f"verified {len(want)} of {len(lock)} pinned sources")
+          PY
           (cd mirror && sha256sum *) | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Attribution and licence notices
+        working-directory: harness
+        run: |
+          set -euo pipefail
+          python sizes/fetch.py --licences-out ../LICENCES.txt
+          for n in $(python3 -c 'import json; print(" ".join(json.load(open("sizes/sources.lock.json"))))'); do
+            grep -q "^$n\$" ../LICENCES.txt || { echo "::error::LICENCES.txt has no entry for $n"; exit 1; }
+          done
+          grep -q "Open Database License 1.0" ../LICENCES.txt
+          grep -q "Database Contents License 1.0" ../LICENCES.txt
+          cat ../LICENCES.txt
       - name: Publish the copies not yet published
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,12 +83,45 @@ jobs:
           set -euo pipefail
           if ! gh release view sized-sources >/dev/null 2>&1; then
             gh release create sized-sources --latest=false --title "Sized-tier sources" \
-              --notes "Verified copies of the real networks of the sized tier (harness/sizes/sources.yaml), each pinned by sha256 in harness/sizes/sources.lock.json. Licences and citations are in sources.yaml."
+              --notes "Verified copies of the real networks of the sized tier (harness/sizes/sources.yaml), each pinned by sha256 in harness/sizes/sources.lock.json. LICENCES.txt carries the attribution and licence notice of each; OpenFlights routes are under the Open Database License 1.0 / Database Contents License 1.0."
           fi
           have=$(gh release view sized-sources --json assets --jq '.assets[].name' || true)
+          mkdir -p published
           for f in mirror/*; do
             n=$(basename "$f")
-            if echo "$have" | grep -qx "$n"; then echo "already published: $n"; continue; fi
+            if echo "$have" | grep -qx "$n"; then
+              # an asset of that name is never replaced, and must be the file verified above
+              gh release download sized-sources -p "$n" -D published --clobber
+              [ "$(sha256sum "published/$n" | cut -d' ' -f1)" = "$(sha256sum "$f" | cut -d' ' -f1)" ] \
+                || { echo "::error::published $n differs from the verified file"; exit 1; }
+              echo "already published, identical: $n"; continue
+            fi
             gh release upload sized-sources "$f"
             echo "published: $n" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          # the notice describes the files published; it is documentation, so it may be replaced
+          gh release upload sized-sources LICENCES.txt --clobber
+      - name: Read the release back
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf readback && mkdir readback
+          gh release download sized-sources -D readback
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          lock = json.load(open("harness/sizes/sources.lock.json"))
+          bad = []
+          for k, v in lock.items():
+              path = os.path.join("readback", f"{k}-{v['sha256'][:16]}.raw")
+              if not os.path.isfile(path):
+                  bad.append(f"{k}: not in the release")
+              elif hashlib.sha256(open(path, "rb").read()).hexdigest() != v["sha256"]:
+                  bad.append(f"{k}: the published file does not match its pin")
+          if not os.path.isfile("readback/LICENCES.txt"):
+              bad.append("LICENCES.txt: not in the release")
+          for b in bad:
+              print(f"::error::{b}")
+          sys.exit(1 if bad else 0)
+          PY
+          echo "release sized-sources holds every pinned file and LICENCES.txt" | tee -a "$GITHUB_STEP_SUMMARY"

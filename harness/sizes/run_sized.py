@@ -160,6 +160,7 @@ class Task:
         self.skipped: dict[str, dict[str, str]] = {o: {} for o in wanted}
         self.unavailable = ""
         self.n_runs = 0
+        self.source_sha = None              # real networks: sha256 of the pinned source file
 
 
 def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str], dict, Path]:
@@ -350,12 +351,14 @@ def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
         with lock:
             old = sized.read_pack(oracle, task.fixture, sized.GOLDEN_SIZED) or {
                 "entries": {}, "skipped": {}}
+            if sized.stale(old, task.source_sha):
+                old = {"entries": {}, "skipped": {}}
             merged_entries = {**old["entries"], **entries}
             merged_skipped = {k: v for k, v in {**old["skipped"], **skipped}.items()
                               if k not in merged_entries}
             if entries or skipped or old["entries"]:
                 sized.write_pack(oracle, task.fixture, version or old.get("version") or "unknown",
-                                 merged_entries, merged_skipped)
+                                 merged_entries, merged_skipped, source_sha256=task.source_sha)
                 sized._cache.pop((oracle, task.fixture), None)
         reasons: dict[str, int] = {}
         for why in skipped.values():
@@ -424,6 +427,7 @@ def main(argv: list[str]) -> int:
     manifest = {k: v for entries in manifests.values() for k, v in entries.items()}
     MANIFEST.update(manifest)
     fixture_dims: dict[str, tuple[int, int]] = {}
+    fixture_sha: dict[str, str | None] = {}
     areas_of = {k: a for a, entries in manifests.items() for k in entries}
     area_names = list(manifests)
     modes = {k: v.get("compare", "values") for k, v in manifest.items()}
@@ -433,6 +437,7 @@ def main(argv: list[str]) -> int:
     for name in names:
         meta = json.loads((gen.OUT / name / "meta.json").read_text())
         fixture_dims[name] = (meta["n"], meta["m"])
+        fixture_sha[name] = meta.get("source_sha256")
         fx = common.Fixture(name, meta["n"], meta["directed"], meta["weighted"],
                             meta["tags"], [], [], [0.0] if meta["weighted"] else None)
         per = timeout or (120 if meta["size"] == "mid" else 600)
@@ -448,7 +453,7 @@ def main(argv: list[str]) -> int:
             elif not force:
                 for o in list(wanted):
                     have = sized.read_pack(o, name, sized.GOLDEN_SIZED)
-                    if have:
+                    if have and not sized.stale(have, meta.get("source_sha256")):
                         wanted[o] = [v for v in wanted[o] if v not in have["entries"]
                                      and v not in have["skipped"]]
                 wanted = {o: v for o, v in wanted.items() if v}
@@ -456,6 +461,7 @@ def main(argv: list[str]) -> int:
                 continue
             ms = {a: e for a, e in manifests.items() if not area or a == area}
             tasks.append(Task(script, name, meta["size"], wanted, per, ms, meta["n"], meta["m"]))
+            tasks[-1].source_sha = meta.get("source_sha256")
     total = sum(len(v) for t in tasks for v in t.wanted.values())
     log(f"{len(tasks)} script runs, {total} (entry, oracle, fixture) pairs")
     if dry:
@@ -474,6 +480,8 @@ def main(argv: list[str]) -> int:
     for root in [sized.GOLDEN_SIZED] + ([known] if known else []):
         for p in sorted(root.glob("*/*.json.gz")):
             pack = sized.read_pack(p.parent.name, p.name.removesuffix(".json.gz"), root)
+            if sized.stale(pack, fixture_sha.get(pack["fixture"])):
+                continue            # computed on another file than the pinned one
             dims = fixture_dims.get(pack["fixture"])
             for v, why in pack["skipped"].items():
                 if why.startswith("no result within") and dims and v in MANIFEST:

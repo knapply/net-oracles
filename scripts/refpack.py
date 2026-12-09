@@ -6,7 +6,7 @@ release assets.
     python3 scripts/refpack.py build TAG [--commit SHA] [--out DIR]
     python3 scripts/refpack.py verify DIR/refpack-TAG.tar.zst [--commit SHA]
     python3 scripts/refpack.py source TAG       # the commit a tag's pack is built from
-    python3 scripts/refpack.py sized TAG --tier mid [--commit SHA] [--out DIR]
+    python3 scripts/refpack.py sized TAG --tier mid [--commit SHA] [--out DIR] [--sources DIR]
 
 A pack is cut from the tree of harness/ at one commit, read from git objects
 (never from the working tree), so a build depends on the commit alone:
@@ -54,13 +54,19 @@ otherwise. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
 whose entry it implements.
 
 Sized assets. `sized` builds sized-TIER-TAG.tar.zst from a commit whose harness/
-has sizes/gen.py: the fixtures of the tier that gen.py generates (seeded, never
-the downloaded networks), built by that commit's own generator in a scratch
-directory, with the commit's golden-sized/ packs of those fixtures, manifest/
-and sizes/limits.yaml, at their harness/ paths, plus SIZED.json (schema, kind
-"sized", tier, version, harness commit, fixture names, generator sha256) and
-FILES.sha256; written like the other archives, so two builds give the same
-bytes. The judge reads it with `python3 -m runner verify --sized FILE`
+has sizes/gen.py: the fixtures of the tier that gen.py generates (seeded), built
+by that commit's own generator in a scratch directory, with the commit's
+golden-sized/ packs of those fixtures, manifest/ and sizes/limits.yaml, at their
+harness/ paths, plus SIZED.json (schema, kind "sized", tier, version, harness
+commit, fixture names, generator sha256) and FILES.sha256; written like the other
+archives, so two builds give the same bytes. With `--sources DIR` (verified copies
+of the pinned source files, named as the release assets of `sized-sources`) it
+also holds the real networks of the tier (sizes/sources.yaml) built from them
+by that commit's fetch.py, each with its source.raw, the lock
+(sizes/sources.lock.json) and LICENCES.txt; a network is built only from a file
+whose sha256 is the pin, and is left out, with the reason in SIZED.json
+"excluded_real", when its file is missing, or when a golden pack of it does not
+record the pinned sha256 (`source_sha256`) or no pack exists. The judge reads it with `python3 -m runner verify --sized FILE`
 (runner/sized.py), held to the candidate's pin.toml [sized.TIER].
 
 Sources. A tag's pack is built from the tagged commit, unless packs/sources.toml
@@ -393,11 +399,37 @@ h = Path(sys.argv[1])
 sys.path[:0] = [str(h), str(h / "sizes")]
 import gen
 names = gen.ensure(sys.argv[2], Path(sys.argv[3]), fetch=False, verbose=False)
-print(json.dumps(names))
+real, why = [], {}
+if len(sys.argv) > 4:
+    import fetch
+    real, why = fetch.build_from_sources(Path(sys.argv[4]), sys.argv[2], Path(sys.argv[3]), gen)
+print(json.dumps({"names": names, "real": real, "why": why}))
+"""
+_LIC = """
+import sys
+from pathlib import Path
+h = Path(sys.argv[1])
+sys.path[:0] = [str(h), str(h / "sizes")]
+import fetch
+sys.stdout.write(fetch.licences_text(sys.argv[2:]))
 """
 
 
-def sized_build(tag: str, commit: str, tier: str, out: Path) -> dict:
+def real_pack_problem(tree: dict, name: str, want: str) -> str | None:
+    """Why the goldens of real network `name` in the commit's tree cannot go in a sized asset
+    (none, or a pack that does not record the pinned source sha256), else None."""
+    import gzip
+    packs = [rel for rel in tree if rel.startswith("golden-sized/") and rel.endswith(f"/{name}.json.gz")]
+    if not packs:
+        return "no golden packs (no oracle computes it, or none has run on the pinned file yet)"
+    for rel in sorted(packs):
+        have = json.loads(gzip.decompress(tree[rel][0])).get("source_sha256")
+        if have != want:
+            return f"{rel} was computed on {have!r}, not the pinned file {want}"
+    return None
+
+
+def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | None = None) -> dict:
     import os
     import tempfile
     if tier not in SIZED_TIERS:
@@ -405,40 +437,70 @@ def sized_build(tag: str, commit: str, tier: str, out: Path) -> dict:
     tree = harness_files(commit)
     if "sizes/gen.py" not in tree or "sizes/limits.yaml" not in tree:
         sys.exit(f"{commit}: no harness/sizes/gen.py and limits.yaml (no sized tier at this commit)")
+    with_real = sources is not None and b"def build_from_sources" in tree.get("sizes/fetch.py", (b"",))[0]
     files: dict[str, bytes] = {}
+    excluded: dict[str, str] = {}
     with tempfile.TemporaryDirectory(prefix="sized-") as tmp:
         h = Path(tmp) / "harness"
         for rel, (data, _x) in tree.items():
-            if rel.endswith(".py") and ("/" not in rel or rel.startswith("sizes/")):
+            if (rel.endswith(".py") and ("/" not in rel or rel.startswith("sizes/"))) or \
+                    rel in ("sizes/sources.yaml", "sizes/sources.lock.json"):
                 (h / rel).parent.mkdir(parents=True, exist_ok=True)
                 (h / rel).write_bytes(data)
         fx = Path(tmp) / "fixtures-sized"
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONHASHSEED": "0", "LC_ALL": "C"}
-        r = subprocess.run([sys.executable, "-c", _GEN, str(h), tier, str(fx)], capture_output=True, text=True,
-                           env=env, cwd=tmp)
+        cmd = [sys.executable, "-c", _GEN, str(h), tier, str(fx)] + ([str(Path(sources).resolve())] if with_real else [])
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=tmp)
         if r.returncode != 0:
             sys.exit(f"sizes/gen.py at {commit[:12]} failed:\n{r.stderr[-2000:]}")
-        names = sorted(json.loads(r.stdout.strip().splitlines()[-1]))
-        for name in names:
+        built = json.loads(r.stdout.strip().splitlines()[-1])
+        names = sorted(built["names"])
+        excluded.update(built["why"])
+        lock = json.loads(tree["sizes/sources.lock.json"][0]) if with_real else {}
+        real = []
+        for name in sorted(built["real"]):
+            want = lock[name]["sha256"]
+            why = real_pack_problem(tree, name, want)
+            if why:
+                excluded[name] = why
+            else:
+                real.append(name)
+        for name in names + real:
             for part in ("edges.csv", "meta.json"):
                 files[f"fixtures-sized/{name}/{part}"] = (fx / name / part).read_bytes()
+        for name in real:
+            files[f"fixtures-sized/{name}/source.raw"] = \
+                (Path(sources) / f"{name}-{lock[name]['sha256'][:16]}.raw").read_bytes()
+        if real:
+            r = subprocess.run([sys.executable, "-c", _LIC, str(h)] + real, capture_output=True, text=True,
+                               env=env, cwd=tmp)
+            if r.returncode != 0:
+                sys.exit(f"sizes/fetch.py licences at {commit[:12]} failed:\n{r.stderr[-2000:]}")
+            files["LICENCES.txt"] = r.stdout.encode()
+            files["sizes/sources.lock.json"] = tree["sizes/sources.lock.json"][0]
+    allnames = sorted(names + real)
     for rel, (data, _x) in tree.items():
         p = rel.split("/")
         if (p[0] == "manifest" and rel.endswith(".yaml")) or rel == "sizes/limits.yaml":
             files[rel] = data
-        elif p[0] == "golden-sized" and len(p) == 3 and p[2].removesuffix(".json.gz") in names:
+        elif p[0] == "golden-sized" and len(p) == 3 and p[2].removesuffix(".json.gz") in allnames:
             files[rel] = data
     meta = {"schema": 1, "kind": "sized", "tier": tier, "version": tag, "harness_commit": commit,
-            "fixtures": names, "generator_sha256": sha(tree["sizes/gen.py"][0]),
-            "counts": {"fixtures": len(names),
+            "fixtures": allnames, "generator_sha256": sha(tree["sizes/gen.py"][0]),
+            "counts": {"fixtures": len(allnames),
                        "golden_packs": sum(1 for k in files if k.startswith("golden-sized/")),
-                       "edge_rows": sum(files[f"fixtures-sized/{n}/edges.csv"].count(b"\n") - 1 for n in names)}}
+                       "edge_rows": sum(files[f"fixtures-sized/{n}/edges.csv"].count(b"\n") - 1 for n in allnames)}}
+    if with_real:
+        meta["real_fixtures"] = real
+        meta["excluded_real"] = dict(sorted(excluded.items()))
+        meta["sources_lock_sha256"] = sha(tree["sizes/sources.lock.json"][0])
     files["SIZED.json"] = (json.dumps(meta, indent=1, sort_keys=True) + "\n").encode()
     files["FILES.sha256"] = files_sha256(files)
     out.mkdir(parents=True, exist_ok=True)
     mtime = int(git("show", "-s", "--format=%ct", commit))
     d = write_tar_zst(out / f"sized-{tier}-{tag}.tar.zst", files, set(), mtime)
-    return {"tag": tag, "commit": commit, "tier": tier, "sized_sha256": d, **meta["counts"]}
+    return {"tag": tag, "commit": commit, "tier": tier, "sized_sha256": d, **meta["counts"],
+            **({"real_fixtures": real, "excluded_real": meta["excluded_real"]} if with_real else {})}
 
 
 def has_sized(commit: str) -> bool:
@@ -579,6 +641,8 @@ def main(argv=None) -> int:
     z.add_argument("--tier", required=True, choices=SIZED_TIERS)
     z.add_argument("--commit")
     z.add_argument("--out", default="dist")
+    z.add_argument("--sources", help="directory of verified copies of the pinned source files "
+                   "(release assets of sized-sources): the asset then holds the tier's real networks")
     z.add_argument("--if-present", action="store_true",
                    help="build nothing (and succeed) when the commit has no sized tier")
     a = ap.parse_args(argv)
@@ -587,7 +651,7 @@ def main(argv=None) -> int:
         if a.if_present and not has_sized(commit):
             print(json.dumps({"tag": a.tag, "commit": commit, "tier": a.tier, "sized": None}))
             return 0
-        print(json.dumps(sized_build(a.tag, commit, a.tier, Path(a.out)), indent=1))
+        print(json.dumps(sized_build(a.tag, commit, a.tier, Path(a.out), Path(a.sources) if a.sources else None), indent=1))
         return 0
     if a.cmd == "build":
         commit = git("rev-parse", "--verify", a.commit + "^{commit}") if a.commit else source_commit(a.tag)
