@@ -15,8 +15,11 @@ small tier).
 
 ```
 gen.py              seeded generators and the fixture list (SPECS)
-fetch.py            real networks (licence checked, hash pinned)
-sources.yaml        which real networks, sources.lock.json their hashes
+catalogue.py        the catalogue of real networks: provenance, pins, download,
+                    verification, parsers, licence notices (no oracle code)
+fetch.py            builds fixtures from the catalogue's verified files (uses gen.py)
+sources.yaml        which real networks (and `mirror:`, the one place the copies'
+                    base address is written), sources.lock.json their hashes
 limits.yaml         which entries run against which oracle, up to what size
 sized.py            admission, the packed golden format, the summary comparison
 oracle_driver.py    runs an unchanged oracle script on the admitted pairs only
@@ -89,6 +92,20 @@ network is recorded as skipped with the reason. `real_large_clickstream_plwiki`
 (339,588 nodes) is above the 300,000 node limit of every oracle enabled for
 the large tier, so it has no golden pack and is not in an asset until
 `limits.yaml` admits it.
+
+### The catalogue boundary
+
+`catalogue.py`, `sources.yaml` and `sources.lock.json` hold everything about
+the real networks themselves (provenance, licence and citation, the pinned
+hash and graph facts, how a file is verified and read) and import nothing of
+the oracle or judging code; `fetch.py`, `gen.py`, `run_sized.py`,
+`scripts/refpack.py` and `runner/sized.py` are the consumers. The catalogue
+can therefore move to a data repository of its own: the copies are named
+`<name>-<first 16 hex of the sha256>.raw` whatever hosts them, fixture ids and
+hashes do not depend on the host, and only `mirror:` in `sources.yaml` names
+the host, so a move changes that address alone (ids, sha256 values and goldens
+stay). New per-network fields belong in `sources.yaml` or `sources.lock.json`,
+not in the oracle code.
 
 ## Which entries run where
 
