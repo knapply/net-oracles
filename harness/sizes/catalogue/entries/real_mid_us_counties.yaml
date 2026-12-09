@@ -1,0 +1,73 @@
+id: real_mid_us_counties
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: US county adjacency (counties and county equivalents that share a boundary)
+domain:
+- political_geography
+- spatial
+tier: mid
+tier_history: []
+source:
+  publisher: US Census Bureau
+  landing_url: https://www.census.gov/geographies/reference-files/2010/geo/county-adjacency.html
+  version: null
+  doi: null
+  snapshot_date: null
+  files:
+  - name: county_adjacency.txt
+    url: https://www2.census.gov/geo/docs/reference/county_adjacency.txt
+    sha256: b6df774db9ad5b94c47036379e207dd4622e46ef22c01ca2b7603453a4901014
+    bytes: 726724
+    retrieved: '2026-12-04'
+    mirror: real_mid_us_counties-b6df774db9ad5b94.raw
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain (work of the US Government, 17 U.S.C. 105; US Census Bureau)
+  evidence_url: https://www.govinfo.gov/about/policies
+  evidence_quote: The intent of the section is to place in the public domain all work of the United States
+    Government
+  evidence_sha256: d9e3a2f1cb4486ab4ecc4eff640f94f9a9bb8655ca71ff00694b236e7011ad1c
+  evidence_retrieved: '2026-12-09T12:26:43Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: US Census Bureau, County Adjacency File, www2.census.gov/geo/docs/reference/county_adjacency.txt
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://www.copyright.gov/title17/92chap1.html
+derivation:
+  converter: census_adjacency
+  converter_version: 1
+  params: {}
+  steps:
+  - one undirected edge per pair of adjacent counties (names as ids, sorted label order)
+  fixture_sha256: 40e63bb8cff7f4efee8f84cdbf2e9c9f3773e07a5558dae1d51281295ab9dbc5
+graph:
+  nodes: 3224
+  edge_rows: 9483
+  directed: false
+  weights: null
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes: []
+  id_kind: integer
+  tags:
+  - disconnected
+  - high_clustering
+  - high_diameter
+  - integer_id_gaps
+  - leading_zero_ids
+  - odd_ids
+  - onemode
+  - pairs
+  - pendant_path
+  - size_mid
+  - sparse
+  - symmetric_nodes
+  - tiny_components
+  - undirected
+coverage_cells: []

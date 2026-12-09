@@ -1,0 +1,81 @@
+id: real_mid_fem_mesh2d
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: 2D finite-element mesh, Laplace equation (SuiteSparse Norris/fv1)
+domain:
+- engineering
+tier: mid
+tier_history: []
+source:
+  publisher: SuiteSparse Matrix Collection
+  landing_url: https://sparse.tamu.edu/Norris/fv1
+  version: SuiteSparse id 887
+  doi: null
+  snapshot_date: null
+  files:
+  - name: fv1.tar.gz
+    url: https://suitesparse-collection-website.herokuapp.com/MM/Norris/fv1.tar.gz
+    sha256: b485ef8bd029abaf1635c854658eaac33468c54eac776f26253544b31274cd0c
+    bytes: 142017
+    retrieved: '2026-12-09'
+    mirror: real_mid_fem_mesh2d-b485ef8bd029abaf.raw
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (SuiteSparse Matrix Collection)
+  evidence_url: https://sparse.tamu.edu/about
+  evidence_quote: The matrices themselves are under the CC-BY 4.0 License.
+  evidence_sha256: 460150e0a1f81d4efc3c6fa77983e1ef05e8ade466fa8f7d601a5d69750b9d37
+  evidence_retrieved: '2026-12-09T12:26:48Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: T. A. Davis and Y. Hu, The University of Florida Sparse Matrix Collection, ACM TOMS 38(1)
+    (2011); matrix Norris/fv1 (S. Norris)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: matrix_market
+  converter_version: 1
+  params:
+    member: fv1/fv1.mtx
+  steps:
+  - the Matrix Market file; nodes 1..n; one undirected edge per stored entry of the lower triangle, the
+    diagonal giving a self-loop on every node; weight = the matrix value
+  fixture_sha256: 017d6b64bd99c065d60085175c16e945869b9b1364253f51f323c6390c9be52d
+graph:
+  nodes: 9604
+  edge_rows: 47434
+  directed: false
+  weights:
+    name: value
+    type: real
+    min: -0.5
+    max: 3.510152
+    zeros: 0
+    negatives: 37830
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes: []
+  id_kind: integer
+  tags:
+  - fractional_weights
+  - high_clustering
+  - high_diameter
+  - loops
+  - negative_weights
+  - onemode
+  - signed
+  - size_mid
+  - sparse
+  - symmetric_nodes
+  - undirected
+  - weight_ties
+  - weighted
+coverage_cells:
+- loops
+- signed
+- negative_weights
+- high_diameter

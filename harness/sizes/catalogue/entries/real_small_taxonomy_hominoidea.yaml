@@ -1,0 +1,89 @@
+id: real_small_taxonomy_hominoidea
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: 'NCBI Taxonomy: Hominoidea and its ancestors to the root'
+domain:
+- biological
+tier: small
+tier_history: []
+source:
+  publisher: NCBI
+  landing_url: https://www.ncbi.nlm.nih.gov/taxonomy
+  version: taxdump archive 2026-12-01
+  doi: null
+  snapshot_date: null
+  files:
+  - name: taxdmp_2026-12-01.zip
+    url: https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump_archive/taxdmp_2026-12-01.zip
+    sha256: 1efbd2880906ec84aa120f803b381be4dbd310ffffaa6935c63f9d4e80df5d53
+    bytes: 80559289
+    retrieved: '2026-12-09'
+    mirror: real_small_taxonomy_hominoidea-1efbd2880906ec84.raw
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain (NCBI, a US Government work; NCBI's disclaimer travels with the data)
+  evidence_url: https://www.ncbi.nlm.nih.gov/home/about/policies/
+  evidence_quote: Information that is created by or for the US government on this site is within the public
+    domain.
+  evidence_sha256: c99a36bb9daa8c6d14dc505a11a860a8a9cca7a5c94bf5c3961542decf563dad
+  evidence_retrieved: '2026-12-09T12:26:41Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: 'Schoch CL et al. NCBI Taxonomy: a comprehensive update on curation, resources and tools.
+    Database 2020; taxdump archive 2026-12-01'
+  citation_keys: []
+  notices:
+  - NCBI Taxonomy, National Center for Biotechnology Information, US National Library of Medicine. The
+    US Government does not warrant or assume any legal liability or responsibility for the accuracy, completeness,
+    or usefulness of any information, apparatus, product, or process disclosed (NCBI website and data
+    usage policies and disclaimers).
+derivation:
+  converter: ncbi_taxdump
+  converter_version: 1
+  params:
+    clade: '314295'
+  steps:
+  - 'nodes: every taxon of the clade (taxid 314295, Hominoidea) and its ancestors up to the root, in nodes.dmp
+    order'
+  - edge taxon -> parent from nodes.dmp; the root (taxid 1), its own parent in the file, gets no edge,
+    so the graph is a tree
+  - 'node attributes: scientific name and rank'
+  fixture_sha256: 3e71f52bd18941caa969195b7331db34c7123e7af37723672e7eb06d90fd6ca8
+graph:
+  nodes: 126
+  edge_rows: 125
+  directed: true
+  weights: null
+  layers: null
+  modes: null
+  node_attributes:
+  - name
+  - rank
+  edge_attributes: []
+  id_kind: integer
+  tags:
+  - bipartite
+  - dag
+  - directed
+  - integer_id_gaps
+  - node_attributes
+  - not_strongly_connected
+  - odd_ids
+  - onemode
+  - pendant_path
+  - planar
+  - reciprocity_zero
+  - size_small
+  - sparse
+  - star
+  - symmetric_nodes
+  - tree
+coverage_cells:
+- odd_ids
+- integer_id_gaps
+- node_attributes
+- pendant_path
+- tree

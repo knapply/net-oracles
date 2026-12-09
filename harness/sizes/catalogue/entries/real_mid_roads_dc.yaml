@@ -1,0 +1,41 @@
+id: real_mid_roads_dc
+variant: v1
+status: excluded
+judged: never
+reference: oracle
+origin: real
+title: Washington DC road network (DIMACS 9, TIGER/Line 2000)
+domain:
+- transport
+tier: mid
+tier_history: []
+source:
+  publisher: DIMACS Implementation Challenge 9
+  landing_url: https://www.diag.uniroma1.it/challenge9/download.shtml
+  version: null
+  doi: null
+  snapshot_date: null
+  files: []
+licence:
+  spdx: NOASSERTION
+  statement: none found
+  evidence_url: https://www.diag.uniroma1.it/challenge9/download.shtml
+  evidence_quote: null
+  evidence_sha256: null
+  evidence_retrieved: null
+  verified: null
+  share_alike: false
+  attribution: DIMACS Implementation Challenge 9
+  citation_keys: []
+  notices: []
+derivation:
+  converter: none
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells: []
+exclusion_reason: the DIMACS files state no licence, and the download page answered HTTP 404 from a hosted
+  runner on 2026-12-09, so neither the files nor a statement could be checked; the OSM town covers the
+  cells

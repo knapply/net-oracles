@@ -1,0 +1,49 @@
+id: real_large_syntheticusa
+variant: v1
+status: adopted
+judged: after_lock
+reference: oracle
+origin: realistic_synthetic
+title: SyntheticUSA synthetic power grid
+domain:
+- infrastructure
+tier: large
+tier_history: []
+source:
+  publisher: MATPOWER
+  landing_url: https://github.com/MATPOWER/matpower
+  version: MATPOWER commit b6c85b0323d2
+  doi: null
+  snapshot_date: null
+  files:
+  - name: case_SyntheticUSA.m
+    url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_SyntheticUSA.m
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (stated in the header of the MATPOWER case file)
+  evidence_url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_SyntheticUSA.m
+  evidence_quote: Licensed under the Creative Commons Attribution 4.0
+  evidence_sha256: bfd143b5dd77d3354a0806f947d510fa51a26da3f2f36d477da4be20472b309d
+  evidence_retrieved: '2026-12-09T12:26:40Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics
+    as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265
+    (2017); file from MATPOWER (R. D. Zimmerman, C. E. Murillo-Sanchez, R. J. Thomas)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: matpower_case
+  converter_version: null
+  params:
+    weight: x
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- multi_edges
+- negative_weights
+- integer_id_gaps

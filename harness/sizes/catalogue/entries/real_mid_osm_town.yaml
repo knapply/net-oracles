@@ -1,0 +1,116 @@
+id: real_mid_osm_town
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Street network of Tórshavn, Faroe Islands (OpenStreetMap)
+domain:
+- transport
+- spatial
+tier: mid
+tier_history: []
+source:
+  publisher: OpenStreetMap contributors
+  landing_url: https://www.openstreetmap.org
+  version: OpenStreetMap as of 2026-12-01T00:00:00Z (Overpass attic query)
+  doi: null
+  snapshot_date: '2026-12-01'
+  files:
+  - name: torshavn.osm
+    url: https://overpass-api.de/api/interpreter?data=%5Bout%3Axml%5D%5Btimeout%3A180%5D%5Bdate%3A%222026-12-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22highway%22%5D%2861.99%2C-6.83%2C62.04%2C-6.74%29%3B%29%3B%28._%3B%3E%3B%29%3Bout%20body%3B
+    sha256: 9e2358f3370920d1955f60254bdb16405895c178efc14047661fe5284dc0bfb3
+    bytes: 2740307
+    retrieved: '2026-12-09'
+    mirror: real_mid_osm_town-9e2358f3370920d1.raw
+licence:
+  spdx: ODbL-1.0
+  statement: Open Database License 1.0 (OpenStreetMap contributors)
+  evidence_url: https://www.openstreetmap.org/copyright
+  evidence_quote: OpenStreetMap is open data, licensed under the Open Data Commons Open Database License
+    (ODbL) by the OpenStreetMap Foundation (OSMF).
+  evidence_sha256: 00324c9a0e6542c0b18827c519156b32ac51c42d7818c8b90d98271b437810af
+  evidence_retrieved: '2026-12-09T12:26:39Z'
+  verified: '2026-12-09'
+  share_alike: true
+  attribution: OpenStreetMap contributors (ODbL), Overpass API snapshot 2026-12-01
+  citation_keys: []
+  notices:
+  - Contains data from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database
+    License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). A fixture derived from it is a derivative
+    database and stays under the same terms (share-alike), with this attribution.
+derivation:
+  converter: osm_streets
+  converter_version: 1
+  params:
+    bbox:
+    - 61.99
+    - -6.83
+    - 62.04
+    - -6.74
+    highway:
+    - living_street
+    - motorway
+    - motorway_link
+    - primary
+    - primary_link
+    - residential
+    - road
+    - secondary
+    - secondary_link
+    - tertiary
+    - tertiary_link
+    - trunk
+    - trunk_link
+    - unclassified
+  steps:
+  - ways tagged highway of the classes in params.highway (roads people drive or live on; service ways,
+    paths and tracks left out) in the bounding box; their nodes from the same response
+  fixture_sha256: 0c42bd0e32e7c18f97635b561b7e7d5fa9f5ca5dad8470275f8dd47e0d993d8d
+graph:
+  nodes: 1394
+  edge_rows: 2870
+  directed: true
+  weights:
+    name: segments
+    type: integer
+    min: 1
+    max: 63
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes:
+  - name
+  id_kind: integer
+  tags:
+  - directed
+  - disconnected
+  - duplicate_rows
+  - high_diameter
+  - high_reciprocity
+  - integer_id_gaps
+  - integer_weights
+  - loops
+  - multi_edges
+  - multi_loops
+  - not_strongly_connected
+  - odd_ids
+  - onemode
+  - pairs
+  - pendant_path
+  - size_mid
+  - sparse
+  - symmetric_nodes
+  - tiny_components
+  - unicode_labels
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
+coverage_cells:
+- high_diameter
+- unicode_labels
+- loops
+- multi_edges

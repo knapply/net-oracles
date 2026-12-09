@@ -1,0 +1,91 @@
+id: real_large_clickstream_ukwiki
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: Wikimedia Clickstream, Ukrainian Wikipedia, August 2026; article-to-article link clicks (weights)
+domain:
+- information
+tier: large
+tier_history: []
+source:
+  publisher: Wikimedia Foundation
+  landing_url: https://dumps.wikimedia.org/other/clickstream/
+  version: 2026-08
+  doi: null
+  snapshot_date: null
+  files:
+  - name: clickstream-ukwiki-2026-08.tsv.gz
+    url: https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-ukwiki-2026-08.tsv.gz
+    sha256: 09ab0bb8925bc3d39623d610a2bc9d73309cc00c0c7bca1ddc57290de8cd429f
+    bytes: 8572430
+    retrieved: '2026-12-04'
+    previous_sha256: b240ce53b9869fc32ab85a089ae5d78208b282e11c165d7455cd44501caead97
+    repin_reason: upstream republished the file under the same dated URL
+    repinned: '2026-12-04'
+    mirror: real_large_clickstream_ukwiki-09ab0bb8925bc3d3.raw
+licence:
+  spdx: CC0-1.0
+  statement: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
+  evidence_url: https://dumps.wikimedia.org/other/clickstream/readme.html
+  evidence_quote: All Analytics datasets are available under the Creative Commons CC0 dedication
+  evidence_sha256: 80b8676c0dbcfbc605986dea4567388ef9f6bdb5ec9f1fa89d8b90796126db09
+  evidence_retrieved: '2026-12-09T12:26:37Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: Wikimedia Foundation, Clickstream dataset, dumps.wikimedia.org/other/clickstream
+  citation_keys: []
+  notices: []
+derivation:
+  converter: clickstream
+  converter_version: 1
+  params:
+    survey:
+    - 10
+  steps:
+  - directed edge prev -> curr for rows of type link, weighted by clicks; nodes in sorted label order
+  fixture_sha256: 378a3f11b116a34a6998b92ba4979bcf5e153b7b0edbf7a952feb7d873a5c62a
+graph:
+  nodes: 103739
+  edge_rows: 199071
+  directed: true
+  weights:
+    name: clicks
+    type: integer
+    min: 10.0
+    max: 5817.0
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - cycle_component
+  - directed
+  - disconnected
+  - heavy_tailed_degree
+  - heavy_tailed_weights
+  - high_diameter
+  - integer_weights
+  - many_components
+  - not_strongly_connected
+  - onemode
+  - pairs
+  - pendant_path
+  - size_large
+  - sparse
+  - star
+  - symmetric_nodes
+  - tiny_components
+  - unicode_labels
+  - unsorted_edges
+  - weight_ties
+  - weighted
+coverage_cells:
+- heavy_tailed_weights
+- integer_weights
+- unicode_labels
+- directed

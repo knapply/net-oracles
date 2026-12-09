@@ -1,19 +1,32 @@
 name: sized-sources
 
-# Publishes verified copies of the real networks of the sized tier
-# (harness/sizes/sources.yaml) as assets of the release `sized-sources`, so a
-# source that republishes a file under the same address can never change a
-# fixture: harness/sizes/fetch.py reads the published copy first and checks
-# it against harness/sizes/sources.lock.json. Each asset is named
-# NAME-<first 16 hex of its sha256>.raw and is uploaded only once (an asset
-# of that name is never replaced). LICENCES.txt (the attribution and licence
-# notice of every network, the ODbL / DbCL notice of OpenFlights among them)
-# is published beside the files. Nothing is uploaded unless every pinned
-# source file hashes to its pin and nothing else is in the mirror directory;
-# a published asset is read back and checked again. Dispatch it after a pin
-# changes.
+# Publishes verified copies of the real networks of the catalogue
+# (harness/sizes/catalogue/entries/; every pinned network of every tier, small
+# ones included) as assets of the release `sized-sources`, so a source that
+# republishes a file under the same address can never change a fixture:
+# harness/sizes/fetch.py and catalogue/mirror.py read the published copy first
+# and check it against the pins. One asset per network, named
+# ID-<first 16 hex of its sha256>.raw: the source file, or for a network of
+# several files a deterministic uncompressed tar of them (catalogue/bundle.py).
+# An asset is uploaded only once (an asset of that name is never replaced).
+# LICENCES.txt (the attribution and licence notice of every network, the ODbL
+# notices of OpenFlights and OpenStreetMap among them) is published beside the
+# files. Nothing is uploaded unless every pinned unit hashes to its pin
+# (harness/sizes/catalogue/catalogue.lock.json) and nothing else is in the
+# mirror directory; a published asset is read back and checked again; the
+# small fixtures committed in harness/fixtures/ must rebuild byte for byte
+# from their units. Dispatch it after a pin changes.
+#
+# evidence_run: run ids (space separated) of `catalogue-evidence` runs whose
+#   artifacts hold source files fetched then; a source whose address answers with other
+#   bytes today (a query result, a file republished in place) can only be
+#   published from there. Every file is still checked against its pin.
 on:
   workflow_dispatch:
+    inputs:
+      evidence_run:
+        description: "catalogue-evidence run ids, space separated, whose artifacts hold pinned source files (optional)"
+        default: ""
 
 permissions:
   contents: read
@@ -28,22 +41,44 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r harness/tools/locks/main.txt
-      - name: Fetch every pinned source into the mirror directory
-        working-directory: harness
-        run: python sizes/fetch.py --mirror-out ../mirror
+      - name: Source files of an evidence run
+        if: ${{ github.event.inputs.evidence_run != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.inputs.evidence_run }}
+        run: |
+          set -euo pipefail
+          echo "$RUN" | grep -Eqx '[0-9]+( [0-9]+)*'
+          ev=""
+          for r in $RUN; do
+            # the one sanctioned download path: this repository's own run, digest checked, data only
+            python3 scripts/artifact.py fetch "$r" "catalogue-evidence-$r" --out "$RUNNER_TEMP/evidence-$r"
+            ev="$ev --evidence $RUNNER_TEMP/evidence-$r"
+          done
+          echo "EVIDENCE_ARGS=$ev" >> "$GITHUB_ENV"
+      - name: Fetch every pinned unit into the mirror directory
+        run: |
+          set -euo pipefail
+          python harness/sizes/catalogue/mirror.py --out mirror ${EVIDENCE_ARGS:-}
       - name: Refuse unless every file is exactly the pinned one
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import hashlib, json, os, sys
-          lock = json.load(open("harness/sizes/sources.lock.json"))
-          want = {f"{k}-{v['sha256'][:16]}.raw": (k, v) for k, v in lock.items()}
+          lock = json.load(open("harness/sizes/catalogue/catalogue.lock.json"))
+          sized = json.load(open("harness/sizes/sources.lock.json"))
+          want = {v["mirror"]: (k, v) for k, v in lock.items()}
+          for k, v in sized.items():
+              if f"{k}-{v['sha256'][:16]}.raw" not in want:
+                  print(f"::error::{k}: pinned in sources.lock.json but not in catalogue.lock.json")
+                  sys.exit(1)
           have = sorted(os.listdir("mirror"))
           bad = []
           for extra in sorted(set(have) - set(want)):
@@ -62,20 +97,21 @@ jobs:
               print(f"::error::{b}")
           if bad:
               sys.exit(1)
-          print(f"verified {len(want)} of {len(lock)} pinned sources")
+          print(f"verified {len(want)} of {len(lock)} pinned units")
           PY
           (cd mirror && sha256sum *) | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Attribution and licence notices
+      - name: The committed small fixtures rebuild from their units
         working-directory: harness
+        run: python sizes/fetch.py --check-small --sources ../mirror
+      - name: Attribution and licence notices
         run: |
           set -euo pipefail
-          python sizes/fetch.py --licences-out ../LICENCES.txt
-          for n in $(python3 -c 'import json; print(" ".join(json.load(open("sizes/sources.lock.json"))))'); do
-            grep -q "^$n\$" ../LICENCES.txt || { echo "::error::LICENCES.txt has no entry for $n"; exit 1; }
+          python harness/sizes/catalogue/mirror.py --licences LICENCES.txt
+          for n in $(python3 -c 'import json; print(" ".join(k.split("@")[0] for k in json.load(open("harness/sizes/catalogue/catalogue.lock.json"))))'); do
+            grep -q "^$n\$" LICENCES.txt || { echo "::error::LICENCES.txt has no entry for $n"; exit 1; }
           done
-          grep -q "Open Database License 1.0" ../LICENCES.txt
-          grep -q "Database Contents License 1.0" ../LICENCES.txt
-          cat ../LICENCES.txt
+          grep -q "Open Database License" LICENCES.txt
+          cat LICENCES.txt
       - name: Publish the copies not yet published
         env:
           GH_TOKEN: ${{ github.token }}
@@ -83,7 +119,7 @@ jobs:
           set -euo pipefail
           if ! gh release view sized-sources >/dev/null 2>&1; then
             gh release create sized-sources --latest=false --title "Sized-tier sources" \
-              --notes "Verified copies of the real networks of the sized tier (harness/sizes/sources.yaml), each pinned by sha256 in harness/sizes/sources.lock.json. LICENCES.txt carries the attribution and licence notice of each; OpenFlights routes are under the Open Database License 1.0 / Database Contents License 1.0."
+              --notes "Verified copies of the real networks of the catalogue (harness/sizes/catalogue/entries/), each pinned by sha256 in harness/sizes/catalogue/catalogue.lock.json. LICENCES.txt carries the attribution and licence notice of each; OpenFlights routes and OpenStreetMap extracts are under the Open Database License 1.0."
           fi
           have=$(gh release view sized-sources --json assets --jq '.assets[].name' || true)
           mkdir -p published
@@ -110,10 +146,10 @@ jobs:
           gh release download sized-sources -D readback
           python3 - <<'PY'
           import hashlib, json, os, sys
-          lock = json.load(open("harness/sizes/sources.lock.json"))
+          lock = json.load(open("harness/sizes/catalogue/catalogue.lock.json"))
           bad = []
           for k, v in lock.items():
-              path = os.path.join("readback", f"{k}-{v['sha256'][:16]}.raw")
+              path = os.path.join("readback", v["mirror"])
               if not os.path.isfile(path):
                   bad.append(f"{k}: not in the release")
               elif hashlib.sha256(open(path, "rb").read()).hexdigest() != v["sha256"]:

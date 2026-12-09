@@ -55,7 +55,7 @@ def pack(sha):
 def harness_tree(pack_sha=SHA, lock=LOCK):
     h = ROOT / "harness"
     tree = {}
-    for src in [*h.glob("*.py"), *(h / "sizes").glob("*.py")]:
+    for src in [*h.glob("*.py"), *(h / "sizes").rglob("*.py")]:
         tree[src.relative_to(h).as_posix()] = (src.read_bytes(), False)
     tree["sizes/gen.py"] = (tree["sizes/gen.py"][0] + b"\nSPECS = []\n", False)   # no generated fixtures
     tree["sizes/limits.yaml"] = ((h / "sizes/limits.yaml").read_bytes(), False)

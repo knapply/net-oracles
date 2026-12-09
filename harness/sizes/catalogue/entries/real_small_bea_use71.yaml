@@ -1,0 +1,94 @@
+id: real_small_bea_use71
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: US input-output use table, summary level (71 industries), 2023
+domain:
+- economic
+tier: small
+tier_history: []
+source:
+  publisher: US Bureau of Economic Analysis
+  landing_url: https://www.bea.gov/industry/input-output-accounts-data
+  version: 1997-2023 summary tables (release in the pinned archive)
+  doi: null
+  snapshot_date: null
+  files:
+  - name: AllTablesIO.zip
+    url: https://apps.bea.gov/industry/iTables%20Static%20Files/AllTablesIO.zip
+    sha256: ab316fa88157f8a96270334b1a6afa664fcf39a6c94f9c8e4ad061d930e81918
+    bytes: 16335444
+    retrieved: '2026-12-09'
+    mirror: real_small_bea_use71-ab316fa88157f8a9.raw
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
+  evidence_url: https://www.govinfo.gov/about/policies
+  evidence_quote: The intent of the section is to place in the public domain all work of the United States
+    Government
+  evidence_sha256: d9e3a2f1cb4486ab4ecc4eff640f94f9a9bb8655ca71ff00694b236e7011ad1c
+  evidence_retrieved: '2026-12-09T12:26:43Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: US Bureau of Economic Analysis, Input-Output Accounts, Use table before redefinitions,
+    producers' prices, summary level
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://www.copyright.gov/title17/92chap1.html
+derivation:
+  converter: bea_use_table
+  converter_version: 1
+  params:
+    member: IOUse_Before_Redefinitions_PRO_1997-2023_Summary.xlsx
+    sheet: '2023'
+  steps:
+  - 'nodes: the industries (columns) of the use table, by IOCode'
+  - edge commodity i -> industry j weighted by the value (millions of dollars, producers' prices) when
+    commodity i is also an industry code
+  - cells shown as '...' (suppressed) and blank cells (zero, not shown) give no edge; an explicit 0 gives
+    a zero-weight edge
+  - rows Used, Other and the totals, value-added rows and final-use columns are dropped
+  fixture_sha256: 543204c7448ae650973a4be3b9c6832f49551f060374392f40dd1ed1811b00f9
+graph:
+  nodes: 71
+  edge_rows: 3881
+  directed: true
+  weights:
+    name: value
+    type: integer
+    min: -156
+    max: 491517
+    zeros: 118
+    negatives: 1
+  layers: null
+  modes: null
+  node_attributes:
+  - name
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - dense
+  - directed
+  - heavy_tailed_weights
+  - high_clustering
+  - high_reciprocity
+  - integer_weights
+  - loops
+  - negative_weights
+  - node_attributes
+  - not_strongly_connected
+  - onemode
+  - signed
+  - size_small
+  - symmetric_nodes
+  - unsorted_ids
+  - weight_ties
+  - weighted
+  - zero_weights
+coverage_cells:
+- dense
+- loops
+- heavy_tailed_weights

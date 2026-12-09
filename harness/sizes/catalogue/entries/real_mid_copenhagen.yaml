@@ -1,0 +1,125 @@
+id: real_mid_copenhagen
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: 'Copenhagen Networks Study: calls, sms and Facebook friendships'
+domain:
+- social
+tier: mid
+tier_history: []
+source:
+  publisher: figshare (Sapiezynski et al.)
+  landing_url: https://doi.org/10.6084/m9.figshare.7267433
+  version: figshare version 1
+  doi: 10.6084/m9.figshare.7267433.v1
+  snapshot_date: null
+  files:
+  - name: calls.csv
+    url: https://ndownloader.figshare.com/files/14579972
+    sha256: a4f2078e558a482b6cc7fd2c98c9bf22d14ac9723fb764a00ead940967189c57
+    bytes: 64749
+    retrieved: '2026-12-09'
+  - name: sms.csv
+    url: https://ndownloader.figshare.com/files/14579975
+    sha256: 2262320d1ec159d8efeaa86dc4ac295f4ad04f3b40fa1d7075ccacd5068f4803
+    bytes: 368659
+    retrieved: '2026-12-09'
+  - name: fb_friends.csv
+    url: https://ndownloader.figshare.com/files/13389320
+    sha256: 825527f445776d48d095be4d81a1ce7823407c3354d2602af3a6cfae6952c74d
+    bytes: 49636
+    retrieved: '2026-12-09'
+  - name: genders.csv
+    url: https://ndownloader.figshare.com/files/13389440
+    sha256: daff3d3232518ed2c662cabae0dd492a6e705056a9bd41e2ef216e8950ba9f9f
+    bytes: 4632
+    retrieved: '2026-12-09'
+  bundle:
+    format: ustar, verbatim members in file order, mode 0644, owner 0, mtime 0
+    sha256: 67b7a511635105bfad8589b4b5aaecb22579722a4772c4034499a2c1c2026e61
+    bytes: 501760
+    mirror: real_mid_copenhagen-67b7a511635105bf.raw
+licence:
+  spdx: MIT
+  statement: MIT License (DataCite record of the figshare DOI)
+  evidence_url: https://api.datacite.org/dois/10.6084/m9.figshare.7267433
+  evidence_quote: '"rights":"MIT License"'
+  evidence_sha256: 88fbdd30baf2227e2676ccd84f25723b70d79e10397eb2caa6c1c70f7e2afd43
+  evidence_retrieved: '2026-12-09T12:26:44Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: Sapiezynski P, Stopczynski A, Lassen DD, Lehmann S. Interaction data from the Copenhagen
+    Networks Study. Scientific Data 6, 315 (2019)
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://api.figshare.com/v2/articles/7267433
+derivation:
+  converter: copenhagen
+  converter_version: 1
+  params: {}
+  steps:
+  - 'nodes: user ids, first appearance in calls, sms, fb_friends, then genders'
+  - 'calls: directed caller -> callee, layer calls, weight duration in seconds (negative or zero for missed
+    calls as published), time = timestamp'
+  - 'sms: directed sender -> recipient, layer sms, weight 1, time = timestamp'
+  - 'fb_friends: one edge per row, layer fb, weight 1, no time'
+  - 'node attribute: gender (as published)'
+  fixture_sha256: e000d1c719ff17dc45ed8868068884c11d34035129549db5eaf1529db3b260c8
+graph:
+  nodes: 844
+  edge_rows: 34362
+  directed: true
+  weights:
+    name: weight
+    type: integer
+    min: -1
+    max: 5138
+    zeros: 580
+    negatives: 366
+  layers:
+  - calls
+  - fb
+  - sms
+  modes: null
+  node_attributes:
+  - female
+  edge_attributes:
+  - time
+  id_kind: integer
+  tags:
+  - directed
+  - disconnected
+  - duplicate_rows
+  - heavy_tailed_weights
+  - integer_id_gaps
+  - integer_weights
+  - isolates
+  - loops
+  - many_components
+  - multi_edges
+  - multi_loops
+  - multiplex
+  - negative_weights
+  - node_attributes
+  - not_strongly_connected
+  - odd_ids
+  - onemode
+  - pendant_path
+  - signed
+  - size_mid
+  - symmetric_nodes
+  - temporal
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
+  - zero_weights
+coverage_cells:
+- multiplex
+- temporal
+- multi_edges
+- node_attributes
+- directed

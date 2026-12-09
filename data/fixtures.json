@@ -828,5 +828,161 @@
   "references": [
    "wulczyn2015clickstream"
   ]
+ },
+ {
+  "name": "real_mid_activsg10k",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "real",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: ACTIVSg10k synthetic power grid (western US footprint). Source: MATPOWER, https://github.com/MATPOWER/matpower. Licence: CC BY 4.0 (stated in the header of the MATPOWER case file).",
+  "references": []
+ },
+ {
+  "name": "real_mid_activsg2000",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "real",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: ACTIVSg2000 synthetic power grid (Texas footprint). Source: MATPOWER, https://github.com/MATPOWER/matpower. Licence: CC BY 4.0 (stated in the header of the MATPOWER case file).",
+  "references": []
+ },
+ {
+  "name": "real_mid_biogrid_pombe",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "none",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: BioGRID interactions of S. pombe 972h-. Source: BioGRID, https://thebiogrid.org. Licence: MIT License (BioGRID).",
+  "references": []
+ },
+ {
+  "name": "real_mid_clics3",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: CLICS3 colexification network (3 or more families). Source: CLICS, https://github.com/clics/clics3. Licence: CC BY 4.0 (CLICS3 README).",
+  "references": []
+ },
+ {
+  "name": "real_mid_commuting_counties",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: US county-to-county commuting flows, ACS 2016-2020. Source: US Census Bureau, https://www.census.gov/topics/employment/commuting/guidance/flows.html. Licence: public domain in the United States (work of the US Government, 17 U.S.C. 105).",
+  "references": []
+ },
+ {
+  "name": "real_mid_copenhagen",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: Copenhagen Networks Study: calls, sms and Facebook friendships. Source: figshare (Sapiezynski et al.), https://doi.org/10.6084/m9.figshare.7267433. Licence: MIT License (DataCite record of the figshare DOI).",
+  "references": []
+ },
+ {
+  "name": "real_mid_fem_mesh2d",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "real",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: 2D finite-element mesh, Laplace equation (SuiteSparse Norris/fv1). Source: SuiteSparse Matrix Collection, https://sparse.tamu.edu/Norris/fv1. Licence: CC BY 4.0 (SuiteSparse Matrix Collection).",
+  "references": []
+ },
+ {
+  "name": "real_mid_glottolog_full",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": true,
+  "weights": "none",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: Glottolog classification of all languoids. Source: Glottolog, https://glottolog.org. Licence: CC BY 4.0 (Glottolog CLDF metadata, dc:license).",
+  "references": []
+ },
+ {
+  "name": "real_mid_hemibrain_mb",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: Drosophila hemibrain v1.2: connectome within the mushroom body calyx (right, CA(R)). Source: Janelia FlyEM, https://www.janelia.org/project-team/flyem/hemibrain. Licence: CC BY (Janelia FlyEM hemibrain page; version not stated).",
+  "references": []
+ },
+ {
+  "name": "real_mid_house_session",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: US House roll-call votes, 118th Congress 1st session, as a signed two-mode network. Source: Office of the Clerk, US House of Representatives, https://clerk.house.gov/Votes. Licence: public domain in the United States (work of the US Government, 17 U.S.C. 105).",
+  "references": []
+ },
+ {
+  "name": "real_mid_minnesota",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "none",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: Minnesota road network (SuiteSparse Gleich/minnesota). Source: SuiteSparse Matrix Collection, https://sparse.tamu.edu/Gleich/minnesota. Licence: CC BY 4.0 (SuiteSparse Matrix Collection).",
+  "references": []
+ },
+ {
+  "name": "real_mid_string_ecoli",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: STRING v12.0 protein network of E. coli K-12 MG1655, combined score >= 400. Source: STRING, https://string-db.org. Licence: CC BY 4.0 (STRING).",
+  "references": []
  }
 ]

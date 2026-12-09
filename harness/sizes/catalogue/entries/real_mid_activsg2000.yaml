@@ -1,0 +1,87 @@
+id: real_mid_activsg2000
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: realistic_synthetic
+title: ACTIVSg2000 synthetic power grid (Texas footprint)
+domain:
+- infrastructure
+tier: mid
+tier_history: []
+source:
+  publisher: MATPOWER
+  landing_url: https://github.com/MATPOWER/matpower
+  version: MATPOWER commit b6c85b0323d2
+  doi: null
+  snapshot_date: null
+  files:
+  - name: case_ACTIVSg2000.m
+    url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg2000.m
+    sha256: 8d00618de8fd10bf35a599f59d2deebfecd0d86e28fcff73219ad7c4ebab860b
+    bytes: 659546
+    retrieved: '2026-12-09'
+    mirror: real_mid_activsg2000-8d00618de8fd10bf.raw
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (stated in the header of the MATPOWER case file)
+  evidence_url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg2000.m
+  evidence_quote: Licensed under the Creative Commons Attribution 4.0
+  evidence_sha256: 8d00618de8fd10bf35a599f59d2deebfecd0d86e28fcff73219ad7c4ebab860b
+  evidence_retrieved: '2026-12-09T12:26:42Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics
+    as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265
+    (2017); file from MATPOWER (R. D. Zimmerman, C. E. Murillo-Sanchez, R. J. Thomas)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: matpower_case
+  converter_version: 1
+  params:
+    weight: x
+  steps:
+  - as real_small_activsg200
+  fixture_sha256: d5e786b9d2e4030926cd394b7e98a5e4d31bea77ac3380eef508dfae7bc846d4
+graph:
+  nodes: 2000
+  edge_rows: 3206
+  directed: false
+  weights:
+    name: x
+    type: real
+    min: 0.0007
+    max: 0.78238
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes:
+  - area
+  - base_kv
+  - type
+  edge_attributes:
+  - status
+  id_kind: integer
+  tags:
+  - duplicate_rows
+  - fractional_weights
+  - integer_id_gaps
+  - multi_edges
+  - node_attributes
+  - odd_ids
+  - onemode
+  - pendant_path
+  - size_mid
+  - sparse
+  - star
+  - symmetric_nodes
+  - undirected
+  - weight_ties
+  - weighted
+coverage_cells:
+- multi_edges
+- integer_id_gaps
+- odd_ids
+- fractional_weights

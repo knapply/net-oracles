@@ -1,0 +1,96 @@
+id: real_mid_clics3
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: CLICS3 colexification network (3 or more families)
+domain:
+- linguistic
+tier: mid
+tier_history: []
+source:
+  publisher: CLICS
+  landing_url: https://github.com/clics/clics3
+  version: clics3 repository, commit 19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf
+  doi: null
+  snapshot_date: null
+  files:
+  - name: clics3-network.gml.zip
+    url: https://raw.githubusercontent.com/clics/clics3/19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf/clics3-network.gml.zip
+    sha256: c4b2069b65a06ada8513ee107e398ca41d0f56ba00fa77919755e80a236ccf7d
+    bytes: 12181049
+    retrieved: '2026-12-09'
+    mirror: real_mid_clics3-c4b2069b65a06ada.raw
+licence:
+  spdx: CC-BY-4.0
+  statement: CC BY 4.0 (CLICS3 README)
+  evidence_url: https://raw.githubusercontent.com/clics/clics3/19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf/README.md
+  evidence_quote: This data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  evidence_sha256: 55215d61e364aa86e23a332e80de21ca25469c0c9d2594634869852259543965
+  evidence_retrieved: '2026-12-09T12:26:43Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: Rzymski C, Tresoldi T et al. The Database of Cross-Linguistic Colexifications. Scientific
+    Data 7, 13 (2020)
+  citation_keys: []
+  notices: []
+derivation:
+  converter: clics_gml
+  converter_version: 1
+  params:
+    weight: FamilyWeight
+  steps:
+  - the GML graph of the archive; nodes in file order with ids as the concept ids (`ID`)
+  - one undirected edge per GML edge, weight = FamilyWeight; WordWeight and LanguageWeight kept as edge
+    columns
+  - 'node attributes: Gloss, Semanticfield, Category'
+  fixture_sha256: 8024371cae20742042e75880f480ef5f8ba4274c568f070af496c71552fd6753
+graph:
+  nodes: 2919
+  edge_rows: 4228
+  directed: false
+  weights:
+    name: FamilyWeight
+    type: integer
+    min: 3
+    max: 59
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes:
+  - Category
+  - Gloss
+  - Semanticfield
+  edge_attributes:
+  - LanguageWeight
+  - WordWeight
+  id_kind: integer
+  tags:
+  - cycle_component
+  - disconnected
+  - heavy_tailed_degree
+  - integer_id_gaps
+  - integer_weights
+  - isolates
+  - many_components
+  - node_attributes
+  - odd_ids
+  - onemode
+  - pairs
+  - pendant_path
+  - size_mid
+  - sparse
+  - symmetric_nodes
+  - tiny_components
+  - undirected
+  - unicode_labels
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
+coverage_cells:
+- integer_weights
+- weight_ties
+- node_attributes

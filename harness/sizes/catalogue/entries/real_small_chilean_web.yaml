@@ -1,0 +1,69 @@
+id: real_small_chilean_web
+variant: v1
+status: excluded
+judged: never
+reference: oracle
+origin: real
+title: Chilean intertidal multiplex ecological network (trophic and non-trophic)
+domain:
+- ecological
+tier: small
+tier_history: []
+source:
+  publisher: Dryad
+  landing_url: https://doi.org/10.5061/dryad.b4vg0
+  version: Dryad version 2
+  doi: 10.5061/dryad.b4vg0
+  snapshot_date: null
+  files:
+  - name: chilean_TI.txt
+    url: https://datadryad.org/downloads/file_stream/102797
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: chilean_NTIpos.txt
+    url: https://datadryad.org/downloads/file_stream/102798
+    sha256: null
+    bytes: null
+    retrieved: null
+  - name: chilean_NTIneg.txt
+    url: https://datadryad.org/downloads/file_stream/102800
+    sha256: null
+    bytes: null
+    retrieved: null
+licence:
+  spdx: CC0-1.0
+  statement: CC0 1.0 (Dryad publishes every dataset under CC0)
+  evidence_url: https://datadryad.org/stash/reuse
+  evidence_quote: All datasets on Dryad are published under the CC0 (Creative Commons Zero) Public Domain
+    Dedication.
+  evidence_sha256: e42803dab51c366cbf1dee07a4c4d01811a2bb43dc318c06b5ee9bf64b3a9f40
+  evidence_retrieved: '2026-12-09T12:31:54Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: 'Kéfi S, Miele V, Wieters EA, Navarrete SA, Berlow EL (2016) How structured is the entangled
+    bank? PLoS Biology 14(8): e1002527; data: Dryad doi:10.5061/dryad.b4vg0'
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.b4vg0
+derivation:
+  converter: chilean_multiplex
+  converter_version: null
+  params: {}
+  steps:
+  - three 106 x 106 interaction matrices (trophic, positive non-trophic, negative non-trophic), rows to
+    columns
+  - one directed edge per nonzero cell, with layer TI, NTIpos or NTIneg; weight +1 for TI and NTIpos,
+    -1 for NTIneg
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- multiplex
+- signed
+- negative_weights
+- dense
+- multi_edges
+exclusion_reason: 'the licence is confirmed (CC0, Dryad), but Dryad serves the files only to authenticated
+  clients: HTTP 401 from /api/v2/files/<id>/download and HTTP 403 from /downloads/file_stream/<id> to
+  a hosted runner on 2026-12-09, so no unattended workflow can fetch and pin them'

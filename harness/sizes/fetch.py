@@ -24,6 +24,12 @@ network this script
      (the lock entry's name) and `source_sha256` (the file's hash), which the
      judge's sized admission checks against the lock).
 
+`--small --sources DIR [--out DIR2]` writes the small-tier fixtures (DIR2/<id>/, default
+fixtures/) of the pinned small catalogue entries from their verified mirror units in DIR;
+`--check-small --sources DIR` compares the committed ones with that build (fixture_sha256 is
+checked on the way). A fixture enters the committed corpus only when the manifests and the
+oracle scripts take it (admission); entries not committed are listed, not checked.
+
 `--sources DIR` builds the fixtures from verified files in DIR only (named
 as the release assets, NAME-<first 16 hex of the sha256>.raw), never from the
 network; a file whose hash differs from the lock is refused (build_pinned).
@@ -62,10 +68,16 @@ def real_meta(s: dict, sha: str) -> dict:
 
 
 def write_real(s: dict, data: bytes, sha: str, out: Path, gen):
-    labels, edges, weights, directed = PARSERS[s["kind"]](data, s)
+    types = None
+    if s["kind"] in catalogue.LEGACY:
+        labels, edges, weights, directed = PARSERS[s["kind"]](data, s)
+    else:
+        g = catalogue.network(s, data)
+        labels, edges, directed, types = g.ids, g.edges, g.directed, g.types
+        weights = [float(x) for x in g.weights] if g.weights is not None else None
     n = len(labels)
     source = f"{s['description']} ({s['url']}); licence: {s['licence']}; cite: {s['cite']}"
-    meta = gen.write_fixture(out, s["name"], s["tier"], n, edges, directed, weights, None, source,
+    meta = gen.write_fixture(out, s["name"], s["tier"], n, edges, directed, weights, types, source,
                              real_meta(s, sha))
     return meta, n, edges, weights, directed
 
@@ -155,6 +167,110 @@ def ensure(want: list[str], out: Path, only: list[str] | None, verbose: bool) ->
     return names
 
 
+# ------------------------------------------------------------------ small real networks
+
+def small_fixture(e: dict, data: bytes) -> dict[str, bytes]:
+    """The files of the small-tier fixture of catalogue entry `e` (edges.csv, meta.json, in the
+    format of fixtures/), built from the bytes of its mirror unit, which must be its pin."""
+    import csv as _csv
+    import io as _io
+    from common import structure_tags
+    from catalogue import bundle, readers
+    from catalogue.graph import fixture_sha256
+    from catalogue.schema import source_unit
+    unit = source_unit(e)
+    if hashlib.sha256(data).hexdigest() != unit["sha256"] or len(data) != unit["bytes"]:
+        raise RuntimeError(f"{e['id']}: not the pinned mirror unit")
+    files = bundle.unpack(e["source"]["files"], data)
+    der = e["derivation"]
+    g = readers.read(der["converter"], files, der.get("params") or {})
+    fx = fixture_sha256(g)
+    if fx != der["fixture_sha256"]:
+        raise RuntimeError(f"{e['id']}: fixture_sha256 {fx} is not the entry's {der['fixture_sha256']}")
+    w = [float(x) for x in g.weights] if g.weights is not None else None
+    buf = _io.StringIO()
+    wr = _csv.writer(buf, lineterminator="\n")
+    wr.writerow(["from", "to"] + (["weight"] if w is not None else []))
+    for k, (a, b) in enumerate(g.edges):
+        wr.writerow([a, b] + ([repr(w[k])] if w is not None else []))
+    tags = structure_tags(g.n, g.edges, g.directed, w, g.types)
+    lic = e["licence"]
+    source = (f"{e['title']}; {lic['attribution']}; licence: {lic['statement']}"
+              + (f"; {' '.join(lic['notices'])}" if lic.get("notices") else "")
+              + f"; built from {', '.join(f['url'] for f in e['source']['files'][:1])}"
+              + (f" and {len(e['source']['files']) - 1} more files" if len(e["source"]["files"]) > 1 else "")
+              + f" (catalogue {e['id']}@{e['variant']})")
+    meta = {"n": g.n, "directed": g.directed, "weighted": w is not None, "tags": sorted(tags), "source": source}
+    if g.types is not None:
+        meta["type"] = g.types
+    meta.update({"catalogue": f"{e['id']}@{e['variant']}", "fixture_sha256": fx, "licence": lic["spdx"],
+                 "source_sha256": unit["sha256"]})
+    return {"edges.csv": buf.getvalue().encode(), "meta.json": (json.dumps(meta, indent=2) + "\n").encode()}
+
+
+# Licences whose data may sit in this repository's committed fixtures under its own LICENSE
+# (all rights reserved): no copyright, or waived. CC BY forbids adding restrictions on the
+# material and ODbL requires derived databases under the ODbL, so a fixture under either (or any
+# other licence) is held back until the repository states other terms for it.
+COMMITTABLE = {"CC0-1.0", "LicenseRef-Public-Domain", "LicenseRef-US-Government-Work"}
+
+
+def small_entries(held: list | None = None) -> list[dict]:
+    from catalogue import entries as E
+    from catalogue.views import pinned
+    out = []
+    for e in E.load_all():
+        if e["tier"] == "small" and pinned(e):
+            if e["licence"]["spdx"] in COMMITTABLE:
+                out.append(e)
+            elif held is not None:
+                held.append(e)
+    return out
+
+
+def build_small(src: Path, out: Path, check: bool) -> int:
+    """Write (or, with check, compare) the small-tier fixtures of the pinned small catalogue
+    entries from their mirror units in `src`. Returns the number of problems."""
+    from catalogue import entries as E
+    from catalogue.schema import source_unit
+    bad = 0
+    held: list[dict] = []
+    for e in small_entries(held):
+        if check and not (out / e["id"]).exists():
+            # admission to the small corpus is a separate step (the manifests' undefined_on lists
+            # and the oracle scripts must take the fixture): an entry not in `out` is not checked
+            print(f"  {e['id']}: not in {out} (not admitted to the corpus)")
+            continue
+        f = src / E.mirror_name(e["id"], source_unit(e)["sha256"])
+        if not f.is_file():
+            print(f"  {e['id']}: no {f.name} in {src}")
+            bad += 1
+            continue
+        try:
+            parts = small_fixture(e, f.read_bytes())
+        except RuntimeError as exc:
+            print(f"  {e['id']}: {exc}")
+            bad += 1
+            continue
+        d = out / e["id"]
+        for name, data in parts.items():
+            if check:
+                if not (d / name).is_file() or (d / name).read_bytes() != data:
+                    print(f"  {e['id']}/{name}: differs from the build from its pinned source")
+                    bad += 1
+            else:
+                d.mkdir(parents=True, exist_ok=True)
+                (d / name).write_bytes(data)
+        print(f"  {e['id']}: {'checked' if check else 'written'}")
+    for e in held:
+        print(f"  {e['id']}: held back, licence {e['licence']['spdx']} is not one the repository's "
+              f"LICENSE can carry (COMMITTABLE)")
+        if (out / e["id"]).exists():
+            print(f"  {e['id']}: {out / e['id']} exists and must not be committed")
+            bad += 1
+    return bad
+
+
 def survey() -> int:
     """Edge counts of the clickstream candidates for several click floors,
     to choose `min_clicks` for sources.yaml."""
@@ -176,6 +292,10 @@ def main() -> int:
         return 0
     if "--survey" in args:
         return survey()
+    if "--small" in args or "--check-small" in args:
+        src = Path(args[args.index("--sources") + 1])
+        out = Path(args[args.index("--out") + 1]) if "--out" in args else HARNESS / "fixtures"
+        return 1 if build_small(src, out, "--check-small" in args) else 0
     import gen
     if "--licences-out" in args:
         i = args.index("--licences-out")

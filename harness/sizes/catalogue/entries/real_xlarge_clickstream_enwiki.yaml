@@ -1,0 +1,41 @@
+id: real_xlarge_clickstream_enwiki
+variant: v1
+status: adopted
+judged: after_lock
+reference: regression
+origin: real
+title: Wikimedia Clickstream, English Wikipedia
+domain:
+- information
+tier: xlarge
+tier_history: []
+source:
+  publisher: Wikimedia Foundation
+  landing_url: https://dumps.wikimedia.org/other/clickstream/
+  version: null
+  doi: null
+  snapshot_date: null
+  files: []
+licence:
+  spdx: CC0-1.0
+  statement: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
+  evidence_url: https://dumps.wikimedia.org/other/clickstream/readme.html
+  evidence_quote: All Analytics datasets are available under the Creative Commons CC0 dedication
+  evidence_sha256: 80b8676c0dbcfbc605986dea4567388ef9f6bdb5ec9f1fa89d8b90796126db09
+  evidence_retrieved: '2026-12-09T12:26:37Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: Wikimedia Foundation, Clickstream dataset
+  citation_keys: []
+  notices: []
+derivation:
+  converter: clickstream
+  converter_version: null
+  params: {}
+  steps: []
+  fixture_sha256: null
+graph: null
+coverage_cells:
+- weight_sum_ge_2p31
+- hub_ge_65536
+notes: month chosen when the xlarge tier is built

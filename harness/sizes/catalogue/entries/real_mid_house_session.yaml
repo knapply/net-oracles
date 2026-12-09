@@ -1,0 +1,3716 @@
+id: real_mid_house_session
+variant: v1
+status: adopted
+judged: now
+reference: oracle
+origin: real
+title: US House roll-call votes, 118th Congress 1st session, as a signed two-mode network
+domain:
+- political
+- social
+tier: mid
+tier_history: []
+source:
+  publisher: Office of the Clerk, US House of Representatives
+  landing_url: https://clerk.house.gov/Votes
+  version: 2023, roll calls 1-724
+  doi: null
+  snapshot_date: null
+  files:
+  - name: roll001.xml
+    url: https://clerk.house.gov/evs/2023/roll001.xml
+    sha256: d5600044c18f39e9d263b336b8bc88210773dac127b5529903041dfd8191b812
+    bytes: 96454
+    retrieved: '2026-12-09'
+  - name: roll002.xml
+    url: https://clerk.house.gov/evs/2023/roll002.xml
+    sha256: 51893c30688edf2d19676af86f53444f90fedb3e13674847953a5d840a20650e
+    bytes: 96610
+    retrieved: '2026-12-09'
+  - name: roll003.xml
+    url: https://clerk.house.gov/evs/2023/roll003.xml
+    sha256: 68a8efd081581417909e2c3a37c670c4e38101a1192f1a45fcd4e3174dd554e5
+    bytes: 96045
+    retrieved: '2026-12-09'
+  - name: roll004.xml
+    url: https://clerk.house.gov/evs/2023/roll004.xml
+    sha256: 08942d01a9d4b331de2701d96d4c56f9aab6d3f27ea752fb3d0a555fcd02e83b
+    bytes: 96043
+    retrieved: '2026-12-09'
+  - name: roll005.xml
+    url: https://clerk.house.gov/evs/2023/roll005.xml
+    sha256: 1a6a718e073e13961a06fa98a9ef95612ba0ac693e30dc9eaeaa166bedc3da9c
+    bytes: 96063
+    retrieved: '2026-12-09'
+  - name: roll006.xml
+    url: https://clerk.house.gov/evs/2023/roll006.xml
+    sha256: 1680cd1a8e984f080f151bea6536b0db2a67d9989137dd81b9ce0757820acc65
+    bytes: 96063
+    retrieved: '2026-12-09'
+  - name: roll007.xml
+    url: https://clerk.house.gov/evs/2023/roll007.xml
+    sha256: b6a4ee2b31c68ae0aac9cf73f60b47fcba44c780687e03f2037acf6c879b72c1
+    bytes: 96063
+    retrieved: '2026-12-09'
+  - name: roll008.xml
+    url: https://clerk.house.gov/evs/2023/roll008.xml
+    sha256: 30eea85cc754b74f430447f33984e9c662de4646eb2a43184212c531979dc56a
+    bytes: 94538
+    retrieved: '2026-12-09'
+  - name: roll009.xml
+    url: https://clerk.house.gov/evs/2023/roll009.xml
+    sha256: 8e8a67ecb0cd6e0ffcf40449323e6b216f6c06531873a821f73f93f95e0527c1
+    bytes: 96224
+    retrieved: '2026-12-09'
+  - name: roll010.xml
+    url: https://clerk.house.gov/evs/2023/roll010.xml
+    sha256: 47f616b89d611bd04587c1156c2d37b81e7a2d8b7913199b25e2e154ecead72a
+    bytes: 96361
+    retrieved: '2026-12-09'
+  - name: roll011.xml
+    url: https://clerk.house.gov/evs/2023/roll011.xml
+    sha256: a00c7a4f79a2db0f65e41845f4a32f496d5109053b0f9d5f94ea7e2f767a0e00
+    bytes: 96199
+    retrieved: '2026-12-09'
+  - name: roll012.xml
+    url: https://clerk.house.gov/evs/2023/roll012.xml
+    sha256: ba0fe57b33d332f158df9bc5a6c1d5a9a7edf4fd5c2e9928929193ca79376005
+    bytes: 96187
+    retrieved: '2026-12-09'
+  - name: roll013.xml
+    url: https://clerk.house.gov/evs/2023/roll013.xml
+    sha256: 8e774e5125f5739c712c99a85bf80d5ab27bbd5dd042b4adc630d5c538e1cf64
+    bytes: 96348
+    retrieved: '2026-12-09'
+  - name: roll014.xml
+    url: https://clerk.house.gov/evs/2023/roll014.xml
+    sha256: ecf2c40acec7332b5aae60baabfa8d9312b3ae75abda18809372b7f5306d19da
+    bytes: 94525
+    retrieved: '2026-12-09'
+  - name: roll015.xml
+    url: https://clerk.house.gov/evs/2023/roll015.xml
+    sha256: 6b342fef8dc4f63613a786594797921b7d9e68406a32371489434b6c321ed9f7
+    bytes: 96211
+    retrieved: '2026-12-09'
+  - name: roll016.xml
+    url: https://clerk.house.gov/evs/2023/roll016.xml
+    sha256: c11b6c6984423522730b6d969ad2befb68324977d7ea203ec1f7f013fc23acd5
+    bytes: 96075
+    retrieved: '2026-12-09'
+  - name: roll017.xml
+    url: https://clerk.house.gov/evs/2023/roll017.xml
+    sha256: d2ae8a4abf36098020392fc4570e08f7df42499898dae13f2032a1fbfb4863ad
+    bytes: 94525
+    retrieved: '2026-12-09'
+  - name: roll018.xml
+    url: https://clerk.house.gov/evs/2023/roll018.xml
+    sha256: fb61c0bfb90e52ce4694c88d72e4c22a9af14af3f97bd9c067067d326cafb1f5
+    bytes: 96215
+    retrieved: '2026-12-09'
+  - name: roll019.xml
+    url: https://clerk.house.gov/evs/2023/roll019.xml
+    sha256: 6d4b11b9009399ac6572ded2f21ef483dd727499937b67fc96505337b4968e84
+    bytes: 94513
+    retrieved: '2026-12-09'
+  - name: roll020.xml
+    url: https://clerk.house.gov/evs/2023/roll020.xml
+    sha256: d7ef0c71b1ad1625f96cb686392fae69f875408998a90d52a4066c5a5b97a628
+    bytes: 95934
+    retrieved: '2026-12-09'
+  - name: roll021.xml
+    url: https://clerk.house.gov/evs/2023/roll021.xml
+    sha256: 62facfbf81e3f4a546b52e4509295811a0ed85aa632fa1c8021bb40029798dcf
+    bytes: 94763
+    retrieved: '2026-12-09'
+  - name: roll022.xml
+    url: https://clerk.house.gov/evs/2023/roll022.xml
+    sha256: 969ca53387af8ac6043bc52d7952b4b03c6b73d47bc8ed99749f32c18776b9fc
+    bytes: 94649
+    retrieved: '2026-12-09'
+  - name: roll023.xml
+    url: https://clerk.house.gov/evs/2023/roll023.xml
+    sha256: f1b2282c430fecebb7ced272c51466f20d6ae2b3e3a07741abd4653290a743df
+    bytes: 94638
+    retrieved: '2026-12-09'
+  - name: roll024.xml
+    url: https://clerk.house.gov/evs/2023/roll024.xml
+    sha256: e1e27707575bfdee25c84ed59834b22a424d5079012c6226a8d1b946155c4a75
+    bytes: 94592
+    retrieved: '2026-12-09'
+  - name: roll025.xml
+    url: https://clerk.house.gov/evs/2023/roll025.xml
+    sha256: e97c18e17118fff6950abdf3e6115dfa95ae820f6ddb25dcbddd36d149f50bed
+    bytes: 94567
+    retrieved: '2026-12-09'
+  - name: roll026.xml
+    url: https://clerk.house.gov/evs/2023/roll026.xml
+    sha256: 9f3ed677a999fb398b90e028e48d3496810dcfd627446972576d4c5c23f8c315
+    bytes: 94667
+    retrieved: '2026-12-09'
+  - name: roll027.xml
+    url: https://clerk.house.gov/evs/2023/roll027.xml
+    sha256: 510b1372b5a4ce2fbb189e2e3af4e719a87d4a846725e710be2f21e3dfffde8f
+    bytes: 94687
+    retrieved: '2026-12-09'
+  - name: roll028.xml
+    url: https://clerk.house.gov/evs/2023/roll028.xml
+    sha256: 0d52866eb2f9b9fb0cc4f2ddc19d997bb627100aebb6c7f34f6ca5df23817ce1
+    bytes: 94574
+    retrieved: '2026-12-09'
+  - name: roll029.xml
+    url: https://clerk.house.gov/evs/2023/roll029.xml
+    sha256: 2e3d90f46f1e844f5b40504a0b2d68f22b0e451a15c9481d650ca81c1472ec06
+    bytes: 94567
+    retrieved: '2026-12-09'
+  - name: roll030.xml
+    url: https://clerk.house.gov/evs/2023/roll030.xml
+    sha256: c561209a239ca22ad82808bd26faa967c23326a3cc5cccbefcc09a4c0e089d94
+    bytes: 94650
+    retrieved: '2026-12-09'
+  - name: roll031.xml
+    url: https://clerk.house.gov/evs/2023/roll031.xml
+    sha256: 97bb3b2f04bfe81ff1611b8f5d3abb52e8a8e3dd7ab539f0c1268e0bffbb146f
+    bytes: 94606
+    retrieved: '2026-12-09'
+  - name: roll032.xml
+    url: https://clerk.house.gov/evs/2023/roll032.xml
+    sha256: f4acacbd1c219f709759ee386426a59ed2df0fb1a5b2f08da83c6bde20c5b5fb
+    bytes: 94642
+    retrieved: '2026-12-09'
+  - name: roll033.xml
+    url: https://clerk.house.gov/evs/2023/roll033.xml
+    sha256: 75853b6118b76136a26e65907515b69bcc733dc84aea2b054e747b870cf8503c
+    bytes: 94658
+    retrieved: '2026-12-09'
+  - name: roll034.xml
+    url: https://clerk.house.gov/evs/2023/roll034.xml
+    sha256: a45b66dd4651bb29af9fff5200a5b1d4e6503f64e8fc8ca1df72fd9a4a337627
+    bytes: 94605
+    retrieved: '2026-12-09'
+  - name: roll035.xml
+    url: https://clerk.house.gov/evs/2023/roll035.xml
+    sha256: e4b144a1cd0d391cb531ef930683562a06547fbc5cc66ff6e81df1243806e53b
+    bytes: 94631
+    retrieved: '2026-12-09'
+  - name: roll036.xml
+    url: https://clerk.house.gov/evs/2023/roll036.xml
+    sha256: 181a567533572a92b47d538a40fc108659fa02a69c84c3617a86694ac10d6c71
+    bytes: 94857
+    retrieved: '2026-12-09'
+  - name: roll037.xml
+    url: https://clerk.house.gov/evs/2023/roll037.xml
+    sha256: 6137394c39c738f0c7620645c41afd46d8c383df9e994050287663b76ac584c1
+    bytes: 95830
+    retrieved: '2026-12-09'
+  - name: roll038.xml
+    url: https://clerk.house.gov/evs/2023/roll038.xml
+    sha256: 3abaf0ef2f8eee927da6884ba584cabd8b49286b57683c192839c587741ed9ab
+    bytes: 95798
+    retrieved: '2026-12-09'
+  - name: roll039.xml
+    url: https://clerk.house.gov/evs/2023/roll039.xml
+    sha256: da47783dd223f45659d6ce651965cab410107269131e2d56f2a03fc5dfd41c0d
+    bytes: 95772
+    retrieved: '2026-12-09'
+  - name: roll040.xml
+    url: https://clerk.house.gov/evs/2023/roll040.xml
+    sha256: ec53c8795fcae4d0099d2b09057d3886af6a2e4fb4c63b392d40421da96df6bf
+    bytes: 95778
+    retrieved: '2026-12-09'
+  - name: roll041.xml
+    url: https://clerk.house.gov/evs/2023/roll041.xml
+    sha256: 55589da81a1dabdfa57f8c4e01bf4ca7013cace93ea97cf1fcb1e63303bf3924
+    bytes: 95755
+    retrieved: '2026-12-09'
+  - name: roll042.xml
+    url: https://clerk.house.gov/evs/2023/roll042.xml
+    sha256: e002e9a90003864aba5a043c7ec197c7df3391af0a334424f741904d4407d98c
+    bytes: 95362
+    retrieved: '2026-12-09'
+  - name: roll043.xml
+    url: https://clerk.house.gov/evs/2023/roll043.xml
+    sha256: 5d5c1b76217b1192efcf6a5698f5f9ca35224a12d6904f00bc6da43643ad6c09
+    bytes: 95569
+    retrieved: '2026-12-09'
+  - name: roll044.xml
+    url: https://clerk.house.gov/evs/2023/roll044.xml
+    sha256: 9ed690e0812eca820d657988e8b252504d72578e9e8e6f1b0fe2294a85e9f983
+    bytes: 95575
+    retrieved: '2026-12-09'
+  - name: roll045.xml
+    url: https://clerk.house.gov/evs/2023/roll045.xml
+    sha256: 1a724dca6f07362bdcd88a1f64e8958acf990d8809113cf1459138bf9c736455
+    bytes: 95576
+    retrieved: '2026-12-09'
+  - name: roll046.xml
+    url: https://clerk.house.gov/evs/2023/roll046.xml
+    sha256: 6c52dc5a159152e21ca96b5001ef0903c2218c27d21dcca7314b709d84fe737f
+    bytes: 95582
+    retrieved: '2026-12-09'
+  - name: roll047.xml
+    url: https://clerk.house.gov/evs/2023/roll047.xml
+    sha256: fff7736a1de1744df396db9ced41a72aa1e337e4c90c8aba5a389da8361252fd
+    bytes: 95575
+    retrieved: '2026-12-09'
+  - name: roll048.xml
+    url: https://clerk.house.gov/evs/2023/roll048.xml
+    sha256: adc8a3081e966f08202d6aca6c9ea382cb681f29b51253e5f5a789c6ce58f76c
+    bytes: 95575
+    retrieved: '2026-12-09'
+  - name: roll049.xml
+    url: https://clerk.house.gov/evs/2023/roll049.xml
+    sha256: 74cd035795a1936e614a2092cafc452e283bbcfb02b99a82ca376fede9a1719d
+    bytes: 95573
+    retrieved: '2026-12-09'
+  - name: roll050.xml
+    url: https://clerk.house.gov/evs/2023/roll050.xml
+    sha256: b677a7f2f7b91805f9a89a5cd47d8f0184c8233faff74028c7849da787b60d2e
+    bytes: 95566
+    retrieved: '2026-12-09'
+  - name: roll051.xml
+    url: https://clerk.house.gov/evs/2023/roll051.xml
+    sha256: 410e47d8d7e7ebc239c3840e7a67d512b2f32e185a1fa17bded5d5248048f497
+    bytes: 95562
+    retrieved: '2026-12-09'
+  - name: roll052.xml
+    url: https://clerk.house.gov/evs/2023/roll052.xml
+    sha256: 272b784cb0340709d543aa8427d9c587bb8c62d23c099084304e21916a1b6ee6
+    bytes: 95565
+    retrieved: '2026-12-09'
+  - name: roll053.xml
+    url: https://clerk.house.gov/evs/2023/roll053.xml
+    sha256: 9dac9edb2e5d548a787693a042b3548c880421e109c12f01b7b5ccd22d72fc82
+    bytes: 95565
+    retrieved: '2026-12-09'
+  - name: roll054.xml
+    url: https://clerk.house.gov/evs/2023/roll054.xml
+    sha256: 20b3c802e29661a2fda6440215dc4b93e5940030c7fcde9beb7229b782114328
+    bytes: 95550
+    retrieved: '2026-12-09'
+  - name: roll055.xml
+    url: https://clerk.house.gov/evs/2023/roll055.xml
+    sha256: 67cb1948cfca2b8733d9dee57c5052eb9562a29629401f807fbe8eefe726ec05
+    bytes: 95564
+    retrieved: '2026-12-09'
+  - name: roll056.xml
+    url: https://clerk.house.gov/evs/2023/roll056.xml
+    sha256: bcc1527ff775d65b4ee3d56676cb750c84aab9839d8378301cc28356298c6f8f
+    bytes: 95557
+    retrieved: '2026-12-09'
+  - name: roll057.xml
+    url: https://clerk.house.gov/evs/2023/roll057.xml
+    sha256: 06f626d586aa37ba7372d8af3da9a0fc027426661f040b056b487f5d92f732c6
+    bytes: 95779
+    retrieved: '2026-12-09'
+  - name: roll058.xml
+    url: https://clerk.house.gov/evs/2023/roll058.xml
+    sha256: 58fb18168cffb9639461169a6e752412f0938dfd3ed07a2868b96d6907cd0899
+    bytes: 95794
+    retrieved: '2026-12-09'
+  - name: roll059.xml
+    url: https://clerk.house.gov/evs/2023/roll059.xml
+    sha256: 23ab7a8ad650466c7a82557d4b5e172d4125f486e5d615a0ed39ea43d72bf20c
+    bytes: 95560
+    retrieved: '2026-12-09'
+  - name: roll060.xml
+    url: https://clerk.house.gov/evs/2023/roll060.xml
+    sha256: 9f9cbb4fa5a02b7b6184f1914ea9fc88d98d77ca64be8bf9c6851a8a31e58bb3
+    bytes: 95585
+    retrieved: '2026-12-09'
+  - name: roll061.xml
+    url: https://clerk.house.gov/evs/2023/roll061.xml
+    sha256: 17701bb0ce75fd1c8fd3ad54b55acbce44830054610695008c0dbd4613d086bc
+    bytes: 95574
+    retrieved: '2026-12-09'
+  - name: roll062.xml
+    url: https://clerk.house.gov/evs/2023/roll062.xml
+    sha256: 21816d1d0e2ce26688b51cab77935337ed2c8b03adcb90ec57db08bcdc8eff4e
+    bytes: 95597
+    retrieved: '2026-12-09'
+  - name: roll063.xml
+    url: https://clerk.house.gov/evs/2023/roll063.xml
+    sha256: e8c51d11d686bab191d16e563447519c7bd9982e953fb0e8cec1d9e48d2fea92
+    bytes: 95833
+    retrieved: '2026-12-09'
+  - name: roll064.xml
+    url: https://clerk.house.gov/evs/2023/roll064.xml
+    sha256: 78021a56a9fa0070e43ad2f865d8d5c3263cebdab17101fed4d54d0ad5597538
+    bytes: 95849
+    retrieved: '2026-12-09'
+  - name: roll065.xml
+    url: https://clerk.house.gov/evs/2023/roll065.xml
+    sha256: f2db95a79d951745b8bc68793a3f0763e55720bec7818554780248e6879364a9
+    bytes: 95830
+    retrieved: '2026-12-09'
+  - name: roll066.xml
+    url: https://clerk.house.gov/evs/2023/roll066.xml
+    sha256: b43f42ab099ae26dd689abe226879dccc835cd0f2f6ed886e951ec4abcf37b45
+    bytes: 95839
+    retrieved: '2026-12-09'
+  - name: roll067.xml
+    url: https://clerk.house.gov/evs/2023/roll067.xml
+    sha256: 214b0fb19daefb8b15c0c98442b88a9b6e88dd58b437b3e30b4b7622f07c8895
+    bytes: 95572
+    retrieved: '2026-12-09'
+  - name: roll068.xml
+    url: https://clerk.house.gov/evs/2023/roll068.xml
+    sha256: e42c91bdc361d3d1474dfe14757e1e3cdc3b418cac5dc76c7487ecea34ec2149
+    bytes: 95643
+    retrieved: '2026-12-09'
+  - name: roll069.xml
+    url: https://clerk.house.gov/evs/2023/roll069.xml
+    sha256: 451c175387de12ef788958572b7320285ca61a484e6b15aa71b6ccb78ce8fe3b
+    bytes: 95592
+    retrieved: '2026-12-09'
+  - name: roll070.xml
+    url: https://clerk.house.gov/evs/2023/roll070.xml
+    sha256: 91ac005b780aa1eff59e5fb6e4bb40d6ddce083ba292fa5290df015e3edc4158
+    bytes: 95584
+    retrieved: '2026-12-09'
+  - name: roll071.xml
+    url: https://clerk.house.gov/evs/2023/roll071.xml
+    sha256: 3c0c0ecd98ffe91b15ce53aed2a74da9b8100ea3f0365805d9af080b5cffac7a
+    bytes: 95602
+    retrieved: '2026-12-09'
+  - name: roll072.xml
+    url: https://clerk.house.gov/evs/2023/roll072.xml
+    sha256: 040bb36f7e78b01bd49422397092119effebc9a967b5a12ab6bb536f0c583f47
+    bytes: 95584
+    retrieved: '2026-12-09'
+  - name: roll073.xml
+    url: https://clerk.house.gov/evs/2023/roll073.xml
+    sha256: 03969c410c3e253ac7a63e0e5285596883c17416da5cf15c829719d6a84b7e41
+    bytes: 95568
+    retrieved: '2026-12-09'
+  - name: roll074.xml
+    url: https://clerk.house.gov/evs/2023/roll074.xml
+    sha256: 223c1d4b465c26e53138fdfde1c4c540d3918ab3b7cc62d46f876629b1a0eb61
+    bytes: 95613
+    retrieved: '2026-12-09'
+  - name: roll075.xml
+    url: https://clerk.house.gov/evs/2023/roll075.xml
+    sha256: a73e81ea4495b5cb74d5c89fc59bfc8d884ccbfcb9622795159176e9dab54a17
+    bytes: 95577
+    retrieved: '2026-12-09'
+  - name: roll076.xml
+    url: https://clerk.house.gov/evs/2023/roll076.xml
+    sha256: efed891074b42f5c3fe773438bc49ed4378c353b99614a0db6371f1828eae67f
+    bytes: 95614
+    retrieved: '2026-12-09'
+  - name: roll077.xml
+    url: https://clerk.house.gov/evs/2023/roll077.xml
+    sha256: 8e5c5a837cb06494a9ecef5a0dd744c6571aa66f5f301f5512d2f2962439ed1b
+    bytes: 95594
+    retrieved: '2026-12-09'
+  - name: roll078.xml
+    url: https://clerk.house.gov/evs/2023/roll078.xml
+    sha256: 20b357f9492960536caee8369b2bf2c67a4b21b8473986a1e4f6359000e016a3
+    bytes: 95587
+    retrieved: '2026-12-09'
+  - name: roll079.xml
+    url: https://clerk.house.gov/evs/2023/roll079.xml
+    sha256: 6a3b8b46da3bb0d5a3d7ed5c09d8abb4685167e0989caae3910881610ce90033
+    bytes: 95553
+    retrieved: '2026-12-09'
+  - name: roll080.xml
+    url: https://clerk.house.gov/evs/2023/roll080.xml
+    sha256: 7590c31c77edc5322c34612cb0f4f55592b67a62ca1ffc0404a5fdbf8dcca7bf
+    bytes: 95592
+    retrieved: '2026-12-09'
+  - name: roll081.xml
+    url: https://clerk.house.gov/evs/2023/roll081.xml
+    sha256: 868e7af67367944acd1cb1b5cce48343b63f80fb17f39e41bd3f7b1a51fd2507
+    bytes: 95584
+    retrieved: '2026-12-09'
+  - name: roll082.xml
+    url: https://clerk.house.gov/evs/2023/roll082.xml
+    sha256: 1ee838ff1f9b13a6c4043779c5757ea6b6f9471f76805aaf5fd7a8e06d53d102
+    bytes: 95604
+    retrieved: '2026-12-09'
+  - name: roll083.xml
+    url: https://clerk.house.gov/evs/2023/roll083.xml
+    sha256: c6f42d984682804d2edf287100bf6064dce8f3cd6acb541ce189a9406eb20253
+    bytes: 95587
+    retrieved: '2026-12-09'
+  - name: roll084.xml
+    url: https://clerk.house.gov/evs/2023/roll084.xml
+    sha256: ae9c5c9be474cd2d5ecf7c4d3fb4cade2f9682f1f8aff7053ae0757e1f74193a
+    bytes: 95586
+    retrieved: '2026-12-09'
+  - name: roll085.xml
+    url: https://clerk.house.gov/evs/2023/roll085.xml
+    sha256: f25b22c8099e1feb0a92ba8ee21a1057afbca2112a084ee73fbb1d2887630ed0
+    bytes: 95816
+    retrieved: '2026-12-09'
+  - name: roll086.xml
+    url: https://clerk.house.gov/evs/2023/roll086.xml
+    sha256: 2cc594fb6ac978ce2eff48aff44b8ec9d9ed9570de9cba3b62264563d917202b
+    bytes: 95804
+    retrieved: '2026-12-09'
+  - name: roll087.xml
+    url: https://clerk.house.gov/evs/2023/roll087.xml
+    sha256: 82a50bcfff6dd9d074b7cd5e586bf3b31185381080dd2c5e8315a644693be632
+    bytes: 95806
+    retrieved: '2026-12-09'
+  - name: roll088.xml
+    url: https://clerk.house.gov/evs/2023/roll088.xml
+    sha256: 9c01d76d8fa9a5558c2783804837fc5681227c19e950df05caa11b6ab185babf
+    bytes: 95788
+    retrieved: '2026-12-09'
+  - name: roll089.xml
+    url: https://clerk.house.gov/evs/2023/roll089.xml
+    sha256: 68777c6dfdb118c1a98ce43abbcfac518a3cbebe4af6318d36a20f2018bfbaa0
+    bytes: 95815
+    retrieved: '2026-12-09'
+  - name: roll090.xml
+    url: https://clerk.house.gov/evs/2023/roll090.xml
+    sha256: e413298a00db55743e89fdd44e6c5a4336ef9010e794b77bc91dc681b4a5dbd7
+    bytes: 95804
+    retrieved: '2026-12-09'
+  - name: roll091.xml
+    url: https://clerk.house.gov/evs/2023/roll091.xml
+    sha256: 1147324e38d02b4b33780ce6cb02565357f6a11493e3fd88452671e35c82ffb0
+    bytes: 95810
+    retrieved: '2026-12-09'
+  - name: roll092.xml
+    url: https://clerk.house.gov/evs/2023/roll092.xml
+    sha256: fe0ff7fcf6617725d9ba62663750e9345095c5e01fd8117898cfc5960ea7e836
+    bytes: 95808
+    retrieved: '2026-12-09'
+  - name: roll093.xml
+    url: https://clerk.house.gov/evs/2023/roll093.xml
+    sha256: 920a558c703c0fb8a5a2c787de01f034fa23968bb1f31fbe2e104143c8e6ea91
+    bytes: 94600
+    retrieved: '2026-12-09'
+  - name: roll094.xml
+    url: https://clerk.house.gov/evs/2023/roll094.xml
+    sha256: fdf35bd3ec2ede08b6caa30a182c774676e4ad776e5ce186754cac07dd6c7624
+    bytes: 94685
+    retrieved: '2026-12-09'
+  - name: roll095.xml
+    url: https://clerk.house.gov/evs/2023/roll095.xml
+    sha256: 4eb169991076f9edd9d69de8ce9d5887f1d5edc1425fd5e9212c01f06d5e9eaa
+    bytes: 94668
+    retrieved: '2026-12-09'
+  - name: roll096.xml
+    url: https://clerk.house.gov/evs/2023/roll096.xml
+    sha256: 20bc2a82385dabe309d8861ec7514cce05f48e04b2a240613dab9771b256c7ae
+    bytes: 94479
+    retrieved: '2026-12-09'
+  - name: roll097.xml
+    url: https://clerk.house.gov/evs/2023/roll097.xml
+    sha256: 51eccebf354a22fdf12613135dd2aae7a91b7b5ad34c01dadeef12fa999c2239
+    bytes: 94592
+    retrieved: '2026-12-09'
+  - name: roll098.xml
+    url: https://clerk.house.gov/evs/2023/roll098.xml
+    sha256: 139b5393c16cedcb438d04ec53b4f23be9694dacbacf9ef7812c32b7122de425
+    bytes: 94373
+    retrieved: '2026-12-09'
+  - name: roll099.xml
+    url: https://clerk.house.gov/evs/2023/roll099.xml
+    sha256: 277a02b85f5211b0f7152e7caf8104aa3a6e8d3704da56a73bd89ecf64ee0ba7
+    bytes: 94570
+    retrieved: '2026-12-09'
+  - name: roll100.xml
+    url: https://clerk.house.gov/evs/2023/roll100.xml
+    sha256: e962179d6664478a4d45d11d22a65d2b1483842a491effe51a7c89441c6b867f
+    bytes: 94560
+    retrieved: '2026-12-09'
+  - name: roll101.xml
+    url: https://clerk.house.gov/evs/2023/roll101.xml
+    sha256: 05867d1c87ba7c83ef50c5ced2e9effffa7b1232ea76e239c815189a2826a5a0
+    bytes: 94837
+    retrieved: '2026-12-09'
+  - name: roll102.xml
+    url: https://clerk.house.gov/evs/2023/roll102.xml
+    sha256: 431cd5045cec73d0efa1a633959714fd7d0043129879a8cb6b70b6dd2ea4581a
+    bytes: 94619
+    retrieved: '2026-12-09'
+  - name: roll103.xml
+    url: https://clerk.house.gov/evs/2023/roll103.xml
+    sha256: aafb6295485f706d10d62cd642e0245c967ba95ac426bb9c07829eef4aabecc3
+    bytes: 94353
+    retrieved: '2026-12-09'
+  - name: roll104.xml
+    url: https://clerk.house.gov/evs/2023/roll104.xml
+    sha256: e0f03eeb85a31bd88d90c04d87d2ccae4eebdadfa127faddaab33fe9283e0f6c
+    bytes: 94428
+    retrieved: '2026-12-09'
+  - name: roll105.xml
+    url: https://clerk.house.gov/evs/2023/roll105.xml
+    sha256: 18c284e2a1102fb957977d6da9eee8740246e8df691adb1911a7be4705397de5
+    bytes: 94636
+    retrieved: '2026-12-09'
+  - name: roll106.xml
+    url: https://clerk.house.gov/evs/2023/roll106.xml
+    sha256: 9c7ff266348cd519b455418e1a1ddd1da27486e8b72c6806afce8871e6e59359
+    bytes: 94670
+    retrieved: '2026-12-09'
+  - name: roll107.xml
+    url: https://clerk.house.gov/evs/2023/roll107.xml
+    sha256: 921f3cba23abc0c309b5638870a0f1aa0d54b34a9e2297df7daabbdae9673f21
+    bytes: 94533
+    retrieved: '2026-12-09'
+  - name: roll108.xml
+    url: https://clerk.house.gov/evs/2023/roll108.xml
+    sha256: 0a420ac44252a6008e033f50fba3c3d88f5f548383dff9e0903898e7918ca9cd
+    bytes: 94915
+    retrieved: '2026-12-09'
+  - name: roll109.xml
+    url: https://clerk.house.gov/evs/2023/roll109.xml
+    sha256: a00293124c16a7daa327e361bea67efe705beffc837615df8690b175ec117d2e
+    bytes: 94705
+    retrieved: '2026-12-09'
+  - name: roll110.xml
+    url: https://clerk.house.gov/evs/2023/roll110.xml
+    sha256: dd5f395c9cfdf3ba6d5bc549e9f1e59e7a3e3997a53e4e422774291f7165ce2e
+    bytes: 95780
+    retrieved: '2026-12-09'
+  - name: roll111.xml
+    url: https://clerk.house.gov/evs/2023/roll111.xml
+    sha256: 8b63cd616c0ed4ae2007866cc4b64d1a59d3625988ad18070ba5aafe529885f1
+    bytes: 95911
+    retrieved: '2026-12-09'
+  - name: roll112.xml
+    url: https://clerk.house.gov/evs/2023/roll112.xml
+    sha256: 2d9ff694fa9d58d1801b7c2744676f257d57dd8418b93684f2bca89a15c99e46
+    bytes: 95808
+    retrieved: '2026-12-09'
+  - name: roll113.xml
+    url: https://clerk.house.gov/evs/2023/roll113.xml
+    sha256: 8998a79108ae3217665712e6d929682b38d98107623750a0097510d0a27ea4b3
+    bytes: 95973
+    retrieved: '2026-12-09'
+  - name: roll114.xml
+    url: https://clerk.house.gov/evs/2023/roll114.xml
+    sha256: 39956672826f13bb30d3b50e6aee1b37b9f4ea486ed198250abb2854c829e89b
+    bytes: 95766
+    retrieved: '2026-12-09'
+  - name: roll115.xml
+    url: https://clerk.house.gov/evs/2023/roll115.xml
+    sha256: a5409bc1981b9d38bfd4f7efe43970297b30f46506b63e7742e6901e82b61a03
+    bytes: 94528
+    retrieved: '2026-12-09'
+  - name: roll116.xml
+    url: https://clerk.house.gov/evs/2023/roll116.xml
+    sha256: e149bdfeb80b2d66a4a9cb3a8cd90af79cd41adca92d6cfc3c2e11c9053ce85c
+    bytes: 94735
+    retrieved: '2026-12-09'
+  - name: roll117.xml
+    url: https://clerk.house.gov/evs/2023/roll117.xml
+    sha256: 84ec252915d47007b28ca47596f70453b0a408ca7dc9b65d8f1f9f362fbe327f
+    bytes: 94818
+    retrieved: '2026-12-09'
+  - name: roll118.xml
+    url: https://clerk.house.gov/evs/2023/roll118.xml
+    sha256: 5c940d2c95a7e0b7ffa50deb8d3826bcd1511f11addc672abfe186b0dea7f5d5
+    bytes: 94728
+    retrieved: '2026-12-09'
+  - name: roll119.xml
+    url: https://clerk.house.gov/evs/2023/roll119.xml
+    sha256: 421eef49d001347175dadc8b7c5d03c0639a9627ea3e55e1cfe0948bef796236
+    bytes: 94696
+    retrieved: '2026-12-09'
+  - name: roll120.xml
+    url: https://clerk.house.gov/evs/2023/roll120.xml
+    sha256: 00a37ae2dc97970680cac6e70f38991f2709afb5c540a46fe2622e34bae7f205
+    bytes: 94526
+    retrieved: '2026-12-09'
+  - name: roll121.xml
+    url: https://clerk.house.gov/evs/2023/roll121.xml
+    sha256: e6af254aba311f66dc5ebda48f6ecaf8f3c20c669402624b83b360006cb16550
+    bytes: 94484
+    retrieved: '2026-12-09'
+  - name: roll122.xml
+    url: https://clerk.house.gov/evs/2023/roll122.xml
+    sha256: 2f5d54a21a67da4ed3ce8d6b460912bb35b8906a4d08aae566a431edfeea8a01
+    bytes: 94788
+    retrieved: '2026-12-09'
+  - name: roll123.xml
+    url: https://clerk.house.gov/evs/2023/roll123.xml
+    sha256: c0965a50a89c0975bc7062892d442b719b99953c54568444bd485bfb1f1468c9
+    bytes: 94749
+    retrieved: '2026-12-09'
+  - name: roll124.xml
+    url: https://clerk.house.gov/evs/2023/roll124.xml
+    sha256: dd8ab60c9b6c2232fc950affca209a133da2b2c6a6f173d973f3bc3862bab405
+    bytes: 94635
+    retrieved: '2026-12-09'
+  - name: roll125.xml
+    url: https://clerk.house.gov/evs/2023/roll125.xml
+    sha256: ece81487ca7bef59e17cd37e8c6249d9540b68465f0bf5146095d1dcd7659cbf
+    bytes: 95874
+    retrieved: '2026-12-09'
+  - name: roll126.xml
+    url: https://clerk.house.gov/evs/2023/roll126.xml
+    sha256: c4d0995f1502f4bfbfad471d5a3e88c19397fad6f05ca52911585db9b5f4e018
+    bytes: 95859
+    retrieved: '2026-12-09'
+  - name: roll127.xml
+    url: https://clerk.house.gov/evs/2023/roll127.xml
+    sha256: 69900ab5870a378c3cb2d7975823c1b414a170351a3f30a1d19b83a25f547ad2
+    bytes: 95653
+    retrieved: '2026-12-09'
+  - name: roll128.xml
+    url: https://clerk.house.gov/evs/2023/roll128.xml
+    sha256: 4dd6027c67a7a9d4406ec06e7a14a8921162f2cb38f609093960c016f31226d1
+    bytes: 95642
+    retrieved: '2026-12-09'
+  - name: roll129.xml
+    url: https://clerk.house.gov/evs/2023/roll129.xml
+    sha256: eee9633fd90dabac99d1e095291b1e4af701cc7960d1bcceac44e2959f568c87
+    bytes: 95806
+    retrieved: '2026-12-09'
+  - name: roll130.xml
+    url: https://clerk.house.gov/evs/2023/roll130.xml
+    sha256: 45fcb8c3e52dc7dbde7f9d418f57a3c5dc9624024840e9510ab891b70d824f61
+    bytes: 95599
+    retrieved: '2026-12-09'
+  - name: roll131.xml
+    url: https://clerk.house.gov/evs/2023/roll131.xml
+    sha256: 66b9b20fdaa29020463138f80a975dc99c23fbdcf25f8a8fdc62bb18f59d903a
+    bytes: 94530
+    retrieved: '2026-12-09'
+  - name: roll132.xml
+    url: https://clerk.house.gov/evs/2023/roll132.xml
+    sha256: c6084c3288f29b8b97d9ac216b92aae16b3a6f44cf80f6b8fed1dabb802ce108
+    bytes: 94666
+    retrieved: '2026-12-09'
+  - name: roll133.xml
+    url: https://clerk.house.gov/evs/2023/roll133.xml
+    sha256: c8eaaf8901d3d7fc3e5ecdb796bf9178aaa9c1892e0436bd75355e5d0b0ba105
+    bytes: 94748
+    retrieved: '2026-12-09'
+  - name: roll134.xml
+    url: https://clerk.house.gov/evs/2023/roll134.xml
+    sha256: ce29790c533394b8aed47501b3bd7d48582c79f056493824e78c38f8a261e7ba
+    bytes: 94925
+    retrieved: '2026-12-09'
+  - name: roll135.xml
+    url: https://clerk.house.gov/evs/2023/roll135.xml
+    sha256: 3fe29ae36edf97bafd07a55b416c3a7718538b3a11dabeaef0329c476691ffab
+    bytes: 94729
+    retrieved: '2026-12-09'
+  - name: roll136.xml
+    url: https://clerk.house.gov/evs/2023/roll136.xml
+    sha256: 2cede84bf068911658c7d86da5e61ec5b26cf9ce3d1dce2c2207d7ed9bce477f
+    bytes: 94963
+    retrieved: '2026-12-09'
+  - name: roll137.xml
+    url: https://clerk.house.gov/evs/2023/roll137.xml
+    sha256: 53aa72ac873cd6024d104b459247c7dced7a53382d396b75e58e1f6153845d2f
+    bytes: 94648
+    retrieved: '2026-12-09'
+  - name: roll138.xml
+    url: https://clerk.house.gov/evs/2023/roll138.xml
+    sha256: 0ce2e17c35b43be78608a3dfc4f9fdfe9e3561f4510ad8bc52ee9957430ec92a
+    bytes: 95797
+    retrieved: '2026-12-09'
+  - name: roll139.xml
+    url: https://clerk.house.gov/evs/2023/roll139.xml
+    sha256: 5eacad40d665c1434efc1d3bff6c9ad4daf01780568b5439aa8119b758d36cdd
+    bytes: 95797
+    retrieved: '2026-12-09'
+  - name: roll140.xml
+    url: https://clerk.house.gov/evs/2023/roll140.xml
+    sha256: 6414e0411c0821b13a6586802381a5053e5150f8f4340667b016d08f3e1e3139
+    bytes: 94881
+    retrieved: '2026-12-09'
+  - name: roll141.xml
+    url: https://clerk.house.gov/evs/2023/roll141.xml
+    sha256: a176c5c4ac5797dabffd1547f3ef63545ed5fa52beabaf7f16b6ad4e40abab3d
+    bytes: 94630
+    retrieved: '2026-12-09'
+  - name: roll142.xml
+    url: https://clerk.house.gov/evs/2023/roll142.xml
+    sha256: c3156c11455d22d75205626d8f37b24b5df3eb5a1d94c78e8a51ccd94b6c5e74
+    bytes: 94880
+    retrieved: '2026-12-09'
+  - name: roll143.xml
+    url: https://clerk.house.gov/evs/2023/roll143.xml
+    sha256: 400713528fddc6b2eddd6997b6438533af0cf55177703376c3f88abdb5a90051
+    bytes: 94858
+    retrieved: '2026-12-09'
+  - name: roll144.xml
+    url: https://clerk.house.gov/evs/2023/roll144.xml
+    sha256: 8c913927edc5ab5b5d320b14c45fdb15aa0d6cbc9365707c0cd855155860701e
+    bytes: 95029
+    retrieved: '2026-12-09'
+  - name: roll145.xml
+    url: https://clerk.house.gov/evs/2023/roll145.xml
+    sha256: 7e4e01183127ebf6b5d5747798121a94bf0a0a773804e844f1ec50c3928a773e
+    bytes: 94860
+    retrieved: '2026-12-09'
+  - name: roll146.xml
+    url: https://clerk.house.gov/evs/2023/roll146.xml
+    sha256: d4376939473f10ddb185f5d4016c4161b7cf69aeecb00cf943c2bf2ca380ae1b
+    bytes: 94914
+    retrieved: '2026-12-09'
+  - name: roll147.xml
+    url: https://clerk.house.gov/evs/2023/roll147.xml
+    sha256: e0c6d43d4193c2cfb557c873c5a9345e65d4026304aa3a3904bc76ddb1370e2e
+    bytes: 94707
+    retrieved: '2026-12-09'
+  - name: roll148.xml
+    url: https://clerk.house.gov/evs/2023/roll148.xml
+    sha256: 41f42d7a1a68b3a2a5cafb5dc0a326044badd99dc52c7c54078fffc79c0e8f49
+    bytes: 94883
+    retrieved: '2026-12-09'
+  - name: roll149.xml
+    url: https://clerk.house.gov/evs/2023/roll149.xml
+    sha256: 9647ff4ec7ea6603bc52ba2d2a96880a46923f07e13b23a6f8a2b0464e9470b1
+    bytes: 94929
+    retrieved: '2026-12-09'
+  - name: roll150.xml
+    url: https://clerk.house.gov/evs/2023/roll150.xml
+    sha256: 789426fff65138ea619d2d34fe89657b26a923fd672975f7e27612be21e433cd
+    bytes: 95821
+    retrieved: '2026-12-09'
+  - name: roll151.xml
+    url: https://clerk.house.gov/evs/2023/roll151.xml
+    sha256: d7527d8d4f101080731c2cf7fd206a5e75e0533d1392e272bdc3a15091954169
+    bytes: 95677
+    retrieved: '2026-12-09'
+  - name: roll152.xml
+    url: https://clerk.house.gov/evs/2023/roll152.xml
+    sha256: b2cb3b1fcfd37ae2f2717b856d4c915faed387211d1aa780c3011d4f877916cd
+    bytes: 95697
+    retrieved: '2026-12-09'
+  - name: roll153.xml
+    url: https://clerk.house.gov/evs/2023/roll153.xml
+    sha256: d996e3b004a1b39afd94904d2eab71d59b7dca83814febf9f7bb9772b67626c7
+    bytes: 96024
+    retrieved: '2026-12-09'
+  - name: roll154.xml
+    url: https://clerk.house.gov/evs/2023/roll154.xml
+    sha256: 8d5d5a01d4f5cd0fc3477e6df66d167d5923c8cd9ccb61d4586a94194326fa57
+    bytes: 96050
+    retrieved: '2026-12-09'
+  - name: roll155.xml
+    url: https://clerk.house.gov/evs/2023/roll155.xml
+    sha256: 7afe6b38aeed42b90845a701b09bf03d93fbdc08b87d3f191ba4fcccbb7e7fdc
+    bytes: 96092
+    retrieved: '2026-12-09'
+  - name: roll156.xml
+    url: https://clerk.house.gov/evs/2023/roll156.xml
+    sha256: b3b0db1afb2829426adfaa88e8aeb75740ef06a2862f60bac866ed13683a8a99
+    bytes: 96001
+    retrieved: '2026-12-09'
+  - name: roll157.xml
+    url: https://clerk.house.gov/evs/2023/roll157.xml
+    sha256: 4dd85d8d046fc8beaca6e4cf5aed9f9570d93183d44f1b61cc254b5b268719b0
+    bytes: 95748
+    retrieved: '2026-12-09'
+  - name: roll158.xml
+    url: https://clerk.house.gov/evs/2023/roll158.xml
+    sha256: 0ee03ee43131d1c78b261f891bbadf9e39207c58098dcd3ae79979362571526a
+    bytes: 95746
+    retrieved: '2026-12-09'
+  - name: roll159.xml
+    url: https://clerk.house.gov/evs/2023/roll159.xml
+    sha256: 3321b35fd9be1dffa85f4d91a2d1d6675bda73f595914b6c913c81fc02608bd4
+    bytes: 95795
+    retrieved: '2026-12-09'
+  - name: roll160.xml
+    url: https://clerk.house.gov/evs/2023/roll160.xml
+    sha256: 8be014eb58788976778d3d61ce08e8a36e6623410990c4e13133553d04fbea2c
+    bytes: 94647
+    retrieved: '2026-12-09'
+  - name: roll161.xml
+    url: https://clerk.house.gov/evs/2023/roll161.xml
+    sha256: 9911a6b94b38f31e2e82977fe8512ec0fab1a96662c28dae28da175db4fcc37e
+    bytes: 94648
+    retrieved: '2026-12-09'
+  - name: roll162.xml
+    url: https://clerk.house.gov/evs/2023/roll162.xml
+    sha256: 7884e8f4bb62b35617ffd291f1a171852ffe3f8904486a6a73750e6f63c70d7b
+    bytes: 95149
+    retrieved: '2026-12-09'
+  - name: roll163.xml
+    url: https://clerk.house.gov/evs/2023/roll163.xml
+    sha256: 9df5dedef658e415b3132abce2c4f696216119611b48de509b1d4411c27d22cd
+    bytes: 94717
+    retrieved: '2026-12-09'
+  - name: roll164.xml
+    url: https://clerk.house.gov/evs/2023/roll164.xml
+    sha256: ed456e29cc6a6a5d245869fb81081b4c1676a9c1c6cbaa1f4f2d56eab5bae0e0
+    bytes: 94732
+    retrieved: '2026-12-09'
+  - name: roll165.xml
+    url: https://clerk.house.gov/evs/2023/roll165.xml
+    sha256: 81e246538eec59406751ac601a918ac780a41a467290234e0708a4207d4c7184
+    bytes: 94711
+    retrieved: '2026-12-09'
+  - name: roll166.xml
+    url: https://clerk.house.gov/evs/2023/roll166.xml
+    sha256: 5d215bc9d36b8bf1f7f26cdbc180f5ba0fb2813837230519f1c8633872bebe17
+    bytes: 94506
+    retrieved: '2026-12-09'
+  - name: roll167.xml
+    url: https://clerk.house.gov/evs/2023/roll167.xml
+    sha256: d0076a5b858875e716c7a0de0280d6d1932cc09f68f761b92e558fda56fb6fd5
+    bytes: 95826
+    retrieved: '2026-12-09'
+  - name: roll168.xml
+    url: https://clerk.house.gov/evs/2023/roll168.xml
+    sha256: 5b6557a1be89fb44029ff7f6e87ea24dacbed2bae7d9f9c4f21fa9d630664448
+    bytes: 95788
+    retrieved: '2026-12-09'
+  - name: roll169.xml
+    url: https://clerk.house.gov/evs/2023/roll169.xml
+    sha256: 6864bcac2a8ba018c8a8e00d45fef9ca47ad4977416223433c128ab61f75d3a4
+    bytes: 95806
+    retrieved: '2026-12-09'
+  - name: roll170.xml
+    url: https://clerk.house.gov/evs/2023/roll170.xml
+    sha256: 38e0b9a5e97a88331a32d9b989d47cbaf432639402a6e17676c2f4e8a857befa
+    bytes: 95857
+    retrieved: '2026-12-09'
+  - name: roll171.xml
+    url: https://clerk.house.gov/evs/2023/roll171.xml
+    sha256: bbccf5273d60ca6eba1bf8d2aa955744ad1cac214419666a22d56492909065b0
+    bytes: 95831
+    retrieved: '2026-12-09'
+  - name: roll172.xml
+    url: https://clerk.house.gov/evs/2023/roll172.xml
+    sha256: 0c69b57527a264b8b22c126fed29d93df3097185ad253e8316414356188e145b
+    bytes: 95783
+    retrieved: '2026-12-09'
+  - name: roll173.xml
+    url: https://clerk.house.gov/evs/2023/roll173.xml
+    sha256: 253358c6f42cbe09e9ed5af3a2e14fd47877df6f68705e4db1d1b663c6dec280
+    bytes: 95676
+    retrieved: '2026-12-09'
+  - name: roll174.xml
+    url: https://clerk.house.gov/evs/2023/roll174.xml
+    sha256: 03b039e6a9abe86789df8a1446c81be2d71d6b22357adfa0a7ffe723b5fe20d3
+    bytes: 95983
+    retrieved: '2026-12-09'
+  - name: roll175.xml
+    url: https://clerk.house.gov/evs/2023/roll175.xml
+    sha256: 75a24baf728f963bac479746945a34d271f26d294f8df9c610e0e56c1c179b2a
+    bytes: 95917
+    retrieved: '2026-12-09'
+  - name: roll176.xml
+    url: https://clerk.house.gov/evs/2023/roll176.xml
+    sha256: f97e5d88de49d767a63e81a0be74b9d9977b8652d0cce823137e433f3f81f055
+    bytes: 95776
+    retrieved: '2026-12-09'
+  - name: roll177.xml
+    url: https://clerk.house.gov/evs/2023/roll177.xml
+    sha256: c70f559662967c60746645b67266a85dde73ccf8f63b2e1952ba82be60ac5557
+    bytes: 96012
+    retrieved: '2026-12-09'
+  - name: roll178.xml
+    url: https://clerk.house.gov/evs/2023/roll178.xml
+    sha256: ffcd4e38f8179d456fa732c1a9955e83acc208abf327116c56bd36b8aa5fc472
+    bytes: 95791
+    retrieved: '2026-12-09'
+  - name: roll179.xml
+    url: https://clerk.house.gov/evs/2023/roll179.xml
+    sha256: 692b4ed0b44804f528573fe02d600f85d80683780619cb4b61fcef3e707b4e3f
+    bytes: 95819
+    retrieved: '2026-12-09'
+  - name: roll180.xml
+    url: https://clerk.house.gov/evs/2023/roll180.xml
+    sha256: 087b95a74fdc51480cd3b94002e03a4fa9b4bb32e8ce5a32b091b348414f9f8c
+    bytes: 95797
+    retrieved: '2026-12-09'
+  - name: roll181.xml
+    url: https://clerk.house.gov/evs/2023/roll181.xml
+    sha256: 21ac014a8420cbe693fa5cb61eb32f632eedf52016fe71f9f5b943768b0aeda7
+    bytes: 94803
+    retrieved: '2026-12-09'
+  - name: roll182.xml
+    url: https://clerk.house.gov/evs/2023/roll182.xml
+    sha256: ae41b9d09ea6ba6509538007be149c95c527ca9d817e98fe319be2e632eb49a9
+    bytes: 94792
+    retrieved: '2026-12-09'
+  - name: roll183.xml
+    url: https://clerk.house.gov/evs/2023/roll183.xml
+    sha256: 1ea62f2f3c0dc6ced221d59fae3e152bbb66cfb10d72c011c6d57ac39e6f6158
+    bytes: 94762
+    retrieved: '2026-12-09'
+  - name: roll184.xml
+    url: https://clerk.house.gov/evs/2023/roll184.xml
+    sha256: 892e26f054a62c09c9b8f8d0ba622e55c29635f59b6d43412eb9ab604c88fb0b
+    bytes: 94829
+    retrieved: '2026-12-09'
+  - name: roll185.xml
+    url: https://clerk.house.gov/evs/2023/roll185.xml
+    sha256: 968d44fcb8bcd07e27cd9cd8ebcbff85a07b2310c0e1f8e1020d5935c2da7067
+    bytes: 94940
+    retrieved: '2026-12-09'
+  - name: roll186.xml
+    url: https://clerk.house.gov/evs/2023/roll186.xml
+    sha256: f1381dfc72682522501353a54c73aa6c034a404bf30efc3cae786bfed2ecceac
+    bytes: 94750
+    retrieved: '2026-12-09'
+  - name: roll187.xml
+    url: https://clerk.house.gov/evs/2023/roll187.xml
+    sha256: a99ab8d7e4cd9c0ace3f6b355dea21a60d8c0f09120db1348a02b7fa98dd5c0b
+    bytes: 94959
+    retrieved: '2026-12-09'
+  - name: roll188.xml
+    url: https://clerk.house.gov/evs/2023/roll188.xml
+    sha256: b3b9b58894a0aaaa7f83455061e24869113153c46808a2563a0e448065d45dc3
+    bytes: 94986
+    retrieved: '2026-12-09'
+  - name: roll189.xml
+    url: https://clerk.house.gov/evs/2023/roll189.xml
+    sha256: 6e16ac14111e689e1ed3a403e3a1a76bd301475153536e5c9fd1af2c4899b245
+    bytes: 94944
+    retrieved: '2026-12-09'
+  - name: roll190.xml
+    url: https://clerk.house.gov/evs/2023/roll190.xml
+    sha256: b0efb77d78d274058b31d7ab0dcfdf3f27c8003fa0893e35e73ff003f42d6174
+    bytes: 95884
+    retrieved: '2026-12-09'
+  - name: roll191.xml
+    url: https://clerk.house.gov/evs/2023/roll191.xml
+    sha256: c3823f714750f03caff85547426af4429364c990d5846e64fab4abd105485ff1
+    bytes: 94876
+    retrieved: '2026-12-09'
+  - name: roll192.xml
+    url: https://clerk.house.gov/evs/2023/roll192.xml
+    sha256: 564dc718c969a5db9906f82e63ad80c7278dcd6da7a7cb222560bc9844f67774
+    bytes: 94866
+    retrieved: '2026-12-09'
+  - name: roll193.xml
+    url: https://clerk.house.gov/evs/2023/roll193.xml
+    sha256: 3f55e34d2715824d92e5cdf7cf331012874a82fa3479d2020c277e935af8eb29
+    bytes: 94806
+    retrieved: '2026-12-09'
+  - name: roll194.xml
+    url: https://clerk.house.gov/evs/2023/roll194.xml
+    sha256: ca987ebff7b82b61dd43be2a0fe47db5c6e4894c1f0e637322887c0fc1f3da88
+    bytes: 95141
+    retrieved: '2026-12-09'
+  - name: roll195.xml
+    url: https://clerk.house.gov/evs/2023/roll195.xml
+    sha256: 2ed6b1b8a21526a452b84e74c14be034296f7dfb78a1f71a99d94933686bae8d
+    bytes: 94904
+    retrieved: '2026-12-09'
+  - name: roll196.xml
+    url: https://clerk.house.gov/evs/2023/roll196.xml
+    sha256: 20a82efa33bed1a2a4df77fb9ca0c310deb4238de3672cc715f0d67071c28bd7
+    bytes: 94685
+    retrieved: '2026-12-09'
+  - name: roll197.xml
+    url: https://clerk.house.gov/evs/2023/roll197.xml
+    sha256: cc1528b4485ec6c5c01a7c56aa5861146ea77f6819ce0bad40aa70c52e997fdc
+    bytes: 94656
+    retrieved: '2026-12-09'
+  - name: roll198.xml
+    url: https://clerk.house.gov/evs/2023/roll198.xml
+    sha256: c7cabaacce2dd98cc87c44af7c88e51fba91429217bf35414c5b41ef42c0b193
+    bytes: 94783
+    retrieved: '2026-12-09'
+  - name: roll199.xml
+    url: https://clerk.house.gov/evs/2023/roll199.xml
+    sha256: 1d7874186430771fb874bdd83cbfaedabba5fe235cec0361eba7432ede7ef736
+    bytes: 94772
+    retrieved: '2026-12-09'
+  - name: roll200.xml
+    url: https://clerk.house.gov/evs/2023/roll200.xml
+    sha256: 32d41771630e7ff28eddafd37d212d462730e84ef4676b2c6edfa7e0bf1dfdbd
+    bytes: 94917
+    retrieved: '2026-12-09'
+  - name: roll201.xml
+    url: https://clerk.house.gov/evs/2023/roll201.xml
+    sha256: 98538e6fd2f1a13b955501d6196a68700d95eb7cb2bc06d817e442f705e92e93
+    bytes: 94841
+    retrieved: '2026-12-09'
+  - name: roll202.xml
+    url: https://clerk.house.gov/evs/2023/roll202.xml
+    sha256: 96a24a724b484c0911e960fce929cd103391303ff53dec58a5f1ac31b04e08af
+    bytes: 95020
+    retrieved: '2026-12-09'
+  - name: roll203.xml
+    url: https://clerk.house.gov/evs/2023/roll203.xml
+    sha256: 3aa4cb7a100013c7bca4d33ec8fccecc66da9e8e2d0b88fd2a999ebd0bbd7db8
+    bytes: 94771
+    retrieved: '2026-12-09'
+  - name: roll204.xml
+    url: https://clerk.house.gov/evs/2023/roll204.xml
+    sha256: f4817c3d8389fe5c19ac2388c83a661d80852977ac62874e69323833c757f16f
+    bytes: 94798
+    retrieved: '2026-12-09'
+  - name: roll205.xml
+    url: https://clerk.house.gov/evs/2023/roll205.xml
+    sha256: 428c165bc0ac8ce9a1685cc3f48ac118c578ea0c1948841eb189ea0ab893954f
+    bytes: 95002
+    retrieved: '2026-12-09'
+  - name: roll206.xml
+    url: https://clerk.house.gov/evs/2023/roll206.xml
+    sha256: a21a76821d8a9beb4e971f9b519f83bb0cab5d577c787933ad2f84af879e5912
+    bytes: 94731
+    retrieved: '2026-12-09'
+  - name: roll207.xml
+    url: https://clerk.house.gov/evs/2023/roll207.xml
+    sha256: dfaeb6e6787100688445f0c137f3fdf58447e2a65a0aef8bad7c405c8e38fcb2
+    bytes: 94806
+    retrieved: '2026-12-09'
+  - name: roll208.xml
+    url: https://clerk.house.gov/evs/2023/roll208.xml
+    sha256: 7b5e8a279bca570afbc337d48364dfc5932b2e237ada83148e31403e8c539266
+    bytes: 94780
+    retrieved: '2026-12-09'
+  - name: roll209.xml
+    url: https://clerk.house.gov/evs/2023/roll209.xml
+    sha256: 785f1c5703a11c8e15840aac8cee66e9d42d199f97bc87174a74275b6bfbc5ef
+    bytes: 94769
+    retrieved: '2026-12-09'
+  - name: roll210.xml
+    url: https://clerk.house.gov/evs/2023/roll210.xml
+    sha256: b8b7610f207d65779a1d99f327d158c02f3fb08e1a802cc009eda19d52ff5b73
+    bytes: 94827
+    retrieved: '2026-12-09'
+  - name: roll211.xml
+    url: https://clerk.house.gov/evs/2023/roll211.xml
+    sha256: 5d6d183fdc152a92afeddada95df93d0600c61bf329879ef0e1936733a7c39ae
+    bytes: 94626
+    retrieved: '2026-12-09'
+  - name: roll212.xml
+    url: https://clerk.house.gov/evs/2023/roll212.xml
+    sha256: 756b3efe850cf79b51cfcaa5464e4e6a4f04429d9689522f4056f9206937f36c
+    bytes: 94862
+    retrieved: '2026-12-09'
+  - name: roll213.xml
+    url: https://clerk.house.gov/evs/2023/roll213.xml
+    sha256: cdcf85fbb2f0747bb24bf0458fc6fa78622b3bbbcbcc3a4750a45ffa34a2c47c
+    bytes: 94941
+    retrieved: '2026-12-09'
+  - name: roll214.xml
+    url: https://clerk.house.gov/evs/2023/roll214.xml
+    sha256: 4dfa4dc46c7b72c416fe982471923b5dc1f36445fe473f14a1ded85545d5a91a
+    bytes: 94978
+    retrieved: '2026-12-09'
+  - name: roll215.xml
+    url: https://clerk.house.gov/evs/2023/roll215.xml
+    sha256: 3de68cdb0c0903186a21033f77bf500d7161236aebd778874eae5789270eb379
+    bytes: 94866
+    retrieved: '2026-12-09'
+  - name: roll216.xml
+    url: https://clerk.house.gov/evs/2023/roll216.xml
+    sha256: 60e7290e87868fc6e51c97f502108cc76058c108f05ee1e47bdacc4a48fabda2
+    bytes: 94689
+    retrieved: '2026-12-09'
+  - name: roll217.xml
+    url: https://clerk.house.gov/evs/2023/roll217.xml
+    sha256: 4873c7bbe52fe304d299c157019af831b27bdf3b4870b41230f13191b5d53f64
+    bytes: 94818
+    retrieved: '2026-12-09'
+  - name: roll218.xml
+    url: https://clerk.house.gov/evs/2023/roll218.xml
+    sha256: a9b2e54324ad9ba3d29f56371c1516a9e4ab964cbb75d3fa751ced165f7c4b0c
+    bytes: 95772
+    retrieved: '2026-12-09'
+  - name: roll219.xml
+    url: https://clerk.house.gov/evs/2023/roll219.xml
+    sha256: 6634736ae3d8fe1c18559643fdd159934ae2a241592e8c92d6f3d6a2bc35f02f
+    bytes: 95832
+    retrieved: '2026-12-09'
+  - name: roll220.xml
+    url: https://clerk.house.gov/evs/2023/roll220.xml
+    sha256: 685f73cb6b2870ea1ec84e55109901f54195f7a2553348da3c1ad85e46b8331e
+    bytes: 95797
+    retrieved: '2026-12-09'
+  - name: roll221.xml
+    url: https://clerk.house.gov/evs/2023/roll221.xml
+    sha256: 112239ae0670ac0d988ebb254945c5d41a01c6066b9c973afd6a69686b08337c
+    bytes: 95995
+    retrieved: '2026-12-09'
+  - name: roll222.xml
+    url: https://clerk.house.gov/evs/2023/roll222.xml
+    sha256: 90316b965949e78d2d7bdcdd1d74ab4340625a29ef363edf97ab7d6b26ba5072
+    bytes: 94411
+    retrieved: '2026-12-09'
+  - name: roll223.xml
+    url: https://clerk.house.gov/evs/2023/roll223.xml
+    sha256: 2d80859da40660582b0e86e5a40e5dc3352df596da9f6a89ea86f919b1d258b6
+    bytes: 95911
+    retrieved: '2026-12-09'
+  - name: roll224.xml
+    url: https://clerk.house.gov/evs/2023/roll224.xml
+    sha256: a0c27ae1172f416b9883c779ac2591e10e8e4da346e354d27140fd6ae6d9f05e
+    bytes: 95991
+    retrieved: '2026-12-09'
+  - name: roll225.xml
+    url: https://clerk.house.gov/evs/2023/roll225.xml
+    sha256: 72b99b2af7e92c1f117824e1b4f54f2f883c85a5ae0009848c882657d89c0804
+    bytes: 94603
+    retrieved: '2026-12-09'
+  - name: roll226.xml
+    url: https://clerk.house.gov/evs/2023/roll226.xml
+    sha256: ba102d92a847d2a2b8ce7d95954239b6fc20fce2a27f46948ed73c6625f88337
+    bytes: 94746
+    retrieved: '2026-12-09'
+  - name: roll227.xml
+    url: https://clerk.house.gov/evs/2023/roll227.xml
+    sha256: b3f2f1300090207b88847fc803bd41ea8801d2f77901d2c2c300fd4fc06c995a
+    bytes: 94647
+    retrieved: '2026-12-09'
+  - name: roll228.xml
+    url: https://clerk.house.gov/evs/2023/roll228.xml
+    sha256: 14c9c9af662496151fb29c27e11cdb4552d605ae5daae0d05f456b24a1d304e2
+    bytes: 94830
+    retrieved: '2026-12-09'
+  - name: roll229.xml
+    url: https://clerk.house.gov/evs/2023/roll229.xml
+    sha256: 2da32cd985a015424f7a192acc96f19a467a2180226399fba4f645aee4aef6ee
+    bytes: 94805
+    retrieved: '2026-12-09'
+  - name: roll230.xml
+    url: https://clerk.house.gov/evs/2023/roll230.xml
+    sha256: 2bee01a575b6a955c109790d9221ef233647ef731483e6fad8444f02a61ecfce
+    bytes: 95115
+    retrieved: '2026-12-09'
+  - name: roll231.xml
+    url: https://clerk.house.gov/evs/2023/roll231.xml
+    sha256: d05455297b25172354cfa1abf824846b91358fa4310b081078ae2d47b04fccd4
+    bytes: 94952
+    retrieved: '2026-12-09'
+  - name: roll232.xml
+    url: https://clerk.house.gov/evs/2023/roll232.xml
+    sha256: 07948352ce2b692187a59f3718802c96e466ef077b36640b6e5899c8a66493e1
+    bytes: 94848
+    retrieved: '2026-12-09'
+  - name: roll233.xml
+    url: https://clerk.house.gov/evs/2023/roll233.xml
+    sha256: 093df523a4ca75d19010235413076f6f51fcad66ac415303e2cf786775a750b3
+    bytes: 95108
+    retrieved: '2026-12-09'
+  - name: roll234.xml
+    url: https://clerk.house.gov/evs/2023/roll234.xml
+    sha256: cc450ffda8d70f2664d8cc5ef1e642c12849afce48c425f99018b6a8e3e2d6d6
+    bytes: 95040
+    retrieved: '2026-12-09'
+  - name: roll235.xml
+    url: https://clerk.house.gov/evs/2023/roll235.xml
+    sha256: 16df0fafa3e1f0b4e61b6949350c930104a68cf4fc37f8c2f32b7e779edc4bca
+    bytes: 94919
+    retrieved: '2026-12-09'
+  - name: roll236.xml
+    url: https://clerk.house.gov/evs/2023/roll236.xml
+    sha256: b983ffc2f15fc7b6be430d7caa8214152032f513ce3c9c09ae198b91232d6623
+    bytes: 96056
+    retrieved: '2026-12-09'
+  - name: roll237.xml
+    url: https://clerk.house.gov/evs/2023/roll237.xml
+    sha256: 4dd64e83c4ba27e851e1560b976917d78c341de2565cb09017e350cbc41b551e
+    bytes: 94840
+    retrieved: '2026-12-09'
+  - name: roll238.xml
+    url: https://clerk.house.gov/evs/2023/roll238.xml
+    sha256: 3e9cdf355f31085e5791445e5b198809921cad73e1063dc57e2a6fa50891803f
+    bytes: 95219
+    retrieved: '2026-12-09'
+  - name: roll239.xml
+    url: https://clerk.house.gov/evs/2023/roll239.xml
+    sha256: 9113fcfea585b1fd8a955698e1dbb5ad38be1ae7a06d6a33f4dfe108c5545938
+    bytes: 95227
+    retrieved: '2026-12-09'
+  - name: roll240.xml
+    url: https://clerk.house.gov/evs/2023/roll240.xml
+    sha256: 302e67f0238efafd93bae778ec351f1c1a3aa8fccf36dfcee537c7a087ed7e42
+    bytes: 95038
+    retrieved: '2026-12-09'
+  - name: roll241.xml
+    url: https://clerk.house.gov/evs/2023/roll241.xml
+    sha256: 7403c236203bad1159fafed0347d3c5c9f1418deab1e894e63f87e82964d954e
+    bytes: 94880
+    retrieved: '2026-12-09'
+  - name: roll242.xml
+    url: https://clerk.house.gov/evs/2023/roll242.xml
+    sha256: d04492cef71910c88d960d76a33df43c92e8bf4bc5c9114d4e56baa428898f9c
+    bytes: 94970
+    retrieved: '2026-12-09'
+  - name: roll243.xml
+    url: https://clerk.house.gov/evs/2023/roll243.xml
+    sha256: 05b0a6a387330162b81e5902a19f80b670193bb09bf4b23916a764832c8f40ed
+    bytes: 94670
+    retrieved: '2026-12-09'
+  - name: roll244.xml
+    url: https://clerk.house.gov/evs/2023/roll244.xml
+    sha256: 26df410a29b389ea8b340568aa6f4853a4fe80856790cb64350997175523373c
+    bytes: 95063
+    retrieved: '2026-12-09'
+  - name: roll245.xml
+    url: https://clerk.house.gov/evs/2023/roll245.xml
+    sha256: 3f8e097b59e5f344a28bae141b64c8f600380d6ef0be033ff24bb94580933a9a
+    bytes: 94633
+    retrieved: '2026-12-09'
+  - name: roll246.xml
+    url: https://clerk.house.gov/evs/2023/roll246.xml
+    sha256: 1bba3d6ffe104ffbbfd69aa146f63bce4818a37920d8d3364ae827d383d06e46
+    bytes: 94606
+    retrieved: '2026-12-09'
+  - name: roll247.xml
+    url: https://clerk.house.gov/evs/2023/roll247.xml
+    sha256: 945b6cdcf1ab4b88b676cc6f3fbac38de9f3372e29978b217dfeae4a73e47206
+    bytes: 94965
+    retrieved: '2026-12-09'
+  - name: roll248.xml
+    url: https://clerk.house.gov/evs/2023/roll248.xml
+    sha256: 6348a18bd572eb3b437895235b334e5b0196578bf82f5e572a03dc95f5cb4b9d
+    bytes: 94687
+    retrieved: '2026-12-09'
+  - name: roll249.xml
+    url: https://clerk.house.gov/evs/2023/roll249.xml
+    sha256: d9cd3c03f83df05f45b090a899e49cd1e158f57823eb44044afb70b9b07149ae
+    bytes: 94661
+    retrieved: '2026-12-09'
+  - name: roll250.xml
+    url: https://clerk.house.gov/evs/2023/roll250.xml
+    sha256: 2f61eb61b720e444211d73239e5b43184677c6057e4842b057edbc53c02b7acd
+    bytes: 94436
+    retrieved: '2026-12-09'
+  - name: roll251.xml
+    url: https://clerk.house.gov/evs/2023/roll251.xml
+    sha256: a1b5c247a4c0e42cb13de3f71de76d949fe29120bc6964c6a7deea0bab6fed71
+    bytes: 94437
+    retrieved: '2026-12-09'
+  - name: roll252.xml
+    url: https://clerk.house.gov/evs/2023/roll252.xml
+    sha256: d13a4abfd07ad055d73f5f9e1887805d709a3e15933dc0e5be4fc4b323b06ce7
+    bytes: 94808
+    retrieved: '2026-12-09'
+  - name: roll253.xml
+    url: https://clerk.house.gov/evs/2023/roll253.xml
+    sha256: 68798af348fe625fcfe818b369ba9f4542c08315c694818501cc0c41ac900ca4
+    bytes: 94738
+    retrieved: '2026-12-09'
+  - name: roll254.xml
+    url: https://clerk.house.gov/evs/2023/roll254.xml
+    sha256: aa5ba1d79822bc80d8726fdc366ad284b7385f6593b7131182321c46cc393f29
+    bytes: 95580
+    retrieved: '2026-12-09'
+  - name: roll255.xml
+    url: https://clerk.house.gov/evs/2023/roll255.xml
+    sha256: 606f530885306a46c60fa64d7805deecf0fdd889b2298bc3a056f1dafe1408df
+    bytes: 94374
+    retrieved: '2026-12-09'
+  - name: roll256.xml
+    url: https://clerk.house.gov/evs/2023/roll256.xml
+    sha256: db9f91fac1e141e2a6c50555bb6a5d04b0e2ad43119c8b1dd6ab00d5c2a4691b
+    bytes: 94607
+    retrieved: '2026-12-09'
+  - name: roll257.xml
+    url: https://clerk.house.gov/evs/2023/roll257.xml
+    sha256: 7e32c87fa20218cde9f3f26a22bf5626683ef8c991b72cece65705c9111a1d77
+    bytes: 95547
+    retrieved: '2026-12-09'
+  - name: roll258.xml
+    url: https://clerk.house.gov/evs/2023/roll258.xml
+    sha256: 86019ea0a416844ccd98c2227427ff7ef52dee27b2d7bab66bc2b1377c124ecd
+    bytes: 95547
+    retrieved: '2026-12-09'
+  - name: roll259.xml
+    url: https://clerk.house.gov/evs/2023/roll259.xml
+    sha256: 25c4c82aa43e665acbf009eb6a4cb9ff2eb08ec2f6bb6a3cc9c4988a7fdee44f
+    bytes: 95561
+    retrieved: '2026-12-09'
+  - name: roll260.xml
+    url: https://clerk.house.gov/evs/2023/roll260.xml
+    sha256: 49e6cc9d95b8981718a6a9e61695412ba818a48ddb6e0e74a65a304a3483cdd0
+    bytes: 95551
+    retrieved: '2026-12-09'
+  - name: roll261.xml
+    url: https://clerk.house.gov/evs/2023/roll261.xml
+    sha256: c5c3344d930a8385fb6482b10b11bf382e876f0cf7109d4faf80033951f969d5
+    bytes: 95481
+    retrieved: '2026-12-09'
+  - name: roll262.xml
+    url: https://clerk.house.gov/evs/2023/roll262.xml
+    sha256: 9cb165fb965487fe2448b37333d41046366cf2ffee19902aeb300e9fb5cc9908
+    bytes: 95534
+    retrieved: '2026-12-09'
+  - name: roll263.xml
+    url: https://clerk.house.gov/evs/2023/roll263.xml
+    sha256: 7d7aa096f823e75a264ee5d3598224c7611b8c5fc5718240f0fbb1c1c5429f90
+    bytes: 95539
+    retrieved: '2026-12-09'
+  - name: roll264.xml
+    url: https://clerk.house.gov/evs/2023/roll264.xml
+    sha256: 4aa1fe5e1f4e7a33ce9639005ef9e900314cbb98cbc6ec858165787e16ff7873
+    bytes: 94342
+    retrieved: '2026-12-09'
+  - name: roll265.xml
+    url: https://clerk.house.gov/evs/2023/roll265.xml
+    sha256: 9e796e53d21275bb8d4d3710c77469869a48961d38d6f443d426519098c2547f
+    bytes: 94324
+    retrieved: '2026-12-09'
+  - name: roll266.xml
+    url: https://clerk.house.gov/evs/2023/roll266.xml
+    sha256: 9fd14957a01e7a378df7f464521862dcc7c26552b389dc566e3762ab84e80e86
+    bytes: 95576
+    retrieved: '2026-12-09'
+  - name: roll267.xml
+    url: https://clerk.house.gov/evs/2023/roll267.xml
+    sha256: 86d1a74939e425c71e42d506bc54d37e8f800b660ee785b9c1dc97ebe82b3653
+    bytes: 95550
+    retrieved: '2026-12-09'
+  - name: roll268.xml
+    url: https://clerk.house.gov/evs/2023/roll268.xml
+    sha256: 64dec5d61ca48503154b9244780e11bcd52c0e1842c1b6858f055e1d5937791f
+    bytes: 94347
+    retrieved: '2026-12-09'
+  - name: roll269.xml
+    url: https://clerk.house.gov/evs/2023/roll269.xml
+    sha256: 4ff1ea37fa7c07ff8fcb36e412f94a85373160253a896bc98bbd1ec7339e4613
+    bytes: 94473
+    retrieved: '2026-12-09'
+  - name: roll270.xml
+    url: https://clerk.house.gov/evs/2023/roll270.xml
+    sha256: 6b1ba761b86550af36211b1b0e4ada820a6f1a3400e51d8730e9aaa17589d9e7
+    bytes: 94370
+    retrieved: '2026-12-09'
+  - name: roll271.xml
+    url: https://clerk.house.gov/evs/2023/roll271.xml
+    sha256: 223880f555f8612ee3b402721766661c626b5d72fa1b7022b9a98aa4d563afe3
+    bytes: 94352
+    retrieved: '2026-12-09'
+  - name: roll272.xml
+    url: https://clerk.house.gov/evs/2023/roll272.xml
+    sha256: 1497221b7fa241b8f4a394c4141a4ef86469b3f361ce34d7040631ec4e507a61
+    bytes: 94567
+    retrieved: '2026-12-09'
+  - name: roll273.xml
+    url: https://clerk.house.gov/evs/2023/roll273.xml
+    sha256: 2dd28244bf1075e670dbbea468259072c6924645b7556eb197bb651af220599e
+    bytes: 94661
+    retrieved: '2026-12-09'
+  - name: roll274.xml
+    url: https://clerk.house.gov/evs/2023/roll274.xml
+    sha256: 4987146591442f2ee620fd145cf74c617d5ee14df86c33c7c79cc49268bddd3e
+    bytes: 94722
+    retrieved: '2026-12-09'
+  - name: roll275.xml
+    url: https://clerk.house.gov/evs/2023/roll275.xml
+    sha256: dd8315f7b2418fcb02e87fcb68ac6a8e762dd477c9424e1b1ceecf5838da76e8
+    bytes: 94698
+    retrieved: '2026-12-09'
+  - name: roll276.xml
+    url: https://clerk.house.gov/evs/2023/roll276.xml
+    sha256: 2275161add7c4b7329f23788c3cecd50f4cbf9e8cf3a4c84ea0313d40b4926de
+    bytes: 94448
+    retrieved: '2026-12-09'
+  - name: roll277.xml
+    url: https://clerk.house.gov/evs/2023/roll277.xml
+    sha256: 7a2e627a5ad35b2aac86a6e2266bbfb24ebb21e3cba52fd32539b8ee5c3759a5
+    bytes: 94835
+    retrieved: '2026-12-09'
+  - name: roll278.xml
+    url: https://clerk.house.gov/evs/2023/roll278.xml
+    sha256: b421fb7177af30e71c82f7f9bd9798e903f11225567ddc475e991c645dad4d24
+    bytes: 95793
+    retrieved: '2026-12-09'
+  - name: roll279.xml
+    url: https://clerk.house.gov/evs/2023/roll279.xml
+    sha256: 7fb2e0db7d645c2f215788dada24b9b72d22a1e02beb8c517bbb9b9298b9bfdf
+    bytes: 95641
+    retrieved: '2026-12-09'
+  - name: roll280.xml
+    url: https://clerk.house.gov/evs/2023/roll280.xml
+    sha256: 676ce988f8d1897a55621c384b114e1d4002992943e913ebff743d1012776356
+    bytes: 95781
+    retrieved: '2026-12-09'
+  - name: roll281.xml
+    url: https://clerk.house.gov/evs/2023/roll281.xml
+    sha256: 447ba32759ecfe4f8316602d51c8a8833a0ab7aad0692d17bf2f70d2b4c9c278
+    bytes: 94581
+    retrieved: '2026-12-09'
+  - name: roll282.xml
+    url: https://clerk.house.gov/evs/2023/roll282.xml
+    sha256: 317b1e9d61bf2e637d437366ca8a1fa7a2d1a77df0c63bff5bd1663b2f71172e
+    bytes: 94570
+    retrieved: '2026-12-09'
+  - name: roll283.xml
+    url: https://clerk.house.gov/evs/2023/roll283.xml
+    sha256: e29059bac10694fd3a1f591310f19eac4515bc2c88cafd7cb2d1c5f0a2ff8b57
+    bytes: 94685
+    retrieved: '2026-12-09'
+  - name: roll284.xml
+    url: https://clerk.house.gov/evs/2023/roll284.xml
+    sha256: 03d89e46c2a87c5e1b87fa6edfaaf89909353c39b0ce5cfd04e8c2513f673bd3
+    bytes: 94774
+    retrieved: '2026-12-09'
+  - name: roll285.xml
+    url: https://clerk.house.gov/evs/2023/roll285.xml
+    sha256: 8018e99f9e279152db035c3629d71b776d0af8679dbc0b3a5ee11899f55a7772
+    bytes: 94514
+    retrieved: '2026-12-09'
+  - name: roll286.xml
+    url: https://clerk.house.gov/evs/2023/roll286.xml
+    sha256: d30d32950ccb186313387f3c1524d7b9585cc09018c0c4893042e4b68660c79f
+    bytes: 94740
+    retrieved: '2026-12-09'
+  - name: roll287.xml
+    url: https://clerk.house.gov/evs/2023/roll287.xml
+    sha256: 89acc2862ab8d359fbf4536eea15750f0c48dce13939190ff2f8eeea68e482ae
+    bytes: 95660
+    retrieved: '2026-12-09'
+  - name: roll288.xml
+    url: https://clerk.house.gov/evs/2023/roll288.xml
+    sha256: 4f7394c0d805807c25ed474bf59433bacacb5c1c3f0fa32bb09e8480e7efc833
+    bytes: 94506
+    retrieved: '2026-12-09'
+  - name: roll289.xml
+    url: https://clerk.house.gov/evs/2023/roll289.xml
+    sha256: 03f6e0be19ec71f240135aed492091473ebebfc6ca39875b403729ed85d62210
+    bytes: 94439
+    retrieved: '2026-12-09'
+  - name: roll290.xml
+    url: https://clerk.house.gov/evs/2023/roll290.xml
+    sha256: 7b47d016e4fee9e435e7507798bd2361d2a4b1a25abf2a4dc91420e44952e1bf
+    bytes: 94568
+    retrieved: '2026-12-09'
+  - name: roll291.xml
+    url: https://clerk.house.gov/evs/2023/roll291.xml
+    sha256: 40317b80ff6254922ea8f1006d70effcbd3f862771259a5bd212d6c079bcc9ec
+    bytes: 94571
+    retrieved: '2026-12-09'
+  - name: roll292.xml
+    url: https://clerk.house.gov/evs/2023/roll292.xml
+    sha256: a125f4d41092c236cc20094ec289703fcae01d2447b4e8b0f90d57bd73ed38f9
+    bytes: 94763
+    retrieved: '2026-12-09'
+  - name: roll293.xml
+    url: https://clerk.house.gov/evs/2023/roll293.xml
+    sha256: 92b294ba9de6b1f41cc2a838e89e3476915fe8c3f4ba290aae30a9cc5bb7ee2d
+    bytes: 94500
+    retrieved: '2026-12-09'
+  - name: roll294.xml
+    url: https://clerk.house.gov/evs/2023/roll294.xml
+    sha256: 115dc20160e0411a4e37fb66242403662835a67ee37c149756895a3ed1d6f7fe
+    bytes: 94509
+    retrieved: '2026-12-09'
+  - name: roll295.xml
+    url: https://clerk.house.gov/evs/2023/roll295.xml
+    sha256: f4896d78478b32d0d23b5882fd0b0c7d9750d95273aec659501120c185b28768
+    bytes: 94521
+    retrieved: '2026-12-09'
+  - name: roll296.xml
+    url: https://clerk.house.gov/evs/2023/roll296.xml
+    sha256: 805c2811b300b9b82b3571598566f5fdd5c39042e043acd7ce9fd1d387065e48
+    bytes: 94479
+    retrieved: '2026-12-09'
+  - name: roll297.xml
+    url: https://clerk.house.gov/evs/2023/roll297.xml
+    sha256: 6d12f3ed650eb27ce35643bdc2a6000494644536530468fbaee6cf9ebc60e844
+    bytes: 95779
+    retrieved: '2026-12-09'
+  - name: roll298.xml
+    url: https://clerk.house.gov/evs/2023/roll298.xml
+    sha256: c9c0b8ba1905ecfe3605b67b4b63c63816f1343f5b8f0a4804808d99025e8df7
+    bytes: 95688
+    retrieved: '2026-12-09'
+  - name: roll299.xml
+    url: https://clerk.house.gov/evs/2023/roll299.xml
+    sha256: 5739c606113a3cc3866dfc657f32cb72d6bfb43e7f9d2c85017af816b160ffab
+    bytes: 95558
+    retrieved: '2026-12-09'
+  - name: roll300.xml
+    url: https://clerk.house.gov/evs/2023/roll300.xml
+    sha256: 36e3661ad7b7a2289675cb0380468c6b4ef9104c9f37701b0cee71923fffeaaa
+    bytes: 95771
+    retrieved: '2026-12-09'
+  - name: roll301.xml
+    url: https://clerk.house.gov/evs/2023/roll301.xml
+    sha256: 8d8a9048695f47318a083f0601231fc781ae285be1acdbd579285f566aa02ad2
+    bytes: 95785
+    retrieved: '2026-12-09'
+  - name: roll302.xml
+    url: https://clerk.house.gov/evs/2023/roll302.xml
+    sha256: 744e3143931824e9be8798f47320a437f011c615ea9f1201fbbb3d61d644273b
+    bytes: 95797
+    retrieved: '2026-12-09'
+  - name: roll303.xml
+    url: https://clerk.house.gov/evs/2023/roll303.xml
+    sha256: a9ce1e36b540ec113e0b01fbbfcd57bd78d6c46943aef48402924854c950094f
+    bytes: 95453
+    retrieved: '2026-12-09'
+  - name: roll304.xml
+    url: https://clerk.house.gov/evs/2023/roll304.xml
+    sha256: 118f766f54ead7d74f7b819442ac246338f603a9549823d3b098fed61c49cd83
+    bytes: 95450
+    retrieved: '2026-12-09'
+  - name: roll305.xml
+    url: https://clerk.house.gov/evs/2023/roll305.xml
+    sha256: f27a886c5c69a364981aa6c5af4bde68cd84c5bde0677df89405641fca8a8153
+    bytes: 95478
+    retrieved: '2026-12-09'
+  - name: roll306.xml
+    url: https://clerk.house.gov/evs/2023/roll306.xml
+    sha256: 1af4385e697b263f99b8e8f2dc48c9f911acffc58536326edec835c8c77f6a6e
+    bytes: 95493
+    retrieved: '2026-12-09'
+  - name: roll307.xml
+    url: https://clerk.house.gov/evs/2023/roll307.xml
+    sha256: ee7fabe3ddec73f71ecc54e906ceedf3553280add9bbe60f9d1619942944e7c7
+    bytes: 95428
+    retrieved: '2026-12-09'
+  - name: roll308.xml
+    url: https://clerk.house.gov/evs/2023/roll308.xml
+    sha256: f1220dc4f8f9da38321369e87551b070a194a11937f661f0163bb1cb08c56a84
+    bytes: 95588
+    retrieved: '2026-12-09'
+  - name: roll309.xml
+    url: https://clerk.house.gov/evs/2023/roll309.xml
+    sha256: 62e62fd43bc14115ea7217a7235fb6861b0865b4d1279dcfdfee43ed23e6b74f
+    bytes: 95603
+    retrieved: '2026-12-09'
+  - name: roll310.xml
+    url: https://clerk.house.gov/evs/2023/roll310.xml
+    sha256: f4dde3b2625dbf8919cf14ab4e78c1679282b4a5f27dee7b423145b876410b40
+    bytes: 95631
+    retrieved: '2026-12-09'
+  - name: roll311.xml
+    url: https://clerk.house.gov/evs/2023/roll311.xml
+    sha256: 5c1e0847058057e4a53acc88ea187f54b51ae680cee53ab6bb4cb0c07d1c0f2e
+    bytes: 95572
+    retrieved: '2026-12-09'
+  - name: roll312.xml
+    url: https://clerk.house.gov/evs/2023/roll312.xml
+    sha256: 2f7716d881252636e70b5f2d9bc5338ed0b5d463e70b5d8c1af819c429adc8f3
+    bytes: 94278
+    retrieved: '2026-12-09'
+  - name: roll313.xml
+    url: https://clerk.house.gov/evs/2023/roll313.xml
+    sha256: 74fc03505618898d14ee288c86890c258c1c5c044eb2c46ef7751911c5d5f69a
+    bytes: 95585
+    retrieved: '2026-12-09'
+  - name: roll314.xml
+    url: https://clerk.house.gov/evs/2023/roll314.xml
+    sha256: 0c8881ec229fc8b7c2040ada61a4cd9ebbeeb408522bd02a8ba39fede4407a34
+    bytes: 95584
+    retrieved: '2026-12-09'
+  - name: roll315.xml
+    url: https://clerk.house.gov/evs/2023/roll315.xml
+    sha256: f8a7e2d829562d9f0341e6a93f8b12ae91a5786de3ba310dbdb6734a3cc06565
+    bytes: 95586
+    retrieved: '2026-12-09'
+  - name: roll316.xml
+    url: https://clerk.house.gov/evs/2023/roll316.xml
+    sha256: d7b102019cea5bd655c1b79dfbfac18eef56977a104d1ccc06990a416afe493b
+    bytes: 95542
+    retrieved: '2026-12-09'
+  - name: roll317.xml
+    url: https://clerk.house.gov/evs/2023/roll317.xml
+    sha256: e44914ab5be3909461922487b21603b3c8a3f02c975bb4dd4b955636beef51e0
+    bytes: 95565
+    retrieved: '2026-12-09'
+  - name: roll318.xml
+    url: https://clerk.house.gov/evs/2023/roll318.xml
+    sha256: 57b30617dcf8c64abeba7ed8c48d8ae1f7d4f8571792004cf1fc1a1cb4c7c082
+    bytes: 95579
+    retrieved: '2026-12-09'
+  - name: roll319.xml
+    url: https://clerk.house.gov/evs/2023/roll319.xml
+    sha256: 9bb18a47b1471fca611b2aeaa4df79092ce26998d6e332608f5cd86a8f7e761f
+    bytes: 95427
+    retrieved: '2026-12-09'
+  - name: roll320.xml
+    url: https://clerk.house.gov/evs/2023/roll320.xml
+    sha256: 4085cbe125bde5233248573b511ad958ba7761881aff035d752aa3e931cbc0c8
+    bytes: 95576
+    retrieved: '2026-12-09'
+  - name: roll321.xml
+    url: https://clerk.house.gov/evs/2023/roll321.xml
+    sha256: 652b415f8b089a378c43578d73090ec465dd37faa8bcf6855689ad1f3a90edac
+    bytes: 95566
+    retrieved: '2026-12-09'
+  - name: roll322.xml
+    url: https://clerk.house.gov/evs/2023/roll322.xml
+    sha256: efe289d8fbabc750da084e34f8112e82e9b1d78901f70f76b996c9b47a83697d
+    bytes: 95558
+    retrieved: '2026-12-09'
+  - name: roll323.xml
+    url: https://clerk.house.gov/evs/2023/roll323.xml
+    sha256: f63f573536809f83bf868129f6bc59e5b23bc1ecf1872436f2794f496bc75559
+    bytes: 95604
+    retrieved: '2026-12-09'
+  - name: roll324.xml
+    url: https://clerk.house.gov/evs/2023/roll324.xml
+    sha256: 7608a2b5310fcb831a850ee0cd8ad6d41a9da93875480ffaf107c406440c7dc6
+    bytes: 95581
+    retrieved: '2026-12-09'
+  - name: roll325.xml
+    url: https://clerk.house.gov/evs/2023/roll325.xml
+    sha256: c12666d4862b1e9f777a485add66ddd72de3393d70a5e587c328ef2b3400de1a
+    bytes: 95602
+    retrieved: '2026-12-09'
+  - name: roll326.xml
+    url: https://clerk.house.gov/evs/2023/roll326.xml
+    sha256: 09c98e6801af68c950141d4cc6b531d58efc785288bdf43788c63229d64f77e7
+    bytes: 95774
+    retrieved: '2026-12-09'
+  - name: roll327.xml
+    url: https://clerk.house.gov/evs/2023/roll327.xml
+    sha256: d206bc4439c7fdfe969ea1ae0e2a0b9622aa359d0bfd184e5b7209823300a619
+    bytes: 94608
+    retrieved: '2026-12-09'
+  - name: roll328.xml
+    url: https://clerk.house.gov/evs/2023/roll328.xml
+    sha256: 0a3f0946d9a1ae2e604ab3f9fe77d971957845435c019b7cf3bc06b45fe9c948
+    bytes: 94583
+    retrieved: '2026-12-09'
+  - name: roll329.xml
+    url: https://clerk.house.gov/evs/2023/roll329.xml
+    sha256: 8e3253988512b6f403244c7355cda43bcdbdd3d1be27ad3848de38d7c49e6ea0
+    bytes: 94613
+    retrieved: '2026-12-09'
+  - name: roll330.xml
+    url: https://clerk.house.gov/evs/2023/roll330.xml
+    sha256: eb50c21ce6380a6c7ccf2439fdeeab61c5a51df8e7164bb454af7b3cd1c057b7
+    bytes: 94561
+    retrieved: '2026-12-09'
+  - name: roll331.xml
+    url: https://clerk.house.gov/evs/2023/roll331.xml
+    sha256: 6f2517ea6b2ab9d112971c8d990ab39d3b7b751cd7b7751c106a1113eb76c78e
+    bytes: 94622
+    retrieved: '2026-12-09'
+  - name: roll332.xml
+    url: https://clerk.house.gov/evs/2023/roll332.xml
+    sha256: 886c92efce2e22c08f4f1f4eadd713ee985fa5e53a237daa280cf520efddac27
+    bytes: 94639
+    retrieved: '2026-12-09'
+  - name: roll333.xml
+    url: https://clerk.house.gov/evs/2023/roll333.xml
+    sha256: ab5ee0bbf75b46245c6d0fe175229f667bb5b829a3856acf3c60d42d391f53ed
+    bytes: 94559
+    retrieved: '2026-12-09'
+  - name: roll334.xml
+    url: https://clerk.house.gov/evs/2023/roll334.xml
+    sha256: dd987b3c2db1184cbbda32df4e9d53416b37d58d18fdc5be690563db650046d0
+    bytes: 94489
+    retrieved: '2026-12-09'
+  - name: roll335.xml
+    url: https://clerk.house.gov/evs/2023/roll335.xml
+    sha256: 0a56154368809875e4af722520634a5a007ece95814ec76381c40d0a17b65914
+    bytes: 94470
+    retrieved: '2026-12-09'
+  - name: roll336.xml
+    url: https://clerk.house.gov/evs/2023/roll336.xml
+    sha256: 31fcb644d9b6ee79ec7982f2325f90d05c5bde230a87315a2613a3510a9c3bf9
+    bytes: 94470
+    retrieved: '2026-12-09'
+  - name: roll337.xml
+    url: https://clerk.house.gov/evs/2023/roll337.xml
+    sha256: 6074b25de925cc3bf4e336a3cdd2b955c70674a29e2612c8fae4da9ee7faaeec
+    bytes: 94484
+    retrieved: '2026-12-09'
+  - name: roll338.xml
+    url: https://clerk.house.gov/evs/2023/roll338.xml
+    sha256: c9d9606f90729e3ef7ffdd0bce1feb98ecc0e9333911ebe72bea9c13db99155e
+    bytes: 94483
+    retrieved: '2026-12-09'
+  - name: roll339.xml
+    url: https://clerk.house.gov/evs/2023/roll339.xml
+    sha256: fd349ffeadd9f9b8ddbb5c50643850a7e97457546196568fd75c35fcdc66cc15
+    bytes: 94705
+    retrieved: '2026-12-09'
+  - name: roll340.xml
+    url: https://clerk.house.gov/evs/2023/roll340.xml
+    sha256: 1adb2b197fc9694c4644ddd0e5c516b21c745cc15c8863e6a01dd2a3ea50b12a
+    bytes: 94615
+    retrieved: '2026-12-09'
+  - name: roll341.xml
+    url: https://clerk.house.gov/evs/2023/roll341.xml
+    sha256: d43ef32aeeccd1aa1099cc355bad75e7aaf8b25c0c66355dcd60bb37aed85215
+    bytes: 95809
+    retrieved: '2026-12-09'
+  - name: roll342.xml
+    url: https://clerk.house.gov/evs/2023/roll342.xml
+    sha256: b9e6e9be9ca393cf71b619f38267abe0ce2a41849f8aae4692454f8929fdc44a
+    bytes: 95759
+    retrieved: '2026-12-09'
+  - name: roll343.xml
+    url: https://clerk.house.gov/evs/2023/roll343.xml
+    sha256: 30563e8e60e42745daabce6e836a4cbfcd1e5812f14ad54df017ff71e6078cf0
+    bytes: 95969
+    retrieved: '2026-12-09'
+  - name: roll344.xml
+    url: https://clerk.house.gov/evs/2023/roll344.xml
+    sha256: 1ddd1ee35dd4604c81ffd887f30c5b23011249c6010ed7276f3a84bbdaf2ae67
+    bytes: 95790
+    retrieved: '2026-12-09'
+  - name: roll345.xml
+    url: https://clerk.house.gov/evs/2023/roll345.xml
+    sha256: cd30467051f40b5c1158353aa155c29412dcc07a673539d10740a29b842d754b
+    bytes: 95728
+    retrieved: '2026-12-09'
+  - name: roll346.xml
+    url: https://clerk.house.gov/evs/2023/roll346.xml
+    sha256: e118684ac1fdb8c6e4ef2e7e85d33d2742b6f444f8fd91ee0590d70ba0812dc5
+    bytes: 95692
+    retrieved: '2026-12-09'
+  - name: roll347.xml
+    url: https://clerk.house.gov/evs/2023/roll347.xml
+    sha256: 70ecade335a2743211b5382730711f1f89d95d29dbad5880404392ed4fb658ec
+    bytes: 95777
+    retrieved: '2026-12-09'
+  - name: roll348.xml
+    url: https://clerk.house.gov/evs/2023/roll348.xml
+    sha256: a357ed68e89c5a98cc94f32cf71e1f9f77ad27545c74ff1fcf63af97005befb2
+    bytes: 95782
+    retrieved: '2026-12-09'
+  - name: roll349.xml
+    url: https://clerk.house.gov/evs/2023/roll349.xml
+    sha256: a1c39b935d0d5079f651e9458860ea0371d2715be4f939fbf93bc4712a47d42b
+    bytes: 95761
+    retrieved: '2026-12-09'
+  - name: roll350.xml
+    url: https://clerk.house.gov/evs/2023/roll350.xml
+    sha256: 52b25bb49d935aa0004afa181d5d96700141d0b22de21bab81a683f911cc320e
+    bytes: 95795
+    retrieved: '2026-12-09'
+  - name: roll351.xml
+    url: https://clerk.house.gov/evs/2023/roll351.xml
+    sha256: 4f40ab058a901c1c84474dde856e06f0225abe93e740e2714ce725dd6f891125
+    bytes: 95606
+    retrieved: '2026-12-09'
+  - name: roll352.xml
+    url: https://clerk.house.gov/evs/2023/roll352.xml
+    sha256: 94193805884e7755c2b492db1636f239e67f2a59e10e1e83cdb4bf87b4094738
+    bytes: 95768
+    retrieved: '2026-12-09'
+  - name: roll353.xml
+    url: https://clerk.house.gov/evs/2023/roll353.xml
+    sha256: 7b6aeb45accd0664c5a574b641399e2cc135049bf7e0cf65b3e032b362520086
+    bytes: 95733
+    retrieved: '2026-12-09'
+  - name: roll354.xml
+    url: https://clerk.house.gov/evs/2023/roll354.xml
+    sha256: b6d6b43855c57a99d4038ab7e12c079fd1178d9afbc024aaffa9802b26e4cf1e
+    bytes: 95797
+    retrieved: '2026-12-09'
+  - name: roll355.xml
+    url: https://clerk.house.gov/evs/2023/roll355.xml
+    sha256: 9f940d2dc58b69322db132665499cc2cf808631ee43039f592260a7008935b5d
+    bytes: 95743
+    retrieved: '2026-12-09'
+  - name: roll356.xml
+    url: https://clerk.house.gov/evs/2023/roll356.xml
+    sha256: fd20d44fd60e7ec6c302be9be9c7e70fe79572d5ac112f9d79fc77eaafbdcdf0
+    bytes: 95774
+    retrieved: '2026-12-09'
+  - name: roll357.xml
+    url: https://clerk.house.gov/evs/2023/roll357.xml
+    sha256: 5193ca2b0bc9703b4aa3db982c10d9f1a8e7e59186d3961455ea4614b37ba9ed
+    bytes: 95761
+    retrieved: '2026-12-09'
+  - name: roll358.xml
+    url: https://clerk.house.gov/evs/2023/roll358.xml
+    sha256: 134c28551814c406ab7973fad8f53d36a8695df1c80592d5111ad8d882d0bdcc
+    bytes: 95682
+    retrieved: '2026-12-09'
+  - name: roll359.xml
+    url: https://clerk.house.gov/evs/2023/roll359.xml
+    sha256: 889a67815679e77121aad71bab17c9513b817b9cf7b43f8cae24682031aa8e4b
+    bytes: 95622
+    retrieved: '2026-12-09'
+  - name: roll360.xml
+    url: https://clerk.house.gov/evs/2023/roll360.xml
+    sha256: 712ca614ff8f5f8e8abbb1335874bdcefea5d24ac5c9edf0155fc53ce7bd44e3
+    bytes: 95623
+    retrieved: '2026-12-09'
+  - name: roll361.xml
+    url: https://clerk.house.gov/evs/2023/roll361.xml
+    sha256: 884f3e87944ba8ba803a7fc8e7c03c352ce9a1f5b0c8ce6bc289986175796cf1
+    bytes: 95935
+    retrieved: '2026-12-09'
+  - name: roll362.xml
+    url: https://clerk.house.gov/evs/2023/roll362.xml
+    sha256: 11f8a81576765ec40fbb507c47cf45535a9a084a58806d146382b75313f2bc74
+    bytes: 95739
+    retrieved: '2026-12-09'
+  - name: roll363.xml
+    url: https://clerk.house.gov/evs/2023/roll363.xml
+    sha256: 0244b6a72200fbf4003c110de8cfa2ce9954de4fc477d55271dc17678cafadf2
+    bytes: 95646
+    retrieved: '2026-12-09'
+  - name: roll364.xml
+    url: https://clerk.house.gov/evs/2023/roll364.xml
+    sha256: eca6f61ab8c7dd34b8091ab98f27fea084468114dd0dc8577bdc3ea920a98256
+    bytes: 94459
+    retrieved: '2026-12-09'
+  - name: roll365.xml
+    url: https://clerk.house.gov/evs/2023/roll365.xml
+    sha256: ab09ea6281d67dcb72c286c3461e4880b887413e7e749f737f44b5530ca2a699
+    bytes: 94537
+    retrieved: '2026-12-09'
+  - name: roll366.xml
+    url: https://clerk.house.gov/evs/2023/roll366.xml
+    sha256: 63ed4c4db0f6c61e539a7141b215f7e2d1343a656d65351b3f5927f613ed2953
+    bytes: 94578
+    retrieved: '2026-12-09'
+  - name: roll367.xml
+    url: https://clerk.house.gov/evs/2023/roll367.xml
+    sha256: 41ba0183ba697d7db36d4baad5bae59786e046a0d8dc07db6157c7a355194d07
+    bytes: 94975
+    retrieved: '2026-12-09'
+  - name: roll368.xml
+    url: https://clerk.house.gov/evs/2023/roll368.xml
+    sha256: cda30b9f9c1715685ae8086c6b52ce3e0d161f902b56b613190316226db08c99
+    bytes: 94609
+    retrieved: '2026-12-09'
+  - name: roll369.xml
+    url: https://clerk.house.gov/evs/2023/roll369.xml
+    sha256: f6800360753ec3b24a4347a20ce972689fc17e6deada9413cf293a2890bbcb29
+    bytes: 96115
+    retrieved: '2026-12-09'
+  - name: roll370.xml
+    url: https://clerk.house.gov/evs/2023/roll370.xml
+    sha256: cf2d9f51373d33de7572bd7f7e8d52e261dd4f5d501bb11af91c706b1e97130a
+    bytes: 95713
+    retrieved: '2026-12-09'
+  - name: roll371.xml
+    url: https://clerk.house.gov/evs/2023/roll371.xml
+    sha256: 179d4db502c3bf11847f9262069c7efe6464f6d50002522d41a9070b5d6e11e6
+    bytes: 95664
+    retrieved: '2026-12-09'
+  - name: roll372.xml
+    url: https://clerk.house.gov/evs/2023/roll372.xml
+    sha256: f5dd2bd1cc026e771ec80471f867365b24071589288f40709f920a5a107128e1
+    bytes: 95778
+    retrieved: '2026-12-09'
+  - name: roll373.xml
+    url: https://clerk.house.gov/evs/2023/roll373.xml
+    sha256: e411fc43211d9af9607acd953ed32385a35e2c7fb80533866aba5bfa849bac2c
+    bytes: 95779
+    retrieved: '2026-12-09'
+  - name: roll374.xml
+    url: https://clerk.house.gov/evs/2023/roll374.xml
+    sha256: 93aaf53051e2bc638bdc333ca56150f90f80599deb1c7c154134406cd43982df
+    bytes: 95778
+    retrieved: '2026-12-09'
+  - name: roll375.xml
+    url: https://clerk.house.gov/evs/2023/roll375.xml
+    sha256: 22a550a7a97e8cb2becf3f088558a6556ccd2c096886a2f3843959fe652460d8
+    bytes: 95772
+    retrieved: '2026-12-09'
+  - name: roll376.xml
+    url: https://clerk.house.gov/evs/2023/roll376.xml
+    sha256: 4b028746666d47cbf05912975dc0a1f8f4dc0193e6e0e6cbcd23022f7031029e
+    bytes: 95777
+    retrieved: '2026-12-09'
+  - name: roll377.xml
+    url: https://clerk.house.gov/evs/2023/roll377.xml
+    sha256: 10eed6e9cfec9eb08ad8caef790adb05b749024587aa5ba09c8f61e79f42d2ec
+    bytes: 95768
+    retrieved: '2026-12-09'
+  - name: roll378.xml
+    url: https://clerk.house.gov/evs/2023/roll378.xml
+    sha256: 2bfd67e1ab990ffec4313220d0e970bcaedb27c432fac2002bb03c3f74aa041b
+    bytes: 95774
+    retrieved: '2026-12-09'
+  - name: roll379.xml
+    url: https://clerk.house.gov/evs/2023/roll379.xml
+    sha256: 5c349d8bf318c33ee05d501394531796bc5d9964b9de8ea128d34e62dba66375
+    bytes: 94762
+    retrieved: '2026-12-09'
+  - name: roll380.xml
+    url: https://clerk.house.gov/evs/2023/roll380.xml
+    sha256: bae6b850a08f94a4a2f9130f62b1c78a612d853e605d562fb2b9698837db0db5
+    bytes: 94716
+    retrieved: '2026-12-09'
+  - name: roll381.xml
+    url: https://clerk.house.gov/evs/2023/roll381.xml
+    sha256: ad3a34e20f8d4ae77f8c89b5d3ce620c981a16b3a61309f371d7b52bfab08cee
+    bytes: 94880
+    retrieved: '2026-12-09'
+  - name: roll382.xml
+    url: https://clerk.house.gov/evs/2023/roll382.xml
+    sha256: 0036420a50cd15e53cbc8040933a9023a1e36aac104f1ab934606f7ec5f9c0f8
+    bytes: 94608
+    retrieved: '2026-12-09'
+  - name: roll383.xml
+    url: https://clerk.house.gov/evs/2023/roll383.xml
+    sha256: c236b8efd5c154f7ff353060196c76d32087ee5b2565a6652d853f720eaed9a6
+    bytes: 94517
+    retrieved: '2026-12-09'
+  - name: roll384.xml
+    url: https://clerk.house.gov/evs/2023/roll384.xml
+    sha256: 933ddd1f40d70047888007e4282e04af4a19c34bc3fd0dcb5311df718389f23e
+    bytes: 94495
+    retrieved: '2026-12-09'
+  - name: roll385.xml
+    url: https://clerk.house.gov/evs/2023/roll385.xml
+    sha256: 5372e04baa2e7401d1217acd18946a1df272f4ddee9a8f552c2fd196c9e14fa2
+    bytes: 94628
+    retrieved: '2026-12-09'
+  - name: roll386.xml
+    url: https://clerk.house.gov/evs/2023/roll386.xml
+    sha256: a94e37ae282e7703811ebdb6cd9027583795ec0cfe1746dfa92297a86972f7a5
+    bytes: 94518
+    retrieved: '2026-12-09'
+  - name: roll387.xml
+    url: https://clerk.house.gov/evs/2023/roll387.xml
+    sha256: fd8bd45f58cb750e1cd6aefa82b033b00f1175fad756c825d727c75b3b51cab1
+    bytes: 94547
+    retrieved: '2026-12-09'
+  - name: roll388.xml
+    url: https://clerk.house.gov/evs/2023/roll388.xml
+    sha256: 150fe49216221431d6061bcd0f9653900f66d0eabf740d060579b9c95c0bb705
+    bytes: 94624
+    retrieved: '2026-12-09'
+  - name: roll389.xml
+    url: https://clerk.house.gov/evs/2023/roll389.xml
+    sha256: 833a006d9c2057923e57be95425fccf5cf09b51078c5a5f345f53e5ecb119e3e
+    bytes: 94401
+    retrieved: '2026-12-09'
+  - name: roll390.xml
+    url: https://clerk.house.gov/evs/2023/roll390.xml
+    sha256: efc01dd68967bcc5321f70a52f59859e7cc705d031f591ff451b95357f13e6a2
+    bytes: 94554
+    retrieved: '2026-12-09'
+  - name: roll391.xml
+    url: https://clerk.house.gov/evs/2023/roll391.xml
+    sha256: 31ad1540979daba3d23c44b18df77774a969927ff6093f928b58fdf2f6ceb17c
+    bytes: 94711
+    retrieved: '2026-12-09'
+  - name: roll392.xml
+    url: https://clerk.house.gov/evs/2023/roll392.xml
+    sha256: 78411104c2406f8099404f218cee2c1ff39ee7bcf008d47cc2cb93884d643955
+    bytes: 94336
+    retrieved: '2026-12-09'
+  - name: roll393.xml
+    url: https://clerk.house.gov/evs/2023/roll393.xml
+    sha256: 887445895bd332c39f3733e3f6bed3ef4af9a3015d2df9278ca880a00213977f
+    bytes: 94412
+    retrieved: '2026-12-09'
+  - name: roll394.xml
+    url: https://clerk.house.gov/evs/2023/roll394.xml
+    sha256: 4179ad2a04aead7229573f5303279c40f3ffa66fa7f5d4a80f19d23eb18a30a3
+    bytes: 94328
+    retrieved: '2026-12-09'
+  - name: roll395.xml
+    url: https://clerk.house.gov/evs/2023/roll395.xml
+    sha256: 42c6418067db82d2a003a95ff6fc1c33a12b983f36c6e0e8f4b8c84be65e9ca1
+    bytes: 94447
+    retrieved: '2026-12-09'
+  - name: roll396.xml
+    url: https://clerk.house.gov/evs/2023/roll396.xml
+    sha256: 7014d143a5e0f638e461645e5ee2c086ba4fc674b9383684831819573b840800
+    bytes: 94455
+    retrieved: '2026-12-09'
+  - name: roll397.xml
+    url: https://clerk.house.gov/evs/2023/roll397.xml
+    sha256: 04004b584fc8bdbd13f2847a6ad913fa6d0482932ba83e04b921bd0961743760
+    bytes: 94597
+    retrieved: '2026-12-09'
+  - name: roll398.xml
+    url: https://clerk.house.gov/evs/2023/roll398.xml
+    sha256: f08e02f7d4115e5f4dbe87e3750b538540462803e1e2fc47256fb7657284f873
+    bytes: 94381
+    retrieved: '2026-12-09'
+  - name: roll399.xml
+    url: https://clerk.house.gov/evs/2023/roll399.xml
+    sha256: 8a32c76d85adc494c535e22284c25155a658d3cafe581432e2da03913f5d9e71
+    bytes: 94549
+    retrieved: '2026-12-09'
+  - name: roll400.xml
+    url: https://clerk.house.gov/evs/2023/roll400.xml
+    sha256: 7c4bf38a7cd038b3aeeed3164f4d3205e09d452740bf8e6594358fcd53fb0408
+    bytes: 94456
+    retrieved: '2026-12-09'
+  - name: roll401.xml
+    url: https://clerk.house.gov/evs/2023/roll401.xml
+    sha256: f09817776ce78ad60deab5236d11ebfb79e434a02a48528cfcad6348feeaf59a
+    bytes: 94449
+    retrieved: '2026-12-09'
+  - name: roll402.xml
+    url: https://clerk.house.gov/evs/2023/roll402.xml
+    sha256: cb258b6d39ce5d09c78cd5f051184dcace9ff06a77dd33f8a846de5924d6726b
+    bytes: 94690
+    retrieved: '2026-12-09'
+  - name: roll403.xml
+    url: https://clerk.house.gov/evs/2023/roll403.xml
+    sha256: fbfac4a5e7a56bb97aec30b34cb658ef35184402ed607990d99f3d5073ab4b91
+    bytes: 94400
+    retrieved: '2026-12-09'
+  - name: roll404.xml
+    url: https://clerk.house.gov/evs/2023/roll404.xml
+    sha256: 2e5e5427c7b3a6e52640d9e0491801ea6ded4204da6d7c46092b31284f69898e
+    bytes: 94829
+    retrieved: '2026-12-09'
+  - name: roll405.xml
+    url: https://clerk.house.gov/evs/2023/roll405.xml
+    sha256: ebb84daeda130761b360af4c5a21915db37a035d217fbc236d25b47386eeff58
+    bytes: 94706
+    retrieved: '2026-12-09'
+  - name: roll406.xml
+    url: https://clerk.house.gov/evs/2023/roll406.xml
+    sha256: d0c390972b89bf28d8247103f23a944a020c00a70de2c07623e015ddbb545cc9
+    bytes: 94464
+    retrieved: '2026-12-09'
+  - name: roll407.xml
+    url: https://clerk.house.gov/evs/2023/roll407.xml
+    sha256: efd601b4b5c1a936ffcce1f6e75563b31852ad2fc1f256107c26d67e37a274c6
+    bytes: 94446
+    retrieved: '2026-12-09'
+  - name: roll408.xml
+    url: https://clerk.house.gov/evs/2023/roll408.xml
+    sha256: 274099c3db5f844b5f8d602816358d2e6af31b6c95c361b502f603daafdb2e32
+    bytes: 95555
+    retrieved: '2026-12-09'
+  - name: roll409.xml
+    url: https://clerk.house.gov/evs/2023/roll409.xml
+    sha256: 7c645c04d33b39fc5631574607df7d89d6c3a4a6bdf784bb7d8ea92f130bb6fd
+    bytes: 95523
+    retrieved: '2026-12-09'
+  - name: roll410.xml
+    url: https://clerk.house.gov/evs/2023/roll410.xml
+    sha256: 9baeecfbcaa62d86bcb1a961bde6d6cfd116969b9b13f2759096af9a15ef4a95
+    bytes: 95487
+    retrieved: '2026-12-09'
+  - name: roll411.xml
+    url: https://clerk.house.gov/evs/2023/roll411.xml
+    sha256: 24454cc4748c60b05c62c31247eabafed447f64c4a18140a4fb52ef9e298104b
+    bytes: 95469
+    retrieved: '2026-12-09'
+  - name: roll412.xml
+    url: https://clerk.house.gov/evs/2023/roll412.xml
+    sha256: 3b311c5052024b82176bbca571371a98b2ef8348d8411d5783e895f3aab41ce0
+    bytes: 95463
+    retrieved: '2026-12-09'
+  - name: roll413.xml
+    url: https://clerk.house.gov/evs/2023/roll413.xml
+    sha256: 3f831990ace0a7593a3f103c6bd0b9567cfbb90b74175ca202f50fe0a5c0ca06
+    bytes: 95443
+    retrieved: '2026-12-09'
+  - name: roll414.xml
+    url: https://clerk.house.gov/evs/2023/roll414.xml
+    sha256: dbca451eabade474ada1c6392952ac4171fb642679b412aa633858832806d251
+    bytes: 95446
+    retrieved: '2026-12-09'
+  - name: roll415.xml
+    url: https://clerk.house.gov/evs/2023/roll415.xml
+    sha256: 3a27da1152df38932daf64249e4574ec4fa44d1c7bf759e0bb2d85dde0c497f8
+    bytes: 95444
+    retrieved: '2026-12-09'
+  - name: roll416.xml
+    url: https://clerk.house.gov/evs/2023/roll416.xml
+    sha256: 0fe693097cb83a060e65b9380a9f87c19272efbc6a467026f1c9cc7e2c01bbaf
+    bytes: 95478
+    retrieved: '2026-12-09'
+  - name: roll417.xml
+    url: https://clerk.house.gov/evs/2023/roll417.xml
+    sha256: bedcd372e3349128f8cb5ec7f64004e91a740145e591163ad5c215e003e75d0e
+    bytes: 95454
+    retrieved: '2026-12-09'
+  - name: roll418.xml
+    url: https://clerk.house.gov/evs/2023/roll418.xml
+    sha256: 226c9f6b6e089235db84f611b188445a77ff6f7acfa3450a4e926bb945e2aa8a
+    bytes: 95616
+    retrieved: '2026-12-09'
+  - name: roll419.xml
+    url: https://clerk.house.gov/evs/2023/roll419.xml
+    sha256: 21f559f753f97a71c79d4704e95d7502a05ffa4a25fe349945c969141b8c6810
+    bytes: 95445
+    retrieved: '2026-12-09'
+  - name: roll420.xml
+    url: https://clerk.house.gov/evs/2023/roll420.xml
+    sha256: 1445951b8db820628698fcd5f626772d833b460f740c43d6bcd17231911696f7
+    bytes: 95523
+    retrieved: '2026-12-09'
+  - name: roll421.xml
+    url: https://clerk.house.gov/evs/2023/roll421.xml
+    sha256: 41d5a50f6846e072addc63460a56ab26bc7f331d5ef9ae54b98ab2ec137f6fdd
+    bytes: 95585
+    retrieved: '2026-12-09'
+  - name: roll422.xml
+    url: https://clerk.house.gov/evs/2023/roll422.xml
+    sha256: adb3654c929f6da7536d390a6236398a378073521e094d45d19fe19816f215c3
+    bytes: 95529
+    retrieved: '2026-12-09'
+  - name: roll423.xml
+    url: https://clerk.house.gov/evs/2023/roll423.xml
+    sha256: 049e49fafdc1bcb883d5e0e81eec0c89343f0409ce97019c8e473fc4b20f4cd8
+    bytes: 95522
+    retrieved: '2026-12-09'
+  - name: roll424.xml
+    url: https://clerk.house.gov/evs/2023/roll424.xml
+    sha256: c8053dbadb3cfc3d4478cbff749c8fee13bc0f623a3f27b0fe276ada2135cbb0
+    bytes: 95536
+    retrieved: '2026-12-09'
+  - name: roll425.xml
+    url: https://clerk.house.gov/evs/2023/roll425.xml
+    sha256: 73744fd0a601e556813d43f32b4c1b99e838e525025fc163335322db6eb0bb8f
+    bytes: 95524
+    retrieved: '2026-12-09'
+  - name: roll426.xml
+    url: https://clerk.house.gov/evs/2023/roll426.xml
+    sha256: 05f155ce62ea87971fbc65cec6dc3e841b1935019003c18e49a4381ccd5dea9f
+    bytes: 95523
+    retrieved: '2026-12-09'
+  - name: roll427.xml
+    url: https://clerk.house.gov/evs/2023/roll427.xml
+    sha256: ded47eb2f1987271c3deef7298fd48958bd904517664bd7266413a1d83cf9746
+    bytes: 95534
+    retrieved: '2026-12-09'
+  - name: roll428.xml
+    url: https://clerk.house.gov/evs/2023/roll428.xml
+    sha256: 4e474fb17e65b0128fed9f9bf7e589a58447f50866d80b7662b30fcd9782bf8a
+    bytes: 95570
+    retrieved: '2026-12-09'
+  - name: roll429.xml
+    url: https://clerk.house.gov/evs/2023/roll429.xml
+    sha256: e82e5f48603a998144471099427b607939ec394464d3e3b97c0875bca9dee8a3
+    bytes: 95569
+    retrieved: '2026-12-09'
+  - name: roll430.xml
+    url: https://clerk.house.gov/evs/2023/roll430.xml
+    sha256: ab45d4cfb0fd19cdc28d67c84d075d426506593e5116803b42d33927002debce
+    bytes: 95422
+    retrieved: '2026-12-09'
+  - name: roll431.xml
+    url: https://clerk.house.gov/evs/2023/roll431.xml
+    sha256: 551fdc1d798848a0418aec1433fe11b917e3632fc5ead99527d19d543137ade3
+    bytes: 95614
+    retrieved: '2026-12-09'
+  - name: roll432.xml
+    url: https://clerk.house.gov/evs/2023/roll432.xml
+    sha256: 4038eb8c091b108712fc5cdccd7c9dcb894c8b7e6e161265bc3b8bcc5e70c70e
+    bytes: 95444
+    retrieved: '2026-12-09'
+  - name: roll433.xml
+    url: https://clerk.house.gov/evs/2023/roll433.xml
+    sha256: d2a475fc8f6254876ed6c67288c297ca4957a5c8f6c5ce72b2ab118f6e9cc894
+    bytes: 95553
+    retrieved: '2026-12-09'
+  - name: roll434.xml
+    url: https://clerk.house.gov/evs/2023/roll434.xml
+    sha256: 5811189e1c6a2885e0b7881d73eb07a0bcd8d96a6144efd6ac4ae713a42e7468
+    bytes: 95509
+    retrieved: '2026-12-09'
+  - name: roll435.xml
+    url: https://clerk.house.gov/evs/2023/roll435.xml
+    sha256: aae595c32445ccb9876a8057635f499088b120ce8b8c6fefd3e3fb2a5857ad40
+    bytes: 95543
+    retrieved: '2026-12-09'
+  - name: roll436.xml
+    url: https://clerk.house.gov/evs/2023/roll436.xml
+    sha256: a6b6ce974693789065b957010c646cec1442409631520c4754b9b8efc4f24622
+    bytes: 95520
+    retrieved: '2026-12-09'
+  - name: roll437.xml
+    url: https://clerk.house.gov/evs/2023/roll437.xml
+    sha256: eaaaa0674ab1b60666658e38c128300cfd10d2c41f0d593a3463279fa7ff61b2
+    bytes: 95566
+    retrieved: '2026-12-09'
+  - name: roll438.xml
+    url: https://clerk.house.gov/evs/2023/roll438.xml
+    sha256: b7b8552c483363a9f3ec72fe45d2104739d6fa7de97852ee96718c07a10a66f7
+    bytes: 95448
+    retrieved: '2026-12-09'
+  - name: roll439.xml
+    url: https://clerk.house.gov/evs/2023/roll439.xml
+    sha256: 5d00beec6a857c4179d4ade23a4a0bc2027b25e02a5ec0d18468dc654f47e254
+    bytes: 95542
+    retrieved: '2026-12-09'
+  - name: roll440.xml
+    url: https://clerk.house.gov/evs/2023/roll440.xml
+    sha256: 929cb551911ff1082793c42f02fcb58e0d09221ef2c9a33be3c0d64d2f60de94
+    bytes: 95521
+    retrieved: '2026-12-09'
+  - name: roll441.xml
+    url: https://clerk.house.gov/evs/2023/roll441.xml
+    sha256: 3a987564a4a456721ae5f2c2fa94707bda72c4c47ecc24c4ae38c39ad2201670
+    bytes: 95546
+    retrieved: '2026-12-09'
+  - name: roll442.xml
+    url: https://clerk.house.gov/evs/2023/roll442.xml
+    sha256: 3d635246e2b892bfca5c43c361bc4f8db6f24da73963cedd3522b0dce725e3fa
+    bytes: 95589
+    retrieved: '2026-12-09'
+  - name: roll443.xml
+    url: https://clerk.house.gov/evs/2023/roll443.xml
+    sha256: 1c5f20c5555b662a4bd5ef06724fe9a6511f8b119f5a35a0758d799b0bece01b
+    bytes: 95600
+    retrieved: '2026-12-09'
+  - name: roll444.xml
+    url: https://clerk.house.gov/evs/2023/roll444.xml
+    sha256: 0ef818de4bab5bb41ef3448a6f1e58f8b26f6066a85c80e6630d297a9595e878
+    bytes: 95580
+    retrieved: '2026-12-09'
+  - name: roll445.xml
+    url: https://clerk.house.gov/evs/2023/roll445.xml
+    sha256: 988440dea0f8628bfd37445ad8383e59d12bb99883e919cdeae4270a6c88cf3a
+    bytes: 95280
+    retrieved: '2026-12-09'
+  - name: roll446.xml
+    url: https://clerk.house.gov/evs/2023/roll446.xml
+    sha256: 6da24a0ce5015874fb7db4b6ab86023e68e0c79a5bb85b3e31a9294558080491
+    bytes: 95309
+    retrieved: '2026-12-09'
+  - name: roll447.xml
+    url: https://clerk.house.gov/evs/2023/roll447.xml
+    sha256: 941157ce7c1e38f78684e8dcc6aafa8042eead67efbfda33dea7a3671931a52f
+    bytes: 95314
+    retrieved: '2026-12-09'
+  - name: roll448.xml
+    url: https://clerk.house.gov/evs/2023/roll448.xml
+    sha256: 111974c217bb72b7893d710d6435eda56c20c9a6b8f7262d44ad7a505fb3873a
+    bytes: 95330
+    retrieved: '2026-12-09'
+  - name: roll449.xml
+    url: https://clerk.house.gov/evs/2023/roll449.xml
+    sha256: 7a9a4146ae74435bd78544327df3be327bb6cf1a878576950b50be2956a22e22
+    bytes: 95326
+    retrieved: '2026-12-09'
+  - name: roll450.xml
+    url: https://clerk.house.gov/evs/2023/roll450.xml
+    sha256: d2c7f5154ce90f1eeda8cca8c15a05e5a232291430bbc15f998b88de3bc7c898
+    bytes: 95349
+    retrieved: '2026-12-09'
+  - name: roll451.xml
+    url: https://clerk.house.gov/evs/2023/roll451.xml
+    sha256: de90ec353dd5d654ebc1317cd2f35ddd8ae7f59f44d6c9f37ec5aa34c80569c6
+    bytes: 95333
+    retrieved: '2026-12-09'
+  - name: roll452.xml
+    url: https://clerk.house.gov/evs/2023/roll452.xml
+    sha256: e5449c0069c727a25e19a59eb941492a0ac967e7c177e073cd6159856e1e90bf
+    bytes: 95335
+    retrieved: '2026-12-09'
+  - name: roll453.xml
+    url: https://clerk.house.gov/evs/2023/roll453.xml
+    sha256: dd7bc599a19ea3092fba0207400b9ab68fa1b8d355be997e26814dd9167c3454
+    bytes: 95326
+    retrieved: '2026-12-09'
+  - name: roll454.xml
+    url: https://clerk.house.gov/evs/2023/roll454.xml
+    sha256: 7d9eaabf1c7cb8feadf093f9af6b3c224494fa7a6ec81c1f105f2c4654bf2269
+    bytes: 95573
+    retrieved: '2026-12-09'
+  - name: roll455.xml
+    url: https://clerk.house.gov/evs/2023/roll455.xml
+    sha256: 00e9c65bcb4d8afbb65627f1420e741afb3d9b93e5b9a26eeae4d790d981294e
+    bytes: 95342
+    retrieved: '2026-12-09'
+  - name: roll456.xml
+    url: https://clerk.house.gov/evs/2023/roll456.xml
+    sha256: da04a122e2daed6da73f58c6cd05029912703c106b21ffc7e6558f57506f2b0f
+    bytes: 94656
+    retrieved: '2026-12-09'
+  - name: roll457.xml
+    url: https://clerk.house.gov/evs/2023/roll457.xml
+    sha256: 9ba09ee31b946151e41b4d8abcd28fb3d6016668646a17732c7da68c536cbe39
+    bytes: 94415
+    retrieved: '2026-12-09'
+  - name: roll458.xml
+    url: https://clerk.house.gov/evs/2023/roll458.xml
+    sha256: 7b2bf583fdcf9ba955bf8a2fb60797bfc48cbfeadf27433e091df6261fb22335
+    bytes: 95330
+    retrieved: '2026-12-09'
+  - name: roll459.xml
+    url: https://clerk.house.gov/evs/2023/roll459.xml
+    sha256: 27f889bac625528dbd002d619fcd2a29b72a32f255491b670dea3b8c77cdd589
+    bytes: 95343
+    retrieved: '2026-12-09'
+  - name: roll460.xml
+    url: https://clerk.house.gov/evs/2023/roll460.xml
+    sha256: e4574a4558d15c2d41b970c2b873b8991e64554d20123a98fbfeab99a96644ea
+    bytes: 95331
+    retrieved: '2026-12-09'
+  - name: roll461.xml
+    url: https://clerk.house.gov/evs/2023/roll461.xml
+    sha256: f0a0e09dd22f4dc7a59fb4af6d56e479a59fbb701f9feda3fbf1e50734fc815f
+    bytes: 95297
+    retrieved: '2026-12-09'
+  - name: roll462.xml
+    url: https://clerk.house.gov/evs/2023/roll462.xml
+    sha256: f5aa6a0cac5ae6b170ff653080f2a60b3e17d51d0e62daa5a5f689a6c9914237
+    bytes: 95269
+    retrieved: '2026-12-09'
+  - name: roll463.xml
+    url: https://clerk.house.gov/evs/2023/roll463.xml
+    sha256: bd89de88ecdfd4d03f2825195b923d7fb7e5d9b14d655947dfd2fccf86d4efa1
+    bytes: 95218
+    retrieved: '2026-12-09'
+  - name: roll464.xml
+    url: https://clerk.house.gov/evs/2023/roll464.xml
+    sha256: 96beaf83b2c798bff7d2331e48063c1b17aa968a8b80c8fc17ddbc03d2ec319c
+    bytes: 95272
+    retrieved: '2026-12-09'
+  - name: roll465.xml
+    url: https://clerk.house.gov/evs/2023/roll465.xml
+    sha256: cbfe4aa334bb3381e7896ae77a45d4e5c9bb7b8c1f15ac7a0bc2d3a323128242
+    bytes: 95302
+    retrieved: '2026-12-09'
+  - name: roll466.xml
+    url: https://clerk.house.gov/evs/2023/roll466.xml
+    sha256: 901a91ced87af64230662dbbe460d821e50411d5c80343d15a9c20a334287bcb
+    bytes: 95293
+    retrieved: '2026-12-09'
+  - name: roll467.xml
+    url: https://clerk.house.gov/evs/2023/roll467.xml
+    sha256: 3aab339dbf6af31c27b20e70c93a78a8f9e2550fb4dda80743a3ed006122a4ab
+    bytes: 95226
+    retrieved: '2026-12-09'
+  - name: roll468.xml
+    url: https://clerk.house.gov/evs/2023/roll468.xml
+    sha256: 1852a73873fcf8c3cffd584247d3cfd8b9d062a86dde31e7efa491aa04e3eab0
+    bytes: 95290
+    retrieved: '2026-12-09'
+  - name: roll469.xml
+    url: https://clerk.house.gov/evs/2023/roll469.xml
+    sha256: a448566fd1922d3eec9a4b3b53568497f11e73e61636a6313ccdaf21ee161fa0
+    bytes: 95263
+    retrieved: '2026-12-09'
+  - name: roll470.xml
+    url: https://clerk.house.gov/evs/2023/roll470.xml
+    sha256: aaace947b55bb3ee26929c892bae8bee3186e775722d96eb68c8dfbb82e29a34
+    bytes: 95290
+    retrieved: '2026-12-09'
+  - name: roll471.xml
+    url: https://clerk.house.gov/evs/2023/roll471.xml
+    sha256: a86a45d54734d63fc6f40e7c9c76e33ce8e80fa8fdec803398209fcdafe10b0c
+    bytes: 95356
+    retrieved: '2026-12-09'
+  - name: roll472.xml
+    url: https://clerk.house.gov/evs/2023/roll472.xml
+    sha256: 298f1146c66ce466d9c11aea91498dc048b5d8d5502f85a5164e558843db129c
+    bytes: 95350
+    retrieved: '2026-12-09'
+  - name: roll473.xml
+    url: https://clerk.house.gov/evs/2023/roll473.xml
+    sha256: d5aba8b5938bc6860457fd908bd8ed022f94f56c6e73945a97b0938e154d7a7e
+    bytes: 95227
+    retrieved: '2026-12-09'
+  - name: roll474.xml
+    url: https://clerk.house.gov/evs/2023/roll474.xml
+    sha256: d77e8a59fa8622d73a60f923485f80d1d1c28ba1a7a1d716d33a6577f50cb2bf
+    bytes: 95229
+    retrieved: '2026-12-09'
+  - name: roll475.xml
+    url: https://clerk.house.gov/evs/2023/roll475.xml
+    sha256: 3c6cfb0dedb2253327f161c21cf67edfb26508f5548e10bf64025639f06141bf
+    bytes: 95279
+    retrieved: '2026-12-09'
+  - name: roll476.xml
+    url: https://clerk.house.gov/evs/2023/roll476.xml
+    sha256: bbfc4ea56aebee65b41a909e31f941975214de8dee469293138e07e09866650f
+    bytes: 95251
+    retrieved: '2026-12-09'
+  - name: roll477.xml
+    url: https://clerk.house.gov/evs/2023/roll477.xml
+    sha256: c0d36020328fb8899d11e80ebe8246108696dc328f0c37387cbf92d2fd095411
+    bytes: 95576
+    retrieved: '2026-12-09'
+  - name: roll478.xml
+    url: https://clerk.house.gov/evs/2023/roll478.xml
+    sha256: 77a809295d0ca2d2e00286a08337723eeacce3faf7be6e1ccd92839d6d0bf811
+    bytes: 95315
+    retrieved: '2026-12-09'
+  - name: roll479.xml
+    url: https://clerk.house.gov/evs/2023/roll479.xml
+    sha256: 24a39198851ada9612ac104fc5953830aca531b461aed94a4c9c98c7a308f2fa
+    bytes: 95314
+    retrieved: '2026-12-09'
+  - name: roll480.xml
+    url: https://clerk.house.gov/evs/2023/roll480.xml
+    sha256: 8fb826d36f4c0453f8eee255ae1ba97f2449635ae5f17520e541acaf3b3da71d
+    bytes: 95360
+    retrieved: '2026-12-09'
+  - name: roll481.xml
+    url: https://clerk.house.gov/evs/2023/roll481.xml
+    sha256: af60025af23b5bb0596ddd50f7d569822a5886ea84e15b03a080fc885d59a2cf
+    bytes: 95355
+    retrieved: '2026-12-09'
+  - name: roll482.xml
+    url: https://clerk.house.gov/evs/2023/roll482.xml
+    sha256: e7ce7761af810d87c84f1f173213e0d916a31770853e6193ba64cc51dff63bcc
+    bytes: 95287
+    retrieved: '2026-12-09'
+  - name: roll483.xml
+    url: https://clerk.house.gov/evs/2023/roll483.xml
+    sha256: 39d0986398ba09c26caee29231115a48042d401c6873deec363c595411adc776
+    bytes: 95350
+    retrieved: '2026-12-09'
+  - name: roll484.xml
+    url: https://clerk.house.gov/evs/2023/roll484.xml
+    sha256: b4578b3be5aa70034326de361d68d939f996cdb349d2fe648a7a0b708ffd8e23
+    bytes: 95342
+    retrieved: '2026-12-09'
+  - name: roll485.xml
+    url: https://clerk.house.gov/evs/2023/roll485.xml
+    sha256: 915047542f1ea9784a43d7bd07a797778e316a865d07eb955981909510b113a4
+    bytes: 95569
+    retrieved: '2026-12-09'
+  - name: roll486.xml
+    url: https://clerk.house.gov/evs/2023/roll486.xml
+    sha256: 9889fd5fe511bea1e7dcc67ae17745d5a5c21ef3c3b8861533b69db3e5fb3ff9
+    bytes: 95573
+    retrieved: '2026-12-09'
+  - name: roll487.xml
+    url: https://clerk.house.gov/evs/2023/roll487.xml
+    sha256: 39582ba433905eb077ac02f04c9267f4c4e564eba05128258671caa7df145261
+    bytes: 95328
+    retrieved: '2026-12-09'
+  - name: roll488.xml
+    url: https://clerk.house.gov/evs/2023/roll488.xml
+    sha256: 5f143f9b469d2c4df86c8f16dbb431c411b30da89e5d7f65c12a978bd3c413f2
+    bytes: 95337
+    retrieved: '2026-12-09'
+  - name: roll489.xml
+    url: https://clerk.house.gov/evs/2023/roll489.xml
+    sha256: 19dc36937702585d288a01c600d87a6069c02c24d5d9bd6553897cd31941bc73
+    bytes: 95348
+    retrieved: '2026-12-09'
+  - name: roll490.xml
+    url: https://clerk.house.gov/evs/2023/roll490.xml
+    sha256: ec5336ec219aa93fb4f2cacdcbf0eb9a8bda2705a27a194a1130eb0c390a6c6e
+    bytes: 95386
+    retrieved: '2026-12-09'
+  - name: roll491.xml
+    url: https://clerk.house.gov/evs/2023/roll491.xml
+    sha256: e08cf82cb0cd215610a5f2560b96ca57039cb919b70cebb19edf42a82663aeb9
+    bytes: 95543
+    retrieved: '2026-12-09'
+  - name: roll492.xml
+    url: https://clerk.house.gov/evs/2023/roll492.xml
+    sha256: 69eb74ef34f3e9f8fc16ffe99b6cfedeb6aa763d3974efaffe8f8b2d4230e45a
+    bytes: 95376
+    retrieved: '2026-12-09'
+  - name: roll493.xml
+    url: https://clerk.house.gov/evs/2023/roll493.xml
+    sha256: 1cbfe2b305e3a01560805cf8c3a437d5a1117bd4d71c39471d267c0e0f8c6f99
+    bytes: 95323
+    retrieved: '2026-12-09'
+  - name: roll494.xml
+    url: https://clerk.house.gov/evs/2023/roll494.xml
+    sha256: 49c77c25ec3079c48a841fc01ce5e8efed533275e7b6a1333c1f90f800b640ff
+    bytes: 95353
+    retrieved: '2026-12-09'
+  - name: roll495.xml
+    url: https://clerk.house.gov/evs/2023/roll495.xml
+    sha256: 7ae0eba196ff5d781da55d595ba3040f845cfd61edb903351f249f84d7a3011a
+    bytes: 95581
+    retrieved: '2026-12-09'
+  - name: roll496.xml
+    url: https://clerk.house.gov/evs/2023/roll496.xml
+    sha256: a7b642332cab4434a7f4b504754f96bf75f40f48cddfc29f93c6a8bc52ba3d84
+    bytes: 95711
+    retrieved: '2026-12-09'
+  - name: roll497.xml
+    url: https://clerk.house.gov/evs/2023/roll497.xml
+    sha256: 00a593b9d528f404991e0fd9d70d1efe96cf7190f5e89460c061b24eb2d69920
+    bytes: 95327
+    retrieved: '2026-12-09'
+  - name: roll498.xml
+    url: https://clerk.house.gov/evs/2023/roll498.xml
+    sha256: b88453a27761e191ef1b445671fb38a3877f648ce973442b41043aacfa901f16
+    bytes: 95333
+    retrieved: '2026-12-09'
+  - name: roll499.xml
+    url: https://clerk.house.gov/evs/2023/roll499.xml
+    sha256: fc80f503f29cad2364f7a1e767b16df4c03d1ead53c0de82057583c7b6ec2ad6
+    bytes: 94299
+    retrieved: '2026-12-09'
+  - name: roll500.xml
+    url: https://clerk.house.gov/evs/2023/roll500.xml
+    sha256: d4cd058e4128c55701dcec40db014d2419efa7c089e7e23ed0b5d32d91f61640
+    bytes: 94499
+    retrieved: '2026-12-09'
+  - name: roll501.xml
+    url: https://clerk.house.gov/evs/2023/roll501.xml
+    sha256: 7ca30d6464326fc4d3334cc03c12323cb5a4dd94777ae4d256b21111329aa51e
+    bytes: 94470
+    retrieved: '2026-12-09'
+  - name: roll502.xml
+    url: https://clerk.house.gov/evs/2023/roll502.xml
+    sha256: 3f5e99dd60106a1e011980941b3a3b47c5a05aa49df3f9c2e31eeaf90ad75445
+    bytes: 94459
+    retrieved: '2026-12-09'
+  - name: roll503.xml
+    url: https://clerk.house.gov/evs/2023/roll503.xml
+    sha256: e77a79ee72cd3272ae41b8b1df4960815d32f18a9369ec17501936737d2dc5dc
+    bytes: 94444
+    retrieved: '2026-12-09'
+  - name: roll504.xml
+    url: https://clerk.house.gov/evs/2023/roll504.xml
+    sha256: 4714c10d2761a91dcb59e4a84a87dbb5d4d549bdf88f6b7aa8ed0ee875a8d02c
+    bytes: 94480
+    retrieved: '2026-12-09'
+  - name: roll505.xml
+    url: https://clerk.house.gov/evs/2023/roll505.xml
+    sha256: 14e2794bdba8dcd856c9dbd6e86cf1b9ea54f81c9aa3dc40b3a0ebf123665a44
+    bytes: 94469
+    retrieved: '2026-12-09'
+  - name: roll506.xml
+    url: https://clerk.house.gov/evs/2023/roll506.xml
+    sha256: 4bf76061d0fbaa15a83df5b17a220637114bab16a0896819fa2c07f5b3a080d4
+    bytes: 94456
+    retrieved: '2026-12-09'
+  - name: roll507.xml
+    url: https://clerk.house.gov/evs/2023/roll507.xml
+    sha256: ba49f74288a0e6744ea02298eda278587cd1cad36eca593d56314408d44e4b29
+    bytes: 94446
+    retrieved: '2026-12-09'
+  - name: roll508.xml
+    url: https://clerk.house.gov/evs/2023/roll508.xml
+    sha256: 8faf3929d9512e424ccae97b36d0c9da7c078bc25dc9e6f60e7b55f45cd846a4
+    bytes: 94478
+    retrieved: '2026-12-09'
+  - name: roll509.xml
+    url: https://clerk.house.gov/evs/2023/roll509.xml
+    sha256: 662ca43ededc6bbeda43e8e40793242c86263a19b0ee40129832d654544871be
+    bytes: 94238
+    retrieved: '2026-12-09'
+  - name: roll510.xml
+    url: https://clerk.house.gov/evs/2023/roll510.xml
+    sha256: 492e2e03dd9087b05e9aa56b087abf99a25abaafba8e80bae0208843047a159a
+    bytes: 94186
+    retrieved: '2026-12-09'
+  - name: roll511.xml
+    url: https://clerk.house.gov/evs/2023/roll511.xml
+    sha256: e75dab1bb4fa16cd9fe1735753e974828775fa3931bfe1de4caf4b86cb293eb8
+    bytes: 94366
+    retrieved: '2026-12-09'
+  - name: roll512.xml
+    url: https://clerk.house.gov/evs/2023/roll512.xml
+    sha256: 732230c2b1734f32999cb4736a15a5fdc5e2d5bb7c05daa87551605d305bb22c
+    bytes: 94351
+    retrieved: '2026-12-09'
+  - name: roll513.xml
+    url: https://clerk.house.gov/evs/2023/roll513.xml
+    sha256: d3e497681aefb90e859a1efb918969f476d877d06dec03efb724ebc57abc1a62
+    bytes: 94456
+    retrieved: '2026-12-09'
+  - name: roll514.xml
+    url: https://clerk.house.gov/evs/2023/roll514.xml
+    sha256: de9d84035cec5c1bb3265f2d68e56c67833aafaa5244a144cbb1651b033c8bde
+    bytes: 94815
+    retrieved: '2026-12-09'
+  - name: roll515.xml
+    url: https://clerk.house.gov/evs/2023/roll515.xml
+    sha256: cad1ad2646e6b206135407092ea0c398b5f394b72d39f34e3bb716a3fcf95adf
+    bytes: 94669
+    retrieved: '2026-12-09'
+  - name: roll516.xml
+    url: https://clerk.house.gov/evs/2023/roll516.xml
+    sha256: f36d021dedd1e90d877d3a0cbaad5a5eb9e1b136ede21a79b70e8c398bc85f78
+    bytes: 94410
+    retrieved: '2026-12-09'
+  - name: roll517.xml
+    url: https://clerk.house.gov/evs/2023/roll517.xml
+    sha256: 9d4ce6778137e6b586516b05b65c8eaf4a08b4197f4264d5cc72dfe656353889
+    bytes: 94411
+    retrieved: '2026-12-09'
+  - name: roll518.xml
+    url: https://clerk.house.gov/evs/2023/roll518.xml
+    sha256: c832faf8958a1b5d7d972cfadea8f3e422e676b088aa5c0338c2ce86dbe74eeb
+    bytes: 94437
+    retrieved: '2026-12-09'
+  - name: roll519.xml
+    url: https://clerk.house.gov/evs/2023/roll519.xml
+    sha256: ad0670e83d2ef3654d164b02312a990614abe64e972f1577101053042df2df6a
+    bytes: 94447
+    retrieved: '2026-12-09'
+  - name: roll520.xml
+    url: https://clerk.house.gov/evs/2023/roll520.xml
+    sha256: c5500b762125469a387466b19954c2023e455f5234fadaad2b8e20770c853c56
+    bytes: 96030
+    retrieved: '2026-12-09'
+  - name: roll521.xml
+    url: https://clerk.house.gov/evs/2023/roll521.xml
+    sha256: 3778f28af6d143085c85c123d73b1fb91fe2d74b8d0e45b7b2ba071bc5395696
+    bytes: 96324
+    retrieved: '2026-12-09'
+  - name: roll522.xml
+    url: https://clerk.house.gov/evs/2023/roll522.xml
+    sha256: 585e9cf42cd4c65bfeff572c53e288c3d28223fbfd46957cdad16806d5a2eb3a
+    bytes: 96030
+    retrieved: '2026-12-09'
+  - name: roll523.xml
+    url: https://clerk.house.gov/evs/2023/roll523.xml
+    sha256: 13e95b558e4469ba3d1b5e3e5e2fc0de58f998bee89f226b853941ef18964720
+    bytes: 96784
+    retrieved: '2026-12-09'
+  - name: roll524.xml
+    url: https://clerk.house.gov/evs/2023/roll524.xml
+    sha256: 987f78f74ee047fc1f073edf2b13b94ed260e8b9bfd732e5e9467d5f6f0b1a53
+    bytes: 96045
+    retrieved: '2026-12-09'
+  - name: roll525.xml
+    url: https://clerk.house.gov/evs/2023/roll525.xml
+    sha256: 07300556f42eef786f6e2f9f59614b47bd8ee9dcc5594e1b2ceec46f282796e1
+    bytes: 96490
+    retrieved: '2026-12-09'
+  - name: roll526.xml
+    url: https://clerk.house.gov/evs/2023/roll526.xml
+    sha256: d4d3e26e27b172da8fd883c11d3657cfb99e4c4b16484696e5d87bb95ba88002
+    bytes: 96039
+    retrieved: '2026-12-09'
+  - name: roll527.xml
+    url: https://clerk.house.gov/evs/2023/roll527.xml
+    sha256: 3c82f8a22209dbc2b0addf20d449b42ec4402ad4cdc18d7d35246a6cac4081b1
+    bytes: 96624
+    retrieved: '2026-12-09'
+  - name: roll528.xml
+    url: https://clerk.house.gov/evs/2023/roll528.xml
+    sha256: 80ebfe53b9d996c2ee96843a9f5f4216e3ef378b81278997f910fa9b17468ea8
+    bytes: 94491
+    retrieved: '2026-12-09'
+  - name: roll529.xml
+    url: https://clerk.house.gov/evs/2023/roll529.xml
+    sha256: 6e5b831c503941cfc94b2784044231a8023dcedba92b9aca1dd4efe202f758b3
+    bytes: 95366
+    retrieved: '2026-12-09'
+  - name: roll530.xml
+    url: https://clerk.house.gov/evs/2023/roll530.xml
+    sha256: 37ab08215286883711e009c58349edf73004da0b30d9902c2416a1aef8635d2e
+    bytes: 95504
+    retrieved: '2026-12-09'
+  - name: roll531.xml
+    url: https://clerk.house.gov/evs/2023/roll531.xml
+    sha256: 958281b694cc9e6d7f9e01abd3801671d679f1961384310d2a89a0dd2813e4aa
+    bytes: 95389
+    retrieved: '2026-12-09'
+  - name: roll532.xml
+    url: https://clerk.house.gov/evs/2023/roll532.xml
+    sha256: 93ca259733c59183c294e04411dab34dd9781bfa48f5d361848b86d1712ba3db
+    bytes: 95395
+    retrieved: '2026-12-09'
+  - name: roll533.xml
+    url: https://clerk.house.gov/evs/2023/roll533.xml
+    sha256: b5099bc8d4a04e7b9d1a100c7bdb5cb27532680256184ae85db8b9b0d032d5c6
+    bytes: 95314
+    retrieved: '2026-12-09'
+  - name: roll534.xml
+    url: https://clerk.house.gov/evs/2023/roll534.xml
+    sha256: c74c383747dee02afa472f5bca88ae59d4085cecb3c61cfe634575c2f1234493
+    bytes: 95362
+    retrieved: '2026-12-09'
+  - name: roll535.xml
+    url: https://clerk.house.gov/evs/2023/roll535.xml
+    sha256: c2a845ef024d33c6ada3ba8cdc2332c273714c83a768c8948671bbb8cdefdafc
+    bytes: 95295
+    retrieved: '2026-12-09'
+  - name: roll536.xml
+    url: https://clerk.house.gov/evs/2023/roll536.xml
+    sha256: a26b7f3fe2df6f7db348567bdb90f0ca163e3bdf98c4fdea5b4b57f782671de3
+    bytes: 95327
+    retrieved: '2026-12-09'
+  - name: roll537.xml
+    url: https://clerk.house.gov/evs/2023/roll537.xml
+    sha256: d719f87b3bbd8ee3c787d3434b7d42af673212e66487123feb4aa4bbd8fc9c99
+    bytes: 95318
+    retrieved: '2026-12-09'
+  - name: roll538.xml
+    url: https://clerk.house.gov/evs/2023/roll538.xml
+    sha256: 2a9c140d5de95d6b6f27722374bd39a7532ac093c2b198d8bfeaa8d2f9bfc228
+    bytes: 95357
+    retrieved: '2026-12-09'
+  - name: roll539.xml
+    url: https://clerk.house.gov/evs/2023/roll539.xml
+    sha256: ef616bd30a7db9229bfbc850e4ffb36ca030a97e8704640b72113b62e57dc092
+    bytes: 95318
+    retrieved: '2026-12-09'
+  - name: roll540.xml
+    url: https://clerk.house.gov/evs/2023/roll540.xml
+    sha256: 276b69bcc81fde62873a009fadb7638c355b803edf3e0d0b6e7eb2da6551fc45
+    bytes: 95378
+    retrieved: '2026-12-09'
+  - name: roll541.xml
+    url: https://clerk.house.gov/evs/2023/roll541.xml
+    sha256: 217f43efe1b56bad4aa7ef69a33c5061a7b412af177d54b4a91dee42691e40d8
+    bytes: 95333
+    retrieved: '2026-12-09'
+  - name: roll542.xml
+    url: https://clerk.house.gov/evs/2023/roll542.xml
+    sha256: f6967ef7c9cfe9247b8774923c4ebafb79f0f77e2184c1c4e8828e943fccdd54
+    bytes: 95375
+    retrieved: '2026-12-09'
+  - name: roll543.xml
+    url: https://clerk.house.gov/evs/2023/roll543.xml
+    sha256: 4e555faa803b8ea2d68ccfe77f8bbbe5fc6f2a69bbd3beaa8713cf67e7ff5366
+    bytes: 95366
+    retrieved: '2026-12-09'
+  - name: roll544.xml
+    url: https://clerk.house.gov/evs/2023/roll544.xml
+    sha256: 773434802137eed814241009296d70f8e7a8c30ef9a4814fe826291f2956867c
+    bytes: 95346
+    retrieved: '2026-12-09'
+  - name: roll545.xml
+    url: https://clerk.house.gov/evs/2023/roll545.xml
+    sha256: a700cfba8b536f09100d312a85334d195e35e913f6050cd74831c94210a61fd6
+    bytes: 95343
+    retrieved: '2026-12-09'
+  - name: roll546.xml
+    url: https://clerk.house.gov/evs/2023/roll546.xml
+    sha256: e3728c60f8933d24ccd8dcf3e83be8b38a66d3c3f477ae348ddb75b530026c3e
+    bytes: 95417
+    retrieved: '2026-12-09'
+  - name: roll547.xml
+    url: https://clerk.house.gov/evs/2023/roll547.xml
+    sha256: 9f92d04c1921ee35e36c0f6304bfa21a8b900ab38d4689501bd93d66df837a20
+    bytes: 95406
+    retrieved: '2026-12-09'
+  - name: roll548.xml
+    url: https://clerk.house.gov/evs/2023/roll548.xml
+    sha256: b93ce4c3eea2d5e25fe32a94492780d25f432d8e755d3bcc9b83e5446a7015dc
+    bytes: 95734
+    retrieved: '2026-12-09'
+  - name: roll549.xml
+    url: https://clerk.house.gov/evs/2023/roll549.xml
+    sha256: d5f022c119ff7ae0801fd1358245113d2cf4ee18fa9b5c50591245876381b171
+    bytes: 95684
+    retrieved: '2026-12-09'
+  - name: roll550.xml
+    url: https://clerk.house.gov/evs/2023/roll550.xml
+    sha256: 1711f82db3e2fbc22b8d58deb8bd5956eb9ad5df1944b957d94f9ee9113e2b62
+    bytes: 94601
+    retrieved: '2026-12-09'
+  - name: roll551.xml
+    url: https://clerk.house.gov/evs/2023/roll551.xml
+    sha256: 18fa85d3e9a36a26686ba53093c5d48c5588df06f8fe4ab5b988819fbb93b1d7
+    bytes: 95675
+    retrieved: '2026-12-09'
+  - name: roll552.xml
+    url: https://clerk.house.gov/evs/2023/roll552.xml
+    sha256: 221a32df972e0e95167a34bdc97a1bb4bb37981ee76c1ff55a63e48739cf4df9
+    bytes: 95685
+    retrieved: '2026-12-09'
+  - name: roll553.xml
+    url: https://clerk.house.gov/evs/2023/roll553.xml
+    sha256: d5c786fff61881253e9dd5b427de2db0cd61ad37061ad038d73c0521b0f42f12
+    bytes: 95665
+    retrieved: '2026-12-09'
+  - name: roll554.xml
+    url: https://clerk.house.gov/evs/2023/roll554.xml
+    sha256: 33f5126a02b14337fc419288b3a49618405d041f9c2b9238b1136dd68c98ab28
+    bytes: 95598
+    retrieved: '2026-12-09'
+  - name: roll555.xml
+    url: https://clerk.house.gov/evs/2023/roll555.xml
+    sha256: 7f3d64e97a2f2448ee622ae65e592f83b1ae0fa715b5a7afa5130d7a4df135a4
+    bytes: 95366
+    retrieved: '2026-12-09'
+  - name: roll556.xml
+    url: https://clerk.house.gov/evs/2023/roll556.xml
+    sha256: b6e4d01ba95e0dcca0af459dbd292c62736a4658669918e380cea630f24526b8
+    bytes: 95689
+    retrieved: '2026-12-09'
+  - name: roll557.xml
+    url: https://clerk.house.gov/evs/2023/roll557.xml
+    sha256: 2ee07a809ffa3b46d11e2e354b6386c49502352881f7ee73397d4a73ba71544b
+    bytes: 94390
+    retrieved: '2026-12-09'
+  - name: roll558.xml
+    url: https://clerk.house.gov/evs/2023/roll558.xml
+    sha256: 6b527c80a84754a3925a77df7f157c1b895ef43ac29827d44a08e8f52a5d8b00
+    bytes: 94609
+    retrieved: '2026-12-09'
+  - name: roll559.xml
+    url: https://clerk.house.gov/evs/2023/roll559.xml
+    sha256: a69d2176f033c73e77df5ac6b9f074db2da53c77ed70a11f789acbf14a1e91d3
+    bytes: 94422
+    retrieved: '2026-12-09'
+  - name: roll560.xml
+    url: https://clerk.house.gov/evs/2023/roll560.xml
+    sha256: 318a092a59e2449f14188916f6bc53f5d4007526c40f5efc53c369c50ad9e008
+    bytes: 94387
+    retrieved: '2026-12-09'
+  - name: roll561.xml
+    url: https://clerk.house.gov/evs/2023/roll561.xml
+    sha256: 5eaf46194143ea80854388dd20af80b6dcc0f7c1fc0da48be87997ae7585c15b
+    bytes: 94360
+    retrieved: '2026-12-09'
+  - name: roll562.xml
+    url: https://clerk.house.gov/evs/2023/roll562.xml
+    sha256: 6d25e1269f08183a5fecb3deb6e6b9e403e6cce57c032f14ebf3222571a6c012
+    bytes: 94355
+    retrieved: '2026-12-09'
+  - name: roll563.xml
+    url: https://clerk.house.gov/evs/2023/roll563.xml
+    sha256: 6a0c15849ba263c831b12d8a2f7de7e27a77d191694dc77a5ec240a6d47eed64
+    bytes: 94567
+    retrieved: '2026-12-09'
+  - name: roll564.xml
+    url: https://clerk.house.gov/evs/2023/roll564.xml
+    sha256: f7867f393ca7aa3866f286ce7eb715ee39944c15d99b4757f934be008a142cb9
+    bytes: 94646
+    retrieved: '2026-12-09'
+  - name: roll565.xml
+    url: https://clerk.house.gov/evs/2023/roll565.xml
+    sha256: d4b66b792ef907c03c6511b49036b5978b91b0dab88f66b45b39427954678770
+    bytes: 94545
+    retrieved: '2026-12-09'
+  - name: roll566.xml
+    url: https://clerk.house.gov/evs/2023/roll566.xml
+    sha256: bc8c0828c2ee1b2b4b78edf820231b3628a6dae27d6f351342fc073ecf7f1906
+    bytes: 94318
+    retrieved: '2026-12-09'
+  - name: roll567.xml
+    url: https://clerk.house.gov/evs/2023/roll567.xml
+    sha256: 4779f2873183c01c5cc5b7f8f30804ab0185d8863d919545bb8c56e707d466bf
+    bytes: 95324
+    retrieved: '2026-12-09'
+  - name: roll568.xml
+    url: https://clerk.house.gov/evs/2023/roll568.xml
+    sha256: ff61aafe90ae5d9f2241c9ae7cb3700f5fe2b753fc3b7cad1766d1d98c15e1c5
+    bytes: 95373
+    retrieved: '2026-12-09'
+  - name: roll569.xml
+    url: https://clerk.house.gov/evs/2023/roll569.xml
+    sha256: 0849ce5e92b9f076e3cdc032f3c29f00453914e1ce19e7380449be602a05c5e1
+    bytes: 95392
+    retrieved: '2026-12-09'
+  - name: roll570.xml
+    url: https://clerk.house.gov/evs/2023/roll570.xml
+    sha256: ec81b42c2da757abdf2b024828773f09854a5dac757f3e5d068270b9099db880
+    bytes: 95339
+    retrieved: '2026-12-09'
+  - name: roll571.xml
+    url: https://clerk.house.gov/evs/2023/roll571.xml
+    sha256: 39b682955525fd257fe0345333b4eed208f4774fcf4f930395dfc7ea6cc48fbe
+    bytes: 95317
+    retrieved: '2026-12-09'
+  - name: roll572.xml
+    url: https://clerk.house.gov/evs/2023/roll572.xml
+    sha256: 1222f5fc149b9b1bb7369edcca948b0d274599c7f78107e7aec03577c195bbe0
+    bytes: 95373
+    retrieved: '2026-12-09'
+  - name: roll573.xml
+    url: https://clerk.house.gov/evs/2023/roll573.xml
+    sha256: fcfea95d4dd87fbece071d0042e3ba559f6486bec2a616381b0c6c1a6e857473
+    bytes: 95373
+    retrieved: '2026-12-09'
+  - name: roll574.xml
+    url: https://clerk.house.gov/evs/2023/roll574.xml
+    sha256: 1d414814bf39ef36ee211c4e1d3c3a5a4fb50056d6d380dbaf6cdc3a25484d90
+    bytes: 95346
+    retrieved: '2026-12-09'
+  - name: roll575.xml
+    url: https://clerk.house.gov/evs/2023/roll575.xml
+    sha256: ad4fb36e69eb6e01da30fca676b400110c29eabfaec0dfc455f05721d3f83ca3
+    bytes: 95390
+    retrieved: '2026-12-09'
+  - name: roll576.xml
+    url: https://clerk.house.gov/evs/2023/roll576.xml
+    sha256: 6dae5019b2c3d9c77de062aaba5e8d2758b28831efe550bf1d2500c2ec0f0e7b
+    bytes: 95360
+    retrieved: '2026-12-09'
+  - name: roll577.xml
+    url: https://clerk.house.gov/evs/2023/roll577.xml
+    sha256: d0aa011436e9689fd8da259670e54403c73b6f88d5c68507e5ee19ae8ff4ab3c
+    bytes: 94371
+    retrieved: '2026-12-09'
+  - name: roll578.xml
+    url: https://clerk.house.gov/evs/2023/roll578.xml
+    sha256: fc407651434efed81b5e96a4261a45736cb5fc4eef2021114b53ab6ef9af590a
+    bytes: 94648
+    retrieved: '2026-12-09'
+  - name: roll579.xml
+    url: https://clerk.house.gov/evs/2023/roll579.xml
+    sha256: 26ae304915eb018bbb56a4c5244c374599a4884ade0be4ac11d9c9fe672e0810
+    bytes: 95440
+    retrieved: '2026-12-09'
+  - name: roll580.xml
+    url: https://clerk.house.gov/evs/2023/roll580.xml
+    sha256: d4e79592914737dd8e5368159eb17b5a8a1bd73af71b6957f032967bbed10f31
+    bytes: 95486
+    retrieved: '2026-12-09'
+  - name: roll581.xml
+    url: https://clerk.house.gov/evs/2023/roll581.xml
+    sha256: 1a869c79869f81433bf2ba5820d0b7630408a191dea1e9b8f6a73668c1dfb884
+    bytes: 95477
+    retrieved: '2026-12-09'
+  - name: roll582.xml
+    url: https://clerk.house.gov/evs/2023/roll582.xml
+    sha256: 55fffd6b24ac034b1a0ab29f75d00e032e56cdecc7cc6dd29b036704f05a1e42
+    bytes: 95444
+    retrieved: '2026-12-09'
+  - name: roll583.xml
+    url: https://clerk.house.gov/evs/2023/roll583.xml
+    sha256: 08133ad614d1235effd542e1e75390f9509a62704e04bc3d38a93f0f20273d8b
+    bytes: 95422
+    retrieved: '2026-12-09'
+  - name: roll584.xml
+    url: https://clerk.house.gov/evs/2023/roll584.xml
+    sha256: 85ad80b9ac3ef90ccb7b9c002410395ee9642560bc384fd11c2e483bff901f75
+    bytes: 95410
+    retrieved: '2026-12-09'
+  - name: roll585.xml
+    url: https://clerk.house.gov/evs/2023/roll585.xml
+    sha256: bf9fd8270897360b1f246a5d7fca3ff786b94744e59ea4761fa863e5b73abc21
+    bytes: 95446
+    retrieved: '2026-12-09'
+  - name: roll586.xml
+    url: https://clerk.house.gov/evs/2023/roll586.xml
+    sha256: 517a0e9083402920e8c0c3e2c586aee4d84ce19601ac98a46f39d9993124cafd
+    bytes: 95417
+    retrieved: '2026-12-09'
+  - name: roll587.xml
+    url: https://clerk.house.gov/evs/2023/roll587.xml
+    sha256: 21f57e794332e65f5453eeafc1a3d7f1c3a268d69da07652adac5f45f6acc44f
+    bytes: 95425
+    retrieved: '2026-12-09'
+  - name: roll588.xml
+    url: https://clerk.house.gov/evs/2023/roll588.xml
+    sha256: 9a9bc01e273e5119bbc954e2007b8a6d0443a8728104de2a2d6df4815d7a3497
+    bytes: 95429
+    retrieved: '2026-12-09'
+  - name: roll589.xml
+    url: https://clerk.house.gov/evs/2023/roll589.xml
+    sha256: 023280927c7e6c3f705a5d8a7440e1ab1a526df3f703a463f8503c93ea89fe4a
+    bytes: 95398
+    retrieved: '2026-12-09'
+  - name: roll590.xml
+    url: https://clerk.house.gov/evs/2023/roll590.xml
+    sha256: 8a1e59cacbd4f346d72138f2e6cfacd105429f7995fd078093ddec2b30401eb8
+    bytes: 95414
+    retrieved: '2026-12-09'
+  - name: roll591.xml
+    url: https://clerk.house.gov/evs/2023/roll591.xml
+    sha256: 49991482668bbaf27b00f90b555f5e6d0469777318f1d76b39a1bcc26223a010
+    bytes: 95387
+    retrieved: '2026-12-09'
+  - name: roll592.xml
+    url: https://clerk.house.gov/evs/2023/roll592.xml
+    sha256: fcaa7486d417153e4b23bd56c14b43a7b9fa282f191f3e4f9af7df962ae81272
+    bytes: 95400
+    retrieved: '2026-12-09'
+  - name: roll593.xml
+    url: https://clerk.house.gov/evs/2023/roll593.xml
+    sha256: 6510b1dce542cf4da421113fccd842a5240e54e0b6552eb038bec719df6a8434
+    bytes: 95449
+    retrieved: '2026-12-09'
+  - name: roll594.xml
+    url: https://clerk.house.gov/evs/2023/roll594.xml
+    sha256: d5aa090d094afc0de970b81714a850a42758ef012619ad14fd54403ed1f182fc
+    bytes: 95457
+    retrieved: '2026-12-09'
+  - name: roll595.xml
+    url: https://clerk.house.gov/evs/2023/roll595.xml
+    sha256: 2fc47a6c9ad2390e466c015b5f816440549cc389e59da21f5471da1d8b15be17
+    bytes: 95692
+    retrieved: '2026-12-09'
+  - name: roll596.xml
+    url: https://clerk.house.gov/evs/2023/roll596.xml
+    sha256: 7fa19c198ed715fc953526e27eff87f1cc15b03526fc96f94bef764c024cc3f4
+    bytes: 94586
+    retrieved: '2026-12-09'
+  - name: roll597.xml
+    url: https://clerk.house.gov/evs/2023/roll597.xml
+    sha256: 3a79c75db3dab1e54b132853e8f2f774534a2ad925ba27bc73e3ef9daa8f413c
+    bytes: 94575
+    retrieved: '2026-12-09'
+  - name: roll598.xml
+    url: https://clerk.house.gov/evs/2023/roll598.xml
+    sha256: 5e04d0f9da4c29491f098d5c187c9e85eb35338029a2d1d9b24a5010bb648db7
+    bytes: 94503
+    retrieved: '2026-12-09'
+  - name: roll599.xml
+    url: https://clerk.house.gov/evs/2023/roll599.xml
+    sha256: ff199fbcf630fec8eb6a03744b22abd233a797e1d90b6182a7e015cadbeb22d1
+    bytes: 94564
+    retrieved: '2026-12-09'
+  - name: roll600.xml
+    url: https://clerk.house.gov/evs/2023/roll600.xml
+    sha256: d9f439e5b5329025868983291635a12a969fc100cf08a572e0a4b91f1544671d
+    bytes: 94481
+    retrieved: '2026-12-09'
+  - name: roll601.xml
+    url: https://clerk.house.gov/evs/2023/roll601.xml
+    sha256: c15f9d6e90a4e3c2d9dfe3a6cbeada953484e552ea0048f69a026dc464f69696
+    bytes: 94590
+    retrieved: '2026-12-09'
+  - name: roll602.xml
+    url: https://clerk.house.gov/evs/2023/roll602.xml
+    sha256: 5a2ec46945cbf7eda71c9a3dcddc89b25e569759eea42bcb165097578afd3504
+    bytes: 94384
+    retrieved: '2026-12-09'
+  - name: roll603.xml
+    url: https://clerk.house.gov/evs/2023/roll603.xml
+    sha256: 7de2a4e955db727045d82c53e573920f21e94ea53c2d82d995eed623c5d72ce0
+    bytes: 95373
+    retrieved: '2026-12-09'
+  - name: roll604.xml
+    url: https://clerk.house.gov/evs/2023/roll604.xml
+    sha256: 6e5d24e98a8026b98dfb5c27d60d3d4dc92af41d2cc4c521930703b8e8ab4ce6
+    bytes: 95325
+    retrieved: '2026-12-09'
+  - name: roll605.xml
+    url: https://clerk.house.gov/evs/2023/roll605.xml
+    sha256: 83cea2ff2befa3ebab7e65605a435fe6e0a2fc33bffe67c1b78d95152991a6d5
+    bytes: 95324
+    retrieved: '2026-12-09'
+  - name: roll606.xml
+    url: https://clerk.house.gov/evs/2023/roll606.xml
+    sha256: f8d68b3caf56fbcf8ddd1ed285510866156d82463f078596a794b5a614b048d5
+    bytes: 95408
+    retrieved: '2026-12-09'
+  - name: roll607.xml
+    url: https://clerk.house.gov/evs/2023/roll607.xml
+    sha256: 5742d362a45500e1062ea2892fb16c0b0a37e7510c05bac867e0aab3fe7db254
+    bytes: 95342
+    retrieved: '2026-12-09'
+  - name: roll608.xml
+    url: https://clerk.house.gov/evs/2023/roll608.xml
+    sha256: d1c4d2195a8ad71103f8f7972e0bc990a422b2bdfdc24f07975ebb9aa6b9100b
+    bytes: 94565
+    retrieved: '2026-12-09'
+  - name: roll609.xml
+    url: https://clerk.house.gov/evs/2023/roll609.xml
+    sha256: 690c982269685e2731bc6260bf64fe9efc64496c5c7b00199bb66b684021d426
+    bytes: 95308
+    retrieved: '2026-12-09'
+  - name: roll610.xml
+    url: https://clerk.house.gov/evs/2023/roll610.xml
+    sha256: d8149eaebb4506a32d8b36f17f80ed4b91ccaa5268a7bf0068cf77f8a6a2cafd
+    bytes: 95441
+    retrieved: '2026-12-09'
+  - name: roll611.xml
+    url: https://clerk.house.gov/evs/2023/roll611.xml
+    sha256: 273253d378687014f9f816dd8e08de30a6eb99c1346fc7aec13fd2bd7392e721
+    bytes: 95243
+    retrieved: '2026-12-09'
+  - name: roll612.xml
+    url: https://clerk.house.gov/evs/2023/roll612.xml
+    sha256: 3ff0bb79b52348b71eeb95d9c82167c5df73273a95b18ec1060f845183b91e74
+    bytes: 95286
+    retrieved: '2026-12-09'
+  - name: roll613.xml
+    url: https://clerk.house.gov/evs/2023/roll613.xml
+    sha256: 05614500285d678a18e817c20b8b9a37351942e7f12d1b4a98b13bc5c5311e07
+    bytes: 95249
+    retrieved: '2026-12-09'
+  - name: roll614.xml
+    url: https://clerk.house.gov/evs/2023/roll614.xml
+    sha256: c7f0ae75980f84d0924d932c5bc0033163a1c41627bee036e8bd8430ca8c263a
+    bytes: 95332
+    retrieved: '2026-12-09'
+  - name: roll615.xml
+    url: https://clerk.house.gov/evs/2023/roll615.xml
+    sha256: faa24beb174102cea77d77d379e1f8f5622cb02424b0e42e02e313ff9d8512a0
+    bytes: 95566
+    retrieved: '2026-12-09'
+  - name: roll616.xml
+    url: https://clerk.house.gov/evs/2023/roll616.xml
+    sha256: 7e71478665ee156ce59ac24a2c280ac471d7441e823fc08527cc6c6bd67facb5
+    bytes: 95334
+    retrieved: '2026-12-09'
+  - name: roll617.xml
+    url: https://clerk.house.gov/evs/2023/roll617.xml
+    sha256: 718dfbc255382e95ce4d1cf84daad43dd01e3be96687cf617b2e1743d2efe346
+    bytes: 95321
+    retrieved: '2026-12-09'
+  - name: roll618.xml
+    url: https://clerk.house.gov/evs/2023/roll618.xml
+    sha256: f7876ff12277518e48fd4d5dbfad05e0cd1375bb36be84a4f900a09c4692a851
+    bytes: 95320
+    retrieved: '2026-12-09'
+  - name: roll619.xml
+    url: https://clerk.house.gov/evs/2023/roll619.xml
+    sha256: b4209b57b7a95d47d8b282a7b9fb000c639c597c2513b152ffdb2cebd66ef9a6
+    bytes: 95359
+    retrieved: '2026-12-09'
+  - name: roll620.xml
+    url: https://clerk.house.gov/evs/2023/roll620.xml
+    sha256: 3ed995436377ef9a0d775d99ec516bc1e18bcbe05e85d0bcdbb23f24363b7773
+    bytes: 95247
+    retrieved: '2026-12-09'
+  - name: roll621.xml
+    url: https://clerk.house.gov/evs/2023/roll621.xml
+    sha256: 9fda2e4259fbd6fa9ac04d485511a5198c7103d76776993a2dfdf5675f436076
+    bytes: 95339
+    retrieved: '2026-12-09'
+  - name: roll622.xml
+    url: https://clerk.house.gov/evs/2023/roll622.xml
+    sha256: c9eea97b0834eead7f142ce75c49fa1f3d4061e67261e55c100360ae4f271a0e
+    bytes: 94331
+    retrieved: '2026-12-09'
+  - name: roll623.xml
+    url: https://clerk.house.gov/evs/2023/roll623.xml
+    sha256: fabeb107bb8fe34f426809aaccefd3c5a1ce1002995a1a8c4ee70d5d1b1984fe
+    bytes: 95536
+    retrieved: '2026-12-09'
+  - name: roll624.xml
+    url: https://clerk.house.gov/evs/2023/roll624.xml
+    sha256: e0fefa639fb80a68e1ac448ee13f88b27e802b0a95ce764e355348d511fdbc8e
+    bytes: 95322
+    retrieved: '2026-12-09'
+  - name: roll625.xml
+    url: https://clerk.house.gov/evs/2023/roll625.xml
+    sha256: 4b484cf746fd353016e6b41335d5fe7573b8df9033f6186f6aba6ebca52ecba9
+    bytes: 95366
+    retrieved: '2026-12-09'
+  - name: roll626.xml
+    url: https://clerk.house.gov/evs/2023/roll626.xml
+    sha256: 8489f52e184007f7832e62748323a14dd0a08c2283f743227b2a9291871b357e
+    bytes: 95308
+    retrieved: '2026-12-09'
+  - name: roll627.xml
+    url: https://clerk.house.gov/evs/2023/roll627.xml
+    sha256: 29e71217593f5239f9f35e414dc727b8316077ca5e68e3dd99211f2e16046a93
+    bytes: 95324
+    retrieved: '2026-12-09'
+  - name: roll628.xml
+    url: https://clerk.house.gov/evs/2023/roll628.xml
+    sha256: 80ab41f5d7e52f2e27d92fba1308879cab3921d94544533d8f5bf65a80d5c432
+    bytes: 95316
+    retrieved: '2026-12-09'
+  - name: roll629.xml
+    url: https://clerk.house.gov/evs/2023/roll629.xml
+    sha256: 6b3b9df894086c3bbc9dbd1b600f777cc5269b1ae63e331d36d9c080bb1b2fa4
+    bytes: 95433
+    retrieved: '2026-12-09'
+  - name: roll630.xml
+    url: https://clerk.house.gov/evs/2023/roll630.xml
+    sha256: 85fbe919bdc5d96ac2b4f31faac7e318d2b83bd576f58b41e7837c8771da76fb
+    bytes: 95360
+    retrieved: '2026-12-09'
+  - name: roll631.xml
+    url: https://clerk.house.gov/evs/2023/roll631.xml
+    sha256: 534b94b030a2346ab3112da7f0330070acf62fdc5a320f20a3a1a1666ad09c5f
+    bytes: 95376
+    retrieved: '2026-12-09'
+  - name: roll632.xml
+    url: https://clerk.house.gov/evs/2023/roll632.xml
+    sha256: 9687d14a7d45f95d2d213cdddd635223c6933b2108624579d7d7399632347e19
+    bytes: 95336
+    retrieved: '2026-12-09'
+  - name: roll633.xml
+    url: https://clerk.house.gov/evs/2023/roll633.xml
+    sha256: 3c6b8065ed2ff6d839b0343838d4658a868ecb298749c6e3633379bee819263e
+    bytes: 95257
+    retrieved: '2026-12-09'
+  - name: roll634.xml
+    url: https://clerk.house.gov/evs/2023/roll634.xml
+    sha256: 69a99e7da5ef1f5c155b1b7d1215b1045b17dda467cedb3368840b00c5c52b6e
+    bytes: 95371
+    retrieved: '2026-12-09'
+  - name: roll635.xml
+    url: https://clerk.house.gov/evs/2023/roll635.xml
+    sha256: 88dd8af11c8c45037d8c29ebbb2ae0f0dd682a63ce523eaa3b4c66df5ca673cf
+    bytes: 95457
+    retrieved: '2026-12-09'
+  - name: roll636.xml
+    url: https://clerk.house.gov/evs/2023/roll636.xml
+    sha256: 1adf572a1c4b733e03273cc8a77ee60b66109f3552c9399e5e11faac569cad4c
+    bytes: 95421
+    retrieved: '2026-12-09'
+  - name: roll637.xml
+    url: https://clerk.house.gov/evs/2023/roll637.xml
+    sha256: c5fe8bd1f795b19f36e6d4d63307874af57031e12cf75726a3bed07817baae0b
+    bytes: 95419
+    retrieved: '2026-12-09'
+  - name: roll638.xml
+    url: https://clerk.house.gov/evs/2023/roll638.xml
+    sha256: 3d7ddc38ce7464fc97799c55f86a0f7d1c325eae2462d693b7d7078625e2074a
+    bytes: 95367
+    retrieved: '2026-12-09'
+  - name: roll639.xml
+    url: https://clerk.house.gov/evs/2023/roll639.xml
+    sha256: 1c1853e1c599504553ee7c36dc1f185ab0315724d78b74f3b166acf4cc7c6987
+    bytes: 95423
+    retrieved: '2026-12-09'
+  - name: roll640.xml
+    url: https://clerk.house.gov/evs/2023/roll640.xml
+    sha256: dcce1dccfb0d4ac43f6716184bf9cb66725fa636705be11c2075dcc53ba2c81c
+    bytes: 95439
+    retrieved: '2026-12-09'
+  - name: roll641.xml
+    url: https://clerk.house.gov/evs/2023/roll641.xml
+    sha256: 38f5639677bf41aa955ce26bec6358f721900e4061dc139a3544877b204f4881
+    bytes: 95593
+    retrieved: '2026-12-09'
+  - name: roll642.xml
+    url: https://clerk.house.gov/evs/2023/roll642.xml
+    sha256: 86cbd748b2744a1ebe4bf783d09cde9bc88b65bb087d64da18fa5c0bf2efa6c9
+    bytes: 95423
+    retrieved: '2026-12-09'
+  - name: roll643.xml
+    url: https://clerk.house.gov/evs/2023/roll643.xml
+    sha256: b727a815cf9f51001d25070a66402c8cfe2419ab4655c423da05f24a490ac141
+    bytes: 94321
+    retrieved: '2026-12-09'
+  - name: roll644.xml
+    url: https://clerk.house.gov/evs/2023/roll644.xml
+    sha256: 5659f84798880f8da13272b457ca63dd779960fc268b7337ccb68f100f9614e6
+    bytes: 94649
+    retrieved: '2026-12-09'
+  - name: roll645.xml
+    url: https://clerk.house.gov/evs/2023/roll645.xml
+    sha256: fcc6d7fe37cb61dd0466998733b9fa548976f1561461f7bfef803ea731d6ce02
+    bytes: 94546
+    retrieved: '2026-12-09'
+  - name: roll646.xml
+    url: https://clerk.house.gov/evs/2023/roll646.xml
+    sha256: f4b16600d26430951a823149dae4ae9ac948fd3885cd791f320bf25a2d23a132
+    bytes: 94586
+    retrieved: '2026-12-09'
+  - name: roll647.xml
+    url: https://clerk.house.gov/evs/2023/roll647.xml
+    sha256: 7edbcc76ae3e7acb7e7626cb53962bae8f71418c26da91b5221c6f649a620d27
+    bytes: 94598
+    retrieved: '2026-12-09'
+  - name: roll648.xml
+    url: https://clerk.house.gov/evs/2023/roll648.xml
+    sha256: 7cb7ab88d32e1f43f51abc952bceae004fec9df5484de788484e0ce2e28d0ff8
+    bytes: 95461
+    retrieved: '2026-12-09'
+  - name: roll649.xml
+    url: https://clerk.house.gov/evs/2023/roll649.xml
+    sha256: 3fa8680d5c09a8df7aca62fc847a342cec9f2f514ef0d0fefce8ecc50e23b2db
+    bytes: 95520
+    retrieved: '2026-12-09'
+  - name: roll650.xml
+    url: https://clerk.house.gov/evs/2023/roll650.xml
+    sha256: 6d763783f475666fee02ca6a4967962567532546c2bc3d94282f67be84899b42
+    bytes: 95446
+    retrieved: '2026-12-09'
+  - name: roll651.xml
+    url: https://clerk.house.gov/evs/2023/roll651.xml
+    sha256: 1113e9837b169f890d0f23c5b54bd4dd3cc650f7b0897df9ca0f7003394b10bd
+    bytes: 95493
+    retrieved: '2026-12-09'
+  - name: roll652.xml
+    url: https://clerk.house.gov/evs/2023/roll652.xml
+    sha256: 6e76c981ed018ecf3fb21b104efab1b240a6b4b489648e8d2e8934b98cf8851f
+    bytes: 95500
+    retrieved: '2026-12-09'
+  - name: roll653.xml
+    url: https://clerk.house.gov/evs/2023/roll653.xml
+    sha256: 86e01007700cc509c287b69f79d7831b9b65502224eb0f35c596ae5ea7080802
+    bytes: 95424
+    retrieved: '2026-12-09'
+  - name: roll654.xml
+    url: https://clerk.house.gov/evs/2023/roll654.xml
+    sha256: f71753c4e211a72081049ab83c154aea7e22798c8c35ec4e1ad3ab283dd0789c
+    bytes: 95382
+    retrieved: '2026-12-09'
+  - name: roll655.xml
+    url: https://clerk.house.gov/evs/2023/roll655.xml
+    sha256: f88c141844c31dbfceaa16149591b8837b3c83dad786d750d3be2d8938005bf4
+    bytes: 95386
+    retrieved: '2026-12-09'
+  - name: roll656.xml
+    url: https://clerk.house.gov/evs/2023/roll656.xml
+    sha256: 8a35979eeb61e22fc62ab38e6d49ea2ad30a052364c362f38366a435d1308211
+    bytes: 95378
+    retrieved: '2026-12-09'
+  - name: roll657.xml
+    url: https://clerk.house.gov/evs/2023/roll657.xml
+    sha256: ff3f053180615801d3d6caeead4cfd3e6524b096c65e63f9e8f072282a190436
+    bytes: 95425
+    retrieved: '2026-12-09'
+  - name: roll658.xml
+    url: https://clerk.house.gov/evs/2023/roll658.xml
+    sha256: 58d67e993e02f388e09293a3a1474f6fdcd08852cb13b0a249087dc3b52169e6
+    bytes: 94622
+    retrieved: '2026-12-09'
+  - name: roll659.xml
+    url: https://clerk.house.gov/evs/2023/roll659.xml
+    sha256: 4d03bcd99e92bd5a41eff4f71b327b900b0e1cfa1818576dc948aef955c4363e
+    bytes: 94804
+    retrieved: '2026-12-09'
+  - name: roll660.xml
+    url: https://clerk.house.gov/evs/2023/roll660.xml
+    sha256: d8a838650b484db489e09e132d5e8ac692bc90878da0a90b74d1b9f4326cf27b
+    bytes: 94585
+    retrieved: '2026-12-09'
+  - name: roll661.xml
+    url: https://clerk.house.gov/evs/2023/roll661.xml
+    sha256: d79734fcb8d52f503fe00e79e2ec0100679e18e8ead5083b48a5d4eb5bfdc404
+    bytes: 95546
+    retrieved: '2026-12-09'
+  - name: roll662.xml
+    url: https://clerk.house.gov/evs/2023/roll662.xml
+    sha256: 575b34b6a09e5acf660567d98b755c9eb2ac7a333b66279574e84a2f23eaa2cf
+    bytes: 95537
+    retrieved: '2026-12-09'
+  - name: roll663.xml
+    url: https://clerk.house.gov/evs/2023/roll663.xml
+    sha256: 00b4cf237feb3dc0438044fde2e21389d3b0ce230e3fd85a8a262d5b2ae251c8
+    bytes: 95539
+    retrieved: '2026-12-09'
+  - name: roll664.xml
+    url: https://clerk.house.gov/evs/2023/roll664.xml
+    sha256: 99820b887b10008c0f23d261faa0f76adccfdfb343b12101b0c6ea4eeeb4b7c3
+    bytes: 95557
+    retrieved: '2026-12-09'
+  - name: roll665.xml
+    url: https://clerk.house.gov/evs/2023/roll665.xml
+    sha256: e2f265e2fc0863b55903132573807043a679c8c61936b5dc7fbda78d2bae31d9
+    bytes: 95544
+    retrieved: '2026-12-09'
+  - name: roll666.xml
+    url: https://clerk.house.gov/evs/2023/roll666.xml
+    sha256: 51a45d87848e6ec9a357dc00be44832c87b4321e0976e5cec131de027f87108c
+    bytes: 95794
+    retrieved: '2026-12-09'
+  - name: roll667.xml
+    url: https://clerk.house.gov/evs/2023/roll667.xml
+    sha256: bc0e44d0ada12143378346e9ea97a45e0bb503ee8265de65bc08742d8c0ea403
+    bytes: 95506
+    retrieved: '2026-12-09'
+  - name: roll668.xml
+    url: https://clerk.house.gov/evs/2023/roll668.xml
+    sha256: 86a04ea001a31677663a3a22e464efb5fbc9a7ed6d3a503d8e31badf951563b0
+    bytes: 95542
+    retrieved: '2026-12-09'
+  - name: roll669.xml
+    url: https://clerk.house.gov/evs/2023/roll669.xml
+    sha256: 3fed3e2eaccc9a378a03faa71b8c7fbbe2dad5f2b97eb400fee645f0fae7cc82
+    bytes: 95742
+    retrieved: '2026-12-09'
+  - name: roll670.xml
+    url: https://clerk.house.gov/evs/2023/roll670.xml
+    sha256: e70ebb1ecabcbd39dd9d75c4e189457995648610f922437a0fc09c32df27e880
+    bytes: 95552
+    retrieved: '2026-12-09'
+  - name: roll671.xml
+    url: https://clerk.house.gov/evs/2023/roll671.xml
+    sha256: b4a43e42a0a66ff7fc82a7d8e737843fd683d9a311e2640e7690c33764914708
+    bytes: 95537
+    retrieved: '2026-12-09'
+  - name: roll672.xml
+    url: https://clerk.house.gov/evs/2023/roll672.xml
+    sha256: 5972f9428a674f13612dbbc1d736109c81b25e54f8d843ae2d62b171c40ed2ea
+    bytes: 95535
+    retrieved: '2026-12-09'
+  - name: roll673.xml
+    url: https://clerk.house.gov/evs/2023/roll673.xml
+    sha256: 6f3a671b19c8da0b567b097db9c44cbf5f1abd7f38c959d474d302d065411f14
+    bytes: 95563
+    retrieved: '2026-12-09'
+  - name: roll674.xml
+    url: https://clerk.house.gov/evs/2023/roll674.xml
+    sha256: 23170355caa3e64ad8a455140c5837b78fbb5295d4a44722ab3b1b2ada603f6d
+    bytes: 95587
+    retrieved: '2026-12-09'
+  - name: roll675.xml
+    url: https://clerk.house.gov/evs/2023/roll675.xml
+    sha256: 8fc3175c963628dcccb7998a7e68f802b52b0716ab08155ca30586a80b29d667
+    bytes: 95554
+    retrieved: '2026-12-09'
+  - name: roll676.xml
+    url: https://clerk.house.gov/evs/2023/roll676.xml
+    sha256: 456310b74231a39753536d5e5607c824280b7a29c07c51e1e7b1053d171f13d6
+    bytes: 94759
+    retrieved: '2026-12-09'
+  - name: roll677.xml
+    url: https://clerk.house.gov/evs/2023/roll677.xml
+    sha256: 3b30d2ed814a8785df50418a4b738293e246785fb5867afbf47bbdcbeab744ff
+    bytes: 94934
+    retrieved: '2026-12-09'
+  - name: roll678.xml
+    url: https://clerk.house.gov/evs/2023/roll678.xml
+    sha256: 497343f625f3f8aa39f9d8ab20049d688e6e3f914aab84d29ef8f5a26ff17c0d
+    bytes: 94915
+    retrieved: '2026-12-09'
+  - name: roll679.xml
+    url: https://clerk.house.gov/evs/2023/roll679.xml
+    sha256: d74af9f40766158f0743bde7a7cbb2103672e1a93a28bab4dd54e7ce931c9df3
+    bytes: 94715
+    retrieved: '2026-12-09'
+  - name: roll680.xml
+    url: https://clerk.house.gov/evs/2023/roll680.xml
+    sha256: de1e52c70e4034d751454d056ac3f6d42e77519d67c59e2a4c6e386f469084f9
+    bytes: 96027
+    retrieved: '2026-12-09'
+  - name: roll681.xml
+    url: https://clerk.house.gov/evs/2023/roll681.xml
+    sha256: 013ecdd2515023207fdf51741f2cdefc812d3059d2ed222455f6cd9f9bb87791
+    bytes: 96026
+    retrieved: '2026-12-09'
+  - name: roll682.xml
+    url: https://clerk.house.gov/evs/2023/roll682.xml
+    sha256: 2cbcdbd8a45c172dd845a8f27091dd57d2e8c277f78c91870b5f97c235a6bdd8
+    bytes: 95857
+    retrieved: '2026-12-09'
+  - name: roll683.xml
+    url: https://clerk.house.gov/evs/2023/roll683.xml
+    sha256: 7e7142013e9bb824eb9ad37ef4b679e63f0207523ca82b1e42cbcf93ffd18f74
+    bytes: 95817
+    retrieved: '2026-12-09'
+  - name: roll684.xml
+    url: https://clerk.house.gov/evs/2023/roll684.xml
+    sha256: 4618a9ff9c433c13c1c0dcdd6dc746cc079fd9580e283723ab24437e9ac0467c
+    bytes: 96018
+    retrieved: '2026-12-09'
+  - name: roll685.xml
+    url: https://clerk.house.gov/evs/2023/roll685.xml
+    sha256: 2835d140f996aa1841d277518ab2bcb2748559cb7954e84314dfb950e8b3cda0
+    bytes: 95977
+    retrieved: '2026-12-09'
+  - name: roll686.xml
+    url: https://clerk.house.gov/evs/2023/roll686.xml
+    sha256: 432f0d4accf47b7da05916d92c48c7b81e0a25dc6c193356b5f40786cd29695e
+    bytes: 95744
+    retrieved: '2026-12-09'
+  - name: roll687.xml
+    url: https://clerk.house.gov/evs/2023/roll687.xml
+    sha256: 71708e2439d71d1e97d854b92da0661b6bbc4ddd1c9a001553e3592c399913f5
+    bytes: 94792
+    retrieved: '2026-12-09'
+  - name: roll688.xml
+    url: https://clerk.house.gov/evs/2023/roll688.xml
+    sha256: 530649bc1b5d668017169a5db7b88b93e7c6ac5e9d102eb8a09cd39b4f0f7512
+    bytes: 95764
+    retrieved: '2026-12-09'
+  - name: roll689.xml
+    url: https://clerk.house.gov/evs/2023/roll689.xml
+    sha256: 186258a53a05a0368582790945afa0b1e28e7be92b9ba1749c8c1d780964fa59
+    bytes: 94613
+    retrieved: '2026-12-09'
+  - name: roll690.xml
+    url: https://clerk.house.gov/evs/2023/roll690.xml
+    sha256: bb306837cd3b64ce68265cca49cfde4d034432ff9792b04efc8f1acc47c5ff60
+    bytes: 94802
+    retrieved: '2026-12-09'
+  - name: roll691.xml
+    url: https://clerk.house.gov/evs/2023/roll691.xml
+    sha256: d20a87ee30b69d09a725dbdff5b0f028321bed1bd291fd01cf081ba080de2a0c
+    bytes: 94894
+    retrieved: '2026-12-09'
+  - name: roll692.xml
+    url: https://clerk.house.gov/evs/2023/roll692.xml
+    sha256: 5e0fa1150afa9d4a0d49935044a5071416d7e0f28421e5a2e7264b1eb55d6f34
+    bytes: 94769
+    retrieved: '2026-12-09'
+  - name: roll693.xml
+    url: https://clerk.house.gov/evs/2023/roll693.xml
+    sha256: d41ef9a21fc44e2004720be133872348ab125cd251b40001617236515519fd0a
+    bytes: 94530
+    retrieved: '2026-12-09'
+  - name: roll694.xml
+    url: https://clerk.house.gov/evs/2023/roll694.xml
+    sha256: 2a05191d3290f9dd3b9127e4080015efba9393c66f5a9deadc0a1e7848fd2f95
+    bytes: 94441
+    retrieved: '2026-12-09'
+  - name: roll695.xml
+    url: https://clerk.house.gov/evs/2023/roll695.xml
+    sha256: d40bc796d12822e7f7b328f22c4b7805762f4abfb0cb0fea4b22c7176e3f601a
+    bytes: 94462
+    retrieved: '2026-12-09'
+  - name: roll696.xml
+    url: https://clerk.house.gov/evs/2023/roll696.xml
+    sha256: 2c548a11ebd6803e4928a855eba3d5a7b526321b719586b3707a6129b493adc1
+    bytes: 94718
+    retrieved: '2026-12-09'
+  - name: roll697.xml
+    url: https://clerk.house.gov/evs/2023/roll697.xml
+    sha256: afb4fa62e7ebfb3712dd56467e37622d6d4ff0f2765153f9cb457b05a0e57159
+    bytes: 95122
+    retrieved: '2026-12-09'
+  - name: roll698.xml
+    url: https://clerk.house.gov/evs/2023/roll698.xml
+    sha256: b73506e8f18008d42b1ccf7a4ba564a69678d342ba142f249f796b2dc78cb4ab
+    bytes: 95865
+    retrieved: '2026-12-09'
+  - name: roll699.xml
+    url: https://clerk.house.gov/evs/2023/roll699.xml
+    sha256: ebe40f6204be8abdb79a081a7e1e744a8bfeb6201896ba5066797baef8c1d2d0
+    bytes: 95558
+    retrieved: '2026-12-09'
+  - name: roll700.xml
+    url: https://clerk.house.gov/evs/2023/roll700.xml
+    sha256: c53ffef161351875dfa2e8ba69c17b718fb35f0fd2d8606168b8e9ba1589eea9
+    bytes: 95657
+    retrieved: '2026-12-09'
+  - name: roll701.xml
+    url: https://clerk.house.gov/evs/2023/roll701.xml
+    sha256: 0d5ed511a16f821c23390566d9d82b7245339aed81629d579d9b54264486d983
+    bytes: 94400
+    retrieved: '2026-12-09'
+  - name: roll702.xml
+    url: https://clerk.house.gov/evs/2023/roll702.xml
+    sha256: 6ddbfa1833d0bbaae1ba419e55faa82aa415e34d152460e48ff6515f719a0044
+    bytes: 94441
+    retrieved: '2026-12-09'
+  - name: roll703.xml
+    url: https://clerk.house.gov/evs/2023/roll703.xml
+    sha256: 5620b4196d7f02ff1056f31b6b44decaab169d6811e1bf8bd2efbe4555a7cba2
+    bytes: 94409
+    retrieved: '2026-12-09'
+  - name: roll704.xml
+    url: https://clerk.house.gov/evs/2023/roll704.xml
+    sha256: f259698eaea01d86dc19a91ce318c4df85420fa261fbe77549f7dfb5819eb3c0
+    bytes: 94653
+    retrieved: '2026-12-09'
+  - name: roll705.xml
+    url: https://clerk.house.gov/evs/2023/roll705.xml
+    sha256: 687002dfbdffa1fe20395543e1b0db52cdeb8e3ea89ad5d192f9b914ddde1f27
+    bytes: 94803
+    retrieved: '2026-12-09'
+  - name: roll706.xml
+    url: https://clerk.house.gov/evs/2023/roll706.xml
+    sha256: 66e140c2a2e239d7ce68b05d1e68b6ee8b5195543390c964168f4b1d5b7cc777
+    bytes: 94507
+    retrieved: '2026-12-09'
+  - name: roll707.xml
+    url: https://clerk.house.gov/evs/2023/roll707.xml
+    sha256: 414560c28842895d9b939bd31605f59c728242580267db8b656963587fd1a209
+    bytes: 94637
+    retrieved: '2026-12-09'
+  - name: roll708.xml
+    url: https://clerk.house.gov/evs/2023/roll708.xml
+    sha256: 6a608c379ef1a4db8156544c67ec13f160a5585fde18031cb297d3fde1be5b2b
+    bytes: 94640
+    retrieved: '2026-12-09'
+  - name: roll709.xml
+    url: https://clerk.house.gov/evs/2023/roll709.xml
+    sha256: b1e375285578dcaff30103d4aa5d6bc99af9439808d876029632b5d787b2c6ef
+    bytes: 94645
+    retrieved: '2026-12-09'
+  - name: roll710.xml
+    url: https://clerk.house.gov/evs/2023/roll710.xml
+    sha256: 10301b3224afd3bb84b48d77c98532a6ad495df43cc5c538646a4d1d17dafc1c
+    bytes: 94611
+    retrieved: '2026-12-09'
+  - name: roll711.xml
+    url: https://clerk.house.gov/evs/2023/roll711.xml
+    sha256: 76d213be33c9fb8f0efa1803bb2ec856670e79a994e1e9f3b88911b95e650225
+    bytes: 94395
+    retrieved: '2026-12-09'
+  - name: roll712.xml
+    url: https://clerk.house.gov/evs/2023/roll712.xml
+    sha256: 1aae240e43f6dfb0f8f6e09dffe74e83aef43c729f0f8f506cf5afbea2af5c49
+    bytes: 94395
+    retrieved: '2026-12-09'
+  - name: roll713.xml
+    url: https://clerk.house.gov/evs/2023/roll713.xml
+    sha256: 1956ef4df7286ce956680af300db4da76d294f406cca05fd25cce0094f9ed072
+    bytes: 94459
+    retrieved: '2026-12-09'
+  - name: roll714.xml
+    url: https://clerk.house.gov/evs/2023/roll714.xml
+    sha256: 42e79c406dfb895af3fc80aa39d074ebf791fa9528c54f37d93518c160cd5f33
+    bytes: 94428
+    retrieved: '2026-12-09'
+  - name: roll715.xml
+    url: https://clerk.house.gov/evs/2023/roll715.xml
+    sha256: 7ee03d1d625e76e87a3fe183d98430f1a26fa94472b1dbdd4668a5f22bc9ba4e
+    bytes: 94439
+    retrieved: '2026-12-09'
+  - name: roll716.xml
+    url: https://clerk.house.gov/evs/2023/roll716.xml
+    sha256: f657066c0feb8e2c5672878776474bda4c4f61c31e07d0443ccabe633f1b7901
+    bytes: 94437
+    retrieved: '2026-12-09'
+  - name: roll717.xml
+    url: https://clerk.house.gov/evs/2023/roll717.xml
+    sha256: 76d15d28e291e56fd34b687f16faa4cce730590a5e0956368f16f258c8533bec
+    bytes: 94197
+    retrieved: '2026-12-09'
+  - name: roll718.xml
+    url: https://clerk.house.gov/evs/2023/roll718.xml
+    sha256: 9a218a8f543251cfba0f30ca8248f8f99e9a480a26f541a93e620d578982cf28
+    bytes: 94325
+    retrieved: '2026-12-09'
+  - name: roll719.xml
+    url: https://clerk.house.gov/evs/2023/roll719.xml
+    sha256: 3979427b59ce88a1a0ff4e2813c3d4e6408dfb37c1eeb04e9353b2fd62537885
+    bytes: 94598
+    retrieved: '2026-12-09'
+  - name: roll720.xml
+    url: https://clerk.house.gov/evs/2023/roll720.xml
+    sha256: 960cfaa4903a86e8d9a3770a327f6eaad9459aff8d6a432f1e37c337ba8f0f14
+    bytes: 94607
+    retrieved: '2026-12-09'
+  - name: roll721.xml
+    url: https://clerk.house.gov/evs/2023/roll721.xml
+    sha256: 52bb7a3f9f7e9663e0bd82d567ea679721839eea40ca2f8face24785eba1edac
+    bytes: 94694
+    retrieved: '2026-12-09'
+  - name: roll722.xml
+    url: https://clerk.house.gov/evs/2023/roll722.xml
+    sha256: 0a3fd531814dd21571570bba552eb59a45592cae821ff3c5bfffda1573773548
+    bytes: 95001
+    retrieved: '2026-12-09'
+  - name: roll723.xml
+    url: https://clerk.house.gov/evs/2023/roll723.xml
+    sha256: 547baed7c807aaf1ec409ce0639794c8c21f1dc1364f27af475952be4ca7e19c
+    bytes: 94627
+    retrieved: '2026-12-09'
+  - name: roll724.xml
+    url: https://clerk.house.gov/evs/2023/roll724.xml
+    sha256: 3110e9bd65ad81269cf89917216aee79927917a33a6533853eb35471a3bb276a
+    bytes: 94752
+    retrieved: '2026-12-09'
+  bundle:
+    format: ustar, verbatim members in file order, mode 0644, owner 0, mtime 0
+    sha256: 8b282a256dacea5982730338f3cf1c60862b9c3820ee4dd1519475d5d32b39e0
+    bytes: 69488640
+    mirror: real_mid_house_session-8b282a256dacea59.raw
+licence:
+  spdx: LicenseRef-US-Government-Work
+  statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
+  evidence_url: https://www.govinfo.gov/about/policies
+  evidence_quote: The intent of the section is to place in the public domain all work of the United States
+    Government
+  evidence_sha256: d9e3a2f1cb4486ab4ecc4eff640f94f9a9bb8655ca71ff00694b236e7011ad1c
+  evidence_retrieved: '2026-12-09T12:26:43Z'
+  verified: '2026-12-09'
+  share_alike: false
+  attribution: Office of the Clerk, US House of Representatives, roll call votes 2023 (clerk.house.gov
+    XML)
+  citation_keys: []
+  notices: []
+  more_evidence_urls:
+  - https://www.copyright.gov/title17/92chap1.html
+derivation:
+  converter: house_votes
+  converter_version: 1
+  params: {}
+  steps:
+  - 'nodes: members (name-id, first appearance) then roll calls'
+  - 'edge member -> roll call: +1 Yea/Aye, -1 Nay/No, 0 Present or Not Voting; quorum calls give 0 for
+    every member listed'
+  - 'node attributes: member party and state'
+  fixture_sha256: 16bf821c00eb790128a9da694b23c782ef6d54d5ec560b6dd0ef7b36a2f7f94c
+graph:
+  nodes: 1149
+  edge_rows: 307803
+  directed: false
+  weights:
+    name: vote
+    type: integer
+    min: -1
+    max: 1
+    zeros: 11139
+    negatives: 139329
+  layers: null
+  modes:
+    sizes:
+    - 444
+    - 705
+    hyperedge_mode: 1
+  node_attributes:
+  - party
+  - question
+  - state
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - bipartite
+  - dense
+  - hypergraph
+  - integer_weights
+  - negative_weights
+  - node_attributes
+  - signed
+  - size_mid
+  - symmetric_nodes
+  - twomode
+  - undirected
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
+  - zero_weights
+coverage_cells:
+- twomode
+- signed
+- zero_weights
+- hypergraph
+- node_attributes
