@@ -24,9 +24,11 @@ network this script
      (the lock entry's name) and `source_sha256` (the file's hash), which the
      judge's sized admission checks against the lock).
 
-`--small --sources DIR` writes the small-tier fixtures (fixtures/<id>/) of the pinned small
-catalogue entries from their verified mirror units in DIR; `--check-small --sources DIR`
-compares the committed ones with that build (fixture_sha256 is checked on the way).
+`--small --sources DIR [--out DIR2]` writes the small-tier fixtures (DIR2/<id>/, default
+fixtures/) of the pinned small catalogue entries from their verified mirror units in DIR;
+`--check-small --sources DIR` compares the committed ones with that build (fixture_sha256 is
+checked on the way). A fixture enters the committed corpus only when the manifests and the
+oracle scripts take it (admission); entries not committed are listed, not checked.
 
 `--sources DIR` builds the fixtures from verified files in DIR only (named
 as the release assets, NAME-<first 16 hex of the sha256>.raw), never from the
@@ -234,6 +236,11 @@ def build_small(src: Path, out: Path, check: bool) -> int:
     bad = 0
     held: list[dict] = []
     for e in small_entries(held):
+        if check and not (out / e["id"]).exists():
+            # admission to the small corpus is a separate step (the manifests' undefined_on lists
+            # and the oracle scripts must take the fixture): an entry not in `out` is not checked
+            print(f"  {e['id']}: not in {out} (not admitted to the corpus)")
+            continue
         f = src / E.mirror_name(e["id"], source_unit(e)["sha256"])
         if not f.is_file():
             print(f"  {e['id']}: no {f.name} in {src}")
@@ -287,7 +294,8 @@ def main() -> int:
         return survey()
     if "--small" in args or "--check-small" in args:
         src = Path(args[args.index("--sources") + 1])
-        return 1 if build_small(src, HARNESS / "fixtures", "--check-small" in args) else 0
+        out = Path(args[args.index("--out") + 1]) if "--out" in args else HARNESS / "fixtures"
+        return 1 if build_small(src, out, "--check-small" in args) else 0
     import gen
     if "--licences-out" in args:
         i = args.index("--licences-out")

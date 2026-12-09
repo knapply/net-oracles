@@ -132,6 +132,14 @@ written: the repository's own LICENSE reserves all rights, which CC BY
 those entries stay adopted and pinned but are held out of the corpus until the
 repository states other terms for them.
 
+Writing a fixture is not admitting it. The small corpus runs every oracle
+script on every fixture, and several scripts assume what the hand-made
+fixtures give them: exact exponential searches (feedback sets, exact tours)
+are excused per fixture by `undefined_on` lists in the manifests, and the
+weighted path, role and core scripts divide by weights or refuse negative
+ones. A real small fixture is committed once its manifest entries and those
+scripts take it; until then `--check-small` lists it as not admitted.
+
 ## Which entries run where
 
 `limits.yaml` decides, per (entry, oracle) and fixture: the oracle must be
