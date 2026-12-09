@@ -29,9 +29,9 @@ licence:
   evidence_url: https://www.govinfo.gov/about/policies
   evidence_quote: The intent of the section is to place in the public domain all work of the United States
     Government
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: d9e3a2f1cb4486ab4ecc4eff640f94f9a9bb8655ca71ff00694b236e7011ad1c
+  evidence_retrieved: '2026-12-09T12:03:10Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: US Census Bureau, County Adjacency File, www2.census.gov/geo/docs/reference/county_adjacency.txt
   citation_keys: []
@@ -70,6 +70,4 @@ graph:
   - symmetric_nodes
   - tiny_components
   - undirected
-coverage_cells:
-- planar
-- isolates
+coverage_cells: []

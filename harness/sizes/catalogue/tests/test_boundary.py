@@ -8,6 +8,9 @@ from pathlib import Path
 
 PKG = Path(__file__).resolve().parents[1]
 ALLOWED = {"yaml", "networkx", "catalogue"}
+# the parity test compares the vendored structure_tags with the harness's own; it is the only
+# place the package touches harness code, and only in a test
+PARITY = {("test_tags.py", "common")}
 
 
 class Boundary(unittest.TestCase):
@@ -23,7 +26,8 @@ class Boundary(unittest.TestCase):
                     continue
                 for n in names:
                     top = n.split(".")[0]
-                    self.assertTrue(top in std or top in ALLOWED, f"{p.name} imports {n}")
+                    ok = top in std or top in ALLOWED or (p.name, top) in PARITY
+                    self.assertTrue(ok, f"{p.name} imports {n}")
 
     def test_no_mirror_host_in_package(self):
         mirror = re.search(r"^mirror:\s*(\S+)", (PKG.parent / "sources.yaml").read_text(), re.M).group(1)

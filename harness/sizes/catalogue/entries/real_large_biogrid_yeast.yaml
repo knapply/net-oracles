@@ -27,9 +27,9 @@ licence:
   evidence_url: https://downloads.thebiogrid.org/File/LICENSE.txt
   evidence_quote: All data provided are 100% freely available to both academic and commercial users under
     the MIT License
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: c9e82a604a0666e85418ab5d6645389c522afd17c47fd24dcafb1df4ad0de5e4
+  evidence_retrieved: '2026-12-09T12:02:57Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: BioGRID 5.0.264
   citation_keys: []

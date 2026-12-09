@@ -19,17 +19,18 @@ source:
   files:
   - name: minnesota.tar.gz
     url: https://suitesparse-collection-website.herokuapp.com/MM/Gleich/minnesota.tar.gz
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 6e6825eba8669503cace2ddbcd83d2b61b9e21592f3daf6e4bed24da704cec87
+    bytes: 23015
+    retrieved: '2026-12-09'
+    mirror: real_mid_minnesota-6e6825eba8669503.raw
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (SuiteSparse Matrix Collection)
   evidence_url: https://sparse.tamu.edu/about
   evidence_quote: The matrices themselves are under the CC-BY 4.0 License.
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 3d70318b4ca2f91eed071450412da57870ddad8d309c60a571ee2e28a84217dd
+  evidence_retrieved: '2026-12-09T12:03:15Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: T. A. Davis and Y. Hu, The University of Florida Sparse Matrix Collection, ACM TOMS 38(1)
     (2011); matrix Gleich/minnesota (D. Gleich)
@@ -37,16 +38,35 @@ licence:
   notices: []
 derivation:
   converter: matrix_market
-  converter_version: null
+  converter_version: 1
   params:
     member: minnesota/minnesota.mtx
   steps:
   - the Matrix Market file; nodes 1..n in index order; one undirected edge per stored entry of the lower
     triangle
-  fixture_sha256: null
-graph: null
+  fixture_sha256: a22719730d2b6e21616a975940329944811c2ee38b3a9601d5be55120f8a6c42
+graph:
+  nodes: 2642
+  edge_rows: 3303
+  directed: false
+  weights: null
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes: []
+  id_kind: integer
+  tags:
+  - disconnected
+  - high_diameter
+  - onemode
+  - pairs
+  - pendant_path
+  - size_mid
+  - sparse
+  - symmetric_nodes
+  - tiny_components
+  - undirected
 coverage_cells:
-- planar
 - high_diameter
 - sparse
 - pendant_path

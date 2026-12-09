@@ -175,7 +175,7 @@ class Readers(unittest.TestCase):
         z = zipped({"nodes.dmp": nodes, "names.dmp": names})
         g = self.read("ncbi_taxdump", {"t": z}, {"clade": "5"})
         self.assertEqual(g.ids, ["1", "2", "5", "7"])
-        self.assertEqual(edges(g), [("1", "1"), ("2", "1"), ("5", "2"), ("7", "5")])
+        self.assertEqual(edges(g), [("2", "1"), ("5", "2"), ("7", "5")])
         self.assertEqual(g.node_columns["name"], ["root", None, "Homo", None])
         self.assertEqual(self.read("ncbi_taxdump", {"t": z}, {"clade": None}).n, 5)
 
@@ -206,7 +206,8 @@ class Readers(unittest.TestCase):
             return (f"<rollcall-vote><vote-metadata><congress>118</congress><session>1st</session>"
                     f"<rollcall-num>{k}</rollcall-num><vote-question>Q</vote-question></vote-metadata>"
                     f"<vote-data>{rv}</vote-data></rollcall-vote>").encode()
-        files = {"roll001.xml": roll(1, [("A1", "R", "Aye"), ("B2", "D", "No")]), "roll002.xml": roll(2, [("A1", "R", "Present")])}
+        files = {"roll001.xml": roll(1, [("A1", "R", "Aye"), ("B2", "D", "No")]), "roll002.xml": roll(2, [("A1", "R", "Present")]),
+                 "roll003.xml": roll(3, [("A1", "R", "Jeffries")]).replace(b"<vote-question>Q<", b"<vote-question>Election of the Speaker<")}
         g = self.read("house_votes", files)
         self.assertEqual(g.ids, ["A1", "B2", "roll:118-1st-1", "roll:118-1st-2"])
         self.assertEqual(g.weights, [1, -1, 0])

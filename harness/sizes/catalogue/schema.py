@@ -34,7 +34,7 @@ DOMAINS = {"social", "biological", "technological", "information", "transport", 
            "engineering", "trade"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 # no field may name the hosting repository's layout or tooling (portability)
-FORBIDDEN = re.compile(r"harness/|\.github|workflow|golden|oracle_|net-oracles", re.I)
+FORBIDDEN = re.compile(r"harness/|\.github/|/workflows?\b|golden|oracle_|net-oracles", re.I)
 TOP = {"id", "variant", "status", "judged", "reference", "origin", "title", "domain", "tier", "tier_history",
        "source", "licence", "derivation", "graph", "coverage_cells", "exclusion_reason", "notes",
        "retired_by", "oracle_notes"}

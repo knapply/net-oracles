@@ -1,0 +1,16 @@
+{
+  "n": 49,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "Land borders between sovereign states of Europe (Wikidata P47); Wikidata (CC0), query of P47 'shares border with' between sovereign states of Europe; licence: CC0 1.0 (Wikidata structured data); built from https://query.wikidata.org/sparql?query=SELECT%20%3Fc%20%3FcLabel%20%28MIN%28STR%28%3Fnat%29%29%20AS%20%3Fnative%29%20%28GROUP_CONCAT%28DISTINCT%20STR%28%3Fn%29%3B%20separator%3D%22%20%22%29%20AS%20%3Fborders%29%20WHERE%20%7B%0A%20%20%3Fc%20wdt%3AP31%20wd%3AQ3624078%3B%20wdt%3AP30%20wd%3AQ46.%0A%20%20FILTER%20NOT%20EXISTS%20%7B%20%3Fc%20wdt%3AP576%20%3Fend.%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fc%20wdt%3AP1705%20%3Fnat.%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fc%20wdt%3AP47%20%3Fn.%20%3Fn%20wdt%3AP31%20wd%3AQ3624078%3B%20wdt%3AP30%20wd%3AQ46.%20FILTER%20NOT%20EXISTS%20%7B%20%3Fn%20wdt%3AP576%20%3Fe2.%20%7D%20%7D%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20GROUP%20BY%20%3Fc%20%3FcLabel%20ORDER%20BY%20%3Fc (catalogue real_small_borders_europe@v1)",
+  "catalogue": "real_small_borders_europe@v1",
+  "fixture_sha256": "aaf034e0541b0beab59f1ad541780f506a7d147c75f6c81c20a39e5902ce063d",
+  "licence": "CC0-1.0",
+  "source_sha256": "78b67922fc8ec257e49cd88796c79ffb030e95fd2caa063520a4d6bd3d8ee491"
+}

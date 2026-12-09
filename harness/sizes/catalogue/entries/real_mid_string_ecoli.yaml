@@ -18,18 +18,19 @@ source:
   files:
   - name: 511145.protein.links.detailed.v12.0.txt.gz
     url: https://stringdb-downloads.org/download/protein.links.detailed.v12.0/511145.protein.links.detailed.v12.0.txt.gz
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 15f0c77b7837a963bb5a13815e995cd1fea5cf39cf6960b526789bbb5cf6af49
+    bytes: 8646512
+    retrieved: '2026-12-09'
+    mirror: real_mid_string_ecoli-15f0c77b7837a963.raw
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (STRING)
   evidence_url: https://string-db.org/cgi/access?footer_active_subpage=licensing
   evidence_quote: All data and download files in STRING are freely available under the Creative Commons
     Attribution 4.0 (CC BY 4.0) license.
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: f36c99b8d22a55b4e8184aff2ce2dd116e348f4651d748449d573e3064b033d4
+  evidence_retrieved: '2026-12-09T12:03:01Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Szklarczyk D et al. The STRING database in 2023. Nucleic Acids Research 51(D1), D638-D646
     (2023)
@@ -37,7 +38,7 @@ licence:
   notices: []
 derivation:
   converter: string_links
-  converter_version: null
+  converter_version: 1
   params:
     min_score: 400
   steps:
@@ -45,8 +46,42 @@ derivation:
     is kept
   - 'nodes: proteins by first appearance; undirected edge weighted by combined_score'
   - channel scores (neighborhood ... textmining) kept as edge columns, many of them 0
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 61fbbcbe9fd0ec85e503d6876ac56f7c71356a5fd281f317fbe3c0c7ee51fda9
+graph:
+  nodes: 4140
+  edge_rows: 102054
+  directed: false
+  weights:
+    name: combined_score
+    type: integer
+    min: 400
+    max: 999
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes:
+  - coexpression
+  - cooccurence
+  - database
+  - experimental
+  - fusion
+  - neighborhood
+  - textmining
+  id_kind: string
+  tags:
+  - heavy_tailed_degree
+  - high_clustering
+  - integer_weights
+  - onemode
+  - size_mid
+  - symmetric_nodes
+  - undirected
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
 coverage_cells:
 - integer_weights
 - weight_ties

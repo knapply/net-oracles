@@ -18,17 +18,18 @@ source:
   files:
   - name: case_ACTIVSg200.m
     url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg200.m
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 579a07884b01e71a90a6ebf4cb28ef7c4a4f3f93032a9910de0f74903a54dd38
+    bytes: 56257
+    retrieved: '2026-12-09'
+    mirror: real_small_activsg200-579a07884b01e71a.raw
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (stated in the header of the MATPOWER case file)
   evidence_url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg200.m
   evidence_quote: Licensed under the Creative Commons Attribution 4.0
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 579a07884b01e71a90a6ebf4cb28ef7c4a4f3f93032a9910de0f74903a54dd38
+  evidence_retrieved: '2026-12-09T12:11:29Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics
     as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265
@@ -37,7 +38,7 @@ licence:
   notices: []
 derivation:
   converter: matpower_case
-  converter_version: null
+  converter_version: 1
   params:
     weight: x
   steps:
@@ -45,10 +46,37 @@ derivation:
   - one undirected edge per branch row (from bus, to bus) with weight = reactance x; parallel branches
     kept
   - 'node attributes: bus type, base kV, area'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 03b6bd8b49950bcb189b7759f69cb0662e11b2cee2d83416d29960320dee79bd
+graph:
+  nodes: 200
+  edge_rows: 245
+  directed: false
+  weights:
+    name: x
+    type: real
+    min: 0.003067
+    max: 2.279922
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes:
+  - area
+  - base_kv
+  - type
+  edge_attributes:
+  - status
+  id_kind: integer
+  tags:
+  - fractional_weights
+  - node_attributes
+  - onemode
+  - size_small
+  - star
+  - symmetric_nodes
+  - undirected
+  - weight_ties
+  - weighted
 coverage_cells:
 - fractional_weights
-- integer_id_gaps
 - node_attributes
-- planar

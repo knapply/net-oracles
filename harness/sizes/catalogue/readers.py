@@ -391,7 +391,7 @@ def _dmp(text: str):
 def read_ncbi_taxdump(files, params) -> Graph:
     """NCBI taxdump archive (nodes.dmp, names.dmp): edge taxon -> parent. params.clade: a taxid
     (the clade and its ancestors to the root), or None for every taxon. The root (1) is its own
-    parent, so it carries a self-loop."""
+    parent in the file; that self-reference gives no edge, so the result is a tree."""
     (data,) = files.values()
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         nodes = z.read("nodes.dmp").decode("utf-8")
@@ -428,7 +428,8 @@ def read_ncbi_taxdump(files, params) -> Graph:
     for t in sel:
         b.node(t)
     for t in sel:
-        b.edge(t, parent[t])
+        if parent[t] != t:
+            b.edge(t, parent[t])
     return Graph(b.ids, b.edges, True,
                  node_columns={"name": [sci.get(t) for t in sel], "rank": [rank[t] for t in sel]})
 
@@ -486,6 +487,7 @@ def read_obo(files, params) -> Graph:
 
 VOTE_SIGN = {"Yea": 1, "Aye": 1, "Guilty": 1, "Nay": -1, "No": -1, "Not Guilty": -1,
              "Present": 0, "Not Voting": 0, "Present, Giving Live Pair": 0}
+SKIP_QUESTIONS = {"Election of the Speaker"}
 
 
 def read_senate_votes(files, params) -> Graph:
@@ -526,6 +528,8 @@ def read_house_votes(files, params) -> Graph:
     for fname in sorted(files):
         root = ET.fromstring(files[fname])
         md = root.find("vote-metadata")
+        if _clean(md.findtext("vote-question")) in SKIP_QUESTIONS:
+            continue               # votes for a person (Speaker elections), not yes / no
         v = f"roll:{md.findtext('congress')}-{md.findtext('session')}-{int(md.findtext('rollcall-num'))}"
         votes.append((v, _clean(md.findtext("vote-question"))))
         for rv in root.iter("recorded-vote"):

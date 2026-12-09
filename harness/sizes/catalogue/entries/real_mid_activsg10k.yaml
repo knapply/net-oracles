@@ -18,17 +18,18 @@ source:
   files:
   - name: case_ACTIVSg10k.m
     url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg10k.m
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: ead10b25fecc4dcc02f88bacdfb3526fe8b8985b81f7e539c95abddb32575590
+    bytes: 2913834
+    retrieved: '2026-12-09'
+    mirror: real_mid_activsg10k-ead10b25fecc4dcc.raw
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (stated in the header of the MATPOWER case file)
   evidence_url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg10k.m
   evidence_quote: Licensed under the Creative Commons Attribution 4.0
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: ead10b25fecc4dcc02f88bacdfb3526fe8b8985b81f7e539c95abddb32575590
+  evidence_retrieved: '2026-12-09T12:03:03Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics
     as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265
@@ -37,13 +38,52 @@ licence:
   notices: []
 derivation:
   converter: matpower_case
-  converter_version: null
+  converter_version: 1
   params:
     weight: x
   steps:
   - as real_small_activsg200
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 42a8f7e61736ce43dbf2ad25550ca5f467363ba45c17ce3259d0b371c6075e0d
+graph:
+  nodes: 10000
+  edge_rows: 12706
+  directed: false
+  weights:
+    name: x
+    type: real
+    min: -0.216946
+    max: 2.143596
+    zeros: 0
+    negatives: 193
+  layers: null
+  modes: null
+  node_attributes:
+  - area
+  - base_kv
+  - type
+  edge_attributes:
+  - status
+  id_kind: integer
+  tags:
+  - duplicate_rows
+  - fractional_weights
+  - heavy_tailed_weights
+  - high_diameter
+  - integer_id_gaps
+  - multi_edges
+  - negative_weights
+  - node_attributes
+  - odd_ids
+  - onemode
+  - pendant_path
+  - signed
+  - size_mid
+  - sparse
+  - star
+  - symmetric_nodes
+  - undirected
+  - weight_ties
+  - weighted
 coverage_cells:
 - negative_weights
 - multi_edges

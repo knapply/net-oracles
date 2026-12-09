@@ -1,0 +1,16 @@
+{
+  "n": 126,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "NCBI Taxonomy: Hominoidea and its ancestors to the root; Schoch CL et al. NCBI Taxonomy: a comprehensive update on curation, resources and tools. Database 2020; taxdump archive 2026-12-01; licence: public domain (NCBI, a US Government work; NCBI's disclaimer travels with the data); NCBI Taxonomy, National Center for Biotechnology Information, US National Library of Medicine. The US Government does not warrant or assume any legal liability or responsibility for the accuracy, completeness, or usefulness of any information, apparatus, product, or process disclosed (NCBI website and data usage policies and disclaimers).; built from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump_archive/taxdmp_2026-12-01.zip (catalogue real_small_taxonomy_hominoidea@v1)",
+  "catalogue": "real_small_taxonomy_hominoidea@v1",
+  "fixture_sha256": "3e71f52bd18941caa969195b7331db34c7123e7af37723672e7eb06d90fd6ca8",
+  "licence": "LicenseRef-US-Government-Work",
+  "source_sha256": "1efbd2880906ec84aa120f803b381be4dbd310ffffaa6935c63f9d4e80df5d53"
+}

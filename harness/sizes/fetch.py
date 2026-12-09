@@ -206,10 +206,24 @@ def small_fixture(e: dict, data: bytes) -> dict[str, bytes]:
     return {"edges.csv": buf.getvalue().encode(), "meta.json": (json.dumps(meta, indent=2) + "\n").encode()}
 
 
-def small_entries() -> list[dict]:
+# Licences whose data may sit in this repository's committed fixtures under its own LICENSE
+# (all rights reserved): no copyright, or waived. CC BY forbids adding restrictions on the
+# material and ODbL requires derived databases under the ODbL, so a fixture under either (or any
+# other licence) is held back until the repository states other terms for it.
+COMMITTABLE = {"CC0-1.0", "LicenseRef-Public-Domain", "LicenseRef-US-Government-Work"}
+
+
+def small_entries(held: list | None = None) -> list[dict]:
     from catalogue import entries as E
     from catalogue.views import pinned
-    return [e for e in E.load_all() if e["tier"] == "small" and pinned(e)]
+    out = []
+    for e in E.load_all():
+        if e["tier"] == "small" and pinned(e):
+            if e["licence"]["spdx"] in COMMITTABLE:
+                out.append(e)
+            elif held is not None:
+                held.append(e)
+    return out
 
 
 def build_small(src: Path, out: Path, check: bool) -> int:
@@ -218,7 +232,8 @@ def build_small(src: Path, out: Path, check: bool) -> int:
     from catalogue import entries as E
     from catalogue.schema import source_unit
     bad = 0
-    for e in small_entries():
+    held: list[dict] = []
+    for e in small_entries(held):
         f = src / E.mirror_name(e["id"], source_unit(e)["sha256"])
         if not f.is_file():
             print(f"  {e['id']}: no {f.name} in {src}")
@@ -240,6 +255,12 @@ def build_small(src: Path, out: Path, check: bool) -> int:
                 d.mkdir(parents=True, exist_ok=True)
                 (d / name).write_bytes(data)
         print(f"  {e['id']}: {'checked' if check else 'written'}")
+    for e in held:
+        print(f"  {e['id']}: held back, licence {e['licence']['spdx']} is not one the repository's "
+              f"LICENSE can carry (COMMITTABLE)")
+        if (out / e["id"]).exists():
+            print(f"  {e['id']}: {out / e['id']} exists and must not be committed")
+            bad += 1
     return bad
 
 

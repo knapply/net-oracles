@@ -23,9 +23,9 @@ licence:
   evidence_url: https://www.openstreetmap.org/copyright
   evidence_quote: OpenStreetMap is open data, licensed under the Open Data Commons Open Database License
     (ODbL) by the OpenStreetMap Foundation (OSMF).
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 2e6d97bdea7f282f397d6a13dcf5665c3f156fe5a78a9e279ec221554c438227
+  evidence_retrieved: '2026-12-09T12:02:59Z'
+  verified: '2026-12-09'
   share_alike: true
   attribution: OpenStreetMap contributors (ODbL)
   citation_keys: []

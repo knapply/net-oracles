@@ -36,7 +36,12 @@ licence:
   share_alike: true
   attribution: OpenFlights.org route database, openflights.org/data.html
   citation_keys: []
-  notices: []
+  notices:
+  - Contains information from the OpenFlights.org route database, which is made available under the Open
+    Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Any rights in individual contents
+    of the database are licensed under the Database Contents License 1.0 (https://opendatacommons.org/licenses/dbcl/1-0/).
+    The file is an unmodified copy of routes.dat; a fixture derived from it is a derivative database and
+    stays under the same terms (share-alike), with this attribution.
   more_evidence_urls:
   - https://raw.githubusercontent.com/jpatokal/openflights/2e38b7b630b1ad1341e36357ede6eb8b8247d544/data/LICENSE
 derivation:

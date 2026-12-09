@@ -18,26 +18,27 @@ source:
   files:
   - name: borders.csv
     url: https://query.wikidata.org/sparql?query=SELECT%20%3Fc%20%3FcLabel%20%28MIN%28STR%28%3Fnat%29%29%20AS%20%3Fnative%29%20%28GROUP_CONCAT%28DISTINCT%20STR%28%3Fn%29%3B%20separator%3D%22%20%22%29%20AS%20%3Fborders%29%20WHERE%20%7B%0A%20%20%3Fc%20wdt%3AP31%20wd%3AQ3624078%3B%20wdt%3AP30%20wd%3AQ46.%0A%20%20FILTER%20NOT%20EXISTS%20%7B%20%3Fc%20wdt%3AP576%20%3Fend.%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fc%20wdt%3AP1705%20%3Fnat.%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fc%20wdt%3AP47%20%3Fn.%20%3Fn%20wdt%3AP31%20wd%3AQ3624078%3B%20wdt%3AP30%20wd%3AQ46.%20FILTER%20NOT%20EXISTS%20%7B%20%3Fn%20wdt%3AP576%20%3Fe2.%20%7D%20%7D%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20GROUP%20BY%20%3Fc%20%3FcLabel%20ORDER%20BY%20%3Fc
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 78b67922fc8ec257e49cd88796c79ffb030e95fd2caa063520a4d6bd3d8ee491
+    bytes: 10074
+    retrieved: '2026-12-09'
     accept: text/csv
+    mirror: real_small_borders_europe-78b67922fc8ec257.raw
 licence:
   spdx: CC0-1.0
   statement: CC0 1.0 (Wikidata structured data)
   evidence_url: https://www.wikidata.org/wiki/Wikidata:Licensing
   evidence_quote: All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is
     released into the public domain under Creative Commons Zero
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: dca81633a567f8f63dcfd809f79ed5cd28ad53cb79f1691a558d85855204f491
+  evidence_retrieved: '2026-12-09T12:11:30Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Wikidata (CC0), query of P47 'shares border with' between sovereign states of Europe
   citation_keys: []
   notices: []
 derivation:
   converter: wikidata_borders
-  converter_version: null
+  converter_version: 1
   params: {}
   steps:
   - one node per sovereign state (instance of Q3624078, continent Q46, no dissolution date), in the order
@@ -45,11 +46,32 @@ derivation:
   - one directed edge c -> n per neighbour n listed in `borders` (P47 'shares border with', restricted
     to the same set), as stored; P47 is not always symmetric
   - 'node attributes: English label, native label (P1705; the smallest value when several)'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: aaf034e0541b0beab59f1ad541780f506a7d147c75f6c81c20a39e5902ce063d
+graph:
+  nodes: 49
+  edge_rows: 195
+  directed: true
+  weights: null
+  layers: null
+  modes: null
+  node_attributes:
+  - label
+  - native_label
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - directed
+  - high_clustering
+  - high_reciprocity
+  - node_attributes
+  - not_strongly_connected
+  - onemode
+  - size_small
+  - symmetric_nodes
+  - unicode_labels
+  - unsorted_edges
+  - unsorted_ids
 coverage_cells:
-- isolates
 - unicode_labels
 - high_reciprocity
 - node_attributes
-- planar

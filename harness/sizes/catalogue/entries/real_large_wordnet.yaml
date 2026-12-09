@@ -22,9 +22,9 @@ licence:
   evidence_url: https://raw.githubusercontent.com/globalwordnet/english-wordnet/main/LICENSE.md
   evidence_quote: This resource is derived from Princeton WordNet under the WordNet License and further
     developed under the Creative Commons Attribution 4.0 International License.
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 672cc8b5663e8dc74c4b07a9dcf477193853575b119908fd3dc0aeeb60a9dbbb
+  evidence_retrieved: '2026-12-09T12:03:02Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: McCrae JP et al. English WordNet
   citation_keys: []

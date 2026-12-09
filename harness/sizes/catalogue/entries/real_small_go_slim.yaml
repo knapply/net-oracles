@@ -18,18 +18,19 @@ source:
   files:
   - name: goslim_generic.obo
     url: https://release.geneontology.org/2026-08-05/ontology/subsets/goslim_generic.obo
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: a28d9dd0364e39a6dc926599bd628c524d3c389017b5398642c8cf2484d9f111
+    bytes: 125864
+    retrieved: '2026-12-09'
+    mirror: real_small_go_slim-a28d9dd0364e39a6.raw
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (Gene Ontology Consortium)
   evidence_url: https://geneontology.org/docs/go-citation-policy/
   evidence_quote: Gene Ontology Consortium data and data products are licensed under the Creative Commons
     Attribution 4.0 Unported License
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 854e26ee3ba217c087c4148bc51ba1cad09cceba6bfb9ac47662c6d031d55799
+  evidence_retrieved: '2026-12-09T12:02:59Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Gene Ontology Consortium, The Gene Ontology knowledgebase in 2023, Genetics 224(1) (2023);
     release 2026-08-05
@@ -37,7 +38,7 @@ licence:
   notices: []
 derivation:
   converter: obo
-  converter_version: null
+  converter_version: 1
   params:
     relations:
     - is_a
@@ -49,8 +50,43 @@ derivation:
   - 'nodes: the non-obsolete terms, in file order'
   - edge term -> parent for is_a and for each listed relationship, with the relation as layer
   - 'node attribute: namespace'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: eabb9a5ec6466c3b9e11f6c52fb57282429759d4c68f18c78e633ccde46a01ff
+graph:
+  nodes: 140
+  edge_rows: 53
+  directed: true
+  weights: null
+  layers:
+  - is_a
+  - part_of
+  - positively_regulates
+  - regulates
+  modes: null
+  node_attributes:
+  - namespace
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - dag
+  - directed
+  - disconnected
+  - isolates
+  - many_components
+  - multi_edges
+  - multiplex
+  - node_attributes
+  - not_strongly_connected
+  - onemode
+  - pairs
+  - pendant_path
+  - planar
+  - reciprocity_zero
+  - size_small
+  - sparse
+  - star
+  - symmetric_nodes
+  - tiny_components
+  - unsorted_edges
 coverage_cells:
 - dag
 - multiplex

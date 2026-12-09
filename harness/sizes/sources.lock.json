@@ -38,6 +38,116 @@
   "url": "https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-ukwiki-2026-08.tsv.gz",
   "weighted": true
  },
+ "real_mid_activsg10k": {
+  "bytes": 2913834,
+  "directed": false,
+  "licence": "CC BY 4.0 (stated in the header of the MATPOWER case file)",
+  "m": 12706,
+  "n": 10000,
+  "sha256": "ead10b25fecc4dcc02f88bacdfb3526fe8b8985b81f7e539c95abddb32575590",
+  "url": "https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg10k.m",
+  "weighted": true
+ },
+ "real_mid_activsg2000": {
+  "bytes": 659546,
+  "directed": false,
+  "licence": "CC BY 4.0 (stated in the header of the MATPOWER case file)",
+  "m": 3206,
+  "n": 2000,
+  "sha256": "8d00618de8fd10bf35a599f59d2deebfecd0d86e28fcff73219ad7c4ebab860b",
+  "url": "https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg2000.m",
+  "weighted": true
+ },
+ "real_mid_biogrid_pombe": {
+  "bytes": 135058534,
+  "directed": false,
+  "licence": "MIT License (BioGRID)",
+  "m": 83004,
+  "n": 4768,
+  "sha256": "63ecb5c1141bed1f973a18e30af7ec1862b0269e2f9375ee9017da25f83977f5",
+  "url": "https://downloads.thebiogrid.org/Download/BioGRID/Release-Archive/BIOGRID-5.0.264/BIOGRID-ORGANISM-5.0.264.tab2.zip",
+  "weighted": false
+ },
+ "real_mid_clics3": {
+  "bytes": 12181049,
+  "directed": false,
+  "licence": "CC BY 4.0 (CLICS3 README)",
+  "m": 4228,
+  "n": 2919,
+  "sha256": "c4b2069b65a06ada8513ee107e398ca41d0f56ba00fa77919755e80a236ccf7d",
+  "url": "https://raw.githubusercontent.com/clics/clics3/19b4051fd3ac5dbd5d9cb97b6f581e92ad744edf/clics3-network.gml.zip",
+  "weighted": true
+ },
+ "real_mid_commuting_counties": {
+  "bytes": 6082366,
+  "directed": true,
+  "licence": "public domain in the United States (work of the US Government, 17 U.S.C. 105)",
+  "m": 121034,
+  "n": 3222,
+  "sha256": "1dbf52bede8af185ec487e193903e19332c9633cbb3da689afcc382fef7317ee",
+  "url": "https://www2.census.gov/programs-surveys/demo/tables/metro-micro/2020/commuting-flows-2020/table1.xlsx",
+  "weighted": true
+ },
+ "real_mid_copenhagen": {
+  "bytes": 501760,
+  "directed": true,
+  "licence": "MIT License (DataCite record of the figshare DOI)",
+  "m": 34362,
+  "n": 844,
+  "sha256": "67b7a511635105bfad8589b4b5aaecb22579722a4772c4034499a2c1c2026e61",
+  "url": "https://doi.org/10.6084/m9.figshare.7267433",
+  "weighted": true
+ },
+ "real_mid_fem_mesh2d": {
+  "bytes": 142017,
+  "directed": false,
+  "licence": "CC BY 4.0 (SuiteSparse Matrix Collection)",
+  "m": 47434,
+  "n": 9604,
+  "sha256": "b485ef8bd029abaf1635c854658eaac33468c54eac776f26253544b31274cd0c",
+  "url": "https://suitesparse-collection-website.herokuapp.com/MM/Norris/fv1.tar.gz",
+  "weighted": true
+ },
+ "real_mid_glottolog_full": {
+  "bytes": 25876480,
+  "directed": true,
+  "licence": "CC BY 4.0 (Glottolog CLDF metadata, dc:license)",
+  "m": 26847,
+  "n": 27275,
+  "sha256": "e78276a90a7017bcfd43fc3b8d3981b330bfd0702269917def1d2a3a8bc6e9d3",
+  "url": "https://glottolog.org",
+  "weighted": false
+ },
+ "real_mid_hemibrain_mb": {
+  "bytes": 45872577,
+  "directed": true,
+  "licence": "CC BY (Janelia FlyEM hemibrain page; version not stated)",
+  "m": 67304,
+  "n": 2273,
+  "sha256": "07d8946eb0c4e3a5cb23d5769c9817847494f9fcadbc0ca239eed7bbd5555cf7",
+  "url": "https://storage.googleapis.com/hemibrain/v1.2/exported-traced-adjacencies-v1.2.tar.gz",
+  "weighted": true
+ },
+ "real_mid_house_session": {
+  "bytes": 69488640,
+  "directed": false,
+  "licence": "public domain in the United States (work of the US Government, 17 U.S.C. 105)",
+  "m": 307803,
+  "n": 1149,
+  "sha256": "8b282a256dacea5982730338f3cf1c60862b9c3820ee4dd1519475d5d32b39e0",
+  "url": "https://clerk.house.gov/Votes",
+  "weighted": true
+ },
+ "real_mid_minnesota": {
+  "bytes": 23015,
+  "directed": false,
+  "licence": "CC BY 4.0 (SuiteSparse Matrix Collection)",
+  "m": 3303,
+  "n": 2642,
+  "sha256": "6e6825eba8669503cace2ddbcd83d2b61b9e21592f3daf6e4bed24da704cec87",
+  "url": "https://suitesparse-collection-website.herokuapp.com/MM/Gleich/minnesota.tar.gz",
+  "weighted": false
+ },
  "real_mid_openflights_routes": {
   "bytes": 2377148,
   "directed": true,
@@ -47,6 +157,16 @@
   "sha256": "bd373706238134f619c624c606dccc74c05c2582a977c489c81de501735f2390",
   "url": "https://raw.githubusercontent.com/jpatokal/openflights/master/data/routes.dat",
   "weighted": false
+ },
+ "real_mid_string_ecoli": {
+  "bytes": 8646512,
+  "directed": false,
+  "licence": "CC BY 4.0 (STRING)",
+  "m": 102054,
+  "n": 4140,
+  "sha256": "15f0c77b7837a963bb5a13815e995cd1fea5cf39cf6960b526789bbb5cf6af49",
+  "url": "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/511145.protein.links.detailed.v12.0.txt.gz",
+  "weighted": true
  },
  "real_mid_us_counties": {
   "bytes": 726724,

@@ -19,153 +19,158 @@ source:
   files:
   - name: vote_119_1_00001.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00001.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 9d71d78a54c83522babd743209ca4a1a27baa2df122d6830c50ec2aa512ea17e
+    bytes: 28670
+    retrieved: '2026-12-09'
   - name: vote_119_1_00002.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00002.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: ea11d45f76442d1d5a9d53ccbc277cdd65c49cd1adc2d929394a1efd01786869
+    bytes: 28308
+    retrieved: '2026-12-09'
   - name: vote_119_1_00003.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00003.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: f099e753743dc41ebd73aeb6164bb69cb1a52033859c1123fc8ea9ffe77fe94d
+    bytes: 28532
+    retrieved: '2026-12-09'
   - name: vote_119_1_00004.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00004.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 8e1885dc704c0b1072e3e6d96cfd4de81c8446749ad37ebdec6a029a12d900d5
+    bytes: 28604
+    retrieved: '2026-12-09'
   - name: vote_119_1_00005.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00005.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: e020943b43a80a060596d9d19e855010f59a4f17d5a07b33cd8d463ec69081b3
+    bytes: 28574
+    retrieved: '2026-12-09'
   - name: vote_119_1_00006.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00006.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 2730e7f82543021d6a0b3ba8fbd1b8e7fa0c7de6dc83204c75455432c48e0553
+    bytes: 28575
+    retrieved: '2026-12-09'
   - name: vote_119_1_00007.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 75569bb8cc84e5f08771697375f15cd4b0e7f930f6face533ae46f22e76e29cc
+    bytes: 28483
+    retrieved: '2026-12-09'
   - name: vote_119_1_00008.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00008.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: b181879cb2e9d213e89c36d106bc07384e5489d7ce665e8ebece8823a5846dd1
+    bytes: 28326
+    retrieved: '2026-12-09'
   - name: vote_119_1_00009.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00009.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 005ab282cccd5566e19ceb69b69f923ebd0698876a200f61ab4a7a24ede960ae
+    bytes: 28653
+    retrieved: '2026-12-09'
   - name: vote_119_1_00010.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00010.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 44e1e742e06a79f1ea69231b2bdbd2b6dee89b51ae6cc07b754cb67156dbcae5
+    bytes: 28703
+    retrieved: '2026-12-09'
   - name: vote_119_1_00011.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00011.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 8dc24d1b183dc34735126b9a27115b811a71da634296d7715f8bcdfb356b0915
+    bytes: 29005
+    retrieved: '2026-12-09'
   - name: vote_119_1_00012.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00012.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 37edb5468ebb1958922eb4d3f158f68263158979099695c16bb09dbb09392788
+    bytes: 28715
+    retrieved: '2026-12-09'
   - name: vote_119_1_00013.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00013.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 557a08428369c0f020edec74c9eebfaf3e593aea5fdac091fc5781a67139aefc
+    bytes: 28691
+    retrieved: '2026-12-09'
   - name: vote_119_1_00014.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00014.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 0465ba5d16a8dbf95aa569d5aa243dda475a8d12c42797c4f530dde5726a4c18
+    bytes: 28625
+    retrieved: '2026-12-09'
   - name: vote_119_1_00015.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00015.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 05f7b0cf718b70edf642f1355b65ab501a3db4272e8221c1aca0a57ed47a9051
+    bytes: 28725
+    retrieved: '2026-12-09'
   - name: vote_119_1_00016.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00016.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 560b8bb31dc0c59109b8140d6e32d15042643df10c1ecd2251b48f5744cd79f6
+    bytes: 28658
+    retrieved: '2026-12-09'
   - name: vote_119_1_00017.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00017.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 8bc3536108a579e701fe6100217ffb229646baf5b40cffb9b2aba7294709ec39
+    bytes: 28706
+    retrieved: '2026-12-09'
   - name: vote_119_1_00018.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00018.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 27db3b5d685c9961033cfed111dc3d40118af86b90844e7235608d15e1b68820
+    bytes: 28730
+    retrieved: '2026-12-09'
   - name: vote_119_1_00019.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00019.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 9b4e49b29dd7f7812fb280db58fd959fbd7dbdf9086efa275146293718e8725f
+    bytes: 28662
+    retrieved: '2026-12-09'
   - name: vote_119_1_00020.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00020.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: fbdb8de7054d28ab921c3c63ca450d7c45f9b57629e6bf051987358e338ec742
+    bytes: 28665
+    retrieved: '2026-12-09'
   - name: vote_119_1_00021.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00021.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 9a4937508e0f7e19af4d30d7f4be1c7b815c795a4a4fdb07e056fdc5aa00ac3b
+    bytes: 28633
+    retrieved: '2026-12-09'
   - name: vote_119_1_00022.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00022.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 4adb35745f2ecee4279f82efacdf99bb84a2d5236b88174b685173305f0299ba
+    bytes: 29228
+    retrieved: '2026-12-09'
   - name: vote_119_1_00023.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00023.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: b81abf772c956234ddc7ba1526654a951a84c514339db0fcfd3d6d337e8599ea
+    bytes: 28736
+    retrieved: '2026-12-09'
   - name: vote_119_1_00024.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00024.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: f946f8f03fb390feacd81a58d954e991a884a26296ddeff82954941331c63118
+    bytes: 28718
+    retrieved: '2026-12-09'
   - name: vote_119_1_00025.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00025.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 3b1f723e4910a9a79f8e69c2da457f608d0392c47956ea14dd3fdf90acb69be3
+    bytes: 28672
+    retrieved: '2026-12-09'
   - name: vote_119_1_00026.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00026.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: d859e4b1ba333a075324dc10d84563184576ef4879b1376a4643b91e54d81aa1
+    bytes: 28661
+    retrieved: '2026-12-09'
   - name: vote_119_1_00027.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00027.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 5ebc83e539e585f40f25d8a65bbfd66347dc3cd2c246f887131934df629ae6bc
+    bytes: 28668
+    retrieved: '2026-12-09'
   - name: vote_119_1_00028.xml
     url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00028.xml
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: ae7ebdfb9e65bc923bc83905a38b377b57f1fcf7ef7576d87010a2309ba18e08
+    bytes: 28704
+    retrieved: '2026-12-09'
+  bundle:
+    format: ustar, verbatim members in file order, mode 0644, owner 0, mtime 0
+    sha256: 753760e3027730fa2d1647cbb7f263c88742d6b66dae599719ad4df631a34af7
+    bytes: 829440
+    mirror: real_small_senate_month-753760e3027730fa.raw
 licence:
   spdx: LicenseRef-US-Government-Work
   statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
   evidence_url: https://www.govinfo.gov/about/policies
   evidence_quote: The intent of the section is to place in the public domain all work of the United States
     Government
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: d9e3a2f1cb4486ab4ecc4eff640f94f9a9bb8655ca71ff00694b236e7011ad1c
+  evidence_retrieved: '2026-12-09T12:03:10Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: United States Senate, roll call votes of the 119th Congress, 1st session (senate.gov XML)
   citation_keys: []
@@ -174,15 +179,54 @@ licence:
   - https://www.copyright.gov/title17/92chap1.html
 derivation:
   converter: senate_votes
-  converter_version: null
+  converter_version: 1
   params: {}
   steps:
   - 'nodes: senators (lis_member_id, first appearance) then votes (vote number)'
   - 'edge senator -> vote: weight +1 for Yea or Guilty, -1 for Nay or Not Guilty, 0 for Present or Not
     Voting'
   - 'node attributes: senator party and state; vote question'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: a8327e3b46eb2c6dd63450a6571b890890dda31ae6df1b8af24ff8feb1db05cd
+graph:
+  nodes: 130
+  edge_rows: 2791
+  directed: false
+  weights:
+    name: vote
+    type: integer
+    min: -1
+    max: 1
+    zeros: 70
+    negatives: 836
+  layers: null
+  modes:
+    sizes:
+    - 102
+    - 28
+    hyperedge_mode: 1
+  node_attributes:
+  - party
+  - question
+  - state
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - bipartite
+  - dense
+  - hypergraph
+  - integer_weights
+  - negative_weights
+  - node_attributes
+  - signed
+  - size_small
+  - symmetric_nodes
+  - twomode
+  - undirected
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
+  - zero_weights
 coverage_cells:
 - twomode
 - signed

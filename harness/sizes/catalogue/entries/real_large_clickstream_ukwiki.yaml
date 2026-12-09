@@ -30,9 +30,9 @@ licence:
   statement: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
   evidence_url: https://dumps.wikimedia.org/other/clickstream/readme.html
   evidence_quote: All Analytics datasets are available under the Creative Commons CC0 dedication
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 80b8676c0dbcfbc605986dea4567388ef9f6bdb5ec9f1fa89d8b90796126db09
+  evidence_retrieved: '2026-12-09T12:02:57Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Wikimedia Foundation, Clickstream dataset, dumps.wikimedia.org/other/clickstream
   citation_keys: []

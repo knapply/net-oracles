@@ -27,9 +27,9 @@ licence:
   evidence_url: https://www.ncbi.nlm.nih.gov/home/about/policies/
   evidence_quote: Information that is created by or for the US government on this site is within the public
     domain.
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: c99a36bb9daa8c6d14dc505a11a860a8a9cca7a5c94bf5c3961542decf563dad
+  evidence_retrieved: '2026-12-09T12:03:02Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: NCBI Taxonomy, taxdump archive 2026-12-01
   citation_keys: []

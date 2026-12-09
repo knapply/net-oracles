@@ -10,66 +10,66 @@ size), not oracle-checked values.
 
 | id | network | licence | status | n | m | coverage cells |
 |---|---|---|---|---|---|---|
-| `real_small_activsg200` | ACTIVSg200 synthetic power grid (Illinois footprint) | CC-BY-4.0 | adopted, judged now |  |  | fractional_weights, integer_id_gaps, node_attributes, planar |
-| `real_small_bea_use71` | US input-output use table, summary level (71 industries), 2023 | LicenseRef-US-Government-Work | adopted, judged now |  |  | dense, loops, heavy_tailed_weights |
-| `real_small_borders_africa` | Land borders between sovereign states of Africa (Wikidata P47) | CC0-1.0 | adopted, judged now |  |  | isolates, unicode_labels, high_reciprocity, node_attributes |
-| `real_small_borders_europe` | Land borders between sovereign states of Europe (Wikidata P47) | CC0-1.0 | adopted, judged now |  |  | isolates, unicode_labels, high_reciprocity, node_attributes, planar |
-| `real_small_chilean_web` | Chilean intertidal multiplex ecological network (trophic and non-trophic) | CC0-1.0 | adopted, judged now |  |  | multiplex, signed, negative_weights, dense, multi_edges |
-| `real_small_glottolog_chibchan` | Glottolog classification of the Chibchan family | CC-BY-4.0 | adopted, judged now |  |  | tree, dag, unicode_labels, node_attributes, star |
-| `real_small_go_slim` | Gene Ontology slim (generic) | CC-BY-4.0 | adopted, judged now |  |  | dag, multiplex, reciprocity_zero, node_attributes |
-| `real_small_osm_village` | Street network of Vík í Mýrdal, Iceland (OpenStreetMap) | ODbL-1.0 | adopted, judged now |  |  | planar, pendant_path, unicode_labels, high_reciprocity |
-| `real_small_senate_month` | US Senate roll-call votes, January 2025, as a signed two-mode network | LicenseRef-US-Government-Work | adopted, judged now |  |  | twomode, signed, zero_weights, hypergraph, symmetric_nodes, node_attributes |
-| `real_small_seychelles_visitors` | Seychelles plant and flower-visitor networks, three seasons | CC0-1.0 | adopted, judged now |  |  | twomode, multiplex, temporal, integer_weights |
-| `real_small_state_migration` | US state-to-state migration flows, ACS 1-year 2023 | LicenseRef-US-Government-Work | adopted, judged now |  |  | dense, heavy_tailed_weights, integer_weights, high_reciprocity |
-| `real_small_taxonomy_hominoidea` | NCBI Taxonomy: Hominoidea and its ancestors to the root | LicenseRef-US-Government-Work | adopted, judged now |  |  | loops, odd_ids, integer_id_gaps, node_attributes, pendant_path |
+| `real_small_activsg200` | ACTIVSg200 synthetic power grid (Illinois footprint) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 200 | 245 | fractional_weights, node_attributes |
+| `real_small_bea_use71` | US input-output use table, summary level (71 industries), 2023 | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 71 | 3881 | dense, loops, heavy_tailed_weights |
+| `real_small_borders_africa` | Land borders between sovereign states of Africa (Wikidata P47) | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now | 54 | 239 | isolates, unicode_labels, high_reciprocity, node_attributes |
+| `real_small_borders_europe` | Land borders between sovereign states of Europe (Wikidata P47) | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now | 49 | 195 | unicode_labels, high_reciprocity, node_attributes |
+| `real_small_chilean_web` | Chilean intertidal multiplex ecological network (trophic and non-trophic) | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now |  |  | multiplex, signed, negative_weights, dense, multi_edges |
+| `real_small_glottolog_chibchan` | Glottolog classification of the Chibchan family | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 59 | 58 | tree, dag, unicode_labels, node_attributes |
+| `real_small_go_slim` | Gene Ontology slim (generic) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 140 | 53 | dag, multiplex, reciprocity_zero, node_attributes |
+| `real_small_osm_village` | Street network of Vík í Mýrdal, Iceland (OpenStreetMap) | ODbL-1.0 (confirmed 2026-12-09) | adopted, judged now |  |  | planar, pendant_path, unicode_labels, high_reciprocity |
+| `real_small_senate_month` | US Senate roll-call votes, January 2025, as a signed two-mode network | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 130 | 2791 | twomode, signed, zero_weights, hypergraph, symmetric_nodes, node_attributes |
+| `real_small_seychelles_visitors` | Seychelles plant and flower-visitor networks, three seasons | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now |  |  | twomode, multiplex, temporal, integer_weights |
+| `real_small_state_migration` | US state-to-state migration flows, ACS 1-year 2023 | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 52 | 2704 | dense, heavy_tailed_weights, integer_weights, high_reciprocity |
+| `real_small_taxonomy_hominoidea` | NCBI Taxonomy: Hominoidea and its ancestors to the root | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 126 | 125 | odd_ids, integer_id_gaps, node_attributes, pendant_path, tree |
 
 ## mid
 
 | id | network | licence | status | n | m | coverage cells |
 |---|---|---|---|---|---|---|
-| `real_mid_us_counties` | US county adjacency (counties and county equivalents that share a boundary) | LicenseRef-US-Government-Work | adopted, judged now | 3224 | 9483 | planar, isolates |
+| `real_mid_us_counties` | US county adjacency (counties and county equivalents that share a boundary) | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 3224 | 9483 |  |
 | `real_mid_openflights_routes` | airline routes between airports (one directed edge per route row; parallel edges for airlines on the same pair) | ODbL-1.0 | adopted, judged now | 3425 | 67663 | multi_edges, directed |
-| `real_mid_activsg10k` | ACTIVSg10k synthetic power grid (western US footprint) | CC-BY-4.0 | adopted, judged now |  |  | negative_weights, multi_edges, integer_id_gaps |
-| `real_mid_activsg2000` | ACTIVSg2000 synthetic power grid (Texas footprint) | CC-BY-4.0 | adopted, judged now |  |  | multi_edges, integer_id_gaps, odd_ids, fractional_weights |
-| `real_mid_biogrid_pombe` | BioGRID interactions of S. pombe 972h- | MIT | adopted, judged now |  |  | multi_edges, loops, multi_loops, multiplex, heavy_tailed_degree |
-| `real_mid_clics3` | CLICS3 colexification network (3 or more families) | CC-BY-4.0 | adopted, judged now |  |  | integer_weights, weight_ties, node_attributes |
-| `real_mid_commuting_counties` | US county-to-county commuting flows, ACS 2016-2020 | LicenseRef-US-Government-Work | adopted, judged now |  |  | loops, heavy_tailed_weights, leading_zero_ids, odd_ids, integer_weights |
-| `real_mid_copenhagen` | Copenhagen Networks Study: calls, sms and Facebook friendships | MIT | adopted, judged now |  |  | multiplex, temporal, multi_edges, node_attributes, directed |
-| `real_mid_faostat_trade` | FAOSTAT detailed trade matrix, one commodity | CC-BY-4.0 | gated: licence to confirm, judged after the lock if confirmed |  |  |  |
-| `real_mid_fem_mesh2d` | 2D finite-element mesh, Laplace equation (SuiteSparse Norris/fv1) | CC-BY-4.0 | adopted, judged now |  |  | loops, signed, negative_weights, planar, high_diameter |
-| `real_mid_glottolog_full` | Glottolog classification of all languoids | CC-BY-4.0 | adopted, judged now |  |  | forest, many_components, isolates, pairs, unicode_labels, node_attributes |
-| `real_mid_hemibrain_mb` | Drosophila hemibrain v1.2: connectome within the mushroom body (right) | LicenseRef-CC-BY-unversioned | adopted, judged now |  |  | loops, high_reciprocity, heavy_tailed_weights, integer_weights, node_attributes |
-| `real_mid_house_session` | US House roll-call votes, 118th Congress 1st session, as a signed two-mode network | LicenseRef-US-Government-Work | adopted, judged now |  |  | twomode, signed, zero_weights, hypergraph, node_attributes |
-| `real_mid_minnesota` | Minnesota road network (SuiteSparse Gleich/minnesota) | CC-BY-4.0 | adopted, judged now |  |  | planar, high_diameter, sparse, pendant_path |
-| `real_mid_osm_town` | Street network of Tórshavn, Faroe Islands (OpenStreetMap) | ODbL-1.0 | adopted, judged now |  |  | planar, high_diameter, unicode_labels, loops, multi_edges |
+| `real_mid_activsg10k` | ACTIVSg10k synthetic power grid (western US footprint) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 10000 | 12706 | negative_weights, multi_edges, integer_id_gaps |
+| `real_mid_activsg2000` | ACTIVSg2000 synthetic power grid (Texas footprint) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 2000 | 3206 | multi_edges, integer_id_gaps, odd_ids, fractional_weights |
+| `real_mid_biogrid_pombe` | BioGRID interactions of S. pombe 972h- | MIT (confirmed 2026-12-09) | adopted, judged now | 4768 | 83004 | multi_edges, loops, multi_loops, multiplex, heavy_tailed_degree |
+| `real_mid_clics3` | CLICS3 colexification network (3 or more families) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 2919 | 4228 | integer_weights, weight_ties, node_attributes |
+| `real_mid_commuting_counties` | US county-to-county commuting flows, ACS 2016-2020 | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 3222 | 121034 | loops, heavy_tailed_weights, leading_zero_ids, odd_ids, integer_weights |
+| `real_mid_copenhagen` | Copenhagen Networks Study: calls, sms and Facebook friendships | MIT (confirmed 2026-12-09) | adopted, judged now | 844 | 34362 | multiplex, temporal, multi_edges, node_attributes, directed |
+| `real_mid_faostat_trade` | FAOSTAT detailed trade matrix, one commodity | CC-BY-4.0 (confirmed 2026-12-09) | gated: licence to confirm, judged after the lock if confirmed |  |  |  |
+| `real_mid_fem_mesh2d` | 2D finite-element mesh, Laplace equation (SuiteSparse Norris/fv1) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 9604 | 47434 | loops, signed, negative_weights, high_diameter |
+| `real_mid_glottolog_full` | Glottolog classification of all languoids | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 27275 | 26847 | forest, many_components, isolates, pairs, unicode_labels, node_attributes |
+| `real_mid_hemibrain_mb` | Drosophila hemibrain v1.2: connectome within the mushroom body calyx (right, CA(R)) | LicenseRef-CC-BY-unversioned (confirmed 2026-12-09) | adopted, judged now | 2273 | 67304 | heavy_tailed_weights, integer_weights, node_attributes |
+| `real_mid_house_session` | US House roll-call votes, 118th Congress 1st session, as a signed two-mode network | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged now | 1149 | 307803 | twomode, signed, zero_weights, hypergraph, node_attributes |
+| `real_mid_minnesota` | Minnesota road network (SuiteSparse Gleich/minnesota) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 2642 | 3303 | high_diameter, sparse, pendant_path |
+| `real_mid_osm_town` | Street network of Tórshavn, Faroe Islands (OpenStreetMap) | ODbL-1.0 (confirmed 2026-12-09) | adopted, judged now |  |  | planar, high_diameter, unicode_labels, loops, multi_edges |
 | `real_mid_roads_dc` | Washington DC road network (DIMACS 9, TIGER/Line 2000) | NOASSERTION | excluded: the DIMACS files state no licence, and the download page answered HTTP 404 from a hosted runner on 2026-12-09, so neither the files nor a statement could be checked; the OSM town covers the cells |  |  |  |
-| `real_mid_string_ecoli` | STRING v12.0 protein network of E. coli K-12 MG1655, combined score >= 400 | CC-BY-4.0 | adopted, judged now |  |  | integer_weights, weight_ties, high_clustering, heavy_tailed_degree |
+| `real_mid_string_ecoli` | STRING v12.0 protein network of E. coli K-12 MG1655, combined score >= 400 | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged now | 4140 | 102054 | integer_weights, weight_ties, high_clustering, heavy_tailed_degree |
 
 ## large
 
 | id | network | licence | status | n | m | coverage cells |
 |---|---|---|---|---|---|---|
-| `real_large_clickstream_ukwiki` | Wikimedia Clickstream, Ukrainian Wikipedia, August 2026; article-to-article link clicks (weights) | CC0-1.0 | adopted, judged now | 103739 | 199071 | heavy_tailed_weights, integer_weights, unicode_labels, directed |
-| `real_large_clickstream_plwiki` | Wikimedia Clickstream, Polish Wikipedia, August 2026; article-to-article link clicks (weights) | CC0-1.0 | adopted, judged now | 339588 | 965527 | heavy_tailed_weights, integer_weights, unicode_labels, directed |
-| `real_large_clickstream_svwiki` | Wikimedia Clickstream, Swedish Wikipedia, August 2026; article-to-article link clicks (weights) | CC0-1.0 | adopted, judged now | 125322 | 238862 | heavy_tailed_weights, integer_weights, unicode_labels, directed |
-| `real_large_biogrid_yeast` | BioGRID interactions of S. cerevisiae S288c | MIT | adopted, judged after the lock |  |  | multi_loops, heavy_tailed_degree, multiplex |
-| `real_large_clickstream_plwiki_ext` | Wikimedia Clickstream, Polish Wikipedia, August 2026, with external sources | CC0-1.0 | adopted, judged after the lock |  |  | hub_ge_65536, wedge_overflow_u32, low_reciprocity |
-| `real_large_dblp_venues` | dblp: authors by papers of a set of venues | CC0-1.0 | adopted, judged after the lock |  |  | twomode, hypergraph, unicode_labels, many_components |
-| `real_large_gene_ontology` | Gene Ontology (go-basic) | CC-BY-4.0 | adopted, judged after the lock |  |  | dag, multiplex, reciprocity_zero |
-| `real_large_osm_city` | Street network of a large city (OpenStreetMap) | ODbL-1.0 | adopted, judged after the lock |  |  | planar, high_diameter, multi_loops, unicode_labels |
-| `real_large_osm_city2` | Street network of a second large city, non-Latin script (OpenStreetMap) | ODbL-1.0 | adopted, judged after the lock |  |  | planar, high_diameter, unicode_labels |
+| `real_large_clickstream_ukwiki` | Wikimedia Clickstream, Ukrainian Wikipedia, August 2026; article-to-article link clicks (weights) | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now | 103739 | 199071 | heavy_tailed_weights, integer_weights, unicode_labels, directed |
+| `real_large_clickstream_plwiki` | Wikimedia Clickstream, Polish Wikipedia, August 2026; article-to-article link clicks (weights) | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now | 339588 | 965527 | heavy_tailed_weights, integer_weights, unicode_labels, directed |
+| `real_large_clickstream_svwiki` | Wikimedia Clickstream, Swedish Wikipedia, August 2026; article-to-article link clicks (weights) | CC0-1.0 (confirmed 2026-12-09) | adopted, judged now | 125322 | 238862 | heavy_tailed_weights, integer_weights, unicode_labels, directed |
+| `real_large_biogrid_yeast` | BioGRID interactions of S. cerevisiae S288c | MIT (confirmed 2026-12-09) | adopted, judged after the lock |  |  | multi_loops, heavy_tailed_degree, multiplex |
+| `real_large_clickstream_plwiki_ext` | Wikimedia Clickstream, Polish Wikipedia, August 2026, with external sources | CC0-1.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | hub_ge_65536, wedge_overflow_u32, low_reciprocity |
+| `real_large_dblp_venues` | dblp: authors by papers of a set of venues | CC0-1.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | twomode, hypergraph, unicode_labels, many_components |
+| `real_large_gene_ontology` | Gene Ontology (go-basic) | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | dag, multiplex, reciprocity_zero |
+| `real_large_osm_city` | Street network of a large city (OpenStreetMap) | ODbL-1.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | planar, high_diameter, multi_loops, unicode_labels |
+| `real_large_osm_city2` | Street network of a second large city, non-Latin script (OpenStreetMap) | ODbL-1.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | planar, high_diameter, unicode_labels |
 | `real_large_roads_ny` | New York road network (DIMACS 9, TIGER/Line 2000) | NOASSERTION | excluded: as real_mid_roads_dc: no licence stated and the source answered HTTP 404 on 2026-12-09; replaced by real_large_osm_city2 |  |  |  |
-| `real_large_string_human700` | STRING v12.0 human protein network, combined score >= 700 | CC-BY-4.0 | adopted, judged after the lock |  |  | integer_weights, weight_ties, high_clustering |
-| `real_large_syntheticusa` | SyntheticUSA synthetic power grid | CC-BY-4.0 | adopted, judged after the lock |  |  | multi_edges, negative_weights, integer_id_gaps |
-| `real_large_taxonomy_mammalia` | NCBI Taxonomy: Mammalia | LicenseRef-US-Government-Work | adopted, judged after the lock |  |  | tree, star, heavy_tailed_degree, odd_ids |
-| `real_large_wordnet` | Open English WordNet: synset relations | CC-BY-4.0 | adopted, judged after the lock |  |  | dag, multiplex, twomode, unicode_labels |
+| `real_large_string_human700` | STRING v12.0 human protein network, combined score >= 700 | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | integer_weights, weight_ties, high_clustering |
+| `real_large_syntheticusa` | SyntheticUSA synthetic power grid | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | multi_edges, negative_weights, integer_id_gaps |
+| `real_large_taxonomy_mammalia` | NCBI Taxonomy: Mammalia | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged after the lock |  |  | tree, star, heavy_tailed_degree, odd_ids |
+| `real_large_wordnet` | Open English WordNet: synset relations | CC-BY-4.0 (confirmed 2026-12-09) | adopted, judged after the lock |  |  | dag, multiplex, twomode, unicode_labels |
 
 ## xlarge
 
 | id | network | licence | status | n | m | coverage cells |
 |---|---|---|---|---|---|---|
-| `real_xlarge_biogrid_all` | BioGRID, all organisms | MIT | adopted, judged after the lock; regression values, not oracle-checked |  |  | multi_loops, multiplex |
-| `real_xlarge_clickstream_enwiki` | Wikimedia Clickstream, English Wikipedia | CC0-1.0 | adopted, judged after the lock; regression values, not oracle-checked |  |  | weight_sum_ge_2p31, hub_ge_65536 |
-| `real_xlarge_dblp_full` | dblp: all authors by all papers | CC0-1.0 | adopted, judged after the lock; regression values, not oracle-checked |  |  | twomode, hypergraph, unicode_labels |
-| `real_xlarge_hemibrain` | Drosophila hemibrain v1.2, whole traced connectome | LicenseRef-CC-BY-unversioned | adopted, judged after the lock; regression values, not oracle-checked |  |  | loops, heavy_tailed_weights |
-| `real_xlarge_taxonomy_full` | NCBI Taxonomy, complete | LicenseRef-US-Government-Work | adopted, judged after the lock; regression values, not oracle-checked |  |  | tree, loops, hub_ge_65536 |
+| `real_xlarge_biogrid_all` | BioGRID, all organisms | MIT (confirmed 2026-12-09) | adopted, judged after the lock; regression values, not oracle-checked |  |  | multi_loops, multiplex |
+| `real_xlarge_clickstream_enwiki` | Wikimedia Clickstream, English Wikipedia | CC0-1.0 (confirmed 2026-12-09) | adopted, judged after the lock; regression values, not oracle-checked |  |  | weight_sum_ge_2p31, hub_ge_65536 |
+| `real_xlarge_dblp_full` | dblp: all authors by all papers | CC0-1.0 (confirmed 2026-12-09) | adopted, judged after the lock; regression values, not oracle-checked |  |  | twomode, hypergraph, unicode_labels |
+| `real_xlarge_hemibrain` | Drosophila hemibrain v1.2, whole traced connectome | LicenseRef-CC-BY-unversioned (confirmed 2026-12-09) | adopted, judged after the lock; regression values, not oracle-checked |  |  | loops, heavy_tailed_weights |
+| `real_xlarge_taxonomy_full` | NCBI Taxonomy, complete | LicenseRef-US-Government-Work (confirmed 2026-12-09) | adopted, judged after the lock; regression values, not oracle-checked |  |  | tree, loops, hub_ge_65536 |

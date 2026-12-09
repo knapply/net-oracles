@@ -26,9 +26,9 @@ licence:
   statement: CC BY (Janelia FlyEM hemibrain page; version not stated)
   evidence_url: https://www.janelia.org/project-team/flyem/hemibrain
   evidence_quote: Hemibrain is licensed under CC-BY
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: cbc89d837f59b77ba6c428959a335737245f77c43d3c6bd7faf27c12900a915d
+  evidence_retrieved: '2026-12-09T12:03:17Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Scheffer LK et al. eLife 9, e57443 (2020)
   citation_keys: []

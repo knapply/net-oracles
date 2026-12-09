@@ -19,18 +19,19 @@ source:
   files:
   - name: State_to_State_Migration_Table_2023_T13.xlsx
     url: https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2023/state-to-state-migration/State_to_State_Migration_Table_2023_T13.xlsx
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 2e33a91e0838abaff67de49e4299dfba72d6a59b5018bdd28d4ae963d93dd987
+    bytes: 142123
+    retrieved: '2026-12-09'
+    mirror: real_small_state_migration-2e33a91e0838abaf.raw
 licence:
   spdx: LicenseRef-US-Government-Work
   statement: public domain in the United States (work of the US Government, 17 U.S.C. 105)
   evidence_url: https://www.govinfo.gov/about/policies
   evidence_quote: The intent of the section is to place in the public domain all work of the United States
     Government
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: d9e3a2f1cb4486ab4ecc4eff640f94f9a9bb8655ca71ff00694b236e7011ad1c
+  evidence_retrieved: '2026-12-09T12:03:10Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: US Census Bureau, State-to-State Migration Flows, American Community Survey 1-year 2023
   citation_keys: []
@@ -39,18 +40,110 @@ licence:
   - https://www.copyright.gov/title17/92chap1.html
 derivation:
   converter: census_state_migration
-  converter_version: null
-  params: {}
+  converter_version: 1
+  params:
+    sheet: Table
+    states:
+    - Alabama
+    - Alaska
+    - Arizona
+    - Arkansas
+    - California
+    - Colorado
+    - Connecticut
+    - Delaware
+    - District of Columbia
+    - Florida
+    - Georgia
+    - Hawaii
+    - Idaho
+    - Illinois
+    - Indiana
+    - Iowa
+    - Kansas
+    - Kentucky
+    - Louisiana
+    - Maine
+    - Maryland
+    - Massachusetts
+    - Michigan
+    - Minnesota
+    - Mississippi
+    - Missouri
+    - Montana
+    - Nebraska
+    - Nevada
+    - New Hampshire
+    - New Jersey
+    - New Mexico
+    - New York
+    - North Carolina
+    - North Dakota
+    - Ohio
+    - Oklahoma
+    - Oregon
+    - Pennsylvania
+    - Rhode Island
+    - South Carolina
+    - South Dakota
+    - Tennessee
+    - Texas
+    - Utah
+    - Vermont
+    - Virginia
+    - Washington
+    - West Virginia
+    - Wisconsin
+    - Wyoming
+    - Puerto Rico
+    same_state_column: 5
   steps:
-  - 'nodes: the 50 states, the District of Columbia and Puerto Rico, in table order'
-  - edge origin -> destination weighted by the estimated number of movers (current residence = destination,
-    residence one year ago = origin)
-  - 'self-loop: movers within the same state (the table''s ''same state of residence 1 year ago, different
-    house'' column is not used; the diagonal is the within-state mover count when the table gives one,
-    else no loop)'
+  - sheet `Table`; the header row is the first row naming at least 40 of the states; each state's origin
+    columns are its estimate column and the MOE column after it
+  - 'nodes: the 50 states, the District of Columbia and Puerto Rico, in params.states order (state names
+    as ids, tabs and line breaks turned into spaces, trimmed)'
+  - edge origin -> destination weighted by the estimated number of movers (row = current residence = destination,
+    column = residence one year ago = origin); 'N/A' cells (the diagonal) give no edge; rows other than
+    the states (United States, footnotes) are skipped
+  - 'self-loop per state: the column ''Different residence 1 year ago, same state of residence 1 year
+    ago'' (params.same_state_column, 0-based), movers within the state'
   - margins of error are kept as the edge column `moe`
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 7a8d90820c9b32cc2b05be699e06fb95e6b9cb1af27077f7103e85522844731f
+graph:
+  nodes: 52
+  edge_rows: 2704
+  directed: true
+  weights:
+    name: movers
+    type: integer
+    min: 0
+    max: 3356273
+    zeros: 254
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes:
+  - moe
+  id_kind: string
+  tags:
+  - complete
+  - dense
+  - directed
+  - heavy_tailed_weights
+  - high_clustering
+  - high_reciprocity
+  - integer_weights
+  - loops
+  - onemode
+  - reciprocity_one
+  - size_small
+  - symmetric_nodes
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
+  - zero_weights
 coverage_cells:
 - dense
 - heavy_tailed_weights

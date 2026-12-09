@@ -18,31 +18,56 @@ source:
   files:
   - name: borders.csv
     url: https://query.wikidata.org/sparql?query=SELECT%20%3Fc%20%3FcLabel%20%28MIN%28STR%28%3Fnat%29%29%20AS%20%3Fnative%29%20%28GROUP_CONCAT%28DISTINCT%20STR%28%3Fn%29%3B%20separator%3D%22%20%22%29%20AS%20%3Fborders%29%20WHERE%20%7B%0A%20%20%3Fc%20wdt%3AP31%20wd%3AQ3624078%3B%20wdt%3AP30%20wd%3AQ15.%0A%20%20FILTER%20NOT%20EXISTS%20%7B%20%3Fc%20wdt%3AP576%20%3Fend.%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fc%20wdt%3AP1705%20%3Fnat.%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fc%20wdt%3AP47%20%3Fn.%20%3Fn%20wdt%3AP31%20wd%3AQ3624078%3B%20wdt%3AP30%20wd%3AQ15.%20FILTER%20NOT%20EXISTS%20%7B%20%3Fn%20wdt%3AP576%20%3Fe2.%20%7D%20%7D%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20GROUP%20BY%20%3Fc%20%3FcLabel%20ORDER%20BY%20%3Fc
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 5c639b0d5a6a401b590cc27e5568e7b9f32756475d54aa2ac89df437ba614c76
+    bytes: 12376
+    retrieved: '2026-12-09'
     accept: text/csv
+    mirror: real_small_borders_africa-5c639b0d5a6a401b.raw
 licence:
   spdx: CC0-1.0
   statement: CC0 1.0 (Wikidata structured data)
   evidence_url: https://www.wikidata.org/wiki/Wikidata:Licensing
   evidence_quote: All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is
     released into the public domain under Creative Commons Zero
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: dca81633a567f8f63dcfd809f79ed5cd28ad53cb79f1691a558d85855204f491
+  evidence_retrieved: '2026-12-09T12:11:30Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Wikidata (CC0), query of P47 'shares border with' between sovereign states of Africa
   citation_keys: []
   notices: []
 derivation:
   converter: wikidata_borders
-  converter_version: null
+  converter_version: 1
   params: {}
   steps:
   - as real_small_borders_europe, continent Q15 (Africa)
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 169a77a9c1c30f3ed10973090c0c815b18397c91b4eab951d2c78f13dc78b55b
+graph:
+  nodes: 54
+  edge_rows: 239
+  directed: true
+  weights: null
+  layers: null
+  modes: null
+  node_attributes:
+  - label
+  - native_label
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - directed
+  - disconnected
+  - high_clustering
+  - high_reciprocity
+  - isolates
+  - node_attributes
+  - not_strongly_connected
+  - onemode
+  - size_small
+  - unicode_labels
+  - unsorted_edges
+  - unsorted_ids
 coverage_cells:
 - isolates
 - unicode_labels

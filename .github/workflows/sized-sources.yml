@@ -56,12 +56,13 @@ jobs:
         run: |
           set -euo pipefail
           echo "$RUN" | grep -Eqx '[0-9]+'
-          gh run download "$RUN" -n "catalogue-evidence-$RUN" -D evidence
-          ls evidence | head
+          # the one sanctioned download path: this repository's own run, digest checked, data only
+          python3 scripts/artifact.py fetch "$RUN" "catalogue-evidence-$RUN" --out "$RUNNER_TEMP/evidence"
+          echo "EVIDENCE=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
       - name: Fetch every pinned unit into the mirror directory
         run: |
           set -euo pipefail
-          ev=""; [ -d evidence ] && ev="--evidence evidence"
+          ev=""; [ -n "${EVIDENCE:-}" ] && ev="--evidence $EVIDENCE"
           python harness/sizes/catalogue/mirror.py --out mirror $ev
       - name: Refuse unless every file is exactly the pinned one
         run: |

@@ -18,17 +18,18 @@ source:
   files:
   - name: exported-traced-adjacencies-v1.2.tar.gz
     url: https://storage.googleapis.com/hemibrain/v1.2/exported-traced-adjacencies-v1.2.tar.gz
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 07d8946eb0c4e3a5cb23d5769c9817847494f9fcadbc0ca239eed7bbd5555cf7
+    bytes: 45872577
+    retrieved: '2026-12-09'
+    mirror: real_mid_hemibrain_mb-07d8946eb0c4e3a5.raw
 licence:
   spdx: LicenseRef-CC-BY-unversioned
   statement: CC BY (Janelia FlyEM hemibrain page; version not stated)
   evidence_url: https://www.janelia.org/project-team/flyem/hemibrain
   evidence_quote: Hemibrain is licensed under CC-BY
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: cbc89d837f59b77ba6c428959a335737245f77c43d3c6bd7faf27c12900a915d
+  evidence_retrieved: '2026-12-09T12:03:17Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Scheffer LK et al. A connectome and analysis of the adult Drosophila central brain. eLife
     9, e57443 (2020)
@@ -36,18 +37,52 @@ licence:
   notices: []
 derivation:
   converter: hemibrain_roi
-  converter_version: null
+  converter_version: 1
   params:
     roi: CA(R)
   steps:
   - 'traced-roi-connections.csv rows whose roi is the region; nodes: body ids, first appearance; edge
     pre -> post weighted by synapse count'
   - 'node attributes from traced-neurons.csv: type and instance'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: a719d84ca2e48460fcdb9c9d832339fc63a828bb44766ae32231d8212eb38042
+graph:
+  nodes: 2273
+  edge_rows: 67304
+  directed: true
+  weights:
+    name: synapses
+    type: integer
+    min: 1
+    max: 397
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes:
+  - instance
+  - type
+  edge_attributes: []
+  id_kind: integer
+  tags:
+  - directed
+  - disconnected
+  - heavy_tailed_degree
+  - heavy_tailed_weights
+  - integer_id_gaps
+  - integer_weights
+  - node_attributes
+  - not_strongly_connected
+  - odd_ids
+  - onemode
+  - pairs
+  - size_mid
+  - symmetric_nodes
+  - tiny_components
+  - unsorted_edges
+  - unsorted_ids
+  - weight_ties
+  - weighted
 coverage_cells:
-- loops
-- high_reciprocity
 - heavy_tailed_weights
 - integer_weights
 - node_attributes

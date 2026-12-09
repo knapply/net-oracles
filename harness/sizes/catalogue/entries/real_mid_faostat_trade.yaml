@@ -29,9 +29,9 @@ licence:
   evidence_quote: Unless specified otherwise in their metadata or webpage, all datasets disseminated through
     FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons
     Attribution-4.0 International licence (CC BY 4.0)
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 65d419b6af052481b3246d7f604e8882d60d6065d05f5fb4193ac85c54497d5e
+  evidence_retrieved: '2026-12-09T12:03:14Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: FAO, FAOSTAT Detailed trade matrix
   citation_keys: []

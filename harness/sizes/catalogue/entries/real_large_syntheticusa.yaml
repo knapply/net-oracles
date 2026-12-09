@@ -26,9 +26,9 @@ licence:
   statement: CC BY 4.0 (stated in the header of the MATPOWER case file)
   evidence_url: https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_SyntheticUSA.m
   evidence_quote: Licensed under the Creative Commons Attribution 4.0
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: bfd143b5dd77d3354a0806f947d510fa51a26da3f2f36d477da4be20472b309d
+  evidence_retrieved: '2026-12-09T12:03:01Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics
     as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265

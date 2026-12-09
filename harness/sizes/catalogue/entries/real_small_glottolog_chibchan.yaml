@@ -18,22 +18,27 @@ source:
   files:
   - name: languages.csv
     url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: ecadbfd440f3d0c28182f676b7e49c6e38fd3d40774c7ae3d90bf28ca137fe90
+    bytes: 2486351
+    retrieved: '2026-12-09'
   - name: values.csv
     url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/values.csv
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: f7f39813ed2ff80f71172a1f962b7ac19fb5306ac8aea55af168ad1219e330d7
+    bytes: 23387449
+    retrieved: '2026-12-09'
+  bundle:
+    format: ustar, verbatim members in file order, mode 0644, owner 0, mtime 0
+    sha256: e78276a90a7017bcfd43fc3b8d3981b330bfd0702269917def1d2a3a8bc6e9d3
+    bytes: 25876480
+    mirror: real_small_glottolog_chibchan-e78276a90a7017bc.raw
 licence:
   spdx: CC-BY-4.0
   statement: CC BY 4.0 (Glottolog CLDF metadata, dc:license)
   evidence_url: https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/cldf-metadata.json
   evidence_quote: '"dc:license": "https://creativecommons.org/licenses/by/4.0/"'
-  evidence_sha256: null
-  evidence_retrieved: null
-  verified: null
+  evidence_sha256: 9b347525564e41e4e202d4cb015c55f566cd20e6eecfac85e5319a9530ae7407
+  evidence_retrieved: '2026-12-09T12:03:16Z'
+  verified: '2026-12-09'
   share_alike: false
   attribution: Hammarström, Harald, Forkel, Robert, Haspelmath, Martin and Bank, Sebastian. Glottolog
     5.4 (CLDF dataset glottolog/glottolog-cldf v5.4)
@@ -41,18 +46,45 @@ licence:
   notices: []
 derivation:
   converter: glottolog_tree
-  converter_version: null
+  converter_version: 1
   params:
     family: chib1249
   steps:
   - 'nodes: the family''s languoids (Family_ID = chib1249) and the family itself, in languages.csv order'
   - edge child -> parent, the parent being the last glottocode of the languoid's `classification` value
   - 'node attributes: name, level, latitude, longitude'
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 45e932e0733e80ed6854baa5c0613b57d47123879551529e2cb8366c67a85b30
+graph:
+  nodes: 59
+  edge_rows: 58
+  directed: true
+  weights: null
+  layers: null
+  modes: null
+  node_attributes:
+  - latitude
+  - level
+  - longitude
+  - name
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - bipartite
+  - dag
+  - directed
+  - node_attributes
+  - not_strongly_connected
+  - onemode
+  - pendant_path
+  - planar
+  - reciprocity_zero
+  - size_small
+  - symmetric_nodes
+  - tree
+  - unicode_labels
+  - unsorted_ids
 coverage_cells:
 - tree
 - dag
 - unicode_labels
 - node_attributes
-- star

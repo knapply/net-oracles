@@ -98,7 +98,7 @@ def sources_yaml(es: list[dict]) -> str:
             lines.append("    files:")
             for f in s["files"]:
                 lines.append(f"      - {json.dumps({k: f[k] for k in ('name', 'url', 'sha256', 'bytes')}, ensure_ascii=False)}")
-        if e["licence"].get("notices"):
+        if e["licence"].get("notices") and e["id"] not in LEGACY:   # the first networks' notices: fetch.NOTICES
             lines.append(f"    notice: {_q(' '.join(e['licence']['notices']))}")
         out.append("\n".join(lines))
     return "\n\n".join(out[:2]) .replace("\n\nnetworks:", "\nnetworks:") + "\n" + "\n\n".join(out[2:]) + "\n"
