@@ -232,3 +232,54 @@ class LongPinTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PinScopeTests(unittest.TestCase):
+    """The stale-pin check judges only the pins the run could judge: a pin on a fixture the run
+    loaded (its catalog), or on a fixture in no tier at all once every pinned sized tier was loaded.
+    A pin on a fixture of a sized tier the run did not load (a run given no --sized asset of that
+    tier) is neither stale nor dropped by --pin."""
+
+    CATALOG = {"karate": {}, "les_miserables": {}, "mid_gnm_und_2000": {"tier": "mid"}}
+    PINS = {"karate/degree/networkx": {}, "karate/gone/networkx": {},
+            "mid_gnm_und_2000/hits_hubs/pyigraph": {}, "large_gnm_und_300k/eigenvector/pyigraph": {},
+            "nowhere_99/degree/networkx": {}}
+    NEEDING = {"karate/degree/networkx"}
+
+    def test_small_only_run_skips_the_pins_of_unloaded_tiers(self):
+        stale, unchecked = verify.stale_pins(self.PINS, self.NEEDING, {"karate": {}, "les_miserables": {}},
+                                             loaded_tiers=set(), pinned_tiers={"mid", "large"})
+        self.assertEqual(stale, ["karate/gone/networkx"])           # a stale pin on a selected row still fails
+        self.assertEqual(unchecked, ["large_gnm_und_300k/eigenvector/pyigraph", "mid_gnm_und_2000/hits_hubs/pyigraph",
+                                     "nowhere_99/degree/networkx"])
+
+    def test_a_loaded_tier_is_checked(self):
+        stale, unchecked = verify.stale_pins(self.PINS, self.NEEDING, self.CATALOG,
+                                             loaded_tiers={"mid"}, pinned_tiers={"mid", "large"})
+        self.assertEqual(stale, ["karate/gone/networkx", "mid_gnm_und_2000/hits_hubs/pyigraph"])
+        self.assertEqual(unchecked, ["large_gnm_und_300k/eigenvector/pyigraph", "nowhere_99/degree/networkx"])
+
+    def test_every_tier_loaded_checks_every_pin(self):
+        stale, unchecked = verify.stale_pins(self.PINS, self.NEEDING, self.CATALOG,
+                                             loaded_tiers={"mid", "large"}, pinned_tiers={"mid", "large"})
+        self.assertEqual(stale, sorted(set(self.PINS) - self.NEEDING))   # a fixture in no tier is stale
+        self.assertEqual(unchecked, [])
+
+    def test_no_pinned_tier_checks_every_pin(self):
+        stale, unchecked = verify.stale_pins(self.PINS, self.NEEDING, {"karate": {}}, loaded_tiers=set(),
+                                             pinned_tiers=set())
+        self.assertEqual(len(stale), 4)
+        self.assertEqual(unchecked, [])
+
+    def test_pin_mode_keeps_the_pins_of_unloaded_tiers(self):
+        planned = {"karate/degree/networkx", "karate/gone/networkx"}
+        kept = verify.kept_pins(self.PINS, planned, held=set(), whole=True, catalog={"karate": {}},
+                                loaded_tiers=set(), pinned_tiers={"mid", "large"})
+        self.assertEqual(sorted(kept), ["large_gnm_und_300k/eigenvector/pyigraph", "mid_gnm_und_2000/hits_hubs/pyigraph",
+                                        "nowhere_99/degree/networkx"])
+        kept = verify.kept_pins(self.PINS, planned, held=set(), whole=True, catalog=self.CATALOG,
+                                loaded_tiers={"mid", "large"}, pinned_tiers={"mid", "large"})
+        self.assertEqual(kept, {})                                    # the whole plan: unneeded pins are dropped
+        kept = verify.kept_pins(self.PINS, planned, held={"karate/gone/networkx"}, whole=False, catalog=self.CATALOG,
+                                loaded_tiers={"mid", "large"}, pinned_tiers={"mid", "large"})
+        self.assertEqual(sorted(kept), sorted(set(self.PINS) - {"karate/degree/networkx"}))

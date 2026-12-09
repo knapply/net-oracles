@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from runner import candidate, config, judge as judgemod, plan as planmod, references as refs, schema, verify
+from runner import candidate, config, judge as judgemod, plan as planmod, references as refs, run as runmod, schema, verify
 
 EXAMPLE = os.path.join(config.REPO, "examples", "candidate-networkx")
 REFS = os.path.join(config.REPO, "harness")
@@ -109,6 +109,51 @@ class RunTests(unittest.TestCase):
                               "canary-P5": "blocked:wrong_input", "canary-OVL": "mismatch.shape"}.items(),
                              canaries.items())
         self.assertTrue(os.path.isfile(os.path.join(out, "records.jsonl")))
+
+    def test_vectors_held_on_disk_judge_as_vectors_held_in_memory(self):
+        """HOLD_VALUES 0 holds every vector (candidate and reference, canaries included) on disk: the
+        rows, their classes and the summary are those of the run that holds them all in memory."""
+        def run(hold):
+            old, old_hold = runmod.HOLD_VALUES, runmod.Executor._hold
+            held = set()
+
+            def counting(ex, values, digest):
+                old_hold(ex, values, digest)
+                held.update(ex.held)
+            runmod.HOLD_VALUES, runmod.Executor._hold = hold, counting
+            try:
+                out = tempfile.mkdtemp()
+                _v, items, summary = verify.run_verify(config.load(), candidate.load(EXAMPLE), REFS, out,
+                                                       fixtures={"karate", "les_miserables", "multi_loops_dir"},
+                                                       entries="^(degree|closeness|betweenness)", emit=lambda s: None)
+                self.assertFalse(os.path.exists(os.path.join(out, "held")))   # scratch, removed at the end
+                summary.pop("seconds")
+                return items, summary, sorted(held)
+            finally:
+                runmod.HOLD_VALUES, runmod.Executor._hold = old, old_hold
+        mem_items, mem_summary, mem_held = run(runmod.HOLD_VALUES)
+        disk_items, disk_summary, disk_held = run(0)
+        self.assertEqual(mem_held, [])
+        self.assertGreater(len(disk_held), 10)
+        self.assertGreater(mem_summary["canaries"], 0)
+        self.assertEqual(disk_items, mem_items)
+        self.assertEqual(disk_summary, mem_summary)
+
+    def test_held_vectors_are_removed_when_the_run_fails(self):
+        """A run that stops with an error still removes the vectors it held on disk."""
+        old, old_judge = runmod.HOLD_VALUES, verify.judge_all
+
+        def boom(*a, **k):
+            raise RuntimeError("judge failed")
+        runmod.HOLD_VALUES, verify.judge_all = 0, boom
+        try:
+            out = tempfile.mkdtemp()
+            with self.assertRaises(RuntimeError):
+                verify.run_verify(config.load(), candidate.load(EXAMPLE), REFS, out, fixtures={"karate"},
+                                  entries="^degree$", canaries=False, emit=lambda s: None)
+            self.assertFalse(os.path.exists(os.path.join(out, "held")))
+        finally:
+            runmod.HOLD_VALUES, verify.judge_all = old, old_judge
 
     def test_the_mutation_leaves_only_bounds(self):
         cfg = config.load()
