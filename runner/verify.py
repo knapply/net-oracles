@@ -75,7 +75,7 @@ import time
 import tomllib
 
 from runner import candidate as candmod, config, judge as judgemod, plan as planmod, references as refs, \
-    run as runmod, schema, sized as sizedmod
+    portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -381,7 +381,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                         b.refs[rk] = refs.reference_record(
                             key=rk, oracle=src, version=refs.oracle_version(refs_dir, src), pin=pin,
                             graph=dict(b.spec["graphs"][gid], id=gid), variant=gvar,
-                            path_rel=os.path.relpath(path, refs_dir), file_sha=fsha, mode=mode,
+                            path_rel=os.path.relpath(path, refs_dir).replace(os.sep, "/"), file_sha=fsha, mode=mode,
                             lines=os_.get("lines"), flat=flat, blob=digest, run=run, host=host)
                     ref = {"cell": rk}
                 b.spec["rows"].append({
@@ -532,7 +532,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                         b.refs[rk] = refs.reference_record(
                             key=rk, oracle=oracle, version=(packs[(oracle, gid)] or {}).get("version"), pin=pin,
                             graph=dict(b.spec["graphs"][gid], id=gid), variant=key,
-                            path_rel=os.path.relpath(path, sdir) + "#" + key, file_sha=fsha, mode=mode,
+                            path_rel=os.path.relpath(path, sdir).replace(os.sep, "/") + "#" + key, file_sha=fsha, mode=mode,
                             lines=None, flat=flat, blob=schema.values_digest(flat), run=run, host=host)
                     ref = {"cell": rk}
                 b.spec["rows"].append({
@@ -555,7 +555,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
 def unavailable_record(key, oracle, gid, variant, graph, pin, host, run, path, refs_dir):
     return {
         "v": schema.SCHEMA_VERSION, "key": key, "lane": "golden", "status": "input_unavailable",
-        "detail": ("golden file absent: " + os.path.relpath(path, refs_dir))[:300],
+        "detail": ("golden file absent: " + os.path.relpath(path, refs_dir).replace(os.sep, "/"))[:300],
         "subject": {"tool": oracle, "version": None, "adapter_rev": pin[:40]},
         "graph": {"id": gid, "sha256": graph["sha256"], "n": graph["n"], "m": graph["m"],
                   "loaded_n": None, "loaded_m": None, "loaded_proof": None},
@@ -591,8 +591,11 @@ def wall_for(tier):
 # pool.sized_jobs "auto": sessions on sized fixtures at once from the memory the run may use. A
 # candidate process on a mid fixture holds up to about 2 GB; 2.5 GB is kept for the runner, the
 # small corpus beside them and the references. 1 to 3 (3 measured on a 14 GB cgroup: 10.3 GB at
-# most); 2 where no limit can be read. A 7.0 GB container gets 2.
-SIZED_JOB_MB, SIZED_RESERVE_MB, SIZED_JOBS_MAX, SIZED_JOBS_UNLIMITED = 2048, 2560, 3, 2
+# most). A 7.0 GB container gets 2. Linux reads the cgroup and MemTotal; macOS and Windows, which
+# have neither, the machine's memory (run_memory_limit_mb). Where no limit can be read at all, one
+# session at a time (portable.SIZED_JOBS_SAFE): memory nobody can read is not assumed to be there.
+SIZED_JOB_MB, SIZED_RESERVE_MB, SIZED_JOBS_MAX = 2048, 2560, 3
+SIZED_JOBS_UNLIMITED = portable.SIZED_JOBS_SAFE
 
 
 def _read_ascii(path):
@@ -638,6 +641,14 @@ def memory_limit_mb(fs="/sys/fs/cgroup", proc="/proc/self/cgroup", meminfo="/pro
     return min(limits) if limits else None
 
 
+def run_memory_limit_mb():
+    """memory_limit_mb, or on a system without /proc (macOS, Windows) the machine's memory."""
+    limit = memory_limit_mb()
+    if limit is None and not portable.HAS_PROC:
+        limit = portable.machine_memory_mb()
+    return limit
+
+
 def resolve_sized_jobs(value, limit_mb):
     """{sized_jobs, from}: pool.sized_jobs, a whole number of at least 1 taken as given, or "auto"
     from the memory limit (MB, or None). Anything else is a ValueError (pool_problems)."""
@@ -646,7 +657,7 @@ def resolve_sized_jobs(value, limit_mb):
             raise ValueError(f"pool.sized_jobs is {value!r}: \"auto\" or a whole number of at least 1")
         return {"sized_jobs": value, "from": "pool.sized_jobs"}
     if limit_mb is None:
-        return {"sized_jobs": SIZED_JOBS_UNLIMITED, "from": "auto: no memory limit"}
+        return {"sized_jobs": SIZED_JOBS_UNLIMITED, "from": "auto: no memory limit readable (the safe value)"}
     n = min(SIZED_JOBS_MAX, max(1, (limit_mb - SIZED_RESERVE_MB) // SIZED_JOB_MB))
     return {"sized_jobs": n, "from": f"auto: memory limit {limit_mb} MB"}
 
@@ -691,7 +702,7 @@ class SessionExecutor(runmod.Executor):
         small = [g for g in order if g[0].graph["id"] not in self.sized_graphs]
         jobs = max(1, int(self.cfg["pool"]["jobs"]))
         value = self.cfg["pool"].get("sized_jobs", "auto")
-        self.sized_jobs_chosen = resolve_sized_jobs(value, memory_limit_mb() if str(value) == "auto" else None)
+        self.sized_jobs_chosen = resolve_sized_jobs(value, run_memory_limit_mb() if str(value) == "auto" else None)
         sized_jobs = self.sized_jobs_chosen["sized_jobs"]
         if sized and small and jobs > 1:
             pools = [(sized, min(sized_jobs, jobs - 1)), (small, jobs - min(sized_jobs, jobs - 1))]
@@ -797,13 +808,13 @@ class SessionExecutor(runmod.Executor):
                 status, detail = Status.crash, f"executor exception: {type(e).__name__}: {e}"
             if status not in (Status.ok, Status.error, Status.unsupported) and child is not None:
                 if parts["mem"] is None:
-                    parts["mem"] = {"base_kb": None, "peak_kb": child.peak_kb or None, "method": "proc_rss_sampled"}
+                    parts["mem"] = {"base_kb": None, "peak_kb": child.peak_kb or None, "method": portable.MEM_METHOD}
                 child.kill()                                         # the next cell starts a new child
                 child = None
             elif parts.get("child") is None and child is not None:
                 pass
             if status != Status.ok and parts["mem"] is None and parts.get("child") is not None:
-                parts["mem"] = {"base_kb": None, "peak_kb": parts["child"].peak_kb or None, "method": "proc_rss_sampled"}
+                parts["mem"] = {"base_kb": None, "peak_kb": parts["child"].peak_kb or None, "method": portable.MEM_METHOD}
             rec = self._record(cell, status, detail, parts, log_path or "")
             out[cell.key] = rec
             self.running.pop(cell.id, None)
@@ -844,7 +855,7 @@ class SessionExecutor(runmod.Executor):
                            "loops": cell.loops, "noop_s": None}
         parts["fn"] = fn
         parts["values"] = values
-        parts["mem"] = {"base_kb": None, "peak_kb": child.peak_kb, "method": "proc_rss_sampled"}
+        parts["mem"] = {"base_kb": None, "peak_kb": child.peak_kb or None, "method": portable.MEM_METHOD}
 
 
 # ------------------------------------------------------------------- judging
@@ -1360,6 +1371,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                 problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value "
                                 "(blocked or missing); a mutation run must judge every row")
         summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
+        summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
         summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
                             "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
                             "refused_in_assets": list(b.sized_stale), "pins_unchecked": len(unchecked_pins),
@@ -1939,6 +1951,8 @@ def main(argv=None):
               f"{len(sz['refused'])} on rows of this candidate")
         for x in sz["refused_in_assets"][:args.max_print]:
             print(f"refused {x}")
+    for note in summary["platform"]["limitations"]:
+        print(f"platform {summary['platform']['os']}: {note}")
     print("outcomes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["outcomes"].items(), key=lambda x: -x[1])))
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED}

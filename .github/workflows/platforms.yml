@@ -1,0 +1,323 @@
+name: platforms
+
+# The same checks on Linux, macOS and Windows (GitHub-hosted runners), to record how each tool
+# differs between platforms (platforms.md):
+# - runner: the runner's selftest, unit tests and known-answer catalog, the example candidate on
+#   the known answers, and verify of the example candidate on the reference pack it pins. Each run
+#   prints what its platform measures differently (runner/portable.py).
+# - oracles: every oracle script of the oracle workflow (scripts/oracle_jobs.py), on the pinned
+#   small inputs only (no sized tier), one job per platform and set of scripts: base (the main
+#   interpreter), envs (the isolated Python environments), graph-tool, system (native tools), r.
+#   Tools are installed from the same locks as the oracle workflow; where a lock is for Linux only
+#   (graph-tool's explicit conda lock) the other platforms install the locked versions of the tool
+#   and Python from conda-forge. An install that fails is recorded, and every script of the set
+#   still runs: a script whose tool is missing is recorded as unavailable on that platform, with
+#   the reason, never dropped. scripts/platforms.py collect compares every output with the
+#   committed one by the oracle workflow's rules (classify in scripts/oracle_jobs.py).
+# - differences: the outputs of all platforms against the recorded differences
+#   (harness/platforms/): fails on a difference, unavailability or failure not recorded there. The
+#   regenerated data is uploaded (platform-data) for review.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "runner/**"
+      - "scripts/**"
+      - "harness/platforms/**"
+      - ".github/workflows/platforms.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"           # text files as UTF-8 on every platform (Windows defaults to its code page)
+
+jobs:
+  runner:
+    name: runner (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r runner/requirements.txt
+      - name: Selftest
+        run: |
+          set -o pipefail
+          python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -qx 'plants 71, flagged 71  ([0-9]* s)' selftest.txt
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          python -m unittest discover -s runner/tests -t . -v 2>&1 | tee tests.txt | tail -n 60
+      - name: Known-answer catalog equals its generator
+        if: ${{ !cancelled() }}
+        run: python -m runner.known check
+      - name: Known answers (NetworkX and the example candidate)
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          python -m runner known --candidate examples/candidate-networkx --out known-out 2>known.log \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The pinned reference pack
+        if: ${{ !cancelled() }}
+        id: pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(sed -n 's/^tag = "\(.*\)"$/\1/p' examples/candidate-networkx/pin.toml | head -1)
+          sha=$(sed -n 's/^refpack_sha256 = "\(.*\)"$/\1/p' examples/candidate-networkx/pin.toml | head -1)
+          mkdir -p dist
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "refpack-$tag.tar.zst" -D dist
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Verify (the example candidate on its pinned pack)
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        env:
+          TAG: ${{ steps.pack.outputs.tag }}
+          SHA: ${{ steps.pack.outputs.sha }}
+        run: |
+          set -o pipefail
+          python -m runner verify --candidate examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" \
+            --pack-sha256 "$SHA" --out verify-out 2>verify.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: runner-${{ runner.os }}
+          path: |
+            selftest.txt
+            tests.txt
+            known.log
+            verify.log
+            verify-out/summary.json
+            verify-out/rows.jsonl
+          retention-days: 14
+
+  oracles:
+    name: ${{ matrix.set }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        set: [base, envs, graph-tool, system, r]
+    defaults:
+      run:
+        shell: bash
+    env:
+      SET: ${{ matrix.set }}
+    steps:
+      - name: Line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Platform and groups
+        id: p
+        run: |
+          set -euo pipefail
+          os=$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')
+          echo "OS=$os" >> "$GITHUB_ENV"
+          # a path both bash and Windows programs read (D:/a/_temp on Windows)
+          tmp=$(cd "$RUNNER_TEMP" && (pwd -W 2>/dev/null || pwd))
+          echo "NETORACLES_ORACLE_ENVS=$tmp/oracle-envs" >> "$GITHUB_ENV"
+          echo "TMPDIR_POSIX=$tmp" >> "$GITHUB_ENV"
+          groups=$(python scripts/platforms.py groups "$SET" | python -c 'import json, sys; print(" ".join(json.load(sys.stdin)))')
+          echo "GROUPS=$groups" >> "$GITHUB_ENV"
+          mkdir -p out
+          echo "$os $SET: $groups"
+
+      # Every set runs the comparison in the main interpreter: PyYAML (the manifest tolerances) first.
+      - name: Install (main interpreter)
+        run: |
+          python -m pip install -q PyYAML==6.0.4
+          if python -m pip install -r harness/tools/locks/main.txt > out/install-main.log 2>&1; then s=ok; else s=failed; fi
+          printf 'main\t%s\tinstall-main.log\n' "$s" >> out/install.tsv
+          echo "main: $s"; tail -n 3 out/install-main.log
+
+      - name: Install (isolated Python environments)
+        if: ${{ matrix.set == 'envs' }}
+        run: |
+          for g in $GROUPS; do
+            if bash harness/tools/oracle_envs.sh "${g#env-}" > "out/install-$g.log" 2>&1; then s=ok; else s=failed; fi
+            printf '%s\t%s\tinstall-%s.log\n' "$g" "$s" "$g" >> out/install.tsv
+            echo "$g: $s"; tail -n 2 "out/install-$g.log"
+          done
+
+      - name: Install (graph-tool)
+        if: ${{ matrix.set == 'graph-tool' }}
+        run: |
+          set +e -u                      # a failed install is recorded below, not the end of the job
+          log=out/install-env-graph-tool.log
+          v=$(awk '$1 == "version" {print $2}' harness/tools/locks/micromamba.txt)
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64) a=micromamba-linux-64 ;;
+            macOS-ARM64) a=micromamba-osx-arm64 ;;
+            macOS-X64) a=micromamba-osx-64 ;;
+            Windows-X64) a=micromamba-win-64 ;;
+            *) a=none ;;
+          esac
+          mm="$TMPDIR_POSIX/micromamba"
+          [ "$RUNNER_OS" = Windows ] && mm="$mm.exe"
+          # off Linux: the locked versions of graph-tool, Python and the Python packages the scripts import
+          specs=""
+          for p in graph-tool python numpy scipy pyyaml zstandard; do
+            pv=$(sed -n "s|.*/$p-\([0-9][0-9.]*\)-[^/#]*#.*|\1|p" harness/tools/locks/graph-tool.conda.lock | head -1)
+            [ -n "$pv" ] && specs="$specs $p=$pv"
+          done
+          (
+            set -e
+            curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/$a" -o "$mm"
+            chmod +x "$mm"
+            echo "micromamba $("$mm" --version) $a"
+            if [ "$RUNNER_OS" = Linux ]; then
+              want=$(awk '$1 == "sha256" {print $2}' harness/tools/locks/micromamba.txt)
+              got=$(sha256sum "$mm" | cut -d' ' -f1)
+              [ "$got" = "$want" ] || echo "::warning title=micromamba::sha256 $got, locked $want"
+              "$mm" create -y -q -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -f harness/tools/locks/graph-tool.conda.lock
+            else
+              # the explicit lock is of linux-64 packages: here the locked graph-tool and Python versions
+              echo "no explicit lock for $a: from conda-forge at the locked versions:$specs"
+              "$mm" create -y -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -c conda-forge $specs
+            fi
+            if [ "$RUNNER_OS" = Windows ]; then
+              mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool"
+              cmd //c mklink /D "$(cygpath -w "$NETORACLES_ORACLE_ENVS/graph-tool/Scripts")" "$(cygpath -w "$TMPDIR_POSIX/gt")"
+            else
+              mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
+              ln -sf "$TMPDIR_POSIX/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
+            fi
+            python - <<'PY'
+          import os, subprocess
+          d = os.path.join(os.environ["NETORACLES_ORACLE_ENVS"], "graph-tool")
+          py = os.path.join(d, "Scripts", "python.exe") if os.name == "nt" else os.path.join(d, "bin", "python")
+          subprocess.run([py, "-c", "import graph_tool; print('graph-tool', graph_tool.__version__)"], check=True)
+          PY
+          ) > "$log" 2>&1
+          rc=$?
+          if [ "$rc" -eq 0 ]; then s=ok; else s=failed; fi
+          printf 'env-graph-tool\t%s\tinstall-env-graph-tool.log\n' "$s" >> out/install.tsv
+          echo "graph-tool: $s"; tail -n 5 "$log"
+
+      # The native tools' private prefix (harness/tools/oracle_env.sh), bootstrapped once here.
+      - name: Install (native tools)
+        if: ${{ matrix.set == 'system' }}
+        run: |
+          # A default package conda-forge has no build of here is left out (recorded as
+          # "partial" with its name), and the tools that need it fail, recorded per script.
+          skip=""
+          for try in 1 2 3 4; do
+            if ORACLE_ENV_SKIP="$skip" bash -c 'source harness/tools/oracle_env.sh' > out/install-system.log 2>&1; then
+              if [ -n "$skip" ]; then s=partial; else s=ok; fi
+              break
+            fi
+            s=failed
+            miss=$(sed -n 's/.*─ \([A-Za-z0-9_.-]*\) .* does not exist.*/\1/p' out/install-system.log | sort -u | tr '\n' ' ')
+            [ -n "$miss" ] || break
+            skip="$skip $miss"
+            rm -rf "$HOME/.cache/oracle-env"
+          done
+          [ -z "$skip" ] || echo "no conda-forge package on $OS, left out:$skip" >> out/install-system.log
+          printf 'system\t%s\tinstall-system.log\n' "$s" >> out/install.tsv
+          echo "system: $s"; tail -n 5 out/install-system.log
+
+      - name: Install (R from the lock)
+        id: rinstall
+        if: ${{ matrix.set == 'r' }}
+        continue-on-error: true
+        uses: ./.github/actions/r-lock
+        with:
+          report: out/r-versions.tsv
+      - name: R install outcome
+        if: ${{ matrix.set == 'r' }}
+        env:
+          OUTCOME: ${{ steps.rinstall.outcome }}
+        run: |
+          s=ok; [ "$OUTCOME" = success ] || s="failed"
+          if [ -f out/r-versions.tsv ]; then
+            awk -F'\t' 'NR > 1 && $2 != "-" && $2 != $3 {print "not as locked:", $1, $2, "->", ($3 == "" ? "missing" : $3)}' \
+              out/r-versions.tsv > out/install-r.log
+          else
+            echo "R install step $OUTCOME, no versions report" > out/install-r.log
+          fi
+          printf 'r\t%s\tinstall-r.log\n' "$s" >> out/install.tsv
+          echo "r: $s"; head -n 20 out/install-r.log
+
+      - name: Run every script of the set (small inputs)
+        env:
+          ORACLE_BOOTSTRAP: "1"
+        run: |
+          for g in $GROUPS; do
+            python scripts/oracle_jobs.py run "$g" --all --jobs 4 --report "out/report-$g.json" \
+              --written "out/written-$g.txt" > "out/run-$g.log" 2>&1 || true
+            tail -n 1 "out/run-$g.log"
+            # what a script that did not run said (the full log is in the artifact)
+            grep -a -A 12 -E '^== .*: (FAILED|skipped)' "out/run-$g.log" | head -n 80 || true
+          done
+
+      - name: Compare with the committed outputs
+        run: python scripts/platforms.py collect --os "$OS" --set "$SET" --dir out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        id: upload
+        if: always()
+        with:
+          name: platforms-${{ env.OS }}-${{ matrix.set }}
+          path: out/
+          retention-days: 30
+      - name: Artifact digest
+        if: always()
+        env:
+          NAME: platforms-${{ env.OS }}-${{ matrix.set }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          # the line scripts/artifact.py reads from this job's log
+          d=${DIGEST#sha256:}
+          if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
+          echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  differences:
+    needs: oracles
+    if: ${{ always() && needs.oracles.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          path: collected
+          pattern: platforms-*
+      - name: The data regenerated from this run
+        run: |
+          mkdir -p regenerated
+          python scripts/platforms.py merge collected --data regenerated || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: platform-data
+          path: regenerated/
+          retention-days: 30
+      - name: Against the recorded differences
+        run: python scripts/platforms.py check collected --summary "$GITHUB_STEP_SUMMARY"

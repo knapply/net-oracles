@@ -24,11 +24,14 @@ for name in "${names[@]}"; do
     continue
   fi
   py=python3
+  python3 -c "" 2>/dev/null || py=python             # Windows: the interpreter is python
   want=$(sed -n '1s/^# *python: *\([0-9.]*\).*/\1/p' "$req")
   [ -n "$want" ] && command -v "python$want" >/dev/null && py=python$want
   echo "== building $name with $($py --version)"
   rm -rf "$dir"
-  if $py -m venv "$dir" && "$dir/bin/pip" install -q --no-cache-dir -r "$req"; then
+  vpy=$dir/bin/python
+  [ "$(uname -s | cut -c1-5)" = MINGW ] || [ "$(uname -s | cut -c1-4)" = MSYS ] && vpy=$dir/Scripts/python.exe
+  if $py -m venv "$dir" && "$vpy" -m pip install -q --no-cache-dir -r "$req"; then
     echo "$sum" > "$dir/.requirements.sha256"
   else
     echo "   $name: install failed"

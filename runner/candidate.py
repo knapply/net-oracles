@@ -112,7 +112,8 @@ class Candidate:
             for name in sorted(files):
                 p = os.path.join(root, name)
                 with open(p, "rb") as f:
-                    out.append([os.path.relpath(p, self.dir), hashlib.sha256(f.read()).hexdigest()])
+                    out.append([os.path.relpath(p, self.dir).replace(os.sep, "/"),
+                                hashlib.sha256(f.read()).hexdigest()])
         return out
 
     def expect_path(self, name):
@@ -203,7 +204,7 @@ def anchored_files(d):
                 for fn in sorted(files):
                     fp = os.path.join(root, fn)
                     with open(fp, "rb") as f:
-                        out[os.path.relpath(fp, d)] = f.read()
+                        out[os.path.relpath(fp, d).replace(os.sep, "/")] = f.read()
     return out
 
 
