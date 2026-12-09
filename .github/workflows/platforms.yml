@@ -179,8 +179,12 @@ jobs:
           esac
           mm="$TMPDIR_POSIX/micromamba"
           [ "$RUNNER_OS" = Windows ] && mm="$mm.exe"
-          gt=$(sed -n 's|.*/graph-tool-\([0-9][0-9.]*\)-py.*|\1|p' harness/tools/locks/graph-tool.conda.lock | head -1)
-          py=$(sed -n 's|.*/python-\([0-9][0-9.]*\)-h.*|\1|p' harness/tools/locks/graph-tool.conda.lock | head -1)
+          # off Linux: the locked versions of graph-tool, Python and the Python packages the scripts import
+          specs=""
+          for p in graph-tool python numpy scipy pyyaml zstandard; do
+            v=$(sed -n "s|.*/$p-\([0-9][0-9.]*\)-[^/#]*#.*|\1|p" harness/tools/locks/graph-tool.conda.lock | head -1)
+            [ -n "$v" ] && specs="$specs $p=$v"
+          done
           (
             set -e
             curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/$a" -o "$mm"
@@ -193,8 +197,8 @@ jobs:
               "$mm" create -y -q -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -f harness/tools/locks/graph-tool.conda.lock
             else
               # the explicit lock is of linux-64 packages: here the locked graph-tool and Python versions
-              echo "no explicit lock for $a: graph-tool=$gt python=$py from conda-forge"
-              "$mm" create -y -q -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -c conda-forge "graph-tool=$gt" "python=$py"
+              echo "no explicit lock for $a: from conda-forge at the locked versions:$specs"
+              "$mm" create -y -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -c conda-forge $specs
             fi
             if [ "$RUNNER_OS" = Windows ]; then
               mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool"
@@ -254,7 +258,7 @@ jobs:
               --written "out/written-$g.txt" > "out/run-$g.log" 2>&1 || true
             tail -n 1 "out/run-$g.log"
             # what a script that did not run said (the full log is in the artifact)
-            grep -A 12 -E '^== .*: (FAILED|skipped)' "out/run-$g.log" | head -n 80 || true
+            grep -a -A 12 -E '^== .*: (FAILED|skipped)' "out/run-$g.log" | head -n 80 || true
           done
 
       - name: Compare with the committed outputs

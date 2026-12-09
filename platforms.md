@@ -47,7 +47,7 @@ Kinds: `within_tolerance` (every number within the tolerance; `max_abs` 0 means 
 
 `harness/platforms/summary.tsv` counts, per platform and tool, the outputs of each kind, `identical` included.
 
-Neither file holds a time or a run id: a run that finds the same differences regenerates the same rows.
+Neither file holds a time or a run id: a run that finds the same differences regenerates the same rows. Rows are keyed by fixture id (the `input` column, the name of the network in `harness/fixtures`), never by a file path or a host: the details have every absolute path of the machine that ran the job cut to its last component. The data keeps to its own folder, so it can be read per network wherever the fixtures are published.
 
 ## The check
 

@@ -35,7 +35,10 @@ mkdir -p "$HOME/.cache"
     chmod +x "$MM"
   fi
   if [ ! -d "$ORACLE_ENV/conda-meta" ]; then
-    MAMBA_ROOT_PREFIX="$HOME/.cache/mamba-root" "$MM" create -y -q -p "$ORACLE_ENV" -c conda-forge "${PKGS[@]}"
+    # quiet on Linux; elsewhere what failed to resolve is worth its log lines
+    QUIET=-q
+    [ "$MM_ASSET" = micromamba-linux-64 ] || QUIET=
+    MAMBA_ROOT_PREFIX="$HOME/.cache/mamba-root" "$MM" create -y $QUIET -p "$ORACLE_ENV" -c conda-forge "${PKGS[@]}"
   fi
 ) 9>"$HOME/.cache/oracle-env.lock"
 export PATH="$ORACLE_ENV/bin:$PATH"

@@ -160,8 +160,17 @@ def _fmt(x: float | None) -> str:
     return f"{x:.3g}"
 
 
+# An absolute path of the machine that ran the job (POSIX or Windows): the data names no host or
+# directory, only fixtures, tools and entries, so a path is cut to its last component.
+ABS_PATH = re.compile(r"(?:[A-Za-z]:[\\/]|/(?:Users|home|tmp|private|var|opt|usr|github|__w|runner)\b)[^\s'\",;:)]*")
+
+
+def _scrub(text: str) -> str:
+    return ABS_PATH.sub(lambda m: "…/" + re.split(r"[\\/]", m.group(0).rstrip("\\/"))[-1], text)
+
+
 def _one_line(text: str, limit: int = 240) -> str:
-    text = re.sub(r"\(\d+(\.\d+)?s\)", "", text or "")            # durations
+    text = _scrub(re.sub(r"\(\d+(\.\d+)?s\)", "", text or ""))      # durations, host paths
     text = " ".join(text.replace("\t", " ").split())
     return text[:limit]
 
