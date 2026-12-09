@@ -15,5 +15,5 @@ release, a fixture or a test input built from such a file, remains under its own
   available under that same licence, with its notice.
 
 Only networks whose licence permits redistribution are mirrored or committed (catalogue
-status `adopted`). Values computed from these networks by the oracle tools, and everything
-else in this repository, fall under LICENSE.
+status `adopted`). Where a licence attaches conditions to works derived from the data, those
+conditions apply to them as that licence states.
