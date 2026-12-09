@@ -37,22 +37,22 @@ oracles:
     budget: {linear: 150000, paths: 30000000, dense: 1500}
   igraph:
     tiers: [mid, large]
-    max_nodes: 300000
+    max_nodes: 400000
     max_edges: 1200000
     budget: {linear: 2000000, paths: 1000000000, dense: 4000}
   pyigraph:
     tiers: [mid, large]
-    max_nodes: 300000
+    max_nodes: 400000
     max_edges: 1200000
     budget: {linear: 2000000, paths: 1000000000, dense: 4000}
   networkit:
     tiers: [mid, large]
-    max_nodes: 300000
+    max_nodes: 400000
     max_edges: 1200000
     budget: {linear: 2000000, paths: 1000000000, dense: 4000}
   rustworkx:
     tiers: [mid, large]
-    max_nodes: 300000
+    max_nodes: 400000
     max_edges: 1200000
     budget: {linear: 2000000, paths: 500000000, dense: 3000}
   graphtool:

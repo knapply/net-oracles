@@ -89,9 +89,11 @@ Which oracle runs on which real network is decided by the admission rule
 below, like any other fixture: a network above an oracle's hard limits or
 budget gets no row for it, and an oracle that times out or rejects the
 network is recorded as skipped with the reason. `real_large_clickstream_plwiki`
-(339,588 nodes) is above the 300,000 node limit of every oracle enabled for
-the large tier, so it has no golden pack and is not in an asset until
-`limits.yaml` admits it.
+(339,588 nodes, 965,527 edge rows) is within the 400,000 node limit of the
+oracles enabled for the large tier (raised from 300,000 on 9 December 2026
+to admit it); its size (n + m about 1.3 million) is inside their linear
+budget and outside the path and dense budgets, so it is compared on the
+linear-cost functions only.
 
 ### The catalogue boundary
 
