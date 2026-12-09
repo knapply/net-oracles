@@ -28,9 +28,10 @@ identical.
 Both are tab-separated with a header line, sorted, and hold no time or run id, so a rerun that
 finds the same differences writes the same bytes (detail texts aside, which `check` ignores).
 
-Kinds (the outcome of classify, plus three of the run): identical; within_tolerance (every number
-within the tolerance, every other cell equal; max_abs 0 means the values are equal and only the
-bytes differ, such as line endings); bound (a one-sided heuristic entry, not reproduced); documented_input
+Kinds (the outcome of classify, plus three of the run): identical; equal_values (within the
+tolerance with every number equal: only the bytes differ, such as line endings or number
+formatting; counted in summary.tsv, not listed in differences.tsv); within_tolerance (every number
+within the tolerance, every other cell equal); bound (a one-sided heuristic entry, not reproduced); documented_input
 (a fixture the manifest names as one where the oracle's answer is not unique); differs; new;
 removed; version (the tool reports another version); unavailable (the script was skipped: its tool
 is not installed on that platform; detail says why); fails (the script ran and failed).
@@ -60,7 +61,7 @@ import oracle_jobs as oj  # noqa: E402  (the oracle workflow's comparison rules)
 DATA = ROOT / "harness" / "platforms"
 PLATFORMS = ("linux", "macos", "windows")
 SETS = ("base", "envs", "graph-tool", "system", "r")
-KINDS = ("identical", "within_tolerance", "bound", "documented_input", "differs", "new", "removed",
+KINDS = ("identical", "equal_values", "within_tolerance", "bound", "documented_input", "differs", "new", "removed",
          "version", "unavailable", "fails")
 STRICT = {"differs", "new", "removed", "version", "unavailable", "fails"}
 COLUMNS = ("platform", "tool", "measure", "input", "kind", "max_abs", "max_rel", "detail")
@@ -230,10 +231,12 @@ def collect(os_name: str, set_name: str, out: Path) -> dict:
             status = r["status"].split()[0]
             reason = ""
             if status in ("skipped", "FAILED"):
-                reason = _one_line(r.get("output", "")[-600:])
+                # the end of the script's output: the error of a traceback, or why it skipped
+                tail = [ln for ln in r.get("output", "").splitlines() if ln.strip()][-3:]
+                reason = _one_line(" | ".join(x.strip() for x in tail))
                 if comp and comp.get("status") != "ok":
-                    reason = _one_line(f"install of {_component(g)} {comp.get('status')}: "
-                                       f"{_log_tail(out, comp.get('log', ''))}; script: {reason}", 400)
+                    reason = _one_line(f"{reason}; install of {_component(g)} {comp.get('status')}: "
+                                       f"{_log_tail(out, comp.get('log', ''), 2)}", 400)
             scripts.append({"script": r["script"], "group": g, "status": status, "reason": reason,
                             "oracles": _script_oracles(r["script"])})
     written: set[str] = set()
@@ -326,7 +329,7 @@ def rows_of(runs: dict) -> tuple[list[dict], dict, list[str]]:
                 kind = "unavailable" if s["status"] in ("skipped", "not run") else "fails"
                 rows.append({"platform": os_name, "tool": "script:" + s["script"], "measure": "*", "input": "*",
                              "kind": kind, "max_abs": None, "max_rel": None,
-                             "detail": _one_line(f"oracles {', '.join(s['oracles']) or '?'}: {s['reason']}", 400)})
+                             "detail": _one_line(f"{s['reason']} (oracles {', '.join(s['oracles']) or '?'})", 480)})
                 count(os_name, "script:" + s["script"], kind)
         for f in r["files"]:
             where = oj.parse_path(f["path"])
@@ -334,11 +337,16 @@ def rows_of(runs: dict) -> tuple[list[dict], dict, list[str]]:
                 tool, fixture, entry = where
             else:
                 parts = f["path"].split("/")
-                tool, fixture, entry = (parts[2] if len(parts) > 2 else "?"), "*", "VERSION"
+                # VERSION or ERRORS.tsv of an oracle: the file name without its suffix
+                tool, fixture, entry = (parts[2] if len(parts) > 2 else "?"), "*", parts[-1].split(".")[0]
             if os_name != "linux" and tool in bad_oracles:
                 continue
+            mabs = _num_in(f["max_abs"])
+            if f["kind"] == "within_tolerance" and mabs == 0 and not f["detail"]:
+                count(os_name, tool, "equal_values")
+                continue
             rows.append({"platform": os_name, "tool": tool, "measure": entry, "input": fixture, "kind": f["kind"],
-                         "max_abs": _num_in(f["max_abs"]), "max_rel": _num_in(f["max_rel"]),
+                         "max_abs": mabs, "max_rel": _num_in(f["max_rel"]),
                          "detail": _one_line(f["detail"])})
             count(os_name, tool, f["kind"])
         for tool, n in r["identical"].items():

@@ -43,11 +43,20 @@ The Linux jobs of the same run are the control: a script that does not run on Li
 | `max_abs`, `max_rel` | the largest absolute and relative difference over the numbers compared (three significant digits; empty where no numbers line up; `inf` where one side is infinite or NaN and the other not) |
 | `detail` | what else differs (row counts, non-numeric cells), the version change, or why a script could not run |
 
-Kinds: `within_tolerance` (every number within the tolerance; `max_abs` 0 means the values are equal and only the bytes differ, such as line endings), `bound` (a one-sided heuristic entry), `documented_input`, `differs`, `new`, `removed`, `version` (the tool reports another version on that platform), `unavailable` (the script was skipped: its tool is not installed there) and `fails` (the script ran and failed).
+Kinds: `within_tolerance` (every number within the tolerance), `bound` (a one-sided heuristic entry), `documented_input`, `differs`, `new`, `removed`, `version` (the tool reports another version on that platform), `unavailable` (the script was skipped: its tool is not installed there) and `fails` (the script ran and failed).
 
-`harness/platforms/summary.tsv` counts, per platform and tool, the outputs of each kind, `identical` included.
+`harness/platforms/summary.tsv` counts, per platform and tool, the outputs of each kind, with two kinds that have no rows in `differences.tsv`: `identical` (byte for byte) and `equal_values` (every number equal, only the bytes differ, such as line endings or the formatting of a number). The `linux` rows are the Linux job of the same run against the committed outputs: drift of the tools since the outputs were written, not a platform difference, and the reference for reading the other two.
 
 Neither file holds a time or a run id: a run that finds the same differences regenerates the same rows. Rows are keyed by fixture id (the `input` column, the name of the network in `harness/fixtures`), never by a file path or a host: the details have every absolute path of the machine that ran the job cut to its last component. The data keeps to its own folder, so it can be read per network wherever the fixtures are published.
+
+## What differs
+
+Recorded from the run of the platforms workflow on the pinned small inputs; `differences.tsv` has the rows.
+
+- **macOS**: every script runs. Numbers stay within the tolerances; the strict rows are the JVM tools: conda-forge resolves another OpenJDK on macOS (21 against 25 on Linux), so the Gephi and JGraphT versions differ, and Gephi's Louvain quality writes no output for one fixture (`two_triangles_isolate`) and records seven errors in its `ERRORS.tsv`.
+- **Windows**, unavailable: graph-tool (conda-forge has no Windows build), nauty through pynauty (its wheel does not build), Octave (no Windows build: the BCT oracle), and the Boost oracles (they compile with `g++`; the Windows compiler package of conda-forge is MSVC).
+- **Windows**, fails: the JVM oracles (Gephi, JGraphT, JGraphT formats) run their fetch scripts with `bash`, which Windows resolves to the WSL launcher before Git Bash; four definition scripts (blockmodels, css, inference, signed) set their per-case time limit with `signal.SIGALRM`, which Windows does not have. These are portability limits of the scripts, recorded rather than changed: changing a script changes its input hash, and so the committed hashes of the outputs.
+- **All three**, versions: the R snapshot installs manynet 2.5.0 (with netrics) and sf links GEOS 3.14.1, where the committed outputs name manynet 2.4.0 and GEOS 3.12.1. Linux shows the same, so these are drift of the snapshot, not of the platform.
 
 ## The check
 
