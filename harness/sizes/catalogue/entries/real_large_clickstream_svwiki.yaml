@@ -18,9 +18,13 @@ source:
   files:
   - name: clickstream-svwiki-2026-08.tsv.gz
     url: https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-svwiki-2026-08.tsv.gz
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: 6b2820c59ddc3404a78966757a5cdda0bf3f5e44dc7c929ecbe49ad882e21003
+    bytes: 6992484
+    retrieved: '2026-12-04'
+    previous_sha256: c51270919c73ee08fd7440f7c8281d0b3fe28b544ea96d9089cba084d2d8bd9a
+    repin_reason: upstream republished the file under the same dated URL
+    repinned: '2026-12-04'
+    mirror: real_large_clickstream_svwiki-6b2820c59ddc3404.raw
 licence:
   spdx: CC0-1.0
   statement: CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)
@@ -35,14 +39,51 @@ licence:
   notices: []
 derivation:
   converter: clickstream
-  converter_version: null
+  converter_version: 1
   params:
     survey:
     - 10
   steps:
   - directed edge prev -> curr for rows of type link, weighted by clicks; nodes in sorted label order
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 012fcd92872eaa077f56bab45fb217ba5d9f1b7d6c1d584010fbe6ce55948ffe
+graph:
+  nodes: 125322
+  edge_rows: 238862
+  directed: true
+  weights:
+    name: clicks
+    type: integer
+    min: 10.0
+    max: 24331.0
+    zeros: 0
+    negatives: 0
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - cycle_component
+  - directed
+  - disconnected
+  - heavy_tailed_degree
+  - heavy_tailed_weights
+  - high_diameter
+  - integer_weights
+  - many_components
+  - not_strongly_connected
+  - onemode
+  - pairs
+  - pendant_path
+  - size_large
+  - sparse
+  - star
+  - symmetric_nodes
+  - tiny_components
+  - unicode_labels
+  - unsorted_edges
+  - weight_ties
+  - weighted
 coverage_cells:
 - heavy_tailed_weights
 - integer_weights

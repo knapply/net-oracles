@@ -4,6 +4,8 @@
 # the entry's meaning changes (it is part of the fixture's identity); the
 # file hash is pinned in sources.lock.json. `survey` lists click floors for
 # `fetch.py --survey`, which prints the network sizes they give.
+# Generated from the catalogue entries (sizes/catalogue/entries/, views.py):
+# edit an entry, not this list. Only the `mirror:` line is kept from here.
 # Verified copies of the pinned files, published as assets of the release
 # `sized-sources` (workflow sized-sources): fetch.py reads them first, so a
 # source that republishes a file under the same address cannot change a

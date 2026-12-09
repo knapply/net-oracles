@@ -1,0 +1,77 @@
+{
+ "real_large_clickstream_plwiki@v1": {
+  "bytes": 24162096,
+  "files": [
+   {
+    "bytes": 24162096,
+    "name": "clickstream-plwiki-2026-08.tsv.gz",
+    "sha256": "737637d8047ec2886f98edd6399faf3dcaeddd28fbbaecf0b333a8d4f0d03e6f"
+   }
+  ],
+  "fixture_sha256": "a348644135b7ff670d6de709f73ba5ddf400712c6f1e9d72101b8d77c51ba97f",
+  "mirror": "real_large_clickstream_plwiki-737637d8047ec288.raw",
+  "sha256": "737637d8047ec2886f98edd6399faf3dcaeddd28fbbaecf0b333a8d4f0d03e6f",
+  "spdx": "CC0-1.0",
+  "tier": "large"
+ },
+ "real_large_clickstream_svwiki@v1": {
+  "bytes": 6992484,
+  "files": [
+   {
+    "bytes": 6992484,
+    "name": "clickstream-svwiki-2026-08.tsv.gz",
+    "sha256": "6b2820c59ddc3404a78966757a5cdda0bf3f5e44dc7c929ecbe49ad882e21003"
+   }
+  ],
+  "fixture_sha256": "012fcd92872eaa077f56bab45fb217ba5d9f1b7d6c1d584010fbe6ce55948ffe",
+  "mirror": "real_large_clickstream_svwiki-6b2820c59ddc3404.raw",
+  "sha256": "6b2820c59ddc3404a78966757a5cdda0bf3f5e44dc7c929ecbe49ad882e21003",
+  "spdx": "CC0-1.0",
+  "tier": "large"
+ },
+ "real_large_clickstream_ukwiki@v1": {
+  "bytes": 8572430,
+  "files": [
+   {
+    "bytes": 8572430,
+    "name": "clickstream-ukwiki-2026-08.tsv.gz",
+    "sha256": "09ab0bb8925bc3d39623d610a2bc9d73309cc00c0c7bca1ddc57290de8cd429f"
+   }
+  ],
+  "fixture_sha256": "378a3f11b116a34a6998b92ba4979bcf5e153b7b0edbf7a952feb7d873a5c62a",
+  "mirror": "real_large_clickstream_ukwiki-09ab0bb8925bc3d3.raw",
+  "sha256": "09ab0bb8925bc3d39623d610a2bc9d73309cc00c0c7bca1ddc57290de8cd429f",
+  "spdx": "CC0-1.0",
+  "tier": "large"
+ },
+ "real_mid_openflights_routes@v1": {
+  "bytes": 2377148,
+  "files": [
+   {
+    "bytes": 2377148,
+    "name": "routes.dat",
+    "sha256": "bd373706238134f619c624c606dccc74c05c2582a977c489c81de501735f2390"
+   }
+  ],
+  "fixture_sha256": "3dd7cb1d972efe99b0a17d38eb55aa471b47969fe89551976b5c3f51693f0158",
+  "mirror": "real_mid_openflights_routes-bd373706238134f6.raw",
+  "sha256": "bd373706238134f619c624c606dccc74c05c2582a977c489c81de501735f2390",
+  "spdx": "ODbL-1.0",
+  "tier": "mid"
+ },
+ "real_mid_us_counties@v1": {
+  "bytes": 726724,
+  "files": [
+   {
+    "bytes": 726724,
+    "name": "county_adjacency.txt",
+    "sha256": "b6df774db9ad5b94c47036379e207dd4622e46ef22c01ca2b7603453a4901014"
+   }
+  ],
+  "fixture_sha256": "40e63bb8cff7f4efee8f84cdbf2e9c9f3773e07a5558dae1d51281295ab9dbc5",
+  "mirror": "real_mid_us_counties-b6df774db9ad5b94.raw",
+  "sha256": "b6df774db9ad5b94c47036379e207dd4622e46ef22c01ca2b7603453a4901014",
+  "spdx": "LicenseRef-US-Government-Work",
+  "tier": "mid"
+ }
+}

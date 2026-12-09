@@ -19,9 +19,10 @@ source:
   files:
   - name: routes.dat
     url: https://raw.githubusercontent.com/jpatokal/openflights/master/data/routes.dat
-    sha256: null
-    bytes: null
-    retrieved: null
+    sha256: bd373706238134f619c624c606dccc74c05c2582a977c489c81de501735f2390
+    bytes: 2377148
+    retrieved: '2026-12-04'
+    mirror: real_mid_openflights_routes-bd373706238134f6.raw
 licence:
   spdx: ODbL-1.0
   statement: Open Database License 1.0 (database), Database Contents License (contents), as stated on
@@ -38,13 +39,41 @@ licence:
   notices: []
 derivation:
   converter: openflights_routes
-  converter_version: null
+  converter_version: 1
   params: {}
   steps:
   - one directed edge per route row, airports by code, sorted label order; airlines on the same pair give
     parallel edges
-  fixture_sha256: null
-graph: null
+  fixture_sha256: 3dd7cb1d972efe99b0a17d38eb55aa471b47969fe89551976b5c3f51693f0158
+graph:
+  nodes: 3425
+  edge_rows: 67663
+  directed: true
+  weights: null
+  layers: null
+  modes: null
+  node_attributes: []
+  edge_attributes: []
+  id_kind: string
+  tags:
+  - directed
+  - disconnected
+  - duplicate_rows
+  - heavy_tailed_degree
+  - high_reciprocity
+  - loops
+  - multi_edges
+  - multi_loops
+  - not_strongly_connected
+  - onemode
+  - pairs
+  - pendant_path
+  - size_mid
+  - sparse
+  - star
+  - symmetric_nodes
+  - tiny_components
+  - unsorted_edges
 coverage_cells:
 - multi_edges
 - directed

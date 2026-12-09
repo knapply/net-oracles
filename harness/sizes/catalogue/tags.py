@@ -213,13 +213,13 @@ COVERAGE = {
     "tree": "connected, n >= 2, the simple undirected reading has n - 1 edges, no loops or repeats",
     "forest": "at least 2 components, each a tree or an isolate, no loops or repeats, and an edge",
     "dag": "directed, no directed cycle of length >= 2 (self-loops are tagged `loops`, not cycles)",
-    "planar": "the simple undirected reading is planar (tested when networkx is importable and n <= 20,000)",
+    "planar": "n <= 20,000 and the simple undirected reading is planar (networkx check_planarity, a required dependency)",
     "high_diameter": "a double-sweep BFS from the first node of the largest weak component finds a shortest path of >= 50 edges",
     "reciprocity_one": "directed, has non-loop edges, and every one has its reverse",
     "reciprocity_zero": "directed, has non-loop edges, and none has its reverse",
     "high_reciprocity": "directed, and >= 50% of distinct non-loop ordered pairs have their reverse",
     "low_reciprocity": "directed, and <= 10% (but > 0%) of distinct non-loop ordered pairs have their reverse",
-    "unicode_labels": "a node id or string node attribute holds a non-ASCII character",
+    "unicode_labels": "a node id, or a string node or edge attribute, holds a non-ASCII character",
     "leading_zero_ids": "a node id of two or more digits that starts with 0",
     "integer_id_gaps": "every node id is an integer, and they are not n consecutive integers",
     "unsorted_ids": "the node order is not the sorted order of the ids (numerically when all are integers)",
@@ -295,10 +295,7 @@ def _acyclic(n, edges) -> bool:
 def _planar(n, nbrs):
     if n > 20000:
         return None
-    try:
-        import networkx as nx
-    except ImportError:
-        return None
+    import networkx as nx       # required: a tag never depends on what happens to be installed
     g = nx.Graph()
     g.add_nodes_from(range(n))
     g.add_edges_from((a, b) for a in range(n) for b in nbrs[a] if a < b)
@@ -414,7 +411,8 @@ def coverage_tags(g) -> set[str]:
                 t.add("high_reciprocity")
             if 0 < rec and 10 * rec <= len(pairs):
                 t.add("low_reciprocity")
-    strings = list(g.ids) + [v for col in g.node_columns.values() for v in col if isinstance(v, str)]
+    strings = list(g.ids) + [v for col in list(g.node_columns.values()) + list(g.edge_columns.values())
+                             for v in col if isinstance(v, str)]
     if any(not s.isascii() for s in strings):
         t.add("unicode_labels")
     if any(len(s) >= 2 and s.isascii() and s.isdigit() and s[0] == "0" for s in g.ids):
