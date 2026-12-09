@@ -90,8 +90,20 @@ class Refused(Exception):
 class GhApi:
     """REST through `gh api` (GraphQL is not used)."""
 
+    _escape_flag: list[str] | None = None
+
+    def _flags(self) -> list[str]:
+        # Newer gh refuses to print a response holding terminal escape sequences (job logs
+        # carry ANSI colour codes) unless told to. The bytes are only parsed here, never
+        # shown on a terminal, so the flag is passed where this gh knows it.
+        if GhApi._escape_flag is None:
+            h = subprocess.run(["gh", "api", "--help"], capture_output=True)
+            known = b"--allow-escape-sequences" in h.stdout + h.stderr
+            GhApi._escape_flag = ["--allow-escape-sequences"] if known else []
+        return GhApi._escape_flag
+
     def raw(self, path: str) -> bytes:
-        r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github+json", path],
+        r = subprocess.run(["gh", "api", *self._flags(), "-H", "Accept: application/vnd.github+json", path],
                            capture_output=True)
         if r.returncode != 0:
             raise Refused("api", f"gh api {path}: {r.stderr.decode(errors='replace').strip()[:300]}")
