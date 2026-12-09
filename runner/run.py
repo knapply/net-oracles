@@ -824,7 +824,7 @@ class Executor:
         try:
             with os.fdopen(fd, "wb") as f:
                 held.tofile(f)
-            os.replace(tmp, path)
+            portable.replace(tmp, path)
         except BaseException:
             try:
                 os.unlink(tmp)

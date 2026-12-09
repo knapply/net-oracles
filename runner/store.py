@@ -22,7 +22,7 @@ def atomic_write(path, data: bytes):
         f.write(data)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    portable.replace(tmp, path)
 
 
 def read_record_file(path, key):

@@ -138,6 +138,8 @@ class RunTests(unittest.TestCase):
         expect |= set(self.cfg["children"]["thread_vars"]["names"])
         if os.name == "nt":
             expect.add("SYSTEMROOT")                 # config.child_env: Windows processes need it
+        if sys.platform == "darwin":
+            expect.add("__CF_USER_TEXT_ENCODING")    # set by macOS itself in a process it starts
         logs = "".join(open(p, encoding="utf-8", errors="replace").read()
                        for p in glob.glob(os.path.join(ex.out_dir, "logs", "*.err")))
         self.assertEqual(int(n), len(expect), f"expected {sorted(expect)}; the child's log: {logs[-2000:]}")

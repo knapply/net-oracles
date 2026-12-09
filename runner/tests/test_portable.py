@@ -141,6 +141,26 @@ class OpenRegularTests(unittest.TestCase):
             self.assertEqual(f.read(), b"\r\n\x1a")                # binary on every platform
 
 
+class ReplaceTests(unittest.TestCase):
+    def test_replace_waits_for_a_reader(self):
+        """A rename onto a file another thread holds open succeeds once it is closed (Windows refuses
+        it while open; POSIX at once)."""
+        import threading
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        dst, src = os.path.join(d, "blob.json"), os.path.join(d, "blob.json.tmp")
+        with open(dst, "wb") as f:
+            f.write(b"old")
+        with open(src, "wb") as f:
+            f.write(b"new")
+        held = open(dst, "rb")
+        threading.Timer(0.3, held.close).start()
+        portable.replace(src, dst)
+        with open(dst, "rb") as f:
+            self.assertEqual(f.read(), b"new")
+        self.assertFalse(os.path.exists(src))
+
+
 SPIN = "import time\nt = time.process_time()\nwhile time.process_time() - t < {s}:\n    pass\n"
 
 

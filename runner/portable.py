@@ -143,6 +143,25 @@ def read_into_file(fd, view):
         return f.readinto(view) or 0
 
 
+def replace(src, dst):
+    """os.replace. Windows refuses to replace a file another thread has open or is replacing at the
+    same moment (two cells writing one content-addressed blob): there the rename is retried for up
+    to 5 s before the error is raised. Elsewhere it is os.replace, once."""
+    if os.name != "nt":
+        return os.replace(src, dst)
+    import time
+    delay = 0.005
+    deadline = time.monotonic() + 5.0
+    while True:
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.2)
+
+
 def lock_exclusive(f):
     """A non-blocking exclusive lock on an open file (the store's writer lock); OSError when held."""
     if os.name == "nt":
