@@ -7,7 +7,7 @@ tolerance of each entry doubled, compare modes, documented inputs).
     python3 scripts/platforms.py groups SET                    # the oracle groups of a set (JSON list)
     python3 scripts/platforms.py collect --os OS --set SET --dir OUT
     python3 scripts/platforms.py fetch RUN_ID --dir DIR         # a run's artifacts (scripts/artifact.py)
-    python3 scripts/platforms.py merge DIR [--data DATA]        # regenerate the recorded data
+    python3 scripts/platforms.py merge DIR [--data DATA] [--partial]   # regenerate the recorded data
     python3 scripts/platforms.py check DIR [--data DATA] [--summary FILE]
 
 Sets (one CI job each per platform): base (base-1..4: the main interpreter), envs (the isolated
@@ -437,13 +437,13 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
     return 1 if errors else 0
 
 
-def merge(d: Path, data: Path) -> int:
+def merge(d: Path, data: Path, partial: bool = False) -> int:
     runs = load_run(d)
     if not runs:
         print(f"no platform-*.json under {d}", file=sys.stderr)
         return 2
     miss = missing_jobs(runs)
-    if miss:
+    if miss and not partial:
         print("missing: " + ", ".join(miss) + " (the data would lose their rows; not written)", file=sys.stderr)
         return 1
     rows, counts, notes = rows_of(runs)
@@ -496,7 +496,7 @@ def main(argv: list[str]) -> int:
     if cmd == "fetch":
         return fetch(rest[0], Path(opt("--dir", "platform-artifacts")))
     if cmd == "merge":
-        return merge(Path(rest[0]), data)
+        return merge(Path(rest[0]), data, "--partial" in rest)
     if cmd == "check":
         s = opt("--summary")
         return check(Path(rest[0]), data, Path(s) if s else None)

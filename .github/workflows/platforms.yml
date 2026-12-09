@@ -182,8 +182,8 @@ jobs:
           # off Linux: the locked versions of graph-tool, Python and the Python packages the scripts import
           specs=""
           for p in graph-tool python numpy scipy pyyaml zstandard; do
-            v=$(sed -n "s|.*/$p-\([0-9][0-9.]*\)-[^/#]*#.*|\1|p" harness/tools/locks/graph-tool.conda.lock | head -1)
-            [ -n "$v" ] && specs="$specs $p=$v"
+            pv=$(sed -n "s|.*/$p-\([0-9][0-9.]*\)-[^/#]*#.*|\1|p" harness/tools/locks/graph-tool.conda.lock | head -1)
+            [ -n "$pv" ] && specs="$specs $p=$pv"
           done
           (
             set -e
@@ -223,7 +223,21 @@ jobs:
       - name: Install (native tools)
         if: ${{ matrix.set == 'system' }}
         run: |
-          if bash -c 'source harness/tools/oracle_env.sh' > out/install-system.log 2>&1; then s=ok; else s=failed; fi
+          # A default package conda-forge has no build of here is left out (recorded as
+          # "partial" with its name), and the tools that need it fail, recorded per script.
+          skip=""
+          for try in 1 2 3 4; do
+            if ORACLE_ENV_SKIP="$skip" bash -c 'source harness/tools/oracle_env.sh' > out/install-system.log 2>&1; then
+              if [ -n "$skip" ]; then s=partial; else s=ok; fi
+              break
+            fi
+            s=failed
+            miss=$(sed -n 's/.*─ \([A-Za-z0-9_.-]*\) .* does not exist.*/\1/p' out/install-system.log | sort -u | tr '\n' ' ')
+            [ -n "$miss" ] || break
+            skip="$skip $miss"
+            rm -rf "$HOME/.cache/oracle-env"
+          done
+          [ -z "$skip" ] || echo "no conda-forge package on $OS, left out:$skip" >> out/install-system.log
           printf 'system\t%s\tinstall-system.log\n' "$s" >> out/install.tsv
           echo "system: $s"; tail -n 5 out/install-system.log
 

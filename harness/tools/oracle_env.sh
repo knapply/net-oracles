@@ -23,7 +23,12 @@ case "$(uname -s)-$(uname -m)" in
 esac
 CXX_PKG=gxx_linux-64
 [ "$MM_ASSET" = micromamba-linux-64 ] || CXX_PKG=cxx-compiler
-[ ${#PKGS[@]} -gt 0 ] || PKGS=(openjdk libboost-devel nauty octave cmake make "$CXX_PKG")
+if [ ${#PKGS[@]} -eq 0 ]; then
+  # ORACLE_ENV_SKIP: default packages conda-forge has no build of for this platform
+  for p in openjdk libboost-devel nauty octave cmake make "$CXX_PKG"; do
+    case " ${ORACLE_ENV_SKIP:-} " in *" $p "*) ;; *) PKGS+=("$p") ;; esac
+  done
+fi
 mkdir -p "$HOME/.cache"
 # One bootstrap at a time: oracle scripts run in parallel.
 (
@@ -42,4 +47,6 @@ mkdir -p "$HOME/.cache"
   fi
 ) 9>"$HOME/.cache/oracle-env.lock"
 export PATH="$ORACLE_ENV/bin:$PATH"
+# a conda prefix on Windows keeps its programs in Library/bin, Scripts and the prefix itself
+[ "$MM_ASSET" != micromamba-win-64 ] || export PATH="$ORACLE_ENV/Library/bin:$ORACLE_ENV/Scripts:$ORACLE_ENV:$PATH"
 export ORACLE_ENV
