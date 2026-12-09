@@ -984,21 +984,5 @@
   ],
   "description": "Real network: STRING v12.0 protein network of E. coli K-12 MG1655, combined score >= 400. Source: STRING, https://string-db.org. Licence: CC BY 4.0 (STRING).",
   "references": []
- },
- {
-  "name": "real_small_taxonomy_hominoidea",
-  "tier": "small",
-  "nodes": 126,
-  "edges": 125,
-  "directed": true,
-  "weights": "none",
-  "tags": [
-   "bipartite",
-   "not_strongly_connected",
-   "onemode",
-   "symmetric_nodes"
-  ],
-  "description": "Real network: NCBI Taxonomy: Hominoidea and its ancestors to the root. Source: NCBI, https://www.ncbi.nlm.nih.gov/taxonomy. Licence: public domain (NCBI, a US Government work; NCBI's disclaimer travels with the data).",
-  "references": []
  }
 ]

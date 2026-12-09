@@ -140,7 +140,10 @@ fixtures give them: exact exponential searches (feedback sets, exact tours)
 are excused per fixture by `undefined_on` lists in the manifests, and the
 weighted path, role and core scripts divide by weights or refuse negative
 ones. A real small fixture is committed once its manifest entries and those
-scripts take it; until then `--check-small` lists it as not admitted.
+scripts take it; until then `--check-small` lists it as not admitted. None is
+admitted yet: besides the above, a tree whose nodes have many leaf children (the
+NCBI Hominoidea clade: two nodes with 11) has an automorphism group too large for
+the scripts that enumerate it.
 
 ## Which entries run where
 
