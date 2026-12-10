@@ -146,6 +146,12 @@ bb_mlf_directed:
   oracles:
     definition:
       call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), exact; nothing for fractional weights"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (3,881 arcs) and state_migration (2,704 arcs): the definition recomputes
+        the exact probabilities of the multiscale-backbone null model arc by arc in exact
+        arithmetic; it did not finish within 900 s in a measured run, so it is not computed
+        here.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
       undefined_when: [fractional_weights]
