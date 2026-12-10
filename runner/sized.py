@@ -37,7 +37,7 @@ counts of NaN and infinities, sum, extremes, order statistics, top values, a see
 for whole-number vectors and groups the SHA-256 of the canonical text), or `skipped` (the oracle
 timed out or rejected the input: the row is size_limited, not compared). summary_agree compares
 a candidate's vector with a summary within the row's tolerance, and exactly (the hash) where
-the tolerance is zero or the mode is partition or sets. A floating-point vector longer than
+the tolerance is zero or the mode is partition or sets. A floating-point or whole-number vector longer than
 FULL_MAX is also held element by element at the row's tolerance by `proj` (seeded block
 projections: positions pinned in 64 blocks, so values at the wrong nodes or an error at an unsampled
 position beyond the tolerance fail) and `nonfin` (the positions of NaN and infinities). A summary
@@ -189,7 +189,7 @@ def summarize(vals, proj=True):
     s["val"] = [None if vals[i] != vals[i] else vals[i] for i in idx]
     if s["kind"] == "int":
         s["sha"] = hashlib.sha256(_text(vals).encode()).hexdigest()
-    elif proj and n:
+    if proj and n:
         s["proj"] = {"b": min(PROJ_BLOCKS, n), "k": PROJ_K, "dot": projections(vals)}
         nf = nonfinite_sha(vals)
         if nf:
@@ -359,7 +359,7 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
     for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
         if not _close(a, b, rel, abs_):
             return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
-    if "proj" in theirs and mine["kind"] == "float":
+    if "proj" in theirs and mine["kind"] in ("float", "int"):
         if nonfinite_sha(ours) != theirs.get("nonfin"):
             return False, "the positions of NaN or infinite values differ (summary)", False
         ok, why = proj_agree(ours, theirs, rel, abs_)

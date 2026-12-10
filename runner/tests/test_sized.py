@@ -111,6 +111,28 @@ class FloatVectorsElementwise(unittest.TestCase):
         y[self.free[20000]] -= 0.01          # the sum, extremes and quantiles stay within tolerance
         self.assertFalse(self.agree(y))
 
+    def test_a20_rotation_among_unsampled_non_extreme_positions_fails(self):
+        # the review's case: 100,000 floats, the values rotated among every position that is neither
+        # sampled nor an extreme; the statistics and the 256 sampled positions all agree
+        keep = set(self.s["idx"]) | {i for i, v in enumerate(self.x) if v in (self.s["min"], self.s["max"])
+                                     or v in self.s["top"]}
+        pos = [i for i in range(self.n) if i not in keep]
+        y = self.x[:]
+        for k, i in enumerate(pos):
+            y[i] = self.x[pos[(k + 1) % len(pos)]]
+        self.assertGreater(sum(a != b for a, b in zip(self.x, y)), 99_000)
+        self.assertFalse(self.agree(y))
+
+    def test_a20_whole_numbers_with_a_nonzero_tolerance(self):
+        ints = [float(self.rng.randrange(1000)) for _ in range(self.n)]
+        s = sized.summarize(ints)
+        pos = [i for i in range(self.n) if i not in set(s["idx"])]
+        y = ints[:]
+        for k, i in enumerate(pos):
+            y[i] = ints[pos[(k + 1) % len(pos)]]
+        self.assertTrue(sized.summary_agree(ints, s, 1e-9, 1e-12)[0])
+        self.assertFalse(sized.summary_agree(y, s, 1e-9, 1e-12)[0])
+
     def test_nan_in_another_place_fails(self):
         x = self.x[:]
         x[self.free[5]] = float("nan")

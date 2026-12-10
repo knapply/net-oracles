@@ -25,9 +25,9 @@ group, null for NaN), and for a longer one a summary (`{"summary": {...}}`):
               is sampled at the same places
     sha       SHA-256 of the canonical text of the vector (kind "int" and
               "tuple" only)
-    proj      kind "float" only: {"b", "k", "dot"}, the seeded random projections of the
+    proj      kind "float" or "int": {"b", "k", "dot"}, the seeded random projections of the
               finite values in 64 blocks of positions (see projections)
-    nonfin    kind "float" only: SHA-256 of the positions and kinds of NaN and infinities
+    nonfin    SHA-256 of the positions and kinds of NaN and infinities
 
 Comparison (summary_agree): length, kind-independent counts, and the
 sampled entries within the entry's tolerance; the sum, extremes, order
@@ -182,7 +182,7 @@ def summarize(vals: list, proj: bool = True) -> dict:
     s["val"] = [None if vals[i] != vals[i] else vals[i] for i in idx]
     if s["kind"] == "int":
         s["sha"] = hashlib.sha256(_text(vals).encode()).hexdigest()
-    elif proj and n:
+    if proj and n:
         s["proj"] = {"b": min(PROJ_BLOCKS, n), "k": PROJ_K, "dot": projections(vals)}
         nf = nonfinite_sha(vals)
         if nf:
@@ -353,7 +353,7 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
     for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
         if not _close(a, b, rel, abs_):
             return False, f"index {i}: ours {a!r}, oracle {b!r}"
-    if "proj" in theirs and mine["kind"] == "float":
+    if "proj" in theirs and mine["kind"] in ("float", "int"):
         if nonfinite_sha(ours) != theirs.get("nonfin"):
             return False, "the positions of NaN or infinite values differ"
         return proj_agree(ours, theirs, rel, abs_)
