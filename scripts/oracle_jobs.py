@@ -53,11 +53,11 @@ tolerance where it has one, and never tighter than 1e-9; every other cell
 equal), `differs`, `new` or `removed`. Entries are compared the way the
 manifest says: `compare: sets` and `sorted` ignore row order, `partition`
 ignores group labels, and `ge` / `le` mark a heuristic whose value is only a
-bound, so a rerun is reported as `bound` and need not reproduce. A differing
-file on an input that the oracle's `differs_when` tags name, or on which an
-oracle of the entry declares the value undefined (`undefined_on`: no unique
-answer, such as a repeated leading eigenvalue), is reported as `documented
-input`. Only `differs` and `removed`
+bound, so a rerun is reported as `bound`: its values need not reproduce, its shape (rows, cells,
+numbers, finiteness) must. A differing file on an input that the manifest declares
+undefined for this very oracle (`undefined_on`, or `undefined_when` meeting the input's tags in
+the oracle's own block) is reported as `documented input`; another oracle's declaration and a
+`differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
 fail. The bound is twice the manifest
 tolerance: that tolerance bounds each run's distance from the reference
 value, so two runs of an iterative or sampled oracle can be twice as far from
@@ -215,6 +215,57 @@ def entry_rules(path: str) -> tuple[tuple[float, float], str, set[str], set[str]
     undefined = {f for o in (e.get("oracles") or {}).values() if isinstance(o, dict)
                  for f in (o.get("undefined_on") or [])}
     return tol, mode, set(oe.get("differs_when") or []), undefined
+
+
+def documented_input(path: str) -> str:
+    """Why a changed reference output is excused as a documented input, or "": only the manifest's
+    own declaration for this oracle on this fixture and measure counts (`undefined_on`, or
+    `undefined_when` meeting the fixture's tags, in the oracle's own block): the judge does not
+    value-check that row, so no reference is lost. Another oracle's `undefined_on` does not excuse
+    this oracle's file (the judge reads this file for a row of its own), and a `differs_when`
+    convention difference is deterministic, so a rerun reproduces it."""
+    where = parse_path(path)
+    if not where:
+        return ""
+    oracle, fixture, key = where
+    oe = ((entries().get(key) or {}).get("oracles") or {}).get(oracle)
+    if not isinstance(oe, dict):
+        return ""
+    if fixture in (oe.get("undefined_on") or []):
+        return "undefined_on"
+    if fixture_tags(fixture) & set(oe.get("undefined_when") or []):
+        return "undefined_when"
+    return ""
+
+
+def bound_shape_ok(old: bytes, new: bytes, path: str) -> bool:
+    """A `ge` / `le` file need not reproduce its values, but it keeps its shape: the same header,
+    the same number of rows and cells, a number where there was a number, and finite where it was
+    finite."""
+    a, b = _rows(old, path), _rows(new, path)
+    if a is None or b is None or len(a) != len(b) or a[:1] != b[:1]:
+        return False
+    for ra, rb in zip(a[1:], b[1:]):
+        if len(ra) != len(rb):
+            return False
+        for x, y in zip(ra, rb):
+            ux, uy = x.split(), y.split()
+            if len(ux) != len(uy):
+                return False
+            for u, v in zip(ux, uy):
+                fu, fv = _num(u), _num(v)
+                if (fu is None) != (fv is None) or (fu is None and u != v):
+                    return False
+                if fu is not None and math.isfinite(fu) != math.isfinite(fv):
+                    return False
+    return True
+
+
+def _num(c: str) -> float | None:
+    try:
+        return float(c)
+    except ValueError:
+        return None
 
 
 def groups() -> dict[str, list[Path]]:
@@ -493,7 +544,7 @@ def classify(path: str) -> str:
         return "identical"
     tol, mode, differs_when, undefined = entry_rules(path)
     if mode in ("ge", "le"):
-        return "bound"
+        return "bound" if bound_shape_ok(old.stdout, new, path) else "differs"
     a, b = _rows(old.stdout, path), _rows(new, path)
     if a is not None and b is not None and a[:1] == b[:1]:
         head, a, b = a[:1], a[1:], b[1:]
@@ -503,10 +554,7 @@ def classify(path: str) -> str:
             a, b = _canonical_partition(a), _canonical_partition(b)
         if _same(a, b, tol):
             return "within tolerance"
-    where = parse_path(path)
-    if where and (differs_when & fixture_tags(where[1]) or where[1] in undefined):
-        return "documented input"
-    return "differs"
+    return "documented input" if documented_input(path) else "differs"
 
 
 def changed_outputs() -> list[str]:

@@ -27,7 +27,7 @@ A numeric cell is within the tolerance when |a - b| <= tol or
 |a - b| <= tol * max(|a|, |b|) (NaN matches NaN, an infinity only itself); any
 other cell must be equal as text. Every cell outside it is listed with its
 file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
-documented input (`differs_when`, `undefined_on`), within the entry's own
+documented input (the oracle's own `undefined_on` / `undefined_when`), within the entry's own
 tolerance (an iterative or sampled oracle; twice the manifest tolerance, the
 bound two runs within it of the reference can be apart), a tool version that
 moved, or unexplained. Exit 1 when a cell is unexplained, a reference file is
@@ -229,9 +229,8 @@ def cause_small(path: str, versions_moved: set[str], outside: list) -> str:
     tol, mode, differs_when, undefined = oracle_jobs.entry_rules(golden_rel(path))
     if mode in ("ge", "le"):
         return f"bound: compare {mode} (a heuristic's value; one-sided)"
-    where = oracle_jobs.parse_path(golden_rel(path))
-    if where and (differs_when & oracle_jobs.fixture_tags(where[1]) or where[1] in undefined):
-        return "documented input (differs_when / undefined_on)"
+    if oracle_jobs.documented_input(golden_rel(path)):
+        return "documented input (the oracle's own undefined_on / undefined_when)"
     within = True
     for _, a, b in outside:
         x, y = as_float(a), as_float(b)
@@ -317,9 +316,8 @@ def cause_sized(oracle: str, fixture: str, entry: str, versions_moved: set[str],
     if mode in ("ge", "le"):
         return f"bound: compare {mode} (a heuristic's value; one-sided)"
     tags = sized_tags(fixture)
-    if (fixture in (oe.get("differs_on") or []) or fixture in (oe.get("undefined_on") or [])
-            or tags & set(oe.get("differs_when") or []) or tags & set(oe.get("undefined_when") or [])):
-        return "documented input (differs_when / differs_on / undefined_on: no unique answer)"
+    if fixture in (oe.get("undefined_on") or []) or tags & set(oe.get("undefined_when") or []):
+        return "documented input (the oracle's own undefined_on / undefined_when: no unique answer)"
     tt = oe.get("tolerance") or e.get("tolerance") or {}
     tol = (max(2 * float(tt.get("abs", 0)), 1e-9), max(2 * float(tt.get("rel", 0)), 1e-9))
     within = all(
