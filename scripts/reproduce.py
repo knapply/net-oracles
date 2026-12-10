@@ -31,7 +31,8 @@ documented input (the oracle's own `undefined_on` / `undefined_when`), within th
 tolerance (an iterative or sampled oracle; twice the manifest tolerance, the
 bound two runs within it of the reference can be apart), a tool version that
 moved, or unexplained. Exit 1 when a cell is unexplained, a reference file is
-missing from the candidate, or a regenerated file has another shape.
+missing from the candidate, a regenerated file has another shape, or a reference file was not
+written on the run with no recorded reason.
 
 A reference file the regeneration did not write, or a sized value it did not
 compute, is listed with its reason: written by a script kept with candidate
@@ -531,13 +532,13 @@ def main(argv=None) -> int:
         L.append("")
     if moved:
         L += ["Tool versions that moved:", ""] + [f"- {o}: {vr[o]} -> {vn[o]}" for o in sorted(moved)] + [""]
+    unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
     if not_regen:
         L += ["Not regenerated (reference files the regeneration did not write):", "",
               "| tier | oracle | area | reason | files | cells |", "|---|---|---|---|---|---|"]
         L += [f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {v['files']} | {v['cells']} |"
               for k, v in sorted(not_regen.items())]
         L.append("")
-        unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
         if unwritten:
             L += ["Not written on this run, with no recorded reason (first 40):", ""]
             L += [f"- `{p}`" for p in unwritten[:40]] + [""]
@@ -568,7 +569,7 @@ def main(argv=None) -> int:
             fh.write(text)
     if a.report:
         a.report.write_text(json.dumps(rep, indent=1, default=str) + "\n")
-    return 1 if (unexplained or shape or missing) else 0
+    return 1 if (unexplained or shape or missing or unwritten) else 0
 
 
 if __name__ == "__main__":

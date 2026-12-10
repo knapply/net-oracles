@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Reference outputs that no script writes any more.
+
+    python3 scripts/golden_audit.py orphans            # fail on a golden no manifest row reads, unless allowed
+    python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
+    python3 scripts/golden_audit.py unwritten FILE...  # after a full run: fail on a read golden no script wrote
+
+An orphan is a file harness/golden/ORACLE/FIXTURE/KEY.ext of an (oracle, measure) the manifest does
+not list (the measure is gone or renamed, or the oracle left it), or of a fixture that no longer
+exists. Nothing is packed for judging from it, yet it ships in the pack. Existing orphans are
+recorded, one line each with its reason, in harness/golden_orphans.tsv; the owner decides whether to
+delete them. A new orphan, and a line of the list that is no longer an orphan, fail `orphans`.
+
+`unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
+and fails on every committed reference output that a manifest row reads, that no script wrote and
+that no recorded reason covers (kept with the candidates, declined on purpose, or no longer asked for
+by the manifest: scripts/reproduce.py). Without it a script that stops writing a file leaves the old
+bytes to pass for the reference.
+"""
+from __future__ import annotations
+
+import difflib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ALLOW = "harness/golden_orphans.tsv"
+EXT = re.compile(r"\.(csv|tsv|json)(\.gz)?$")
+HEADER = "path\tkind\treason"
+
+
+def read_pairs(entries: dict) -> set[tuple[str, str]]:
+    """(oracle, golden name) of every file a manifest row reads: an oracle key `a/b` reads the
+    files of entry b."""
+    out = set()
+    for key, e in entries.items():
+        for o in ((e or {}).get("oracles") or {}):
+            base, other = o.split("/", 1) if "/" in o else (o, key)
+            out.add((base, other))
+    return out
+
+
+def golden_files(root: Path) -> list[tuple[str, str, str, str]]:
+    """(path, oracle, fixture, golden name) of every reference output under harness/golden."""
+    out = []
+    base = root / "harness" / "golden"
+    for p in sorted(base.glob("*/*/*")):
+        if p.is_file() and p.name != "VERSION" and "/.hashes/" not in p.as_posix():
+            out.append((p.relative_to(root).as_posix(), p.parent.parent.name, p.parent.name,
+                        EXT.sub("", p.name)))
+    return out
+
+
+def orphans(root: Path, entries: dict, fixtures: set[str]) -> list[tuple[str, str, str]]:
+    """[(path, kind, reason)] of the reference outputs no manifest row reads."""
+    read = read_pairs(entries)
+    out = []
+    for path, oracle, fixture, name in golden_files(root):
+        if fixture not in fixtures:
+            out.append((path, "removed fixture", f"the fixture {fixture} no longer exists"))
+        elif (oracle, name) in read:
+            continue
+        elif name not in entries:
+            near = difflib.get_close_matches(name, list(entries), n=1, cutoff=0.8)
+            if near:
+                out.append((path, "renamed measure",
+                            f"no measure {name} (likely renamed to {near[0]}), so {oracle} reads nothing here"))
+            else:
+                out.append((path, "removed measure", f"no measure {name} in the manifest"))
+        else:
+            now = ", ".join(sorted(entries[name].get("oracles") or {}))
+            out.append((path, "oracle left the measure",
+                        f"{name} no longer lists {oracle} as an oracle (now: {now})"))
+    return sorted(out)
+
+
+def load_allow(path: Path) -> dict[str, tuple[str, str]]:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#") and line != HEADER:
+                p, kind, reason = (line.split("\t") + ["", ""])[:3]
+                out[p] = (kind, reason)
+    return out
+
+
+def check(root: Path, entries: dict, fixtures: set[str], allow: dict) -> list[str]:
+    found = {p: (k, r) for p, k, r in orphans(root, entries, fixtures)}
+    problems = [f"{p}: orphan ({k}: {r}); not in {ALLOW}" for p, (k, r) in sorted(found.items())
+                if p not in allow]
+    problems += [f"{p}: listed in {ALLOW} but it is "
+                 + ("not an orphan any more" if (root / p).exists() else "gone")
+                 + "; remove the line" for p in sorted(allow) if p not in found]
+    return problems
+
+
+def unwritten(root: Path, entries: dict, fixtures: set[str], written: set[str],
+              excused=lambda path: "") -> list[str]:
+    """Reference outputs that a manifest row reads and no script wrote in the run; `excused(path)`
+    returns a reason for those that may stay unwritten."""
+    orph = {p for p, _, _ in orphans(root, entries, fixtures)}
+    return [p for p, *_ in golden_files(root)
+            if p not in orph and p not in written and not excused(p)]
+
+
+def _live():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import oracle_jobs
+    fx = {d.name for sub in ("fixtures", "fixtures-extra") for d in (ROOT / "harness" / sub).glob("*")
+          if (d / "meta.json").exists()}
+    return oracle_jobs, oracle_jobs.entries(), fx
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[0] if argv else ""
+    oj, entries, fixtures = _live()
+    if not entries:
+        print("no manifest entries (PyYAML missing?)", file=sys.stderr)
+        return 2
+    if cmd == "list":
+        print("# Committed reference outputs that no manifest row reads (scripts/golden_audit.py).")
+        print("# Not reviewed by the owner: delete the file and its line, or fix the manifest.")
+        print(HEADER)
+        for p, k, r in orphans(ROOT, entries, fixtures):
+            print(f"{p}\t{k}\t{r}")
+        return 0
+    if cmd == "orphans":
+        bad = check(ROOT, entries, fixtures, load_allow(ROOT / ALLOW))
+        for b in bad:
+            print(b)
+        print(f"{len(load_allow(ROOT / ALLOW))} allowed orphans, {len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "unwritten":
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import reproduce
+        written = {x.strip() for f in argv[1:] for x in Path(f).read_text().splitlines() if x.strip()}
+        areas = oj.entry_areas()
+
+        def excused(path: str) -> str:
+            where = oj.parse_path(path)
+            if not where:
+                return "not a reference output"
+            oracle, fixture, key = where
+            if (oracle, areas.get(key)) in reproduce.KEPT_WITH_CANDIDATES:
+                return "kept with the candidates"
+            rel = path.removeprefix("harness/")
+            if any(rel.startswith(p) for p in reproduce.DECLINED):
+                return "declined on purpose"
+            return "the manifest does not ask for it" if reproduce.manifest_drop(
+                "small", oracle, fixture, key) else ""
+        bad = unwritten(ROOT, entries, fixtures, written, excused)
+        for p in bad:
+            print(f"{p}: read by a manifest row, written by no script of the run")
+        print(f"{len(written)} files written, {len(bad)} reference outputs not written")
+        return 1 if bad else 0
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
