@@ -1,8 +1,10 @@
 {
- "inputs": "2b12b0d4e36349cbd360f119392f056b46a9775e3d3d5323cb3176155792a5b4",
+ "inputs": "6eb6612148988f8589bb5871c130c0ee0cdb305ed23e56859cd9003648d6dc76",
  "oracles": [
   "blockmodeling",
-  "signnet",
-  "sna"
+  "egor",
+  "igraph",
+  "netrankr",
+  "rsiena"
  ]
 }

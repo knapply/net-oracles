@@ -1,9 +1,6 @@
 {
- "inputs": "139453a086d0e14fc9f4652a6eaba816d298bb7236890a05fbca93d0f01d29b6",
+ "inputs": "b89c4ee6426d3ccf6ad1221830f58c1c07dabd90ad30251c0025d8f28bc0582a",
  "oracles": [
-  "definition",
-  "nauty",
-  "published",
   "signnet"
  ]
 }
