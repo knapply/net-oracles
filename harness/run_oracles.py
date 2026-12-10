@@ -194,7 +194,16 @@ def run(script: Path, force: bool) -> tuple[str, str, str]:
         return script.name, "unchanged", ""
     before = versions()
     t0 = time.monotonic()
-    p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True)
+    # A script that does not end must not hold its job for hours: after this many
+    # minutes it is stopped and reported as FAILED (its outputs stay as they were).
+    limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
+    try:
+        p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True,
+                           timeout=limit)
+    except subprocess.TimeoutExpired as exc:
+        secs = time.monotonic() - t0
+        got = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
+        return script.name, f"FAILED ({secs:.0f}s)", (got or "") + f"\nstopped: no end after {limit / 60:.0f} min"
     secs = time.monotonic() - t0
     out = (p.stdout + p.stderr).rstrip()
     if p.returncode < 0:

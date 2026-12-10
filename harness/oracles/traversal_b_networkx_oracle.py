@@ -15,7 +15,7 @@ import networkx as nx
 from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
+from common import (applies, declared_skip, fixture_names, load_area, load_fixture,  # noqa: E402
                     write_values, write_version)
 
 ORACLE = "networkx"
@@ -184,7 +184,7 @@ def main():
             continue
         for name in fixture_names():
             fx = load_fixture(name)
-            if not applies(spec, fx):
+            if not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
                 continue
             write_values(ORACLE, name, variant, compute(spec, fx))
     write_version(ORACLE, f"networkx {nx.__version__}")

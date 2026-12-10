@@ -254,6 +254,13 @@ def declared_undefined(spec: dict, oracle: str, fx: Fixture) -> bool:
     return fx.name in (o.get("undefined_on") or []) or bool(tags & set(o.get("undefined_when") or []))
 
 
+def declared_skip(spec: dict, oracle: str, fx: Fixture) -> bool:
+    """`declared_undefined`, for the real small networks only: a pair the manifest declares
+    undefined is not run on them (the computation can fail or not end), while the goldens
+    of the older fixtures stay as they are."""
+    return fx.name.startswith("real_small_") and declared_undefined(spec, oracle, fx)
+
+
 def drop_zero_strength(fx: Fixture) -> Fixture:
     """`fx` without its edges of weight 0. A weight read as the strength of a tie gives the
     length 1 / w, which is +infinity at w = 0 (IEEE division; the measures are then the limit

@@ -452,12 +452,15 @@ fast_greedy_weighted:
       reason: >-
         Tied mergers as for fast_greedy; and self-loops, which igraph drops
         (one node with a loop: igraph -1, the candidate 0).
-      undefined_on: [uniform_weights, weighted_und]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, uniform_weights, weighted_und]
       undefined_reason: >-
-        the weighted greedy path has tied mergers on these fixtures (verified
-        in exact arithmetic), which igraph breaks by its own order (the oracle
-        script skips these fixtures; on other graphs the tag declarations
-        apply)
+        the weighted greedy path has tied mergers on these fixtures (verified in exact
+        arithmetic), which igraph breaks by its own order (the oracle script skips these
+        fixtures; on other graphs the tag declarations apply). bea_use71 has one arc of
+        weight -156 and senate_month has 836 negative edges: negative weights. igraph's
+        modularity and its community algorithms that maximize it refuse a network with a
+        negative weight ('Weights must not be negative' / 'Negative weight in weight
+        vector'): the modularity of a signed network is not defined by this formula.
 
 fast_greedy_resolution:
   params: {fn: fast_greedy, resolution: 0.5, weighted: false}

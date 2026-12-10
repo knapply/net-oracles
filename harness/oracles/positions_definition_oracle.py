@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (GOLDEN, applies, fixture_names, load_fixture, load_manifest,
+from common import (GOLDEN, applies, declared_skip, fixture_names, load_fixture, load_manifest,
                     write_values)  # noqa: E402
 
 ORACLE = "definition"
@@ -295,7 +295,7 @@ def main() -> None:
             e = spec["params"]
             if e["fn"] not in FUNCTIONS:
                 continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
                 continue
             fn = e["fn"]
             if fn in ("constraint", "effective_size", "efficiency"):

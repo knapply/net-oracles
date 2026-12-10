@@ -43,6 +43,13 @@ nx_k_clique_communities:
   oracles:
     definition:
       call: "unions of maximal cliques of at least 3 nodes chained by sharing 2 nodes, cliques enumerated by growth"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (71 nodes; 94% of all pairs are tied) and state_migration (52 nodes, every pair
+        tied: a complete graph): the definition enumerates every clique, not only the maximal
+        ones, and compares the maximal cliques of size k or more in pairs. A complete graph
+        on 52 nodes has 2^52 cliques, and bea_use71 is nearly as dense: the enumeration used
+        up 3 GB of memory without finishing in a measured run.
     networkx:
       call: "nx.community.k_clique_communities(G, 3) on the simple undirected graph"
 

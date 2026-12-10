@@ -33,7 +33,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_fixture, load_manifest,
+from common import (applies, declared_skip, fixture_names, load_fixture, load_manifest,
                     write_values, write_version)  # noqa: E402
 
 ORACLE = "networkx"
@@ -83,7 +83,7 @@ def main() -> None:
             e = spec["params"]
             if e["fn"] not in FUNCTIONS:
                 continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
                 continue
             write_values(ORACLE, name, variant, compute(e["fn"], fx, e["weighted"]))
             count += 1

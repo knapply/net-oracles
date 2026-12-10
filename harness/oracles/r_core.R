@@ -12,6 +12,7 @@ suppressPackageStartupMessages({
 
 root <- normalizePath(".")
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
+source(file.path(root, "oracles", "r_lib", "declared.R"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "core.yaml"))
 
@@ -105,14 +106,14 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   for (variant in names(manifest)) {
     spec <- manifest[[variant]]
     if (!applies(spec, meta)) next
-    if ("igraph" %in% names(spec$oracles)) {
+    if ("igraph" %in% names(spec$oracles) && !declared_skip(spec, "igraph", name)) {
       v <- igraph_values(variant, g, meta)
       if (!is.null(v)) {
         write_values("igraph", name, variant, v)
         counts[["igraph"]] <- counts[["igraph"]] + 1L
       }
     }
-    if ("sna" %in% names(spec$oracles) && meta$n > 0) {
+    if ("sna" %in% names(spec$oracles) && meta$n > 0 && !declared_skip(spec, "sna", name)) {
       v <- sna_values(variant, m, meta)
       if (!is.null(v)) {
         write_values("sna", name, variant, v)

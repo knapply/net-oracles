@@ -46,7 +46,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,
+from common import (DEFINITION_VERSION, applies, declared_skip, fixture_names, load_area,
                     load_fixture, write_values, write_version)  # noqa: E402
 from spatial_points import EARTH_RADIUS_M, partition, points  # noqa: E402
 
@@ -319,7 +319,7 @@ def main() -> int:
         if fx.n > MAX_NODES:
             continue
         for variant, spec in entries.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
                 continue
             values = evaluate(fx, spec["params"])
             write_values(ORACLE, name, variant, values)

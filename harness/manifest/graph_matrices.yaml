@@ -224,11 +224,15 @@ gm_fiedler_vector_normalized:
       reason: >-
         For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative.
-      undefined_on: [gnp_dir_dense, gnp_und_dense, real_weights_dir, weighted_dir]
+      undefined_on: [gnp_dir_dense, gnp_und_dense, real_small_bea_use71, real_small_senate_month,
+                     real_weights_dir, weighted_dir]
       undefined_reason: >-
-        NetworkX's tracemin_pcg iteration for the normalized Laplacian does
-        not converge on these graphs and, having no iteration cap, never
-        returns.
+        NetworkX's tracemin_pcg iteration for the normalized Laplacian does not converge on
+        these graphs and, having no iteration cap, never returns. bea_use71 has one arc of
+        weight -156 and senate_month has 836 negative edges. nx.fiedler_vector reads the
+        weights, so the weighted degrees are not all positive and the normalized Laplacian
+        is not positive semidefinite; the TraceMIN iteration, which has no iteration cap,
+        did not return within 280 s in a measured run.
       differs_when: [two_nodes]
 
 gm_aperiodic:

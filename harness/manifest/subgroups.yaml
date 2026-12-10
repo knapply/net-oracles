@@ -302,6 +302,13 @@ modularity_weighted:
         Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN.
     igraph:
       call: "igraph::modularity(g, blocks, weights = E(g)$weight)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71 has one arc of weight -156 and senate_month has 836 negative edges:
+        negative weights. igraph's modularity and its community algorithms that maximize it
+        refuse a network with a negative weight ('Weights must not be negative' / 'Negative
+        weight in weight vector'): the modularity of a signed network is not defined by this
+        formula.
     pyigraph:
       call: "python-igraph: [g.modularity(blocks, weights=w, resolution=1.0, directed=True)],"
     networkit:
@@ -430,6 +437,13 @@ louvain_quality_weighted:
         modularity is 0 / 0: the candidate NaN, the tools 0).
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = E(g)$weight), weights = E(g)$weight)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71 has one arc of weight -156 and senate_month has 836 negative edges:
+        negative weights. igraph's modularity and its community algorithms that maximize it
+        refuse a network with a negative weight ('Weights must not be negative' / 'Negative
+        weight in weight vector'): the modularity of a signed network is not defined by this
+        formula.
       differs_when: [directed, undirected]
       reason: >-
         Two different randomized procedures: the mean modularity over the
