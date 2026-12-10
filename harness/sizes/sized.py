@@ -296,6 +296,16 @@ def record(vals: list) -> dict:
     return {"summary": summarize(vals)}
 
 
+def graph_digest(n, directed, weighted, edges_csv):
+    """sha256 of the graph a fixture holds: its node count, direction and weights, and the bytes of
+    its edges.csv (the edge rows in the order the reader made them). A source file read by another
+    reader (node numbering, edge order, weights, a mis-parse that keeps the counts) is another graph
+    with another digest."""
+    h = hashlib.sha256(f"sized graph 1\n{int(n)} {int(bool(directed))} {int(bool(weighted))}\n".encode())
+    h.update(edges_csv)
+    return h.hexdigest()
+
+
 def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: dict,
                root: Path | None = None, source_sha256: str | None = None) -> Path:
     """`source_sha256`: for a real network, the sha256 of the pinned source file the values were

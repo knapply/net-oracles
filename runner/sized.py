@@ -16,7 +16,9 @@ commit, the fixtures of one tier and what judging them needs, at their harness/ 
 A fixture is admitted when it is generated (its meta.json `source` names the generator) or when
 it is a real network tied to a pin (real_problems): its meta.json names a source of
 sources.lock.json (`pinned_source`), the raw file it was built from (source.raw) has the pinned
-sha256 and size, the fixture's own counts and direction are the pin's, and every golden pack of
+sha256 and size, the fixture's own counts and direction are the pin's, its edges.csv is the graph
+the pin records (graph_sha256: the digest of n, direction, weights and the edge rows as the reader
+made them), and every golden pack of
 the fixture records that same sha256 (`source_sha256`), so a value computed on a file the source
 has since republished is refused. Nothing else is admitted: a downloaded network without that
 tie, or with any difference from it, is refused (check_asset). A harness/ directory with
@@ -364,6 +366,16 @@ def asset_meta(d):
         return json.load(f)
 
 
+def graph_digest(n, directed, weighted, edges_csv):
+    """sha256 of the graph a fixture holds: its node count, direction and weights, and the bytes of
+    its edges.csv (the edge rows in the order the reader made them). A source file read by another
+    reader (node numbering, edge order, weights, a mis-parse that keeps the counts) is another graph
+    with another digest. Equal to the harness's (sizes/sized.py)."""
+    h = hashlib.sha256(f"sized graph 1\n{int(n)} {int(bool(directed))} {int(bool(weighted))}\n".encode())
+    h.update(edges_csv)
+    return h.hexdigest()
+
+
 def _data_rows(path):
     with open(path, "rb") as f:
         return max(0, sum(1 for _ in f) - 1)
@@ -399,6 +411,19 @@ def real_problems(d, name, fm, lock):
     edges = os.path.join(d, FIXTURES, name, "edges.csv")
     if os.path.isfile(edges) and _data_rows(edges) != pin.get("m"):
         out.append(f"{name}: edges.csv has {_data_rows(edges)} edge rows, the pin has {pin.get('m')}")
+    # The graph the reader made of the pinned file, not only the file: a pin that records it
+    # (graph_sha256; assets cut before it was recorded carry none) must be met by edges.csv, and
+    # meta.json must name it.
+    if pin.get("graph_sha256"):
+        if fm.get("graph_sha256") != pin["graph_sha256"]:
+            out.append(f"{name}: meta.json graph_sha256 {fm.get('graph_sha256')!r} is not the pin's "
+                       f"{pin['graph_sha256']}")
+        if os.path.isfile(edges):
+            with open(edges, "rb") as fh:
+                have = graph_digest(pin.get("n"), pin.get("directed"), pin.get("weighted"), fh.read())
+            if have != pin["graph_sha256"]:
+                out.append(f"{name}: edges.csv makes the graph {have}, not the pin's graph_sha256 "
+                           f"{pin['graph_sha256']} (another reading of the same source file)")
     gdir = os.path.join(d, GOLDEN)
     for oracle in sorted(os.listdir(gdir)):
         pack = os.path.join(gdir, oracle, name + ".json.gz")

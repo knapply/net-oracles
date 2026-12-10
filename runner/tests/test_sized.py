@@ -120,14 +120,20 @@ class RealNetworks(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.d = os.path.join(self.tmp, "asset")
         self.rows = [(i, (i + 1) % 6) for i in range(6)]
+        graph = sized.graph_digest(6, False, False, self.edges_csv(self.rows))
         self.pin = {"sha256": _sha(RAW), "bytes": len(RAW), "n": 6, "m": 6, "directed": False,
-                    "weighted": False, "url": "https://example.invalid/f.txt", "licence": "public domain"}
+                    "weighted": False, "url": "https://example.invalid/f.txt", "licence": "public domain",
+                    "graph_sha256": graph}
         self.meta = {"n": 6, "m": 6, "directed": False, "weighted": False, "tags": ["size_mid"],
                      "source": "a network (https://example.invalid/f.txt); licence: public domain",
                      "size": "mid", "spec": "v1:" + _sha(RAW), "licence": "public domain",
                      "url": "https://example.invalid/f.txt", "pinned_source": self.NAME,
-                     "source_sha256": _sha(RAW)}
+                     "source_sha256": _sha(RAW), "graph_sha256": graph}
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    @staticmethod
+    def edges_csv(rows):
+        return ("from,to\n" + "".join(f"{a},{b}\n" for a, b in rows)).encode()
 
     def build(self, lock=None, meta=None, raw=RAW, rows=None, pack_sha="same", licences=True, generated=True):
         d = self.d
@@ -222,6 +228,26 @@ class RealNetworks(unittest.TestCase):
     def test_edge_rows_disagree_with_the_pin(self):
         self.build(rows=self.rows[:-1])
         self.refused("edges.csv has 5 edge rows")
+
+    def test_graph_another_reader_made_of_the_same_file_is_refused(self):
+        # the same source file and counts, the nodes numbered the other way round: a reader change
+        self.build(rows=[(5 - a, 5 - b) for a, b in self.rows[::-1]])
+        self.refused("graph_sha256")
+
+    def test_edge_order_is_part_of_the_graph(self):
+        self.build(rows=self.rows[::-1])
+        self.refused("graph_sha256")
+
+    def test_meta_names_another_graph(self):
+        self.meta["graph_sha256"] = _sha(b"x")
+        self.build()
+        self.refused("meta.json graph_sha256")
+
+    def test_a_pin_of_an_earlier_asset_without_a_graph_digest_is_still_read(self):
+        del self.pin["graph_sha256"]
+        del self.meta["graph_sha256"]
+        self.build()
+        self.assertEqual(self.problems(), [])
 
     def test_tampered_file_in_the_asset(self):
         self.build()

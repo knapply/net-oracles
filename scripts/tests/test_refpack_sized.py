@@ -45,11 +45,25 @@ LOCK = {NAME: {"sha256": SHA, "bytes": len(RAW), "n": 3, "m": 3, "directed": Fal
                "url": "https://example.invalid/adjacency.txt", "licence": "public domain (stand-in)"}}
 
 
+def _graph_pin():
+    """The digest of the graph the harness's reader makes of RAW (what a lock entry records)."""
+    sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+    import fetch
+    import gen
+    with tempfile.TemporaryDirectory() as t:
+        s = {"id": "v1", "name": NAME, "tier": "mid", "kind": "census_adjacency", "url": "u",
+             "description": "d", "licence": "l", "cite": "c"}
+        return fetch.write_real(s, RAW, SHA, Path(t), gen)[0]["graph_sha256"]
+
+
 def pack(sha):
     p = {"oracle": "igraph", "fixture": NAME, "version": "x", "entries": {}, "skipped": {}}
     if sha:
         p["source_sha256"] = sha
     return gzip.compress(json.dumps(p).encode(), mtime=0)
+
+
+LOCK[NAME]["graph_sha256"] = _graph_pin()
 
 
 def harness_tree(pack_sha=SHA, lock=LOCK):
@@ -136,6 +150,22 @@ class RealSized(unittest.TestCase):
         self.tree = harness_tree(lock={NAME: dict(LOCK[NAME], m=4)})
         res, _files = self.build()
         self.assertIn("parses to", res["excluded_real"][NAME])
+
+    def test_a_graph_other_than_the_pinned_one_is_left_out(self):
+        # a reader that numbers the nodes or orders the edges differently makes another graph of the
+        # same file: the pin's graph digest is not met
+        self.put()
+        self.tree = harness_tree(lock={NAME: dict(LOCK[NAME], graph_sha256=hashlib.sha256(b"x").hexdigest())})
+        res, files = self.build()
+        self.assertEqual(res["real_fixtures"], [])
+        self.assertIn("graph_sha256", res["excluded_real"][NAME])
+        self.assertFalse([k for k in files if NAME in k])
+
+    def test_a_pin_without_a_graph_digest_is_left_out(self):
+        self.put()
+        self.tree = harness_tree(lock={NAME: {k: v for k, v in LOCK[NAME].items() if k != "graph_sha256"}})
+        res, _files = self.build()
+        self.assertIn("graph_sha256", res["excluded_real"][NAME])
 
     def test_without_sources_nothing_real_is_built(self):
         self.put()
