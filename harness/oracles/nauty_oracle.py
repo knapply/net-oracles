@@ -51,7 +51,7 @@ def main() -> None:
         if "multi_edges" in fx.tags or fx.n == 0:
             continue
         for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or fx.name in (spec["oracles"][ORACLE].get("undefined_on") or []):
                 continue
             if variant == "automorphic_equivalence":
                 _, _, _, orbits, _ = pynauty.autgrp(graph(fx, False))

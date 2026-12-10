@@ -42,6 +42,17 @@ automorphism_order:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring)): generators; PermutationGroup(generators).order() (sympy, exact)"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs"
     networkx:
@@ -64,6 +75,17 @@ automorphism_orbits:
       call: "orbits: the nodes c with an automorphism v -> c, by backtracking (automorphisms_definition_oracle.py)"
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only"
     networkx:
@@ -85,6 +107,17 @@ automorphism_count:
       call: "as automorphism_order: |Aut| from the definition (automorphisms_definition_oracle.py)"
     nauty:
       call: "as automorphism_order: sympy order of the pynauty generators"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "as automorphism_order: igraph::count_automorphisms(g, colors)$group_size"
     networkx:
@@ -111,6 +144,13 @@ automorphism_order_colored:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring)): generators; PermutationGroup(generators).order() (sympy, exact), vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, vertex colours v % 2"
     networkx:
@@ -138,6 +178,13 @@ automorphism_orbits_colored:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, vertex colours v % 2"
     networkx:
@@ -164,6 +211,13 @@ automorphism_count_colored:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "as automorphism_order_colored: sympy order of the pynauty generators, vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "as automorphism_order_colored: igraph::count_automorphisms(g, colors)$group_size, vertex colours v % 2"
     networkx:
@@ -270,6 +324,17 @@ automorphism_generators:
       call: "|Aut| from the definition: the candidate's generators are accepted when each is an automorphism, their orbits are the candidate's orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
     nauty:
       call: "as automorphism_order: PermutationGroup(generators).order() on the pynauty generators"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "as automorphism_order: igraph::count_automorphisms(g)$group_size"
     networkx:
@@ -291,6 +356,17 @@ canonical_relabelings:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected (automorphisms_definition_oracle.py)"
     nauty:
       call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours)"
     networkx:
@@ -305,6 +381,17 @@ canonical_pairs:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking (automorphisms_definition_oracle.py)"
     nauty:
       call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)]"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)]"
     networkx:
@@ -324,6 +411,13 @@ canonical_relabelings_colored:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected with node colours v % 2 (automorphisms_definition_oracle.py)"
     nauty:
       call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order, vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours), vertex colours v % 2"
     networkx:
@@ -338,6 +432,13 @@ canonical_pairs_colored:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking with node colours v % 2 (automorphisms_definition_oracle.py)"
     nauty:
       call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)], vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], vertex colours v % 2"
     networkx:

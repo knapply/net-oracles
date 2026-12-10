@@ -38,8 +38,14 @@ vf2pp_iso:
     nauty:
       call: pynauty.autgrp group order when the network is isomorphic to its node-reversed copy,
         capped at 5000
-      undefined_reason: 'nauty graphs are simple: parallel edges (edge multiplicities, which the
-        candidate and the definition oracle respect) cannot be represented.'
+      undefined_on: [real_small_glottolog_chibchan]
+      undefined_reason: >-
+        nauty graphs are simple: parallel edges (edge multiplicities, which the candidate
+        and the definition oracle respect) cannot be represented. glottolog_chibchan: a tree
+        whose nodes have many leaf children (59 nodes), so its automorphism group is the
+        product of the factorials of the numbers of interchangeable leaves, far too large to
+        enumerate. pynauty's search with the exact group order (sympy) or the canonical
+        labelling did not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
 

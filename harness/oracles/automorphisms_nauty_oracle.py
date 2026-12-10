@@ -113,7 +113,7 @@ def main() -> None:
         if fx.n == 0:
             continue
         for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or fx.name in (spec["oracles"][ORACLE].get("undefined_on") or []):
                 continue
             if fx.directed and spec["params"].get("edges") == "multiplicity":
                 continue  # pynauty does not return on these (undefined_when: directed)
