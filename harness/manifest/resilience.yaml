@@ -61,12 +61,15 @@ kpp_distance_fragmentation_single_weighted:
   oracles:
     definition:
       call: "eq. 9 with weights as path lengths (Floyd-Warshall in exact arithmetic)"
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         bea_use71, state_migration: zero weights taken as path lengths put two distinct
         nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
         every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
-        undefined.
+        undefined. activsg200: 200 nodes. The measure removes each node in turn and
+        recomputes all distances by Floyd-Warshall in exact rational arithmetic (200 runs of
+        8 million additions on fractions with growing denominators); it did not finish
+        within 300 s in a measured run, so it is not computed here.
     keyplayer:
       call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
       differs_on: [real_weights_und, uniform_weights]

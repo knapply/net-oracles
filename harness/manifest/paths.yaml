@@ -538,13 +538,18 @@ paths_count_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "len(list(nx.all_shortest_paths(G, 0, t, weight = 'weight'))) for every t"
-      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
+        length edges between the same nodes form cycles of length 0, so a shortest path can
+        be extended by a loop of length 0 and the shortest paths between two nodes are not
+        finite in number; listing or counting them (all simple paths of minimal length) did
+        not finish within 60 s.
 
 paths_all_shortest_unweighted:
   params: {fn: paths_all_shortest}
@@ -566,20 +571,30 @@ paths_all_shortest_weighted:
   oracles:
     definition:
       call: "every path from 0 to n - 1 along predecessor arcs of the exact rational distances"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
+        length edges between the same nodes form cycles of length 0, so a shortest path can
+        be extended by a loop of length 0 and the shortest paths between two nodes are not
+        finite in number; listing or counting them (all simple paths of minimal length) did
+        not finish within 60 s.
     networkx:
       call: "list(nx.all_shortest_paths(G, 0, n - 1, weight = 'weight'))"
-      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
+        length edges between the same nodes form cycles of length 0, so a shortest path can
+        be extended by a loop of length 0 and the shortest paths between two nodes are not
+        finite in number; listing or counting them (all simple paths of minimal length) did
+        not finish within 60 s.
 
 paths_k_shortest_unweighted:
   params: {fn: paths_k_shortest, k: 10}
