@@ -130,7 +130,7 @@ def main() -> None:
             o = v["oracles"].get(ORACLE)
             if o is None or not applies(v, fx):
                 continue
-            if set(fx.tags) & set(o.get("undefined_when", [])):
+            if set(fx.tags) & set(o.get("undefined_when", [])) or name in o.get("undefined_on", []):
                 continue
             write_values(ORACLE, name, variant, compute(fx, v["params"]))
             count += 1

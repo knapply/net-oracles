@@ -43,6 +43,8 @@ def multigraph(fx, weighted: bool, strength: bool = False):
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         w = fx.weights[i] if weighted else 1.0
+        if strength and w == 0:
+            continue  # length 1/0 = +infinity: no path uses the edge
         g.add_edge(a, b, weight=(1.0 / w if strength else w))
     return g
 
@@ -91,7 +93,11 @@ def edge_betweenness(fx, e):
                                         weight="weight" if e.get("weighted") else None)
     out = []
     seen = {}
-    for a, b in zip(fx.src, fx.tgt):
+    strength = e.get("weighted", False) and e.get("weights_as") == "strength"
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if strength and fx.weights[i] == 0:
+            out.append(0.0)         # length 1/0 = +infinity: on no path, so no shortest path uses it
+            continue
         # Multigraph keys number parallel edges in insertion order, and an
         # undirected key may be stored under either endpoint order.
         pair = (a, b) if fx.directed else (min(a, b), max(a, b))
@@ -155,7 +161,7 @@ def main() -> None:
     for name in fixture_names():
         fx = load_fixture(name)
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or fx.name in (v["oracles"][ORACLE].get("undefined_on") or []):
                 continue
             values = compute(fx, v["params"])
             if values is None:

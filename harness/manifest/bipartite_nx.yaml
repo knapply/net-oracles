@@ -185,9 +185,13 @@ maximal_extendability:
   oracles:
     definition:
       call: "largest k such that every matching of k edges of the double cover lies in a perfect matching (enumeration, covers of at most 20 nodes); -1 if disconnected, without a perfect matching, or k = 0"
-      undefined_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
-        multi_loops_und, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
-        weighted_und]
+      undefined_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
+                     les_miserables, multi_loops_und, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: enumeration runs on double covers of at most 20 nodes
     networkx:
       call: "nx.bipartite.maximal_extendability(cover2(G)) (-1 where it raises)"

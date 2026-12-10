@@ -35,7 +35,8 @@ def lengths(fx, e):
         if not e.get("weighted"):
             out.append(Fraction(1))
         elif e.get("weights_as", "distance") == "strength":
-            out.append(1 / Fraction(fx.weights[i]))
+            # a zero strength has length 1/0 = +infinity: no path uses the edge (None)
+            out.append(1 / Fraction(fx.weights[i]) if fx.weights[i] != 0 else None)
         else:
             out.append(Fraction(fx.weights[i]))
     return out
@@ -66,6 +67,8 @@ def arcs_of(fx, e):
     mode = e.get("mode", "out")
     out = []
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if lens[i] is None:
+            continue
         if not fx.directed or mode == "all":
             out += [(a, b, lens[i]), (b, a, lens[i])]
         elif mode == "out":

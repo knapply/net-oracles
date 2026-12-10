@@ -61,6 +61,12 @@ kpp_distance_fragmentation_single_weighted:
   oracles:
     definition:
       call: "eq. 9 with weights as path lengths (Floyd-Warshall in exact arithmetic)"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, state_migration: zero weights taken as path lengths put two distinct
+        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
+        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
+        undefined.
     keyplayer:
       call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
       differs_on: [real_weights_und, uniform_weights]
@@ -108,6 +114,12 @@ kpp_distance_reach_single_weighted:
   oracles:
     definition:
       call: "eq. 14 with weights as path lengths"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, state_migration: zero weights taken as path lengths put two distinct
+        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
+        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
+        undefined.
     keyplayer:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
       differs_on: [real_weights_dir, real_weights_und, uniform_weights]
@@ -136,7 +148,11 @@ kpp_fragmentation_optimum_k2:
     definition:
       call: "maximum of F(G - S) over every pair S"
       undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
-                     real_weights_dir, real_weights_und]
+                     real_weights_dir, real_weights_und, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
 
 kpp_distance_fragmentation_optimum_k2:
@@ -147,7 +163,11 @@ kpp_distance_fragmentation_optimum_k2:
     definition:
       call: "maximum of DF(G - S) over every pair S"
       undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
-                     real_weights_dir, real_weights_und]
+                     real_weights_dir, real_weights_und, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     keyplayer:
       call: "maximum over every pair S of keyplayer::fragment(adjacency, S, binary = TRUE)"
@@ -177,6 +197,12 @@ kpp_m_reach_optimum_k3:
   oracles:
     definition:
       call: "maximum over every set of three nodes of the number of non-members adjacent to the set"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure
+        is an exhaustive search (its cost grows exponentially or with a high power of the
+        size), and it did not finish within 90 s in a measured run on these networks, so it
+        is not computed here.
     keyplayer:
       call: "maximum over every set S of three nodes of keyplayer::kpcent(adjacency, S, 'mreach.degree', M = 1, method = 'min', binary = TRUE, cmode = 'outdegree')"
       undefined_on: [pair, single_node]
@@ -262,10 +288,37 @@ group_closeness_weighted:
   oracles:
     definition:
       call: "as group_closeness with weights as path lengths"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.group_closeness_centrality(G (reversed if directed), C, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkit:
       call: "nk.centrality.GroupCloseness(G_weighted, k = 3).scoreOfGroup(S)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 group_betweenness:
   params: {fn: group, measure: betweenness, normalized: true}
@@ -305,6 +358,15 @@ group_betweenness_weighted:
   oracles:
     definition:
       call: "as group_betweenness_raw with weights as path lengths, in exact arithmetic"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.group_betweenness_centrality(G, C, normalized = False, weight = 'weight')"
       differs_when: [multi_edges, fractional_weights]
@@ -316,14 +378,20 @@ group_betweenness_weighted:
         weights scaled by 1e6 give 6: a NetworkX defect,
         docs/drafts/correctness_findings.md). The definition oracle, in exact
         arithmetic, agrees with the candidate.
-      undefined_on: [real_weights_dir, real_weights_und]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und]
       undefined_reason: >-
-        NetworkX compares floating-point path lengths exactly, so paths whose
-        non-integer lengths are equal in exact arithmetic can compare unequal
-        and be dropped (306 against 310 paths on real_weights_dir). The
-        definition oracle, in exact arithmetic, agrees with the candidate there.
-        (the oracle script skips these fixtures; on other graphs the tag
-        declarations apply)
+        NetworkX compares floating-point path lengths exactly, so paths whose non-integer
+        lengths are equal in exact arithmetic can compare unequal and be dropped (306
+        against 310 paths on real_weights_dir). The definition oracle, in exact arithmetic,
+        agrees with the candidate there. (the oracle script skips these fixtures; on other
+        graphs the tag declarations apply). bea_use71, senate_month, state_migration: zero
+        weights taken as path lengths. Counting shortest paths (Brandes) and the closeness
+        and harmonic sums need strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number
+        of shortest paths between two nodes undefined (a zero-length cycle gives infinitely
+        many shortest walks) and put two distinct nodes at distance 0 (bea_use71 has 118,
+        senate_month has 70, state_migration has 254 zero-weight edges).
 
 flow_betweenness:
   params: {fn: flow_betweenness, scale: raw}
@@ -332,9 +400,14 @@ flow_betweenness:
   oracles:
     definition:
       call: "sum over pairs of other nodes of maxflow(G) - maxflow(G - v), Edmonds-Karp in integers for every pair and node"
-      undefined_on: &flow_large [karate, southern_women, davis_twomode, les_miserables, gnp_dir_sparse,
-                                 gnp_dir_dense, gnp_und_sparse, gnp_und_dense, weighted_dir, weighted_und,
-                                 uniform_weights, real_weights_dir, real_weights_und]
+      undefined_on: &flow_large [karate, southern_women, davis_twomode, les_miserables,
+                                 gnp_dir_sparse, gnp_dir_dense, gnp_und_sparse, gnp_und_dense,
+                                 weighted_dir, weighted_und, uniform_weights, real_weights_dir,
+                                 real_weights_und, real_small_activsg200, real_small_bea_use71,
+                                 real_small_borders_africa, real_small_borders_europe,
+                                 real_small_glottolog_chibchan, real_small_go_slim,
+                                 real_small_osm_village, real_small_senate_month,
+                                 real_small_state_migration, real_small_taxonomy_hominoidea]
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode = 'digraph' | 'graph', cmode = 'rawflow', ignore.eval = TRUE)"

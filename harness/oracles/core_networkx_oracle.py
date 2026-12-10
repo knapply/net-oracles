@@ -12,7 +12,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_fixture, load_manifest, write_values,
+from common import (applies, declared_undefined, fixture_names, load_fixture, load_manifest, write_values,
                     write_version)  # noqa: E402
 
 ORACLE = "networkx"
@@ -44,6 +44,9 @@ def compute(variant: str, fx) -> list[float] | None:
         d = dict(g.degree(weight="weight"))
         return [d[v] for v in nodes]
     if variant == "betweenness_weighted_strength":
+        # a zero strength has length 1/0 = +infinity: no path uses the edge
+        g.remove_edges_from([(u, v, k) for u, v, k, d in list(g.edges(keys=True, data=True))
+                             if d["weight"] == 0])
         for _, _, d in g.edges(data=True):
             d["length"] = 1.0 / d["weight"]
         b = nx.betweenness_centrality(g, normalized=False, weight="length")
@@ -69,7 +72,7 @@ def main() -> None:
     for name in fixture_names():
         fx = load_fixture(name)
         for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_undefined(spec, ORACLE, fx):
                 continue
             values = compute(variant, fx)
             if values is not None:

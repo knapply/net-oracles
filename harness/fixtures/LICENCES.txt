@@ -1,0 +1,87 @@
+Licences and attribution of the real networks among the small fixtures (fixtures/real_small_*).
+Each fixture is built from a file its publisher released under the licence below and stays
+under that licence (THIRD_PARTY_DATA.md); a fixture built from share-alike data (ODbL) is
+made available under that licence, with its notice. Each fixture's meta.json names its
+catalogue entry, licence and source hash.
+
+real_small_activsg200
+  data:      ACTIVSg200 synthetic power grid (Illinois footprint)
+  source:    https://github.com/MATPOWER/matpower
+  files:     case_ACTIVSg200.m
+  licence:   CC BY 4.0 (stated in the header of the MATPOWER case file) (CC-BY-4.0; https://raw.githubusercontent.com/MATPOWER/matpower/b6c85b0323d20fb801cab3377c803a285d730847/data/case_ACTIVSg200.m)
+  cite:      A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye, T. J. Overbye, Grid Structural Characteristics as Validation Criteria for Synthetic Networks, IEEE Transactions on Power Systems 32(4), 3258-3265 (2017); file from MATPOWER (R. D. Zimmerman, C. E. Murillo-Sanchez, R. J. Thomas)
+  asset:     real_small_activsg200-579a07884b01e71a.raw  sha256 579a07884b01e71a90a6ebf4cb28ef7c4a4f3f93032a9910de0f74903a54dd38
+
+real_small_bea_use71
+  data:      US input-output use table, summary level (71 industries), 2023
+  source:    https://www.bea.gov/industry/input-output-accounts-data
+  files:     AllTablesIO.zip
+  licence:   public domain in the United States (work of the US Government, 17 U.S.C. 105) (LicenseRef-US-Government-Work; https://www.govinfo.gov/about/policies)
+  cite:      US Bureau of Economic Analysis, Input-Output Accounts, Use table before redefinitions, producers' prices, summary level
+  asset:     real_small_bea_use71-ab316fa88157f8a9.raw  sha256 ab316fa88157f8a96270334b1a6afa664fcf39a6c94f9c8e4ad061d930e81918
+
+real_small_borders_africa
+  data:      Land borders between sovereign states of Africa (Wikidata P47)
+  source:    https://query.wikidata.org
+  files:     borders.csv
+  licence:   CC0 1.0 (Wikidata structured data) (CC0-1.0; https://www.wikidata.org/wiki/Wikidata:Licensing)
+  cite:      Wikidata (CC0), query of P47 'shares border with' between sovereign states of Africa
+  asset:     real_small_borders_africa-5c639b0d5a6a401b.raw  sha256 5c639b0d5a6a401b590cc27e5568e7b9f32756475d54aa2ac89df437ba614c76
+
+real_small_borders_europe
+  data:      Land borders between sovereign states of Europe (Wikidata P47)
+  source:    https://query.wikidata.org
+  files:     borders.csv
+  licence:   CC0 1.0 (Wikidata structured data) (CC0-1.0; https://www.wikidata.org/wiki/Wikidata:Licensing)
+  cite:      Wikidata (CC0), query of P47 'shares border with' between sovereign states of Europe
+  asset:     real_small_borders_europe-78b67922fc8ec257.raw  sha256 78b67922fc8ec257e49cd88796c79ffb030e95fd2caa063520a4d6bd3d8ee491
+
+real_small_glottolog_chibchan
+  data:      Glottolog classification of the Chibchan family
+  source:    https://glottolog.org (doi:10.5281/zenodo.3260727)
+  files:     languages.csv, values.csv
+  licence:   CC BY 4.0 (Glottolog CLDF metadata, dc:license) (CC-BY-4.0; https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/cldf-metadata.json)
+  cite:      Hammarström, Harald, Forkel, Robert, Haspelmath, Martin and Bank, Sebastian. Glottolog 5.4 (CLDF dataset glottolog/glottolog-cldf v5.4)
+  asset:     real_small_glottolog_chibchan-e78276a90a7017bc.raw  sha256 e78276a90a7017bcfd43fc3b8d3981b330bfd0702269917def1d2a3a8bc6e9d3
+
+real_small_go_slim
+  data:      Gene Ontology slim (generic)
+  source:    https://geneontology.org/docs/download-ontology/
+  files:     goslim_generic.obo
+  licence:   CC BY 4.0 (Gene Ontology Consortium) (CC-BY-4.0; https://geneontology.org/docs/go-citation-policy/)
+  cite:      Gene Ontology Consortium, The Gene Ontology knowledgebase in 2023, Genetics 224(1) (2023); release 2026-08-05
+  asset:     real_small_go_slim-a28d9dd0364e39a6.raw  sha256 a28d9dd0364e39a6dc926599bd628c524d3c389017b5398642c8cf2484d9f111
+
+real_small_osm_village
+  data:      Street network of Vík í Mýrdal, Iceland (OpenStreetMap)
+  source:    https://www.openstreetmap.org
+  files:     vik.osm
+  licence:   Open Database License 1.0 (OpenStreetMap contributors) (ODbL-1.0; https://www.openstreetmap.org/copyright)
+  cite:      OpenStreetMap contributors (ODbL), Overpass API snapshot 2026-12-01
+  asset:     real_small_osm_village-58dbf8b5866d14b5.raw  sha256 58dbf8b5866d14b51b3716310e1b91db67c2a6730731a77a66f7f818331d6a6a
+  notice:    Contains data from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). A fixture derived from it is a derivative database and stays under the same terms (share-alike), with this attribution.
+
+real_small_senate_month
+  data:      US Senate roll-call votes, January 2025, as a signed two-mode network
+  source:    https://www.senate.gov/legislative/votes_new.htm
+  files:     vote_119_1_00001.xml, vote_119_1_00002.xml, vote_119_1_00003.xml, vote_119_1_00004.xml, vote_119_1_00005.xml and 23 more
+  licence:   public domain in the United States (work of the US Government, 17 U.S.C. 105) (LicenseRef-US-Government-Work; https://www.govinfo.gov/about/policies)
+  cite:      United States Senate, roll call votes of the 119th Congress, 1st session (senate.gov XML)
+  asset:     real_small_senate_month-753760e3027730fa.raw  sha256 753760e3027730fa2d1647cbb7f263c88742d6b66dae599719ad4df631a34af7
+
+real_small_state_migration
+  data:      US state-to-state migration flows, ACS 1-year 2023
+  source:    https://www.census.gov/data/tables/time-series/demo/geographic-mobility/state-to-state-migration.html
+  files:     State_to_State_Migration_Table_2023_T13.xlsx
+  licence:   public domain in the United States (work of the US Government, 17 U.S.C. 105) (LicenseRef-US-Government-Work; https://www.govinfo.gov/about/policies)
+  cite:      US Census Bureau, State-to-State Migration Flows, American Community Survey 1-year 2023
+  asset:     real_small_state_migration-2e33a91e0838abaf.raw  sha256 2e33a91e0838abaff67de49e4299dfba72d6a59b5018bdd28d4ae963d93dd987
+
+real_small_taxonomy_hominoidea
+  data:      NCBI Taxonomy: Hominoidea and its ancestors to the root
+  source:    https://www.ncbi.nlm.nih.gov/taxonomy
+  files:     taxdmp_2026-12-01.zip
+  licence:   public domain (NCBI, a US Government work; NCBI's disclaimer travels with the data) (LicenseRef-US-Government-Work; https://www.ncbi.nlm.nih.gov/home/about/policies/)
+  cite:      Schoch CL et al. NCBI Taxonomy: a comprehensive update on curation, resources and tools. Database 2020; taxdump archive 2026-12-01
+  asset:     real_small_taxonomy_hominoidea-1efbd2880906ec84.raw  sha256 1efbd2880906ec84aa120f803b381be4dbd310ffffaa6935c63f9d4e80df5d53
+  notice:    NCBI Taxonomy, National Center for Biotechnology Information, US National Library of Medicine. The US Government does not warrant or assume any legal liability or responsibility for the accuracy, completeness, or usefulness of any information, apparatus, product, or process disclosed (NCBI website and data usage policies and disclaimers).

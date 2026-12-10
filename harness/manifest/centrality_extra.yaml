@@ -36,8 +36,26 @@ cx_bc_all_distinct_weighted:
   oracles:
     definition:
       call: "as cx_bc_all_distinct with weighted lengths"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many
@@ -87,8 +105,26 @@ cx_bc_subset_nx_weighted:
   oracles:
     definition:
       call: "as cx_bc_subset_nx with weighted lengths"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 cx_ebc_subset_nx:
   params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact}
@@ -106,6 +142,15 @@ cx_ebc_subset_nx_weighted:
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 cx_bc_sampled:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
@@ -145,8 +190,26 @@ cx_bc_sampled_weighted:
   oracles:
     definition:
       call: "as cx_bc_sampled with weighted lengths"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, weight = 'weight', seed = 3)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 cx_ebc_sampled:
   params: {fn: cx_betweenness_subset, output: edges, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
@@ -182,13 +245,29 @@ cx_percolation_weighted:
   oracles:
     definition:
       call: "as cx_percolation with weighted lengths"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.percolation_centrality(G, states = ..., weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        With one node NetworkX multiplies by 1/(n - 2) = -1 and returns
-        -0; the measure is undefined for n <= 2 and the candidate returns NaN
-        (NetworkX raises ZeroDivisionError for n = 2, which the oracle
-        records as undefined).
+        With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is
+        undefined for n <= 2 and the candidate returns NaN (NetworkX raises
+        ZeroDivisionError for n = 2, which the oracle records as undefined). bea_use71,
+        senate_month, state_migration: zero weights taken as path lengths. Counting shortest
+        paths (Brandes) and the closeness and harmonic sums need strictly positive lengths,
+        and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-
+        length arcs make the number of shortest paths between two nodes undefined (a zero-
+        length cycle gives infinitely many shortest walks) and put two distinct nodes at
+        distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-
+        weight edges).
       undefined_when: [one_node]
 
 cx_load:
@@ -229,6 +308,15 @@ cx_load_weighted:
   oracles:
     networkx:
       call: "nx.load_centrality(G, normalized = False, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 cx_edge_load:
   params: {fn: cx_edge_load}
@@ -481,12 +569,16 @@ cx_second_order_weighted:
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
       undefined_when: [disconnected, multi_edges]
-      undefined_on: [single_node]
+      undefined_on: [real_small_senate_month, single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (the candidate returns NaN on disconnected networks); on a single node
+        NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
 
 cx_cbc:
   params: {fn: cx_communicability_betweenness}
@@ -564,11 +656,15 @@ cx_resistance_weighted:
       call: "as cx_resistance with resistances w"
     networkx:
       call: "nx.resistance_distance(G, weight = 'weight', invert_weight = True)"
-      undefined_when: [disconnected]
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        NetworkX's resistance_distance and kemeny_constant raise an error
-        on disconnected graphs; the candidate gives infinite resistance
-        between components and NaN for Kemeny's constant.
+        NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
+        graphs; the candidate gives infinite resistance between components and NaN for
+        Kemeny's constant. senate_month: negative weights read as conductances. The
+        Laplacian is then not positive semi-definite, so resistance distances, the Kemeny
+        constant and second-order centrality are undefined (NetworkX raises or divides by
+        zero).
+      undefined_when: [disconnected]
 
 cx_effective_resistance:
   params: {fn: cx_effective_resistance}
@@ -590,6 +686,11 @@ cx_effective_resistance_weighted:
       call: "as cx_effective_resistance with resistances w"
     networkx:
       call: "nx.effective_graph_resistance(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights read as conductances. The Laplacian is then not
+        positive semi-definite, so resistance distances, the Kemeny constant and second-
+        order centrality are undefined (NetworkX raises or divides by zero).
 
 cx_kemeny:
   params: {fn: cx_kemeny}
@@ -616,11 +717,15 @@ cx_kemeny_weighted:
       call: "as cx_kemeny with weights"
     networkx:
       call: "nx.kemeny_constant(G, weight = 'weight')"
-      undefined_when: [disconnected]
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        NetworkX's resistance_distance and kemeny_constant raise an error
-        on disconnected graphs; the candidate gives infinite resistance
-        between components and NaN for Kemeny's constant.
+        NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
+        graphs; the candidate gives infinite resistance between components and NaN for
+        Kemeny's constant. senate_month: negative weights read as conductances. The
+        Laplacian is then not positive semi-definite, so resistance distances, the Kemeny
+        constant and second-order centrality are undefined (NetworkX raises or divides by
+        zero).
+      undefined_when: [disconnected]
 
 cx_communicability:
   params: {fn: cx_communicability}
@@ -908,6 +1013,15 @@ cx_load_weighted_definition:
   oracles:
     definition:
       call: "as cx_load with weighted lengths; every predecessor receives its share"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 cx_cfb_subset:
   params: {fn: cx_current_flow_subset}

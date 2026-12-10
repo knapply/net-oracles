@@ -127,12 +127,11 @@ edges.csv and meta.json in the corpus format) through
 `fetch.py --small --sources DIR`, built from their verified mirror units;
 `fetch.py --check-small --sources DIR` rebuilds them and fails on any
 difference. meta.json records the catalogue id, `fixture_sha256`, the licence
-and the source file's sha256. Only entries whose licence leaves no terms to
-carry (`fetch.COMMITTABLE`: CC0, public domain, US Government works) are
-written: the repository's own LICENSE reserves all rights, which CC BY
-(no added restrictions) and ODbL (share-alike) do not allow on their data, so
-those entries stay adopted and pinned but are held out of the corpus until the
-repository states other terms for them.
+and the source file's sha256. Every adopted licence is committable (CC0, public domain, US Government works,
+CC BY, ODbL, MIT, and the others the catalogue records); the licence notice of
+each committed fixture is written beside them in `harness/fixtures/LICENCES.txt`
+by the same code that writes the notice of the mirror (`mirror.py --licences`),
+and `--check-small` fails if it differs. ODbL data keeps the ODbL notice.
 
 Writing a fixture is not admitting it. The small corpus runs every oracle
 script on every fixture, and several scripts assume what the hand-made
@@ -140,10 +139,7 @@ fixtures give them: exact exponential searches (feedback sets, exact tours)
 are excused per fixture by `undefined_on` lists in the manifests, and the
 weighted path, role and core scripts divide by weights or refuse negative
 ones. A real small fixture is committed once its manifest entries and those
-scripts take it; until then `--check-small` lists it as not admitted. None is
-admitted yet: besides the above, a tree whose nodes have many leaf children (the
-NCBI Hominoidea clade: two nodes with 11) has an automorphism group too large for
-the scripts that enumerate it.
+scripts take it; until then `--check-small` lists it as not admitted.
 
 ## Which entries run where
 

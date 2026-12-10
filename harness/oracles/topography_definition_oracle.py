@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,
+from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_area,
                     load_fixture, write_values, write_version)  # noqa: E402
 
 ORACLE = "definition"
@@ -81,6 +81,8 @@ def distances(n, arc_list, weighted, strength=False):
     for a, b, w in arc_list:
         if a == b:
             continue
+        if weighted and strength and w == 0:
+            continue  # length 1/0 = +infinity: no path uses the edge
         length = (1 / w if strength else w) if weighted else Fraction(1)
         if d[a][b] is INF or length < d[a][b]:
             d[a][b] = length
@@ -410,7 +412,7 @@ def main() -> None:
         if fx.n > MAX_NODES:
             continue
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
                 continue
             values = compute(fx, v["params"])
             if values is None:

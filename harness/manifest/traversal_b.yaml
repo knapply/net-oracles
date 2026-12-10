@@ -92,8 +92,12 @@ gb_aperiodic:
   oracles:
     definition:
       call: "gcd of the lengths of all simple cycles, for strongly connected graphs"
-      undefined_on: &big [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir,
-                          weighted_dir]
+      undefined_on: &big [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_activsg200,
+                          real_small_bea_use71, real_small_borders_africa,
+                          real_small_borders_europe, real_small_glottolog_chibchan,
+                          real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                          real_small_state_migration, real_small_taxonomy_hominoidea,
+                          real_weights_dir, weighted_dir]
       undefined_reason: >-
         Enumerating every simple cycle is not run on fixtures of more than 12
         nodes.
@@ -155,6 +159,11 @@ gb_branching_weight:
     definition:
       call: "heaviest edge subset with in-degrees at most 1 and no cycle, by enumeration"
       undefined_on: &bigedges [complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
+                               real_small_activsg200, real_small_bea_use71,
+                               real_small_borders_africa, real_small_borders_europe,
+                               real_small_glottolog_chibchan, real_small_go_slim,
+                               real_small_osm_village, real_small_senate_month,
+                               real_small_state_migration, real_small_taxonomy_hominoidea,
                                real_weights_dir, weighted_dir]
       undefined_reason: >-
         Enumerating edge subsets is not run on fixtures of more than 16
@@ -171,8 +180,12 @@ gb_maxflow:
       call: "minimum cut capacity over all node bipartitions"
       undefined_on: &bigcut [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
                              gnp_und_dense, gnp_und_sparse, karate, les_miserables,
-                             multi_loops_dir, multi_loops_und, real_weights_dir,
-                             real_weights_und, southern_women, twomode_random,
+                             multi_loops_dir, multi_loops_und, real_small_activsg200,
+                             real_small_bea_use71, real_small_borders_africa,
+                             real_small_borders_europe, real_small_glottolog_chibchan,
+                             real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                             real_small_state_migration, real_small_taxonomy_hominoidea,
+                             real_weights_dir, real_weights_und, southern_women, twomode_random,
                              twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         Enumerating bipartitions is not run on fixtures of more than 12
@@ -215,8 +228,14 @@ gb_mcb_weight:
         nodes.
     networkx:
       call: "total weight of nx.minimum_cycle_basis(G, weight)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        NetworkX's minimum_cycle_basis rejects multigraphs. senate_month: negative weights
+        taken as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need
+        non-negative lengths: they raise 'Contradictory paths found: negative weights?' or
+        return values that are not shortest-path lengths (senate_month has 836 negative
+        edges (on an undirected network each is a negative cycle)).
       undefined_when: [multi_edges]
-      undefined_reason: NetworkX's minimum_cycle_basis rejects multigraphs.
 
 gb_edge_disjoint:
   params: {fn: gb_disjoint_paths, nodes: false}
@@ -372,10 +391,21 @@ gb_spanner_ok:
   oracles:
     definition:
       call: "a 3-spanner always exists (the graph itself); the runner checks the stretch"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "stretch check of nx.spanner(nx.Graph(M), 3, seed=1)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        NetworkX's spanner rejects multigraphs. senate_month: negative weights taken as path
+        lengths. NetworkX's shortest-path routines are Dijkstra-based and need non-negative
+        lengths: they raise 'Contradictory paths found: negative weights?' or return values
+        that are not shortest-path lengths (senate_month has 836 negative edges (on an
+        undirected network each is a negative cycle)).
       undefined_when: [multi_edges]
-      undefined_reason: NetworkX's spanner rejects multigraphs.
 
 gb_k_edge_subgraphs:
   params: {fn: gb_k_edge_subgraphs, k: 2}

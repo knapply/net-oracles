@@ -144,6 +144,12 @@ ap_large_clique_size:
   oracles:
     definition:
       call: "the clique number by enumeration (the greedy bound is exact on these fixtures where it starts from a node of a largest clique)"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the
+        measure is an exhaustive search (its cost grows exponentially or with a high power
+        of the size), and it did not finish within 90 s in a measured run on these networks,
+        so it is not computed here.
       compare: le
       note: >-
         The greedy procedure gives a lower bound on the clique number

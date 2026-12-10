@@ -24,8 +24,12 @@ conn_local_node:
     definition:
       call: "smallest node set separating 0 from n - 1, plus 1 if 0 -> n - 1 is an arc (connectivity_definition_oracle.py)"
       undefined_on: &large [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                            gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                            real_weights_und, southern_women, twomode_random,
+                            gnp_und_sparse, karate, les_miserables, real_small_activsg200,
+                            real_small_bea_use71, real_small_borders_africa,
+                            real_small_borders_europe, real_small_glottolog_chibchan,
+                            real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                            real_small_state_migration, real_small_taxonomy_hominoidea,
+                            real_weights_dir, real_weights_und, southern_women, twomode_random,
                             uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the brute-force search over node subsets is limited to fixtures of
@@ -76,11 +80,14 @@ conn_all_pairs_node:
   oracles:
     definition:
       call: "local node connectivity of every ordered pair by brute force (n <= 12)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                     real_weights_und, southern_women, twomode_random,
-                     uniform_weights, weighted_dir, weighted_und, florentine,
-                     multi_loops_dir, multi_loops_und, twomode_weighted]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, real_weights_dir, real_weights_und, southern_women,
+                     twomode_random, uniform_weights, weighted_dir, weighted_und, florentine,
+                     multi_loops_dir, multi_loops_und, twomode_weighted, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea]
       undefined_reason: >-
         the brute-force search for every pair is limited to fixtures of at
         most 12 nodes
@@ -206,12 +213,21 @@ conn_k_components:
       call: "maximal node sets of more than k nodes whose induced subgraph has node connectivity >= k, over every subset (n <= 10)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                      real_weights_und, southern_women, twomode_random, uniform_weights,
-                     weighted_und, florentine, multi_loops_und, twomode_weighted]
+                     weighted_und, florentine, multi_loops_und, twomode_weighted,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea]
       undefined_reason: >-
         the search over every node subset is limited to fixtures of at most
         10 nodes
     networkx:
       call: "nx.k_components(G), each component of k as k * 1000 + node"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
 
 conn_k_edge_components_2:
   params: {fn: k_edge_components, k: 2}

@@ -407,7 +407,11 @@ motif_census_4:
       call: "every 4-subset of the simple graph that is connected, classified by edge count and degree sequence: star, path, cycle, paw, diamond, clique"
     networkx:
       call: "every connected induced 4-node subgraph classified with nx.is_isomorphic against nx.star_graph(3), path_graph(4), cycle_graph(4), the paw, the diamond and complete_graph(4)"
-      undefined_on: [les_miserables, gnp_und_sparse, weighted_und, real_weights_und]
+      undefined_on: [les_miserables, gnp_und_sparse, weighted_und, real_weights_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea]
       undefined_reason: >-
         The oracle enumerates the 4-subsets with a graph isomorphism test
         for each, which is limited to 40 nodes.

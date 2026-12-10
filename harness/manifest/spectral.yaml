@@ -173,11 +173,14 @@ pagerank_weighted:
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
         off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(G, weight = 'weight', tol = 1e-14)"
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): the candidate declines (no value) where the oracle
+        computes numbers from them. senate_month: negative weights. A random-walk transition
+        matrix needs non-negative weights; with negative ones the power iteration does not
+        converge (NetworkX: PowerIterationFailedConvergence).
+      undefined_when: [negative_weights]
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=w)"
       undefined_when: [negative_weights]

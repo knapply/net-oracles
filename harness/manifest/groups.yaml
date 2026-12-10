@@ -54,10 +54,16 @@ n_cliques_3_min4:
   oracles:
     definition:
       call: "maximal sets with pairwise distances <= 3 and at least 4 members"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
-        growing every candidate set exceeds the 300,000-set budget (distance
-        3 joins most pairs in these networks)
+        growing every candidate set exceeds the 300,000-set budget (distance 3 joins most
+        pairs in these networks). senate_month (130 nodes, 2791 edges): the measure is an
+        exhaustive search (its cost grows exponentially or with a high power of the size),
+        and it did not finish within 90 s in a measured run on this network, so it is not
+        computed here.
 
     networkx:
       call: "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4"
@@ -70,10 +76,13 @@ n_clans_2:
   oracles:
     definition:
       call: "2-cliques whose members are within distance 2 of each other inside the set"
-      undefined_on: [gnp_dir_dense, gnp_und_dense, karate, les_miserables, real_weights_dir, weighted_dir]
+      undefined_on: [gnp_dir_dense, gnp_und_dense, karate, les_miserables,
+                     real_small_senate_month, real_weights_dir, weighted_dir]
       undefined_reason: >-
-        growing every candidate set exceeds the 300,000-set budget on these
-        dense or large networks
+        growing every candidate set exceeds the 300,000-set budget on these dense or large
+        networks. senate_month (130 nodes, 2791 edges): the measure is an exhaustive search
+        (its cost grows exponentially or with a high power of the size), and it did not
+        finish within 90 s in a measured run on this network, so it is not computed here.
 
     networkx:
       call: "2-cliques whose induced subgraph is connected with nx.diameter <= 2"
@@ -86,10 +95,13 @@ k_plexes_2:
   oracles:
     definition:
       call: "every 2-plex grown in increasing node order, kept when maximal with at least 3 members"
-      undefined_on: [gnp_dir_dense]
+      undefined_on: [gnp_dir_dense, real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
-        growing every 2-plex exceeds the 300,000-set budget on this dense
-        network
+        growing every 2-plex exceeds the 300,000-set budget on this dense network. bea_use71
+        (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the measure is an
+        exhaustive search (its cost grows exponentially or with a high power of the size),
+        and it did not finish within 90 s in a measured run on these networks, so it is not
+        computed here.
 
 
 k_plexes_3_min5:
@@ -100,10 +112,14 @@ k_plexes_3_min5:
   oracles:
     definition:
       call: "every 3-plex grown in increasing node order, kept when maximal with at least 5 members"
-      undefined_on: [gnp_dir_dense, gnp_und_dense]
+      undefined_on: [gnp_dir_dense, gnp_und_dense, real_small_bea_use71,
+                     real_small_state_migration]
       undefined_reason: >-
-        growing every 3-plex exceeds the 300,000-set budget on these dense
-        networks
+        growing every 3-plex exceeds the 300,000-set budget on these dense networks.
+        bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the
+        measure is an exhaustive search (its cost grows exponentially or with a high power
+        of the size), and it did not finish within 90 s in a measured run on these networks,
+        so it is not computed here.
 
 
 lambda_connectivity:
@@ -115,6 +131,11 @@ lambda_connectivity:
       call: "edge-disjoint paths counted by augmenting paths, separately for every pair (upper triangle)"
     networkx:
       call: "nx.edge_connectivity(G, u, v) for every pair of the simple undirected graph"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     igraph:
       call: "igraph::edge_connectivity(g, source = u, target = v) on simplify(as_undirected(g))"
 
@@ -128,6 +149,11 @@ lambda_sets:
       call: "classes of connectivity >= k, each checked against the definition of a lambda set"
     networkx:
       call: "classes of nx.edge_connectivity >= k with at least two members, for every k >= 1"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
 
 factions_errors_k2:
   params: {fn: factions_errors, k: 2}
@@ -136,7 +162,14 @@ factions_errors_k2:
   oracles:
     definition:
       call: "fewest errors over every partition into 2 non-empty groups (exhaustive search)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
         above 17 nodes are skipped (the candidate's tabu search is validated on
@@ -152,7 +185,15 @@ factions_errors_k3:
   oracles:
     definition:
       call: "fewest errors over every partition into 3 non-empty groups (exhaustive search)"
-      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, pair, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     pair, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     single_node, southern_women, twomode_random, twomode_weighted,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
         above 17 nodes are skipped (the candidate's tabu search is validated on
@@ -167,7 +208,14 @@ factions_correlation_k2:
   oracles:
     definition:
       call: "largest correlation with the ideal pattern over every partition into 2 non-empty groups"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
         above 17 nodes are skipped (the candidate's tabu search is validated on
@@ -189,6 +237,11 @@ girvan_newman:
 
     networkx:
       call: "max of nx.community.modularity over nx.community.girvan_newman(simple graph)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     igraph:
       call: "max(modularity(cluster_edge_betweenness(simplify(g), weights = NULL)))"
       differs_when: [symmetric_nodes]
@@ -212,6 +265,11 @@ girvan_newman_membership:
 
     networkx:
       call: "the first partition of highest modularity among the components and the partitions of nx.community.girvan_newman(simple graph)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
       differs_when: [edgeless]
       reason: >-
         Without edges: the candidate returns no membership level for the null
@@ -425,7 +483,14 @@ core_periphery:
   oracles:
     definition:
       call: "largest correlation over every core (exhaustive), core-periphery pairs left out"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
         networks above 17 nodes are skipped (the candidate's tabu search is
@@ -439,7 +504,14 @@ core_periphery_ones:
   oracles:
     definition:
       call: "largest correlation over every core (exhaustive), core-periphery pairs expected tied"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
         networks above 17 nodes are skipped (the candidate's tabu search is
@@ -453,7 +525,14 @@ core_periphery_zeros:
   oracles:
     definition:
       call: "largest correlation over every core (exhaustive), core-periphery pairs expected untied"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
         networks above 17 nodes are skipped (the candidate's tabu search is
@@ -468,7 +547,12 @@ core_periphery_weighted:
   oracles:
     definition:
       call: "largest correlation with weighted values over every core (exhaustive)"
-      undefined_on: [les_miserables, real_weights_dir, real_weights_und, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [les_miserables, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so networks
         above 17 nodes are skipped (the candidate's tabu search is validated on
@@ -492,13 +576,17 @@ core_periphery_minres:
         of a path) the residual sum has no minimizer: it falls as a hub's
         coreness grows without bound, and the candidate and the oracle stop at
         their iteration limits with different small residuals.
-      undefined_on: [star8]
+      undefined_on: [real_small_activsg200, real_small_glottolog_chibchan,
+                     real_small_taxonomy_hominoidea, star8]
       undefined_reason: >-
-        a star's leaves share no ties, so the residual sum has no minimizer
-        (it falls as the hub's coreness grows without bound); both the candidate
-        and the oracle stop at their iteration limits with different residuals
-        (the oracle script skips these fixtures; on other graphs the tag
-        declarations apply)
+        a star's leaves share no ties, so the residual sum has no minimizer (it falls as the
+        hub's coreness grows without bound); both the candidate and the oracle stop at their
+        iteration limits with different residuals (the oracle script skips these fixtures;
+        on other graphs the tag declarations apply). activsg200 (200 nodes, 245 edges),
+        glottolog_chibchan (59 nodes, 58 edges), taxonomy_hominoidea (126 nodes, 125 edges):
+        the measure is an exhaustive search (its cost grows exponentially or with a high
+        power of the size), and it did not finish within 90 s in a measured run on these
+        networks, so it is not computed here.
 
 core_periphery_minres_coreness:
   params: {fn: core_periphery_continuous, fit: minres, output: coreness}
@@ -518,16 +606,20 @@ core_periphery_minres_coreness:
         the product c_1 c_2; and a minimizer that is not invariant under the
         graph's symmetry (path10 reversed) has a mirror image with the same
         residual.
-      undefined_on: [star8, pair, path10]
+      undefined_on: [star8, pair, path10, real_small_activsg200, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_taxonomy_hominoidea]
       undefined_reason: >-
-        star8 has no minimizer (see core_periphery_minres), so the leaves'
-        coreness depends on where the iterations stop; pair has one arc, so
-        only the product c_1 c_2 = 1/2 is determined and the coreness
-        direction is not unique; on path10 the minimizer is not symmetric, so
-        its mirror image (nodes in reverse order) is a second minimizer with
-        the same residual, and which one is found depends on the start (the
-        oracle script skips these fixtures; on other graphs the tag
-        declarations apply)
+        star8 has no minimizer (see core_periphery_minres), so the leaves' coreness depends
+        on where the iterations stop; pair has one arc, so only the product c_1 c_2 = 1/2 is
+        determined and the coreness direction is not unique; on path10 the minimizer is not
+        symmetric, so its mirror image (nodes in reverse order) is a second minimizer with
+        the same residual, and which one is found depends on the start (the oracle script
+        skips these fixtures; on other graphs the tag declarations apply). activsg200 (200
+        nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges), go_slim (61 nodes, 53
+        edges), taxonomy_hominoidea (126 nodes, 125 edges): the measure is an exhaustive
+        search (its cost grows exponentially or with a high power of the size), and it did
+        not finish within 90 s in a measured run on these networks, so it is not computed
+        here.
 
 core_periphery_correlation:
   params: {fn: core_periphery_continuous, fit: correlation, output: fit}
@@ -536,6 +628,14 @@ core_periphery_correlation:
   oracles:
     definition:
       call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village,
+                     real_small_taxonomy_hominoidea]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
+        nodes, 220 edges), taxonomy_hominoidea (126 nodes, 125 edges): the measure is an
+        exhaustive search (its cost grows exponentially or with a high power of the size),
+        and it did not finish within 90 s in a measured run on these networks, so it is not
+        computed here.
 
 # cpnet (Kojaku and Masuda) as a black box. Its algorithms are heuristics, so each
 # gives a feasible core set or coreness vector, scored here with the candidate's
@@ -609,8 +709,27 @@ compactness_weighted:
   oracles:
     definition:
       call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, state_migration: zero weights taken as path lengths put two distinct
+        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
+        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
+        undefined.
     networkx:
       call: "mean of 1/d from nx.shortest_path_length(G, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71: negative weights taken as path lengths. NetworkX's shortest-path routines
+        are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
+        found: negative weights?' or return values that are not shortest-path lengths
+        (bea_use71 has one arc of weight -156). state_migration: zero weights taken as path
+        lengths put two distinct nodes at distance 0, and the measure takes the reciprocal 1
+        / d of the distance of every pair (state_migration has 254 zero-weight edges):
+        undefined. senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (senate_month has 836 negative edges (on an undirected network
+        each is a negative cycle)).
     igraph:
       call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
 

@@ -48,7 +48,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,
+from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_area,
                     load_fixture, write_values, write_version)  # noqa: E402
 
 ORACLE = "definition"
@@ -118,6 +118,8 @@ def arcs(fx, mode="out", weighted=False, strength=False):
             continue
         if weighted:
             w = Fraction(fx.weights[e])
+            if strength and w == 0:
+                continue  # length 1/0 = +infinity: no path uses the edge
             length = 1 / w if strength else w
         else:
             length = Fraction(1)
@@ -684,7 +686,7 @@ def main() -> int:
         if fx.n > MAX_NODES:
             continue
         for variant, spec in spec_all.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_undefined(spec, ORACLE, fx):
                 continue
             values = evaluate(fx, spec["params"])
             if values is None:

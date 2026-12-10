@@ -22,7 +22,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,
+from common import (applies, declared_undefined, drop_zero_strength, fixture_names, load_area, load_fixture, write_values,
                     write_version)  # noqa: E402
 
 ORACLE = "networkx"
@@ -116,8 +116,8 @@ def compute(spec: dict, fx):
             # lengths 1/w; the shortest of parallel edges is the one of largest weight
             if not (e.get("weighted") and fx.weighted):
                 return None
-            pfx = copy.copy(fx)
-            pfx.weights = [1.0 / w for w in fx.weights]
+            pfx = copy.copy(drop_zero_strength(fx))  # 1/0 = +infinity: on no path
+            pfx.weights = [1.0 / w for w in pfx.weights]
         g = path_graph(pfx)
         mode = e.get("mode", "out")
         if fx.directed and mode == "all":
@@ -176,7 +176,7 @@ def main() -> None:
     for name in fixture_names():
         fx = load_fixture(name)
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
                 continue
             values = compute(v, fx)
             if values is not None:

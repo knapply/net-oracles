@@ -150,6 +150,11 @@ simrank_weighted:
         the oracle computes numbers from them.
     networkx:
       call: "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights. SimRank's iteration, which needs non-negative
+        weights to be a contraction, does not converge (NetworkX: ExceededMaxIterations
+        after 1000 iterations).
 
 simrank_pairwise:
   params: {fn: simrank, stop: relative}
@@ -202,10 +207,15 @@ ged:
   oracles:
     definition:
       call: "minimum over every partial injective node mapping of the induced edit cost, unit costs, no labels"
-      undefined_on: [kite, path10, star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-        real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [kite, path10, star8, davis_twomode, florentine, gnp_dir_dense,
+                     gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                     multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und,
+                     southern_women, twomode_random, twomode_weighted, uniform_weights,
+                     weighted_dir, weighted_und, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea]
       undefined_reason: >-
         exact edit distance is exponential in the number of nodes; the
         comparison runs on the networks of at most 10 nodes (the
@@ -213,9 +223,13 @@ ged:
     networkx:
       call: "nx.graph_edit_distance(G1, G2) with G2 = ged_pair(fixture)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-        real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
       differs_when: [loops]
       reason: >-
@@ -231,10 +245,15 @@ ged_node_labels:
   oracles:
     definition:
       call: "minimum over every partial injective node mapping of the induced edit cost, node labels v % 2 (equal labels substitute at 0, others at 1)"
-      undefined_on: [kite, path10, star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-        real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [kite, path10, star8, davis_twomode, florentine, gnp_dir_dense,
+                     gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                     multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und,
+                     southern_women, twomode_random, twomode_weighted, uniform_weights,
+                     weighted_dir, weighted_und, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea]
       undefined_reason: >-
         exact edit distance is exponential in the number of nodes; the
         comparison runs on the networks of at most 10 nodes (the
@@ -242,9 +261,13 @@ ged_node_labels:
     networkx:
       call: "nx.graph_edit_distance(G1, G2, node_match = equal labels) with G2 = ged_pair(fixture)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-        real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
       differs_when: [loops]
       reason: >-
@@ -260,10 +283,15 @@ ged_labels:
   oracles:
     definition:
       call: "minimum over every partial injective node mapping of the induced edit cost, node labels v % 2 and edge labels by position % 2"
-      undefined_on: [kite, path10, star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-        real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [kite, path10, star8, davis_twomode, florentine, gnp_dir_dense,
+                     gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                     multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und,
+                     southern_women, twomode_random, twomode_weighted, uniform_weights,
+                     weighted_dir, weighted_und, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea]
       undefined_reason: >-
         exact edit distance is exponential in the number of nodes; the
         comparison runs on the networks of at most 10 nodes (the
@@ -271,7 +299,11 @@ ged_labels:
     networkx:
       call: "nx.graph_edit_distance(G1, G2, node_match = equal labels, edge_match = equal labels) with G2 = ged_pair(fixture)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-        real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_small_taxonomy_hominoidea,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes

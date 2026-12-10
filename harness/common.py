@@ -243,6 +243,30 @@ def load_fixture(name: str) -> Fixture:
                    src, tgt, w if meta["weighted"] else None)
 
 
+def declared_undefined(spec: dict, oracle: str, fx: Fixture) -> bool:
+    """Whether the manifest declares entry `spec`'s value undefined for `oracle` on this fixture:
+    `undefined_on` names it, or `undefined_when` names one of its tags (`directed` or
+    `undirected` included). Such a pair writes no value (its `undefined_reason` says why)."""
+    o = (spec.get("oracles") or {}).get(oracle)
+    if not isinstance(o, dict):
+        return False
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    return fx.name in (o.get("undefined_on") or []) or bool(tags & set(o.get("undefined_when") or []))
+
+
+def drop_zero_strength(fx: Fixture) -> Fixture:
+    """`fx` without its edges of weight 0. A weight read as the strength of a tie gives the
+    length 1 / w, which is +infinity at w = 0 (IEEE division; the measures are then the limit
+    of the lengths going to infinity): such an edge is on no path, and igraph likewise ignores
+    edges of infinite length. Only the weighted fixtures carry weights."""
+    if fx.weights is None or 0 not in fx.weights:
+        return fx
+    keep = [i for i, w in enumerate(fx.weights) if w != 0]
+    from dataclasses import replace
+    return replace(fx, src=[fx.src[i] for i in keep], tgt=[fx.tgt[i] for i in keep],
+                   weights=[fx.weights[i] for i in keep])
+
+
 def fixture_names() -> list[str]:
     return sorted(p.name for p in FIXTURES.iterdir() if (p / "meta.json").exists())
 

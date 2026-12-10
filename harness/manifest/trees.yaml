@@ -280,9 +280,14 @@ dag_longest_length:
     definition:
       call: "the most arcs on any path, by enumerating every path (n <= 20)"
       undefined_on: &bigpaths [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                               gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                               real_weights_und, southern_women, twomode_random,
-                               uniform_weights, weighted_dir, weighted_und]
+                               gnp_und_sparse, karate, les_miserables, real_small_activsg200,
+                               real_small_bea_use71, real_small_borders_africa,
+                               real_small_borders_europe, real_small_glottolog_chibchan,
+                               real_small_go_slim, real_small_osm_village,
+                               real_small_senate_month, real_small_state_migration,
+                               real_small_taxonomy_hominoidea, real_weights_dir,
+                               real_weights_und, southern_women, twomode_random, uniform_weights,
+                               weighted_dir, weighted_und]
       undefined_reason: enumerating every path is limited to fixtures of at most 20 nodes
     networkx:
       call: "nx.dag_longest_path_length(D)"

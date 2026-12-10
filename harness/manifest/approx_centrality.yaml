@@ -61,9 +61,18 @@ bcapprox_all_weighted:
   oracles:
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        lengths must be positive: the candidate rejects negative weights and NetworkX's path
+        counts at zero weights follow another convention. bea_use71, senate_month,
+        state_migration: zero weights taken as path lengths. Counting shortest paths
+        (Brandes) and the closeness and harmonic sums need strictly positive lengths, and
+        igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length
+        arcs make the number of shortest paths between two nodes undefined (a zero-length
+        cycle gives infinitely many shortest walks) and put two distinct nodes at distance 0
+        (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges).
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
-      undefined_reason: "lengths must be positive: the candidate rejects negative weights and NetworkX's path counts at zero weights follow another convention"
       reason: "as bcapprox_all"
 
 bcapprox_mean:

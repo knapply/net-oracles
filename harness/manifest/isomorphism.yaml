@@ -19,9 +19,14 @@ vf2pp_iso:
     definition:
       call: "isomorphisms between the fixture and rev(fixture): every injective node map checked against the definition, edge multiplicities included (isomorphism_definition_oracle.py)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
-        path10, real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+                     gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                     multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     southern_women, twomode_random, twomode_weighted, uniform_weights,
+                     weighted_dir, weighted_und]
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
       differs_when: [null_graph]
       reason: >-
@@ -46,9 +51,14 @@ vf2pp_iso_labels:
     definition:
       call: "label-preserving isomorphisms between the fixture and rev(fixture): every injective node map checked against the definition, edge multiplicities included (isomorphism_definition_oracle.py)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
-        path10, real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+                     gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                     multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     southern_women, twomode_random, twomode_weighted, uniform_weights,
+                     weighted_dir, weighted_und]
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
       differs_when: [null_graph]
       reason: >-
@@ -57,6 +67,11 @@ vf2pp_iso_labels:
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000
       undefined_reason: 'nauty graphs are simple: parallel edges (edge multiplicities, which the

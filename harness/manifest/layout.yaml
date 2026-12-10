@@ -47,8 +47,26 @@ layout_stress_value_weighted:
   oracles:
     definition:
       call: "the stress sum by Floyd-Warshall distances on the weighted skeleton (layout_definition_oracle.py)"
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
+        state_migration: 254 weights are zero. With the weights as distances two distinct
+        nodes are at distance 0, and the stress sum divides by the squared distance of every
+        pair: undefined.
     networkx:
       call: "the stress sum with nx.all_pairs_dijkstra_path_length on the skeleton"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)).
+        state_migration: 254 weights are zero. With the weights as distances two distinct
+        nodes are at distance 0, and the stress sum divides by the squared distance of every
+        pair: undefined.
 
 layout_stress_vs_kamada_kawai:
   params: {fn: layout_stress_quality, weighted: false}
@@ -68,6 +86,13 @@ layout_stress_vs_kamada_kawai_weighted:
   oracles:
     networkx:
       call: "optimally scaled weighted stress of nx.kamada_kawai_layout(weight = 'weight') of the largest component"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)).
 
 layout_stress_properties:
   params: {fn: layout_properties, method: stress, weighted: false}

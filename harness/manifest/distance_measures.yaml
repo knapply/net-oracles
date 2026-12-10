@@ -29,8 +29,20 @@ dm_center_weighted:
   oracles:
     definition:
       call: "as dm_center with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.center(G, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)).
 
 dm_center_reachable:
   params: {fn: dm_center, reachable: ignore}
@@ -58,6 +70,11 @@ dm_periphery_weighted:
   oracles:
     definition:
       call: "as dm_periphery with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
       differs_when: [fractional_weights]
       reason: >-
         Eccentricities are compared exactly in floating point (as NetworkX
@@ -65,6 +82,13 @@ dm_periphery_weighted:
         bit, so the candidate lists one node where the exact oracle lists both.
     networkx:
       call: "nx.periphery(G, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)).
 
 dm_periphery_reachable:
   params: {fn: dm_periphery, reachable: ignore}
@@ -92,6 +116,11 @@ dm_barycenter_weighted:
   oracles:
     definition:
       call: "as dm_barycenter with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
       differs_when: [fractional_weights]
       reason: >-
         tie: exact compares the floating-point distance sums exactly, as
@@ -101,6 +130,13 @@ dm_barycenter_weighted:
         relative applies the project's 1e-9 rule.
     networkx:
       call: "nx.barycenter(G, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)).
       differs_when: [fractional_weights]
       reason: >-
         tie: exact compares floating-point sums exactly, as NetworkX does, but
@@ -125,8 +161,20 @@ dm_wiener_weighted:
   oracles:
     definition:
       call: "as dm_wiener with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.wiener_index(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
 
 dm_wiener_strength:
   params: {fn: dm_index, index: wiener, weighted: true, weights_as: strength}
@@ -136,8 +184,24 @@ dm_wiener_strength:
   oracles:
     definition:
       call: "as dm_wiener with lengths 1/w"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, state_migration: zero weights taken as path lengths put two distinct
+        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
+        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
+        undefined. senate_month: 836 of its 2,791 edges have negative weight. A negative
+        edge of an undirected network is a negative cycle (walk along it and back), so
+        shortest paths with the weights as lengths are not defined: relaxation never settles
+        on a minimum.
     networkx:
       call: "nx.wiener_index(G, weight = 'length') with length = 1 / weight"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
 
 dm_schultz:
   params: {fn: dm_index, index: schultz}
@@ -161,12 +225,22 @@ dm_schultz_weighted:
   oracles:
     definition:
       call: "as dm_schultz with weighted distances and vertex degrees"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.schultz_index(G, weight = 'weight')"
-      undefined_when: [multi_edges]
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        NetworkX's schultz_index, gutman_index, and hyper_wiener_index are
-        not implemented for multigraphs.
+        NetworkX's schultz_index, gutman_index, and hyper_wiener_index are not implemented
+        for multigraphs. senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (senate_month has 836 negative edges (on an undirected network
+        each is a negative cycle)).
+      undefined_when: [multi_edges]
 
 dm_gutman:
   params: {fn: dm_index, index: gutman}
@@ -190,12 +264,22 @@ dm_gutman_weighted:
   oracles:
     definition:
       call: "as dm_gutman with weighted distances and vertex degrees"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.gutman_index(G, weight = 'weight')"
-      undefined_when: [multi_edges]
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        NetworkX's schultz_index, gutman_index, and hyper_wiener_index are
-        not implemented for multigraphs.
+        NetworkX's schultz_index, gutman_index, and hyper_wiener_index are not implemented
+        for multigraphs. senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (senate_month has 836 negative edges (on an undirected network
+        each is a negative cycle)).
+      undefined_when: [multi_edges]
 
 dm_hyper_wiener:
   params: {fn: dm_index, index: hyper_wiener}
@@ -245,8 +329,20 @@ dm_harmonic_diameter_weighted:
   oracles:
     definition:
       call: "as dm_harmonic_diameter with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.harmonic_diameter(G, weight = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)).
 
 dm_global_efficiency:
   params: {fn: dm_index, index: global_efficiency}
@@ -281,6 +377,12 @@ dm_global_efficiency_weighted:
   oracles:
     definition:
       call: "as dm_global_efficiency with weighted lengths"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, state_migration: zero weights taken as path lengths put two distinct
+        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
+        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
+        undefined.
     bctpy:
       call: "bct.efficiency_wei(W summed, local = False)"
 
@@ -335,5 +437,17 @@ dm_closeness_vitality_weighted:
   oracles:
     definition:
       call: "as dm_closeness_vitality with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.closeness_vitality(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).

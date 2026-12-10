@@ -1,0 +1,19 @@
+{
+  "n": 140,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "disconnected",
+    "isolates",
+    "multi_edges",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "Gene Ontology slim (generic); Gene Ontology Consortium, The Gene Ontology knowledgebase in 2023, Genetics 224(1) (2023); release 2026-08-05; licence: CC BY 4.0 (Gene Ontology Consortium); built from https://release.geneontology.org/2026-08-05/ontology/subsets/goslim_generic.obo (catalogue real_small_go_slim@v1)",
+  "catalogue": "real_small_go_slim@v1",
+  "fixture_sha256": "eabb9a5ec6466c3b9e11f6c52fb57282429759d4c68f18c78e633ccde46a01ff",
+  "licence": "CC-BY-4.0",
+  "source_sha256": "a28d9dd0364e39a6dc926599bd628c524d3c389017b5398642c8cf2484d9f111"
+}

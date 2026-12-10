@@ -93,7 +93,7 @@ def main() -> None:
     for fixture in fixture_names():
         fx = load_fixture(fixture)
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or fx.name in (v["oracles"][ORACLE].get("undefined_on") or []):
                 continue
             write_values(ORACLE, fixture, variant, compute(fx, v["params"]))
             count += 1

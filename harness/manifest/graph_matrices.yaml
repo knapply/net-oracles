@@ -78,6 +78,11 @@ gm_normalized_laplacian_weighted:
   oracles:
     definition:
       call: "D^-1/2 (D - A) D^-1/2 with weights"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights. The normalized Laplacian takes D^(-1/2) of the
+        weighted degrees, and the weighted degree of some node is not positive, so the
+        matrix has no real value.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
     graspologic:

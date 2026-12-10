@@ -14,7 +14,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
+from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_area,  # noqa: E402
                     load_fixture, write_values, write_version)
 
 ORACLE = "definition"
@@ -71,7 +71,7 @@ def main() -> None:
     for name in fixture_names():
         fx = load_fixture(name)
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
                 continue
             only = v["oracles"][ORACLE].get("only_on")
             if only and name not in only:

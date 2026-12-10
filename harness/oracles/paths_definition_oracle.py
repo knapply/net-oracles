@@ -28,7 +28,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
+from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_area,  # noqa: E402
                     load_fixture, write_values, write_version)
 
 ORACLE = "definition"
@@ -46,7 +46,8 @@ def edge_lengths(fx, kind):
     if kind == "weights":
         return [Fraction(x) for x in w]
     if kind == "strength":
-        return [1 / Fraction(x) for x in w]
+        # a zero strength has length 1/0 = +infinity: no path uses the edge (None)
+        return [1 / Fraction(x) if x != 0 else None for x in w]
     if kind == "potential":
         return [Fraction(w[e]) + fx.src[e] % 5 - fx.tgt[e] % 5 for e in range(m)]
     if kind == "shift":
@@ -60,6 +61,8 @@ def arcs(fx, e):
     mode = e.get("mode", "out")
     out = []
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if lens[i] is None:
+            continue
         if not fx.directed or mode == "all":
             out.append((a, b, lens[i]))
             if a != b:
@@ -200,7 +203,7 @@ def main() -> int:
         if fx.n > MAX_NODES:
             continue
         for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_undefined(spec, ORACLE, fx):
                 continue
             if spec["params"]["fn"] == "paths_k_shortest" and fx.n > MAX_NODES_ENUMERATION:
                 continue

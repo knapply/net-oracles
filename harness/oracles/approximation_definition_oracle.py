@@ -151,7 +151,7 @@ def main() -> None:
     for name in fixture_names():
         fx = load_fixture(name)
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or fx.name in (v["oracles"][ORACLE].get("undefined_on") or []):
                 continue
             f = MEASURES.get(v["params"]["fn"])
             values = f(fx, v["params"]) if f else None

@@ -19,7 +19,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_fixture,
+from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_fixture,
                     load_manifest, write_values, write_version)  # noqa: E402
 
 ORACLE = "definition"
@@ -34,6 +34,8 @@ def arcs(fx, weighted: bool, strength: bool = False):
             continue
         w = Fraction(fx.weights[i]) if weighted else Fraction(1)
         if weighted and strength:
+            if w == 0:
+                continue  # length 1/0 = +infinity: no path uses the edge
             w = 1 / w
         adj[a].append((b, w))
         if not fx.directed:
@@ -170,7 +172,7 @@ def main() -> None:
         if fx.n > MAX_NODES:
             continue
         for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
+            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_undefined(spec, ORACLE, fx):
                 continue
             e = spec["params"]
             if e["fn"] == "betweenness":

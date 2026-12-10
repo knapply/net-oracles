@@ -16,7 +16,7 @@ import networkx as nx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
+from common import (applies, declared_undefined, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
                     write_version)
 
 ORACLE = "networkx"
@@ -84,7 +84,7 @@ def main() -> None:
     for name in fixture_names():
         fx = load_fixture(name)
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
                 continue
             values = compute(fx, v["params"])
             if values is not None:

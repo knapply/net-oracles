@@ -251,3 +251,11 @@ nx_naive_greedy_exact:
       undefined_reason: which tied merge NetworkX makes follows its whole-partition modularity sums in Python set order; nx_naive_greedy_modularity checks the candidate's own greedy merging
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; -1 without edges"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
+                     real_small_senate_month, real_small_taxonomy_hominoidea]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), bea_use71 (71 nodes, 3881 edges), osm_village
+        (106 nodes, 220 edges), senate_month (130 nodes, 2791 edges), taxonomy_hominoidea
+        (126 nodes, 125 edges): the measure is an exhaustive search (its cost grows
+        exponentially or with a high power of the size), and it did not finish within 90 s
+        in a measured run on these networks, so it is not computed here.

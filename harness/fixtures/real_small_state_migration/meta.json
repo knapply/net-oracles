@@ -1,0 +1,19 @@
+{
+  "n": 52,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "US state-to-state migration flows, ACS 1-year 2023; US Census Bureau, State-to-State Migration Flows, American Community Survey 1-year 2023; licence: public domain in the United States (work of the US Government, 17 U.S.C. 105); built from https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2023/state-to-state-migration/State_to_State_Migration_Table_2023_T13.xlsx (catalogue real_small_state_migration@v1)",
+  "catalogue": "real_small_state_migration@v1",
+  "fixture_sha256": "7a8d90820c9b32cc2b05be699e06fb95e6b9cb1af27077f7103e85522844731f",
+  "licence": "LicenseRef-US-Government-Work",
+  "source_sha256": "2e33a91e0838abaff67de49e4299dfba72d6a59b5018bdd28d4ae963d93dd987"
+}

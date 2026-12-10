@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,
+from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_area,
                     load_fixture, write_values, write_version)  # noqa: E402
 
 ORACLE = "definition"
@@ -102,6 +102,8 @@ def path_arcs(fx, mode, weighted, strength):
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if weighted:
             w = Fraction(fx.weights[i])
+            if strength and w == 0:
+                continue  # length 1/0 = +infinity: no path uses the edge
             length = 1 / w if strength else w
         else:
             length = Fraction(1)
@@ -386,7 +388,7 @@ def main() -> None:
         if fx.n > MAX_NODES:
             continue
         for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
+            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
                 continue
             values = compute(fx, v["params"])
             if values is None:

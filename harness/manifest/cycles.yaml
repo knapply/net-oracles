@@ -46,8 +46,18 @@ cyc_min_basis_weights:
   oracles:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking (every edge of the multigraph counted)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
+        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
+        not finish within 90 s in a measured run on either side, so it is not computed here.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
+        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
+        not finish within 90 s in a measured run on either side, so it is not computed here.
       differs_when: [multi_edges]
       reason: as for cyc_basis
 
@@ -60,8 +70,20 @@ cyc_min_basis_weights_weighted:
   oracles:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
       differs_when: [multi_edges]
       reason: >-
         Two parallel edges form a cycle of their total weight for the candidate
@@ -77,6 +99,11 @@ cyc_min_basis_check:
       call: "[m - n + c, 1]; the runner checks every list is a cycle and the set is independent modulo 2"
     networkx:
       call: "the count and the cycle/independence tests of nx.minimum_cycle_basis(G)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
+        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
+        not finish within 90 s in a measured run on either side, so it is not computed here.
       differs_when: [multi_edges]
       reason: as for cyc_basis
 
@@ -84,8 +111,10 @@ cyc_simple:
   params:
     fn: simple_cycles
     skip: &many [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
-                 karate, les_miserables, multi_loops_und, real_weights_dir, real_weights_und,
-                 southern_women, uniform_weights, weighted_dir, weighted_und]
+                 karate, les_miserables, multi_loops_und, real_small_activsg200,
+                 real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                 real_small_senate_month, real_small_state_migration, real_weights_dir,
+                 real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
   applies_to: any
   compare: sets
   tolerance: {rel: 0, abs: 0}
@@ -94,8 +123,13 @@ cyc_simple:
       call: "every cycle by depth-first search from its lowest node (n <= 15)"
       undefined_on: &big [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                           gnp_und_sparse, karate, les_miserables, multi_loops_dir,
-                          multi_loops_und, real_weights_dir, real_weights_und, southern_women,
-                          twomode_random, uniform_weights, weighted_dir, weighted_und]
+                          multi_loops_und, real_small_activsg200, real_small_bea_use71,
+                          real_small_borders_africa, real_small_borders_europe,
+                          real_small_glottolog_chibchan, real_small_go_slim,
+                          real_small_osm_village, real_small_senate_month,
+                          real_small_state_migration, real_small_taxonomy_hominoidea,
+                          real_weights_dir, real_weights_und, southern_women, twomode_random,
+                          uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the brute-force enumeration is limited to fixtures of at most 15
         nodes
@@ -104,7 +138,9 @@ cyc_simple:
       undefined_on: *many
       undefined_reason: >-
         these fixtures have more than 200 000 simple cycles, which neither
-        side enumerates here; cyc_simple_bound4 covers them
+        side enumerates here; cyc_simple_bound4 covers them (on activsg200, bea_use71,
+        borders_africa, borders_europe and state_migration the enumeration used up
+        3 GB of memory before it finished, on senate_month it ran past 90 s)
 
 cyc_simple_bound4:
   params: {fn: simple_cycles, length_bound: 4}

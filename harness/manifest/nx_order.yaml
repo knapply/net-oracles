@@ -129,6 +129,11 @@ nxo_directed_clustering_weighted:
   oracles:
     definition:
       call: "as nxo_directed_clustering with cube roots of weight products over the largest weight"
+      undefined_on: [real_small_bea_use71]
+      undefined_reason: >-
+        bea_use71: a negative weight (one arc of weight -156). Fagiolo's weighted clustering
+        takes the cube root of each weight, which is not a real number for a negative
+        weight.
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       differs_when: [multi_edges]
@@ -185,6 +190,12 @@ nxo_prominent_value:
         largest, over all 2-node groups C, of the sum over ordered pairs s != t
         outside C of the fraction of shortest s-t paths through C, over
         (n - 2)(n - 3); exact fractions, rounded to two decimals
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure
+        is an exhaustive search (its cost grows exponentially or with a high power of the
+        size), and it did not finish within 90 s in a measured run on these networks, so it
+        is not computed here.
     networkx:
       call: "nx.prominent_group(G, 2)[0]"
       differs_when: [disconnected]
@@ -205,6 +216,11 @@ nxo_prominent_group:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 2), value then group"
+      undefined_on: [real_small_activsg200]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
       differs_when: [disconnected]
       reason: >-
         NetworkX's exact search maximizes the group betweenness with endpoints
@@ -224,10 +240,18 @@ nxo_prominent_group_options:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)"
-      undefined_when: [multi_edges]
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
-        NetworkX takes the smallest weight of parallel edges; the candidate
-        reads the first (the backend leaves multigraphs to NetworkX).
+        NetworkX takes the smallest weight of parallel edges; the candidate reads the first
+        (the backend leaves multigraphs to NetworkX). senate_month: negative weights taken
+        as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need non-
+        negative lengths: they raise 'Contradictory paths found: negative weights?' or
+        return values that are not shortest-path lengths (senate_month has 836 negative
+        edges (on an undirected network each is a negative cycle)). activsg200 (200 nodes,
+        245 edges), osm_village (106 nodes, 220 edges): the measure is an exhaustive search
+        (its cost grows exponentially or with a high power of the size), and it did not
+        finish within 90 s in a measured run on these networks, so it is not computed here.
+      undefined_when: [multi_edges]
 
 nxo_prominent_greedy:
   params: {fn: nxo_prominent, k: 3, greedy: true}
