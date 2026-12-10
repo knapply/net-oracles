@@ -885,6 +885,11 @@ eigenvector_weighted_networkx:
       undefined_on: [weighted_dir]
       undefined_reason: >-
         NetworkX's power iteration does not converge on this network.
+      differs_on: [real_mid_fem_mesh2d]
+      reason: >-
+        nx.eigenvector_centrality_numpy calls ARPACK from a random start vector. On this
+        mesh the leading eigenvalues lie close together, so the vector it returns varies
+        between runs by up to 1e-5 and no single reference value exists.
     rustworkx:
       call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
     graphblas:

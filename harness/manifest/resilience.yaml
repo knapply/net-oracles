@@ -416,8 +416,13 @@ flow_betweenness:
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
         tie of capacity 1; the candidate adds their capacities.
-      undefined_on: [single_node]
-      undefined_reason: sna's flow routines need at least two nodes.
+      undefined_on: [single_node, real_small_activsg200, real_small_osm_village, real_small_senate_month]
+      undefined_reason: >-
+        sna's flow routines need at least two nodes. activsg200 (200 nodes), osm_village
+        (106) and senate_month (130): sna's flowbet computes a maximum flow for every pair
+        and node and did not finish within 90 s in a measured run on these networks, so it
+        is not computed here.
+
 
 flow_betweenness_normalized:
   params: {fn: flow_betweenness, scale: normalized}
@@ -432,10 +437,13 @@ flow_betweenness_normalized:
       call: "sna::flowbet(m, gmode, cmode = 'normflow', ignore.eval = TRUE)"
       differs_when: [multi_edges]
       reason: sna collapses parallel edges.
-      undefined_on: [empty, single_node, pair]
+      undefined_on: [empty, single_node, pair, real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
-        No flow passes between pairs of other nodes, so the normalized
-        score is 0/0; the candidate reports NaN.
+        No flow passes between pairs of other nodes, so the normalized score is 0/0; the
+        candidate reports NaN. activsg200 (200 nodes), osm_village (106) and senate_month
+        (130): sna's flowbet computes a maximum flow for every pair and node and did not
+        finish within 90 s in a measured run on these networks, so it is not computed here.
+
 
 flow_betweenness_fractional:
   params: {fn: flow_betweenness, scale: fractional}
@@ -450,8 +458,13 @@ flow_betweenness_fractional:
       call: "sna::flowbet(m, gmode, cmode = 'fracflow', ignore.eval = TRUE)"
       differs_when: [multi_edges]
       reason: sna collapses parallel edges.
-      undefined_on: [single_node]
-      undefined_reason: sna's flow routines need at least two nodes.
+      undefined_on: [single_node, real_small_activsg200, real_small_osm_village, real_small_senate_month]
+      undefined_reason: >-
+        sna's flow routines need at least two nodes. activsg200 (200 nodes), osm_village
+        (106) and senate_month (130): sna's flowbet computes a maximum flow for every pair
+        and node and did not finish within 90 s in a measured run on these networks, so it
+        is not computed here.
+
 
 flow_betweenness_all_pairs:
   params: {fn: flow_betweenness, scale: all_pairs}
@@ -493,5 +506,11 @@ flow_betweenness_capacity:
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode, cmode = 'rawflow') with the weights in the matrix"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        activsg200 (200 nodes), bea_use71 (71 nodes, 3,881 arcs) and senate_month (130
+        nodes): sna's flowbet with capacities computes a maximum flow for every pair and
+        node and did not finish within 150 s in a measured run on these networks, so it is
+        not computed here.
       differs_when: [multi_edges]
       reason: sna keeps one value per pair of nodes.

@@ -532,7 +532,11 @@ optimal_modularity:
     fn: optimal_modularity
     skip: &optimal_skip [gnp_und_dense, gnp_und_sparse, les_miserables, real_weights_und,
                          uniform_weights, weighted_und, gnp_dir_dense, gnp_dir_sparse,
-                         real_weights_dir, weighted_dir]
+                         real_weights_dir, weighted_dir, real_small_activsg200,
+                         real_small_bea_use71, real_small_borders_africa,
+                         real_small_borders_europe, real_small_glottolog_chibchan,
+                         real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                         real_small_state_migration]
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
@@ -543,7 +547,9 @@ optimal_modularity:
       undefined_on: *optimal_skip
       undefined_reason: >-
         the exact search is not run on these larger fixtures (see the
-        note above), and GLPK would take too long on several of them
+        note above), and GLPK would take too long on several of them; on
+        the real small networks (49 to 200 nodes) igraph's cluster_optimal
+        the script holding it did not end within 150 min in a hosted run, and this is the only exact search in it
 
 optimal_modularity_weighted:
   params: {fn: optimal_modularity, weighted: true, skip: *optimal_skip}

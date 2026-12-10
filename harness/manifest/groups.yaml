@@ -729,6 +729,14 @@ compactness_weighted:
         each is a negative cycle)).
     igraph:
       call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, and on an undirected
+        network each is a negative cycle, so igraph::distances stops with 'Negative cycle
+        detected' and the distances are not defined. bea_use71 and state_migration: zero
+        weights taken as path lengths put two distinct nodes at distance 0, and the measure
+        takes the reciprocal 1 / d of the distance of every pair (bea_use71 has 118,
+        state_migration has 254 zero-weight edges): undefined.
 
 small_world_observed:
   params: {fn: small_world_observed, local: false}
