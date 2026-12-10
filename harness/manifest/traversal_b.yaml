@@ -96,8 +96,7 @@ gb_aperiodic:
                           real_small_bea_use71, real_small_borders_africa,
                           real_small_borders_europe, real_small_glottolog_chibchan,
                           real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                          real_small_state_migration, real_small_taxonomy_hominoidea,
-                          real_weights_dir, weighted_dir]
+                          real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: >-
         Enumerating every simple cycle is not run on fixtures of more than 12
         nodes.
@@ -163,8 +162,7 @@ gb_branching_weight:
                                real_small_borders_africa, real_small_borders_europe,
                                real_small_glottolog_chibchan, real_small_go_slim,
                                real_small_osm_village, real_small_senate_month,
-                               real_small_state_migration, real_small_taxonomy_hominoidea,
-                               real_weights_dir, weighted_dir]
+                               real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: >-
         Enumerating edge subsets is not run on fixtures of more than 16
         edges.
@@ -184,8 +182,7 @@ gb_maxflow:
                              real_small_bea_use71, real_small_borders_africa,
                              real_small_borders_europe, real_small_glottolog_chibchan,
                              real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                             real_small_state_migration, real_small_taxonomy_hominoidea,
-                             real_weights_dir, real_weights_und, southern_women, twomode_random,
+                             real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                              twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         Enumerating bipartitions is not run on fixtures of more than 12

@@ -46,10 +46,9 @@ automorphism_order:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs"
     networkx:
       call: "|Aut| as the product of orbit sizes along the nodes, each existence decided by nx.vf2pp_is_isomorphic on copies with fixed nodes labelled"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -69,10 +68,9 @@ automorphism_orbits:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only"
     networkx:
       call: "orbits from nx.vf2pp_is_isomorphic (fixed v in one copy, c in the other)"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -91,10 +89,9 @@ automorphism_count:
       call: "as automorphism_order: igraph::count_automorphisms(g, colors)$group_size"
     networkx:
       call: "as automorphism_order: orbit sizes from nx.vf2pp_is_isomorphic"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -118,10 +115,9 @@ automorphism_order_colored:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, vertex colours v % 2"
     networkx:
       call: "|Aut| as the product of orbit sizes along the nodes, each existence decided by nx.vf2pp_is_isomorphic on copies with fixed nodes labelled with node colours v % 2"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -146,10 +142,9 @@ automorphism_orbits_colored:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, vertex colours v % 2"
     networkx:
       call: "orbits from nx.vf2pp_is_isomorphic (fixed v in one copy, c in the other) with node colours v % 2"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -173,10 +168,9 @@ automorphism_count_colored:
       call: "as automorphism_order_colored: igraph::count_automorphisms(g, colors)$group_size, vertex colours v % 2"
     networkx:
       call: "as automorphism_order_colored: orbit sizes from nx.vf2pp_is_isomorphic"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -202,10 +196,9 @@ automorphism_order_multi:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "|Aut| as the product of orbit sizes along the nodes, each existence decided by nx.vf2pp_is_isomorphic on copies with fixed nodes labelled counting parallel edges (edges: multiplicity)"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -232,10 +225,9 @@ automorphism_orbits_multi:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "orbits from nx.vf2pp_is_isomorphic (fixed v in one copy, c in the other) counting parallel edges (edges: multiplicity)"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -261,10 +253,9 @@ automorphism_count_multi:
       call: "as automorphism_order_multi: igraph::count_automorphisms(g, colors)$group_size, each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "as automorphism_order_multi: orbit sizes from nx.vf2pp_is_isomorphic"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -283,10 +274,9 @@ automorphism_generators:
       call: "as automorphism_order: igraph::count_automorphisms(g)$group_size"
     networkx:
       call: "as automorphism_order: orbit sizes from nx.vf2pp_is_isomorphic"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
-        activsg200, go_slim, senate_month, taxonomy_hominoidea: no result within 240 s. The
+        activsg200, go_slim, senate_month: no result within 240 s. The
         orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
         of the same degree, with the nodes fixed one at a time, and a network with many
         interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
@@ -305,11 +295,6 @@ canonical_relabelings:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours)"
     networkx:
       call: "how many of 8 seeded relabelings nx.vf2pp_is_isomorphic finds isomorphic to the fixture"
-      undefined_on: [real_small_taxonomy_hominoidea]
-      undefined_reason: >-
-        taxonomy_hominoidea (126 nodes, 125 edges): the measure is an exhaustive search (its
-        cost grows exponentially or with a high power of the size), and it did not finish
-        within 90 s in a measured run on this network, so it is not computed here.
 
 canonical_pairs:
   params: {fn: canonical, check: pairs, colors: none, edges: simple}
@@ -324,11 +309,9 @@ canonical_pairs:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)]"
     networkx:
       call: "[nx.vf2pp_is_isomorphic(fixture, rev(fixture)), nx.vf2pp_is_isomorphic(fixture, perturbed(fixture))]"
-      undefined_on: [real_small_activsg200, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
-        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges),
-        taxonomy_hominoidea (126 nodes, 125 edges): the measure is an exhaustive search (its
+        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its
         cost grows exponentially or with a high power of the size), and it did not finish
         within 90 s in a measured run on these networks, so it is not computed here.
 
@@ -359,11 +342,9 @@ canonical_pairs_colored:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], vertex colours v % 2"
     networkx:
       call: "[nx.vf2pp_is_isomorphic(fixture, rev(fixture)), nx.vf2pp_is_isomorphic(fixture, perturbed(fixture))] with node colours v % 2"
-      undefined_on: [real_small_activsg200, real_small_senate_month,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
-        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges),
-        taxonomy_hominoidea (126 nodes, 125 edges): the measure is an exhaustive search (its
+        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its
         cost grows exponentially or with a high power of the size), and it did not finish
         within 90 s in a measured run on these networks, so it is not computed here.
 
@@ -382,11 +363,6 @@ canonical_relabelings_multi:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours), each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "how many of 8 seeded relabelings nx.vf2pp_is_isomorphic finds isomorphic to the fixture counting parallel edges (edges: multiplicity)"
-      undefined_on: [real_small_taxonomy_hominoidea]
-      undefined_reason: >-
-        taxonomy_hominoidea (126 nodes, 125 edges): the measure is an exhaustive search (its
-        cost grows exponentially or with a high power of the size), and it did not finish
-        within 90 s in a measured run on this network, so it is not computed here.
 
 canonical_pairs_multi:
   params: {fn: canonical, check: pairs, colors: none, edges: multiplicity}
@@ -403,9 +379,8 @@ canonical_pairs_multi:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "[nx.vf2pp_is_isomorphic(fixture, rev(fixture)), nx.vf2pp_is_isomorphic(fixture, perturbed(fixture))] counting parallel edges (edges: multiplicity)"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim]
       undefined_reason: >-
-        activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), taxonomy_hominoidea
-        (126 nodes, 125 edges): the measure is an exhaustive search (its cost grows
+        activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges): the measure is an exhaustive search (its cost grows
         exponentially or with a high power of the size), and it did not finish within 90 s
         in a measured run on these networks, so it is not computed here.

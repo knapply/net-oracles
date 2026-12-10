@@ -17,7 +17,7 @@ import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_fixture,  # noqa: E402
+from common import (applies, declared_undefined, fixture_names, load_fixture,  # noqa: E402
                     load_manifest_by_area, write_values, write_version)
 
 import math  # noqa: E402
@@ -158,6 +158,10 @@ def run(oracle: str, version: str, compute, *, raw: bool = False) -> None:
         fx = load_fixture(name)
         for variant, spec in manifest.items():
             if oracle not in spec["oracles"] or not applies(spec, fx):
+                continue
+            if name.startswith("real_small_") and declared_undefined(spec, oracle, fx):
+                # a declared-undefined pair on a real network is not run: some tools abort the
+                # whole process (std::bad_alloc, signal 6) on inputs the manifest names undefined
                 continue
             try:
                 values = compute(variant, spec, fx)

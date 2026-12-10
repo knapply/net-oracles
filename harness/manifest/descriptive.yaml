@@ -509,6 +509,12 @@ distances_weighted:
       call: "python-igraph: flat(g.distances(mode=\"out\", weights=w))"
     networkit:
       call: "nk.distance.APSP(G_weighted).getDistances()"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
+        NetworKit's all-pairs search does not terminate on it (stopped after 60 s).
     rustworkx:
       call: "rx.floyd_warshall_numpy(G, weight_fn = float)"
     bctpy:

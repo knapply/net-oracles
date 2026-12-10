@@ -28,7 +28,7 @@ matching_max:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
@@ -47,7 +47,7 @@ matching_max_weight:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
@@ -66,7 +66,7 @@ matching_max_weight_card:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
@@ -85,7 +85,7 @@ matching_min_weight:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:

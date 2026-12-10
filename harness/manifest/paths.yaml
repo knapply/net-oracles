@@ -593,8 +593,7 @@ paths_k_shortest_unweighted:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         Exhaustive enumeration of simple paths is limited to networks with
@@ -615,8 +614,7 @@ paths_k_shortest_weighted:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         Exhaustive enumeration of simple paths is limited to networks with

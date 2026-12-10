@@ -481,7 +481,7 @@ automorphic_equivalence:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     real_weights_dir, real_weights_und,
                      southern_women, twomode_random, twomode_weighted, uniform_weights,
                      weighted_dir, weighted_und]
       undefined_reason: "Enumerating every permutation is feasible only for networks of at most 8 nodes; larger fixtures are covered by the property tests (orbits refine regular equivalence and are refined by structural equivalence)."

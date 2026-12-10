@@ -141,6 +141,13 @@ weighted path, role and core scripts divide by weights or refuse negative
 ones. A real small fixture is committed once its manifest entries and those
 scripts take it; until then `--check-small` lists it as not admitted.
 
+The NCBI Hominoidea clade (`taxonomy_hominoidea`) stays out of the corpus: its
+tree has nodes with 11 leaf children, so its automorphism group is far too large
+for the scripts that enumerate it (pynauty, the definition and the NetworkX
+automorphism scripts run past 40 s per measure and the nauty job did not
+finish), and its exact searches and simulations time out as well; admitting it
+would mean declaring most of its measures undefined.
+
 ## Which entries run where
 
 `limits.yaml` decides, per (entry, oracle) and fixture: the oracle must be

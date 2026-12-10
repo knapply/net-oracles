@@ -28,8 +28,7 @@ conn_local_node:
                             real_small_bea_use71, real_small_borders_africa,
                             real_small_borders_europe, real_small_glottolog_chibchan,
                             real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                            real_small_state_migration, real_small_taxonomy_hominoidea,
-                            real_weights_dir, real_weights_und, southern_women, twomode_random,
+                            real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                             uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the brute-force search over node subsets is limited to fixtures of
@@ -86,8 +85,7 @@ conn_all_pairs_node:
                      multi_loops_dir, multi_loops_und, twomode_weighted, real_small_activsg200,
                      real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea]
+                     real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         the brute-force search for every pair is limited to fixtures of at
         most 12 nodes
@@ -217,7 +215,7 @@ conn_k_components:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea]
+                     real_small_state_migration]
       undefined_reason: >-
         the search over every node subset is limited to fixtures of at most
         10 nodes

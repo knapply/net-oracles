@@ -108,16 +108,14 @@ gt_fas_size:
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, weighted_dir]
+                     real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
     pyigraph:
       call: "len(g.feedback_arc_set(algo='ip'))"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, weighted_dir]
+                     real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
 
 gt_fas_valid:
@@ -130,8 +128,7 @@ gt_fas_valid:
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, weighted_dir]
+                     real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
 
 gt_fas_eades_valid:
@@ -162,7 +159,7 @@ gt_fvs_size:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the candidate's exact search is limited to 22 nodes
 
@@ -178,7 +175,7 @@ gt_fvs_valid:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the candidate's exact search is limited to 22 nodes
 
@@ -250,8 +247,13 @@ gt_diversity_weighted:
       call: "-sum p ln p / ln k over the k incident edges with shares p of the node's strength; NaN for k < 2; loops ignored"
     pyigraph:
       call: "g.diversity(weights='weight'), as NaN for nodes with under two edges (igraph returns 0.0 for one edge; the normalized entropy of one share is 0 / 0)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        igraph's diversity is documented for simple graphs (it rejects parallel
+        edges). On senate_month, which has 836 negative edges, it refuses the
+        weights ('Weight vector must be non-negative'): the entropy of the shares
+        of negative weights is not defined.
       undefined_when: [multi_edges, loops]
-      undefined_reason: igraph's diversity is documented for simple graphs (it rejects parallel edges)
 
 gt_voronoi_distance:
   params: {fn: gt_voronoi_distance}
@@ -296,7 +298,7 @@ gt_tsp_exact_length:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
 
@@ -312,7 +314,7 @@ gt_tsp_exact_valid:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
 
@@ -367,7 +369,7 @@ gt_tsp_heuristics_bound:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
 
@@ -384,7 +386,7 @@ gt_tsp_christofides_ratio:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_und, southern_women,
+                     real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
 

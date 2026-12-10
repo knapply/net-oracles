@@ -76,12 +76,3 @@ real_small_state_migration
   licence:   public domain in the United States (work of the US Government, 17 U.S.C. 105) (LicenseRef-US-Government-Work; https://www.govinfo.gov/about/policies)
   cite:      US Census Bureau, State-to-State Migration Flows, American Community Survey 1-year 2023
   asset:     real_small_state_migration-2e33a91e0838abaf.raw  sha256 2e33a91e0838abaff67de49e4299dfba72d6a59b5018bdd28d4ae963d93dd987
-
-real_small_taxonomy_hominoidea
-  data:      NCBI Taxonomy: Hominoidea and its ancestors to the root
-  source:    https://www.ncbi.nlm.nih.gov/taxonomy
-  files:     taxdmp_2026-12-01.zip
-  licence:   public domain (NCBI, a US Government work; NCBI's disclaimer travels with the data) (LicenseRef-US-Government-Work; https://www.ncbi.nlm.nih.gov/home/about/policies/)
-  cite:      Schoch CL et al. NCBI Taxonomy: a comprehensive update on curation, resources and tools. Database 2020; taxdump archive 2026-12-01
-  asset:     real_small_taxonomy_hominoidea-1efbd2880906ec84.raw  sha256 1efbd2880906ec84aa120f803b381be4dbd310ffffaa6935c63f9d4e80df5d53
-  notice:    NCBI Taxonomy, National Center for Biotechnology Information, US National Library of Medicine. The US Government does not warrant or assume any legal liability or responsibility for the accuracy, completeness, or usefulness of any information, apparatus, product, or process disclosed (NCBI website and data usage policies and disclaimers).

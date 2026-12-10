@@ -167,8 +167,7 @@ factions_errors_k2:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     real_small_state_migration, real_weights_dir, real_weights_und, single_node, southern_women,
                      twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
@@ -191,7 +190,7 @@ factions_errors_k3:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     real_weights_dir, real_weights_und,
                      single_node, southern_women, twomode_random, twomode_weighted,
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
@@ -213,8 +212,7 @@ factions_correlation_k2:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     real_small_state_migration, real_weights_dir, real_weights_und, single_node, southern_women,
                      twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
@@ -488,8 +486,7 @@ core_periphery:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
@@ -509,8 +506,7 @@ core_periphery_ones:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
@@ -530,8 +526,7 @@ core_periphery_zeros:
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                      real_small_borders_europe, real_small_glottolog_chibchan,
                      real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_small_taxonomy_hominoidea,
-                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
@@ -551,7 +546,7 @@ core_periphery_weighted:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea, real_weights_dir, real_weights_und,
+                     real_weights_dir, real_weights_und,
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so networks
@@ -577,13 +572,13 @@ core_periphery_minres:
         coreness grows without bound, and the candidate and the oracle stop at
         their iteration limits with different small residuals.
       undefined_on: [real_small_activsg200, real_small_glottolog_chibchan,
-                     real_small_taxonomy_hominoidea, star8]
+                     star8]
       undefined_reason: >-
         a star's leaves share no ties, so the residual sum has no minimizer (it falls as the
         hub's coreness grows without bound); both the candidate and the oracle stop at their
         iteration limits with different residuals (the oracle script skips these fixtures;
         on other graphs the tag declarations apply). activsg200 (200 nodes, 245 edges),
-        glottolog_chibchan (59 nodes, 58 edges), taxonomy_hominoidea (126 nodes, 125 edges):
+        glottolog_chibchan (59 nodes, 58 edges):
         the measure is an exhaustive search (its cost grows exponentially or with a high
         power of the size), and it did not finish within 90 s in a measured run on these
         networks, so it is not computed here.
@@ -607,7 +602,7 @@ core_periphery_minres_coreness:
         graph's symmetry (path10 reversed) has a mirror image with the same
         residual.
       undefined_on: [star8, pair, path10, real_small_activsg200, real_small_glottolog_chibchan,
-                     real_small_go_slim, real_small_taxonomy_hominoidea]
+                     real_small_go_slim]
       undefined_reason: >-
         star8 has no minimizer (see core_periphery_minres), so the leaves' coreness depends
         on where the iterations stop; pair has one arc, so only the product c_1 c_2 = 1/2 is
@@ -616,7 +611,7 @@ core_periphery_minres_coreness:
         the same residual, and which one is found depends on the start (the oracle script
         skips these fixtures; on other graphs the tag declarations apply). activsg200 (200
         nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges), go_slim (61 nodes, 53
-        edges), taxonomy_hominoidea (126 nodes, 125 edges): the measure is an exhaustive
+        edges): the measure is an exhaustive
         search (its cost grows exponentially or with a high power of the size), and it did
         not finish within 90 s in a measured run on these networks, so it is not computed
         here.
@@ -628,11 +623,10 @@ core_periphery_correlation:
   oracles:
     definition:
       call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2"
-      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village,
-                     real_small_taxonomy_hominoidea]
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
-        nodes, 220 edges), taxonomy_hominoidea (126 nodes, 125 edges): the measure is an
+        nodes, 220 edges): the measure is an
         exhaustive search (its cost grows exponentially or with a high power of the size),
         and it did not finish within 90 s in a measured run on these networks, so it is not
         computed here.

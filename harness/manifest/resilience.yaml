@@ -151,8 +151,7 @@ kpp_fragmentation_optimum_k2:
                      real_weights_dir, real_weights_und, real_small_activsg200,
                      real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea]
+                     real_small_senate_month, real_small_state_migration]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
 
 kpp_distance_fragmentation_optimum_k2:
@@ -166,8 +165,7 @@ kpp_distance_fragmentation_optimum_k2:
                      real_weights_dir, real_weights_und, real_small_activsg200,
                      real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_small_taxonomy_hominoidea]
+                     real_small_senate_month, real_small_state_migration]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     keyplayer:
       call: "maximum over every pair S of keyplayer::fragment(adjacency, S, binary = TRUE)"
@@ -407,7 +405,7 @@ flow_betweenness:
                                  real_small_borders_africa, real_small_borders_europe,
                                  real_small_glottolog_chibchan, real_small_go_slim,
                                  real_small_osm_village, real_small_senate_month,
-                                 real_small_state_migration, real_small_taxonomy_hominoidea]
+                                 real_small_state_migration]
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode = 'digraph' | 'graph', cmode = 'rawflow', ignore.eval = TRUE)"
