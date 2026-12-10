@@ -203,7 +203,7 @@ def compare_small(path: str, ref: bytes, new: bytes, t: Tally):
 
 # --------------------------------------------------------------- sized tier
 
-SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha")
+SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin")
 
 
 def compare_record(ra: dict, rb: dict, t: Tally, where: str):
@@ -216,6 +216,15 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
     sa, sb = ra["summary"], rb["summary"]
     out = []
     for k in sorted(set(sa) | set(sb)):
+        if k == "proj":
+            # the seeded projections of a float vector (sized.py): a committed summary from before
+            # they were recorded has none (the regeneration adds them); two that exist are compared
+            # cell by cell like the rest
+            if sa.get(k) and sb.get(k):
+                out += cell(t, sa[k]["dot"], sb[k]["dot"], f"{where} proj")
+            continue
+        if k == "nonfin" and (k not in sa or k not in sb) and "proj" not in sa:
+            continue
         if k in SUMMARY_EXACT:
             if not t.text(sa.get(k), sb.get(k)):
                 out.append((f"{where} {k}", sa.get(k), sb.get(k)))

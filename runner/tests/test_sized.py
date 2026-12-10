@@ -76,6 +76,67 @@ class SameAsHarness(unittest.TestCase):
                              self.h.summary_agree(ours, s, rel, abs_, mode, exact)[0], (mode, exact))
 
 
+class FloatVectorsElementwise(unittest.TestCase):
+    """A floating-point vector above FULL_MAX is held to its golden element by element (seeded block
+    projections), not by statistics and 256 fixed positions."""
+
+    def setUp(self):
+        rng = random.Random(5)
+        self.n = 100_000
+        self.x = [rng.random() * 10 for _ in range(self.n)]
+        self.s = sized.summarize(self.x)
+        sampled = set(self.s["idx"])
+        self.free = [i for i in range(self.n) if i not in sampled]
+        self.rng = rng
+
+    def agree(self, ours, rel=1e-9, abs_=1e-12):
+        return sized.summary_agree(ours, self.s, rel, abs_)[0]
+
+    def test_the_same_vector_and_one_within_tolerance_pass(self):
+        self.assertTrue(self.agree(self.x))
+        self.assertTrue(self.agree([v * (1 + 5e-10) for v in self.x]))
+
+    def test_values_permuted_among_unsampled_positions_fail(self):
+        pos = self.rng.sample(self.free, 99_000)
+        vals = [self.x[i] for i in pos]
+        self.rng.shuffle(vals)
+        y = self.x[:]
+        for i, v in zip(pos, vals):
+            y[i] = v
+        self.assertFalse(self.agree(y))
+
+    def test_errors_at_unsampled_positions_fail(self):
+        y = self.x[:]
+        y[self.free[10]] += 0.01
+        y[self.free[20000]] -= 0.01          # the sum, extremes and quantiles stay within tolerance
+        self.assertFalse(self.agree(y))
+
+    def test_nan_in_another_place_fails(self):
+        x = self.x[:]
+        x[self.free[5]] = float("nan")
+        s = sized.summarize(x)
+        y = self.x[:]
+        y[self.free[6]] = float("nan")
+        self.assertFalse(sized.summary_agree(y, s, 1e-9, 1e-12)[0])
+        self.assertTrue(sized.summary_agree(x, s, 1e-9, 1e-12)[0])
+
+    def test_without_numpy_the_same_numbers(self):
+        import sys
+        from unittest import mock
+        with mock.patch.dict(sys.modules, {"numpy": None}):
+            plain = sized.summarize(self.x[:5000])["proj"]["dot"]
+        fast = sized.summarize(self.x[:5000])["proj"]["dot"]
+        for a, b in zip(plain, fast):
+            self.assertAlmostEqual(a, b, delta=1e-9)
+
+    def test_the_generating_copy_agrees(self):
+        h = _harness_sized()
+        self.assertEqual(h.summarize(self.x[:5000])["proj"], sized.summarize(self.x[:5000])["proj"])
+        y = self.x[:]
+        y[self.free[1]] += 0.01
+        self.assertFalse(h.summary_agree(y, self.s, 1e-9, 1e-12)[0])
+
+
 class Flat(unittest.TestCase):
     def test_unflatten_round_trip(self):
         for vals, mode in (([3.0, 1.0, 2.0], "values"), ([(1.0, 2.0), (3.0,), ()], "values"),

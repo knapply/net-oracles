@@ -59,7 +59,10 @@ def main() -> int:
     swapped = floats[:]
     swapped[0], swapped[1] = swapped[1], swapped[0]
     idx = set(sized.sample_indices(n))
-    expect("swap of two entries (seen only if sampled)", ok(swapped, s_f), not ({0, 1} & idx))
+    expect("swap of two entries (seen by the projections, sampled or not)", ok(swapped, s_f), False)
+    legacy = {k: v for k, v in s_f.items() if k not in ("proj", "nonfin")}
+    expect("swap against a summary without projections (seen only if sampled)",
+           sized.summary_agree(swapped, legacy, 1e-9, 1e-12)[0], not ({0, 1} & idx))
     changed = ints[:]
     changed[100], changed[200] = changed[200] + 1, changed[100] - 1
     expect("integer vectors differing, sum preserved", ok(changed, s_i, 0, 0, exact=True), False)

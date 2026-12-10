@@ -25,6 +25,9 @@ group, null for NaN), and for a longer one a summary (`{"summary": {...}}`):
               is sampled at the same places
     sha       SHA-256 of the canonical text of the vector (kind "int" and
               "tuple" only)
+    proj      kind "float" only: {"b", "k", "dot"}, the seeded random projections of the
+              finite values in 64 blocks of positions (see projections)
+    nonfin    kind "float" only: SHA-256 of the positions and kinds of NaN and infinities
 
 Comparison (summary_agree): length, kind-independent counts, and the
 sampled entries within the entry's tolerance; the sum, extremes, order
@@ -32,10 +35,12 @@ statistics, and top values within the tolerance too (an elementwise bound
 of rel*|x| + abs implies each of these bounds, so a vector that agrees
 elementwise always passes); and, where the entry has zero tolerance (or
 compares partitions and sets), the hash must be equal: integer vectors,
-partitions, and clique lists are then compared exactly in full. For
-floating-point vectors above FULL_MAX the check is therefore statistical
-plus a seeded sample, not elementwise: that is the price of keeping the
-repository small, and the packs record `n` so the coverage is explicit.
+partitions, and clique lists are then compared exactly in full. A
+floating-point vector above FULL_MAX is also held element by element at the
+row's tolerance by `proj` and `nonfin` (a vector that agrees elementwise
+always passes; values at the wrong positions, or an error beyond the
+tolerance by more than a block of positions, fail). A summary written before
+`proj` has none and is judged by the statistics and the sample only.
 """
 
 from __future__ import annotations
@@ -147,7 +152,7 @@ def _text(vals) -> str:
     return "\n".join(out)
 
 
-def summarize(vals: list) -> dict:
+def summarize(vals: list, proj: bool = True) -> dict:
     n = len(vals)
     if any(isinstance(v, tuple) for v in vals):
         tl = [_tup(v) for v in vals]
@@ -177,7 +182,110 @@ def summarize(vals: list) -> dict:
     s["val"] = [None if vals[i] != vals[i] else vals[i] for i in idx]
     if s["kind"] == "int":
         s["sha"] = hashlib.sha256(_text(vals).encode()).hexdigest()
+    elif proj and n:
+        s["proj"] = {"b": min(PROJ_BLOCKS, n), "k": PROJ_K, "dot": projections(vals)}
+        nf = nonfinite_sha(vals)
+        if nf:
+            s["nonfin"] = nf
     return s
+
+# A floating-point vector longer than FULL_MAX is also pinned element by element, at the row's tolerance
+# scheme, by seeded random projections: for each of PROJ_BLOCKS contiguous blocks of positions and each
+# of PROJ_K seeded weight vectors r (entries in [-1, 1) from a counter-based generator that depends only
+# on the position and the projection), the dot product r . x over the finite values of the block. A
+# vector that agrees elementwise within rel*max(|a|,|b|) + abs agrees in every dot product within
+# abs*sum|r| + rel*sum|r|*max(|a|,|b|) (+ rounding), so an honest vector always passes; values that are
+# right as a multiset but sit at other positions, or an error at an unsampled position that exceeds the
+# tolerance by more than the block's size, change a dot product beyond that bound. Positions of NaN and
+# infinities are pinned exactly (`nonfin`). Numbers are the same with or without NumPy up to rounding.
+PROJ_BLOCKS = 64
+PROJ_K = 2
+PROJ_ROUND = 1e-13          # rounding allowance, relative to sum|r||x| of the block
+_M64 = (1 << 64) - 1
+
+
+def _mix_py(i, j):
+    z = (i * 0x9E3779B97F4A7C15 + (j + 1) * 0xD1B54A32D192ED03) & _M64
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & _M64
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _M64
+    z ^= z >> 31
+    return (z >> 11) * 2.0 ** -52 - 1.0
+
+
+def _weights_np(np, lo, hi, j):
+    i = np.arange(lo, hi, dtype=np.uint64)
+    z = i * np.uint64(0x9E3779B97F4A7C15) + np.uint64(((j + 1) * 0xD1B54A32D192ED03) & _M64)
+    z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    z ^= z >> np.uint64(31)
+    return (z >> np.uint64(11)).astype(np.float64) * 2.0 ** -52 - 1.0
+
+
+def projections(vals, bounds=False):
+    """Block-by-block seeded projections of the finite values of a vector of numbers (non-finite
+    ones count as 0): (dots, sums, wsums) as flat lists in block-major order, `sums` the
+    sum |r||x| and `wsums` the sum |r| of each (block, projection); the last two only with `bounds`."""
+    n = len(vals)
+    b = min(PROJ_BLOCKS, n)
+    size = -(-n // b) if n else 1
+    dots, sums, wsums = [], [], []
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+    if np is not None:
+        x = np.asarray(vals, dtype=np.float64)
+        x = np.where(np.isfinite(x), x, 0.0)
+    for blk in range(b):
+        lo, hi = blk * size, min(n, (blk + 1) * size)
+        for j in range(PROJ_K):
+            if np is not None:
+                d = s = w = 0.0
+                for a in range(lo, hi, 1 << 20):
+                    e = min(hi, a + (1 << 20))
+                    r = _weights_np(np, a, e, j)
+                    d += float(np.dot(r, x[a:e]))
+                    if bounds:
+                        ar = np.abs(r)
+                        s += float(np.dot(ar, np.abs(x[a:e])))
+                        w += float(ar.sum())
+            else:
+                rs = [_mix_py(i, j) for i in range(lo, hi)]
+                xs = [v if v == v and not math.isinf(v) else 0.0 for v in vals[lo:hi]]
+                d = math.fsum(r * v for r, v in zip(rs, xs))
+                s = math.fsum(abs(r) * abs(v) for r, v in zip(rs, xs)) if bounds else 0.0
+                w = math.fsum(abs(r) for r in rs) if bounds else 0.0
+            dots.append(d)
+            sums.append(s)
+            wsums.append(w)
+    return (dots, sums, wsums) if bounds else dots
+
+
+def nonfinite_sha(vals):
+    """sha256 of the positions and kinds of the NaN and infinite values, or None without any."""
+    out = [f"{i} {'nan' if v != v else 'inf' if v > 0 else '-inf'}" for i, v in enumerate(vals)
+           if v != v or math.isinf(v)]
+    return hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None
+
+
+def proj_agree(ours, theirs, rel, abs_):
+    """(ok, detail): the projections of the vector `ours` against the summary's, within the row's
+    tolerance (see above)."""
+    if not 0 <= rel < 1:
+        return True, ""       # a tolerance of 100 % or more bounds nothing
+    p = theirs["proj"]
+    dots, sums, wsums = projections(ours, bounds=True)
+    if len(dots) != len(p["dot"]):
+        return False, f"projections {len(dots)} against {len(p['dot'])} (summary)"
+    size = -(-len(ours) // min(PROJ_BLOCKS, len(ours)))
+    for k, (d, s, w, t) in enumerate(zip(dots, sums, wsums, p["dot"])):
+        allow = abs_ * w + rel * (s + abs_ * w) / (1 - rel) + PROJ_ROUND * s
+        if abs(d - t) > allow:
+            blk = k // PROJ_K
+            return False, (f"positions {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
+                           f"{k % PROJ_K} is {d!r} against {t!r}, further than the tolerance allows "
+                           f"({allow:.3g}) (summary, element by element)")
+    return True, ""
 
 
 def _close(a, b, rel: float, abs_: float) -> bool:
@@ -192,7 +300,7 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
     canonical()) matches an oracle's summary; (ok, detail)."""
     if len(ours) != theirs["n"]:
         return False, f"length {len(ours)} vs {theirs['n']}"
-    mine = summarize(ours)
+    mine = summarize(ours, proj=False)
     if theirs["kind"] == "tuple" or mine["kind"] == "tuple":
         if theirs["kind"] != mine["kind"]:
             return False, "one side is a vector of groups, the other of numbers"
@@ -245,6 +353,10 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
     for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
         if not _close(a, b, rel, abs_):
             return False, f"index {i}: ours {a!r}, oracle {b!r}"
+    if "proj" in theirs and mine["kind"] == "float":
+        if nonfinite_sha(ours) != theirs.get("nonfin"):
+            return False, "the positions of NaN or infinite values differ"
+        return proj_agree(ours, theirs, rel, abs_)
     return True, ""
 
 
