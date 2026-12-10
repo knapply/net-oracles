@@ -494,6 +494,7 @@ def main(argv=None) -> int:
             new_values[p[1]] = new_values.get(p[1], 0) + len(sized_pack(new[path])["entries"])
 
     outside_cells = sum(f["cells"] for f in outside_files)
+    unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
     unexplained = [f for f in outside_files if f["cause"] == "unexplained"]
     by_cause: dict[str, list[int]] = {}
     for f in outside_files:
@@ -512,6 +513,11 @@ def main(argv=None) -> int:
         "outside": {"files": len(outside_files), "cells": outside_cells,
                     "by_cause": {k: {"files": v[0], "cells": v[1]} for k, v in sorted(by_cause.items())}},
         "unexplained_cells": sum(f["cells"] for f in unexplained),
+        "failing": [{"file": f["file"], "entry": f.get("entry", ""), "tier": f["tier"],
+                     "what": f"{f['cells']} cells, {f['cause']}"} for f in unexplained]
+                   + [{"file": s["file"], "entry": "", "tier": "?", "what": s["problem"]} for s in shape]
+                   + [{"file": m, "entry": "", "tier": "?", "what": "missing from the candidate"} for m in missing]
+                   + [{"file": p, "entry": "", "tier": "?", "what": "not written on this run"} for p in unwritten],
         "shape_problems": shape, "missing_in_candidate": missing,
         "not_regenerated": [{"tier": k[0], "oracle": k[1], "area": k[2], "reason": k[3], **v}
                             for k, v in sorted(not_regen.items())],
@@ -541,7 +547,6 @@ def main(argv=None) -> int:
         L.append("")
     if moved:
         L += ["Tool versions that moved:", ""] + [f"- {o}: {vr[o]} -> {vn[o]}" for o in sorted(moved)] + [""]
-    unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
     if not_regen:
         L += ["Not regenerated (reference files the regeneration did not write):", "",
               "| tier | oracle | area | reason | files | cells |", "|---|---|---|---|---|---|"]

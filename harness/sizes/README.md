@@ -202,3 +202,10 @@ an empty directory (`NETORACLES_GOLDEN_SIZED_DIR`, `--known golden-sized`:
 pairs that timed out before are not retried) and compares the new packs with
 the committed ones (`scripts/reproduce.py`). In update mode the new packs are
 committed to a review branch like every other reference output.
+
+## Held until stage M
+
+`harness/sizes/STAGE` names the sized tiers as `non_blocking_until: M`, with the reason. While it
+exists, the sized groups still run, print every difference and the line `sized: N differ,
+non-blocking until stage M`, and only those differences stop failing the run (a failed
+regeneration still fails it; the small corpus is never held). Delete the file and they block again.
