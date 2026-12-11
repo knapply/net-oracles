@@ -197,6 +197,112 @@ def prominent_value(fx, k):
     return [float(f"{float(value):.2f}")]
 
 
+def first_seen_lists(n, arcs):
+    """Neighbour lists in the order of each neighbour's first arc."""
+    out = [[] for _ in range(n)]
+    for a, b in arcs:
+        if b not in out[a]:
+            out[a].append(b)
+    return out
+
+
+def dfs_finish(n, nbrs):
+    """Finish order of a depth-first search with roots 0..n-1 and neighbours
+    in list order."""
+    seen, order = set(), []
+    for root in range(n):
+        if root in seen:
+            continue
+        seen.add(root)
+        stack = [(root, iter(nbrs[root]))]
+        while stack:
+            v, it = stack[-1]
+            for w in it:
+                if w not in seen:
+                    seen.add(w)
+                    stack.append((w, iter(nbrs[w])))
+                    break
+            else:
+                stack.pop()
+                order.append(v)
+    return order
+
+
+def kosaraju_order(fx):
+    """Strong components (mutual reachability), ordered as NetworkX's
+    kosaraju_strongly_connected_components yields them: by decreasing latest
+    finish time, over the component's nodes, of a depth-first search of the
+    reversed graph (predecessors in the order of their first arc)."""
+    n = fx.n
+    arcs = list(zip(fx.src, fx.tgt))
+    succ = first_seen_lists(n, arcs)
+    pred = first_seen_lists(n, [(b, a) for a, b in arcs])
+    finish = {v: i for i, v in enumerate(dfs_finish(n, pred))}
+
+    def reach(v):
+        seen, stack = {v}, [v]
+        while stack:
+            for w in succ[stack.pop()]:
+                if w not in seen:
+                    seen.add(w)
+                    stack.append(w)
+        return seen
+    r = [reach(v) for v in range(n)]
+    comps = {frozenset(w for w in r[v] if v in r[w]) for v in range(n)}
+    ranked = sorted(comps, key=lambda c: -max(finish[v] for v in c))
+    return [tuple(sorted(c)) for c in ranked]
+
+
+def biconnected_order(fx):
+    """Biconnected components as edge lists, in the order NetworkX's
+    biconnected_component_edges yields them: a depth-first search (roots
+    0..n-1, neighbours in the order of their first edge) closes a component
+    when it finishes a child c of p with low(c) >= disc(p), the component
+    being the edges met since the tree edge (p, c). A tree edge is written
+    (parent, child), any other edge (later-discovered end, earlier end), a
+    self-loop (v, v) once, and loops at a search root are never closed into
+    a component."""
+    n = fx.n
+    arcs = []
+    for a, b in zip(fx.src, fx.tgt):
+        arcs += [(a, b), (b, a)] if a != b else [(a, a)]
+    nbrs = first_seen_lists(n, arcs)
+    disc, low, out = {}, {}, []
+    for root in range(n):
+        if root in disc:
+            continue
+        disc[root] = low[root] = len(disc)
+        edges, at = [], {}
+        stack = [(root, root, iter(nbrs[root]))]
+        while stack:
+            gp, p, it = stack[-1]
+            c = next(it, None)
+            if c is not None:
+                if c == gp:
+                    continue
+                if c in disc:
+                    if disc[c] <= disc[p]:
+                        low[p] = min(low[p], disc[c])
+                        at[p, c] = len(edges)
+                        edges.append((p, c))
+                else:
+                    disc[c] = low[c] = len(disc)
+                    at[p, c] = len(edges)
+                    edges.append((p, c))
+                    stack.append((p, c, iter(nbrs[c])))
+                continue
+            stack.pop()
+            if not stack:
+                break
+            if len(stack) == 1 or low[p] >= disc[gp]:
+                i = at[gp, p]
+                out.append(tuple(sorted(u * n + v for u, v in edges[i:])))
+                del edges[i:]
+            if len(stack) > 1:
+                low[gp] = min(low[gp], low[p])
+    return out
+
+
 def main() -> None:
     spec = load_area("nx_order")
     count = 0
@@ -216,6 +322,10 @@ def main() -> None:
                 vals = successor_transitivity(fx)
             elif e["fn"] == "nxo_node_reciprocity":
                 vals = node_reciprocity(fx)
+            elif e["fn"] in ("nxo_kosaraju", "nxo_biconnected"):
+                if "multi_edges" in fx.tags:
+                    continue  # undefined_when multi_edges, as for NetworkX
+                vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
             elif e["fn"] == "nxo_prominent":
                 vals = prominent_value(fx, e.get("k", 2))
             else:

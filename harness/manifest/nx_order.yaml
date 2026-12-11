@@ -33,6 +33,10 @@ nxo_triangles_sorted:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)"
       differs_on: [multi_loops_und]
       reason: "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this candidate and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir)."
+    definition:
+      call: "triples of mutually adjacent nodes of the simple graph, sorted"
+    networkx:
+      call: "nx.triangles(nx.Graph(G)), sorted"
 
 nxo_kosaraju:
   params: {fn: nxo_kosaraju}
@@ -45,6 +49,10 @@ nxo_kosaraju:
       undefined_reason: >-
         The backend leaves multigraphs to NetworkX (their adjacency order is
         not the edge order); the candidate's components are the same sets.
+    definition:
+      call: "strong components by mutual reachability, ordered by decreasing latest finish time over their nodes of a depth-first search of the reversed graph (roots 0..n-1, predecessors in the order of their first arc), the order in which NetworkX's kosaraju_strongly_connected_components yields them (nx_order_definition_oracle.py, NetworkX not called)"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX, whose multigraph adjacency order is not the edge order
 
 nxo_biconnected:
   params: {fn: nxo_biconnected}
@@ -57,6 +65,10 @@ nxo_biconnected:
       undefined_reason: >-
         The backend leaves multigraphs to NetworkX (their adjacency order is
         not the edge order).
+    definition:
+      call: "NetworkX's biconnected_component_edges procedure restated: a depth-first search (roots 0..n-1, neighbours in the order of their first edge) closes a component on finishing a child c of p with low(c) >= disc(p); tree edges as (parent, child), others as (later-discovered end, earlier end) (nx_order_definition_oracle.py, NetworkX not called)"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX, whose multigraph adjacency order is not the edge order
 
 nxo_flow_hierarchy:
   params: {fn: nxo_flow_hierarchy}
