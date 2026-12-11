@@ -16,8 +16,8 @@
 # derived/implicit.py (NetworkX has no generator for them; its oracle builds
 # them as iterated line digraphs and maps the words to that numbering). The
 # hypercube of dimension 0 is one node (NetworkX returns the null graph), so
-# it has its own definition-only entry. A wheel needs n >= 4, a Kautz graph
-# a word length of at least 2.
+# it has its own entry, checked against python-igraph's Graph.Hypercube(0). A
+# wheel needs n >= 4, a Kautz graph a word length of at least 2.
 #
 # implicit_invalid lists parameters outside the domain; the candidate must
 # refuse each with a message that says why (1 = refused with the expected
@@ -173,6 +173,10 @@ implicit_hypercube_q0:
   oracles:
     definition:
       call: "the empty bit string: one node, no edge"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Hypercube(0)"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 

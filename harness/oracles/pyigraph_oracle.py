@@ -209,7 +209,17 @@ def relational_compose(fx):
     return [(fx.n,)] + [tuple(e) for e in sorted(set(g1.compose(g2).get_edgelist()))]
 
 
+def hypercube_q0():
+    """Graph.Hypercube(0): the cube of dimension 0, packed as derived/implicit.py packs it."""
+    from derived import implicit as D
+    g = ig.Graph.Hypercube(0)
+    return D.pack(g.vcount(), D.normalize(g.get_edgelist(), False))
+
+
 def compute(variant: str, spec: dict, fx):
+    if variant == "implicit_hypercube_q0":
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return hypercube_q0() if fx.name in only else None
     if variant == "op_complement_loops":
         only = spec["oracles"][ORACLE].get("only_on", [])
         return complement_loops() if fx.name in only else None
