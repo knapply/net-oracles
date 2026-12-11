@@ -489,6 +489,10 @@ block_fit:
   oracles:
     definition:
       call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic"
+    sna:
+      call: "c(sna::gden(m, mode, diag = FALSE), stats::cor(x, y)^2): x the off-diagonal ties, y their block's density from sna::blockmodel(m, v %% 3, block.content = 'density')$block.model (r_roles.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node, which has no off-diagonal pair.
 
 # ---- Classical scaling -------------------------------------------------------------
 
