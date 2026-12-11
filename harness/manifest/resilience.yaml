@@ -172,12 +172,15 @@ kpp_distance_fragmentation_optimum_k2:
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     keyplayer:
       call: "maximum over every pair S of keyplayer::fragment(adjacency, S, binary = TRUE)"
-      undefined_on: [single_node]
+      undefined_on: [single_node, real_small_activsg200, real_small_senate_month]
       undefined_when: [directed]
       undefined_reason: >-
         single_node has fewer nodes than the set size, so there is no set to
         score; keyplayer's fragmentation is not directional, so it is
         compared on undirected networks only.
+        Provisional cost skip. On activsg200, senate_month the exhaustive search over every set of the
+        given size did not finish within 150 s in a measured hosted run (four vCPUs, nine R processes
+        running at once); to be measured again on a runner running one process.
 
 kpp_distance_reach_optimum_k2:
   params: {fn: kpp_optimum, measure: distance_reach, k: 2}
@@ -188,8 +191,12 @@ kpp_distance_reach_optimum_k2:
       call: "maximum of DR(S) over every pair S, from the all-pairs distance matrix"
     keyplayer:
       call: "maximum over every pair S of (|S| + (n - |S|) kpcent(adjacency, S, 'mreach.closeness', M = Inf, method = 'min', binary = TRUE, cmode = 'outdegree')) / n"
-      undefined_on: [pair, single_node]
+      undefined_on: [pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_go_slim, real_small_osm_village, real_small_senate_month]
       undefined_reason: no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
+        Provisional cost skip. On activsg200, bea_use71, go_slim, osm_village, senate_month the
+        exhaustive search over every set of the given size did not finish within 150 s in a measured
+        hosted run (four vCPUs, nine R processes running at once); to be measured again on a runner
+        running one process.
 
 kpp_m_reach_optimum_k3:
   params: {fn: kpp_optimum, measure: m_reach, m: 1, k: 3}
@@ -206,8 +213,12 @@ kpp_m_reach_optimum_k3:
         is not computed here.
     keyplayer:
       call: "maximum over every set S of three nodes of keyplayer::kpcent(adjacency, S, 'mreach.degree', M = 1, method = 'min', binary = TRUE, cmode = 'outdegree')"
-      undefined_on: [pair, single_node]
+      undefined_on: [pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
       undefined_reason: fewer nodes than the set size, so there is no set to score.
+        Provisional cost skip. On activsg200, bea_use71, borders_africa, borders_europe,
+        glottolog_chibchan, go_slim, osm_village, senate_month, state_migration the exhaustive search
+        over every set of the given size did not finish within 150 s in a measured hosted run (four
+        vCPUs, nine R processes running at once); to be measured again on a runner running one process.
 
 group_degree:
   params: {fn: group, measure: degree, mode: out, normalized: true}
