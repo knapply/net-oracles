@@ -58,6 +58,29 @@ other oracles' answer. The verify lane asks any candidate for a reason for each 
 scripts write no golden (or NaN) where the manifest declares them undefined, so the reason is the
 manifest's and not every candidate's.
 
+### R3. The nine real small networks: 2,544 rows no single answer can satisfy (branch on-small-real)
+
+With the nine `real_small_*` fixtures admitted, `python3 -m runner.replay prepare --out cand`
+lists 2,544 rows in `cand/unanswerable.json`, all on those fixtures (none on the 28 older ones):
+
+- 1,656 rows whose oracle applies, is not declared undefined and has no golden. 1,451 are
+  definition rows: definition scripts skip fixtures above a node cap without a declaration (for
+  example `centrality_extra_definition_oracle.py`, `MAX_NODES = 80`), so osm_village (106 nodes),
+  senate_month (130), go_slim (140) and activsg200 (200) have no definition golden for hundreds of
+  entries; the rest are tool rows (networkit 85, networkx 66, ergm 16, others under 12) whose
+  script wrote nothing without a declaration. The oracle comparison does not see these, since it
+  compares only the files a rerun writes.
+- 611 cells where every oracle is declared undefined, so no reference exists at all.
+- 261 rows whose golden differs from another oracle's with nothing declared on that fixture.
+  Most are known conventions declared fixture by fixture in `differs_on` lists that do not name
+  the new fixtures (eccentricity, radius, diameter and closeness of jgrapht, boost and bct on
+  networks not strongly connected; clustering of jgrapht and bct on directed networks; PageRank of
+  gephi and sknetwork); each must be checked against its declared reason before the fixture is
+  added, not added wholesale.
+- 16 rows whose shapes differ.
+
+Reproduce: `python3 -m runner.replay prepare --out cand` on the branch.
+
 ## Observations (by design, not findings)
 
 - The judge does not make the candidate's vector canonical: the protocol asks the adapter to send
