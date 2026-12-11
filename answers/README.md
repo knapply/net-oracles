@@ -79,6 +79,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `ergm_directed_terms` | ERGM statistics of 37 and 31 directed terms (the first 49 and 44 statistics of `ergm_terms_stats_directed`) | `cycle7_dir`, `complete5_dir` | 2 (in part) | meandeg and density with undirected formulas; gwidegree without e^a; m2star keeping i -> j -> i; mutual per ordered pair; mutual(by) counted once inside a level |
 | `map_equation_partitions` | two-level map equation of a fixed partition | `two_triangles_isolate`, `star8`, `path10`, `cycle7_dir` (directed, teleportation 0.15) | 4 | nats for bits; no exit code word in the module codebooks; the one-module codelength; teleportation left out of the exit flows |
 | `rem_two_triangles` | relational event closure statistics with the product rule (transitive, cyclic, shared outgoing and incoming partners, transitive with decay); recency of the reciprocal dyad | `two_triangles_isolate` as an event stream | 6 | the minimum and binary rules; the current event in its own history; decay without ln 2 / T; the own dyad's recency; recency without the 1; shared incoming for outgoing |
+| `rem_single_event` | every relational event statistic at the first event of a stream (empty history) | `pair` as an event stream | 41 | the event in its own history; undefined for a stream of one event |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

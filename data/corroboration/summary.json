@@ -2,32 +2,32 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 337,
+  "uncorroborated_entries": 331,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9294
+  "uncorroborated_rows": 9253
  },
  "pin": {
-  "uncorroborated_entries": 337,
+  "uncorroborated_entries": 331,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9294
+  "uncorroborated_rows": 9253
  },
  "entries": {
   "corroborated": 624,
   "no-reference": 39,
-  "partial": 496,
-  "uncorroborated": 337
+  "partial": 502,
+  "uncorroborated": 331
  },
  "rows": {
-  "corroborated": 19413,
-  "single": 8407,
+  "corroborated": 19454,
+  "single": 8366,
   "split": 887,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58017,
-  "uncorroborated": 10194,
+  "uncorroborated": 10153,
   "uncorroborated_by_oracle": {
-   "definition": 6040,
+   "definition": 5999,
    "networkx": 3500,
    "igraph": 150,
    "sna": 149,
@@ -270,8 +270,8 @@
    "uncorroborated": 4
   },
   "rem": {
-   "partial": 41,
-   "uncorroborated": 10
+   "partial": 47,
+   "uncorroborated": 4
   },
   "resilience": {
    "corroborated": 6,
@@ -399,6 +399,19 @@
    ],
    "verified_by": [
     "worked by hand from the formula; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "rem_single_event",
+   "measure": "every relational event statistic of harness/manifest/rem.yaml (counts, closure under the minimum, binary and product rules, recency, window and decay memory, event types, simultaneous events) at the first event of a stream",
+   "cases": 41,
+   "path": "answers/families/rem_single_event.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -829,6 +842,375 @@
    "outcome": "agree",
    "positions": 14,
    "of": 14
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "map_equation_partitions",
@@ -2148,6 +2530,1431 @@
    "why": "windows closed on the right ([a, a + 2]): c3 starting at 2 also in [0, 2]"
   },
   {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "path10",
    "entry": "map_equation",
@@ -2686,7 +4493,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8757d6b0326f918c310c573c137b950e278ba6b70e8e79dfdeb6fcd9b7dc0a96",
+   "sha256": "e3d07c2070f8f62016fdd1864e884240d1a19da0be2931476fc618120ec802a3",
    "lines": 33062
   }
  }
