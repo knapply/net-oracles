@@ -194,6 +194,46 @@ stats_core_periphery <- function(spec, g, meta) {
   if (is.infinite(best)) -1 else best
 }
 
+# UCINET's factions by exhaustive search: every labelling of the nodes
+# with k labels (the first node's label fixed), kept when all k groups are
+# non-empty; the 0/1 ties (as above) against the ideal pattern 1 within a
+# group, 0 between. errors: the fewest mismatches; correlation: the largest
+# stats::cor, over partitions where both patterns vary. -1 when none.
+stats_factions <- function(spec, g, meta) {
+  e <- spec$params
+  k <- as.integer(e$k)
+  n <- meta$n
+  if (k > n) return(-1)
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  I <- row(a)[keep]
+  J <- col(a)[keep]
+  x <- a[keep]
+  errors <- identical(e$fn, "factions_errors")
+  best <- if (errors) Inf else -Inf
+  for (code in 0:(k^(n - 1) - 1)) {
+    labels <- c(0L, (code %/% k^(0:(n - 2))) %% k)[seq_len(n)]
+    if (length(unique(labels)) < k) next
+    y <- as.numeric(labels[I] == labels[J])
+    if (errors) {
+      best <- min(best, sum(x != y))
+    } else if (stats::var(x) > 0 && stats::var(y) > 0) {
+      best <- max(best, stats::cor(x, y))
+    }
+  }
+  if (is.infinite(best)) -1 else best
+}
+
+stats_values <- function(spec, g, meta) {
+  switch(spec$params$fn,
+    core_periphery = stats_core_periphery(spec, g, meta),
+    factions_errors = stats_factions(spec, g, meta),
+    factions_correlation = stats_factions(spec, g, meta),
+    NULL)
+}
+
 count <- 0L
 for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
   d <- file.path(fixtures_dir, name)
@@ -210,7 +250,7 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     if ("stats" %in% names(spec$oracles)) {
       ora <- spec$oracles$stats
       if (!(name %in% ora$undefined_on || any(meta$tags %in% ora$undefined_when))) {
-        v <- stats_core_periphery(spec, g, meta)
+        v <- stats_values(spec, g, meta)
         if (!is.null(v)) {
           write_values(name, variant, v, "stats")
           count <- count + 1L

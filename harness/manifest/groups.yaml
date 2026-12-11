@@ -149,6 +149,10 @@ factions_errors_k2:
         the smaller fixtures, whose optimum is known exactly); single_node
         has no partition into 2 groups (the candidate reports an error, written
         as -1 by the runner, but the oracle writes nothing)
+    stats:
+      call: "fewest mismatches over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: the exhaustive search runs where the definition oracle's does
 
 
 factions_errors_k3:
@@ -164,6 +168,10 @@ factions_errors_k3:
         above 17 nodes are skipped (the candidate's tabu search is validated on
         the smaller fixtures, whose optimum is known exactly); pair and
         single_node have no partition into 3 groups
+    stats:
+      call: "fewest mismatches over every partition into 3 non-empty groups, every labelling enumerated in R (r_groups.R)"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, pair, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: the exhaustive search runs where the definition oracle's does
 
 
 factions_correlation_k2:
@@ -179,6 +187,10 @@ factions_correlation_k2:
         above 17 nodes are skipped (the candidate's tabu search is validated on
         the smaller fixtures, whose optimum is known exactly); single_node
         has no partition into 2 groups
+    stats:
+      call: "largest stats::cor with the ideal pattern over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: the exhaustive search runs where the definition oracle's does
 
 
 girvan_newman:
