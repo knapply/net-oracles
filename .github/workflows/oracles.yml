@@ -55,6 +55,9 @@ on:
       pair_max_seconds:
         description: "Timing only: seconds after which one entry on one fixture is stopped"
         default: "150"
+      run_pair_max_seconds:
+        description: "R scripts of a normal run: seconds after which one entry on one fixture is stopped and reported (0 = no limit)"
+        default: "0"
       reference:
         description: "reproduce: the release whose reference pack is compared"
         default: "2026.12.2"
@@ -208,6 +211,7 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
           ORACLE_BOOTSTRAP: "1"
+          NETORACLES_PAIR_MAX_SECONDS: ${{ github.event.inputs.run_pair_max_seconds || '0' }}
           NETORACLES_SCRIPT_MAX_MINUTES: ${{ github.event.inputs.script_max_minutes || '150' }}
         run: |
           all=--all

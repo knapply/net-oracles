@@ -16,6 +16,7 @@ has_keyplayer <- requireNamespace("keyplayer", quietly = TRUE)
 root <- normalizePath(".")
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
+source(file.path(root, "oracles", "r_lib", "pair.R"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "resilience.yaml"))
 
 write_values <- function(oracle, fixture, variant, values) {
@@ -140,7 +141,7 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     if (!applies(spec, meta)) next
     ospec <- spec$oracles$sna
     if (!is.null(ospec) && !undefined(ospec, name, meta)) {
-      v <- sna_values(variant, m, mw, meta)
+      v <- pair_call(sprintf("sna %s on %s", variant, name), function() sna_values(variant, m, mw, meta))
       if (!is.null(v)) {
         write_values("sna", name, variant, v)
         counts[["sna"]] <- counts[["sna"]] + 1L
@@ -148,10 +149,8 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     }
     ospec <- spec$oracles$keyplayer
     if (has_keyplayer && !is.null(ospec) && !undefined(ospec, name, meta)) {
-      v <- tryCatch(keyplayer_values(variant, spec, m, mw), error = function(err) {
-        message(sprintf("keyplayer %s on %s: %s", variant, name, conditionMessage(err)))
-        NULL
-      })
+      v <- pair_call(sprintf("keyplayer %s on %s", variant, name),
+                     function() keyplayer_values(variant, spec, m, mw))
       if (!is.null(v)) {
         write_values("keyplayer", name, variant, v)
         counts[["keyplayer"]] <- counts[["keyplayer"]] + 1L
