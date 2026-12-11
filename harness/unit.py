@@ -214,10 +214,8 @@ def write_candidate(tool: str, dest: Path) -> None:
         cmd = [interpreter_of(tool), "-P", "-m", "runner.adapters.host", "--tool", tool, "--file", adapter,
                "--options", json.dumps({"tool": tool})]
     elif tool in r_unit_files():
-        scripts = r_unit_files()[tool]
-        if len(scripts) != 1:
-            raise SystemExit(f"{tool}: {len(scripts)} R scripts register it; the R host serves one script")
-        cmd = ["Rscript", (HERE.parent / "runner" / "adapters" / "host.R").as_posix(), scripts[0].as_posix(), tool]
+        cmd = ["Rscript", (HERE.parent / "runner" / "adapters" / "host.R").as_posix(),
+               *(p.as_posix() for p in r_unit_files()[tool]), tool]
         # the R library the lock was installed into, which the runner's scrubbed environment drops
         env = {k: os.environ[k] for k in ("R_LIBS_USER", "R_LIBS", "R_LIBS_SITE", "HOME") if os.environ.get(k)}
         # the manifests are UTF-8, and the scripts read them in the locale they run in
