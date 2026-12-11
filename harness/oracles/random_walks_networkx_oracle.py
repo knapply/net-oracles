@@ -41,10 +41,10 @@ import networkx as nx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "random_walks"
 PATHS = 20000
 END_STEPS = 4
 RESTART = 0.2
@@ -110,28 +110,20 @@ def compute(fx, spec):
     return [rank[v] for v in range(fx.n)]
 
 
-def main() -> None:
-    spec = load_area("random_walks")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            o = v["oracles"].get(ORACLE)
-            if o is None or not applies(v, fx):
-                continue
-            if ("only_on" in o and name not in o["only_on"]) or \
-                    set(fx.tags) & set(o.get("undefined_when", [])):
-                continue
-            try:
-                values = compute(fx, v["params"])
-            except Exception as exc:  # NetworkX fails where the answer is undefined
-                print(f"  {name} {variant}: {type(exc).__name__}")
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (random walks): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    o = spec["oracles"][ORACLE]
+    if ("only_on" in o and fx.name not in o["only_on"]) or \
+            set(fx.tags) & set(o.get("undefined_when", [])):
+        return None
+    try:
+        return compute(fx, spec["params"])
+    except Exception as exc:  # NetworkX fails where the answer is undefined
+        raise unit.Refused(type(exc).__name__)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

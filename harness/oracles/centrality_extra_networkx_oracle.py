@@ -27,10 +27,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "centrality_extra"
 UNDEFINED = -999.0
 INFINITE = -1000.0
 
@@ -260,25 +260,17 @@ def compute(spec, fx):
     raise ValueError(f"no NetworkX oracle for {fn}")
 
 
-def main() -> int:
-    manifest = load_area("centrality_extra")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
-        for variant, spec in manifest.items():
-            ospec = spec["oracles"].get(ORACLE)
-            if ospec is None or not applies(spec, fx):
-                continue
-            if name in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when",
-                                                                              [])):
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (centrality_extra): wrote {count} golden files")
-    return 0
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    ospec = spec["oracles"][ORACLE]
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    if fx.name in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when", [])):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))
