@@ -1,16 +1,7 @@
 {
- "inputs": "f571995e4ff2ffba0664d3379b1dd985f5b170efa31a0f76922ff0c2d0151d4f",
+ "inputs": "a94fd3c3d998d5e912588ba270feee7dac4656e978891bcfdac5876097e78446",
  "oracles": [
-  "bctpy",
-  "boost",
   "definition",
-  "graphblas",
-  "igraph",
-  "nauty",
-  "networkx",
-  "published",
-  "rustworkx",
-  "sna",
-  "tsna"
+  "networkx"
  ]
 }
