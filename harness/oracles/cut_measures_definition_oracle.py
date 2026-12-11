@@ -14,10 +14,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "cut_measures"
 
 
 def div(a, b):
@@ -72,19 +73,17 @@ def compute(fx, e):
     return [encode(x) for x in vals]
 
 
-def main() -> None:
-    spec = load_area("cut_measures")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (cut_measures): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

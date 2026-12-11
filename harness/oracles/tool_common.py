@@ -3,11 +3,12 @@ environments (`# oracle-env:` scripts): fixture conversions that do not
 depend on any graph library, the deterministic node rules the manifest
 names, and the loop that writes golden files.
 
-Each tool script defines `compute(variant, spec, fx)` returning the values
-to write (or None when the tool has no answer for that variant and
-fixture) and calls `run(ORACLE, version, compute)`. An exception raised by
-the tool on one fixture is reported and writes nothing, so the comparison
-shows it as not run until the manifest records it as undefined.
+Each tool script is a unit (harness/unit.py): it defines
+`compute(variant, spec, fx)` returning the values to write (or None when
+the tool has no answer for that variant and fixture), `version()`, and
+`cell = cell_of(compute)`. An exception raised by the tool on one fixture
+is a refusal: it is reported and writes nothing, so the comparison shows
+the cell as not run until the manifest records it as undefined.
 """
 
 from __future__ import annotations
@@ -17,8 +18,8 @@ import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, declared_undefined, fixture_names, load_fixture,  # noqa: E402
-                    load_manifest_by_area, write_values, write_version)
+from common import load_manifest_by_area  # noqa: E402
+import unit  # noqa: E402
 
 import math  # noqa: E402
 
@@ -147,32 +148,23 @@ def groups_of(labels) -> list[list[int]]:
     return list(out.values())
 
 
-def run(oracle: str, version: str, compute, *, raw: bool = False) -> None:
-    """raw: write values as the tool returns them (NaN, inf), as the R
-    oracles do, instead of the area's markers."""
-    areas = load_manifest_by_area()
-    manifest = {k: v for entries in areas.values() for k, v in entries.items()}
-    area_of = {k: a for a, entries in areas.items() for k in entries}
-    count = errors = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            if oracle not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if name.startswith("real_small_") and declared_undefined(spec, oracle, fx):
-                # a declared-undefined pair on a real network is not run: some tools abort the
-                # whole process (std::bad_alloc, signal 6) on inputs the manifest names undefined
-                continue
-            try:
-                values = compute(variant, spec, fx)
-            except Exception as exc:  # the tool rejected this input
-                errors += 1
-                first = traceback.format_exception_only(type(exc), exc)[-1].strip()
-                print(f"  {variant} on {name}: {first[:200]}")
-                continue
-            if values is not None:
-                write_values(oracle, name, variant,
-                             values if raw else encode(area_of[variant], values))
-                count += 1
-    write_version(oracle, version)
-    print(f"{version}: wrote {count} golden files ({errors} inputs rejected by the tool)")
+def cell_of(compute, *, raw: bool = False):
+    """The `cell` of a unit (harness/unit.py) from a tool script's `compute(variant, spec, fx)`:
+    the values in the area's encoding, None where compute gives none, and unit.Refused where the
+    tool raised on this input (reported by the loop, nothing written, so the comparison shows the
+    cell as not run until the manifest records it as undefined). raw: the values as the tool
+    returns them (NaN, inf), as the R oracles write them, instead of the area's markers."""
+    area_of = {}
+
+    def cell(variant, spec, fx):
+        if not area_of:
+            area_of.update({k: a for a, entries in load_manifest_by_area().items() for k in entries})
+        try:
+            values = compute(variant, spec, fx)
+        except Exception as exc:  # the tool rejected this input
+            first = traceback.format_exception_only(type(exc), exc)[-1].strip()
+            raise unit.Refused(first[:200]) from None
+        if values is None or raw:
+            return values
+        return encode(area_of[variant], values)
+    return cell

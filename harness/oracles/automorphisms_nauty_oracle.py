@@ -34,10 +34,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aut_reduce import (color_ids, first_appearance, limbs16, perturbed_pairs,  # noqa: E402
                         reduce_graph, relabeled, rev_pairs, user_colors)
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "nauty"
+AREA = "automorphisms"
 RELABELINGS = 8
 FACTS: dict = {}
 
@@ -105,24 +105,21 @@ def compute(fx, spec):
     return [int(same(*rev_pairs(fx.n, pairs))), int(same(*perturbed_pairs(fx.n, pairs)))]
 
 
-def main() -> None:
-    manifest = load_area("automorphisms")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n == 0:
-            continue
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or fx.name in (spec["oracles"][ORACLE].get("undefined_on") or []):
-                continue
-            if fx.directed and spec["params"].get("edges") == "multiplicity":
-                continue  # pynauty does not return on these (undefined_when: directed)
-            write_values(ORACLE, name, variant, compute(fx, spec))
-            count += 1
-    write_version(ORACLE, f"nauty via pynauty {pynauty.__version__} (nauty "
-                  f"{getattr(pynauty, 'nauty_version', None) or getattr(pynauty, '_nauty_version', '?')})")
-    print(f"nauty (pynauty {pynauty.__version__}): wrote {count} golden files")
+NAUTY_VERSION = (f"nauty via pynauty {pynauty.__version__} (nauty "
+                 f"{getattr(pynauty, 'nauty_version', None) or getattr(pynauty, '_nauty_version', '?')})")
+
+
+def version() -> str:
+    return NAUTY_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n == 0:
+        return None
+    if fx.directed and spec["params"].get("edges") == "multiplicity":
+        return None  # pynauty does not return on these (undefined_when: directed)
+    return compute(fx, spec)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

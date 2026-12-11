@@ -37,7 +37,6 @@ Undefined values (NaN) are written as empty lines.
 
 from __future__ import annotations
 
-import math
 import sys
 from decimal import Decimal, getcontext
 from fractions import Fraction
@@ -46,11 +45,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from common import (DEFINITION_VERSION, applies, declared_skip, fixture_names, load_area,
-                    load_fixture, write_values, write_version)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 from spatial_points import EARTH_RADIUS_M, partition, points  # noqa: E402
 
 ORACLE = "definition"
+AREA = "spatial"
 MAX_NODES = 80
 getcontext().prec = 60
 D = Decimal
@@ -311,23 +311,15 @@ def evaluate(fx, spec):
             "spatial_group_geometry": group_geometry}[spec["fn"]](fx, spec)
 
 
-def main() -> int:
-    entries = load_area("spatial")
-    written = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, spec in entries.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
-                continue
-            values = evaluate(fx, spec["params"])
-            write_values(ORACLE, name, variant, values)
-            written += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"Wrote {written} definition golden files for spatial.")
-    return 0
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n > MAX_NODES:
+        return None
+    return evaluate(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

@@ -36,11 +36,11 @@ from scipy.spatial import distance as sd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from common import (applies, declared_skip, fixture_names, load_area, load_fixture, write_values,
-                    write_version)  # noqa: E402
+import unit  # noqa: E402
 from spatial_points import EARTH_RADIUS_M, partition, points  # noqa: E402
 
 ORACLE = "scipy"
+AREA = "spatial"
 R = EARTH_RADIUS_M
 
 
@@ -177,22 +177,15 @@ def evaluate(fx, spec):
             "spatial_group_geometry": group_geometry}[spec["fn"]](fx, spec)
 
 
-def main() -> int:
-    entries = load_area("spatial")
-    written = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > 400:
-            continue
-        for variant, spec in entries.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
-                continue
-            write_values(ORACLE, name, variant, evaluate(fx, spec["params"]))
-            written += 1
-    write_version(ORACLE, f"scipy {scipy.__version__}, numpy {np.__version__}")
-    print(f"Wrote {written} scipy golden files for spatial.")
-    return 0
+def version() -> str:
+    return f"scipy {scipy.__version__}, numpy {np.__version__}"
+
+
+def cell(variant, spec, fx):
+    if fx.n > 400:
+        return None
+    return evaluate(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

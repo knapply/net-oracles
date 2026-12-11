@@ -48,17 +48,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from common import (DEFINITION_VERSION, applies, declared_undefined, fixture_names, load_area,
-                    load_fixture, write_values, write_version)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "roles"
 MAX_NODES = 80
 EARTH_RADIUS_M = 6371008.7714
 INF = None
-
-
-def manifest() -> dict:
-    return load_area("roles")
 
 
 # ---- Inputs derived from a fixture (data rules shared with the other oracles) ------
@@ -678,26 +675,18 @@ def as_lines(values):
     return out
 
 
-def main() -> int:
-    spec_all = manifest()
-    written = skipped = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, spec in spec_all.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_undefined(spec, ORACLE, fx):
-                continue
-            values = evaluate(fx, spec["params"])
-            if values is None:
-                skipped += 1
-                continue
-            write_values(ORACLE, name, variant, as_lines(values))
-            written += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"Wrote {written} definition golden files for roles ({skipped} undefined).")
-    return 0
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n > MAX_NODES:
+        return None
+    values = evaluate(fx, spec["params"])
+    if values is None:
+        return None
+    return as_lines(values)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

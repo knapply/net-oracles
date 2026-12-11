@@ -168,6 +168,10 @@ def r_unit_files() -> dict[str, list[Path]]:
 
 
 def load_unit(path: Path):
+    """The unit's module. Its directory goes on the path first, as when the script runs on its own
+    (the scripts import their shared helpers by name)."""
+    if str(path.parent) not in sys.path:
+        sys.path.insert(0, str(path.parent))
     spec = importlib.util.spec_from_file_location("unit_" + path.stem, path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
@@ -181,13 +185,38 @@ def entries_of(tool: str) -> list[str]:
     return [k for k, spec in common.load_manifest().items() if tool in spec.get("oracles", {})]
 
 
+ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
+
+
+def interpreter_of(tool: str) -> str:
+    """The interpreter the tool's units run under: the one of their `# oracle-env: NAME` line
+    ($NETORACLES_ORACLE_ENVS/NAME/bin/python, as run_oracles.py runs them), or the runner's own
+    ("{python}") for units without the line. Units of one tool that name different
+    environments cannot be served by one process."""
+    names = set()
+    for p in unit_files()[tool]:
+        m = ENV_RE.search("\n".join(p.read_text().splitlines()[:10]))
+        names.add(m.group(1) if m else None)
+    if len(names) != 1:
+        raise SystemExit(f"{tool}: its units name different environments ({sorted(map(str, names))})")
+    name = names.pop()
+    if name is None:
+        return "{python}"
+    envs = Path(os.environ.get("NETORACLES_ORACLE_ENVS", Path.home() / "oracle-envs"))
+    py = envs / name / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not py.exists():
+        raise SystemExit(f"{tool}: the environment {name} is not built ({py} is missing; "
+                         "harness/tools/oracle_envs.sh)")
+    return py.as_posix()
+
+
 def write_candidate(tool: str, dest: Path) -> None:
     """A candidate directory for a tracked tool: the host serving its units, and every manifest
     entry that lists it. `oracle` names the manifest tool the candidate is."""
     env = {}
     if tool in unit_files():
         adapter = (HERE / "unit_adapter.py").as_posix()
-        cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", tool, "--file", adapter,
+        cmd = [interpreter_of(tool), "-P", "-m", "runner.adapters.host", "--tool", tool, "--file", adapter,
                "--options", json.dumps({"tool": tool})]
     elif tool in r_unit_files():
         scripts = r_unit_files()[tool]

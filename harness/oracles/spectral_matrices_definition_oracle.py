@@ -32,10 +32,11 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import graph_matrices_definition_oracle as gmd  # noqa: E402
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION, applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "spectral_matrices"
 U_VALUES = (0.1, 0.2)
 CAPI = {"adjacency": ("gm_adjacency", {}), "laplacian": ("gm_laplacian", {}),
         "normalized_laplacian": ("gm_laplacian", {"normalized": True}),
@@ -146,22 +147,22 @@ def compute(fx, spec):
     return dense(fx, spec["kind"], weighted)
 
 
-def main() -> None:
-    spec = load_area("spectral_matrices")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            o = v["oracles"].get(ORACLE)
-            if o is None or not applies(v, fx):
-                continue
-            if set(fx.tags) & set(o.get("undefined_when", [])) or name in o.get("undefined_on", []):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (spectral matrices): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    o = v["oracles"].get(ORACLE)
+    if o is None or not applies(v, fx):
+        return None
+    if set(fx.tags) & set(o.get("undefined_when", [])):
+        return None
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

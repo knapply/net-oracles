@@ -25,10 +25,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "epidemics"
 EXACT_NODES = 6
 RUNS = 40000
 S, E, I, R = 0, 1, 2, 3
@@ -215,20 +216,18 @@ def compute(fx, e, rng):
     return simulated_curve(fx, e, c, rng)
 
 
-def main() -> None:
-    spec = load_area("epidemics")
-    count = 0
-    for fixture in fixture_names():
-        fx = load_fixture(fixture)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            rng = np.random.default_rng(20261202)
-            write_values(ORACLE, fixture, variant, compute(fx, v["params"], rng))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (epidemics): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    rng = np.random.default_rng(20261202)
+    return compute(fx, v["params"], rng)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

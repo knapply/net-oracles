@@ -32,11 +32,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 from derived.rem import event_stream  # noqa: E402
 
 ORACLE = "definition"
+AREA = "rem"
 UNDEFINED = -999.0
 
 
@@ -227,19 +228,17 @@ def compute(fx, spec):
     return res if res is not None else [UNDEFINED] * (2 * len(stats))
 
 
-def main() -> None:
-    spec = load_area("rem")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or fx.name in (v["oracles"][ORACLE].get("undefined_on") or []):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (rem): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

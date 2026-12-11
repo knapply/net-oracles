@@ -32,10 +32,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aut_reduce import limbs16, perturbed_pairs, relabeled, rev_pairs  # noqa: E402
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "automorphisms"
 RELABELINGS = 8
 FACTS: dict = {}
 
@@ -191,21 +192,19 @@ def compute(fx, spec):
     return [int(iso_to(*rev_pairs(n, pairs))), int(iso_to(*perturbed_pairs(n, pairs)))]
 
 
-def main() -> None:
-    manifest = load_area("automorphisms")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n == 0:
-            continue
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or fx.name in (spec["oracles"][ORACLE].get("undefined_on") or []):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, spec))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition: wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n == 0:
+        return None
+    return compute(fx, spec)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

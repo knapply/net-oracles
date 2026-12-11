@@ -56,5 +56,9 @@ Measure id: `rem_statistic`. Original family: Temporal and events.
 
 **Harness files:** [harness/manifest/rem.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/rem.yaml); [harness/golden/remstats/](https://github.com/knapply/net-oracles/tree/main/harness/golden/remstats/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f092">F092</a></td><td>remstats / remify</td><td>defect</td><td>recencyContinue leaves the first time point out of the history when events are simultaneous</td></tr></tbody></table></div>
+
 **Tools cited:** [arena2026remstats](../../references.html#arena2026remstats)
 {% endraw %}

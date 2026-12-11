@@ -58,6 +58,12 @@ other oracles' answer. The verify lane asks any candidate for a reason for each 
 scripts write no golden (or NaN) where the manifest declares them undefined, so the reason is the
 manifest's and not every candidate's.
 
+Resolved on the reference side: the verify lane now takes the manifest's `undefined_reason` as the
+reason of such a row (the row's detail quotes it), so a candidate carries none; its value there is
+still held by a pin, and a declaration with no reason still fails the row as unexplained. The replay
+writes no `expect/reasons.toml` any more. The goldens are kept: the agreement table reads them as
+`value_vs_undefined`.
+
 ### R3. The nine real small networks: 2,544 rows no single answer can satisfy (branch on-small-real)
 
 With the nine `real_small_*` fixtures admitted, `python3 -m runner.replay prepare --out cand`
