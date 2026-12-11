@@ -1,7 +1,6 @@
 {
- "inputs": "f66904773b7c8f5113d1c1651cb11861fdc0dc62908dba0bc996fc70b3384dcf",
+ "inputs": "44bba13cbfe346dc5209654af7b591afff5d27216dcf223bd9b17c05bd126b9e",
  "oracles": [
-  "pyigraph",
   "rustworkx"
  ]
 }

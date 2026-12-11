@@ -31,7 +31,12 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - trophic levels: Gaussian elimination in rational arithmetic;
 - reaching centrality (unweighted): reachability and exact distances;
 - dispersion (undirected simple networks): the definition over pairs of
-  common neighbors.
+  common neighbors;
+- VoteRank (Zhang et al. 2016): the voting rounds of the paper in rational
+  arithmetic over the edges as given (parallel edges vote and weaken
+  separately, a self-loop votes for its own node, twice when undirected),
+  the average degree (out-degree in a digraph) as the weakening divisor, ties
+  to the first node in node order.
 
 Node sets, states, and sampled sources and pairs repeat
 the candidate's adapter. NaN is written as -999 and
@@ -237,6 +242,35 @@ def rescale_edges(values, n, directed, normalized, rescale, sampled):
     return [x * f for x in values]
 
 
+def equal_split_edges(p, sources, targets):
+    """Arc values under NetworkX's subset accumulation: from each source s,
+    walking the shortest-path DAG from the farthest node back, a target w
+    passes sigma_sv / sigma_sw (1 + delta_w) to each predecessor v, and any
+    other node w passes delta_w in equal parts to its predecessors (not in
+    proportion to sigma_sv, as in the documented formula). Distances and
+    path counts are exact (rationals; parallel arcs counted once)."""
+    tset = set(targets)
+    out = {arc: Fraction(0) for arc in p.arcs}
+    for s in sources:
+        d = p.d[s]
+        reach = sorted((v for v in range(p.n) if d[v] is not None), key=lambda v: d[v])
+        pred = {w: [v for v in reach if (v, w) in p.arcs and d[v] + p.arcs[(v, w)][0] == d[w]]
+                for w in reach if w != s}
+        delta = {v: Fraction(0) for v in reach}
+        sig = p.sigma[s]
+        for w in reversed(reach):
+            if w == s:
+                continue
+            for v in pred[w]:
+                if w in tset:
+                    c = Fraction(sig[v], sig[w]) * (1 + delta[w])
+                else:
+                    c = delta[w] / len(pred[w])
+                out[(v, w)] += c
+                delta[v] += c
+    return out
+
+
 def betweenness(fx, e):
     n = fx.n
     weighted = bool(e.get("weighted"))
@@ -254,10 +288,13 @@ def betweenness(fx, e):
     normalized = bool(e.get("normalized", False))
     if e.get("output", "nodes") == "edges":
         m = len(fx.src)
-        pair_value = {}
-        for (u, v) in p.arcs:
-            pair_value[(u, v)] = sum((p.arc_share(s, u, v, t) for s in sources for t in targets
-                                      if s != t), Fraction(0))
+        if e.get("edge_split") == "networkx":
+            pair_value = equal_split_edges(p, sources, targets)
+        else:
+            pair_value = {}
+            for (u, v) in p.arcs:
+                pair_value[(u, v)] = sum((p.arc_share(s, u, v, t) for s in sources
+                                          for t in targets if s != t), Fraction(0))
         vals = [Fraction(0)] * m
         groups = {}
         for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -435,12 +472,18 @@ def current_flow(fx, e):
                 if s == t:
                     continue
                 tau, cur = throughputs(c, lp, s, t)
-                tau[s] = tau[t] = 0.0
+                # NetworkX's convention credits each endpoint with half the
+                # unit current it sends or receives.
+                tau[s] = tau[t] = 0.5 if e.get("networkx") else 0.0
                 node += tau
                 pair_cur += 0.5 * cur
         scale = 1.0 / ((n - 1) * (n - 2)) if normalized and n > 2 else 1.0
         node *= scale
         pair_cur *= scale
+        if e.get("networkx") and normalized and n > 2:
+            # ... and subtracts the endpoint share of the all-pairs measure,
+            # 1 / (n - 2), from every node whatever the subsets.
+            node -= 1.0 / (n - 2)
     elif fn == "cx_current_flow_approx":
         pairs = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
         if n < 3 or not pairs:
@@ -746,6 +789,41 @@ def dispersion(fx, e):
     return out
 
 
+def voterank(fx):
+    """Zhang et al. (2016): every round each node scores the sum of the voting
+    abilities of the nodes that vote for it (its out-neighbours in a digraph,
+    as NetworkX reads it, every neighbour when undirected), the elected score
+    nothing, the highest-scoring node is elected (first in node order on a
+    tie) unless its score is 0, its ability drops to 0 and each neighbour it
+    reaches loses 1 / <k> of its ability (not below 0)."""
+    n = fx.n
+    if n == 0:
+        return []
+    edges = list(zip(fx.src, fx.tgt))
+    m = len(edges)
+    avg = Fraction(m if fx.directed else 2 * m, n)
+    ability = [Fraction(1)] * n
+    elected = []
+    for _ in range(n):
+        score = [Fraction(0)] * n
+        for u, v in edges:
+            score[u] += ability[v]
+            if not fx.directed:
+                score[v] += ability[u]
+        for u in elected:
+            score[u] = Fraction(0)
+        best = max(range(n), key=lambda u: (score[u], -u))
+        if score[best] == 0:
+            break
+        elected.append(best)
+        ability[best] = Fraction(0)
+        for u, v in edges:
+            if u == best or (not fx.directed and v == best):
+                other = v if u == best else u
+                ability[other] = max(ability[other] - 1 / avg, Fraction(0))
+    return [float(v) for v in elected]
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -789,6 +867,8 @@ def compute(spec, fx):
         return reaching(fx, e)
     if fn == "cx_dispersion":
         return dispersion(fx, e)
+    if fn == "cx_voterank":
+        return voterank(fx)
     raise ValueError(f"no definition oracle for {fn}")
 
 

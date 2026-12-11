@@ -18,7 +18,9 @@
 #               enumeration), on the small fixtures without parallel edges
 #               and loops (the enumeration treats a pair of parallel edges
 #               as one and the number of cycles explodes on the larger
-#               fixtures), where it is exact to rounding.
+#               fixtures), where it is exact to rounding;
+#   boost       Howard's policy iteration from the Boost Graph
+#               Library, howard_cycle_ratio.hpp, on every directed fixture.
 # A network without a directed cycle gives NaN, encoded -999. Undirected
 # fixtures are not applicable (the measure rejects them).
 #
@@ -40,6 +42,8 @@ cr_mean_min:
       call: "min over nx.simple_cycles of the mean cost"
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
+    boost:
+      call: "boost::minimum_cycle_mean (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_mean_max:
   params: {fn: cycle_ratio, extreme: maximum}
@@ -52,6 +56,8 @@ cr_mean_max:
       call: "max over nx.simple_cycles of the mean cost"
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
+    boost:
+      call: "boost::maximum_cycle_mean (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_ratio_min:
   params: {fn: cycle_ratio, extreme: minimum, times: pattern}
@@ -64,6 +70,8 @@ cr_ratio_min:
       call: "min over nx.simple_cycles of cost / time"
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
+    boost:
+      call: "boost::minimum_cycle_ratio (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_ratio_max:
   params: {fn: cycle_ratio, extreme: maximum, times: pattern}
@@ -76,6 +84,8 @@ cr_ratio_max:
       call: "max over nx.simple_cycles of cost / time"
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
+    boost:
+      call: "boost::maximum_cycle_ratio (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_mean_weighted_min:
   params: {fn: cycle_ratio, extreme: minimum, costs: fixture}
@@ -85,6 +95,8 @@ cr_mean_weighted_min:
   oracles:
     definition:
       call: "as cr_mean_min with the fixture's weights as costs"
+    boost:
+      call: "boost::minimum_cycle_mean (Howard) with the fixture's weights as costs, -999 if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_mean_weighted_max:
   params: {fn: cycle_ratio, extreme: maximum, costs: fixture}
@@ -94,6 +106,8 @@ cr_mean_weighted_max:
   oracles:
     definition:
       call: "as cr_mean_max with the fixture's weights as costs"
+    boost:
+      call: "boost::maximum_cycle_mean (Howard) with the fixture's weights as costs, -999 if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_cycle_valid:
   params: {fn: cycle_ratio, extreme: minimum, times: pattern, stat: valid}

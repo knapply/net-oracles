@@ -156,6 +156,34 @@ sna_values <- function(variant, m, meta, w) {
   )
 }
 
+# Group E-I indices from homophily's group mixing matrix (an undirected
+# network's ties folded into the upper triangle): I_g on the diagonal, E_g
+# the rest of row g and, unless only sent arcs count, of column g.
+ei_from_mixing <- function(m, out) {
+  k <- nrow(m)
+  vapply(seq_len(k), function(g) {
+    i <- m[g, g]
+    e <- sum(m[g, -g]) + if (out) 0 else sum(m[-g, g])
+    if (e + i == 0) NaN else (e - i) / (e + i)
+  }, 0)
+}
+
+# Group shares from the same matrix: member-side internal ties (the diagonal,
+# which already counts both ends of an undirected tie; twice it in a
+# digraph), external ties (the rest of row and column g, halved in an
+# undirected network), the internal share and (size - 1) / (n - 1).
+shares_from_mixing <- function(m, meta) {
+  n <- meta$n
+  rows <- lapply(seq_len(nrow(m)), function(g) {
+    off <- sum(m[g, -g]) + sum(m[-g, g])
+    i <- if (meta$directed) 2 * m[g, g] else m[g, g]
+    e <- if (meta$directed) off else off / 2
+    size <- sum((0:(n - 1)) %% 3 == g - 1)
+    c(size, i, e, if (i + e == 0) NaN else i / (i + e), (size - 1) / (n - 1))
+  })
+  do.call(rbind, rows)
+}
+
 homophily_values <- function(variant, g, meta) {
   if (!have_homophily) return(NULL)
   n <- meta$n
@@ -176,6 +204,9 @@ homophily_values <- function(variant, g, meta) {
                                                              direction = "in")),
     ei_index = quiet(homophily::ei_index(g, "group", scope = "global")),
     ei_index_group_homophily = quiet(homophily::ei_index(g, "group", scope = "group")),
+    ei_index_group = ei_from_mixing(mat(homophily::as_mixing_matrix(g, dim1 = "group")), FALSE),
+    ei_index_group_out = ei_from_mixing(mat(homophily::as_mixing_matrix(g, dim1 = "group")), TRUE),
+    group_shares = shares_from_mixing(mat(homophily::as_mixing_matrix(g, dim1 = "group")), meta),
     ei_index_node_homophily = quiet(homophily::ei_index(g, "group", scope = "node")),
     NULL
   )

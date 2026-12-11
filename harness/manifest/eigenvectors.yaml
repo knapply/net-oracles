@@ -7,7 +7,9 @@
 # built from the fixture's edges), NetworKit (networkit_oracle.py: its
 # algebraic.adjacencyEigenvectors and laplacianEigenvectors, SciPy's ARPACK)
 # and scikit-network (sknetwork_oracle.py: Spectral, the random-walk
-# eigenvectors of the normalized Laplacian).
+# eigenvectors of the normalized Laplacian), and NetworkX
+# (eigenvectors_networkx_oracle.py: its modularity, normalized Laplacian and
+# Laplacian plus twice adjacency matrices, SciPy's MRRR solver).
 #
 # Encoding: the eigenvalues (in the measure's order), then a 1 or 0 per
 # eigenpair for a simple eigenvalue (apart from every other eigenvalue by
@@ -70,6 +72,17 @@ eig_laplacian_smallest_lanczos:
   oracles:
     definition:
       call: "as eig_laplacian_smallest, against the Lanczos path"
+    networkit:
+      call: nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), signed
+      tolerance: {rel: 1.0e-07, abs: 1.0e-07}
+      differs_when: [multi_edges, loops, disconnected]
+      reason: 'NetworKit''s adjacency matrix keeps one entry per node pair (a parallel
+        edge overwrites the entry) and SciPy''s Laplacian ignores the diagonal of
+        A; the candidate adds parallel edges and keeps a loop on the diagonal. On
+        a disconnected network the eigenvalue 0 repeats once per component, and
+        ARPACK''s single Krylov sequence returns one copy and then the next eigenvalue
+        (a defect of the shortcut: gnp_und_sparse gives 0, 0.117, 0.134 where 0
+        has multiplicity three); the candidate''s deflated check finds every copy.'
 
 eig_laplacian_weighted:
   params: {fn: graph_eigenvectors, kind: laplacian, weighted: true, count: 3, end: smallest, method: dense}
@@ -110,6 +123,13 @@ eig_adjacency_largest_lanczos:
   oracles:
     definition:
       call: "as eig_adjacency_largest, against the Lanczos path"
+    networkit:
+      call: nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing
+        order, signed
+      tolerance: {rel: 1.0e-07, abs: 1.0e-07}
+      differs_when: [multi_edges]
+      reason: NetworKit's adjacency matrix keeps one entry per node pair (a parallel
+        edge overwrites the entry); the candidate adds them.
 
 eig_adjacency_smallest:
   params: {fn: graph_eigenvectors, kind: adjacency, count: 2, end: smallest, method: auto}
@@ -133,6 +153,8 @@ eig_normalized_laplacian:
   oracles:
     definition:
       call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), zero rows for isolated nodes: the three smallest eigenpairs"
+    networkx:
+      call: "scipy.linalg.eigh(nx.normalized_laplacian_matrix(G), driver = 'evr'): the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
 
 eig_normalized_laplacian_lanczos:
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: lanczos}
@@ -141,6 +163,8 @@ eig_normalized_laplacian_lanczos:
   oracles:
     definition:
       call: "as eig_normalized_laplacian, against the Lanczos path"
+    networkx:
+      call: "as eig_normalized_laplacian's networkx side"
 
 eig_normalized_embedding:
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense, skip: 1}
@@ -166,6 +190,8 @@ eig_signless_largest:
   oracles:
     definition:
       call: "numpy.linalg.eigh(D + A): the two largest eigenpairs"
+    networkx:
+      call: "scipy.linalg.eigh(nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G), driver = 'evr'): the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
 
 eig_modularity_largest:
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: dense}
@@ -174,6 +200,10 @@ eig_modularity_largest:
   oracles:
     definition:
       call: "numpy.linalg.eigh(A - k k' / 2m): the two largest eigenpairs; nothing without edges"
+    networkx:
+      call: "scipy.linalg.eigh(nx.modularity_matrix(G), driver = 'evr'): the two largest eigenpairs, signed; nothing without edges (eigenvectors_networkx_oracle.py)"
+      undefined_when: [multi_edges]
+      undefined_reason: nx.modularity_matrix is not implemented for multigraphs.
 
 eig_modularity_largest_lanczos:
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: lanczos}
@@ -182,3 +212,7 @@ eig_modularity_largest_lanczos:
   oracles:
     definition:
       call: "as eig_modularity_largest, against the Lanczos path"
+    networkx:
+      call: "as eig_modularity_largest's networkx side"
+      undefined_when: [multi_edges]
+      undefined_reason: nx.modularity_matrix is not implemented for multigraphs.

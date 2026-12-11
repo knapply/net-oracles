@@ -76,6 +76,20 @@ def optimum(fx, weighted):
     return value
 
 
+def greedy(fx):
+    """Greedy b-matching: the usable edges by decreasing weight, each taken
+    while both ends have capacity left; its weight. Fixed by the weights
+    alone when no two of them tie."""
+    left = capacity(fx)
+    total = 0.0
+    for u, v, w in sorted(usable(fx, True), key=lambda x: -x[2]):
+        if left[u] and left[v]:
+            left[u] -= 1
+            left[v] -= 1
+            total += w
+    return total
+
+
 def compute(fx, e):
     fn = e["fn"]
     if fn == "bmatching_cardinality":
@@ -94,6 +108,8 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
+    if variant == "bmatching_greedy_bsuitor":
+        return None if unit.declared_undefined(v["oracles"][ORACLE], fx) else [greedy(fx)]
     return compute(fx, v["params"])
 
 
