@@ -30,17 +30,14 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, FIXTURES, applies, fixture_names, load_area,
-                    load_fixture, write_values, write_version)  # noqa: E402
+from common import DEFINITION_VERSION, FIXTURES  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "twomode"
 MAX_NODES = 80
 UNDEFINED = -1.0
 INF = None
-
-
-def manifest() -> dict:
-    return load_area("twomode")
 
 
 def node_types(fx):
@@ -366,24 +363,19 @@ def compute(fx, e):
     return None
 
 
-def main() -> None:
-    spec = manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            values = compute(fx, v["params"])
-            if values is None:
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (two-mode and ego): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    if fx.n > MAX_NODES:
+        return None
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

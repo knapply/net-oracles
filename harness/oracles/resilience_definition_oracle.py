@@ -29,16 +29,13 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (GOLDEN, applies, fixture_names, load_area, load_fixture,
-                    write_values)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "resilience"
 UNDEFINED = -1.0
 INF = None
-
-
-def manifest() -> dict:
-    return load_area("resilience")
 
 
 def group_members(n):
@@ -316,38 +313,35 @@ def flow_table(fx, use_weights):
             "normalized": norm, "all_pairs": all_pairs, "max": scaled_max}
 
 
-def main() -> int:
-    spec_all = manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        flows = {}
-        for variant, spec in spec_all.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if name in spec["oracles"][ORACLE].get("undefined_on", []):
-                continue
-            e = spec["params"]
-            fn = e["fn"]
-            if fn == "kpp_single":
-                values = kpp_single(fx, e)
-            elif fn == "kpp_optimum":
-                values = kpp_optimum(fx, e)
-            elif fn == "group":
-                values = group(fx, e)
-            elif fn == "flow_betweenness":
-                key = bool(e.get("capacity", False))
-                if key not in flows:
-                    flows[key] = flow_table(fx, key)
-                values = flows[key][e.get("scale", "raw")]
-            else:
-                raise ValueError(f"no definition for {fn}")
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    (GOLDEN / ORACLE).mkdir(parents=True, exist_ok=True)
-    print(f"definition (resilience): wrote {count} golden files")
-    return 0
+_FLOWS = {}      # fixture -> the flow tables computed for it, shared by its entries
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    name = fx.name
+    flows = _FLOWS.setdefault(name, {})
+    if name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    e = spec["params"]
+    fn = e["fn"]
+    if fn == "kpp_single":
+        values = kpp_single(fx, e)
+    elif fn == "kpp_optimum":
+        values = kpp_optimum(fx, e)
+    elif fn == "group":
+        values = group(fx, e)
+    elif fn == "flow_betweenness":
+        key = bool(e.get("capacity", False))
+        if key not in flows:
+            flows[key] = flow_table(fx, key)
+        values = flows[key][e.get("scale", "raw")]
+    else:
+        raise ValueError(f"no definition for {fn}")
+    return values
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

@@ -14,14 +14,17 @@ converged value. Calls are recorded in the manifest's `call` entries.
 
 from __future__ import annotations
 
+import sys
 import math
 
 import numpy as np
 import rustworkx as rx
 
-from tool_common import adjacency, has_loops, node_rule, run, simple_edges, weights
+from tool_common import adjacency, cell_of, has_loops, node_rule, simple_edges, weights
+import unit  # noqa: E402
 
 ORACLE = "rustworkx"
+AREA = None
 
 
 def build(fx, *, directed=None, edges=None):
@@ -153,5 +156,12 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return f"rustworkx {rx.__version__}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"rustworkx {rx.__version__}", compute)
+    sys.exit(unit.main(__name__))

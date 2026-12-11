@@ -16,10 +16,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "eigenvectors"
 MAX_NODES = 400
 GAP = 1e-8
 SIGN_TIE = 1e-6
@@ -92,24 +93,19 @@ def eigenpairs(fx, e) -> list[float] | None:
     return out
 
 
-def main() -> None:
-    spec = load_area("eigenvectors")
-    count = 0
-    for fixture in fixture_names():
-        fx = load_fixture(fixture)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            values = eigenpairs(fx, v["params"])
-            if values is None:
-                continue
-            write_values(ORACLE, fixture, variant, values)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (eigenvectors): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    if fx.n > MAX_NODES:
+        return None
+    return eigenpairs(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

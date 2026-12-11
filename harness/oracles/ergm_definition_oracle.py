@@ -41,10 +41,11 @@ import numpy as np
 from scipy.linalg import expm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION, applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "ergm"
 MAX_ENUM_DYADS = 20
 
 
@@ -494,23 +495,25 @@ def compute(spec, ospec, fx):
     return None
 
 
-def main() -> None:
-    spec = load_area("ergm")
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            ospec = v["oracles"].get(ORACLE)
-            if ospec is None or not applies(v, fx):
-                continue
-            if "only_on" in ospec and name not in ospec["only_on"]:
-                continue
-            if name in ospec.get("undefined_on", []):
-                continue
-            values = compute(v, ospec, fx)
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-    write_version(ORACLE, DEFINITION_VERSION)
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    name = fx.name
+    ospec = v["oracles"].get(ORACLE)
+    if ospec is None or not applies(v, fx):
+        return None
+    if "only_on" in ospec and name not in ospec["only_on"]:
+        return None
+    if name in ospec.get("undefined_on", []):
+        return None
+    return compute(v, ospec, fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
