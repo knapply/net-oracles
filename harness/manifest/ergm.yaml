@@ -385,6 +385,7 @@ ergm_fit_exact6_triangle:
     ergm:
       call: coef(ergm(nw6 ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
+      undefined_on: [two_triangles_isolate]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -415,6 +416,7 @@ ergm_fit_exact6_gwesp:
     ergm:
       call: coef(ergm(nw6 ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
+      undefined_on: [kite, two_triangles_isolate]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -453,6 +455,7 @@ ergm_fit_exact6_missing:
         nw6[1, 2] <- nw6[3, 5] <- nw6[4, 6] <- NA;
         coef(ergm(nw6 ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, karate, kite, two_triangles_isolate]
+      undefined_on: [florentine, two_triangles_isolate]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -557,6 +560,7 @@ ergm_fit_exact5_dir_stars:
     ergm:
       call: coef(ergm(nw_sub ~ edges + mutual + istar(2) + ostar(2), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [gnp_dir_dense, real_weights_dir]
+      undefined_on: [real_weights_dir]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -589,6 +593,7 @@ ergm_fit_exact5_dir_ttriple:
     ergm:
       call: coef(ergm(nw_sub ~ edges + ttriple, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [gnp_dir_dense, real_weights_dir]
+      undefined_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -621,6 +626,7 @@ ergm_fit_exact5_dir_gwesp:
     ergm:
       call: coef(ergm(nw_sub ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [gnp_dir_dense, real_weights_dir]
+      undefined_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -655,6 +661,7 @@ ergm_fit_exact5_dir_missing:
     ergm:
       call: coef(ergm(nw_sub ~ edges + mutual + istar(2) + ostar(2), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [gnp_dir_dense, real_weights_dir]
+      undefined_on: [real_weights_dir]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -692,6 +699,7 @@ ergm_fit_exact7_triangle:
     ergm:
       call: coef(ergm(nw_sub ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
+      undefined_on: [karate, les_miserables, two_triangles_isolate]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -726,6 +734,7 @@ ergm_fit_exact7_kstar:
     ergm:
       call: coef(ergm(nw_sub ~ edges + kstar(2) + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, gnp_und_dense, karate, les_miserables]
+      undefined_on: [karate, les_miserables]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
@@ -768,6 +777,7 @@ ergm_fit_exact7_missing:
     ergm:
       call: coef(ergm(nw_sub ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
+      undefined_on: [florentine, les_miserables, two_triangles_isolate]
       undefined_reason: >-
         The subgraphs with a finite maximum, a selection; where ergm gives
         no estimate the definition oracle still checks the candidate.
