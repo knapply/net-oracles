@@ -70,6 +70,8 @@ from fractions import Fraction as F
 from itertools import combinations
 from pathlib import Path
 
+from runner import graphio
+
 ROOT = Path(__file__).resolve().parent
 CATALOG = ROOT / "catalog"
 
@@ -652,6 +654,7 @@ def graphs_toml() -> str:
             "weighted = false",
             f'sha256 = "{edge_sha256(edges)}"',
             f'degree_digest = "{degree_digest(n, edges)}"',
+            f'edge_digest = "{graphio.edge_digest(edges)}"',
             'licence = "generated"',
             "",
         ]

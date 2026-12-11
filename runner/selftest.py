@@ -34,6 +34,9 @@ from runner.adapters import stub_fault
 
 STUB = "runner.adapters.stub_fault"
 EDGES = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (0, 2), (1, 3)]
+# a directed, weighted graph for the load plants that only direction, weights or which edges can show
+EDGES_DW = [(0, 1, 2.5), (1, 2, 0.5), (2, 3, 1.5), (3, 4, 4.0), (4, 5, 0.25), (0, 2, 3.0), (1, 3, 0.75)]
+DW_PLANTS = ("P5e", "P5w", "P5s")
 LIMITS = {"stall_s": 2.0, "wall_s": 5.0, "mem_mb": 300, "shutdown_s": 5.0}
 TOL = {"abs": 0.0, "rel": 1e-9}
 
@@ -47,6 +50,9 @@ VERIFY = [
     ("P5a", "P5a", "degree", "wrong_input", "blocked:wrong_input", "graph loaded with one node missing"),
     ("P5b", "P5b", "degree", "wrong_input", "blocked:wrong_input", "graph loaded with one edge missing"),
     ("P5c", "P5c", "degree", "wrong_input", "blocked:wrong_input", "same n and m, another degree sequence"),
+    ("P5e", "P5e", "degree", "wrong_input", "blocked:wrong_input", "directed graph loaded with every edge reversed"),
+    ("P5w", "P5w", "degree", "wrong_input", "blocked:wrong_input", "weighted graph loaded without its weights"),
+    ("P5s", "P5s", "degree", "wrong_input", "blocked:wrong_input", "one edge swapped, same degrees and counts"),
     ("P6", "P6", "degree", "stalled", "blocked:stalled", "sleeps forever"),
     ("P7", "P7", "degree", "timeout", "blocked:timeout", "busy loop"),
     ("P8a", "P8a", "degree", "crash", "blocked:crash", "segfault"),
@@ -88,7 +94,11 @@ def base_spec(tmp):
                        "image": "none", "options": {}}}
     for f in stub_fault.FAULTS:
         tools["fault_" + f] = dict(tools["clean"], options={"fault": f})
-    graphs = {"g6": {"path": gpath, "sha256": sha, "n": 6, "m": len(EDGES), "format": "canonical"}}
+    dpath = os.path.join(tmp, "g6dw.bin")
+    dsha = graphio.write_canonical(dpath, EDGES_DW, directed=True, weighted=True)
+    graphs = {"g6": {"path": gpath, "sha256": sha, "n": 6, "m": len(EDGES), "format": "canonical"},
+              "g6dw": {"path": dpath, "sha256": dsha, "n": 6, "m": len(EDGES_DW), "directed": True,
+                       "weighted": True, "format": "canonical"}}
     return {"tools": tools, "graphs": graphs, "rows": []}
 
 
@@ -102,7 +112,7 @@ def _row(rid, tool, **kw):
 def main_rows():
     rows = []
     for pid, fault, entry, _st, _oc, _note in VERIFY:
-        rows.append(_row(pid, "fault_" + fault, entry=entry,
+        rows.append(_row(pid, "fault_" + fault, entry=entry, graph="g6dw" if pid in DW_PLANTS else "g6",
                          ref={"tool": "clean", "entry": entry, "independence": "formula"},
                          others=[{"tool": "clean", "entry": "degree_sq"}]))
     for pid, tol, i, k, _oc in TOLP:
@@ -205,6 +215,9 @@ def verify_plants():
         ("V5a", "fault_P5a", {}, o, None, "blocked:wrong_input", "verify loader: a node missing"),
         ("V5b", "fault_P5b", {}, o, None, "blocked:wrong_input", "verify loader: an edge missing"),
         ("V5c", "fault_P5c", {}, o, None, "blocked:wrong_input", "verify loader: another degree sequence"),
+        ("V5e", "fault_P5e", {}, o, None, "blocked:wrong_input", "verify loader: every edge reversed"),
+        ("V5w", "fault_P5w", {}, o, None, "blocked:wrong_input", "verify loader: the weights dropped"),
+        ("V5s", "fault_P5s", {}, o, None, "blocked:wrong_input", "verify loader: one edge swapped"),
         ("VO2", "clean", {"special": "ge"}, up, None, "mismatch.value", "ge, 2 x slack under the bound"),
         ("VOH", "clean", {"special": "ge"}, uph, None, "match", "ge, half the slack under the bound"),
         ("VL2", "clean", {"special": "le"}, moved(2.0), None, "mismatch.value", "le, 2 x slack over the bound"),
@@ -234,11 +247,14 @@ def part_verify(tmp, cfg, res, emit):
     spec = base_spec(tmp)
     spec["tools"]["fault_NAN"] = dict(spec["tools"]["clean"], options={"fault": "NAN"})
     g = spec["graphs"]["g6"]
-    g["degree_digest"] = graphio.describe(g["n"], EDGES)["degree_digest"]
+    g.update({k: v for k, v in graphio.describe(g["n"], EDGES).items() if k.endswith("_digest")})
+    gd = spec["graphs"]["g6dw"]
+    gd.update({k: v for k, v in graphio.describe(gd["n"], EDGES_DW, True, True).items() if k.endswith("_digest")})
     b = verify.Built()
     plants = verify_plants()
     for pid, tool, over, ref, _pin, _oc, _note in plants:
-        spec["rows"].append({"id": pid, "tool": tool, "graph": "g6", "entry": "degree", "lane": "verify",
+        spec["rows"].append({"id": pid, "tool": tool, "graph": "g6dw" if pid in ("V5e", "V5w", "V5s") else "g6",
+                             "entry": "degree", "lane": "verify",
                              "judge": "verify", "tol": dict(VTOL), "limits": dict(LIMITS)})
         meta = {"fixture": "g6", "entry": "degree", "oracle": pid, "decl": None, "special": None,
                 "waiver": None, "has_golden": True, "pin_id": pid, "other_side": None,
@@ -295,7 +311,7 @@ def part_known(res):
 
 OVERLAY_ADAPTER = """
 import csv
-from runner import known
+from runner import graphio, known
 from runner.adapters.host import Unsupported
 
 
@@ -317,7 +333,8 @@ def prepare(graph):
 
 
 def load_report(h):
-    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges)}
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges),
+            "edge_digest": graphio.edge_digest(h.edges)}
 
 
 def measure(entry, settings, h):
@@ -476,7 +493,7 @@ SIZED_N = 1500
 
 SIZED_ADAPTER = """
 import csv
-from runner import known, references
+from runner import graphio, known, references
 from runner.adapters.host import Unsupported
 
 
@@ -498,7 +515,8 @@ def prepare(graph):
 
 
 def load_report(h):
-    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges)}
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges),
+            "edge_digest": graphio.edge_digest(h.edges)}
 
 
 def measure(entry, settings, h):

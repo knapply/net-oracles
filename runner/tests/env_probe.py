@@ -16,6 +16,11 @@ def prepare(graph):
     return graph
 
 
+def describe(graph):
+    from runner import graphio
+    return {"n": graph["n"], "edges": graphio.read_canonical(graph["path"], graph["directed"], graph["weighted"])}
+
+
 def measure(entry, settings, handle):
     if entry == "count":
         seen = names()

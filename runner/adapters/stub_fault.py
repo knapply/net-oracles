@@ -21,7 +21,7 @@ from runner.adapters import host
 
 NAME = "stub"
 PIN = "1.0"
-FAULTS = ("P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P6", "P7", "P8a", "P8b", "P9a", "P9b", "P10",
+FAULTS = ("P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a", "P8b", "P9a", "P9b", "P10",
           "P11", "P12", "P13", "P14")
 
 _opt = {}
@@ -50,8 +50,23 @@ def prepare(graph):
     return Handle(graph["n"], edges, graph["directed"])
 
 
+def _swap_one(edges):
+    """One edge swapped: the targets of the first two edges with distinct ends exchanged, so every
+    node keeps its in- and out-degree and only the edge digest can see it."""
+    for i in range(len(edges)):
+        for j in range(i + 1, len(edges)):
+            (a, b), (c, d) = edges[i][:2], edges[j][:2]
+            if len({a, b, c, d}) == 4 and (a, d) != (c, b):
+                out = list(edges)
+                out[i] = (a, d) + tuple(edges[i][2:])
+                out[j] = (c, b) + tuple(edges[j][2:])
+                return out
+    raise ValueError("no edge pair to swap")
+
+
 def describe(h):
-    """What the tool says it loaded (P5: one node or one edge short)."""
+    """What the tool says it loaded (P5: one node or one edge short, or the same counts and degrees
+    with every edge reversed, the weights dropped, or one edge swapped)."""
     n, edges = h.n, h.edges
     f = _fault()
     if f == "P5a":
@@ -70,11 +85,20 @@ def describe(h):
                 cand = rest + [(a, b)]
                 degs = graphio.degree_sequence(h.n, cand, h.directed)
                 if sorted(degs) != want:
-                    return {"n": n, "m": len(cand), "degrees": degs}
+                    return {"n": n, "m": len(cand), "degrees": degs, "edges": cand}
+        degs = h.deg
+    elif f == "P5e":
+        edges = [(e[1], e[0]) + tuple(e[2:]) for e in edges]
+        degs = h.deg
+    elif f == "P5w":
+        edges = [tuple(e[:2]) + (1.0,) if len(e) > 2 else tuple(e) for e in edges]
+        degs = h.deg
+    elif f == "P5s":
+        edges = _swap_one(edges)
         degs = h.deg
     else:
         degs = h.deg
-    return {"n": n, "m": len(edges), "degrees": degs}
+    return {"n": n, "m": len(edges), "degrees": degs, "edges": edges}
 
 
 def _spin(seconds):

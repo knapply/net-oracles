@@ -13,6 +13,7 @@ directed = false
 weighted = false
 sha256 = "2f7f2b2d4f994e6abd593b71f5e28fe65b71d59e34f4134ad2037e5d037f746d"
 degree_digest = "0b2f373e42eac64cd0a1cafba1b826a1fa44f4c58025c104a0e9ce57a7de7cc4"
+edge_digest = "a01d1c903e10d4d8a3a407a69cd3e5d321a9f3b42ec25b4842ed3270acb7b6bc"
 licence = "generated"
 
 [known_complete_n7]
@@ -26,6 +27,7 @@ directed = false
 weighted = false
 sha256 = "caf4a40ce83e41f7633f4d4fb43e982c196927bcf56f94c3cbbd243a654a8e65"
 degree_digest = "f9fa20f22f833920432032ae82cfc43202347b0e2af1dffa66a23e287205ea49"
+edge_digest = "16d1a50a68c7a66141ca03499fbbac2da8b45f8003c3e6207e7b2c81b594f6b4"
 licence = "generated"
 
 [known_complete_n12]
@@ -39,6 +41,7 @@ directed = false
 weighted = false
 sha256 = "70ddf4c1c6be03088a75ce9cf65ab74fdc410d59bab138df3d7709fdf3d8d0f4"
 degree_digest = "764009c8e3f7ad6b29ff44c808fae47305b700f80d83c4180d4d651d3209762b"
+edge_digest = "0cbf9a9dc7dcef3924b7c0f74f3612aa4bc17c010895ccc6abd1351c46a36ab4"
 licence = "generated"
 
 [known_path_n5]
@@ -52,6 +55,7 @@ directed = false
 weighted = false
 sha256 = "920cac7cd1509ca7892cd8c228d89d76948b24a6f5d74b3f1ee5104630ac803f"
 degree_digest = "39e62b6bb7269b2fb4a788191d003a795438da21470ea12561520a926bcd6c65"
+edge_digest = "bbdad63c87e01d227ca3427f89bd46ab13f1505c5c16eda3c288fa86342dd243"
 licence = "generated"
 
 [known_path_n8]
@@ -65,6 +69,7 @@ directed = false
 weighted = false
 sha256 = "33664d34e1ccc53b9ac69cd4771adfc598a91b1a10b6338573e90806d0c1b04a"
 degree_digest = "780d902ffc0f34f14b8d87b65a54f2fd4524e1e1788a7b55cd234ac26b7de68c"
+edge_digest = "1ac250ee6f0b3ba1ad8a2c2b4ca097b904ca323c14bcd2e395fccd7ef6641538"
 licence = "generated"
 
 [known_path_n15]
@@ -78,6 +83,7 @@ directed = false
 weighted = false
 sha256 = "5186e0c831d51e14e5885d245241285dfda39cb563abbb5e9d5b09bd7bcde41f"
 degree_digest = "d5eb882c4636906978f7a65230ebfc4095115c94f26ffaaf5473fded7c895885"
+edge_digest = "a06595fc4eeb193377848e54127002c43c3b76e2709dd9a4613a693d95fe2127"
 licence = "generated"
 
 [known_cycle_n5]
@@ -91,6 +97,7 @@ directed = false
 weighted = false
 sha256 = "c2dd5695f3ece3a009ae7b66ac35d8ad6ed76abe765d02a7b13f0a0120212ecc"
 degree_digest = "cf9f4a4c8e8fa27f5b64870518c85d88d98fb016d6aa49af672d0e295735d728"
+edge_digest = "fbcbc57139406f7721d75bc306409aee67c6f86da56734ae1c9e0542506ca738"
 licence = "generated"
 
 [known_cycle_n8]
@@ -104,6 +111,7 @@ directed = false
 weighted = false
 sha256 = "eeecdb77dd34b170b5c443c1cf9a852e5b614e9315595c9f763fe6673d3bad91"
 degree_digest = "22ffe24b8eb9d05332c85641e905a570a35718ea1544a2a2f06e071adc9beddb"
+edge_digest = "fa4345e4927ac0ceef97aa5db5ead9ebe0a2ab75394080d9bf948f3ebaaeb62f"
 licence = "generated"
 
 [known_cycle_n13]
@@ -117,6 +125,7 @@ directed = false
 weighted = false
 sha256 = "7ec2b7fbaf0f94e25e093dc371c8147b66e86e3bc601fac9772439e72cec35ba"
 degree_digest = "1dec46180be8969101752df122b25e94b9bbcf03ff966d35346facb9264fd95b"
+edge_digest = "7ac2b8745df86d0e37db320288949136f6921ba6f81f0270aeaad6eb22b4293d"
 licence = "generated"
 
 [known_star_n5]
@@ -130,6 +139,7 @@ directed = false
 weighted = false
 sha256 = "9419fb49016ac69542d59cd76dcfbaa08e68ae20d53b2e5b17efbbe57247f9ce"
 degree_digest = "abdf847ed5b32bd31fa5fd7b8e904351db7b410c55420629b4d53e3f8437ca2e"
+edge_digest = "d61fe902f4430031a9222febf41833d5dc000a31cf261f570382a5edd0704dd4"
 licence = "generated"
 
 [known_star_n9]
@@ -143,6 +153,7 @@ directed = false
 weighted = false
 sha256 = "08e91f306f2574c210206d704d4cc57127fe76f7c89ce329ae1963417ccaf1ed"
 degree_digest = "43cc3e168594e9f403287a51031348b65d88b4bc32b4bb7385f74e122faf89d8"
+edge_digest = "61b6f72af228f88372b89da369a059719cca0e681058930618c8754850a6b297"
 licence = "generated"
 
 [known_star_n20]
@@ -156,6 +167,7 @@ directed = false
 weighted = false
 sha256 = "3047c4ca472cf183304b006e8fd9fed6c14b1d0ca3ce550fb1a62a1de45ca4c8"
 degree_digest = "38be1f1efaf5607823ca5e065b5d0fd360b0bee2bf40fbea3aa3c74990edbd94"
+edge_digest = "cb8683458a25f627882fd0aad67c02452ce274a8933293cb578b26027c23515c"
 licence = "generated"
 
 [known_grid_rows3_cols3]
@@ -169,6 +181,7 @@ directed = false
 weighted = false
 sha256 = "ed6187cae91648f950da47fcdeeb0cea7f76130cb4406a6efb331882e9b4ef69"
 degree_digest = "f5c2446b0caa52377b87fa704014384ab7505226fdea4a9fc8aa89222eed05f5"
+edge_digest = "d36577f9987f5961525ee79aa8cdd37096580c28c9f7d6634b5c418673edc16e"
 licence = "generated"
 
 [known_grid_rows4_cols6]
@@ -182,6 +195,7 @@ directed = false
 weighted = false
 sha256 = "8ea7e012f3d918c1554fefa433b55b13d2458aa1af650334d5943bd32c1af1cc"
 degree_digest = "5c80648b73c2c7326d96cd506ebbb80f3f50f8137c41f83e3fc156299ca0d442"
+edge_digest = "1cbafd2f07a1f2ee4c847f11d0cf7c15c264a00bd4a13afe1c4cc6b855adb1ba"
 licence = "generated"
 
 [known_grid_rows5_cols7]
@@ -195,6 +209,7 @@ directed = false
 weighted = false
 sha256 = "25117e35e1b117977b12c614617d9696fdcabf04b3347c435645e0c82f7eeb55"
 degree_digest = "9987642859febdecfdbea036d15f2e1a94f6a4b0d0975dc6579457400b93cdf4"
+edge_digest = "4fdbb5b6c799dfcd29d3dde0a728520156c4b15c6265827d87551e0d1c64b4ce"
 licence = "generated"
 
 [known_empty_n3]
@@ -208,6 +223,7 @@ directed = false
 weighted = false
 sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 degree_digest = "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b"
+edge_digest = "7c95ad627e577d21d3737a083f8135fe92918b49c4418e8475c0053b971f315f"
 licence = "generated"
 
 [known_empty_n6]
@@ -221,6 +237,7 @@ directed = false
 weighted = false
 sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 degree_digest = "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0"
+edge_digest = "7c95ad627e577d21d3737a083f8135fe92918b49c4418e8475c0053b971f315f"
 licence = "generated"
 
 [known_empty_n10]
@@ -234,6 +251,7 @@ directed = false
 weighted = false
 sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 degree_digest = "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+edge_digest = "7c95ad627e577d21d3737a083f8135fe92918b49c4418e8475c0053b971f315f"
 licence = "generated"
 
 [known_single]
@@ -247,6 +265,7 @@ directed = false
 weighted = false
 sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 degree_digest = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+edge_digest = "7c95ad627e577d21d3737a083f8135fe92918b49c4418e8475c0053b971f315f"
 licence = "generated"
 
 [known_bipartite_a2_b3]
@@ -260,6 +279,7 @@ directed = false
 weighted = false
 sha256 = "bfe82f8f65fee6244dbaf096cf6236d2b41b923371f7ec82d5e6965d45808b1b"
 degree_digest = "ff47426e2426a517d946aa50ce1d4d305173fdc8b3ac19619147aed564888b44"
+edge_digest = "5c0298add134eb8e00dbd7531d63458364827b31185700cb7c8d87100b123fc0"
 licence = "generated"
 
 [known_bipartite_a4_b4]
@@ -273,6 +293,7 @@ directed = false
 weighted = false
 sha256 = "9df2d25318d9a1cbfbba9da6f15b8962d98b71678d4a4801aa35223166785c1c"
 degree_digest = "7f2c0ac94b32b62200aa9ccabc1409647a2a0e775b503212ba3a7a85a6274122"
+edge_digest = "8e939fb2fb6f35530d82d8624f4c6eac05d47873990e73f3b6418b1f8c9a460e"
 licence = "generated"
 
 [known_bipartite_a3_b7]
@@ -286,6 +307,7 @@ directed = false
 weighted = false
 sha256 = "8f12316c0e2ce08be4ac30f1eb50e8e79b494f90707d97d9cc8f3c7b7a690e7a"
 degree_digest = "4a27819ecd823d79023cec1daf0a47d3808bb6330ce371fa80601b1462546034"
+edge_digest = "c214d3604d9f8351ba16e7d286489a6533f30956e48d138c9caf6afbd57fbee6"
 licence = "generated"
 
 [known_two_complete_n3]
@@ -299,6 +321,7 @@ directed = false
 weighted = false
 sha256 = "c2b9b8264754fc1ee214bff4f73ed1f7df78aef2f305967f421e54a5630d28e8"
 degree_digest = "56cb0d047180b47a14c5cbf73cd1f71ed3d8f672188f45ad24969ee29449b64e"
+edge_digest = "1e14c1060f5ca139ce9fb7241d1b2d98350e45c9b399a7987cdb614ca3d102d4"
 licence = "generated"
 
 [known_two_complete_n5]
@@ -312,6 +335,7 @@ directed = false
 weighted = false
 sha256 = "c8b10b0416f6de5fef18f48c25789ba27f494e359f03a0d3e6e0f4e4c17888a6"
 degree_digest = "9779971f9b8e862868a3bb0de22915a3e815a89ef2e518308737e4151a2bb26b"
+edge_digest = "900dcceb54a0b1eb8bf6833c2927a8ceb9d4ac68770fd3f733e8c6128e2acea2"
 licence = "generated"
 
 [known_two_complete_n8]
@@ -325,6 +349,7 @@ directed = false
 weighted = false
 sha256 = "f98078078be45b4dbc729de1e3bd6351dc76549f76d944fb1bfbc75f3680d519"
 degree_digest = "435d64dc32ba71c995f30ec2f46283847c82ed3b487559c9826cf4e6d33f9bc2"
+edge_digest = "cbbc8c84aa0f6e5c7c68ea36fed922611e2b67b74b4c62ddfcc6e617c43ac897"
 licence = "generated"
 
 # END known graphs

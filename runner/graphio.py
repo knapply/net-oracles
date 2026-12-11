@@ -62,5 +62,21 @@ def degree_digest(degrees):
     return hashlib.sha256(",".join(str(d) for d in sorted(degrees)).encode()).hexdigest()
 
 
-def describe(n, edges, directed=False):
-    return {"n": n, "m": len(edges), "degree_digest": degree_digest(degree_sequence(n, edges, directed))}
+def edge_digest(edges, directed=False, weighted=False):
+    """Order-independent digest of the edge list the loaded graph holds: the edges as the canonical
+    file writes them (an undirected edge with its smaller endpoint first; a directed one as given, so
+    reversing it changes the digest; the weight as an f64 when weighted, so a dropped or changed
+    weight does, with -0.0 taken as 0.0), sorted, with the flags in front, hashed. Which edges, their
+    direction and their weights are all in it; the order they are listed in is not. Parallel edges
+    count as often as they are held. For an unweighted undirected graph the byte string after the
+    first line is the canonical file itself."""
+    fmt = "<IId" if weighted else "<II"
+    h = hashlib.sha256(f"edges 1\n{int(bool(directed))} {int(bool(weighted))}\n".encode())
+    for e in _norm(((e[0], e[1], (e[2] + 0.0) if weighted else 0.0) for e in edges), directed, weighted):
+        h.update(struct.pack(fmt, *e))
+    return h.hexdigest()
+
+
+def describe(n, edges, directed=False, weighted=False):
+    return {"n": n, "m": len(edges), "degree_digest": degree_digest(degree_sequence(n, edges, directed)),
+            "edge_digest": edge_digest(edges, directed, weighted)}

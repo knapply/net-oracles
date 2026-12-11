@@ -318,9 +318,13 @@ class LineTests(Tmp):
         self.assertIn("response line longer than the limit of 8388608 bytes", cm.exception.detail)
         self.assertLess(time.monotonic() - t0, 30)
 
-    def test_limit_holds_the_largest_sized_vector(self):
-        """MAX_LINE carries the longest vector the sized goldens hold, written out inline at
-        LINE_BYTES_PER_VALUE bytes a value, with room for the response's other fields."""
+    def test_longest_sized_vector_travels_in_the_side_file(self):
+        """The sized goldens hold vectors no response line can carry inline (the Google matrix of
+        the 10,000-node real fixtures is 100,000,000 values, 3.2 GB written out at
+        LINE_BYTES_PER_VALUE bytes a value, over MAX_LINE). Such a vector is only ever fetched
+        through the side file the runner offers on every fetch (8 bytes a value), and the host
+        writes every vector over its inline threshold there, so a line stays short whatever the
+        vector's length. MAX_LINE bounds only an adapter that answers a long vector inline."""
         files = glob.glob(os.path.join(config.REPO, "harness", "golden-sized", "*", "*.json.gz"))
         if not files:
             self.skipTest("no harness/golden-sized here (an extracted runner asset)")
@@ -333,8 +337,13 @@ class LineTests(Tmp):
                     longest = max(longest, int(rec["summary"]["n"]))
                 elif isinstance(rec, list):
                     longest = max(longest, len(rec))
-        self.assertGreaterEqual(longest, 25_000_000)        # the Google matrix of a 5,000-node graph
-        self.assertLessEqual(longest * rm.LINE_BYTES_PER_VALUE + (1 << 20), rm.MAX_LINE)
+        self.assertGreaterEqual(longest, 25_000_000)
+        inline_capacity = (rm.MAX_LINE - (1 << 20)) // rm.LINE_BYTES_PER_VALUE
+        if longest > inline_capacity:
+            # the side file is then the only way in: the host must send it there
+            from runner.adapters import host
+            self.assertLess(host.INLINE_VALUES, inline_capacity)
+        self.assertLess(8 * longest, 1 << 40)         # the side file the vector needs, bytes
 
 
 class SideFileTests(Tmp):
