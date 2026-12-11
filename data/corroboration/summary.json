@@ -4,30 +4,30 @@
  "counts": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9032
+  "uncorroborated_rows": 9031
  },
  "pin": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9032
+  "uncorroborated_rows": 9031
  },
  "entries": {
-  "corroborated": 652,
+  "corroborated": 653,
   "no-reference": 39,
-  "partial": 452,
+  "partial": 451,
   "uncorroborated": 353
  },
  "rows": {
-  "corroborated": 19675,
-  "single": 8143,
+  "corroborated": 19676,
+  "single": 8142,
   "split": 889,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58306,
-  "uncorroborated": 9932,
+  "uncorroborated": 9931,
   "uncorroborated_by_oracle": {
-   "definition": 5812,
+   "definition": 5811,
    "networkx": 3500,
    "sna": 149,
    "igraph": 116,
@@ -99,9 +99,9 @@
    "uncorroborated": 20
   },
   "community_nx": {
-   "corroborated": 8,
+   "corroborated": 9,
    "no-reference": 1,
-   "partial": 2,
+   "partial": 1,
    "uncorroborated": 9
   },
   "connectivity": {
@@ -368,7 +368,7 @@
  },
  "lanes": {
   "N11a": 91,
-  "N11b": 118,
+  "N11b": 117,
   "N11c": 225,
   "N11d": 410
  },
@@ -412,6 +412,19 @@
    ],
    "verified_by": [
     "counted by hand; compared with the definition oracle (ergm_definition_oracle.py)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "lukes_single_node",
+   "measure": "cnx_lukes: (edges kept inside clusters, 1 if every cluster has at most max_size nodes), -1 if not a tree",
+   "cases": 1,
+   "path": "answers/families/lukes_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle (NetworkX 3.7 raises KeyError here)"
    ],
    "signed_by": []
   },
@@ -854,6 +867,15 @@
    "outcome": "agree",
    "positions": 12,
    "of": 12
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "sbm_single_node",
@@ -2112,6 +2134,38 @@
    "why": "gwdegree weight e^a at degree 0 (the weight e^a (1 - r^k) read as e^a r^k)"
   },
   {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a graph without edges read as not a tree (the -1 marker)"
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the size check failed for want of an edge in the cluster (0, 0)"
+  },
+  {
    "family": "sbm_single_node",
    "fixture": "single_node",
    "entry": "sbm_dl_b1",
@@ -2581,7 +2635,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "0ffd50f8d04e122f2f79137cb10561ffd87e52da9d227cc7a025e0b675317f28",
+   "sha256": "46271fc44fc962e4cfd1f2245a66aafce3741e091daa8ca339241391a288f281",
    "lines": 33062
   }
  }

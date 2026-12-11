@@ -941,7 +941,7 @@ nx_leiden_seeded,community_nx,N11b,uncorroborated,28,0,28,0,networkx,-,-
 nx_leiden_seeded_valid,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 nx_louvain_seeded,community_nx,N11b,uncorroborated,28,0,28,0,networkx,-,-
 nx_louvain_seeded_valid,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-nx_lukes_partitioning,community_nx,N11b,partial,28,27,1,0,definition;networkx,definition;networkx,-
+nx_lukes_partitioning,community_nx,N11b,corroborated,28,28,0,0,answers:lukes_single_node;definition;networkx,answers:lukes_single_node;definition;networkx,lukes_single_node
 nx_modularity_nx,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 nx_naive_greedy_exact,community_nx,N11b,uncorroborated,28,0,28,0,networkx,-,-
 nx_naive_greedy_modularity,community_nx,N11b,no-reference,0,0,0,0,-,-,-
