@@ -252,9 +252,10 @@ by byte identity on the small tier, one hosted verify per family.
 Which tools need care:
 
 - **R**: scripts that write two tools (`r_core.R`: igraph and sna), and
-  tools written by several scripts (the R host serves one script; igraph
-  and sna need the host to source several); 15 of 31 share a plumbing
-  block (one hook line each) and 16 have their own loop; `NA` against
+  tools written by several scripts (the R host sources each script of
+  the tool into its own environment); 15 of 31 share a plumbing block
+  (one hook line each) and 16 had their own loop (now on the shared
+  `harness/unit.R`: `load_fixture`, one compute per tool); `NA` against
   `NaN`; the load proof needs sha256 in R (`tools::sha256sum`, or the
   `sha256sum` program before R 4.5; no new package); requests parsed by
   `yaml`; R's number parser (finding 2 below).
@@ -328,8 +329,17 @@ Which tools need care:
    tool computes on that weight. The load proof of the R host caught it:
    the edge digest differs. `runner emit --load-mismatch report` writes the
    values and lists the fixture; the default refuses. The lock's R (4.6.2)
-   does the same on the hosted runner (oracles run 48786656304). To be
-   fixed in the scripts' `load_fixture` or declared.
+   does the same on the hosted runner (oracles run 48786656304).
+   Why the scripts never tripped on it: nothing in the script path compares
+   what R read with the file, and one unit in the last place of one weight
+   is far inside every tolerance. Fixed: `harness/fixture_edges.R`
+   (`read_edges`), sourced by all 31 R scripts, reads the weight column as
+   text and converts it exactly (a decimal of at most 15 digits is one
+   exact integer times or over one exact power of ten, one correctly
+   rounded operation). Checked against Python's `float()` on all 1,049
+   weights of the corpus: equal everywhere; R's reader was off on that one
+   weight only. The R protocol step of `oracles.yml` now enforces the load
+   proof (no report mode).
 3. **A hosted rerun does not give the committed bytes where a script
    uses dense linear algebra, and two hosted runs differ from each
    other.** What was compared: the changed files of two verify runs of
@@ -374,6 +384,37 @@ Which tools need care:
    (`automorphisms` wrote `networkx 3.7 (vf2pp_is_isomorphic)`, the rest
    `networkx 3.7`). Units of one tool must name one version; the adapter
    refuses otherwise.
+6. **The golden writer ran every script with the machine's default
+   thread count; the protocol's children run on one thread.** A threaded
+   BLAS (the hosted R uses `libopenblas0-pthread`; NumPy and SciPy ship a
+   threaded OpenBLAS) and a thread pool (rustworkx) sum in an order that
+   depends on the thread count, so last digits followed the core count.
+   Seen on main: netrankr's `cx_communicability` on `les_miserables` (a
+   matrix exponential) written by the script and through the protocol in
+   one job differed in the last digits (oracles run 48805814025, job r).
+   Fixed: `run_oracles.py` runs every script with the six thread
+   variables of `runner/config.toml` set to 1. Expected rewrites of the
+   next update run are listed in the resume note.
+7. **More entries that two runs of the unchanged script do not
+   reproduce** (found by running old and new scripts twice on one
+   machine). Seeded now (the script fixes the seed per cell; reruns give
+   the same bytes; values move in the last digits against the committed
+   files): python-igraph `eigenvector`, `eigenvector_weighted`,
+   `hits_hubs`, `hits_authorities` (`random.seed(1)`); R igraph
+   `eigenvector`, `eigenvector_undirected`, `twomode_eigenvector`,
+   `centralization_eigenvector` (`set.seed(1)` at the start of every
+   igraph cell of the 13 converted scripts). Not seedable through the
+   tool's arguments, held to another oracle at the entry's tolerance:
+   NetworKit `eig_adjacency_largest`, `eig_adjacency_smallest`,
+   `eig_laplacian_smallest`, `eig_laplacian_weighted`; scikit-network
+   `eig_normalized_embedding`, `hits_hubs_networkx`,
+   `hits_authorities_networkx`; rustworkx `betweenness`,
+   `betweenness_normalized`, `edge_betweenness` (thread order; one thread
+   since finding 6) and `bridges` (the order of the list; compared as a
+   set). With R igraph an unseeded start can also end in an ARPACK error:
+   the old `r_topography.R` stopped with it on this machine (igraph
+   1.6.0), writing nothing after that fixture; in the shared loop an error
+   of the tool is one reported cell.
 
 ## Progress and resume note
 
