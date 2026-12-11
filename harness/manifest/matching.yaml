@@ -137,6 +137,11 @@ color_smallest_last:
   oracles:
     definition:
       call: "the smallest_last order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      note: >-
+        NetworkX's greedy_color(strategy = 'smallest_last') breaks ties in
+        its own bucket order and colours differently on 14 of 19 fixtures,
+        so it is no source for this tie rule; color_smallest_last_valid
+        checks NetworkX's colouring for properness and the degeneracy bound.
 
 color_independent_set:
   params: {fn: greedy_color, strategy: independent_set}
@@ -145,6 +150,11 @@ color_independent_set:
   oracles:
     definition:
       call: "the independent_set order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      note: >-
+        NetworkX's greedy_color(strategy = 'independent_set') picks among
+        equally small degrees in its own order and colours differently on 7
+        of 19 fixtures, so it is no source for this tie rule;
+        color_independent_set_valid checks NetworkX's colouring.
 
 color_connected_sequential_bfs:
   params: {fn: greedy_color, strategy: connected_sequential_bfs}
