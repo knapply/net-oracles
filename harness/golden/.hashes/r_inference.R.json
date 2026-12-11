@@ -1,13 +1,15 @@
 {
- "inputs": "688be5d821c3472a865a25e733e141ce8aceb51a4d3c6db891882b0d2df0e905",
+ "inputs": "6ed161bffded9da115a543ebd2f657834c4c235c898c4adaf53f491ab27fad98",
  "oracles": [
-  "bct",
-  "boost",
-  "definition",
-  "jgrapht",
-  "nauty",
-  "published",
+  "blockmodeling",
+  "egor",
+  "igraph",
+  "influencer",
+  "latentnet",
+  "manynet",
+  "remstats",
   "signnet",
-  "sna"
+  "sna",
+  "tsna"
  ]
 }

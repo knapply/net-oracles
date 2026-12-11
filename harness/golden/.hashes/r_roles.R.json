@@ -1,7 +1,7 @@
 {
- "inputs": "bd0d86aaf95910cb7bbe704ebe77e5ea7644fbd2e70d5170f83a867b82d24162",
+ "inputs": "71f660941284025fc6d3fc85792b892b0e0949466e20610ad19414c6e5179d9c",
  "oracles": [
-  "definition",
+  "homophily",
   "igraph",
   "s2",
   "sf",
