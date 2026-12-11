@@ -83,9 +83,38 @@ Why no check caught it:
 - There was no second exact source, so nothing compared two exact values at the precision either
   of them has.
 
-What would catch it: an oracle side that computes an exact value declares its own precision, and
-the oracle-to-oracle and rerun comparisons use that precision instead of the candidate's
-tolerance. Open work.
+Which rows are exact and which are sampled (trees_random):
+
+| entry | definition | networkx | candidate |
+|---|---|---|---|
+| `rst_edge_freq`, `rst_edge_freq_weighted` | exact: w_e times the effective resistance, inv(L + J/n) - J/n | exact: `resistance_distance`, within 1e-12 of the definition | sampled, 20,000 trees |
+| `rst_pair_freq`, `rst_pair_freq_weighted` | exact: the transfer current determinant | exact (same linear algebra) | sampled |
+| `rst_edge_freq_nx`, `rst_edge_freq_nx_weighted` | exact (as `rst_edge_freq`) | sampled: 2,000 draws of `nx.random_spanning_tree` (`only_on`) | sampled |
+| `rst_valid*`, `rst_chi_square` | exact contract or p-value bound | exact contract | contract |
+
+Proposed split. Each oracle gets an optional `precision: {abs, rel}`, which states the precision of
+that oracle's own value. It is used in two places only:
+
+- rerun against committed (`oracle_jobs.py entry_rules`): twice the precision instead of twice the
+  entry's tolerance;
+- oracle against oracle (`agreement.py pair_tol`, which corroboration also uses): when both sides
+  declare a precision, twice the looser of the two; when either side is sampled, the entry's
+  tolerance as today.
+
+The candidate is never judged at a precision. The per-oracle `tolerance` key that exists today does
+not serve here, because it reaches the reference pack's rows and so the candidate's judgement too
+(`refpack.rows` copies it into each side). With `precision: {abs: 1.0e-12, rel: 1.0e-10}` on both
+exact sides of the four exact entries, the 3e-4 error fails twice:
+
+- rerun against committed;
+- the definition against NetworkX's `resistance_distance`.
+
+The sampled sides (`rst_edge_freq_nx`/networkx) and the candidate keep abs 0.025. The same split
+applies to every entry whose candidate tolerance is a sampling tolerance and whose oracles are
+exact: the epidemics expectations on networks of at most six nodes, and the Monte Carlo entries of
+inference and fits that have an exact or enumerated oracle. A list is part of the work. The planted
+case is the old pinv, restored in a copy: the rerun comparison and the agreement pair must both
+report it. Not implemented yet; this is the first item of the resume note.
 
 ## Observations (by design, not findings)
 
