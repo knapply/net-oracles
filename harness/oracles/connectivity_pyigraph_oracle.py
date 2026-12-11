@@ -27,8 +27,8 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+from common import applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "connectivity"
@@ -174,25 +174,18 @@ def compute(e, fx):
     return None
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
-        for variant, v in spec.items():
-            ospec = v["oracles"].get(ORACLE)
-            if (ospec is None or not applies(v, fx) or name in ospec.get("undefined_on", [])
-                    or tags & set(ospec.get("undefined_when", []))):
-                continue
-            values = compute(v["params"], fx)
-            if values is None:
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    print(f"python-igraph {ig.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"python-igraph {ig.__version__}")
+def version() -> str:
+    return f"python-igraph {ig.__version__}"
+
+
+def cell(variant, v, fx):
+    ospec = v["oracles"].get(ORACLE)
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
+            or tags & set(ospec.get("undefined_when", []))):
+        return None
+    return compute(v["params"], fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

@@ -23,11 +23,12 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import system_run as sr  # noqa: E402
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+from common import fixture_names, load_fixture  # noqa: E402
+import unit  # noqa: E402
 from derived import layout_random as L  # noqa: E402
 
 ORACLE = "boost"
+AREA = "layout"
 ORACLE_INPUTS = ["fixtures", "oracles/system/boost/random_layout.cpp",
                  "oracles/system_run.py", "oracles/layout_random_boost_oracle.py",
                  "derived/layout_random.py"]
@@ -46,39 +47,44 @@ def parse(path):
     return out
 
 
-def main() -> None:
-    gxx = sr.which("g++")
-    if not gxx or not (sr.ENV / "include" / "boost" / "graph").exists():
-        sr.skip("g++ or Boost headers not found (run tools/oracle_env.sh)")
-    names = fixture_names()
-    sizes = sorted({load_fixture(name).n for name in names} | {L.SAMPLE})
-    src = sr.ROOT / "oracles" / "system" / "boost" / "random_layout.cpp"
-    with tempfile.TemporaryDirectory() as tmp:
-        exe = Path(tmp) / "random_layout"
-        sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src), "-o", str(exe)])
-        version = sr.run([str(exe), str(Path(tmp) / "layouts.txt")] + [str(n) for n in sizes]).stdout.strip()
-        layouts = parse(Path(tmp) / "layouts.txt")
-    spec = load_area("layout")
-    count = 0
-    for name in names:
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if (ORACLE not in v["oracles"] or not applies(v, fx)
-                    or v["params"]["fn"] != "layout_random"):
-                continue
-            if "only_on" in v["oracles"][ORACLE] and name not in v["oracles"][ORACLE]["only_on"]:
-                continue
-            if v["params"]["mode"] == "distribution":
-                # The last layout of the sample size: seed 1, no edges.
-                values = [L.unit_uniform_flags(*(((layouts[L.SAMPLE][4] - LOW) / (HIGH - LOW)).T))]
-            else:
-                queue = list(layouts[fx.n][:4])
-                values = [L.property_flags(lambda n, edgeless, seed: queue.pop(0), fx.n, LOW, HIGH)]
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, version)
-    print(f"{version}: wrote {count} golden files")
+_RUN = {}       # "version", "layouts": the driver's output, once it has run
+
+
+def _layouts() -> dict:
+    """The driver's layouts for every node count of the corpus and the sample size. One run
+    serves every cell; the sizes are the corpus's, whichever fixture is asked for."""
+    if not _RUN:
+        gxx = sr.which("g++")
+        if not gxx or not (sr.ENV / "include" / "boost" / "graph").exists():
+            sr.skip("g++ or Boost headers not found (run tools/oracle_env.sh)")
+        sizes = sorted({load_fixture(name).n for name in fixture_names()} | {L.SAMPLE})
+        src = sr.ROOT / "oracles" / "system" / "boost" / "random_layout.cpp"
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "random_layout"
+            sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src), "-o", str(exe)])
+            _RUN["version"] = sr.run([str(exe), str(Path(tmp) / "layouts.txt")]
+                                     + [str(n) for n in sizes]).stdout.strip()
+            _RUN["layouts"] = parse(Path(tmp) / "layouts.txt")
+    return _RUN["layouts"]
+
+
+def version() -> str:
+    _layouts()
+    return _RUN["version"]
+
+
+def cell(variant, v, fx):
+    if v["params"]["fn"] != "layout_random":
+        return None
+    if "only_on" in v["oracles"][ORACLE] and fx.name not in v["oracles"][ORACLE]["only_on"]:
+        return None
+    layouts = _layouts()
+    if v["params"]["mode"] == "distribution":
+        # The last layout of the sample size: seed 1, no edges.
+        return [L.unit_uniform_flags(*(((layouts[L.SAMPLE][4] - LOW) / (HIGH - LOW)).T))]
+    queue = list(layouts[fx.n][:4])
+    return [L.property_flags(lambda n, edgeless, seed: queue.pop(0), fx.n, LOW, HIGH)]
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

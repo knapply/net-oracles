@@ -210,11 +210,14 @@ jobs:
           set -eo pipefail
           mkdir -p out
           for t in $(python3 harness/unit.py list | awk '$2 ~ /[.]R$/ {print $1}'); do
-            python -m runner emit --tool "$t" --out emit-r --load-mismatch report --report "out/emit-$t.json" \
+            python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" \
               2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
-            diff -r "emit-r/$t" "harness/golden/$t"
-            echo "$t: the protocol wrote $(find "emit-r/$t" -type f | wc -l) files, the same bytes as the script" \
-              | tee -a "$GITHUB_STEP_SUMMARY"
+            # every file the protocol wrote is the file the scripts wrote; a tool that also has
+            # scripts with their own loop (not units yet) has more files than the protocol serves
+            (cd "emit-r/$t" && find . -type f | sort) > "out/emit-$t.files"
+            while read -r f; do cmp "emit-r/$t/$f" "harness/golden/$t/$f"; done < "out/emit-$t.files"
+            echo "$t: the protocol wrote $(wc -l < "out/emit-$t.files") files, the same bytes as the scripts" \
+              "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
       - name: Collect the changed outputs

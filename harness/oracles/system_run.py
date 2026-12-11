@@ -45,6 +45,13 @@ def run(cmd, **kw) -> subprocess.CompletedProcess:
     return r
 
 
+def java_version(java: str) -> str:
+    """The version line of `java -version` (notes the JVM prints about its environment, such as
+    "Picked up JAVA_TOOL_OPTIONS", are not the version)."""
+    lines = [x for x in run([java, "-version"]).stderr.splitlines() if not x.startswith("Picked up ")]
+    return lines[0]
+
+
 def replace_outputs(out: Path, dst: Path) -> None:
     """Install a driver's golden files from `out` into `dst` (golden/<oracle>)
     without touching files another script wrote there: two scripts may share

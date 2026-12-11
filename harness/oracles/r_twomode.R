@@ -12,6 +12,8 @@
 suppressPackageStartupMessages(library(igraph))
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "twomode.yaml"))
@@ -127,11 +129,11 @@ twomode_values <- function(variant, e, g, gs, meta) {
   )
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with the igraph graph (g, nodes named by index) and its simple reading (gs).
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   g <- igraph::make_empty_graph(n = meta$n, directed = meta$directed)
   if (nrow(e)) {
     g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
@@ -140,26 +142,24 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   igraph::V(g)$name <- as.character(seq_len(meta$n) - 1L)
   gs <- igraph::simplify(g, remove.multiple = TRUE, remove.loops = TRUE,
                          edge.attr.comb = "ignore")
-
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!("igraph" %in% names(spec$oracles)) || !applies(spec, meta)) next
-    eng <- spec$params
-    if (eng$fn %in% c("ego_size", "ego_members", "ego_summary")) {
-      v <- ego_values(eng, g, gs, meta)
-    } else if (is.null(meta$type)) {
-      next
-    } else {
-      v <- twomode_values(variant, eng, g, gs, meta)
-    }
-    if (is.null(v)) next
-    if (is.list(v)) write_groups("igraph", name, variant, v)
-    else write_values("igraph", name, variant, v)
-    count <- count + 1L
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g, gs = gs)
 }
 
-dir.create(file.path(golden_dir, "igraph"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-cat(sprintf("Wrote %d igraph golden files (ego and two-mode).\n", count))
+# A list of groups is written one group per line, anything else one value per line.
+write_cell <- write_values
+write_values <- function(oracle, fixture, variant, values) {
+  if (is.list(values)) write_groups(oracle, fixture, variant, values)
+  else write_cell(oracle, fixture, variant, values)
+}
+
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
+  eng <- spec$params
+  set.seed(1)    # igraph's iterative solvers start from R's random numbers
+  if (eng$fn %in% c("ego_size", "ego_members", "ego_summary")) {
+    ego_values(eng, fx$g, fx$gs, fx$meta)
+  } else if (!is.null(fx$meta$type)) {
+    twomode_values(variant, eng, fx$g, fx$gs, fx$meta)
+  }
+})

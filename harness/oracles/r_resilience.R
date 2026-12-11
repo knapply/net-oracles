@@ -14,6 +14,8 @@ suppressPackageStartupMessages(library(sna))
 has_keyplayer <- requireNamespace("keyplayer", quietly = TRUE)
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "resilience.yaml"))
@@ -154,12 +156,13 @@ keyplayer_values <- function(variant, spec, m, mw) {
   )
 }
 
-counts <- c(sna = 0L, keyplayer = 0L)
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with the 0/1 matrix (m) and the weight matrix (mw), both without loops.
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
-  e <- e[e$from != e$to, , drop = FALSE]
+  e <- read_edges(file.path(d, "edges.csv"))
+  all_edges <- e
+  e <- e[e$from != e$to, , drop = FALSE]    # the measures read the network without loops
   m <- matrix(0, meta$n, meta$n)
   mw <- m
   if (nrow(e)) {
@@ -170,39 +173,20 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
       if (!meta$directed) mw[cbind(e$to + 1L, e$from + 1L)] <- e$weight
     }
   }
-
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta)) next
-    ospec <- spec$oracles$sna
-    if (!is.null(ospec) && !undefined(ospec, name, meta)) {
-      v <- sna_values(variant, m, mw, meta)
-      if (!is.null(v)) {
-        write_values("sna", name, variant, v)
-        counts[["sna"]] <- counts[["sna"]] + 1L
-      }
-    }
-    ospec <- spec$oracles$keyplayer
-    if (has_keyplayer && !is.null(ospec) && !undefined(ospec, name, meta)) {
-      v <- tryCatch(keyplayer_values(variant, spec, m, mw), error = function(err) {
-        message(sprintf("keyplayer %s on %s: %s", variant, name, conditionMessage(err)))
-        NULL
-      })
-      if (!is.null(v)) {
-        write_values("keyplayer", name, variant, v)
-        counts[["keyplayer"]] <- counts[["keyplayer"]] + 1L
-      }
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = all_edges$from, to = all_edges$to,
+       weight = if (meta$weighted) all_edges$weight else rep(1, nrow(all_edges)),
+       meta = meta, m = m, mw = mw)
 }
 
-writeLines(sprintf("sna %s", utils::packageVersion("sna")),
-           file.path(golden_dir, "sna", "VERSION"))
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
+  if (!undefined(spec$oracles$sna, fx$name, fx$meta)) sna_values(variant, fx$m, fx$mw, fx$meta)
+})
 if (has_keyplayer) {
-  writeLines(sprintf("keyplayer %s", utils::packageVersion("keyplayer")),
-             file.path(golden_dir, "keyplayer", "VERSION"))
+  run_oracle("keyplayer", sprintf("keyplayer %s", utils::packageVersion("keyplayer")),
+             function(variant, spec, fx) {
+               if (!undefined(spec$oracles$keyplayer, fx$name, fx$meta)) keyplayer_values(variant, spec, fx$m, fx$mw)
+             })
 } else {
   cat("keyplayer is not installed; its golden files were not written.\n")
 }
-cat(sprintf("Wrote %d sna and %d keyplayer golden files (resilience).\n",
-            counts[["sna"]], counts[["keyplayer"]]))

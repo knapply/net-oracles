@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import system_run as sr  # noqa: E402
-from common import FIXTURES, GOLDEN, write_version  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "jgrapht"
 JGRAPHT = "1.5.2"
@@ -25,22 +25,26 @@ ORACLE_INPUTS = ["fixtures", "oracles/system/jgrapht",
                  "oracles/system_run.py", "oracles/jgrapht_oracle.py"]
 
 
-def main() -> None:
+def _java():
     java, javac = sr.which("java"), sr.which("javac")
     if not (java and javac):
         sr.skip("java not found (run tools/oracle_env.sh)")
+    return java, javac
+
+
+def version() -> str:
+    jv = sr.java_version(_java()[0])
+    return f"JGraphT {JGRAPHT} ({jv})"
+
+
+def batch(fixtures: Path, out: Path) -> None:
+    java, javac = _java()
     src = sr.ROOT / "oracles" / "system" / "jgrapht"
     cp = sr.run(["bash", str(src.parent / "fetch_jars.sh")]).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         sr.run([javac, "-d", tmp, "-cp", cp, str(src / "Oracle.java")])
-        out = Path(tmp) / "golden"
-        sr.run([java, "-cp", f"{cp}:{tmp}", "Oracle", str(FIXTURES), str(out)])
-        dst = GOLDEN / ORACLE
-        sr.replace_outputs(out, dst)
-    jv = sr.run([java, "-version"]).stderr.splitlines()[0]
-    write_version(ORACLE, f"JGraphT {JGRAPHT} ({jv})")
-    print(f"jgrapht {JGRAPHT}: wrote {sum(1 for _ in (GOLDEN / ORACLE).rglob('*.csv'))} golden files")
+        sr.run([java, "-cp", f"{cp}:{tmp}", "Oracle", str(fixtures), str(out)])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

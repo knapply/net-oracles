@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import system_run as sr  # noqa: E402
-from common import FIXTURES, GOLDEN, write_version  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "gephi"
 GEPHI = "0.11.3"
@@ -27,22 +27,26 @@ ORACLE_INPUTS = ["fixtures", "oracles/system/gephi",
                  "oracles/system_run.py", "oracles/gephi_oracle.py"]
 
 
-def main() -> None:
+def _java():
     java, javac = sr.which("java"), sr.which("javac")
     if not (java and javac):
         sr.skip("java not found (run tools/oracle_env.sh)")
+    return java, javac
+
+
+def version() -> str:
+    jv = sr.java_version(_java()[0])
+    return f"Gephi toolkit {GEPHI} ({jv})"
+
+
+def batch(fixtures: Path, out: Path) -> None:
+    java, javac = _java()
     src = sr.ROOT / "oracles" / "system" / "gephi"
     jar = sr.run(["bash", str(src / "fetch_jar.sh")]).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         sr.run([javac, "-d", tmp, "-cp", jar, str(src / "Oracle.java"), str(src / "Louvain20.java")])
-        out = Path(tmp) / "golden"
-        sr.run([java, "-Djava.awt.headless=true", "-cp", f"{jar}:{tmp}", "Oracle", str(FIXTURES), str(out)])
-        dst = GOLDEN / ORACLE
-        sr.replace_outputs(out, dst)
-    jv = sr.run([java, "-version"]).stderr.splitlines()[0]
-    write_version(ORACLE, f"Gephi toolkit {GEPHI} ({jv})")
-    print(f"gephi {GEPHI}: wrote {sum(1 for _ in (GOLDEN / ORACLE).rglob('*.csv'))} golden files")
+        sr.run([java, "-Djava.awt.headless=true", "-cp", f"{jar}:{tmp}", "Oracle", str(fixtures), str(out)])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

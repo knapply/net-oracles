@@ -14,6 +14,8 @@ suppressPackageStartupMessages({
 })
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "topography.yaml"))
@@ -158,11 +160,11 @@ sna_values <- function(variant, m, meta) {
   )
 }
 
-counts <- c(igraph = 0L, sna = 0L)
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture, with the igraph graph (g) and the 0/1 adjacency matrix sna reads (m).
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   g <- igraph::make_empty_graph(n = meta$n, directed = meta$directed)
   if (nrow(e)) {
     g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
@@ -173,30 +175,15 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     m[cbind(e$from + 1L, e$to + 1L)] <- 1
     if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
   }
-
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta)) next
-    if ("igraph" %in% names(spec$oracles)) {
-      v <- igraph_values(variant, g, meta)
-      if (!is.null(v)) {
-        write_values("igraph", name, variant, v)
-        counts[["igraph"]] <- counts[["igraph"]] + 1L
-      }
-    }
-    if ("sna" %in% names(spec$oracles) && meta$n > 0) {
-      v <- sna_values(variant, m, meta)
-      if (!is.null(v)) {
-        write_values("sna", name, variant, v)
-        counts[["sna"]] <- counts[["sna"]] + 1L
-      }
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g, m = m)
 }
 
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-writeLines(sprintf("sna %s", utils::packageVersion("sna")),
-           file.path(golden_dir, "sna", "VERSION"))
-cat(sprintf("Wrote %d igraph and %d sna golden files (topography).\n",
-            counts[["igraph"]], counts[["sna"]]))
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
+           function(variant, spec, fx) {
+             set.seed(1)    # igraph's iterative solvers start from R's random numbers
+             igraph_values(variant, fx$g, fx$meta)
+           })
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
+           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$meta))

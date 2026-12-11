@@ -16,14 +16,26 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import system_run as sr  # noqa: E402
-from common import FIXTURES, GOLDEN, write_version  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "boost"
 ORACLE_INPUTS = ["fixtures", "oracles/system/boost",
                  "oracles/system_run.py", "oracles/boost_oracle.py"]
 
 
-def main() -> None:
+_VERSION = []       # the line the driver prints, once it has run
+
+
+def version() -> str:
+    """The driver prints its version; before any run, it is run on no fixture."""
+    if not _VERSION:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "fixtures").mkdir()
+            batch(Path(tmp) / "fixtures", Path(tmp) / "golden")
+    return _VERSION[0]
+
+
+def batch(fixtures: Path, out: Path) -> None:
     gxx = sr.which("g++")
     if not gxx or not (sr.ENV / "include" / "boost" / "graph").exists():
         sr.skip("g++ or Boost headers not found (run tools/oracle_env.sh)")
@@ -31,13 +43,9 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / "oracle"
         sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src), "-o", str(exe)])
-        out = Path(tmp) / "golden"
-        version = sr.run([str(exe), str(FIXTURES), str(out)]).stdout.strip()
-        dst = GOLDEN / ORACLE
-        sr.replace_outputs(out, dst)
-    write_version(ORACLE, version)
-    print(f"{version}: wrote {sum(1 for _ in (GOLDEN / ORACLE).rglob('*.csv'))} golden files")
+        _VERSION[:] = [sr.run([str(exe), str(fixtures), str(out)]).stdout.strip()]
+    out.mkdir(parents=True, exist_ok=True)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

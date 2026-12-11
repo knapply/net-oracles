@@ -48,6 +48,8 @@ suppressPackageStartupMessages({
 })
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "temporal.yaml"))
@@ -56,6 +58,7 @@ UNREACHABLE <- -1000
 UNDEFINED <- -999
 
 write_values <- function(oracle, fixture, variant, values) {
+  if (is.character(values)) return(write_lines(oracle, fixture, variant, values))
   values <- as.numeric(values)
   values[is.nan(values) | is.na(values)] <- UNDEFINED
   values[is.infinite(values)] <- UNREACHABLE
@@ -266,40 +269,43 @@ tsna_value <- function(res, params, n) {
   NULL
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture; the temporal paths of tsna are computed once per fixture, when an entry asks.
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
-  mine <- Filter(function(v) "tsna" %in% names(manifest[[v]]$oracles) &&
-                   applies(manifest[[v]], meta), names(manifest))
-  if (meta$n == 0L) next
-  for (variant in Filter(function(v) manifest[[v]]$params$fn %in% SLICES, mine)) {
-    write_lines("tsna", name, variant, nd_slices(e, meta, manifest[[variant]]$params))
-    count <- count + 1L
-  }
-  wanted <- Filter(function(v) !(manifest[[v]]$params$fn %in% SLICES) &&
-                     !is.null(tsna_step(manifest[[v]]$params)), mine)
-  if (!length(wanted)) next
-  steps <- unique(vapply(wanted, function(v) tsna_step(manifest[[v]]$params), 0))
-  for (step in steps) {
-    here <- Filter(function(v) tsna_step(manifest[[v]]$params) == step, wanted)
+  e <- read_edges(file.path(d, "edges.csv"))
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, e = e, cache = new.env())
+}
+
+# The traversal of one step size for a fixture, computed once: with the
+# departure profiles when any tsna entry of that step on this fixture reads
+# them (latest departure, fastest), as one pass over the fixture's entries would.
+paths_of <- function(fx, step) {
+  key <- format(step, digits = 17)
+  if (is.null(fx$cache[[key]])) {
+    here <- Filter(function(v) {
+      sp <- manifest[[v]]
+      "tsna" %in% names(sp$oracles) && applies(sp, fx) && !(sp$params$fn %in% SLICES) &&
+        !is.null(tsna_step(sp$params)) && tsna_step(sp$params) == step
+    }, names(manifest))
     profiles <- any(vapply(here, function(v) {
       identical(manifest[[v]]$params$criterion, "latest_departure") ||
         identical(manifest[[v]]$params$criterion, "fastest")
     }, TRUE))
-    res <- tsna_paths(e, meta, step = step, profiles = profiles)
-    for (variant in here) {
-      values <- tsna_value(res, manifest[[variant]]$params, meta$n)
-      if (is.null(values)) next
-      write_values("tsna", name, variant, values)
-      count <- count + 1L
-    }
+    fx$cache[[key]] <- tsna_paths(fx$e, fx$meta, step = step, profiles = profiles)
   }
+  fx$cache[[key]]
 }
 
-dir.create(file.path(golden_dir, "tsna"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("tsna %s; networkDynamic %s", utils::packageVersion("tsna"),
-                   utils::packageVersion("networkDynamic")),
-           file.path(golden_dir, "tsna", "VERSION"))
-cat(sprintf("Wrote %d tsna golden files (temporal).\n", count))
+run_oracle("tsna", sprintf("tsna %s; networkDynamic %s", utils::packageVersion("tsna"),
+                           utils::packageVersion("networkDynamic")),
+           function(variant, spec, fx) {
+             if (fx$n == 0L) return(NULL)
+             params <- spec$params
+             if (params$fn %in% SLICES) return(nd_slices(fx$e, fx$meta, params))
+             step <- tsna_step(params)
+             if (is.null(step)) return(NULL)
+             tsna_value(paths_of(fx, step), params, fx$n)
+           })
