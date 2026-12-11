@@ -170,6 +170,13 @@ flow_gomory_hu_tree:
   oracles:
     networkx:
       call: "nx.gomory_hu_tree(G, capacity = 'capacity').edges(data = 'weight'), as (u, v, weight) with u < v"
+    pyigraph:
+      call: "g.gomory_hu_tree(capacity = weight or 1) on the graph without self-loops: its edges (u, v, flow) with u < v"
+      note: >-
+        A Gomory-Hu tree is not unique; igraph and NetworkX both build it by
+        Gusfield's procedure over the nodes in order and give the same tree
+        on every fixture, which the cut values (flow_gomory_hu_values) do not
+        depend on.
 
 flow_gomory_hu_values:
   params: {fn: gomory_hu_values}

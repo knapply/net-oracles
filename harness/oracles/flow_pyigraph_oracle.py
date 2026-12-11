@@ -191,6 +191,11 @@ def compute(e, fx):
         return [MISSING] if value is None else [float(value)]
     if fn == "gomory_hu_values":
         return gomory_hu_values(fx)
+    if fn == "gomory_hu":
+        edges, caps = capacities(fx)
+        t = ig.Graph(n=fx.n, edges=edges).gomory_hu_tree(capacity=caps)
+        return sorted((float(min(e.tuple)), float(max(e.tuple)), float(f))
+                      for e, f in zip(t.es, t.es["flow"]))
     if fn == "min_node_cut":
         return [min_node_cut(fx, e.get("weighted", False))]
     return None
