@@ -157,6 +157,21 @@ sna_values <- function(variant, spec, binary, valued, meta) {
       out[is.na(out)] <- -1
       out
     },
+    block_fit = {
+      # Overall density from sna::gden; the fit is the squared Pearson
+      # correlation (stats::cor) of each off-diagonal tie with its block's
+      # density from sna::blockmodel, NaN where either side is constant.
+      if (isTRUE(e$loops) || isTRUE(e$weighted) || meta$n < 2) return(NULL)
+      classes <- partition_for(e$partition, meta$n) + 1L
+      bm <- sna::blockmodel(binary, classes, block.content = "density", mode = gmode, diag = FALSE)
+      dens <- unname(as.matrix(bm$block.model))
+      idx <- match(classes, sort(unique(classes)))
+      off <- row(binary) != col(binary)
+      x <- binary[off]
+      y <- dens[cbind(idx[row(binary)[off]], idx[col(binary)[off]])]
+      r2 <- if (stats::sd(x) == 0 || stats::sd(y) == 0) NaN else stats::cor(x, y)^2
+      c(sna::gden(binary, mode = gmode, diag = FALSE), r2)
+    },
     NULL
   )
 }
@@ -350,7 +365,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
   if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta)
 })
-run_oracle("stats", sprintf("R %s stats::cmdscale", getRversion()),
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
            function(variant, spec, fx) stats_values(variant, spec, fx$g, fx$meta))
 if (has_geo) {
   run_oracle("s2", sprintf("s2 %s (sphere of radius %s m)", utils::packageVersion("s2"), EARTH_RADIUS_M),

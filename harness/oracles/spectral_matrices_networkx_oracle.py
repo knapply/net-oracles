@@ -8,6 +8,29 @@ nx.adjacency_spectrum (real parts), nx.laplacian_spectrum,
 nx.normalized_laplacian_spectrum and nx.modularity_spectrum, sorted
 increasing. Fixtures with parallel edges are read as multigraphs.
 
+Second sources for the matrices NetworkX has no function for, each through
+NetworkX's own builders:
+
+  signless      L + 2A from nx.laplacian_matrix and nx.adjacency_matrix
+                (L = D - A, so L + 2A = D + A, a loop once as in A)
+  transition    nx.stochastic_graph of the directed reading (each arc
+                divided by its tail's total weight; a row without weight
+                stays 0), as nx.to_numpy_array
+  non_backtracking  the line graph of the arcs (nx.line_graph of the
+                MultiDiGraph with arc 2e = source -> target and 2e + 1 the
+                reverse of an undirected edge e) less its backtracking
+                pairs u -> v -> u
+  ihara         [sign, log |det|] of det(I - uB) at u = 0.1, 0.2 with B the
+                non-backtracking matrix above: the left side of the
+                Ihara-Bass formula, whose right side the definition oracle
+                computes from A and D
+  signless spectrum  through the line graph: for a simple network the
+                unoriented incidence matrix M has M M^T = D + A and
+                M^T M = 2I + A(L(G)), which share their nonzero
+                eigenvalues; D + A has one zero eigenvalue per bipartite
+                component (nx.is_bipartite), the rest are the largest
+                eigenvalues of 2 + nx.adjacency_spectrum(nx.line_graph(G))
+
     python3 oracles/spectral_matrices_networkx_oracle.py
 """
 
@@ -33,8 +56,80 @@ CAPI = {"adjacency": ("gm_adjacency", {}), "laplacian": ("gm_laplacian", {}),
         "modularity": ("gm_modularity", {})}
 
 
+U_VALUES = (0.1, 0.2)
+
+
+def arcs(fx):
+    """(tail, head) of the arcs in the candidate's numbering."""
+    out = []
+    for a, b in zip(fx.src, fx.tgt):
+        out.append((a, b))
+        if not fx.directed:
+            out.append((b, a))
+    return out
+
+
+def non_backtracking(fx):
+    arc = arcs(fx)
+    d = nx.MultiDiGraph()
+    d.add_nodes_from(range(fx.n))
+    index = {}
+    for i, (a, b) in enumerate(arc):
+        index[(a, b, d.add_edge(a, b))] = i
+    k = len(arc)
+    B = np.zeros((k, k))
+    for x, y in nx.line_graph(d).edges():
+        if y[1] != x[0]:
+            B[index[x], index[y]] = 1.0
+    return B
+
+
+def ihara_left(fx):
+    B = non_backtracking(fx)
+    out = []
+    for u in U_VALUES:
+        sign, logabs = np.linalg.slogdet(np.eye(len(B)) - u * B) if len(B) else (1.0, 0.0)
+        out += [float(sign), float(logabs)]
+    return out
+
+
+def signless_spectrum(fx):
+    g = nx.Graph()
+    g.add_nodes_from(range(fx.n))
+    g.add_edges_from(zip(fx.src, fx.tgt))
+    zeros = sum(1 for c in nx.connected_components(g) if nx.is_bipartite(g.subgraph(c)))
+    line = nx.line_graph(g)
+    big = sorted(2.0 + float(np.real(x)) for x in nx.adjacency_spectrum(line)) if len(line) else []
+    keep = fx.n - zeros
+    return [0.0] * zeros + (big[len(big) - keep:] if keep else [])
+
+
 def compute(fx, spec):
     weighted = bool(spec.get("weighted"))
+    w = "weight" if weighted else None
+    if spec["fn"] == "graph_spectrum" and spec["kind"] == "signless_laplacian":
+        return signless_spectrum(fx)
+    if spec["fn"] == "matrix_operators" and spec["kind"] == "signless_laplacian":
+        g = gmn.build(fx, weighted)
+        if fx.n == 0:
+            return []
+        L = nx.laplacian_matrix(g, nodelist=range(fx.n), weight=w).toarray()
+        A = nx.adjacency_matrix(g, nodelist=range(fx.n), weight=w).toarray()
+        return [float(x) for x in (L + 2 * A).ravel()]
+    if spec["fn"] == "matrix_operators" and spec["kind"] == "transition":
+        if fx.n == 0:
+            return []
+        g = gmn.build(fx, weighted)
+        d = g.to_directed() if not fx.directed else g.copy()
+        for *_e, data in d.edges(data=True):
+            data.setdefault("weight", 1.0)
+        T = nx.to_numpy_array(nx.stochastic_graph(d, weight="weight"), nodelist=range(fx.n),
+                              weight="weight")
+        return [float(x) for x in T.ravel()]
+    if spec["fn"] == "matrix_operators" and spec["kind"] == "non_backtracking":
+        if spec.get("stat") == "ihara":
+            return ihara_left(fx)
+        return [float(x) for x in non_backtracking(fx).ravel()]
     if spec["fn"] == "matrix_operators":
         fn, extra = CAPI[spec["kind"]]
         return gmn.compute(fx, dict({"fn": fn, "weighted": weighted}, **extra))

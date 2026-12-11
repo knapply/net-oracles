@@ -157,6 +157,85 @@ igraph_values <- function(spec, g, meta) {
   )
 }
 
+# R's stats package: the discrete core-periphery fit (Borgatti and Everett
+# 2000) by exhaustive search. Every subset of the nodes is a core; the
+# 0/1 ties (loops dropped; each pair once in a graph, each ordered pair in
+# a digraph) are correlated by stats::cor with the ideal pattern: 1 inside
+# the core and 0 inside the periphery, core-periphery pairs left out
+# (links: missing), ideal 1 (ones) or ideal 0 (zeros). The largest
+# correlation over cores with both patterns non-constant; -1 when the ties
+# are constant or no core qualifies.
+stats_core_periphery <- function(spec, g, meta) {
+  e <- spec$params
+  if (!identical(e$fn, "core_periphery") || isTRUE(e$weighted)) return(NULL)
+  n <- meta$n
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  I <- row(a)[keep]
+  J <- col(a)[keep]
+  x <- a[keep]
+  if (n < 2 || length(x) < 2 || stats::var(x) == 0) return(-1)
+  best <- -Inf
+  for (k in 0:(2^n - 1)) {
+    core <- bitwAnd(k, 2^(0:(n - 1))) > 0
+    both <- core[I] & core[J]
+    neither <- !core[I] & !core[J]
+    if (identical(e$links, "missing")) {
+      use <- both | neither
+      d <- as.numeric(both[use])
+      y <- x[use]
+    } else {
+      d <- as.numeric(if (identical(e$links, "ones")) !neither else both)
+      y <- x
+    }
+    if (length(y) < 2 || stats::var(y) == 0 || stats::var(d) == 0) next
+    best <- max(best, stats::cor(y, d))
+  }
+  if (is.infinite(best)) -1 else best
+}
+
+# UCINET's factions by exhaustive search: every labelling of the nodes
+# with k labels (the first node's label fixed), kept when all k groups are
+# non-empty; the 0/1 ties (as above) against the ideal pattern 1 within a
+# group, 0 between. errors: the fewest mismatches; correlation: the largest
+# stats::cor, over partitions where both patterns vary. -1 when none.
+stats_factions <- function(spec, g, meta) {
+  e <- spec$params
+  k <- as.integer(e$k)
+  n <- meta$n
+  if (k > n) return(-1)
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  I <- row(a)[keep]
+  J <- col(a)[keep]
+  x <- a[keep]
+  errors <- identical(e$fn, "factions_errors")
+  best <- if (errors) Inf else -Inf
+  for (code in 0:(k^(n - 1) - 1)) {
+    labels <- c(0L, (code %/% k^(0:(n - 2))) %% k)[seq_len(n)]
+    if (length(unique(labels)) < k) next
+    y <- as.numeric(labels[I] == labels[J])
+    if (errors) {
+      best <- min(best, sum(x != y))
+    } else if (stats::var(x) > 0 && stats::var(y) > 0) {
+      best <- max(best, stats::cor(x, y))
+    }
+  }
+  if (is.infinite(best)) -1 else best
+}
+
+stats_values <- function(spec, g, meta) {
+  switch(spec$params$fn,
+    core_periphery = stats_core_periphery(spec, g, meta),
+    factions_errors = stats_factions(spec, g, meta),
+    factions_correlation = stats_factions(spec, g, meta),
+    NULL)
+}
+
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
@@ -176,4 +255,10 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
   if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
   igraph_values(spec, fx$g, fx$meta)
+})
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
+           function(variant, spec, fx) {
+  ora <- spec$oracles$stats
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  stats_values(spec, fx$g, fx$meta)
 })

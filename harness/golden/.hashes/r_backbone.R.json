@@ -1,7 +1,6 @@
 {
- "inputs": "7abf4091290ff476cef56e304aa4cd1cc77af4cb06827f197635ec6e2bcefd71",
+ "inputs": "e7a93bd9981762e97b27b67616f4ed0bc3340fc9ba8920d6eb925c2c6632e2a3",
  "oracles": [
-  "backbone",
-  "definition"
+  "backbone"
  ]
 }

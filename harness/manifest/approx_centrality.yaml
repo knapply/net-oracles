@@ -65,6 +65,10 @@ bcapprox_all_weighted:
       undefined_when: [negative_weights, zero_weights]
       undefined_reason: "lengths must be positive: the candidate rejects negative weights and NetworkX's path counts at zero weights follow another convention"
       reason: "as bcapprox_all"
+    pyigraph:
+      call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: "lengths must be positive: the candidate rejects negative weights"
 
 bcapprox_mean:
   params: {fn: betweenness_approx, stat: mean}

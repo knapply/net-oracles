@@ -3,7 +3,8 @@
 # logistic network regression netlogit() (QAP p-values, Krackhardt 1988;
 # Dekker, Krackhardt and Snijders 2007) and the network autocorrelation
 # function nacf() (covariance, correlation, Moran's I, Geary's C) and the
-# network autocorrelation models lnam() (lag or error, one weight matrix), run as
+# network autocorrelation models lnam() (lag or error, one weight matrix), with
+# exhaustive relabeling p-values of nacf() on fixtures of at most 8 nodes, run as
 # black boxes on the inputs of manifest/inference.yaml.
 #
 #   Rscript oracles/r_inference.R
@@ -171,17 +172,21 @@ limited <- function(expr) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
+# The yaml package reads YAML 1.1 booleans, so `method: y` arrives as TRUE;
+# read it back as the method name "y".
+method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
+
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || isTRUE(e$exhaustive)) return(NULL)
+  if (n < 2 || (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation"))) return(NULL)
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   mode <- if (fx$directed) "digraph" else "graph"
   switch(e$fn,
     lr_qap = {
       x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
       x2 <- dyad_rule("adiff", n)
-      nullhyp <- if (identical(e$method, "y")) "qapy" else "qapspp"
+      nullhyp <- if (method_of(e) == "y") "qapy" else "qapspp"
       set.seed(as.integer(e$seed))
       fit <- limited(sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
                                    diag = FALSE, nullhyp = nullhyp, reps = as.integer(e$reps)))
@@ -204,10 +209,129 @@ compute <- function(variant, spec, fx) {
     },
     network_autocorrelation = {
       y <- num7(n)
-      as.numeric(limited(sna::nacf(m, y, lag.max = as.integer(e$lag_max), type = e$kind,
-                                   neighborhood.type = e$neighborhood, mode = mode)))
+      lag_max <- as.integer(e$lag_max)
+      ac <- function(v) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = e$kind,
+                                             neighborhood.type = e$neighborhood, mode = mode))
+      if (!isTRUE(e$exhaustive)) return(limited(ac(y)))
+      if (!(fx$name %in% unlist(spec$oracles$sna$only_on))) return(NULL)
+      # Exhaustive: nacf of every relabeling of y (Heap's algorithm, from
+      # the stats section below); a lag with no pairs at that geodesic
+      # distance has no value (nacf reports 0 there), so its tails are NaN.
+      gd <- sna::geodist(m, inf.replace = Inf)$gdist
+      observed <- ac(y)
+      draws <- limited(vapply(permutations(n), function(p) ac(y[p]), numeric(lag_max + 1L)))
+      lapply(seq_len(lag_max + 1L), function(l) {
+        if (!any(gd == l - 1L)) return(c(NaN, NaN))
+        tails(draws[l, ], observed[l])[1:2]
+      })
     },
     NULL)
 }
 
+
+# ---- R's stats package: the logistic fits of LR-QAP by glm.fit ----------
+#
+# The response and predictors as above (the simple 0/1 adjacency; every
+# ordered pair of distinct nodes in a digraph, each pair once from the lower
+# triangle in a graph). stats::glm.fit fits each model; the z-values are the
+# coefficients over the square roots of the diagonal of the inverse Fisher
+# information (dispersion 1). The null deviance is glm.fit's of the
+# intercept-only model. Exhaustive p-values enumerate every relabeling of
+# the nodes (Heap's algorithm): Y-permutation relabels the response; double
+# semi-partialling relabels the residuals of each predictor regressed on the
+# others (lm.fit) and refits with them as the last column. A draw counts when
+# glm.fit converges with every coefficient within 50 in absolute value (a
+# finite estimate, the definition oracle's bound); the tails count z <=
+# observed, z >= observed and |z| >= |observed| within 1e-10 max(1, |observed|).
+
+lrqap_cells <- function(fx) {
+  n <- fx$n
+  if (fx$directed) row(diag(n)) != col(diag(n)) else lower.tri(diag(n))
+}
+
+z_of <- function(x, y) {
+  f <- suppressWarnings(stats::glm.fit(x, y, family = stats::binomial(),
+                                       control = stats::glm.control(epsilon = 1e-14, maxit = 100)))
+  if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))
+    return(rep(NA_real_, ncol(x)))
+  p <- ncol(x)
+  r <- f$qr$qr[seq_len(p), seq_len(p), drop = FALSE]
+  r[lower.tri(r)] <- 0
+  cov <- chol2inv(r)
+  cov[f$qr$pivot, f$qr$pivot] <- cov
+  f$coefficients / sqrt(diag(cov))
+}
+
+permutations <- function(n) {
+  out <- vector("list", factorial(n))
+  a <- seq_len(n)
+  c <- rep(1L, n)
+  k <- 1L
+  out[[k]] <- a
+  i <- 1L
+  while (i <= n) {
+    if (c[i] < i) {
+      if (i %% 2L == 1L) a[c(1L, i)] <- a[c(i, 1L)] else a[c(c[i], i)] <- a[c(i, c[i])]
+      k <- k + 1L
+      out[[k]] <- a
+      c[i] <- c[i] + 1L
+      i <- 1L
+    } else {
+      c[i] <- 1L
+      i <- i + 1L
+    }
+  }
+  out
+}
+
+tails <- function(draws, observed) {
+  tol <- 1e-10 * max(1, abs(observed))
+  d <- draws[!is.na(draws)]
+  c(mean(d <= observed + tol), mean(d >= observed - tol), mean(abs(d) >= abs(observed) - tol))
+}
+
+exact_p <- function(fx, m, cells, x, y, method) {
+  observed <- z_of(x, y)
+  if (anyNA(observed)) return(NULL)
+  perms <- permutations(fx$n)
+  k <- ncol(x)
+  tl <- matrix(NA_real_, 3, k)
+  if (identical(method, "y")) {
+    draws <- t(vapply(perms, function(p) z_of(x, m[p, p][cells]), numeric(k)))
+    for (col in seq_len(k)) tl[, col] <- tails(draws[, col], observed[col])
+  } else {
+    for (col in seq_len(k)) {
+      others <- x[, -col, drop = FALSE]
+      res <- matrix(0, fx$n, fx$n)
+      res[cells] <- stats::lm.fit(others, x[, col])$residuals
+      if (!fx$directed) res <- res + t(res)
+      draws <- vapply(perms, function(p) z_of(cbind(others, res[p, p][cells]), y)[k], 0)
+      tl[, col] <- tails(draws, observed[col])
+    }
+  }
+  list(tl[1, ], tl[2, ], tl[3, ])
+}
+
+compute_stats <- function(variant, spec, fx) {
+  e <- spec$params
+  n <- fx$n
+  if (n < 2 || !identical(e$fn, "lr_qap")) return(NULL)
+  m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
+  cells <- lrqap_cells(fx)
+  x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
+  x2 <- dyad_rule("adiff", n)
+  x <- cbind(1, x1[cells], x2[cells])
+  y <- m[cells]
+  if (isTRUE(e$exhaustive)) {
+    if (!(fx$name %in% unlist(spec$oracles$stats$only_on))) return(NULL)
+    return(exact_p(fx, m, cells, x, y, method_of(e)))
+  }
+  if (identical(e$part, "null_deviance")) {
+    f <- suppressWarnings(stats::glm.fit(x[, 1, drop = FALSE], y, family = stats::binomial()))
+    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)
+  }
+  NULL
+}
+
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()), compute_stats)

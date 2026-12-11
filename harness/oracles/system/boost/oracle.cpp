@@ -12,6 +12,7 @@
 #include <boost/graph/strong_components.hpp>
 #include <boost/graph/biconnected_components.hpp>
 #include <boost/graph/page_rank.hpp>
+#include <boost/graph/howard_cycle_ratio.hpp>
 #include <boost/version.hpp>
 #include <algorithm>
 #include <cmath>
@@ -182,6 +183,36 @@ template <class Graph> static void directed_only(const Fx& f) {
   });
 }
 
+// Cycle ratio and cycle mean by Howard's policy iteration, on
+// the costs and times of manifest/cycle_ratio.yaml: costs ((7e + 3) mod 11) - 3
+// or the fixture's weights, times 1 + (e mod 3) or unit, by edge position.
+// An acyclic network gives -999.
+typedef adjacency_list<vecS, vecS, directedS, no_property,
+    property<edge_weight_t, double, property<edge_weight2_t, double, property<edge_index_t, int>>>> CRG;
+
+static void cycle_ratios(const Fx& f) {
+  auto one = [&](const std::string& v, bool maximum, bool fixture_costs, bool times) {
+    if (fixture_costs && !f.weighted) return;
+    attempt<CRG>(f, v, [&] {
+      CRG g(f.n);
+      for (size_t i = 0; i < f.s.size(); i++) {
+        double c = fixture_costs ? f.w[i] : (double)((7 * (long)i + 3) % 11) - 3;
+        double t = times ? 1.0 + (double)(i % 3) : 1.0;
+        add_edge(f.s[i], f.t[i], CRG::edge_property_type(c, CRG::edge_property_type::next_type(t, (int)i)), g);
+      }
+      double r;
+      if (times) r = maximum ? maximum_cycle_ratio(g, get(vertex_index, g), get(edge_weight, g), get(edge_weight2, g))
+                             : minimum_cycle_ratio(g, get(vertex_index, g), get(edge_weight, g), get(edge_weight2, g));
+      else r = maximum ? maximum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g))
+                       : minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));
+      put1(f, v, {std::isinf(r) || std::isnan(r) ? NANV : r});
+    });
+  };
+  one("cr_mean_min", false, false, false); one("cr_mean_max", true, false, false);
+  one("cr_ratio_min", false, false, true); one("cr_ratio_max", true, false, true);
+  one("cr_mean_weighted_min", false, true, false); one("cr_mean_weighted_max", true, true, false);
+}
+
 typedef property<edge_weight_t, double> EW;
 typedef adjacency_list<vecS, vecS, undirectedS, no_property, EW> UG;
 typedef adjacency_list<vecS, vecS, directedS, no_property, EW> DG;
@@ -195,7 +226,7 @@ int main(int argc, char** argv) {
   std::sort(dirs.begin(), dirs.end());
   for (auto& d : dirs) {
     Fx f = load(d);
-    if (f.directed) { all_measures<DG>(f); directed_only<DG>(f); }
+    if (f.directed) { all_measures<DG>(f); directed_only<DG>(f); cycle_ratios(f); }
     else { all_measures<UG>(f); undirected_only<UG>(f); }
   }
   std::cout << "boost " << BOOST_LIB_VERSION << "\n";
