@@ -489,6 +489,19 @@ lock, so this compares old with new, not with the committed files):
   whole run and is not served through the protocol.
 - Hosted: see "Hosted runs" below.
 
+Resume here first: read the r job of run 48845988130 (job 150210560095,
+step "R units through the adapter protocol"). On 5f8c41bb the step took
+minutes, because only the 15 scripts with the hook line were served; now
+all 32 R scripts are served cell by cell (igraph about 3,900 files, sna
+about 1,600) and the step ran over 37 minutes without ending. If it
+succeeded, the head is mergeable as it is. If it failed, the log names
+the tool and file whose bytes differ from the scripts' (the candidates
+are the cells converted without a local run: the remstats and tsna
+cells, the keyplayer and homophily cells, the stats cells of
+`r_groups.R`). If it is only slow, bound it: serve the fixtures of a
+tool in parallel children (`--jobs`), or sample the entries per tool
+(`--entries`) in the verify lane and keep the full pass for update runs.
+
 Not done, in order:
 
 1. Step 8, the runner side: `oracle =` in `candidate.toml` is written by
@@ -521,7 +534,7 @@ Not done, in order:
 | 4d09d441 | runner | 48822976572 | success |
 | 968c6a14 | runner, replay | 48828365625, 48828365617 | success |
 | 968c6a14 | oracles verify, system and r | 48828363889 | system: Boost and BCT ran, see below; r: compared with the committed outputs, then cancelled in the protocol step to free the queue for the next row |
-| 3ef5e0fc | oracles verify, r and system, after the merges of main (1387d2c07) | 48845988130 | @@LAST@@ |
+| 3ef5e0fc | oracles verify, r and system, after the merges of main (1387d2c07) | 48845988130 | system: success, all seven scripts ran (Gephi and JGraphT included) and no file differs from the committed ones; r: every script ran and the comparison with the committed outputs succeeded; the protocol step was still running after 37 minutes when this note was written |
 
 In 48828363889 the system group ran the Boost (three scripts) and BCT
 units: one file within tolerance, the rest identical to the committed
