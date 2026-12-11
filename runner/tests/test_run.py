@@ -91,6 +91,9 @@ class RunTests(unittest.TestCase):
         with open(src, "w") as f:
             f.write("from runner.adapters.host import Unsupported\nNAME='t'\ndef version(): return '1'\n"
                     "def prepare(g): return g\n"
+                    "def describe(g):\n"
+                    "    from runner import graphio\n"
+                    "    return {'n': g['n'], 'edges': graphio.read_canonical(g['path'], g['directed'], g['weighted'])}\n"
                     "def measure(e, s, h):\n"
                     "    if e == 'u': raise Unsupported('no such measure')\n"
                     "    if e == 'm': raise MemoryError('big')\n"
@@ -102,6 +105,17 @@ class RunTests(unittest.TestCase):
         _, recs = self.execute(self.plan(rows, s))
         self.assertEqual([r["status"] for r in recs], ["unsupported", "error", "oom"])
         self.assertIn("log_tail", recs[1])
+
+    def test_adapter_that_cannot_prove_its_load_is_refused(self):
+        src = os.path.join(self.tmp, "noproof.py")
+        with open(src, "w") as f:
+            f.write("NAME='np'\ndef version(): return '1'\ndef prepare(g): return g\n"
+                    "def measure(e, s, h): return [1.0]\n")
+        s = copy.deepcopy(self.spec)
+        s["tools"]["np"] = dict(s["tools"]["clean"], module="noproof", file=src, version="1")
+        _, (r,) = self.execute(self.plan([self.row(tool="np")], s))
+        self.assertEqual(r["status"], "error")
+        self.assertIn("cannot prove what it loaded", r["detail"])
 
     def test_one_record_per_cell_in_plan_order(self):
         rows = [self.row(f"r{i}", settings={"i": i}) for i in range(8)]
@@ -234,6 +248,9 @@ class RunTests(unittest.TestCase):
         src = os.path.join(self.tmp, "big.py")
         with open(src, "w") as f:
             f.write("NAME='big'\ndef version(): return '1'\ndef prepare(g): return g\n"
+                    "def describe(g):\n"
+                    "    from runner import graphio\n"
+                    "    return {'n': g['n'], 'edges': graphio.read_canonical(g['path'], g['directed'], g['weighted'])}\n"
                     "def measure(e, s, h): return [float(i) for i in range(20000)]\n")
         s = copy.deepcopy(self.spec)
         s["tools"]["big"] = dict(s["tools"]["clean"], module="big", file=src, version="1")
@@ -248,7 +265,7 @@ class RunTests(unittest.TestCase):
             f.write("class Unsupported(Exception): pass\n"
                     "def hello(): return {'tool': 'shape', 'version': 'v9'}\n"
                     "def prepare(graph): return (graph['source'], graph['params'], graph['n'])\n"
-                    "def load_report(h): return {'loaded_n': h[2], 'loaded_m': h[2] - 1, 'degree_digest': 'dd'}\n"
+                    "def load_report(h): return {'loaded_n': h[2], 'loaded_m': h[2] - 1, 'degree_digest': 'dd', 'edge_digest': 'ed'}\n"
                     "def measure(e, s, h):\n"
                     "    if e == 'u': raise Unsupported('no')\n"
                     "    return [1, 2]\n"
@@ -256,12 +273,12 @@ class RunTests(unittest.TestCase):
         s = copy.deepcopy(self.spec)
         s["tools"]["shape"] = dict(s["tools"]["clean"], module="shape", file=src, version="v9")
         s["graphs"]["gen"] = {"source": "gen:path", "params": {"n": 4}, "sha256": "e" * 64, "n": 4, "m": 3,
-                              "degree_digest": "dd"}
+                              "degree_digest": "dd", "edge_digest": "ed"}
         rows = [self.row("a", tool="shape", graph="gen"), self.row("u", tool="shape", graph="gen", entry="u")]
         ex, recs = self.execute(self.plan(rows, s))
         self.assertEqual([r["status"] for r in recs], ["ok", "unsupported"], recs[0]["detail"])
         self.assertEqual(ex.blob_getter()(recs[0]["value"]["blob"]), [4.0, 8.0])
-        self.assertEqual(recs[0]["graph"]["loaded_proof"], "dd")
+        self.assertEqual(recs[0]["graph"]["loaded_proof"], "ed")
         s["graphs"]["gen"]["degree_digest"] = "other"
         _, (r,) = self.execute(self.plan(rows[:1], s), name="o2")
         self.assertEqual(r["status"], "wrong_input")
@@ -277,6 +294,9 @@ class RunTests(unittest.TestCase):
         src = os.path.join(self.tmp, "net.py")
         with open(src, "w") as f:
             f.write("import socket\nNAME='net'\ndef version(): return '1'\ndef prepare(g): return g\n"
+                    "def describe(g):\n"
+                    "    from runner import graphio\n"
+                    "    return {'n': g['n'], 'edges': graphio.read_canonical(g['path'], g['directed'], g['weighted'])}\n"
                     "def measure(e, s, h):\n"
                     "    socket.socket(socket.AF_INET).connect(('127.0.0.1', 9))\n")
         s = copy.deepcopy(self.spec)

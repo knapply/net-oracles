@@ -44,7 +44,7 @@ computes a reference in the candidate's process. A fetch request carries `file`,
 offers: the adapter may write the vector there (8 bytes a value, little-endian IEEE doubles, read
 back bit for bit) and answer {ok, len, file} with that same path, or answer the values inline
 ({ok, len, values}); a response line is at most runner.run.MAX_LINE bytes (1 GiB), so a long vector
-(the sized tier has vectors of 25,000,000 values) is best sent in the file. The file must be a
+(the sized tier has vectors of 100,000,000 values, which no line can hold) goes in the file. The file must be a
 regular file (a link, a FIFO or a device at the path is refused) of exactly 8 * len bytes; the runner
 removes whatever file or link is left at the path after every fetch. Inline values are numbers; an
 integer is taken only where a double holds it exactly (a protocol-1 clarification: an exact integer

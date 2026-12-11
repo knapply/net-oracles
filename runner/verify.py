@@ -148,7 +148,9 @@ def corpus(refs_dir, sub="fixtures"):
             "sha256": _sha(os.path.join(base, name, "edges.csv")),
             "meta_sha256": _sha(os.path.join(base, name, "meta.json")),
             "n": meta["n"], "m": len(rows), "directed": bool(meta["directed"]), "weighted": bool(meta["weighted"]),
-            "degree_digest": known.degree_digest(meta["n"], edges), "tags": sorted(meta.get("tags", []))}
+            "degree_digest": known.degree_digest(meta["n"], edges),
+            "edge_digest": runmod.graphio.edge_digest(rows, bool(meta["directed"]), bool(meta["weighted"])),
+            "tags": sorted(meta.get("tags", []))}
         if sub != "fixtures":
             out[name]["tier"] = meta.get("size")
     return out
@@ -757,20 +759,15 @@ class SessionExecutor(runmod.Executor):
             raise runmod.CellFail(Status.input_unavailable,
                                   f"graph checksum {actual[:12]} differs from catalog {g['sha256'][:12]}")
         lresp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
-                                                  ("id", "degree_digest") and v is not None}})
+                                                  ("id", "degree_digest", "edge_digest") and v is not None}})
         if lresp["ok"] is False:
             raise runmod.failure_of("load", lresp)
         runmod.check_shape("load", lresp)
-        facts = []
-        if lresp["loaded_n"] != g["n"]:
-            facts.append(f"nodes {lresp['loaded_n']} != {g['n']}")
-        if lresp["loaded_m"] != g["m"]:
-            facts.append(f"edges {lresp['loaded_m']} != {g['m']}")
-        if g.get("degree_digest") is not None and lresp["degree_digest"] != g["degree_digest"]:
-            facts.append("degree digest differs")
-        if facts:
+        try:
+            runmod.check_load(lresp, g, g.get("degree_digest"), g.get("edge_digest"))
+        except runmod.CellFail:
             parts["load"], parts["tool"] = lresp, resp
-            raise runmod.CellFail(Status.wrong_input, "loaded " + "; ".join(facts))
+            raise
         return child, resp, lresp, log_path
 
     def run_group(self, cells):
