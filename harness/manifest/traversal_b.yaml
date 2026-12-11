@@ -155,12 +155,7 @@ gb_branching_weight:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "heaviest edge subset with in-degrees at most 1 and no cycle, by enumeration"
-      undefined_on: &bigedges [complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
-                               real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        Enumerating edge subsets is not run on fixtures of more than 16
-        edges.
+      call: "heaviest edge subset with in-degrees at most 1 and no cycle, by enumeration up to 16 edges, by Chu-Liu/Edmonds beyond (traversal_b_definition_oracle.py)"
     networkx:
       call: "nx.maximum_branching(M, preserve_attrs=True)"
 

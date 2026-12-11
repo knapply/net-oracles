@@ -113,12 +113,7 @@ tree_max_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice of at most one incoming arc per node without a cycle, over every choice"
-      undefined_on: &bigdir [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir,
-                             weighted_dir]
-      undefined_reason: >-
-        trying every choice of incoming arcs is limited to networks with at
-        most 300 000 choices
+      call: "best choice of at most one incoming arc per node without a cycle, over every choice; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.maximum_branching(M, attr = 'weight').size(weight = 'weight')"
 
@@ -128,9 +123,7 @@ tree_min_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least-weight choice of at most one incoming arc per node without a cycle"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "least-weight choice of at most one incoming arc per node without a cycle; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.minimum_branching(M, attr = 'weight').size(weight = 'weight')"
 
@@ -140,9 +133,7 @@ tree_minimal_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice under the weights (2 max - min + 1) - w, reported in the original weights"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "best choice under the weights (2 max - min + 1) - w, reported in the original weights; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.algorithms.tree.branchings.minimal_branching(M, attr = 'weight').size(weight = 'weight')"
 
@@ -152,9 +143,7 @@ tree_max_arborescence:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice of one incoming arc for all nodes but one root, without a cycle; -1 if none"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "best choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
 
@@ -164,9 +153,7 @@ tree_min_arborescence:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; -1 if none"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
 

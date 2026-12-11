@@ -258,6 +258,8 @@ def compute(spec, fx):
         return [total]
     if fn == "gb_branching_weight":
         edges = [(a, b, x) for a, b, x in zip(fx.src, fx.tgt, w) if a != b]
+        if len(edges) > 16:
+            return [max_branching_edmonds(fx, w)]
         best = 0.0
         for k in range(len(edges) + 1):
             for sub in combinations(edges, k):
@@ -531,6 +533,70 @@ def compute(spec, fx):
                 label[v] = float(i)
         return label
     raise ValueError(f"unknown function {fn}")
+
+
+def chu_liu_edmonds(n, arcs, root):
+    """(weight, arc ids) of a heaviest arborescence rooted at `root` spanning
+    nodes 0..n-1, or None; arcs are (u, v, weight, id). Chu and Liu (1965),
+    Edmonds (1967): every non-root node takes its heaviest entering arc; with
+    no cycle among them they are the answer, otherwise each cycle becomes one
+    node, an arc entering node v loses the weight of v's chosen arc, the
+    smaller graph is solved, and each cycle keeps all its arcs but the one
+    into the node its chosen entering arc reaches."""
+    best = [None] * n
+    for u, v, w, k in arcs:
+        if u != v and v != root and (best[v] is None or w > best[v][0]):
+            best[v] = (w, u, k)
+    if any(best[v] is None for v in range(n) if v != root):
+        return None
+    comp, mark, cycles = [-1] * n, [-1] * n, []
+    for v in range(n):
+        x = v
+        while x != root and mark[x] == -1 and comp[x] == -1:
+            mark[x] = v
+            x = best[x][1]
+        if x != root and comp[x] == -1 and mark[x] == v:
+            cyc, y = [], x
+            while True:
+                comp[y] = len(cycles)
+                cyc.append(y)
+                y = best[y][1]
+                if y == x:
+                    break
+            cycles.append(cyc)
+    if not cycles:
+        ids = {best[v][2] for v in range(n) if v != root}
+        return sum(best[v][0] for v in range(n) if v != root), ids
+    count = len(cycles)
+    for v in range(n):
+        if comp[v] == -1:
+            comp[v] = count
+            count += 1
+    head = {}
+    smaller = []
+    for u, v, w, k in arcs:
+        if comp[u] != comp[v] and v != root:
+            smaller.append((comp[u], comp[v], w - best[v][0], k))
+            head[k] = v
+    sub = chu_liu_edmonds(count, smaller, comp[root])
+    if sub is None:
+        return None
+    ids = set(sub[1])
+    for c, cyc in enumerate(cycles):
+        entered = next(head[k] for k in sub[1] if comp[head[k]] == c)
+        ids |= {best[y][2] for y in cyc if y != entered}
+    return sub[0] + sum(best[v][0] for v in range(n) if v != root), ids
+
+
+def max_branching_edmonds(fx, w):
+    """Weight of a heaviest branching (the arcs found by chu_liu_edmonds from an
+    added node joined to every node by an arc of weight 0; arcs of weight 0
+    or less never help), for inputs too large to enumerate. The same code as
+    trees_definition_oracle.py, kept here so this script stands alone."""
+    n = fx.n
+    arcs = [(a, b, w[k], k) for k, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b and w[k] > 0]
+    ids = chu_liu_edmonds(n + 1, arcs + [(n, v, 0.0, -1 - v) for v in range(n)], n)[1]
+    return sum(w[k] for k in ids if k >= 0)
 
 
 def main():
