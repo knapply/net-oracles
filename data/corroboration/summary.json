@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 326,
+  "uncorroborated_entries": 312,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7898
+  "uncorroborated_rows": 7773
  },
  "pin": {
-  "uncorroborated_entries": 326,
+  "uncorroborated_entries": 312,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7898
+  "uncorroborated_rows": 7773
  },
  "entries": {
-  "corroborated": 801,
+  "corroborated": 812,
   "no-reference": 38,
-  "partial": 331,
-  "uncorroborated": 326
+  "partial": 334,
+  "uncorroborated": 312
  },
  "rows": {
-  "corroborated": 20836,
-  "single": 7620,
-  "split": 278,
+  "corroborated": 20961,
+  "single": 7494,
+  "split": 279,
   "unchecked": 4328
  },
  "vectors": {
-  "value": 58892,
-  "uncorroborated": 8026,
+  "value": 59017,
+  "uncorroborated": 7901,
   "uncorroborated_by_oracle": {
-   "definition": 4742,
-   "networkx": 2967,
+   "definition": 4680,
+   "networkx": 2904,
    "ergm": 106,
    "igraph": 85,
    "sna": 72,
@@ -42,10 +42,10 @@
  },
  "areas": {
   "approx_centrality": {
-   "corroborated": 4,
+   "corroborated": 5,
    "no-reference": 2,
    "partial": 1,
-   "uncorroborated": 3
+   "uncorroborated": 2
   },
   "approximation": {
    "no-reference": 2,
@@ -72,13 +72,14 @@
    "partial": 3
   },
   "bmatching": {
+   "corroborated": 2,
    "no-reference": 2,
-   "uncorroborated": 4
+   "uncorroborated": 2
   },
   "centrality_extra": {
-   "corroborated": 30,
-   "partial": 18,
-   "uncorroborated": 13
+   "corroborated": 31,
+   "partial": 20,
+   "uncorroborated": 10
   },
   "combinatorial": {
    "corroborated": 3,
@@ -102,8 +103,7 @@
    "uncorroborated": 6
   },
   "construct": {
-   "corroborated": 21,
-   "uncorroborated": 1
+   "corroborated": 22
   },
   "core": {
    "corroborated": 9,
@@ -162,8 +162,8 @@
    "uncorroborated": 3
   },
   "generators_ext": {
-   "corroborated": 19,
-   "uncorroborated": 9
+   "corroborated": 23,
+   "uncorroborated": 5
   },
   "graph_matrices": {
    "corroborated": 15,
@@ -182,8 +182,8 @@
    "uncorroborated": 12
   },
   "implicit": {
-   "corroborated": 11,
-   "uncorroborated": 2
+   "corroborated": 12,
+   "uncorroborated": 1
   },
   "inference": {
    "corroborated": 7,
@@ -266,9 +266,9 @@
    "partial": 18
   },
   "rewiring": {
-   "corroborated": 4,
-   "partial": 2,
-   "uncorroborated": 3
+   "corroborated": 5,
+   "partial": 3,
+   "uncorroborated": 1
   },
   "roles": {
    "corroborated": 30,
@@ -354,7 +354,7 @@
   "N11a": 91,
   "N11b": 145,
   "N11c": 191,
-  "N11d": 268
+  "N11d": 257
  },
  "families": [
   {
@@ -988,7 +988,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "1e46b09c3080e93a455b47fb8e8257242a0deac955674742517280bbc2809488",
+   "sha256": "d16c5f8ad1d3529c2f3bf31a651ccaf374c9d4ce503a9e99debe1e6cd339f6da",
    "lines": 33062
   }
  }
