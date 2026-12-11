@@ -1,15 +1,6 @@
 {
- "inputs": "14a4c9d849fd7ab57d34e77a5fc0f2eca14d40cfc2589d1c9eaf366c3d2eb10d",
+ "inputs": "9d05c6d9eacc3ea9e5f50be1888ab9c591fdc1ac998ee0057f7851fae7ed32f2",
  "oracles": [
-  "boost",
-  "definition",
-  "graphblas",
-  "igraph",
-  "nauty",
-  "networkx",
-  "powerlaw",
-  "published",
-  "pyigraph",
-  "sknetwork"
+  "pyigraph"
  ]
 }
