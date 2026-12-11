@@ -1,8 +1,6 @@
 {
- "inputs": "6c5b65ac5dee4f525c5509532a5f709951d5ea42f9e6d007343b6615c5095c51",
+ "inputs": "c43b878495d766a0ff0c8d768542cf61996a82b781e2aa0d7bfbb7b09083cc74",
  "oracles": [
-  "cpnet",
-  "definition",
   "networkx"
  ]
 }
