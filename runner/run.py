@@ -34,12 +34,13 @@ CLK = portable.CLK
 # serves is re-executed and compared, whatever a caller or the configuration asks for.
 MIN_AUDIT_FRACTION = 0.02
 PAGE_KB = portable.PAGE_KB
-# The longest response line read. The longest vector the sized tier holds is the Google matrix of
-# its 5,000-node fixture, 25,000,000 values; written out inline it takes at most
-# LINE_BYTES_PER_VALUE bytes a value (the 24 characters of the longest shortest-round-trip form of
-# a double, its separator, and room for spaces), 800 MB, under 1 GiB with room for the rest of the
-# response (runner/tests/test_large_values.py holds the bound against the packed goldens). A
-# longer vector, or any long one, belongs in the fetch side file (8 bytes a value).
+# The longest response line read. Written out inline a value takes at most LINE_BYTES_PER_VALUE
+# bytes (the 24 characters of the longest shortest-round-trip form of a double, its separator, and
+# room for spaces), so a line holds about 33,000,000 values. The longest vector the sized tier
+# holds, the Google matrix of its 10,000-node real fixtures, is 100,000,000 values and cannot
+# travel inline: any long vector belongs in the fetch side file (8 bytes a value), which the runner
+# offers on every fetch and the host uses above INLINE_VALUES (runner/tests/test_large_values.py
+# holds this against the packed goldens).
 # Memory: a line at the limit costs the runner about 2.5 GiB while it is parsed (the 1 GiB buffer,
 # then its 1 GiB decoded text, then about 40,000,000 parsed floats at 32 bytes each, 1.3 GB, beside
 # that text; the 8-byte array that is kept after), per cell in flight. The line is not checked

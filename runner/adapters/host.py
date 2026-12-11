@@ -30,6 +30,7 @@ import traceback
 from runner import graphio, portable
 
 _proto_fd = None
+INLINE_VALUES = 10000      # a fetched vector longer than this goes in the side file the runner offers
 
 
 class Unsupported(Exception):
@@ -168,7 +169,7 @@ def serve(mod, options, name):
                 else:
                     values = _default_values(result)
                 values = [float(v) for v in values]
-                if req.get("file") and len(values) > 10000:
+                if req.get("file") and len(values) > INLINE_VALUES:
                     with open(req["file"], "wb") as f:
                         f.write(struct.pack(f"<{len(values)}d", *values))
                     _send({"ok": True, "len": len(values), "file": req["file"]})
