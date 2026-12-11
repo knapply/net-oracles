@@ -169,7 +169,7 @@ gm_fiedler_value:
     definition:
       call: "second smallest eigenvalue of the Laplacian (numpy.linalg.eigh); 0 when disconnected"
     networkx:
-      call: "nx.algebraic_connectivity(G, tol = 1e-10, method = 'tracemin_lu') (directed graphs through NetworkX's _preprocess_graph, then weight = 'weight', as spectral_ordering reads them)"
+      call: "nx.algebraic_connectivity(G, tol = 1e-10, method = 'tracemin_lu', seed = 1) (directed graphs through NetworkX's _preprocess_graph, then weight = 'weight', as spectral_ordering reads them)"
 
 gm_fiedler_value_normalized_weighted:
   params: {fn: gm_fiedler, output: value, normalized: true, weighted: true}
@@ -180,7 +180,7 @@ gm_fiedler_value_normalized_weighted:
     definition:
       call: "second smallest eigenvalue of the normalized Laplacian of absolute weights"
     networkx:
-      call: "nx.algebraic_connectivity(G, weight = 'weight', normalized = True, tol = 1e-10, method = 'tracemin_lu')"
+      call: "nx.algebraic_connectivity(G, weight = 'weight', normalized = True, tol = 1e-10, method = 'tracemin_lu', seed = 1)"
 
 gm_fiedler_vector:
   params: {fn: gm_fiedler, output: vector}
@@ -190,7 +190,7 @@ gm_fiedler_vector:
     definition:
       call: "unit eigenvector of the second smallest eigenvalue, first entry negative"
     networkx:
-      call: "nx.fiedler_vector(G) (default method tracemin_pcg, tol 1e-8)"
+      call: "nx.fiedler_vector(G, seed = 1) (default method tracemin_pcg, tol 1e-8)"
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
         NetworkX's TraceMIN solver stops at a residual of 1e-8, which leaves
@@ -210,7 +210,7 @@ gm_fiedler_vector_normalized:
     definition:
       call: "as gm_fiedler_vector for the normalized Laplacian"
     networkx:
-      call: "nx.fiedler_vector(G, normalized = True)"
+      call: "nx.fiedler_vector(G, normalized = True, seed = 1)"
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
         NetworkX's TraceMIN solver stops at a residual of 1e-8, which leaves

@@ -17,14 +17,19 @@ counterpart are left out and noted in docs/drafts/convention_atlas.md.
 
 from __future__ import annotations
 
+import sys
 import math
+import random
 
 import igraph as ig
 import numpy as np
 
-from tool_common import node_rule, run
+from tool_common import cell_of, node_rule
+import unit  # noqa: E402
 
 ORACLE = "pyigraph"
+SEED = 1
+AREA = None
 
 
 def build(fx, weighted=True):
@@ -59,6 +64,9 @@ def spectral_radius_noloops(fx):
 
 
 def compute(variant: str, spec: dict, fx):
+    # python-igraph draws from Python's random module (the start vector of its eigenvector and
+    # hub/authority solver): a fixed seed per cell makes a rerun write the same bytes
+    random.seed(SEED)
     e = spec["params"]
     n = fx.n
     d = fx.directed
@@ -189,5 +197,12 @@ def compute(variant: str, spec: dict, fx):
     return [float(x) if not isinstance(x, tuple) else x for x in out]
 
 
+def version() -> str:
+    return f"python-igraph {ig.__version__}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"python-igraph {ig.__version__}", compute)
+    sys.exit(unit.main(__name__))

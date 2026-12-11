@@ -23,6 +23,10 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "graph_matrices"
+# The start vector of NetworkX's TraceMIN iteration (algebraic_connectivity, fiedler_vector) is
+# random; with a seed a rerun on the same machine gives the same digits. The values are checked
+# against the definition oracle's dense eigendecomposition, not against a replay of this seed.
+SEED = 1
 GAP = 1e-6
 # Entries at most this fraction of the largest |entry| count as zero when
 # the Fiedler vector's sign is chosen (the candidate's SIGN_TIE).
@@ -99,7 +103,7 @@ def compute(fx, e):
             G, w = prep(G, w), "weight"
         if e.get("output", "value") == "value":
             return [nx.algebraic_connectivity(G, weight=w, normalized=norm, tol=1e-10,
-                                              method="tracemin_lu")]
+                                              method="tracemin_lu", seed=SEED)]
         P = prep(G, w)
         if not nx.is_connected(P):
             return [-999.0]
@@ -110,7 +114,7 @@ def compute(fx, e):
         vals, vecs = np.linalg.eigh(L)
         if fx.n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
             return [-999.0]
-        x = np.asarray(nx.fiedler_vector(G, weight=w, normalized=norm))
+        x = np.asarray(nx.fiedler_vector(G, weight=w, normalized=norm, seed=SEED))
         # The vector is defined up to sign. NetworkX makes its first entry
         # negative, which leaves the sign to rounding when that entry is
         # zero; the candidate's rule (first entry above 1e-9 of the largest

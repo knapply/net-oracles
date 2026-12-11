@@ -23,8 +23,7 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "powerlaw"
 AREA = "graph_theory"
@@ -54,39 +53,33 @@ ATTRIBUTE = {"gt_plfit_alpha": "alpha", "gt_plfit_alpha_continuous": "alpha",
              "gt_plfit_distance": "D", "gt_plfit_xmin_bounded": "xmin"}
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            e = v["params"]
-            xmin = float(e["xmin"]) if e.get("xmin") else None
-            result = fit(fx, xmin, e.get("discrete", True))
-            if result is None:
-                values = [-1]
-            else:
-                attribute = ATTRIBUTE[variant]
-                try:
-                    getattr(result.power_law, "alpha")
-                except ValueError:
-                    # The tool finds no data in the fitted range (its own
-                    # xmin search leaves nothing above xmin): no value here.
-                    continue
-                # Fitted parameters live on the power_law distribution; xmin
-                # (and, in older releases, alpha) on the fit itself.
-                if attribute == "D" or hasattr(result.power_law, attribute):
-                    value = getattr(result.power_law, attribute)
-                else:
-                    value = getattr(result, attribute)
-                values = [float(value)]
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    print(f"powerlaw {powerlaw.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"powerlaw {powerlaw.__version__}")
+def version() -> str:
+    return f"powerlaw {powerlaw.__version__}"
+
+
+def cell(variant, v, fx):
+    e = v["params"]
+    xmin = float(e["xmin"]) if e.get("xmin") else None
+    result = fit(fx, xmin, e.get("discrete", True))
+    if result is None:
+        values = [-1]
+    else:
+        attribute = ATTRIBUTE[variant]
+        try:
+            getattr(result.power_law, "alpha")
+        except ValueError:
+            # The tool finds no data in the fitted range (its own
+            # xmin search leaves nothing above xmin): no value here.
+            return None
+        # Fitted parameters live on the power_law distribution; xmin
+        # (and, in older releases, alpha) on the fit itself.
+        if attribute == "D" or hasattr(result.power_law, attribute):
+            value = getattr(result.power_law, attribute)
+        else:
+            value = getattr(result, attribute)
+        values = [float(value)]
+    return values
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

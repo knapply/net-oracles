@@ -306,13 +306,23 @@ Which tools need care:
 
 ## Findings made on the way
 
-1. **Six NetworkX entries do not reproduce byte for byte, before or after.**
-   `eigenvector_networkx`, `eigenvector_weighted_networkx`,
-   `gm_fiedler_value`, `gm_fiedler_value_normalized_weighted`,
-   `gm_fiedler_vector`, `gm_fiedler_vector_normalized`: two runs of the
-   unchanged scripts on one machine differ in the last digits on about 80
-   files (an unseeded start vector). They are within tolerance; a seed per
-   cell would make them exact.
+1. **Six NetworkX entries did not reproduce byte for byte on one
+   machine.** `gm_fiedler_value`, `gm_fiedler_value_normalized_weighted`,
+   `gm_fiedler_vector`, `gm_fiedler_vector_normalized` (NetworkX's
+   TraceMIN iteration starts from a random vector) and
+   `eigenvector_networkx`, `eigenvector_weighted_networkx`
+   (`nx.eigenvector_centrality_numpy`: ARPACK's start vector). Two runs of
+   the unchanged scripts differed in the last digits on about 80 files.
+   Treatment: the four Fiedler entries are now seeded (`seed = 1`, in the
+   script and in the manifest's `call`); two runs give the same bytes. The
+   two eigenvector entries cannot be seeded through NetworkX's function
+   and stay unseeded. None of the six rests on a replay of a seed: each
+   has the `definition` oracle (a dense eigendecomposition) as a second
+   source and is held to it at its tolerance (1e-9 and 1e-5 relative for
+   the Fiedler values and vectors, 5e-9 for the eigenvectors), and a rerun
+   is held to the committed value at twice that. The committed goldens of
+   the four seeded entries were written unseeded; the next update run
+   rewrites them within tolerance.
 2. **R reads one weight of `real_weights_und` one unit in the last place
    off** (R 4.3.3: `1.323851` is read as 1.3238509999999999). Every R
    tool computes on that weight. The load proof of the R host caught it:
@@ -320,13 +330,41 @@ Which tools need care:
    values and lists the fixture; the default refuses. The lock's R (4.6.2)
    does the same on the hosted runner (oracles run 48786656304). To be
    fixed in the scripts' `load_fixture` or declared.
-3. **A hosted rerun does not give the committed bytes for linear-algebra
-   outputs, and two hosted runs differ from each other**: on the same
-   scripts, `definition` had 1,183 files within tolerance in one verify
-   run and 1,863 in the next. So "byte-identical to the committed
-   goldens on a hosted runner" is not a criterion any script meets today;
-   the criterion used here is same-machine identity of old and new, plus a
-   hosted verify with nothing beyond tolerance.
+3. **A hosted rerun does not give the committed bytes where a script
+   uses dense linear algebra, and two hosted runs differ from each
+   other.** What was compared: the changed files of two verify runs of
+   base-1 to base-4 (main 48685979696, this branch 48784704370) against
+   the committed goldens, number by number.
+   - Which files: `golden/definition` 1,183 files in the first run and
+     1,863 in the second (the scripts are the same in both); `golden/networkx`
+     497 and 518; `golden/scipy` none and 78. The entries are those
+     computed with NumPy or SciPy linear algebra (PageRank, Katz, Bonacich,
+     HITS, eigenvectors, classical MDS, the network autocorrelation and
+     QAP models, relational event fits, spatial geometry).
+   - What differs: floating-point last digits only. No file changes
+     shape, no value changes kind (finite, NaN, infinite), no formatting
+     changes, and no tool version moved (`VERSION` files unchanged; every
+     package is installed from the lock). Of the 2,459 changed files of
+     the second run, 2,360 differ by at most 1e-13 relative; six files
+     hold the same numbers in another order (`pagerank*` of the
+     definition and `cx_cbc`, compared as sorted), where near-ties swap;
+     the rest are iterative fits and the unseeded entries of finding 1.
+   - Cause: the BLAS kernel. NumPy and SciPy ship OpenBLAS, which picks
+     its kernel from the CPU at run time, and hosted runners are not one
+     CPU model. Reproduced on one machine: `spectral_definition_oracle.py`
+     with `OPENBLAS_CORETYPE=Haswell` against `SkylakeX` changes 509 of
+     its files in the last digits; the same kernel twice changes none.
+   - How verify passes them today: by tolerance, not by declaration.
+     `oracle_jobs.py compare` classed every one `within tolerance`
+     (twice the manifest tolerance of the entry) and 18 `bound` (one-sided
+     `ge`/`le` entries such as layout stress); none was a `documented
+     input`.
+   - What would make reruns exact: pin the kernel in the workflows and
+     the lock (`OPENBLAS_CORETYPE=Haswell`, which every hosted x86 runner
+     has), record the CPU and the kernel in each run, and rewrite the
+     affected goldens once under the pin (with N6). Then `identical` can
+     be required for every entry that is not iterative. Not done here: it
+     rewrites goldens. This branch adds the recording step only.
 4. **The runner has two degree digests**: `graphio.degree_digest`
    (decimal text; the host's `describe` path) and `known.digest_degrees`
    (u32; the verify lane's catalog). A tool module that answers

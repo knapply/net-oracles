@@ -17,10 +17,11 @@ from math import comb
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "backbone"
 
 
 def edge_ends(fx, i):
@@ -87,19 +88,17 @@ def compute(fx, e):
     return [-999.0 if x is None else float(x) for x in p]
 
 
-def main() -> None:
-    spec = load_area("backbone")
-    count = 0
-    for fixture in fixture_names():
-        fx = load_fixture(fixture)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            write_values(ORACLE, fixture, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (backbone): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

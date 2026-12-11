@@ -19,10 +19,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_fixture,
-                    load_manifest, write_values, write_version)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = None
 MAX_NODES = 80
 
 
@@ -162,31 +163,29 @@ def classify(nodes, arc) -> str:
     return base
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            e = spec["params"]
-            if e["fn"] == "betweenness":
-                values = betweenness(fx, e["weighted"], e["normalized"],
-                                     e.get("weights_as") == "strength")
-            elif e["fn"] == "degree":
-                values = degree(fx, e["mode"], e["loops"])
-            elif e["fn"] == "triad_census":
-                values = triad_census(fx)
-            else:
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition: wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n > MAX_NODES:
+        return None
+    e = spec["params"]
+    if e["fn"] == "betweenness":
+        values = betweenness(fx, e["weighted"], e["normalized"],
+                             e.get("weights_as") == "strength")
+    elif e["fn"] == "degree":
+        values = degree(fx, e["mode"], e["loops"])
+    elif e["fn"] == "triad_census":
+        values = triad_census(fx)
+    else:
+        return None
+    return values
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

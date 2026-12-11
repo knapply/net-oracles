@@ -26,10 +26,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "approx_centrality"
 TOP = 5
 BOUNDS = {"bcapprox_mean": [0.02, 0.05], "clapprox_mean": [0.03]}
 
@@ -170,22 +171,20 @@ def compute(fx, variant, spec):
     return result[0] if stat == "nodes" else [result[1]]
 
 
-def main() -> None:
-    spec = load_area("approx_centrality")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            weights_bad = v["params"].get("weighted") and fx.weighted and any(w <= 0 for w in fx.weights)
-            if weights_bad:
-                continue
-            write_values(ORACLE, name, variant, compute(fx, variant, v["params"]))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (approximate centralities): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    weights_bad = v["params"].get("weighted") and fx.weighted and any(w <= 0 for w in fx.weights)
+    if weights_bad:
+        return None
+    return compute(fx, variant, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

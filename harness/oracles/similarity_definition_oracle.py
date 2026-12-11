@@ -26,10 +26,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION, applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "similarity"
 C = 0.9
 
 
@@ -264,31 +265,30 @@ def undefined(fx, spec):
     return fx.name in o.get("undefined_on", []) or tags & set(o.get("undefined_when", []))
 
 
-def main() -> None:
-    spec = load_area("similarity")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or undefined(fx, v):
-                continue
-            e = v["params"]
-            if e["fn"] in ("wl_hash", "wl_subgraph"):
-                values = wl(fx, e)
-            elif e["fn"] == "simrank":
-                values = simrank(fx, e)
-            elif e["fn"] == "panther":
-                values = panther(fx)
-            elif e["fn"] == "ged":
-                values = ged(fx, e.get("labels", "none"))
-            else:
-                values = None
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (similarity): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    if ORACLE not in v["oracles"] or not applies(v, fx) or undefined(fx, v):
+        return None
+    e = v["params"]
+    if e["fn"] in ("wl_hash", "wl_subgraph"):
+        values = wl(fx, e)
+    elif e["fn"] == "simrank":
+        values = simrank(fx, e)
+    elif e["fn"] == "panther":
+        values = panther(fx)
+    elif e["fn"] == "ged":
+        values = ged(fx, e.get("labels", "none"))
+    else:
+        values = None
+    return values
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

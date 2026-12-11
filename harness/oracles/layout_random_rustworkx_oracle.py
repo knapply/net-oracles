@@ -23,11 +23,12 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+from common import applies  # noqa: E402
+import unit  # noqa: E402
 from derived import layout_random as L  # noqa: E402
 
 ORACLE = "rustworkx"
+AREA = "layout"
 LOW, HIGH = L.BOX
 
 
@@ -48,22 +49,19 @@ def compute(fx, params):
     return [L.property_flags(layout_of(fx), fx.n, LOW, HIGH)]
 
 
-def main() -> None:
-    spec = load_area("layout")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if (ORACLE not in v["oracles"] or not applies(v, fx)
-                    or v["params"]["fn"] != "layout_random"):
-                continue
-            if "only_on" in v["oracles"][ORACLE] and name not in v["oracles"][ORACLE]["only_on"]:
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, f"rustworkx {rx.__version__}")
-    print(f"rustworkx (layout, random): wrote {count} golden files")
+def version() -> str:
+    return f"rustworkx {rx.__version__}"
+
+
+def cell(variant, v, fx):
+    name = fx.name
+    if (ORACLE not in v["oracles"] or not applies(v, fx)
+            or v["params"]["fn"] != "layout_random"):
+        return None
+    if "only_on" in v["oracles"][ORACLE] and name not in v["oracles"][ORACLE]["only_on"]:
+        return None
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
