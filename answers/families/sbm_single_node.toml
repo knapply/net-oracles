@@ -1,0 +1,146 @@
+# Known answers: description length of the microcanonical SBM, and the change of a node move, on a
+# network of one node, where every term of the description length counts exactly one possibility.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "sbm_single_node"
+title = "SBM description length and move delta on one node"
+area = "sbm"
+measure = "sbm_description_length (total, -ln P(A|e,b), -ln P(b), -ln P(e), -ln P(k|e,b)) and sbm_move_delta"
+covers = ["the non-degree-corrected and degree-corrected models", "B = 1, 2, 3, 5 requested blocks on one node (the blocks counted are the non-empty ones)",
+          "a move to another label (B > 1) and to a new label (B = 1)"]
+source = """Peixoto (2017), Nonparametric Bayesian inference of the microcanonical stochastic block
+model, Phys. Rev. E 95, 012317: the terms as manifest/sbm.yaml and sbm_definition_oracle.py write
+them, with B the number of non-empty blocks. No published worked example covers one node; the
+values are worked here from the formulas."""
+method = """One node, no edges (N = 1, E = 0). Whatever label the partition gives the node, it has one
+non-empty block (B = 1, n_1 = 1, e_11 = 0). Each term is the logarithm of a count of 1:
+-ln P(A|e,b) = -ln 0!! + ln 1 * 0 (+ ln 0! - ln 0! when degree corrected) = 0 (no node pair; the
+diagonal A_11 = 0 gives ln 0!! = 0); -ln P(b) = ln C(N-1, B-1) + ln N! - ln n_1! + ln N = ln C(0, 0)
++ ln 1 - ln 1 + ln 1 = 0; -ln P(e) = ln ((B(B+1)/2, E)) = ln ((1, 0)) = 0; -ln P(k|e,b) = ln ((n_1,
+e_1)) = ln ((1, 0)) = 0. So the description length and each term are 0. A move relabels the only
+node; one non-empty block holds it before and after, so the description length is 0 both times and
+the move changes it by 0."""
+verified_by = ["worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"]
+signed_by = []
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_b1"
+derivation = """not degree-corrected model, 1 requested block; the node gets label (7 * 0 + 3) mod 1 = 0, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the prior on the number of blocks uniform over 0 .. N instead of 1 .. N (ln (N + 1) = ln 2 for ln N)"
+value = ["ln(2)", "0", "ln(2)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_b2"
+derivation = """not degree-corrected model, 2 requested blocks; the node gets label (7 * 0 + 3) mod 2 = 1, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the partition prior over all 2 requested labels, empty blocks included (ln ((2, 1)) = ln 2 for the one node)"
+value = ["ln(2)", "0", "ln(2)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_b3"
+derivation = """not degree-corrected model, 3 requested blocks; the node gets label (7 * 0 + 3) mod 3 = 0, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the partition prior over all 3 requested labels, empty blocks included (ln ((3, 1)) = ln 3 for the one node)"
+value = ["ln(3)", "0", "ln(3)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_b5"
+derivation = """not degree-corrected model, 5 requested blocks; the node gets label (7 * 0 + 3) mod 5 = 3, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the partition prior over all 5 requested labels, empty blocks included (ln ((5, 1)) = ln 5 for the one node)"
+value = ["ln(5)", "0", "ln(5)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_dc_b1"
+derivation = """degree-corrected model, 1 requested block; the node gets label (7 * 0 + 3) mod 1 = 0, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the prior on the number of blocks uniform over 0 .. N instead of 1 .. N (ln (N + 1) = ln 2 for ln N)"
+value = ["ln(2)", "0", "ln(2)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_dc_b2"
+derivation = """degree-corrected model, 2 requested blocks; the node gets label (7 * 0 + 3) mod 2 = 1, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the partition prior over all 2 requested labels, empty blocks included (ln ((2, 1)) = ln 2 for the one node)"
+value = ["ln(2)", "0", "ln(2)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_dc_b3"
+derivation = """degree-corrected model, 3 requested blocks; the node gets label (7 * 0 + 3) mod 3 = 0, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the partition prior over all 3 requested labels, empty blocks included (ln ((3, 1)) = ln 3 for the one node)"
+value = ["ln(3)", "0", "ln(3)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_dl_dc_b5"
+derivation = """degree-corrected model, 5 requested blocks; the node gets label (7 * 0 + 3) mod 5 = 3, one non-empty block. Total, adjacency, partition, edge and degree terms are each the logarithm of a count of 1 (method): 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the partition prior over all 5 requested labels, empty blocks included (ln ((5, 1)) = ln 5 for the one node)"
+value = ["ln(5)", "0", "ln(5)", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_move_delta_b1"
+derivation = """The only node moves from label 0 to the new label 1. Before and after, one non-empty block holds the one node, so the description length is 0 both times (method) and the move changes it by 0."""
+value = ["0"]
+[[case.plant]]
+why = "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+value = ["ln(2)"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_move_delta_b3"
+derivation = """The only node moves from label 0 to label (0 + 1) mod 3 = 1. Before and after, one non-empty block holds the one node, so the description length is 0 both times (method) and the move changes it by 0."""
+value = ["0"]
+[[case.plant]]
+why = "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+value = ["ln(2)"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_move_delta_dc_b1"
+derivation = """The only node moves from label 0 to the new label 1. Before and after, one non-empty block holds the one node, so the description length is 0 both times (method) and the move changes it by 0."""
+value = ["0"]
+[[case.plant]]
+why = "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+value = ["ln(2)"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "sbm_move_delta_dc_b3"
+derivation = """The only node moves from label 0 to label (0 + 1) mod 3 = 1. Before and after, one non-empty block holds the one node, so the description length is 0 both times (method) and the move changes it by 0."""
+value = ["0"]
+[[case.plant]]
+why = "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+value = ["ln(2)"]

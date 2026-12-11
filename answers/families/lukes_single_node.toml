@@ -1,0 +1,32 @@
+# Known answers: Lukes' tree partitioning on the tree of one node, where NetworkX 3.7 fails.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "lukes_single_node"
+title = "Lukes tree partitioning of the one-node tree"
+area = "community_nx"
+measure = "cnx_lukes: (edges kept inside clusters, 1 if every cluster has at most max_size nodes), -1 if not a tree"
+covers = ["the one-node tree (no edge)"]
+source = """Lukes (1974), Efficient algorithm for the partitioning of trees, IBM J. Res. Dev. 18(3):
+a partition of a tree's nodes into connected clusters of at most a given weight, keeping as much
+edge weight inside clusters as possible (unit node and edge weights here). No published worked
+example covers one node; the value is worked here."""
+method = """A graph of one node and no edge is a tree (connected, n - 1 = 0 edges). Its only partition
+is the one cluster holding the node: 1 node, within max_size = 3, and no edge to keep. The entry
+reports (0, 1)."""
+verified_by = ["worked by hand; compared with the definition oracle (NetworkX 3.7 raises KeyError here)"]
+signed_by = []
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_lukes_partitioning"
+derivation = """One node, no edge: a tree whose only partition is one cluster of one node (at most 3 nodes), keeping 0 edges: (0, 1)."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "a graph without edges read as not a tree (the -1 marker)"
+value = [["-1"]]
+[[case.plant]]
+why = "the size check failed for want of an edge in the cluster (0, 0)"
+value = [["0", "0"]]

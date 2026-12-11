@@ -35,6 +35,10 @@ rw_valid:
   oracles:
     definition:
       call: "[1, 1, 1, 1]: every step follows an arc, every walk has 7 nodes or ends at a node with no way out, every walk starts at its start, equal seeds give equal walks on 1 and 4 threads"
+    networkx:
+      call: "the same four properties of NetworkX's own walker: 200 paths of nx.generate_random_paths(G, 200, path_length = 6, source = 0, seed = 1), and the same seed redraws the same paths (single-threaded: determinism under one seed) (random_walks_networkx_oracle.py)"
+      undefined_when: [null_graph, isolates, not_strongly_connected]
+      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
 
 rw_valid_weighted:
   params: {fn: random_walk, stat: valid, weighted: true}
@@ -44,6 +48,10 @@ rw_valid_weighted:
   oracles:
     definition:
       call: "as rw_valid; arcs of weight 0 are never followed"
+    networkx:
+      call: "as rw_valid with weight = 'weight'; every step along an arc of positive weight"
+      undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]
+      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
 
 rw_end:
   params: {fn: random_walk, stat: end}
@@ -110,6 +118,10 @@ rws_nodes:
   oracles:
     definition:
       call: "[1, min(5, reach)]: the nodes are distinct, start first, each new one a neighbour of an earlier one, equal on 1 and 4 threads; reach is the size of the set reachable from node 0 (breadth-first search)"
+    networkx:
+      call: "[1 when the order of first visits of 200 nx.generate_random_paths(G, 200, path_length = 6, source = 0, seed = 1) paths (each restarting at node 0) has the same properties and min(5, reach) nodes, min(5, reach)] with reach from nx.descendants(G, 0) (random_walks_networkx_oracle.py)"
+      undefined_when: [null_graph, isolates, not_strongly_connected]
+      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
 
 rws_nodes_weighted:
   params: {fn: random_walk_sampling, stat: nodes, weighted: true}
@@ -119,3 +131,7 @@ rws_nodes_weighted:
   oracles:
     definition:
       call: "as rws_nodes over arcs of positive weight"
+    networkx:
+      call: "as rws_nodes with weight = 'weight', reach along arcs of positive weight"
+      undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]
+      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails"

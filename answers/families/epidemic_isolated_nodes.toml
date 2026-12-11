@@ -1,0 +1,214 @@
+# Known answers: epidemics on networks without edges (one node; five isolated nodes), where every
+# node's chain is on its own and the expected shares have closed forms.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "epidemic_isolated_nodes"
+title = "Expected compartment shares of SI, SIS, SIR, SIRS, SEIR epidemics on edgeless networks"
+area = "epidemics"
+measure = "epidemic_simulate: the curve statistic (discrete steps) and the times statistic (continuous time)"
+covers = ["discrete synchronous steps (13 rows of 0 .. 12)", "continuous time (Gillespie)",
+          "a source that recovers, loses immunity, or is reinfected spontaneously",
+          "shares over n with uninfected isolated nodes (n = 5)", "a random source (continuous SIR)"]
+source = """The compartment models as the manifest defines them (manifest/epidemics.yaml: synchronous
+discrete steps, a node infected in a step recovers at the earliest in the next, infection pressure
+1 - (1 - r)(1 - beta)^c over c infectious arcs; continuous time with rate gamma of recovery). No
+published worked example uses these parameters; the values are worked here from the model. The
+continuous case is the exponential holding time of a Markov jump process (Gillespie 1977)."""
+method = """Without edges no node infects another, so the infection pressure c is 0 for every node and
+each node follows its own chain: the source (node 0, or a uniformly random node for a random source)
+starts infectious, every other node starts susceptible and stays so unless infected
+spontaneously. The expected share of a compartment is the mean over the n nodes of the probability
+that the node is in it: (P_source + (n - 1) P_other) / n. Graphs: single_node (n = 1) and empty
+(n = 5 isolated nodes, directed; n from the fixture's meta.json, both edge lists are the empty
+file). Discrete rows list, for steps 0 .. 12, the shares of the entry's compartments in the order
+S, E, I, R restricted to those listed (step-major). Continuous rows list, at each time of `at`, the
+infected and recovered shares, then the final recovered share. Values are closed forms with
+fractions kept exact (0.8 = 4/5) and evaluated by the checker."""
+verified_by = ["worked by hand from the chains; compared with the definition oracle's exact chain and with graph-tool's and igraph's simulated means"]
+signed_by = []
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sir_discrete"
+derivation = """SIR, beta 0.3, gamma 0.2; n = 1; the single node is the source. The source is infectious at step 0 and recovers with probability gamma = 1/5 in each later step, independently; it has no neighbour, so beta plays no part. P(I at t) = (4/5)^t, P(R at t) = 1 - (4/5)^t, P(S) = 0."""
+value = ["0", "(4/5)**0", "1 - (4/5)**0", "0", "(4/5)**1", "1 - (4/5)**1", "0", "(4/5)**2", "1 - (4/5)**2", "0", "(4/5)**3", "1 - (4/5)**3", "0", "(4/5)**4", "1 - (4/5)**4", "0", "(4/5)**5", "1 - (4/5)**5", "0", "(4/5)**6", "1 - (4/5)**6", "0", "(4/5)**7", "1 - (4/5)**7", "0", "(4/5)**8", "1 - (4/5)**8", "0", "(4/5)**9", "1 - (4/5)**9", "0", "(4/5)**10", "1 - (4/5)**10", "0", "(4/5)**11", "1 - (4/5)**11", "0", "(4/5)**12", "1 - (4/5)**12"]
+[[case.plant]]
+why = "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+value = ["0", "(4/5)**1", "1 - (4/5)**1", "0", "(4/5)**2", "1 - (4/5)**2", "0", "(4/5)**3", "1 - (4/5)**3", "0", "(4/5)**4", "1 - (4/5)**4", "0", "(4/5)**5", "1 - (4/5)**5", "0", "(4/5)**6", "1 - (4/5)**6", "0", "(4/5)**7", "1 - (4/5)**7", "0", "(4/5)**8", "1 - (4/5)**8", "0", "(4/5)**9", "1 - (4/5)**9", "0", "(4/5)**10", "1 - (4/5)**10", "0", "(4/5)**11", "1 - (4/5)**11", "0", "(4/5)**12", "1 - (4/5)**12", "0", "(4/5)**13", "1 - (4/5)**13"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_seir_discrete"
+derivation = """SEIR, beta 0.4, sigma 0.5, gamma 0.2; n = 1; the single node is the source. The source starts infectious (source = first infectious node), so E is never entered; it recovers with probability gamma = 1/5 per step: P(I at t) = (4/5)^t, P(R at t) = 1 - (4/5)^t, S = E = 0. beta and sigma play no part without neighbours."""
+value = ["0", "0", "(4/5)**0", "1 - (4/5)**0", "0", "0", "(4/5)**1", "1 - (4/5)**1", "0", "0", "(4/5)**2", "1 - (4/5)**2", "0", "0", "(4/5)**3", "1 - (4/5)**3", "0", "0", "(4/5)**4", "1 - (4/5)**4", "0", "0", "(4/5)**5", "1 - (4/5)**5", "0", "0", "(4/5)**6", "1 - (4/5)**6", "0", "0", "(4/5)**7", "1 - (4/5)**7", "0", "0", "(4/5)**8", "1 - (4/5)**8", "0", "0", "(4/5)**9", "1 - (4/5)**9", "0", "0", "(4/5)**10", "1 - (4/5)**10", "0", "0", "(4/5)**11", "1 - (4/5)**11", "0", "0", "(4/5)**12", "1 - (4/5)**12"]
+[[case.plant]]
+why = "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+value = ["0", "0", "(4/5)**1", "1 - (4/5)**1", "0", "0", "(4/5)**2", "1 - (4/5)**2", "0", "0", "(4/5)**3", "1 - (4/5)**3", "0", "0", "(4/5)**4", "1 - (4/5)**4", "0", "0", "(4/5)**5", "1 - (4/5)**5", "0", "0", "(4/5)**6", "1 - (4/5)**6", "0", "0", "(4/5)**7", "1 - (4/5)**7", "0", "0", "(4/5)**8", "1 - (4/5)**8", "0", "0", "(4/5)**9", "1 - (4/5)**9", "0", "0", "(4/5)**10", "1 - (4/5)**10", "0", "0", "(4/5)**11", "1 - (4/5)**11", "0", "0", "(4/5)**12", "1 - (4/5)**12", "0", "0", "(4/5)**13", "1 - (4/5)**13"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sis_discrete"
+derivation = """SIS, beta 0.3, gamma 0.3; n = 1; the single node is the source. The source recovers to S with probability gamma = 3/10 per step and, with no neighbour and no spontaneous infection, stays there: P(I at t) = (7/10)^t, P(S at t) = 1 - (7/10)^t."""
+value = ["1 - (7/10)**0", "(7/10)**0", "1 - (7/10)**1", "(7/10)**1", "1 - (7/10)**2", "(7/10)**2", "1 - (7/10)**3", "(7/10)**3", "1 - (7/10)**4", "(7/10)**4", "1 - (7/10)**5", "(7/10)**5", "1 - (7/10)**6", "(7/10)**6", "1 - (7/10)**7", "(7/10)**7", "1 - (7/10)**8", "(7/10)**8", "1 - (7/10)**9", "(7/10)**9", "1 - (7/10)**10", "(7/10)**10", "1 - (7/10)**11", "(7/10)**11", "1 - (7/10)**12", "(7/10)**12"]
+[[case.plant]]
+why = "gamma read as the probability to stay infected: I_t = (3/10)^t"
+value = ["1 - (3/10)**0", "(3/10)**0", "1 - (3/10)**1", "(3/10)**1", "1 - (3/10)**2", "(3/10)**2", "1 - (3/10)**3", "(3/10)**3", "1 - (3/10)**4", "(3/10)**4", "1 - (3/10)**5", "(3/10)**5", "1 - (3/10)**6", "(3/10)**6", "1 - (3/10)**7", "(3/10)**7", "1 - (3/10)**8", "(3/10)**8", "1 - (3/10)**9", "(3/10)**9", "1 - (3/10)**10", "(3/10)**10", "1 - (3/10)**11", "(3/10)**11", "1 - (3/10)**12", "(3/10)**12"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_si_discrete"
+derivation = """SI, beta 0.2; n = 1; the single node is the source. The source is infected for ever (SI has no recovery): P(I at t) = 1 at every step."""
+value = ["1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"]
+[[case.plant]]
+why = "the source counted infectious only from step 1 (step 0 before the seed)"
+value = ["0", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sirs_discrete"
+derivation = """SIRS, beta 0.4, gamma 0.3, mu 0.2; n = 1; the single node is the source. I -> R with gamma = 3/10, R -> S with mu = 1/5, and S stays S (no neighbour). P(I at t) = (7/10)^t; R_{t+1} = (4/5) R_t + (3/10) (7/10)^t with R_0 = 0, so R_t = (3/10) sum_{k<t} (7/10)^k (4/5)^(t-1-k) = 3 ((4/5)^t - (7/10)^t); S_t = 1 - I_t - R_t."""
+value = ["1 - (7/10)**0 - 3*((4/5)**0 - (7/10)**0)", "(7/10)**0", "3*((4/5)**0 - (7/10)**0)", "1 - (7/10)**1 - 3*((4/5)**1 - (7/10)**1)", "(7/10)**1", "3*((4/5)**1 - (7/10)**1)", "1 - (7/10)**2 - 3*((4/5)**2 - (7/10)**2)", "(7/10)**2", "3*((4/5)**2 - (7/10)**2)", "1 - (7/10)**3 - 3*((4/5)**3 - (7/10)**3)", "(7/10)**3", "3*((4/5)**3 - (7/10)**3)", "1 - (7/10)**4 - 3*((4/5)**4 - (7/10)**4)", "(7/10)**4", "3*((4/5)**4 - (7/10)**4)", "1 - (7/10)**5 - 3*((4/5)**5 - (7/10)**5)", "(7/10)**5", "3*((4/5)**5 - (7/10)**5)", "1 - (7/10)**6 - 3*((4/5)**6 - (7/10)**6)", "(7/10)**6", "3*((4/5)**6 - (7/10)**6)", "1 - (7/10)**7 - 3*((4/5)**7 - (7/10)**7)", "(7/10)**7", "3*((4/5)**7 - (7/10)**7)", "1 - (7/10)**8 - 3*((4/5)**8 - (7/10)**8)", "(7/10)**8", "3*((4/5)**8 - (7/10)**8)", "1 - (7/10)**9 - 3*((4/5)**9 - (7/10)**9)", "(7/10)**9", "3*((4/5)**9 - (7/10)**9)", "1 - (7/10)**10 - 3*((4/5)**10 - (7/10)**10)", "(7/10)**10", "3*((4/5)**10 - (7/10)**10)", "1 - (7/10)**11 - 3*((4/5)**11 - (7/10)**11)", "(7/10)**11", "3*((4/5)**11 - (7/10)**11)", "1 - (7/10)**12 - 3*((4/5)**12 - (7/10)**12)", "(7/10)**12", "3*((4/5)**12 - (7/10)**12)"]
+[[case.plant]]
+why = "loss of immunity left out (SIR with gamma 3/10: no R -> S)"
+value = ["0", "(7/10)**0", "1 - (7/10)**0", "0", "(7/10)**1", "1 - (7/10)**1", "0", "(7/10)**2", "1 - (7/10)**2", "0", "(7/10)**3", "1 - (7/10)**3", "0", "(7/10)**4", "1 - (7/10)**4", "0", "(7/10)**5", "1 - (7/10)**5", "0", "(7/10)**6", "1 - (7/10)**6", "0", "(7/10)**7", "1 - (7/10)**7", "0", "(7/10)**8", "1 - (7/10)**8", "0", "(7/10)**9", "1 - (7/10)**9", "0", "(7/10)**10", "1 - (7/10)**10", "0", "(7/10)**11", "1 - (7/10)**11", "0", "(7/10)**12", "1 - (7/10)**12"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sis_spontaneous"
+derivation = """SIS, beta 0.2, gamma 0.4, spontaneous r 0.05; n = 1; the single node is the source. A susceptible node is infected spontaneously with probability r = 1/20 per step (pressure c = 0: 1 - (1 - r)(1 - beta)^0 = r); an infected one recovers with gamma = 2/5 and cannot be reinfected in the same step (updates read the previous step). The two-state chain gives I_{t+1} = (3/5) I_t + (1/20)(1 - I_t) = 1/20 + (11/20) I_t, fixed point 1/9: from I_0 = 1, I_t = 1/9 + (8/9)(11/20)^t; from I_0 = 0 (the other nodes), I_t = 1/9 - (1/9)(11/20)^t."""
+value = ["8/9 - (8/9)*(11/20)**0", "1/9 + (8/9)*(11/20)**0", "8/9 - (8/9)*(11/20)**1", "1/9 + (8/9)*(11/20)**1", "8/9 - (8/9)*(11/20)**2", "1/9 + (8/9)*(11/20)**2", "8/9 - (8/9)*(11/20)**3", "1/9 + (8/9)*(11/20)**3", "8/9 - (8/9)*(11/20)**4", "1/9 + (8/9)*(11/20)**4", "8/9 - (8/9)*(11/20)**5", "1/9 + (8/9)*(11/20)**5", "8/9 - (8/9)*(11/20)**6", "1/9 + (8/9)*(11/20)**6", "8/9 - (8/9)*(11/20)**7", "1/9 + (8/9)*(11/20)**7", "8/9 - (8/9)*(11/20)**8", "1/9 + (8/9)*(11/20)**8", "8/9 - (8/9)*(11/20)**9", "1/9 + (8/9)*(11/20)**9", "8/9 - (8/9)*(11/20)**10", "1/9 + (8/9)*(11/20)**10", "8/9 - (8/9)*(11/20)**11", "1/9 + (8/9)*(11/20)**11", "8/9 - (8/9)*(11/20)**12", "1/9 + (8/9)*(11/20)**12"]
+[[case.plant]]
+why = "spontaneous infection left out (plain SIS with gamma 2/5)"
+value = ["1 - (3/5)**0", "(3/5)**0", "1 - (3/5)**1", "(3/5)**1", "1 - (3/5)**2", "(3/5)**2", "1 - (3/5)**3", "(3/5)**3", "1 - (3/5)**4", "(3/5)**4", "1 - (3/5)**5", "(3/5)**5", "1 - (3/5)**6", "(3/5)**6", "1 - (3/5)**7", "(3/5)**7", "1 - (3/5)**8", "(3/5)**8", "1 - (3/5)**9", "(3/5)**9", "1 - (3/5)**10", "(3/5)**10", "1 - (3/5)**11", "(3/5)**11", "1 - (3/5)**12", "(3/5)**12"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sir_continuous"
+derivation = """SIR in continuous time, beta 0.5, gamma 1; n = 1; a uniformly random source; times 1/4, 1/2, 1, 2, 4. The source's infectious period is exponential with rate gamma = 1: P(I at t) = e^-t, P(R at t) = 1 - e^-t; every run ends with the source recovered (final recovered share 1/n). Any of the n nodes may be the source; the others never change. Shares: e^-t / n and (1 - e^-t) / n."""
+value = ["exp(-1*1/4)", "1 - exp(-1*1/4)", "exp(-1*1/2)", "1 - exp(-1*1/2)", "exp(-1*1)", "1 - exp(-1*1)", "exp(-1*2)", "1 - exp(-1*2)", "exp(-1*4)", "1 - exp(-1*4)", "1"]
+[[case.plant]]
+why = "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+value = ["exp(-1/2*1/4)", "1 - exp(-1/2*1/4)", "exp(-1/2*1/2)", "1 - exp(-1/2*1/2)", "exp(-1/2*1)", "1 - exp(-1/2*1)", "exp(-1/2*2)", "1 - exp(-1/2*2)", "exp(-1/2*4)", "1 - exp(-1/2*4)", "1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sis_continuous"
+derivation = """SIS in continuous time up to t_max 4, beta 0.5, gamma 1; n = 1; node 0 as the source; times 1/4, 1/2, 1, 2, 39/10. The source recovers to S at rate gamma = 1 and, without neighbours, is never reinfected: P(I at t) = e^-t; SIS has no recovered compartment, so the recovered shares and the final recovered share are 0. Shares over n: e^-t / n."""
+value = ["exp(-1*1/4)", "0", "exp(-1*1/2)", "0", "exp(-1*1)", "0", "exp(-1*2)", "0", "exp(-1*39/10)", "0", "0"]
+[[case.plant]]
+why = "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+value = ["exp(-1/2*1/4)", "0", "exp(-1/2*1/2)", "0", "exp(-1/2*1)", "0", "exp(-1/2*2)", "0", "exp(-1/2*39/10)", "0", "0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sir_discrete"
+derivation = """SIR, beta 0.3, gamma 0.2; n = 5; node 0 is the source; nodes 1 to 4 are susceptible. The source is infectious at step 0 and recovers with probability gamma = 1/5 in each later step, independently; it has no neighbour, so beta plays no part. P(I at t) = (4/5)^t, P(R at t) = 1 - (4/5)^t, P(S) = 0. The four other nodes stay S with probability 1. Each share is (P_source + 4 P_other) / 5."""
+value = ["4*(1)/5", "((4/5)**0)/5", "(1 - (4/5)**0)/5", "4*(1)/5", "((4/5)**1)/5", "(1 - (4/5)**1)/5", "4*(1)/5", "((4/5)**2)/5", "(1 - (4/5)**2)/5", "4*(1)/5", "((4/5)**3)/5", "(1 - (4/5)**3)/5", "4*(1)/5", "((4/5)**4)/5", "(1 - (4/5)**4)/5", "4*(1)/5", "((4/5)**5)/5", "(1 - (4/5)**5)/5", "4*(1)/5", "((4/5)**6)/5", "(1 - (4/5)**6)/5", "4*(1)/5", "((4/5)**7)/5", "(1 - (4/5)**7)/5", "4*(1)/5", "((4/5)**8)/5", "(1 - (4/5)**8)/5", "4*(1)/5", "((4/5)**9)/5", "(1 - (4/5)**9)/5", "4*(1)/5", "((4/5)**10)/5", "(1 - (4/5)**10)/5", "4*(1)/5", "((4/5)**11)/5", "(1 - (4/5)**11)/5", "4*(1)/5", "((4/5)**12)/5", "(1 - (4/5)**12)/5"]
+[[case.plant]]
+why = "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+value = ["4*(1)/5", "((4/5)**1)/5", "(1 - (4/5)**1)/5", "4*(1)/5", "((4/5)**2)/5", "(1 - (4/5)**2)/5", "4*(1)/5", "((4/5)**3)/5", "(1 - (4/5)**3)/5", "4*(1)/5", "((4/5)**4)/5", "(1 - (4/5)**4)/5", "4*(1)/5", "((4/5)**5)/5", "(1 - (4/5)**5)/5", "4*(1)/5", "((4/5)**6)/5", "(1 - (4/5)**6)/5", "4*(1)/5", "((4/5)**7)/5", "(1 - (4/5)**7)/5", "4*(1)/5", "((4/5)**8)/5", "(1 - (4/5)**8)/5", "4*(1)/5", "((4/5)**9)/5", "(1 - (4/5)**9)/5", "4*(1)/5", "((4/5)**10)/5", "(1 - (4/5)**10)/5", "4*(1)/5", "((4/5)**11)/5", "(1 - (4/5)**11)/5", "4*(1)/5", "((4/5)**12)/5", "(1 - (4/5)**12)/5", "4*(1)/5", "((4/5)**13)/5", "(1 - (4/5)**13)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+value = ["0", "(4/5)**0", "1 - (4/5)**0", "0", "(4/5)**1", "1 - (4/5)**1", "0", "(4/5)**2", "1 - (4/5)**2", "0", "(4/5)**3", "1 - (4/5)**3", "0", "(4/5)**4", "1 - (4/5)**4", "0", "(4/5)**5", "1 - (4/5)**5", "0", "(4/5)**6", "1 - (4/5)**6", "0", "(4/5)**7", "1 - (4/5)**7", "0", "(4/5)**8", "1 - (4/5)**8", "0", "(4/5)**9", "1 - (4/5)**9", "0", "(4/5)**10", "1 - (4/5)**10", "0", "(4/5)**11", "1 - (4/5)**11", "0", "(4/5)**12", "1 - (4/5)**12"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_seir_discrete"
+derivation = """SEIR, beta 0.4, sigma 0.5, gamma 0.2; n = 5; node 0 is the source; nodes 1 to 4 are susceptible. The source starts infectious (source = first infectious node), so E is never entered; it recovers with probability gamma = 1/5 per step: P(I at t) = (4/5)^t, P(R at t) = 1 - (4/5)^t, S = E = 0. beta and sigma play no part without neighbours. The four other nodes stay S with probability 1. Each share is (P_source + 4 P_other) / 5."""
+value = ["4*(1)/5", "0", "((4/5)**0)/5", "(1 - (4/5)**0)/5", "4*(1)/5", "0", "((4/5)**1)/5", "(1 - (4/5)**1)/5", "4*(1)/5", "0", "((4/5)**2)/5", "(1 - (4/5)**2)/5", "4*(1)/5", "0", "((4/5)**3)/5", "(1 - (4/5)**3)/5", "4*(1)/5", "0", "((4/5)**4)/5", "(1 - (4/5)**4)/5", "4*(1)/5", "0", "((4/5)**5)/5", "(1 - (4/5)**5)/5", "4*(1)/5", "0", "((4/5)**6)/5", "(1 - (4/5)**6)/5", "4*(1)/5", "0", "((4/5)**7)/5", "(1 - (4/5)**7)/5", "4*(1)/5", "0", "((4/5)**8)/5", "(1 - (4/5)**8)/5", "4*(1)/5", "0", "((4/5)**9)/5", "(1 - (4/5)**9)/5", "4*(1)/5", "0", "((4/5)**10)/5", "(1 - (4/5)**10)/5", "4*(1)/5", "0", "((4/5)**11)/5", "(1 - (4/5)**11)/5", "4*(1)/5", "0", "((4/5)**12)/5", "(1 - (4/5)**12)/5"]
+[[case.plant]]
+why = "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+value = ["4*(1)/5", "0", "((4/5)**1)/5", "(1 - (4/5)**1)/5", "4*(1)/5", "0", "((4/5)**2)/5", "(1 - (4/5)**2)/5", "4*(1)/5", "0", "((4/5)**3)/5", "(1 - (4/5)**3)/5", "4*(1)/5", "0", "((4/5)**4)/5", "(1 - (4/5)**4)/5", "4*(1)/5", "0", "((4/5)**5)/5", "(1 - (4/5)**5)/5", "4*(1)/5", "0", "((4/5)**6)/5", "(1 - (4/5)**6)/5", "4*(1)/5", "0", "((4/5)**7)/5", "(1 - (4/5)**7)/5", "4*(1)/5", "0", "((4/5)**8)/5", "(1 - (4/5)**8)/5", "4*(1)/5", "0", "((4/5)**9)/5", "(1 - (4/5)**9)/5", "4*(1)/5", "0", "((4/5)**10)/5", "(1 - (4/5)**10)/5", "4*(1)/5", "0", "((4/5)**11)/5", "(1 - (4/5)**11)/5", "4*(1)/5", "0", "((4/5)**12)/5", "(1 - (4/5)**12)/5", "4*(1)/5", "0", "((4/5)**13)/5", "(1 - (4/5)**13)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+value = ["0", "0", "(4/5)**0", "1 - (4/5)**0", "0", "0", "(4/5)**1", "1 - (4/5)**1", "0", "0", "(4/5)**2", "1 - (4/5)**2", "0", "0", "(4/5)**3", "1 - (4/5)**3", "0", "0", "(4/5)**4", "1 - (4/5)**4", "0", "0", "(4/5)**5", "1 - (4/5)**5", "0", "0", "(4/5)**6", "1 - (4/5)**6", "0", "0", "(4/5)**7", "1 - (4/5)**7", "0", "0", "(4/5)**8", "1 - (4/5)**8", "0", "0", "(4/5)**9", "1 - (4/5)**9", "0", "0", "(4/5)**10", "1 - (4/5)**10", "0", "0", "(4/5)**11", "1 - (4/5)**11", "0", "0", "(4/5)**12", "1 - (4/5)**12"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sis_discrete"
+derivation = """SIS, beta 0.3, gamma 0.3; n = 5; node 0 is the source; nodes 1 to 4 are susceptible. The source recovers to S with probability gamma = 3/10 per step and, with no neighbour and no spontaneous infection, stays there: P(I at t) = (7/10)^t, P(S at t) = 1 - (7/10)^t. The four other nodes stay S with probability 1. Each share is (P_source + 4 P_other) / 5."""
+value = ["((1 - (7/10)**0) + 4*(1))/5", "((7/10)**0)/5", "((1 - (7/10)**1) + 4*(1))/5", "((7/10)**1)/5", "((1 - (7/10)**2) + 4*(1))/5", "((7/10)**2)/5", "((1 - (7/10)**3) + 4*(1))/5", "((7/10)**3)/5", "((1 - (7/10)**4) + 4*(1))/5", "((7/10)**4)/5", "((1 - (7/10)**5) + 4*(1))/5", "((7/10)**5)/5", "((1 - (7/10)**6) + 4*(1))/5", "((7/10)**6)/5", "((1 - (7/10)**7) + 4*(1))/5", "((7/10)**7)/5", "((1 - (7/10)**8) + 4*(1))/5", "((7/10)**8)/5", "((1 - (7/10)**9) + 4*(1))/5", "((7/10)**9)/5", "((1 - (7/10)**10) + 4*(1))/5", "((7/10)**10)/5", "((1 - (7/10)**11) + 4*(1))/5", "((7/10)**11)/5", "((1 - (7/10)**12) + 4*(1))/5", "((7/10)**12)/5"]
+[[case.plant]]
+why = "gamma read as the probability to stay infected: I_t = (3/10)^t"
+value = ["((1 - (3/10)**0) + 4*(1))/5", "((3/10)**0)/5", "((1 - (3/10)**1) + 4*(1))/5", "((3/10)**1)/5", "((1 - (3/10)**2) + 4*(1))/5", "((3/10)**2)/5", "((1 - (3/10)**3) + 4*(1))/5", "((3/10)**3)/5", "((1 - (3/10)**4) + 4*(1))/5", "((3/10)**4)/5", "((1 - (3/10)**5) + 4*(1))/5", "((3/10)**5)/5", "((1 - (3/10)**6) + 4*(1))/5", "((3/10)**6)/5", "((1 - (3/10)**7) + 4*(1))/5", "((3/10)**7)/5", "((1 - (3/10)**8) + 4*(1))/5", "((3/10)**8)/5", "((1 - (3/10)**9) + 4*(1))/5", "((3/10)**9)/5", "((1 - (3/10)**10) + 4*(1))/5", "((3/10)**10)/5", "((1 - (3/10)**11) + 4*(1))/5", "((3/10)**11)/5", "((1 - (3/10)**12) + 4*(1))/5", "((3/10)**12)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+value = ["1 - (7/10)**0", "(7/10)**0", "1 - (7/10)**1", "(7/10)**1", "1 - (7/10)**2", "(7/10)**2", "1 - (7/10)**3", "(7/10)**3", "1 - (7/10)**4", "(7/10)**4", "1 - (7/10)**5", "(7/10)**5", "1 - (7/10)**6", "(7/10)**6", "1 - (7/10)**7", "(7/10)**7", "1 - (7/10)**8", "(7/10)**8", "1 - (7/10)**9", "(7/10)**9", "1 - (7/10)**10", "(7/10)**10", "1 - (7/10)**11", "(7/10)**11", "1 - (7/10)**12", "(7/10)**12"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_si_discrete"
+derivation = """SI, beta 0.2; n = 5; node 0 is the source; nodes 1 to 4 are susceptible. The source is infected for ever (SI has no recovery): P(I at t) = 1 at every step. The four other nodes stay S with probability 1. Each share is (P_source + 4 P_other) / 5."""
+value = ["(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5"]
+[[case.plant]]
+why = "the source counted infectious only from step 1 (step 0 before the seed)"
+value = ["0", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5", "(1)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+value = ["1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sirs_discrete"
+derivation = """SIRS, beta 0.4, gamma 0.3, mu 0.2; n = 5; node 0 is the source; nodes 1 to 4 are susceptible. I -> R with gamma = 3/10, R -> S with mu = 1/5, and S stays S (no neighbour). P(I at t) = (7/10)^t; R_{t+1} = (4/5) R_t + (3/10) (7/10)^t with R_0 = 0, so R_t = (3/10) sum_{k<t} (7/10)^k (4/5)^(t-1-k) = 3 ((4/5)^t - (7/10)^t); S_t = 1 - I_t - R_t. The four other nodes stay S with probability 1. Each share is (P_source + 4 P_other) / 5."""
+value = ["((1 - (7/10)**0 - 3*((4/5)**0 - (7/10)**0)) + 4*(1))/5", "((7/10)**0)/5", "(3*((4/5)**0 - (7/10)**0))/5", "((1 - (7/10)**1 - 3*((4/5)**1 - (7/10)**1)) + 4*(1))/5", "((7/10)**1)/5", "(3*((4/5)**1 - (7/10)**1))/5", "((1 - (7/10)**2 - 3*((4/5)**2 - (7/10)**2)) + 4*(1))/5", "((7/10)**2)/5", "(3*((4/5)**2 - (7/10)**2))/5", "((1 - (7/10)**3 - 3*((4/5)**3 - (7/10)**3)) + 4*(1))/5", "((7/10)**3)/5", "(3*((4/5)**3 - (7/10)**3))/5", "((1 - (7/10)**4 - 3*((4/5)**4 - (7/10)**4)) + 4*(1))/5", "((7/10)**4)/5", "(3*((4/5)**4 - (7/10)**4))/5", "((1 - (7/10)**5 - 3*((4/5)**5 - (7/10)**5)) + 4*(1))/5", "((7/10)**5)/5", "(3*((4/5)**5 - (7/10)**5))/5", "((1 - (7/10)**6 - 3*((4/5)**6 - (7/10)**6)) + 4*(1))/5", "((7/10)**6)/5", "(3*((4/5)**6 - (7/10)**6))/5", "((1 - (7/10)**7 - 3*((4/5)**7 - (7/10)**7)) + 4*(1))/5", "((7/10)**7)/5", "(3*((4/5)**7 - (7/10)**7))/5", "((1 - (7/10)**8 - 3*((4/5)**8 - (7/10)**8)) + 4*(1))/5", "((7/10)**8)/5", "(3*((4/5)**8 - (7/10)**8))/5", "((1 - (7/10)**9 - 3*((4/5)**9 - (7/10)**9)) + 4*(1))/5", "((7/10)**9)/5", "(3*((4/5)**9 - (7/10)**9))/5", "((1 - (7/10)**10 - 3*((4/5)**10 - (7/10)**10)) + 4*(1))/5", "((7/10)**10)/5", "(3*((4/5)**10 - (7/10)**10))/5", "((1 - (7/10)**11 - 3*((4/5)**11 - (7/10)**11)) + 4*(1))/5", "((7/10)**11)/5", "(3*((4/5)**11 - (7/10)**11))/5", "((1 - (7/10)**12 - 3*((4/5)**12 - (7/10)**12)) + 4*(1))/5", "((7/10)**12)/5", "(3*((4/5)**12 - (7/10)**12))/5"]
+[[case.plant]]
+why = "loss of immunity left out (SIR with gamma 3/10: no R -> S)"
+value = ["4*(1)/5", "((7/10)**0)/5", "(1 - (7/10)**0)/5", "4*(1)/5", "((7/10)**1)/5", "(1 - (7/10)**1)/5", "4*(1)/5", "((7/10)**2)/5", "(1 - (7/10)**2)/5", "4*(1)/5", "((7/10)**3)/5", "(1 - (7/10)**3)/5", "4*(1)/5", "((7/10)**4)/5", "(1 - (7/10)**4)/5", "4*(1)/5", "((7/10)**5)/5", "(1 - (7/10)**5)/5", "4*(1)/5", "((7/10)**6)/5", "(1 - (7/10)**6)/5", "4*(1)/5", "((7/10)**7)/5", "(1 - (7/10)**7)/5", "4*(1)/5", "((7/10)**8)/5", "(1 - (7/10)**8)/5", "4*(1)/5", "((7/10)**9)/5", "(1 - (7/10)**9)/5", "4*(1)/5", "((7/10)**10)/5", "(1 - (7/10)**10)/5", "4*(1)/5", "((7/10)**11)/5", "(1 - (7/10)**11)/5", "4*(1)/5", "((7/10)**12)/5", "(1 - (7/10)**12)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+value = ["1 - (7/10)**0 - 3*((4/5)**0 - (7/10)**0)", "(7/10)**0", "3*((4/5)**0 - (7/10)**0)", "1 - (7/10)**1 - 3*((4/5)**1 - (7/10)**1)", "(7/10)**1", "3*((4/5)**1 - (7/10)**1)", "1 - (7/10)**2 - 3*((4/5)**2 - (7/10)**2)", "(7/10)**2", "3*((4/5)**2 - (7/10)**2)", "1 - (7/10)**3 - 3*((4/5)**3 - (7/10)**3)", "(7/10)**3", "3*((4/5)**3 - (7/10)**3)", "1 - (7/10)**4 - 3*((4/5)**4 - (7/10)**4)", "(7/10)**4", "3*((4/5)**4 - (7/10)**4)", "1 - (7/10)**5 - 3*((4/5)**5 - (7/10)**5)", "(7/10)**5", "3*((4/5)**5 - (7/10)**5)", "1 - (7/10)**6 - 3*((4/5)**6 - (7/10)**6)", "(7/10)**6", "3*((4/5)**6 - (7/10)**6)", "1 - (7/10)**7 - 3*((4/5)**7 - (7/10)**7)", "(7/10)**7", "3*((4/5)**7 - (7/10)**7)", "1 - (7/10)**8 - 3*((4/5)**8 - (7/10)**8)", "(7/10)**8", "3*((4/5)**8 - (7/10)**8)", "1 - (7/10)**9 - 3*((4/5)**9 - (7/10)**9)", "(7/10)**9", "3*((4/5)**9 - (7/10)**9)", "1 - (7/10)**10 - 3*((4/5)**10 - (7/10)**10)", "(7/10)**10", "3*((4/5)**10 - (7/10)**10)", "1 - (7/10)**11 - 3*((4/5)**11 - (7/10)**11)", "(7/10)**11", "3*((4/5)**11 - (7/10)**11)", "1 - (7/10)**12 - 3*((4/5)**12 - (7/10)**12)", "(7/10)**12", "3*((4/5)**12 - (7/10)**12)"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sis_spontaneous"
+derivation = """SIS, beta 0.2, gamma 0.4, spontaneous r 0.05; n = 5; node 0 is the source; nodes 1 to 4 are susceptible. A susceptible node is infected spontaneously with probability r = 1/20 per step (pressure c = 0: 1 - (1 - r)(1 - beta)^0 = r); an infected one recovers with gamma = 2/5 and cannot be reinfected in the same step (updates read the previous step). The two-state chain gives I_{t+1} = (3/5) I_t + (1/20)(1 - I_t) = 1/20 + (11/20) I_t, fixed point 1/9: from I_0 = 1, I_t = 1/9 + (8/9)(11/20)^t; from I_0 = 0 (the other nodes), I_t = 1/9 - (1/9)(11/20)^t. The four other nodes follow the chain from S. Each share is (P_source + 4 P_other) / 5."""
+value = ["((8/9 - (8/9)*(11/20)**0) + 4*(8/9 + (1/9)*(11/20)**0))/5", "((1/9 + (8/9)*(11/20)**0) + 4*(1/9 - (1/9)*(11/20)**0))/5", "((8/9 - (8/9)*(11/20)**1) + 4*(8/9 + (1/9)*(11/20)**1))/5", "((1/9 + (8/9)*(11/20)**1) + 4*(1/9 - (1/9)*(11/20)**1))/5", "((8/9 - (8/9)*(11/20)**2) + 4*(8/9 + (1/9)*(11/20)**2))/5", "((1/9 + (8/9)*(11/20)**2) + 4*(1/9 - (1/9)*(11/20)**2))/5", "((8/9 - (8/9)*(11/20)**3) + 4*(8/9 + (1/9)*(11/20)**3))/5", "((1/9 + (8/9)*(11/20)**3) + 4*(1/9 - (1/9)*(11/20)**3))/5", "((8/9 - (8/9)*(11/20)**4) + 4*(8/9 + (1/9)*(11/20)**4))/5", "((1/9 + (8/9)*(11/20)**4) + 4*(1/9 - (1/9)*(11/20)**4))/5", "((8/9 - (8/9)*(11/20)**5) + 4*(8/9 + (1/9)*(11/20)**5))/5", "((1/9 + (8/9)*(11/20)**5) + 4*(1/9 - (1/9)*(11/20)**5))/5", "((8/9 - (8/9)*(11/20)**6) + 4*(8/9 + (1/9)*(11/20)**6))/5", "((1/9 + (8/9)*(11/20)**6) + 4*(1/9 - (1/9)*(11/20)**6))/5", "((8/9 - (8/9)*(11/20)**7) + 4*(8/9 + (1/9)*(11/20)**7))/5", "((1/9 + (8/9)*(11/20)**7) + 4*(1/9 - (1/9)*(11/20)**7))/5", "((8/9 - (8/9)*(11/20)**8) + 4*(8/9 + (1/9)*(11/20)**8))/5", "((1/9 + (8/9)*(11/20)**8) + 4*(1/9 - (1/9)*(11/20)**8))/5", "((8/9 - (8/9)*(11/20)**9) + 4*(8/9 + (1/9)*(11/20)**9))/5", "((1/9 + (8/9)*(11/20)**9) + 4*(1/9 - (1/9)*(11/20)**9))/5", "((8/9 - (8/9)*(11/20)**10) + 4*(8/9 + (1/9)*(11/20)**10))/5", "((1/9 + (8/9)*(11/20)**10) + 4*(1/9 - (1/9)*(11/20)**10))/5", "((8/9 - (8/9)*(11/20)**11) + 4*(8/9 + (1/9)*(11/20)**11))/5", "((1/9 + (8/9)*(11/20)**11) + 4*(1/9 - (1/9)*(11/20)**11))/5", "((8/9 - (8/9)*(11/20)**12) + 4*(8/9 + (1/9)*(11/20)**12))/5", "((1/9 + (8/9)*(11/20)**12) + 4*(1/9 - (1/9)*(11/20)**12))/5"]
+[[case.plant]]
+why = "spontaneous infection left out (plain SIS with gamma 2/5)"
+value = ["((1 - (3/5)**0) + 4*(1))/5", "((3/5)**0)/5", "((1 - (3/5)**1) + 4*(1))/5", "((3/5)**1)/5", "((1 - (3/5)**2) + 4*(1))/5", "((3/5)**2)/5", "((1 - (3/5)**3) + 4*(1))/5", "((3/5)**3)/5", "((1 - (3/5)**4) + 4*(1))/5", "((3/5)**4)/5", "((1 - (3/5)**5) + 4*(1))/5", "((3/5)**5)/5", "((1 - (3/5)**6) + 4*(1))/5", "((3/5)**6)/5", "((1 - (3/5)**7) + 4*(1))/5", "((3/5)**7)/5", "((1 - (3/5)**8) + 4*(1))/5", "((3/5)**8)/5", "((1 - (3/5)**9) + 4*(1))/5", "((3/5)**9)/5", "((1 - (3/5)**10) + 4*(1))/5", "((3/5)**10)/5", "((1 - (3/5)**11) + 4*(1))/5", "((3/5)**11)/5", "((1 - (3/5)**12) + 4*(1))/5", "((3/5)**12)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+value = ["8/9 - (8/9)*(11/20)**0", "1/9 + (8/9)*(11/20)**0", "8/9 - (8/9)*(11/20)**1", "1/9 + (8/9)*(11/20)**1", "8/9 - (8/9)*(11/20)**2", "1/9 + (8/9)*(11/20)**2", "8/9 - (8/9)*(11/20)**3", "1/9 + (8/9)*(11/20)**3", "8/9 - (8/9)*(11/20)**4", "1/9 + (8/9)*(11/20)**4", "8/9 - (8/9)*(11/20)**5", "1/9 + (8/9)*(11/20)**5", "8/9 - (8/9)*(11/20)**6", "1/9 + (8/9)*(11/20)**6", "8/9 - (8/9)*(11/20)**7", "1/9 + (8/9)*(11/20)**7", "8/9 - (8/9)*(11/20)**8", "1/9 + (8/9)*(11/20)**8", "8/9 - (8/9)*(11/20)**9", "1/9 + (8/9)*(11/20)**9", "8/9 - (8/9)*(11/20)**10", "1/9 + (8/9)*(11/20)**10", "8/9 - (8/9)*(11/20)**11", "1/9 + (8/9)*(11/20)**11", "8/9 - (8/9)*(11/20)**12", "1/9 + (8/9)*(11/20)**12"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sir_continuous"
+derivation = """SIR in continuous time, beta 0.5, gamma 1; n = 5; a uniformly random source; times 1/4, 1/2, 1, 2, 4. The source's infectious period is exponential with rate gamma = 1: P(I at t) = e^-t, P(R at t) = 1 - e^-t; every run ends with the source recovered (final recovered share 1/n). Any of the n nodes may be the source; the others never change. Shares: e^-t / n and (1 - e^-t) / n."""
+value = ["(exp(-1*1/4))/5", "(1 - exp(-1*1/4))/5", "(exp(-1*1/2))/5", "(1 - exp(-1*1/2))/5", "(exp(-1*1))/5", "(1 - exp(-1*1))/5", "(exp(-1*2))/5", "(1 - exp(-1*2))/5", "(exp(-1*4))/5", "(1 - exp(-1*4))/5", "(1)/5"]
+[[case.plant]]
+why = "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+value = ["(exp(-1/2*1/4))/5", "(1 - exp(-1/2*1/4))/5", "(exp(-1/2*1/2))/5", "(1 - exp(-1/2*1/2))/5", "(exp(-1/2*1))/5", "(1 - exp(-1/2*1))/5", "(exp(-1/2*2))/5", "(1 - exp(-1/2*2))/5", "(exp(-1/2*4))/5", "(1 - exp(-1/2*4))/5", "(1)/5"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1)"
+value = ["exp(-1*1/4)", "1 - exp(-1*1/4)", "exp(-1*1/2)", "1 - exp(-1*1/2)", "exp(-1*1)", "1 - exp(-1*1)", "exp(-1*2)", "1 - exp(-1*2)", "exp(-1*4)", "1 - exp(-1*4)", "1"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "epi_sis_continuous"
+derivation = """SIS in continuous time up to t_max 4, beta 0.5, gamma 1; n = 5; node 0 as the source; times 1/4, 1/2, 1, 2, 39/10. The source recovers to S at rate gamma = 1 and, without neighbours, is never reinfected: P(I at t) = e^-t; SIS has no recovered compartment, so the recovered shares and the final recovered share are 0. Shares over n: e^-t / n."""
+value = ["(exp(-1*1/4))/5", "0", "(exp(-1*1/2))/5", "0", "(exp(-1*1))/5", "0", "(exp(-1*2))/5", "0", "(exp(-1*39/10))/5", "0", "0"]
+[[case.plant]]
+why = "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+value = ["(exp(-1/2*1/4))/5", "0", "(exp(-1/2*1/2))/5", "0", "(exp(-1/2*1))/5", "0", "(exp(-1/2*2))/5", "0", "(exp(-1/2*39/10))/5", "0", "0"]
+[[case.plant]]
+why = "the shares of the source's component only (n = 1)"
+value = ["exp(-1*1/4)", "0", "exp(-1*1/2)", "0", "exp(-1*1)", "0", "exp(-1*2)", "0", "exp(-1*39/10)", "0", "0"]

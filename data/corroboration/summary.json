@@ -2,35 +2,35 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 139,
+  "uncorroborated_entries": 112,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4719
+  "uncorroborated_rows": 4356
  },
  "pin": {
-  "uncorroborated_entries": 139,
+  "uncorroborated_entries": 112,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4719
+  "uncorroborated_rows": 4356
  },
  "entries": {
-  "corroborated": 1009,
+  "corroborated": 1046,
   "no-reference": 37,
-  "partial": 311,
-  "uncorroborated": 139
+  "partial": 301,
+  "uncorroborated": 112
  },
  "rows": {
-  "corroborated": 24060,
-  "single": 4392,
-  "split": 327,
+  "corroborated": 24423,
+  "single": 4026,
+  "split": 330,
   "unchecked": 4283
  },
  "vectors": {
-  "value": 62710,
-  "uncorroborated": 4847,
+  "value": 63049,
+  "uncorroborated": 4484,
   "uncorroborated_by_oracle": {
-   "definition": 3226,
+   "definition": 2947,
    "networkx": 1358,
-   "ergm": 106,
-   "igraph": 85,
+   "ergm": 56,
+   "igraph": 51,
    "pyigraph": 37,
    "sna": 27,
    "rsiena": 6,
@@ -83,15 +83,14 @@
    "partial": 2
   },
   "communities": {
-   "corroborated": 7,
+   "corroborated": 16,
    "no-reference": 5,
    "partial": 10,
-   "uncorroborated": 29
+   "uncorroborated": 20
   },
   "community_nx": {
-   "corroborated": 9,
+   "corroborated": 10,
    "no-reference": 1,
-   "partial": 1,
    "uncorroborated": 9
   },
   "connectivity": {
@@ -143,14 +142,14 @@
   },
   "epidemics": {
    "corroborated": 5,
-   "partial": 1,
-   "uncorroborated": 3
+   "partial": 3,
+   "uncorroborated": 1
   },
   "ergm": {
-   "corroborated": 3,
+   "corroborated": 13,
    "no-reference": 3,
-   "partial": 21,
-   "uncorroborated": 12
+   "partial": 15,
+   "uncorroborated": 8
   },
   "flow": {
    "corroborated": 11,
@@ -207,8 +206,9 @@
    "partial": 5
   },
   "models_fit": {
+   "corroborated": 2,
    "no-reference": 2,
-   "uncorroborated": 16
+   "uncorroborated": 14
   },
   "motifs_directed4": {
    "corroborated": 1
@@ -244,8 +244,7 @@
   },
   "random_walks": {
    "corroborated": 2,
-   "partial": 2,
-   "uncorroborated": 4
+   "partial": 6
   },
   "rem": {
    "corroborated": 37,
@@ -266,7 +265,7 @@
    "uncorroborated": 1
   },
   "sbm": {
-   "partial": 12
+   "corroborated": 12
   },
   "signed": {
    "partial": 4
@@ -318,9 +317,9 @@
    "corroborated": 30
   },
   "trees_random": {
+   "corroborated": 3,
    "no-reference": 1,
-   "partial": 2,
-   "uncorroborated": 6
+   "partial": 5
   },
   "twomode": {
    "corroborated": 40
@@ -336,11 +335,25 @@
  },
  "lanes": {
   "N11a": 38,
-  "N11b": 145,
+  "N11b": 108,
   "N11c": 72,
   "N11d": 232
  },
  "families": [
+  {
+   "id": "epidemic_isolated_nodes",
+   "measure": "epidemic_simulate: the curve statistic (discrete steps) and the times statistic (continuous time)",
+   "cases": 16,
+   "path": "answers/families/epidemic_isolated_nodes.toml",
+   "graphs": [
+    "empty",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the chains; compared with the definition oracle's exact chain and with graph-tool's and igraph's simulated means"
+   ],
+   "signed_by": []
+  },
   {
    "id": "ergm_directed_terms",
    "measure": "ergm summary statistics (ergm_terms_stats_directed: the first statistics of its term list)",
@@ -356,6 +369,20 @@
    "signed_by": []
   },
   {
+   "id": "ergm_tiny_networks",
+   "measure": "ergm_statistics and ergm_change_sums (the 12 undirected and 16 directed terms of ergm_stats_*)",
+   "cases": 4,
+   "path": "answers/families/ergm_tiny_networks.toml",
+   "graphs": [
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "counted by hand; compared with the definition oracle (ergm_definition_oracle.py)"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "greedy_colour_orders",
    "measure": "greedy colourings (color_smallest_last, color_independent_set)",
    "cases": 4,
@@ -366,6 +393,32 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "latent_single_node",
+   "measure": "latent_loglik ([l, dl/dalpha, dl/dz]) and latent_move_delta ([change of l, dl/dz after the move])",
+   "cases": 5,
+   "path": "answers/families/latent_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle (latentnet needs three nodes)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "lukes_single_node",
+   "measure": "cnx_lukes: (edges kept inside clusters, 1 if every cluster has at most max_size nodes), -1 if not a tree",
+   "cases": 1,
+   "path": "answers/families/lukes_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle (NetworkX 3.7 raises KeyError here)"
    ],
    "signed_by": []
   },
@@ -488,6 +541,32 @@
    "signed_by": []
   },
   {
+   "id": "saom_two_actors",
+   "measure": "saom_sim_mean: [expected ties at the end of the period, expected number of changed ties]",
+   "cases": 1,
+   "path": "answers/families/saom_two_actors.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand from the chain; compared with the definition oracle's matrix exponential"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "sbm_single_node",
+   "measure": "sbm_description_length (total, -ln P(A|e,b), -ln P(b), -ln P(e), -ln P(k|e,b)) and sbm_move_delta",
+   "cases": 12,
+   "path": "answers/families/sbm_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "structure_nx_small_graphs",
    "measure": "NetworkX structural measures (st_asteroidal, st_cds, st_chordal_order, st_coloring, st_counterexample, st_embedding, st_fill, st_hampath, st_junction, st_kfactor_edges, st_tsp)",
    "cases": 20,
@@ -562,6 +641,15 @@
   }
  ],
  "checks": [
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "definition",
+   "outcome": "agree_in_part",
+   "positions": 44,
+   "of": 176
+  },
   {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
@@ -656,6 +744,15 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
+   "against": "definition",
+   "outcome": "agree_in_part",
+   "positions": 49,
+   "of": 184
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
    "against": "ergm",
    "outcome": "agree_in_part",
    "positions": 49,
@@ -666,6 +763,15 @@
    "fixture": "cycle7_dir",
    "entry": "map_equation",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "cycle7_dir",
+   "entry": "map_equation",
+   "against": "infomap",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -1202,6 +1308,123 @@
    "of": 14
   },
   {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_si_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sirs_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_spontaneous",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -1254,6 +1477,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
   },
   {
    "family": "prominent_group_undefined",
@@ -1652,6 +1893,15 @@
    "of": 6
   },
   {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "pair",
    "entry": "st_embedding",
@@ -1719,6 +1969,15 @@
    "fixture": "path10",
    "entry": "map_equation",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "path10",
+   "entry": "map_equation",
+   "against": "infomap",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -1805,6 +2064,312 @@
    "of": 51
   },
   {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_si_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sirs_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 39,
+   "of": 39
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_spontaneous",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "star8",
    "entry": "color_independent_set",
@@ -1827,6 +2392,15 @@
    "fixture": "star8",
    "entry": "map_equation",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "star8",
+   "entry": "map_equation",
+   "against": "infomap",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -2147,6 +2721,15 @@
    "of": 1
   },
   {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "infomap",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "matching_and_clique_traces",
    "fixture": "two_triangles_isolate",
    "entry": "max_weight_clique_nodes",
@@ -2269,7 +2852,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2279,7 +2862,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -2289,7 +2872,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2300,7 +2883,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2311,7 +2894,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named3",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2322,7 +2905,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named4",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2522,7 +3105,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2532,7 +3115,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -2542,7 +3125,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2553,7 +3136,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2564,7 +3147,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named3",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -3707,6 +4290,342 @@
    "why": "windows closed on the right ([a, a + 2]): c3 starting at 2 also in [0, 2]"
   },
   {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the source counted infectious only from step 1 (step 0 before the seed)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "loss of immunity left out (SIR with gamma 3/10: no R -> S)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gamma read as the probability to stay infected: I_t = (3/10)^t"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "spontaneous infection left out (plain SIS with gamma 2/5)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -3831,6 +4750,90 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the size of the largest clique met (count + 1) instead of the count"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "mutual counted per ordered pair (2 when the second arc closes the pair)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the change of isolates taken with the opposite sign (without minus with: 2)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwidegree without the factor e^a (weights 1 - r^k: 1 - r = e^-1/2 at degree 1)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nodecov counting the tail only (nodeocov, 0)"
   },
   {
    "family": "prominent_group_undefined",
@@ -5321,6 +6324,48 @@
    "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
   },
   {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every opportunity counted as a change (rate 3 x period 1 x 2 actors = 6 changes)"
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the option to change nothing left out (every opportunity toggles the tie: rates 3 both ways)"
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "pair",
    "entry": "st_embedding",
@@ -5696,6 +6741,886 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the open walk started at node 0 (the removed step's other end)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_seir_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_si_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the source counted infectious only from step 1 (step 0 before the seed)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sirs_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "loss of immunity left out (SIR with gamma 3/10: no R -> S)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_continuous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the rate read as a mean duration of 2 (rate 1/2): e^-(t/2)"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_discrete",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gamma read as the probability to stay infected: I_t = (3/10)^t"
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_spontaneous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "spontaneous infection left out (plain SIS with gamma 2/5)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's isolation counted as lost by a tie it cannot have (isolates -1)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a node counted as isolated only when another node exists to be isolated from (isolates 0)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwdegree weight e^a at degree 0 (the weight e^a (1 - r^k) read as e^a r^k)"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = 1/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = 3/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = 1/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = -2/5, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (eta = alpha, distance 0), and l after the move reported for its change"
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a graph without edges read as not a tree (the -1 marker)"
+  },
+  {
+   "family": "lukes_single_node",
+   "fixture": "single_node",
+   "entry": "nx_lukes_partitioning",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the size check failed for want of an edge in the cluster (0, 0)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the prior on the number of blocks uniform over 0 .. N instead of 1 .. N (ln (N + 1) = ln 2 for ln N)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 2 requested labels, empty blocks included (ln ((2, 1)) = ln 2 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 3 requested labels, empty blocks included (ln ((3, 1)) = ln 3 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 5 requested labels, empty blocks included (ln ((5, 1)) = ln 5 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the prior on the number of blocks uniform over 0 .. N instead of 1 .. N (ln (N + 1) = ln 2 for ln N)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 2 requested labels, empty blocks included (ln ((2, 1)) = ln 2 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 3 requested labels, empty blocks included (ln ((3, 1)) = ln 3 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 5 requested labels, empty blocks included (ln ((5, 1)) = ln 5 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
   },
   {
    "family": "greedy_colour_orders",
@@ -7076,7 +9001,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "9c54eb50a9a1a111cc823dba650275a6efbb51f79810af3725e3e5b17531abf5",
+   "sha256": "64b382e2dbe304084f8b0ba3e1f1951c6372d1167ef745d0334bc302a94d5257",
    "lines": 33062
   }
  }
