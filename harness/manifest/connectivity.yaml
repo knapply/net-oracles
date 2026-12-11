@@ -123,6 +123,8 @@ conn_st_edge_cut:
   oracles:
     networkx:
       call: "nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)"
+    pyigraph:
+      call: "g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads"
 
 conn_st_node_cut_networkx:
   params: {fn: st_node_cut, convention: networkx}
@@ -131,6 +133,8 @@ conn_st_node_cut_networkx:
   oracles:
     networkx:
       call: "sorted(nx.connectivity.minimum_st_node_cut(G, 0, n - 1))"
+    pyigraph:
+      call: "g.maxflow(0B, (n - 1)A) with unit capacities on NetworkX's documented auxiliary digraph (each node v split into the arc vA -> vB, each edge u -> v as uB -> vA, both ways when undirected); the nodes touched by the arcs leaving the largest source side of a minimum cut, other than 0 and n - 1, sorted; empty if 0 -> n - 1 is an edge"
 
 conn_st_node_cut:
   params: {fn: st_node_cut_check, convention: engine}

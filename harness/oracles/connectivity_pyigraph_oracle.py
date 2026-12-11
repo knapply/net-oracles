@@ -62,6 +62,49 @@ def local_edge(g, s, t):
     return g.edge_connectivity(source=s, target=t)
 
 
+def sink_side(nv, arcs, s, t):
+    """Nodes that can reach t in the residual network of igraph's maximum
+    s-t flow with unit capacities: the sink side of the minimum cut whose
+    source side is largest (unique; it is the same for every maximum flow)."""
+    g = ig.Graph(n=nv, edges=arcs, directed=True)
+    flow = g.maxflow(s, t, capacity=[1.0] * len(arcs)).flow
+    into = [[] for _ in range(nv)]          # residual arcs, by head
+    for (u, v), f in zip(arcs, flow):
+        if f < 1.0:
+            into[v].append(u)
+        if f > 0.0:
+            into[u].append(v)
+    seen, stack = {t}, [t]
+    while stack:
+        for u in into[stack.pop()]:
+            if u not in seen:
+                seen.add(u)
+                stack.append(u)
+    return seen
+
+
+def st_cut_networkx(fx, pairs, kind):
+    """NetworkX's minimum_st_edge_cut / minimum_st_node_cut between 0 and
+    n - 1 as defined by its documented construction: the arcs leaving the
+    largest source side of a minimum cut of its unit-capacity auxiliary
+    digraph (each edge both ways when undirected; for nodes, each node split
+    into an A -> B arc and each edge u -> v as uB -> vA), read back as edges,
+    or as the nodes they touch other than 0 and n - 1."""
+    n = fx.n
+    arcs = sorted(pairs)
+    if not fx.directed:
+        arcs += [(b, a) for a, b in sorted(pairs)]
+    if kind == "edge":
+        far = sink_side(n, arcs, 0, n - 1)
+        return sorted((float(u), float(v)) for u, v in arcs if u not in far and v in far)
+    if (0, n - 1) in pairs or (not fx.directed and (n - 1, 0) in pairs):
+        return []
+    aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * u + 1, 2 * v) for u, v in arcs]
+    far = sink_side(2 * n, aux, 1, 2 * (n - 1))
+    cut = {x // 2 for u, v in aux if u not in far and v in far for x in (u, v)}
+    return sorted(float(v) for v in cut - {0, n - 1})
+
+
 def compute(e, fx):
     fn = e["fn"]
     n = fx.n
@@ -91,6 +134,10 @@ def compute(e, fx):
     if fn == "all_pairs_node":
         return [0.0 if u == v else float(local_node(g, pairs, fx.directed, u, v))
                 for u in range(n) for v in range(n)]
+    if fn == "st_edge_cut":
+        return [] if n < 2 else st_cut_networkx(fx, pairs, "edge")
+    if fn == "st_node_cut" and e.get("convention") == "networkx":
+        return [MISSING] if n < 2 else st_cut_networkx(fx, pairs, "node")
     if fn == "k_components":
         # Cohesive blocks (Moody and White): for each k, the blocks of cohesion
         # at least k with more than k nodes that lie in no larger such block.
