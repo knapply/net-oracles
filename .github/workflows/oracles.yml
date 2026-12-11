@@ -46,6 +46,15 @@ on:
       script_max_minutes:
         description: "Minutes after which one oracle script is stopped and reported as FAILED (default 150)"
         default: "150"
+      time_scripts:
+        description: "Timing only: R scripts (comma list of names, e.g. r_rem,r_latentnet) to time instead of running the group"
+        default: ""
+      time_fixtures:
+        description: "Timing only: fixtures to time them on (comma list); one process per script and fixture"
+        default: ""
+      pair_max_seconds:
+        description: "Timing only: seconds after which one entry on one fixture is stopped"
+        default: "150"
       reference:
         description: "reproduce: the release whose reference pack is compared"
         default: "2026.12.2"
@@ -169,8 +178,32 @@ jobs:
         continue-on-error: true
         uses: ./.github/actions/r-lock
 
+      # Timing only: one process per script and fixture, each entry on a fixture under a wall-clock
+      # limit, every entry's seconds printed; nothing is written to the tree.
+      - name: Time scripts
+        if: ${{ github.event.inputs.time_scripts != '' }}
+        env:
+          SCRIPTS: ${{ github.event.inputs.time_scripts }}
+          FIXTURES: ${{ github.event.inputs.time_fixtures }}
+          NETORACLES_PAIR_MAX_SECONDS: ${{ github.event.inputs.pair_max_seconds || '150' }}
+        run: |
+          nproc; free -g | head -n 2
+          cd harness
+          for s in ${SCRIPTS//,/ }; do
+            for f in ${FIXTURES//,/ }; do
+              (
+                d="$RUNNER_TEMP/fx-$f"; mkdir -p "$d"; ln -sfn "$PWD/fixtures/$f" "$d/$f"
+                for o in $(ls golden); do mkdir -p "$RUNNER_TEMP/g-$s-$f/$o"; done
+                NETORACLES_FIXTURES_DIR="$d" NETORACLES_GOLDEN_DIR="$RUNNER_TEMP/g-$s-$f" \
+                  timeout 6000 Rscript "oracles/$s.R" 2>&1 | sed -u "s/^/[$s $f] /"
+              ) &
+            done
+          done
+          wait
+
       - name: Run
         id: run
+        if: ${{ github.event.inputs.time_scripts == '' }}
         continue-on-error: true
         env:
           GROUP: ${{ matrix.group }}
@@ -222,7 +255,7 @@ jobs:
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Result
-        if: ${{ steps.run.outcome != 'success' || (steps.compare.outcome != 'success' && steps.compare.outcome != 'skipped') || steps.rinstall.outcome == 'failure' }}
+        if: ${{ (steps.run.outcome != 'success' && steps.run.outcome != 'skipped') || (steps.compare.outcome != 'success' && steps.compare.outcome != 'skipped') || steps.rinstall.outcome == 'failure' }}
         run: |
           echo "::error title=${{ matrix.group }}::run ${{ steps.run.outcome }}, compare ${{ steps.compare.outcome }}, R install ${{ steps.rinstall.outcome }}"
           exit 1

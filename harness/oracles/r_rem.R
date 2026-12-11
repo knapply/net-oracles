@@ -32,6 +32,7 @@ if (!all(vapply(needed, requireNamespace, logical(1), quietly = TRUE))) {
 root <- normalizePath(".")
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 source(file.path(root, "oracles", "r_lib", "declared.R"))
+source(file.path(root, "oracles", "r_lib", "pair.R"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "rem.yaml"))
 ORACLE <- "remstats"
@@ -184,14 +185,11 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     spec <- manifest[[variant]]
     if (is.null(spec$oracles[[ORACLE]]) || !applies(spec, meta)) next
     eng <- spec$params
-    rows <- tryCatch({
+    rows <- pair_call(sprintf("remstats %s on %s", variant, name), function() {
       if (is.null(ev)) {
         if (eng$fn == "rem_fit") as.list(rep(UNDEFINED, 2 * length(eng$stats))) else list()
       } else if (eng$fn == "rem_statistic") run_statistic(ev, meta$n, eng)
       else run_fit(ev, meta$n, eng)
-    }, error = function(e) {
-      message(sprintf("remstats: %s on %s: %s", variant, name, conditionMessage(e)))
-      NULL
     })
     if (is.null(rows)) { failed <- failed + 1L; next }
     write_rows(name, variant, rows)
