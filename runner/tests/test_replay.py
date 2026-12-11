@@ -70,3 +70,29 @@ class Planted(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Ceiling(unittest.TestCase):
+    def _run(self, n_rows, pin):
+        import os
+        import tempfile
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "unanswerable.json"), "w") as f:
+            json.dump([{"id": f"g/e{i}/t", "kind": "no_golden", "reason": "r"} for i in range(n_rows)], f)
+        with open(os.path.join(d, "pin.toml"), "w") as f:
+            f.write(f"unanswerable_rows = {pin}\n")
+        out = []
+        return replay.ceiling(d, os.path.join(d, "pin.toml"), emit=out.append), out
+
+    def test_a_rise_fails(self):
+        rc, out = self._run(3, 2)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(x.startswith("FAIL ceiling: unanswerable rows rose to 3") for x in out), out)
+
+    def test_a_fall_asks_for_the_pin_to_follow(self):
+        rc, out = self._run(1, 2)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any("fell to 1" in x for x in out), out)
+
+    def test_the_pinned_count_passes(self):
+        self.assertEqual(self._run(2, 2)[0], 0)
