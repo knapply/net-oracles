@@ -167,6 +167,10 @@ girvan_newman_cut3:
         with loops are not comparable; disconnected and trivial networks
         give dendrograms that cannot be cut at 3 groups in one tool or
         the other
+    networkx:
+      call: "the first partition of nx.community.girvan_newman(G) with 3 groups (communities_networkx_oracle.py)"
+      undefined_when: [loops, multi_edges, disconnected, edge_case]
+      undefined_reason: as for igraph
 
 # ---- Label propagation ---------------------------------------------------------
 
@@ -194,6 +198,12 @@ label_prop_fixed_point:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+    networkx:
+      call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1), which stops only at a dominance fixed point"
+      note: >-
+        Exact property: any label propagation that stops ends at a fixed point,
+        so the value is 1; NetworkX's own partition (seed 1) on the simple graph
+        it ran on shows it on another lineage (communities_networkx_oracle.py).
 
 label_prop_fixed_point_retention:
   params: {fn: label_propagation, variant: retention, output: fixed_point}
@@ -206,6 +216,12 @@ label_prop_fixed_point_retention:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+    networkx:
+      call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1) (a node keeps a dominant label: the retention rule)"
+      note: >-
+        Exact property: any label propagation that stops ends at a fixed point,
+        so the value is 1; NetworkX's own partition (seed 1) on the simple graph
+        it ran on shows it on another lineage (communities_networkx_oracle.py).
 
 label_prop_fixed_point_fast:
   params: {fn: label_propagation, variant: fast, output: fixed_point}
@@ -218,6 +234,12 @@ label_prop_fixed_point_fast:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+    networkx:
+      call: "fraction of nodes with a dominant label in fast_label_propagation_communities(simple graph, seed = 1)"
+      note: >-
+        Exact property: any label propagation that stops ends at a fixed point,
+        so the value is 1; NetworkX's own partition (seed 1) on the simple graph
+        it ran on shows it on another lineage (communities_networkx_oracle.py).
 
 label_prop_fixed_point_semisync:
   params: {fn: label_propagation, variant: semi_synchronous, output: fixed_point}
@@ -230,6 +252,12 @@ label_prop_fixed_point_semisync:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+    networkx:
+      call: "fraction of nodes with a dominant label in label_propagation_communities(simple graph)"
+      note: >-
+        Exact property: any label propagation that stops ends at a fixed point,
+        so the value is 1; NetworkX's own partition (seed 1) on the simple graph
+        it ran on shows it on another lineage (communities_networkx_oracle.py).
 
 label_prop_fixed_point_weighted:
   params: {fn: label_propagation, variant: dominance, weighted: true, output: fixed_point}
@@ -243,6 +271,12 @@ label_prop_fixed_point_weighted:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+    networkx:
+      call: "fraction of nodes with a dominant label by total weight in asyn_lpa_communities(simple graph, weight = 'weight', seed = 1), parallel weights added"
+      note: >-
+        Exact property: any label propagation that stops ends at a fixed point,
+        so the value is 1; NetworkX's own partition (seed 1) on the simple graph
+        it ran on shows it on another lineage (communities_networkx_oracle.py).
 
 # Mean modularity over seeds 1 to 100 of each tool's own partitions.
 # Label propagation varies a great deal from run to run (on networks
@@ -300,6 +334,17 @@ map_equation:
   oracles:
     definition:
       call: "two-level map equation of the partition floor(3 v / n), visit rates in closed form or by solving the PageRank system (tau = 0.15)"
+    infomap:
+      call: "Infomap(two_level = True, no_infomap = True; directed: recorded_teleportation = True, teleportation_probability = 0.15, to_nodes = True).run(initial_partition = floor(3 v / n)): Infomap's codelength of the fixed partition (infomap_oracle.py)"
+      differs_on: [multi_loops_und, single_node]
+      reason: >-
+        Infomap counts an undirected self-link once in its node's flow and in
+        the total, the definition (as the candidate) twice, the loop's
+        contribution to the degree (5.4573 against 5.3399 bits on
+        multi_loops_und; counting it once reproduces Infomap's value
+        exactly); a single node without links has no random walk, which the
+        definition reports as -1 and Infomap as a codelength of 0. On
+        directed networks Infomap counts self-links as the definition does.
 
 map_equation_weighted:
   params: {fn: map_equation, weighted: true}
@@ -309,6 +354,8 @@ map_equation_weighted:
   oracles:
     definition:
       call: "weighted two-level map equation of the partition floor(3 v / n)"
+    infomap:
+      call: "as map_equation with link weights (infomap_oracle.py)"
 
 infomap_codelength:
   params: {fn: infomap, trials: 10, seed: 1}
@@ -476,6 +523,14 @@ leiden_cpm_quality:
   oracles:
     igraph:
       call: "mean over set.seed(1..20) of the CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of cluster_leiden(g, objective_function = 'CPM', resolution = 0.1, n_iterations = -1, weights = NA)"
+    networkx:
+      call: "mean over seeds 1..20 of the same CPM quality of leiden_communities(simple graph, metric = 'cpm', resolution = 0.1, seed = s) (communities_networkx_oracle.py); NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2, igraph's objective at the same gamma"
+      tolerance: {rel: 0, abs: 0.04}
+      note: >-
+        NetworkX's Leiden stops at lower quality than igraph's (n_iterations =
+        -1) on some networks: the largest gap on the corpus is 0.035
+        (twomode_random), so its own tolerance is 0.04, which asserts only
+        that neither is meaningfully better (as for leiden_quality).
 
 # ---- Spinglass ------------------------------------------------------------------
 
@@ -581,6 +636,8 @@ fluid_groups:
   oracles:
     definition:
       call: "k = 3 groups on connected networks of at least 3 nodes (no community can vanish); -1 where the method does not apply"
+    networkx:
+      call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); -1 where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
 
 fluid_quality:
   params: {fn: fluid_communities, k: 3, output: quality, seeds: 20}
