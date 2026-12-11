@@ -525,6 +525,497 @@ def colliders(fx, v_structures):
     return sorted(out)
 
 
+
+# ------------------------------------------------- NetworkX's documented search order
+#
+# The entries below report the cycle NetworkX's find_cycle finds, in its order. The
+# procedure is restated here from its documentation, without calling NetworkX: a graph
+# built by adding nodes 0..n - 1 and then the edges in file order keeps each node's
+# neighbours in first-insertion order (parallel edges of a multigraph keyed in file
+# order under that neighbour); edge_dfs walks edges depth first from each start node in
+# node order, taking each edge once (an undirected edge is one edge whichever end it is
+# seen from), the out-edges of a node before its in-edges when orientation is ignored;
+# find_cycle keeps the path of the current walk, drops edges on backtracking, stops at
+# the first edge whose head is on the path, and returns the edges from that head on.
+
+FORWARD, REVERSE = "forward", "reverse"
+
+
+class InsertionGraph:
+    """Adjacency of a graph built by adding nodes 0..n - 1, then edges in order."""
+
+    def __init__(self, n, edges, directed, keys=None):
+        self.n, self.directed, self.multi = n, directed, keys is not None
+        self.succ = [dict() for _ in range(n)]
+        self.pred = [dict() for _ in range(n)] if directed else self.succ
+        for i, (a, b) in enumerate(edges):
+            k = keys[i] if keys is not None else None
+            self.succ[a].setdefault(b, []).append(k)
+            if directed:
+                self.pred[b].setdefault(a, []).append(k)
+            elif a != b:
+                self.succ[b].setdefault(a, []).append(k)
+
+    def _out(self, node, table, rev):
+        for nbr, ks in table[node].items():
+            for k in (ks if self.multi else ks[:1]):
+                a, b = (nbr, node) if rev else (node, nbr)
+                yield (a, b, k) if self.multi else (a, b)
+
+    def out_edges(self, node):
+        return self._out(node, self.succ, False)
+
+    def in_edges(self, node):
+        return self._out(node, self.pred, True)
+
+
+def edge_dfs_order(g, sources, orientation):
+    """Edges in edge_dfs order; orientation None or 'original', 'reverse', 'ignore'."""
+    def edges_from(node):
+        if orientation is None:
+            yield from g.out_edges(node)
+        elif not g.directed or orientation == "original":
+            for e in g.out_edges(node):
+                yield e + (FORWARD,)
+        elif orientation == "reverse":
+            for e in g.in_edges(node):
+                yield e + (REVERSE,)
+        else:
+            for e in g.out_edges(node):
+                yield e + (FORWARD,)
+            for e in g.in_edges(node):
+                yield e + (REVERSE,)
+
+    def ident(e):
+        if g.directed:
+            return e[:-1] if orientation is not None else e
+        return (frozenset(e[:2]),) + e[2:]
+    check_reverse = g.directed and orientation in ("reverse", "ignore")
+    seen_edges, seen_nodes, iters = set(), set(), {}
+    for start in sources:
+        stack = [start]
+        while stack:
+            cur = stack[-1]
+            if cur not in seen_nodes:
+                iters[cur] = edges_from(cur)
+                seen_nodes.add(cur)
+            e = next(iters[cur], None)
+            if e is None:
+                stack.pop()
+                continue
+            if ident(e) in seen_edges:
+                continue
+            seen_edges.add(ident(e))
+            stack.append(e[0] if check_reverse and e[-1] == REVERSE else e[1])
+            yield e
+
+
+def find_cycle_edges(g, source, orientation):
+    """The edges find_cycle returns, or None when it finds no cycle."""
+    def tail_head(e):
+        if g.directed and orientation == "reverse":
+            return e[1], e[0]
+        if g.directed and orientation == "ignore" and e[-1] == REVERSE:
+            return e[1], e[0]
+        return e[0], e[1]
+    explored = set()
+    starts = range(g.n) if source is None else [source]
+    for start in starts:
+        if start in explored:
+            continue
+        path, seen, active, prev = [], {start}, {start}, None
+        for e in edge_dfs_order(g, [start], orientation):
+            tail, head = tail_head(e)
+            if head in explored:
+                continue
+            if prev is not None and tail != prev:
+                # backtracking: drop edges until the path ends at this tail
+                while True:
+                    if not path:
+                        active = {tail}
+                        break
+                    active.remove(tail_head(path.pop())[1])
+                    if path and tail_head(path[-1])[1] == tail:
+                        break
+            path.append(e)
+            if head in active:
+                i = next((i for i, x in enumerate(path) if tail_head(x)[0] == head), len(path) - 1)
+                return path[i:]
+            seen.add(head)
+            active.add(head)
+            prev = head
+        explored |= seen
+    return None
+
+
+
+def nx_cycle_basis(g):
+    """The cycles nx.cycle_basis reports, restated from its documentation (Paton 1969):
+    components are rooted at the last node not yet reached (the node set is consumed from
+    its end); a depth-first walk over the spanning tree takes the latest node first and its
+    neighbours in insertion order; a neighbour already in the tree closes the cycle through
+    the tree path, a self-loop is a cycle of one node."""
+    remaining = list(range(g.n))
+    cycles = []
+    while remaining:
+        root = remaining[-1]
+        stack, pred, used = [root], {root: root}, {root: set()}
+        while stack:
+            z = stack.pop()
+            for nbr in g.succ[z]:
+                if nbr not in used:
+                    pred[nbr] = z
+                    stack.append(nbr)
+                    used[nbr] = {z}
+                elif nbr == z:
+                    cycles.append([z])
+                elif nbr not in used[z]:
+                    pn = used[nbr]
+                    cycle = [nbr, z]
+                    p = pred[z]
+                    while p not in pn:
+                        cycle.append(p)
+                        p = pred[p]
+                    cycle.append(p)
+                    cycles.append(cycle)
+                    used[nbr].add(z)
+        reached = set(pred)
+        remaining = [v for v in remaining if v not in reached]
+    return cycles
+
+
+
+def colliders_order(fx, v_structures):
+    """nx.dag.colliders (v_structures: nx.dag.v_structures) in NetworkX's order: nodes in
+    order, then every pair of the node's parents in the order their arcs were added."""
+    s = D.simple_graph(fx)
+    parents = D.rows(s, 2)
+    arcs = set(zip(s.src, s.tgt))
+    out = []
+    for c in range(s.n):
+        for a, b in itertools.combinations(parents[c], 2):
+            if v_structures and ((a, b) in arcs or (b, a) in arcs):
+                continue
+            out.append((a, c, b))
+    return out
+
+
+def tree_lca_order(fx):
+    """Tarjan's offline lowest common ancestors in nx.tree_all_pairs_lowest_common_ancestor's
+    order: nodes in depth-first postorder from the root 0 (children in the order their arcs were
+    added); at each node, every node already finished, in node order, paired with it (that node
+    first), with their lowest common ancestor."""
+    t = D.tree_fixture(fx, directed=True)
+    children = D.rows(t)
+    parent = {b: a for a, b in zip(t.src, t.tgt)}
+
+    def chain(v):
+        out = [v]
+        while out[-1] in parent:
+            out.append(parent[out[-1]])
+        return out
+    post, stack = [], [(0, iter(children[0]))] if t.n else []
+    while stack:
+        v, it = stack[-1]
+        w = next(it, None)
+        if w is None:
+            stack.pop()
+            post.append(v)
+        else:
+            stack.append((w, iter(children[w])))
+    done, out = set(), []
+    for node in post:
+        done.add(node)
+        anc = set(chain(node))
+        for v in range(t.n):
+            if v in done:
+                out.append((v, node, next(x for x in chain(v) if x in anc)))
+    return out
+
+
+def from_prufer_order(fx):
+    """Each node's neighbours in the tree decoded from the Pruefer sequence, in the order
+    the decoding adds the edges: the smallest leaf joined to each label in turn, then the last
+    two nodes joined."""
+    k, _ = D.bfs_tree(fx)
+    if k < 3:
+        return []
+    seq = D.prufer_sequence(k)
+    degree = [1] * k
+    for v in seq:
+        degree[v] += 1
+    nbrs = [[] for _ in range(k)]
+    for v in seq:
+        leaf = min(u for u in range(k) if degree[u] == 1)
+        nbrs[leaf].append(v)
+        nbrs[v].append(leaf)
+        degree[leaf] -= 1
+        degree[v] -= 1
+    a, b = [u for u in range(k) if degree[u] == 1]
+    nbrs[a].append(b)
+    nbrs[b].append(a)
+    return [tuple(r) for r in nbrs]
+
+
+def contracted_order(fx, self_loops):
+    """The edges of nx.contracted_nodes(G, 0, n - 1) in NetworkX's order: the graph without
+    node n - 1 keeps its insertion order; the edges of n - 1 (in-arcs before out-arcs when
+    directed, each in insertion order) are renamed to 0 and added when the pair is new (the
+    edge between 0 and n - 1 becomes a loop at 0 only with self_loops); edges are then listed
+    node by node, each node's neighbours in insertion order, an undirected edge once."""
+    s = D.simple_graph(fx, loops=True)
+    if s.n < 2:
+        return []
+    u, v = 0, s.n - 1
+    succ = [dict.fromkeys(r) for r in D.rows(s)]
+    pred = [dict.fromkeys(r) for r in D.rows(s, 2)] if s.directed else succ
+    if s.directed:
+        remap = [(p, v) for p in pred[v]] + [(v, c) for c in succ[v]]
+    else:
+        remap = [(v, c) for c in succ[v]]
+    hs = [dict(r) for r in succ[:v]]
+    for r in hs:
+        r.pop(v, None)
+    for w0, x0 in remap:
+        w, x = (u if w0 == v else w0), (u if x0 == v else x0)
+        if {w0, x0} == {u, v} and not self_loops:
+            continue
+        if x not in hs[w]:
+            hs[w][x] = None
+            if not s.directed:
+                hs[x][w] = None
+    out, seen = [], set()
+    for a in range(v):
+        for b in hs[a]:
+            if s.directed or b not in seen:
+                out.append((a, b))
+        seen.add(a)
+    return out
+
+
+def fw_tree_pred(fx, negative):
+    """The predecessor entries of nx.floyd_warshall_tree, sorted: Floyd-Warshall in the
+    tree form of Brodnik, Grgurovic and Pozar (2018), restated from NetworkX's documentation:
+    for each intermediate node w in node order, the shortest-path tree out of w is walked in
+    depth-first order (children in the order they entered w's table, last first) and a subtree
+    is skipped when going through w does not shorten the path to its root; a strictly shorter
+    path through w takes w's predecessor."""
+    s = D.fw_graph(fx, negative)
+    n = s.n
+    inf = float("inf")
+    w_of = {}
+    for a, b, w in zip(s.src, s.tgt, s.weights):
+        w_of[(a, b)] = w
+    succ = D.rows(s)
+    dist = [dict() for _ in range(n)]
+    pred = [dict() for _ in range(n)]
+    for a in range(n):
+        for b in succ[a]:
+            dist[a][b] = w_of[(a, b)]
+            pred[a][b] = a
+        dist[a][a] = 0.0
+    for w in range(n):
+        out_w = {p: [] for p in range(n)}
+        for x, p in pred[w].items():
+            if x != w:
+                out_w[p].append(x)
+        stack, nxt, skip, node = [w], {}, {}, None
+        while stack:
+            cur = stack.pop()
+            nxt[node] = cur
+            if stack:
+                skip[cur] = stack[-1]
+            stack.extend(out_w[cur])
+            node = cur
+        for a in range(n):
+            if a == w or dist[a].get(w, inf) == inf:
+                continue
+            daw = dist[a][w]
+            x = nxt.get(w)
+            while x is not None:
+                via = daw + dist[w].get(x, inf)
+                if dist[a].get(x, inf) > via:
+                    dist[a][x] = via
+                    pred[a][x] = pred[w][x]
+                    x = nxt.get(x)
+                else:
+                    x = skip.get(x)
+    return sorted((a, b, p) for a in range(n) for b, p in pred[a].items())
+
+
+
+def recursive_cycles_order(fx):
+    """nx.recursive_simple_cycles in its order and rotation: self-loops first, in node
+    order; then Johnson's (1975) search: for each start s in node order, the strongly
+    connected component holding the smallest node among the nodes from s on; when it has more
+    than one node, its smallest node is the start of a blocked depth-first search over
+    successors in insertion order, each closed path recorded from that start."""
+    if not D.small(fx):
+        return []
+    s = D.simple_graph(fx, loops=True)
+    succ = D.rows(s)
+    result = [[v] for v in range(s.n) if v in succ[v]]
+    succ = [[w for w in r if w != v] for v, r in enumerate(succ)]
+
+    def scc_of_least(nodes):
+        """The strongly connected component of the least node within `nodes`."""
+        least = min(nodes)
+        fwd, stack = {least}, [least]
+        while stack:
+            for w in succ[stack.pop()]:
+                if w in nodes and w not in fwd:
+                    fwd.add(w)
+                    stack.append(w)
+        back, stack = {least}, [least]
+        while stack:
+            x = stack.pop()
+            for y in nodes:
+                if x in succ[y] and y not in back:
+                    back.add(y)
+                    stack.append(y)
+        return fwd & back
+    path, blocked, B = [], {}, {}
+
+    def unblock(v):
+        if blocked.get(v):
+            blocked[v] = False
+            while B[v]:
+                unblock(B[v].pop())
+
+    def circuit(v, start, comp):
+        closed = False
+        path.append(v)
+        blocked[v] = True
+        for w in (w for w in succ[v] if w in comp):
+            if w == start:
+                result.append(path[:])
+                closed = True
+            elif not blocked.get(w) and circuit(w, start, comp):
+                closed = True
+        if closed:
+            unblock(v)
+        else:
+            for w in (w for w in succ[v] if w in comp):
+                if v not in B.setdefault(w, []):
+                    B[w].append(v)
+        path.pop()
+        return closed
+    for start in range(s.n):
+        comp = scc_of_least(set(range(start, s.n)))
+        if len(comp) > 1:
+            first = min(comp)
+            for v in comp:
+                blocked[v] = False
+                B[v] = []
+            circuit(first, first, comp)
+    return [tuple(c) for c in result]
+
+
+def topological_sorts_order(fx, limit):
+    """The first `limit` orders of nx.all_topological_sorts, in its sequence: the
+    algorithm of Knuth and Szwarcfiter (1974) as NetworkX documents it, with the nodes free at
+    the start in node order and the nodes freed by a choice appended in arc order."""
+    from collections import deque
+    s = D.sort_graph(fx)
+    if s is None:
+        return []
+    succ = D.rows(s)
+    count = [0] * s.n
+    for b in s.tgt:
+        count[b] += 1
+    free = deque(v for v in range(s.n) if count[v] == 0)
+    bases, current, out = [], [], []
+    while True:
+        if len(current) == s.n:
+            out.append(tuple(current))
+            if len(out) == limit:
+                return out
+            while current:
+                q = current.pop()
+                for j in succ[q]:
+                    count[j] += 1
+                while free and count[free[-1]] > 0:
+                    free.pop()
+                free.appendleft(q)
+                if free[-1] == bases[-1]:
+                    bases.pop()
+                else:
+                    break
+        else:
+            q = free.pop()
+            for j in succ[q]:
+                count[j] -= 1
+                if count[j] == 0:
+                    free.append(j)
+            current.append(q)
+            if len(bases) < len(current):
+                bases.append(q)
+        if not bases:
+            return out
+
+
+def euler_circuit_order(fx):
+    """nx.eulerian_circuit(M, source = 0, keys = True) in its order, restated: Hierholzer's
+    walk on the multigraph of every edge doubled (undirected) or given its reverse (directed),
+    each parallel copy keyed 0, 1, ... in insertion order; a directed graph is walked reversed
+    (its arcs re-added in edge order); at each node the first remaining edge (first neighbour,
+    lowest key) is taken and removed, and a step is reported when the walk backs out of a
+    node with no edge left."""
+    e = D.eulerian(fx)
+    adj = [dict() for _ in range(e.n)]
+    for a, b in zip(e.src, e.tgt):
+        k = 0
+        while k in adj[a].get(b, []):
+            k += 1
+        adj[a].setdefault(b, []).append(k)
+        if not e.directed and a != b:
+            adj[b].setdefault(a, []).append(k)
+    if e.directed:
+        rev = [dict() for _ in range(e.n)]
+        for a in range(e.n):
+            for b, ks in adj[a].items():
+                for k in ks:
+                    rev[b].setdefault(a, []).append(k)
+        adj = rev
+    stack, last_v, last_k, out = [(0, None)], None, None, []
+    while stack:
+        v, k = stack[-1]
+        if not adj[v]:
+            if last_v is not None:
+                out.append((last_v, v, last_k))
+            last_v, last_k = v, k
+            stack.pop()
+        else:
+            w = next(iter(adj[v]))
+            kw = adj[v][w][0]
+            stack.append((w, kw))
+            adj[v][w].remove(kw)
+            if not adj[v][w]:
+                del adj[v][w]
+            if not e.directed and w != v:
+                adj[w][v].remove(kw)
+                if not adj[w][v]:
+                    del adj[w][v]
+    return out
+
+
+ORIENT = {"none": None, "original": "original", "reverse": "reverse", "ignore": "ignore"}
+
+
+def find_cycle(fx, orientation, source):
+    """The cycle nx.find_cycle reports on the simple graph with loops, in its order: (u, v) per
+    edge, with a third value 1 for an arc travelled against its direction when directed with
+    orientation reverse or ignore; [(-1, -1)] when there is none."""
+    s = D.simple_graph(fx, loops=True)
+    g = InsertionGraph(s.n, list(zip(s.src, s.tgt)), s.directed)
+    found = find_cycle_edges(g, None if source < 0 else s.n // 2, ORIENT[orientation])
+    if found is None:
+        return [(-1, -1)]
+    if s.directed and orientation in ("reverse", "ignore"):
+        return [(e[0], e[1], int(e[-1] == REVERSE)) for e in found]
+    return [(e[0], e[1]) for e in found]
+
+
 def compute(spec, fx):
     fn = spec["fn"]
     if fn == "nxs_forest_counts":
@@ -536,9 +1027,9 @@ def compute(spec, fx):
     if fn == "nxs_prufer":
         return prufer(fx)
     if fn == "nxs_from_prufer":
-        return from_prufer(fx)
+        return from_prufer_order(fx) if spec.get("ordered", True) else from_prufer(fx)
     if fn == "nxs_tree_lca":
-        return tree_lca(fx)
+        return tree_lca_order(fx) if spec.get("ordered", True) else tree_lca(fx)
     if fn == "nxs_greedy_branching":
         return greedy_branching(fx, spec["kind"])
     if fn == "nxs_is_simple_path":
@@ -546,12 +1037,21 @@ def compute(spec, fx):
     if fn == "nxs_cd_index":
         return cd_index(fx, spec["delta"], spec.get("weighted", False))
     if fn == "nxs_recursive_cycles":
-        return recursive_cycles(fx, spec.get("ordered", True))
+        if spec.get("ordered", True):
+            return recursive_cycles_order(fx)
+        return recursive_cycles(fx, False)
     if fn == "nxs_cycle_basis_check":
         return cycle_basis_check(fx)
+    if fn == "nxs_cycle_basis":
+        s = D.simple_graph(fx)
+        return [tuple(c) for c in nx_cycle_basis(InsertionGraph(s.n, list(zip(s.src, s.tgt)), False))]
+    if fn == "nxs_find_cycle":
+        return find_cycle(fx, spec.get("orientation_name", "none"), spec.get("source", -1))
     if fn == "nxs_find_cycle_check":
         return find_cycle_check(fx, spec.get("orientation_name", "none"), spec.get("source", -1))
     if fn == "nxs_contracted_nodes":
+        if spec.get("order") == "networkx":
+            return contracted_order(fx, spec["self_loops"])
         return contracted(fx, spec["self_loops"], spec.get("ordered", True))
     if fn == "nxs_cd_index":
         return cd_index(fx, spec["delta"], spec.get("weighted", False))
@@ -560,6 +1060,8 @@ def compute(spec, fx):
     if fn == "nxs_degree_sequence_test":
         return graphical(fx, spec["test"])
     if fn == "nxs_fw_tree":
+        if spec["part"] == "pred":
+            return fw_tree_pred(fx, spec.get("negative", False))
         return fw_tree(fx, spec.get("negative", False), spec["part"])
     if fn == "nxs_fw_tree_valid":
         return fw_tree(fx, spec.get("negative", False), "valid")
@@ -568,9 +1070,15 @@ def compute(spec, fx):
     if fn == "nxs_dag_reachability":
         return dag_reachability(fx)
     if fn == "nxs_topological_sorts":
+        if spec.get("ordered", True):
+            return topological_sorts_order(fx, spec.get("limit", 2000))
         return topological_sorts(fx)
     if fn == "nxs_colliders":
+        if spec.get("ordered", True):
+            return colliders_order(fx, spec.get("v_structures", False))
         return colliders(fx, spec.get("v_structures", False))
+    if fn == "nxs_euler_circuit":
+        return euler_circuit_order(fx)
     if fn == "nxs_euler_valid":
         e = D.eulerian(fx)
         uf = UnionFind(e.n)

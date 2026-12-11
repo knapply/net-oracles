@@ -63,6 +63,8 @@ nxs_from_prufer:
   oracles:
     networkx:
       call: "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges"
+    definition:
+      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes) (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_from_prufer_edges:
   params: {fn: nxs_from_prufer, ordered: false}
@@ -81,6 +83,8 @@ nxs_tree_lca:
   oracles:
     networkx:
       call: "[(u, v, a) for (u, v), a in nx.tree_all_pairs_lowest_common_ancestor(T, root = 0)], in its order"
+    definition:
+      call: "Tarjan's offline order restated: nodes in depth-first postorder from the root (children in insertion order); at each, every finished node in node order paired with it, with the deepest common ancestor of their root paths (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_tree_lca_set:
   params: {fn: nxs_tree_lca, ordered: false}
@@ -140,6 +144,8 @@ nxs_recursive_cycles:
   oracles:
     networkx:
       call: "list(nx.recursive_simple_cycles(D)) on the simple digraph with loops, in its order and rotation"
+    definition:
+      call: "self-loops in node order, then Johnson's blocked search from the least node of the strongly connected component of the least node from each start on, successors in insertion order (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_recursive_cycles_set:
   params: {fn: nxs_recursive_cycles, ordered: false}
@@ -159,6 +165,8 @@ nxs_cycle_basis:
   oracles:
     networkx:
       call: "nx.cycle_basis(G) on the simple graph, in its order"
+    definition:
+      call: "Paton's spanning-tree search restated: components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, each non-tree edge closing a cycle through the tree path (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_cycle_basis_check:
   params: {fn: nxs_cycle_basis_check}
@@ -177,6 +185,8 @@ nxs_find_cycle_none:
   oracles:
     networkx:
       call: "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; (-1, -1) if none)"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_none_source:
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: none, source: 0}
@@ -185,6 +195,8 @@ nxs_find_cycle_none_source:
   oracles:
     networkx:
       call: "nx.find_cycle(G, source = n // 2)"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_original:
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: original, source: -1}
@@ -193,6 +205,8 @@ nxs_find_cycle_original:
   oracles:
     networkx:
       call: "nx.find_cycle(D, orientation = 'original')"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_reverse:
   params: {fn: nxs_find_cycle, orientation: 1, orientation_name: reverse, source: -1}
@@ -201,6 +215,8 @@ nxs_find_cycle_reverse:
   oracles:
     networkx:
       call: "nx.find_cycle(D, orientation = 'reverse'), with 1 for an edge reported 'reverse'"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_reverse_source:
   params: {fn: nxs_find_cycle, orientation: 1, orientation_name: reverse, source: 0}
@@ -209,6 +225,8 @@ nxs_find_cycle_reverse_source:
   oracles:
     networkx:
       call: "nx.find_cycle(D, source = n // 2, orientation = 'reverse')"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_ignore:
   params: {fn: nxs_find_cycle, orientation: 2, orientation_name: ignore, source: -1}
@@ -217,6 +235,8 @@ nxs_find_cycle_ignore:
   oracles:
     networkx:
       call: "nx.find_cycle(D, orientation = 'ignore'), with 1 for an edge reported 'reverse'"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_ignore_source:
   params: {fn: nxs_find_cycle, orientation: 2, orientation_name: ignore, source: 0}
@@ -225,6 +245,8 @@ nxs_find_cycle_ignore_source:
   oracles:
     networkx:
       call: "nx.find_cycle(D, source = n // 2, orientation = 'ignore')"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_check_none:
   params: {fn: nxs_find_cycle_check, orientation: 0, orientation_name: none, source: -1}
@@ -358,6 +380,8 @@ nxs_contracted_loops_order:
   oracles:
     networkx:
       call: "list(nx.contracted_nodes(G, 0, n - 1, self_loops = True).edges()), in its order"
+    definition:
+      call: "contracted_nodes restated: the graph without n - 1 in insertion order, its edges (in-arcs, then out-arcs) renamed to 0 and added when new, listed node by node (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_contracted_noloops_order:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: true, order: networkx}
@@ -366,6 +390,8 @@ nxs_contracted_noloops_order:
   oracles:
     networkx:
       call: "list(nx.contracted_nodes(G, 0, n - 1, self_loops = False).edges()), in its order"
+    definition:
+      call: "as nxs_contracted_loops_order, the edge between 0 and n - 1 dropped (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_cd_index_delta1:
   params: {fn: nxs_cd_index, delta: 1}
@@ -538,6 +564,8 @@ nxs_fw_tree_pred:
   oracles:
     networkx:
       call: "nx.floyd_warshall_tree(G): predecessor entries, sorted"
+    definition:
+      call: "the tree form of Floyd-Warshall (Brodnik, Grgurovic and Pozar 2018) restated in NetworkX's orders: intermediate nodes in node order, each one's shortest-path tree walked depth first, a subtree skipped when the intermediate node does not shorten its root; strict improvements take its predecessor (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_fw_tree_valid:
   params: {fn: nxs_fw_tree_valid, negative: false}
@@ -576,6 +604,8 @@ nxs_fw_tree_pred_negative:
   oracles:
     networkx:
       call: "nx.floyd_warshall_tree(DAG): predecessor entries, sorted"
+    definition:
+      call: "as nxs_fw_tree_pred on the DAG with negative lengths (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_fw_tree_valid_negative:
   params: {fn: nxs_fw_tree_valid, negative: true}
@@ -619,6 +649,8 @@ nxs_topological_sorts:
   oracles:
     networkx:
       call: "first 2000 of nx.all_topological_sorts(DAG), in its order"
+    definition:
+      call: "the Knuth-Szwarcfiter enumeration restated with NetworkX's deque: free nodes at the start in node order, freed nodes appended in arc order, the last taken first (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_topological_sorts_set:
   params: {fn: nxs_topological_sorts, limit: 5000, ordered: false}
@@ -642,6 +674,8 @@ nxs_colliders_order:
   oracles:
     networkx:
       call: "list(nx.dag.colliders(D)), in its order"
+    definition:
+      call: "nodes in order, then each pair of the node's parents in the order their arcs were added (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_colliders_set:
   params: {fn: nxs_colliders, v_structures: false, ordered: false}
@@ -661,6 +695,8 @@ nxs_v_structures_order:
   oracles:
     networkx:
       call: "list(nx.dag.v_structures(D)), in its order"
+    definition:
+      call: "as nxs_colliders_order, pairs of adjacent parents left out (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_v_structures_set:
   params: {fn: nxs_colliders, v_structures: true, ordered: false}
@@ -687,6 +723,10 @@ nxs_euler_circuit:
       call: "list(nx.eulerian_circuit(G, source = 0, keys = True))"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
       undefined_reason: NetworkX refuses a graph that is not connected (or has no node)
+    definition:
+      call: "Hierholzer's walk restated: the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
+      undefined_reason: the doubled graph is not connected (or has no node), so no circuit from node 0 uses every edge
 
 nxs_euler_valid:
   params: {fn: nxs_euler_valid}
