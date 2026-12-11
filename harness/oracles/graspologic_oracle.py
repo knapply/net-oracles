@@ -10,6 +10,7 @@ where they match a manifest entry.
 
 from __future__ import annotations
 
+import sys
 import importlib.metadata
 
 import networkx as nx
@@ -17,9 +18,11 @@ import numpy as np
 from graspologic.partition import modularity
 from graspologic.utils import to_laplacian
 
-from tool_common import adjacency, node_rule, run, weights
+from tool_common import adjacency, cell_of, node_rule, weights
+import unit  # noqa: E402
 
 ORACLE = "graspologic"
+AREA = None
 
 
 def compute(variant: str, spec: dict, fx):
@@ -49,7 +52,13 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return (f"graspologic {importlib.metadata.version('graspologic')} "
+            f"(graspologic-native {importlib.metadata.version('graspologic-native')})")
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"graspologic {importlib.metadata.version('graspologic')} "
-                f"(graspologic-native {importlib.metadata.version('graspologic-native')})",
-        compute)
+    sys.exit(unit.main(__name__))

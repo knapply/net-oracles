@@ -28,10 +28,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "paths"
 MAX_NODES = 80
 MAX_NODES_ENUMERATION = 10
 INFINITE = -1e9
@@ -192,24 +193,21 @@ def compute(spec, fx):
     raise ValueError(f"no definition oracle for {fn}")
 
 
-def main() -> int:
-    manifest = load_area("paths")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if spec["params"]["fn"] == "paths_k_shortest" and fx.n > MAX_NODES_ENUMERATION:
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (paths): wrote {count} golden files")
-    return 0
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n > MAX_NODES:
+        return None
+    if spec["params"]["fn"] == "paths_k_shortest" and fx.n > MAX_NODES_ENUMERATION:
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

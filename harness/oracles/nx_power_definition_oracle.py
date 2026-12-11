@@ -15,10 +15,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "nx_power"
 
 
 def matrix(fx, weighted, collapse=False):
@@ -133,21 +134,19 @@ FUNCS = {"nxp_eigenvector": eigenvector, "nxp_katz": katz, "nxp_pagerank": pager
          "nxp_hits": hits, "nxp_google": google}
 
 
-def main() -> None:
-    spec = load_area("nx_power")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n == 0:
-            continue
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            write_values(ORACLE, name, variant, FUNCS[v["params"]["fn"]](fx, v["params"]))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (nx_power): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    if fx.n == 0:
+        return None
+    return FUNCS[v["params"]["fn"]](fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

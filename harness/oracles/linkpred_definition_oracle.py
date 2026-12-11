@@ -15,10 +15,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "linkpred"
 MAX_NODES = 80
 INF = None
 
@@ -88,25 +89,27 @@ def compute(fx, e, a, dist):
     return out
 
 
-def main() -> None:
-    spec = load_area("linkpred")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
+def _rows(values):
+    return values
+
+
+_SHARED = {}
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    if fx.n > MAX_NODES:
+        return None
+    if fx.name not in _SHARED:      # one fixture at a time: its adjacency and hop distances
+        _SHARED.clear()
         a = adjacency(fx)
-        dist = hops(a)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            values = compute(fx, v["params"], a, dist)
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (linkpred): wrote {count} golden files")
+        _SHARED[fx.name] = (a, hops(a))
+    a, dist = _SHARED[fx.name]
+    return compute(fx, v["params"], a, dist)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

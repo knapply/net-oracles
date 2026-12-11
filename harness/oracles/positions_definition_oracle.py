@@ -34,10 +34,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (GOLDEN, applies, fixture_names, load_fixture, load_manifest,
-                    write_values)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = None
 MAX_NODES = 80
 NEAR_ZERO = 1e-6
 STALL = 1e-12
@@ -283,43 +284,28 @@ def _concor(fx, depth: int, weighted: bool, tol: float, max_iter: int, rng) -> l
     return [float(m) for m in member]
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    skipped = []
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, spec in manifest.items():
-            e = spec["params"]
-            if e["fn"] not in FUNCTIONS:
-                continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            fn = e["fn"]
-            if fn in ("constraint", "effective_size", "efficiency"):
-                values = holes(fx, e["weighted"], fn)
-            elif fn == "brokerage":
-                values = brokerage(fx, e["groups"])
-            elif fn == "structural_equivalence":
-                values = structural_equivalence(fx, e["method"], e.get("weighted", False))
-            else:
-                values = concor(fx, e["depth"], e.get("weighted", False),
-                                e.get("tolerance", 1e-7), e.get("max_iter", 100))
-            if values is None:
-                skipped.append(f"{variant} on {name}")
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    version = GOLDEN / ORACLE / "VERSION"
-    if not version.exists():
-        version.parent.mkdir(parents=True, exist_ok=True)
-        version.write_text("definition (direct evaluation, exact arithmetic)\n", newline="")
-    print(f"definition (positions): wrote {count} golden files")
-    if skipped:
-        print("   numerically fragile CONCOR splits, no golden written: " + ", ".join(skipped))
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.n > MAX_NODES:
+        return None
+    e = spec["params"]
+    if e["fn"] not in FUNCTIONS:
+        return None
+    fn = e["fn"]
+    if fn in ("constraint", "effective_size", "efficiency"):
+        values = holes(fx, e["weighted"], fn)
+    elif fn == "brokerage":
+        values = brokerage(fx, e["groups"])
+    elif fn == "structural_equivalence":
+        values = structural_equivalence(fx, e["method"], e.get("weighted", False))
+    else:
+        values = concor(fx, e["depth"], e.get("weighted", False),
+                        e.get("tolerance", 1e-7), e.get("max_iter", 100))
+    return values
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

@@ -197,23 +197,18 @@ def prepare(refs_dir, out, emit=print):
     cand = candmod.load(out)
     b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
     picks, info, bad, _answers = choose(b)
-    # a row declared undefined whose golden differs from the answer replayed needs a reason, as it
-    # would from any candidate (expect/reasons.toml); a row with no declaration cannot be excused
+    # a row declared undefined whose golden differs from the answer replayed is explained by the
+    # manifest's undefined_reason, as it is for any candidate (no expect/reasons.toml is written; a
+    # declaration with no reason would fail the row as unexplained); a row with no declaration
+    # cannot be excused
     reasons = [x for x in bad if b.meta[x["id"]]["decl"] == "undefined"]
     bad = [x for x in bad if b.meta[x["id"]]["decl"] != "undefined"]
     os.makedirs(os.path.join(out, "expect"), exist_ok=True)
-    with open(os.path.join(out, "expect", "reasons.toml"), "w") as f:
-        f.write("# Rows declared undefined whose golden differs from the golden the replay answers with\n"
-                "# (runner/replay.py prepare; regenerated with the picks).\n")
-        for x in reasons:
-            m = b.meta[x["id"]]
-            f.write(f"\n[[reason]]\nfixtures = [{json.dumps(m['fixture'])}]\nmeasure = {json.dumps(m['entry'])}\n"
-                    f"oracle = {json.dumps(m['oracle'])}\nreason = {json.dumps('declared undefined; ' + x['reason'])}\n")
     for name, obj in (("picks.json", picks), ("rowinfo.json", info), ("unanswerable.json", bad)):
         with open(os.path.join(out, name), "w") as f:
             json.dump(obj, f, sort_keys=True, indent=None if name != "unanswerable.json" else 1)
     emit(f"replay: {len(keys)} entries, {len(picks)} cells, {len(info)} rows; {len(reasons)} rows declared "
-         f"undefined differ from the golden replayed (expect/reasons.toml); {len(bad)} rows no single answer "
+         f"undefined differ from the golden replayed (the manifest's reasons hold them); {len(bad)} rows no single answer "
          f"can satisfy")
     return 0
 

@@ -26,14 +26,19 @@ complement with loops of the fixed graphs of derived/generators_ext.py
 
 from __future__ import annotations
 
+import sys
 import math
+import random
 
 import igraph as ig
 import numpy as np
 
-from tool_common import node_rule, run
+from tool_common import cell_of, node_rule
+import unit  # noqa: E402
 
 ORACLE = "pyigraph"
+SEED = 1
+AREA = None
 
 
 def build(fx, weighted=True):
@@ -242,6 +247,9 @@ def generator_cases(variant):
 
 
 def compute(variant: str, spec: dict, fx):
+    # python-igraph draws from Python's random module (the start vector of its eigenvector and
+    # hub/authority solver): a fixed seed per cell makes a rerun write the same bytes
+    random.seed(SEED)
     if variant in ("gen_bigraphical", "gen_full_citation", "gen_gale_ryser"):
         only = spec["oracles"][ORACLE].get("only_on", [])
         return generator_cases(variant) if fx.name in only else None
@@ -393,5 +401,12 @@ def compute(variant: str, spec: dict, fx):
     return [float(x) if not isinstance(x, tuple) else x for x in out]
 
 
+def version() -> str:
+    return f"python-igraph {ig.__version__}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"python-igraph {ig.__version__}", compute)
+    sys.exit(unit.main(__name__))

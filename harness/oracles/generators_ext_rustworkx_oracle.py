@@ -22,11 +22,11 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 from derived import generators_ext as D  # noqa: E402
 
 ORACLE = "rustworkx"
+AREA = "generators_ext"
 
 
 def compute(params):
@@ -47,21 +47,16 @@ def compute(params):
     return out
 
 
-def main() -> None:
-    spec = load_area("generators_ext")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            if "only_on" in v["oracles"][ORACLE] and name not in v["oracles"][ORACLE]["only_on"]:
-                continue
-            write_values(ORACLE, name, variant, compute(v["params"]))
-            count += 1
-    write_version(ORACLE, f"rustworkx {rx.__version__}")
-    print(f"rustworkx (generators_ext): wrote {count} golden files")
+def version() -> str:
+    return f"rustworkx {rx.__version__}"
+
+
+def cell(variant, v, fx):
+    name = fx.name
+    if "only_on" in v["oracles"][ORACLE] and name not in v["oracles"][ORACLE]["only_on"]:
+        return None
+    return compute(v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

@@ -16,15 +16,18 @@ recorded in the manifest's `call` entries.
 
 from __future__ import annotations
 
+import sys
 import importlib.metadata
 import math
 
 import bct
 import numpy as np
 
-from tool_common import adjacency, run, simple_edges
+from tool_common import adjacency, cell_of, simple_edges
+import unit  # noqa: E402
 
 ORACLE = "bctpy"
+AREA = None
 
 
 def binary(fx):
@@ -137,5 +140,12 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return f"bctpy {importlib.metadata.version('bctpy')}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"bctpy {importlib.metadata.version('bctpy')}", compute)
+    sys.exit(unit.main(__name__))

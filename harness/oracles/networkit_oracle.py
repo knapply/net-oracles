@@ -15,15 +15,18 @@ the manifest's `call` for each measure.
 
 from __future__ import annotations
 
+import sys
 import math
 
 import networkit as nk
 import numpy as np
 
-from tool_common import (adjacency, groups_of, has_loops, node_rule, run, simple_edges,
+from tool_common import (adjacency, groups_of, has_loops, node_rule, cell_of, simple_edges,
                          weights)
+import unit  # noqa: E402
 
 ORACLE = "networkit"
+AREA = None
 nk.engineering.setNumberOfThreads(1)
 
 
@@ -373,5 +376,12 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return f"networkit {nk.__version__}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"networkit {nk.__version__}", compute)
+    sys.exit(unit.main(__name__))

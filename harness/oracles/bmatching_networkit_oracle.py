@@ -23,8 +23,8 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+from common import applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkit"
 AREA = "bmatching"
@@ -41,22 +41,19 @@ def b_suitor_weight(fx):
     return float(sum(w for a, b, w in g.iterEdgesWeights() if m.areMatched(a, b)))
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            ospec = v["oracles"].get(ORACLE)
-            if ospec is None or not applies(v, fx) or name in ospec.get("undefined_on", []):
-                continue
-            if set(fx.tags) & set(ospec.get("undefined_when", [])):
-                continue
-            write_values(ORACLE, name, variant, [b_suitor_weight(fx)])
-            count += 1
-    print(f"networkit {nk.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"networkit {nk.__version__}")
+def version() -> str:
+    return f"networkit {nk.__version__}"
+
+
+def cell(variant, v, fx):
+    name = fx.name
+    ospec = v["oracles"].get(ORACLE)
+    if ospec is None or not applies(v, fx) or name in ospec.get("undefined_on", []):
+        return None
+    if set(fx.tags) & set(ospec.get("undefined_when", [])):
+        return None
+    return [b_suitor_weight(fx)]
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

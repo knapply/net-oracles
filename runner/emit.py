@@ -214,7 +214,9 @@ def run(ap, args, cfg, scratch):
         os.makedirs(os.path.join(args.out, name), exist_ok=True)
         with open(os.path.join(args.out, name, "VERSION"), "w", newline="") as f:
             f.write(versions.pop().rstrip("\n") + "\n")
-    print(f"emit: {name}: wrote {len(written)} golden files, {len(refused)} refused"
+    n_ref = sum(1 for x in refused if x["reason"].startswith("refused:"))
+    print(f"emit: {name}: wrote {len(written)} golden files, {len(refused) - n_ref} cells without a value, "
+          f"{n_ref} refused"
           + (f", {len(mismatches)} fixtures loaded differently from their files" if mismatches else ""))
     if args.report:
         with open(args.report, "w") as f:

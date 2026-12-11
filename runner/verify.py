@@ -394,6 +394,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     "limits": {"wall_s": wall_for("small")}})
                 other = os_.get("other_side", spec.get("other_side")) if special in ("ge", "le") else None
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
+                               "decl_reason": reason if decl == "undefined" else "",
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
@@ -940,13 +941,15 @@ def is_vacuous(special, ours, ref):
 # the candidate's expect/pins.tsv holds, per row, the relation of the candidate's vector to the
 # reference and a digest of the vector, written by `python3 -m runner verify --pin`. A row whose
 # digest or relation differs from its pin fails as drift; a cell waived for itself (per-cell
-# waiver) that now matches fails as a stale waiver; a declared-undefined cell that differs from
-# an existing golden needs a reason in expect/reasons.toml.
+# waiver) that now matches fails as a stale waiver. A declared-undefined cell that differs from
+# an existing golden is explained by the reference side: the manifest's `undefined_reason` says why
+# that tool's value is not the answer there, once for every candidate. expect/reasons.toml is for a
+# reason of the candidate's own (it is asked for only where the manifest gives none).
 
 DRIFT = "drift"                # the candidate's value (or its relation to the reference) left its pin
 STALE_WAIVER = "stale_waiver"  # a cell waived for itself now matches its reference
 UNPINNED = "unpinned"          # a cell that needs a pin has none
-UNEXPLAINED = "unexplained"    # declared undefined, differs from its golden, no reason given
+UNEXPLAINED = "unexplained"    # declared undefined, differs from its golden, no reason on either side
 STALE_REASON = "stale_reason"  # a reason for a declared-undefined cell that no longer differs
 
 
@@ -1142,7 +1145,8 @@ NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented
 def settle(meta, ours, ref, tol, pin, reason):
     """(outcome, detail, class) of one row from the candidate's and the reference's vectors. A row
     that needs a pin (needs_pin) is held to `pin` ({relation, values} or None); `reason` is the
-    expect/reasons.toml text of a declared-undefined row, or None. A row with no declaration fails
+    expect/reasons.toml text of a declared-undefined row, or None (the manifest's own reason,
+    meta["decl_reason"], explains such a row for every candidate). A row with no declaration fails
     on its own comparison first (the published entries of a partial table included); only then is
     the rest of it held to its pin."""
     special, decl = meta["special"], meta["decl"]
@@ -1177,12 +1181,15 @@ def settle(meta, ours, ref, tol, pin, reason):
                                       "or re-pin"), STALE_WAIVER
             return DRIFT, f"the relation to the reference changed: pinned {pin['relation']}, now {rel}", DRIFT
         if decl == "undefined":
-            if rel == "differs" and not reason:
+            why = meta.get("decl_reason") or ""
+            if rel == "differs" and not reason and not why:
                 return UNEXPLAINED, ("declared undefined and differs from the golden "
-                                     f"({raw} {detail}) with no reason in expect/reasons.toml"), UNEXPLAINED
+                                     f"({raw} {detail}); the manifest gives no undefined_reason and "
+                                     "expect/reasons.toml none"), UNEXPLAINED
             if rel != "differs" and reason:
                 return STALE_REASON, f"expect/reasons.toml gives a reason, but the row is {rel}", STALE_REASON
-            return Outcome.undefined, f"declared undefined ({rel})" + (f": {reason}" if reason else ""), "undefined"
+            said = "; ".join(x for x in (why and f"manifest: {why}", reason and f"candidate: {reason}") if x)
+            return Outcome.undefined, f"declared undefined ({rel})" + (f": {said}" if said else ""), "undefined"
         if decl in ("differs", "pending"):
             if rel in ("agrees", "vacuous"):
                 if meta["waiver"] == "file":

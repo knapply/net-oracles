@@ -79,6 +79,13 @@ class PinTests(unittest.TestCase):
         self.assertEqual(verify.settle(meta, [2.0], [7.0], TOL9, p, None)[0], verify.UNEXPLAINED)
         self.assertEqual(verify.settle(meta, [2.0], [7.0], TOL9, p, "golden uses another convention")[0],
                          Outcome.undefined)
+        # the reason is the reference side's: the manifest's undefined_reason serves every candidate
+        held = dict(meta, decl_reason="the tool returns a marker on a disconnected graph")
+        out = verify.settle(held, [2.0], [7.0], TOL9, p, None)
+        self.assertEqual(out[0], Outcome.undefined)
+        self.assertIn("manifest: the tool returns a marker", out[1])
+        self.assertEqual(verify.settle(held, [9.0], [7.0], TOL9, p, None)[0], verify.DRIFT)
+        self.assertEqual(verify.settle(held, [2.0], [7.0], TOL9, None, None)[0], verify.UNPINNED)
         p = self.pin([7.0], "agrees")
         self.assertEqual(verify.settle(meta, [7.0], [7.0], TOL9, p, None)[0], Outcome.undefined)
         self.assertEqual(verify.settle(meta, [7.0], [7.0], TOL9, p, "a reason that no longer applies")[0],

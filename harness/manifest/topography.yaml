@@ -656,7 +656,7 @@ eigenvector:
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
     pyigraph:
-      call: "python-igraph: g.eigenvector_centrality(directed=True, weights=None)"
+      call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=None)"
       undefined_on: [two_triangles_isolate]
       undefined_reason: >-
         The largest eigenvalue of the adjacency matrix is repeated (measured, numpy: 2 and 2,
@@ -730,7 +730,7 @@ eigenvector_weighted:
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
     pyigraph:
-      call: "python-igraph: g.eigenvector_centrality(directed=True, weights=w)"
+      call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)"
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
         When several components (strong components of a digraph) share the
