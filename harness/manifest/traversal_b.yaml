@@ -113,6 +113,8 @@ gb_antichain_width:
         nodes.
     networkx:
       call: "nx.algorithms.dag.antichain_width(M)"
+    pyigraph:
+      call: "-1 unless g.is_dag(); else n minus the size of g.maximum_bipartite_matching() of the bipartite graph of pairs u -> v with v in g.subcomponent(u, mode = 'out') (Dilworth) (traversal_b_pyigraph_oracle.py)"
 
 gb_is_eulerian:
   params: {fn: gb_is_eulerian}

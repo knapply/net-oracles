@@ -4,7 +4,8 @@
 cut entries of the traversal_b area: the maximum flow value between 0 and
 n - 1, the numbers of edge- and node-disjoint paths between them (Menger
 1927, as maximum flows of unit capacity), and the global minimum cut weight
-(Stoer and Wagner 1997), and the total length of a minimum cycle basis of
+(Stoer and Wagner 1997), the width of a DAG (Dilworth 1950, through a maximum
+bipartite matching), and the total length of a minimum cycle basis of
 an unweighted graph. igraph is run as a black box.
 
 The graphs are those the area's NetworkX oracle reads: parallel edges merged
@@ -83,6 +84,15 @@ def compute(e, fx):
         if n < 2 or not g.is_connected():
             return NONE   # NetworkX's stoer_wagner refuses these
         return [float(g.mincut_value(capacity=[pairs[p] for p in edges]))]
+    if fn == "gb_antichain_width":
+        # Dilworth: on a DAG the width is n minus a maximum matching of the
+        # bipartite graph of reachability pairs (u reaches v, u != v).
+        g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)), directed=True)
+        if not g.is_dag():
+            return NONE
+        reach = [(u, v) for u in range(n) for v in g.subcomponent(u, mode="out") if v != u]
+        b = ig.Graph.Bipartite([False] * n + [True] * n, [(u, n + v) for u, v in reach])
+        return [float(n - len(b.maximum_bipartite_matching()))]
     if fn == "gb_mcb_weight":
         # Unweighted only (manifest): the total length of a minimum cycle basis.
         g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)))
