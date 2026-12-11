@@ -57,5 +57,9 @@ Measure id: `rem_fit`. Original family: Temporal and events.
 
 **Harness files:** [harness/manifest/rem.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/rem.yaml); [harness/golden/remstats/](https://github.com/knapply/net-oracles/tree/main/harness/golden/remstats/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f093">F093</a></td><td>remstats / remify</td><td>convention</td><td>remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point</td></tr></tbody></table></div>
+
 **Tools cited:** [arena2026remstats](../../references.html#arena2026remstats), [tool_goldfish](../../references.html#tool_goldfish)
 {% endraw %}
