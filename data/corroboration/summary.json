@@ -2,49 +2,64 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 376,
-  "no_reference_entries": 39,
-  "uncorroborated_rows": 9338
+  "uncorroborated_entries": 378,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 13140
  },
  "pin": {
-  "uncorroborated_entries": 376,
-  "no_reference_entries": 39,
-  "uncorroborated_rows": 9338
+  "uncorroborated_entries": 378,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 13140
  },
  "entries": {
-  "corroborated": 624,
-  "no-reference": 39,
-  "partial": 457,
-  "uncorroborated": 376
+  "corroborated": 432,
+  "no-reference": 38,
+  "partial": 652,
+  "uncorroborated": 378
  },
  "rows": {
-  "corroborated": 19369,
-  "single": 8451,
-  "split": 887,
-  "unchecked": 4355
+  "corroborated": 24563,
+  "single": 11983,
+  "split": 1157,
+  "unchecked": 6336
  },
  "vectors": {
-  "value": 58017,
-  "uncorroborated": 10238,
+  "value": 74971,
+  "uncorroborated": 14439,
   "uncorroborated_by_oracle": {
-   "definition": 6084,
-   "networkx": 3500,
-   "igraph": 150,
-   "sna": 149,
-   "ergm": 106,
-   "remstats": 58,
-   "scipy": 51,
-   "pyigraph": 27,
-   "rustworkx": 21,
-   "gephi": 19,
-   "nauty": 18,
-   "networkit": 13,
-   "boost": 10,
-   "s2": 10,
-   "rsiena": 6,
-   "stats": 6,
-   "keyplayer": 5,
-   "sf": 5
+   "definition": 7767,
+   "networkx": 5118,
+   "sna": 338,
+   "igraph": 299,
+   "scipy": 215,
+   "ergm": 132,
+   "pyigraph": 102,
+   "remstats": 67,
+   "gephi": 60,
+   "bct": 31,
+   "nauty": 28,
+   "bctpy": 26,
+   "s2": 26,
+   "rustworkx": 22,
+   "sknetwork": 22,
+   "sf": 21,
+   "blockmodeling": 19,
+   "jgrapht": 19,
+   "homophily": 18,
+   "boost": 17,
+   "networkit": 17,
+   "rsiena": 14,
+   "stats": 14,
+   "backbone": 9,
+   "cdlib": 9,
+   "graphblas": 9,
+   "keyplayer": 8,
+   "signnet": 4,
+   "powerlaw": 3,
+   "egor": 2,
+   "centiserve": 1,
+   "graspologic": 1,
+   "netrankr": 1
   }
  },
  "areas": {
@@ -66,8 +81,7 @@
    "corroborated": 16
   },
   "backbone": {
-   "corroborated": 4,
-   "partial": 2,
+   "partial": 6,
    "uncorroborated": 1
   },
   "bipartite_nx": {
@@ -84,8 +98,8 @@
    "uncorroborated": 4
   },
   "centrality_extra": {
-   "corroborated": 26,
-   "partial": 20,
+   "corroborated": 2,
+   "partial": 44,
    "uncorroborated": 15
   },
   "combinatorial": {
@@ -93,9 +107,9 @@
    "uncorroborated": 2
   },
   "communities": {
-   "corroborated": 7,
+   "corroborated": 5,
    "no-reference": 5,
-   "partial": 10,
+   "partial": 12,
    "uncorroborated": 29
   },
   "community_nx": {
@@ -135,12 +149,12 @@
   },
   "cycles": {
    "corroborated": 1,
-   "partial": 8,
+   "partial": 11,
    "uncorroborated": 4
   },
   "descriptive": {
-   "corroborated": 35,
-   "partial": 6
+   "corroborated": 21,
+   "partial": 20
   },
   "descriptive_more": {
    "corroborated": 13,
@@ -148,8 +162,8 @@
    "uncorroborated": 2
   },
   "distance_measures": {
-   "corroborated": 13,
-   "partial": 10,
+   "corroborated": 1,
+   "partial": 22,
    "uncorroborated": 2
   },
   "eigenvectors": {
@@ -177,19 +191,19 @@
    "uncorroborated": 10
   },
   "graph_matrices": {
-   "corroborated": 14,
-   "partial": 5
+   "corroborated": 13,
+   "partial": 6
   },
   "graph_theory": {
-   "corroborated": 15,
+   "corroborated": 13,
    "no-reference": 4,
-   "partial": 4,
+   "partial": 6,
    "uncorroborated": 16
   },
   "groups": {
-   "corroborated": 6,
+   "corroborated": 5,
    "no-reference": 5,
-   "partial": 12,
+   "partial": 13,
    "uncorroborated": 13
   },
   "implicit": {
@@ -197,10 +211,8 @@
    "uncorroborated": 2
   },
   "inference": {
-   "corroborated": 2,
-   "no-reference": 1,
-   "partial": 8,
-   "uncorroborated": 6
+   "partial": 10,
+   "uncorroborated": 7
   },
   "io_formats": {
    "corroborated": 23,
@@ -214,8 +226,9 @@
    "partial": 5
   },
   "layout": {
-   "corroborated": 4,
+   "corroborated": 3,
    "no-reference": 2,
+   "partial": 1,
    "uncorroborated": 5
   },
   "linkpred": {
@@ -234,7 +247,8 @@
    "corroborated": 1
   },
   "nx_order": {
-   "corroborated": 8,
+   "corroborated": 6,
+   "partial": 2,
    "uncorroborated": 8
   },
   "nx_power": {
@@ -242,8 +256,8 @@
    "partial": 2
   },
   "nx_shims": {
-   "corroborated": 10,
-   "partial": 12,
+   "corroborated": 9,
+   "partial": 13,
    "uncorroborated": 38
   },
   "orderings": {
@@ -251,8 +265,7 @@
    "uncorroborated": 3
   },
   "paths": {
-   "corroborated": 31,
-   "partial": 2,
+   "partial": 33,
    "uncorroborated": 1
   },
   "planarity": {
@@ -260,13 +273,13 @@
    "uncorroborated": 3
   },
   "positions": {
-   "corroborated": 5,
-   "partial": 5,
+   "corroborated": 1,
+   "partial": 9,
    "uncorroborated": 2
   },
   "random_walks": {
-   "corroborated": 2,
-   "partial": 2,
+   "corroborated": 1,
+   "partial": 3,
    "uncorroborated": 4
   },
   "rem": {
@@ -279,13 +292,13 @@
    "uncorroborated": 5
   },
   "rewiring": {
-   "corroborated": 3,
-   "partial": 3,
+   "corroborated": 2,
+   "partial": 4,
    "uncorroborated": 3
   },
   "roles": {
-   "corroborated": 16,
-   "partial": 19,
+   "corroborated": 8,
+   "partial": 27,
    "uncorroborated": 6
   },
   "sbm": {
@@ -295,35 +308,34 @@
    "partial": 4
   },
   "similarity": {
-   "corroborated": 15,
-   "partial": 3
+   "corroborated": 14,
+   "partial": 4
   },
   "spatial": {
-   "corroborated": 10,
-   "partial": 31
+   "partial": 41
   },
   "spectral": {
-   "corroborated": 33,
-   "partial": 17,
+   "corroborated": 10,
+   "partial": 40,
    "uncorroborated": 3
   },
   "spectral_matrices": {
-   "corroborated": 12,
-   "partial": 3,
-   "uncorroborated": 6
+   "corroborated": 11,
+   "partial": 4,
+   "uncorroborated": 7
   },
   "steiner": {
    "no-reference": 4,
    "uncorroborated": 4
   },
   "structure_nx": {
-   "corroborated": 16,
-   "partial": 3,
+   "corroborated": 14,
+   "partial": 5,
    "uncorroborated": 13
   },
   "subgroups": {
-   "corroborated": 12,
-   "partial": 3
+   "corroborated": 8,
+   "partial": 7
   },
   "temporal": {
    "corroborated": 2,
@@ -331,13 +343,13 @@
    "uncorroborated": 33
   },
   "topography": {
-   "corroborated": 33,
-   "partial": 3,
+   "corroborated": 15,
+   "partial": 21,
    "uncorroborated": 6
   },
   "traversal": {
-   "corroborated": 7,
-   "partial": 12
+   "corroborated": 4,
+   "partial": 15
   },
   "traversal_b": {
    "corroborated": 15,
@@ -355,7 +367,8 @@
    "uncorroborated": 6
   },
   "twomode": {
-   "corroborated": 37,
+   "corroborated": 18,
+   "partial": 19,
    "uncorroborated": 3
   },
   "walks": {
@@ -368,9 +381,9 @@
  },
  "lanes": {
   "N11a": 91,
-  "N11b": 146,
-  "N11c": 225,
-  "N11d": 410
+  "N11b": 149,
+  "N11c": 270,
+  "N11d": 558
  },
  "families": [
   {
@@ -1004,8 +1017,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e227ea86665039eb2db69b339d85b169097043375c20e41735a3d79aceefa165",
-   "lines": 33062
+   "sha256": "e06845b6fe5886b4eb20d9c2e9a94b4e58c7a7abfb139649f911e9c4038c3cbf",
+   "lines": 44039
   }
  }
 }
