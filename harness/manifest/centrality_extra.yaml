@@ -156,6 +156,14 @@ cx_ebc_subset_nx_weighted:
         state_migration has 254 zero-weight edges).
     definition:
       call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. A
+        zero-length arc between two nodes at the same distance makes each a shortest-path
+        predecessor of the other, so the shortest-path DAG this accumulation walks does not
+        exist and sigma_sv / sigma_sw comes out as 0/0 (the definition oracle raises
+        ZeroDivisionError on bea_use71 and state_migration); bea_use71 has 118, senate_month
+        has 70, state_migration has 254 zero-weight edges.
 
 cx_bc_sampled:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
