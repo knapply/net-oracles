@@ -37,12 +37,18 @@ latent_loglik_d2:
     latentnet:
       call: "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)"
       partial: true
-      undefined_on: [empty, pair, single_node, complete5_dir, complete6]
+      undefined_on: [empty, pair, single_node, complete5_dir, complete6, real_small_activsg200, real_small_osm_village, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         latentnet needs at least three nodes, and its maximum-likelihood fit
         (which the oracle uses to build the model object) stops with
         "non-finite value supplied by optim" on the complete graphs, where
         the likelihood has no finite maximum.
+        Provisional cost skip. On activsg200, osm_village, senate_month the maximum-likelihood fit that
+        builds the model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R
+        processes running at once); to be measured again on a runner running one process.
+        state_migration is a complete digraph (all 2 652 ordered pairs of its 52 nodes are edges, loops
+        dropped), so the likelihood has no finite maximum and the fit stops with non-finite value
+        supplied by optim (measured, 0.3 to 0.5 s).
 
 latent_loglik_d1:
   params: {fn: latent_loglik, dim: 1, alpha: 1.5}
@@ -54,12 +60,18 @@ latent_loglik_d1:
     latentnet:
       call: "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)"
       partial: true
-      undefined_on: [empty, pair, single_node, complete5_dir, complete6]
+      undefined_on: [empty, pair, single_node, complete5_dir, complete6, real_small_activsg200, real_small_state_migration]
       undefined_reason: >-
         latentnet needs at least three nodes, and its maximum-likelihood fit
         (which the oracle uses to build the model object) stops with
         "non-finite value supplied by optim" on the complete graphs, where
         the likelihood has no finite maximum.
+        Provisional cost skip. On activsg200 the maximum-likelihood fit that builds the model object did
+        not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once);
+        to be measured again on a runner running one process.
+        state_migration is a complete digraph (all 2 652 ordered pairs of its 52 nodes are edges, loops
+        dropped), so the likelihood has no finite maximum and the fit stops with non-finite value
+        supplied by optim (measured, 0.3 to 0.5 s).
 
 latent_loglik_d3:
   params: {fn: latent_loglik, dim: 3, alpha: -0.4}
@@ -71,12 +83,19 @@ latent_loglik_d3:
     latentnet:
       call: "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)"
       partial: true
-      undefined_on: [empty, pair, single_node, complete5_dir, complete6, path10]
+      undefined_on: [empty, pair, single_node, complete5_dir, complete6, path10, real_small_activsg200, real_small_bea_use71, real_small_osm_village, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         latentnet needs at least three nodes, and its maximum-likelihood fit
         (which the oracle uses to build the model object) stops with
         "non-finite value supplied by optim" on the complete graphs, where
         the likelihood has no finite maximum.
+        Provisional cost skip. On activsg200, bea_use71, osm_village, senate_month the
+        maximum-likelihood fit that builds the model object did not finish within 150 s in a measured
+        hosted run (four vCPUs, ten R processes running at once); to be measured again on a runner
+        running one process.
+        state_migration is a complete digraph (all 2 652 ordered pairs of its 52 nodes are edges, loops
+        dropped), so the likelihood has no finite maximum and the fit stops with non-finite value
+        supplied by optim (measured, 0.3 to 0.5 s).
 
 latent_loglik_case_control_all:
   params: {fn: latent_loglik, dim: 2, alpha: 0.5, case_control_all: true}
@@ -88,12 +107,18 @@ latent_loglik_case_control_all:
     latentnet:
       call: "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)"
       partial: true
-      undefined_on: [empty, pair, single_node, complete5_dir, complete6]
+      undefined_on: [empty, pair, single_node, complete5_dir, complete6, real_small_activsg200, real_small_osm_village, real_small_state_migration]
       undefined_reason: >-
         latentnet needs at least three nodes, and its maximum-likelihood fit
         (which the oracle uses to build the model object) stops with
         "non-finite value supplied by optim" on the complete graphs, where
         the likelihood has no finite maximum.
+        Provisional cost skip. On activsg200, osm_village the maximum-likelihood fit that builds the
+        model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes
+        running at once); to be measured again on a runner running one process.
+        state_migration is a complete digraph (all 2 652 ordered pairs of its 52 nodes are edges, loops
+        dropped), so the likelihood has no finite maximum and the fit stops with non-finite value
+        supplied by optim (measured, 0.3 to 0.5 s).
 
 latent_move_delta_d2:
   params: {fn: latent_move_delta, dim: 2, alpha: 0.5}
@@ -105,10 +130,16 @@ latent_move_delta_d2:
     latentnet:
       call: "latentnet ergmm.lpY(model, theta) at the intercept and positions after the move minus before, and ergmm.lpY.grad after (r_latentnet.R)"
       partial: true
-      undefined_on: [empty, pair, single_node, complete5_dir, complete6]
+      undefined_on: [empty, pair, single_node, complete5_dir, complete6, real_small_activsg200, real_small_osm_village, real_small_state_migration]
       undefined_reason: >-
         latentnet needs at least three nodes, and its maximum-likelihood fit
         (which the oracle uses to build the model object) stops with
         "non-finite value supplied by optim" on the complete graphs, where
         the likelihood has no finite maximum.
+        Provisional cost skip. On activsg200, osm_village the maximum-likelihood fit that builds the
+        model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes
+        running at once); to be measured again on a runner running one process.
+        state_migration is a complete digraph (all 2 652 ordered pairs of its 52 nodes are edges, loops
+        dropped), so the likelihood has no finite maximum and the fit stops with non-finite value
+        supplied by optim (measured, 0.3 to 0.5 s).
 

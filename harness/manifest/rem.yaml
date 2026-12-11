@@ -556,12 +556,16 @@ rem_fit_basic:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted, real_small_bea_use71, real_small_osm_village, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
         the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
+        Provisional cost skip. On bea_use71, osm_village, senate_month, state_migration the entry did
+        not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once,
+        439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs); to
+        be measured again on a runner running one process.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -586,12 +590,16 @@ rem_fit_closure:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted, real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
         the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
+        Provisional cost skip. On bea_use71, senate_month, state_migration the entry did not finish
+        within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets
+        of 2 652 to 16 770 ordered pairs); to be
+        measured again on a runner running one process.
       differs_on: [complete5_dir]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -616,12 +624,16 @@ rem_fit_activity:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [cycle7_dir, davis_twomode, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, pair, path10, southern_women, star8, twomode_random, twomode_weighted, real_small_bea_use71, real_small_osm_village, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
         the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
+        Provisional cost skip. On bea_use71, osm_village, senate_month, state_migration the entry did
+        not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once,
+        439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs); to
+        be measured again on a runner running one process.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -664,12 +676,15 @@ rem_fit_decay:
         Coefficients only, as rem_fit_window; the decayed statistics are
         remstats' scaled by c (see rem_inertia_decay), so its coefficients are
         divided by c.
-      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted, real_small_senate_month]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
         the candidate and the definition oracle report it as -999) and remstimate
         returns its last iterate.
+        Provisional cost skip. On senate_month the entry did not finish within 150 s in a measured
+        hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
+        one process.
 
 rem_fit_window:
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in], memory: window, param: 6}

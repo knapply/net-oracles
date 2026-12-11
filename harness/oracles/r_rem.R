@@ -183,7 +183,7 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   ev <- event_stream(edges$from, edges$to)
   for (variant in names(manifest)) {
     spec <- manifest[[variant]]
-    if (is.null(spec$oracles[[ORACLE]]) || !applies(spec, meta)) next
+    if (is.null(spec$oracles[[ORACLE]]) || !applies(spec, meta) || declared_skip(spec, ORACLE, name)) next
     eng <- spec$params
     rows <- pair_call(sprintf("remstats %s on %s", variant, name), function() {
       if (is.null(ev)) {
