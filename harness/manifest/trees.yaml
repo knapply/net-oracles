@@ -71,6 +71,8 @@ tree_mst_edges_kruskal:
   oracles:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the candidate is given the edges in M.edges() order"
+    definition:
+      call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight, as nx.minimum_spanning_edges documents it (trees_definition_oracle.py, NetworkX not called)"
 
 tree_mst_edges_prim:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: prim}
@@ -80,6 +82,8 @@ tree_mst_edges_prim:
   oracles:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm of the candidate returns Kruskal's forest"
+    definition:
+      call: "as tree_mst_edges_kruskal (every algorithm of the candidate returns Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
 
 tree_mst_edges_boruvka:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: boruvka}
@@ -89,6 +93,8 @@ tree_mst_edges_boruvka:
   oracles:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True)"
+    definition:
+      call: "as tree_mst_edges_kruskal (every algorithm of the candidate returns Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
 
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}
@@ -98,6 +104,8 @@ tree_maxst_edges_kruskal:
   oracles:
     networkx:
       call: "nx.maximum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight)"
+    definition:
+      call: "as tree_mst_edges_kruskal, sorted stably by decreasing weight (trees_definition_oracle.py, NetworkX not called)"
 
 tree_max_branching:
   params: {fn: branching, kind: max_branching, weighted: true}
@@ -169,6 +177,8 @@ dag_topological_sort:
   oracles:
     networkx:
       call: "list(nx.topological_sort(D))"
+    definition:
+      call: "Kahn generation by generation as nx.topological_sort documents it: the parentless nodes in node order, then each generation the children whose last parent arc is consumed, in that order (children in insertion order) (trees_definition_oracle.py, NetworkX not called)"
 
 dag_generations:
   params: {fn: generations}
@@ -187,6 +197,8 @@ dag_lexicographic:
   oracles:
     networkx:
       call: "list(nx.lexicographical_topological_sort(D))"
+    rustworkx:
+      call: "rx.lexicographical_topological_sort(D, key = the node number padded to ten digits) on the arcs a -> b with a < b"
 
 dag_all_topological:
   params: {fn: all_topological, order: input}
@@ -195,6 +207,8 @@ dag_all_topological:
   oracles:
     networkx:
       call: "the first 50 orders of nx.all_topological_sorts(D), in its sequence"
+    definition:
+      call: "the first 50 orders of the Knuth-Szwarcfiter enumeration with NetworkX's deque: free nodes at the start in node order, freed nodes appended in arc order, the last free node taken first (trees_definition_oracle.py, NetworkX not called)"
 
 dag_is_dag:
   params: {fn: is_dag}
@@ -262,6 +276,8 @@ dag_longest_path:
   oracles:
     networkx:
       call: "nx.dag_longest_path(D)"
+    definition:
+      call: "nodes in that topological order, each taking the first parent in insertion order of greatest length, a negative best starting afresh; the path ends at the first node of greatest length and is read back through the parents (trees_definition_oracle.py, NetworkX not called)"
 
 dag_longest_path_weighted:
   params: {fn: longest_path, weighted: true}
@@ -271,6 +287,8 @@ dag_longest_path_weighted:
   oracles:
     networkx:
       call: "nx.dag_longest_path(D, weight = 'weight') on the multigraph D"
+    definition:
+      call: "as dag_longest_path, a parent's length plus its heaviest parallel arc (trees_definition_oracle.py, NetworkX not called)"
 
 dag_longest_length:
   params: {fn: longest_length}
@@ -286,6 +304,8 @@ dag_longest_length:
       undefined_reason: enumerating every path is limited to fixtures of at most 20 nodes
     networkx:
       call: "nx.dag_longest_path_length(D)"
+    rustworkx:
+      call: "rx.dag_weighted_longest_path_length(D, weight_fn = 1 per arc) on the multigraph of the arcs a -> b with a < b"
 
 dag_longest_length_weighted:
   params: {fn: longest_length, weighted: true}
@@ -299,6 +319,8 @@ dag_longest_length_weighted:
       undefined_reason: as for dag_longest_length
     networkx:
       call: "nx.dag_longest_path_length(D, weight = 'weight') on the multigraph D"
+    rustworkx:
+      call: "rx.dag_weighted_longest_path_length(D, weight_fn = the arc's weight) on the multigraph of the arcs a -> b with a < b"
 
 dag_immediate_dominators:
   params: {fn: idom}

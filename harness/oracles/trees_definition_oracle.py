@@ -189,10 +189,166 @@ def reach_from_start(succ, removed):
     return seen
 
 
+
+# --------------------------------------------- NetworkX's documented orders and tie rules
+#
+# The entries below report a result in NetworkX's order (a topological order, the first
+# orders of an enumeration, a longest path, a spanning forest's edges where weights tie).
+# Each procedure is restated from NetworkX's documentation without calling NetworkX: the
+# graph keeps each node's neighbours in first-insertion order (nodes 0..n - 1 added first,
+# then the edges in file order; parallel edges of a multigraph in file order under their
+# neighbour).
+
+def dag_rows(fx, multi=False):
+    """Successors and predecessors of the arcs a -> b with a < b (each parallel arc kept with
+    `multi`), in insertion order, with each arc's file positions."""
+    succ = [dict() for _ in range(fx.n)]
+    pred = [dict() for _ in range(fx.n)]
+    for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a < b:
+            if b in succ[a] and not multi:
+                continue
+            succ[a].setdefault(b, []).append(e)
+            pred[b].setdefault(a, []).append(e)
+    return succ, pred
+
+
+def topological_order(fx, multi=False):
+    """nx.topological_sort: generation by generation (Kahn), the first generation the nodes
+    without parents in node order, each next one the nodes whose last parent arc is consumed,
+    in the order that happens (parents in generation order, children in insertion order)."""
+    succ, pred = dag_rows(fx, multi)
+    left = {v: sum(len(k) for k in pred[v].values()) for v in range(fx.n)}
+    gen = [v for v in range(fx.n) if left[v] == 0]
+    out = []
+    while gen:
+        nxt = []
+        for v in gen:
+            for c, ks in succ[v].items():
+                left[c] -= len(ks)
+                if left[c] == 0:
+                    nxt.append(c)
+        out += gen
+        gen = nxt
+    return out
+
+
+def all_topological_first(fx, limit):
+    """The first `limit` orders of nx.all_topological_sorts: the enumeration of Knuth and
+    Szwarcfiter (1974) with NetworkX's deque, free nodes at the start in node order, nodes freed
+    by a choice appended in arc order, the last free node taken first."""
+    from collections import deque
+    succ, pred = dag_rows(fx)
+    count = [len(pred[v]) for v in range(fx.n)]
+    free = deque(v for v in range(fx.n) if count[v] == 0)
+    bases, current, out = [], [], []
+    while True:
+        if len(current) == fx.n:
+            out.append(tuple(current))
+            if len(out) == limit:
+                return out
+            while current:
+                q = current.pop()
+                for j in succ[q]:
+                    count[j] += 1
+                while free and count[free[-1]] > 0:
+                    free.pop()
+                free.appendleft(q)
+                if free[-1] == bases[-1]:
+                    bases.pop()
+                else:
+                    break
+        else:
+            q = free.pop()
+            for j in succ[q]:
+                count[j] -= 1
+                if count[j] == 0:
+                    free.append(j)
+            current.append(q)
+            if len(bases) < len(current):
+                bases.append(q)
+        if not bases:
+            return out
+
+
+def longest_path_order(fx, weighted):
+    """nx.dag_longest_path on the multigraph of the arcs a -> b with a < b: nodes in
+    topological order, each taking the first parent (in insertion order) of greatest length
+    (a parent's length plus its heaviest parallel arc, weight 1 when unweighted), a node
+    whose best is negative starting afresh; the path ends at the first node of greatest length
+    in topological order and is read back through the parents."""
+    if fx.n == 0:
+        return []
+    w = list(fx.weights) if weighted and fx.weighted else [1.0] * len(fx.src)
+    _succ, pred = dag_rows(fx, multi=True)
+    dist = {}
+    for v in topological_order(fx, multi=True):
+        best = None
+        for u, ks in pred[v].items():
+            cand = dist[u][0] + max(w[k] for k in ks)
+            if best is None or cand > best[0]:
+                best = (cand, u)
+        if best is None:
+            best = (0, v)
+        dist[v] = best if best[0] >= 0 else (0, v)
+    end = None
+    for v in dist:
+        if end is None or dist[v][0] > dist[end][0]:
+            end = v
+    path, u, v = [], None, end
+    while u != v:
+        path.append(v)
+        u, v = v, dist[v][1]
+    return path[::-1]
+
+
+def kruskal_edges(fx, weighted, maximum):
+    """The edges of nx.minimum_spanning_edges (maximum_spanning_edges with `maximum`),
+    algorithm 'kruskal', on the multigraph keyed by file position: its edges listed node by
+    node (each node's neighbours in insertion order, an edge once, parallel edges by key) and
+    sorted stably by weight (descending for the maximum), each kept when it joins two trees;
+    reported as (smaller end, larger end, weight)."""
+    w = weights_of(fx, weighted)
+    adj = [dict() for _ in range(fx.n)]
+    for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        adj[a].setdefault(b, []).append(e)
+        if a != b:
+            adj[b].setdefault(a, []).append(e)
+    listed, seen = [], set()
+    for a in range(fx.n):
+        for b, ks in adj[a].items():
+            if b not in seen:
+                listed += [(w[e], a, b) for e in ks]
+        seen.add(a)
+    listed.sort(key=lambda t: t[0], reverse=maximum)
+    parent = list(range(fx.n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    out = []
+    for wt, a, b in listed:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+            out.append((min(a, b), max(a, b), wt))
+    return out
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
     n = fx.n
+    if fn == "spanning_tree":
+        return kruskal_edges(fx, e.get("weighted", False), e.get("maximum", False))
+    if fn == "topological_sort":
+        return topological_order(fx)
+    if fn == "all_topological":
+        return all_topological_first(fx, 50)
+    if fn == "longest_path":
+        return longest_path_order(fx, e.get("weighted", False))
     if fn == "spanning_weight":
         return [forest_weight(fx, weights_of(fx, e.get("weighted")), e.get("maximum", False))]
     if fn == "branching":
