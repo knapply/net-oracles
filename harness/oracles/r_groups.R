@@ -23,8 +23,8 @@ fmt <- function(x) {
   formatC(x, digits = 17, format = "g")
 }
 
-write_values <- function(fixture, variant, values) {
-  d <- file.path(golden_dir, "igraph", fixture)
+write_values <- function(fixture, variant, values, oracle = "igraph") {
+  d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   lines <- if (is.list(values)) {
     vapply(values, function(v) paste(fmt(v), collapse = " "), character(1))
@@ -155,6 +155,45 @@ igraph_values <- function(spec, g, meta) {
   )
 }
 
+# R's stats package: the discrete core-periphery fit (Borgatti and Everett
+# 2000) by exhaustive search. Every subset of the nodes is a core; the
+# 0/1 ties (loops dropped; each pair once in a graph, each ordered pair in
+# a digraph) are correlated by stats::cor with the ideal pattern: 1 inside
+# the core and 0 inside the periphery, core-periphery pairs left out
+# (links: missing), ideal 1 (ones) or ideal 0 (zeros). The largest
+# correlation over cores with both patterns non-constant; -1 when the ties
+# are constant or no core qualifies.
+stats_core_periphery <- function(spec, g, meta) {
+  e <- spec$params
+  if (!identical(e$fn, "core_periphery") || isTRUE(e$weighted)) return(NULL)
+  n <- meta$n
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  I <- row(a)[keep]
+  J <- col(a)[keep]
+  x <- a[keep]
+  if (n < 2 || length(x) < 2 || stats::var(x) == 0) return(-1)
+  best <- -Inf
+  for (k in 0:(2^n - 1)) {
+    core <- bitwAnd(k, 2^(0:(n - 1))) > 0
+    both <- core[I] & core[J]
+    neither <- !core[I] & !core[J]
+    if (identical(e$links, "missing")) {
+      use <- both | neither
+      d <- as.numeric(both[use])
+      y <- x[use]
+    } else {
+      d <- as.numeric(if (identical(e$links, "ones")) !neither else both)
+      y <- x
+    }
+    if (length(y) < 2 || stats::var(y) == 0 || stats::var(d) == 0) next
+    best <- max(best, stats::cor(y, d))
+  }
+  if (is.infinite(best)) -1 else best
+}
+
 count <- 0L
 for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
   d <- file.path(fixtures_dir, name)
@@ -167,7 +206,18 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   }
   for (variant in names(manifest)) {
     spec <- manifest[[variant]]
-    if (!("igraph" %in% names(spec$oracles)) || !applies(spec, meta)) next
+    if (!applies(spec, meta)) next
+    if ("stats" %in% names(spec$oracles)) {
+      ora <- spec$oracles$stats
+      if (!(name %in% ora$undefined_on || any(meta$tags %in% ora$undefined_when))) {
+        v <- stats_core_periphery(spec, g, meta)
+        if (!is.null(v)) {
+          write_values(name, variant, v, "stats")
+          count <- count + 1L
+        }
+      }
+    }
+    if (!("igraph" %in% names(spec$oracles))) next
     ora <- spec$oracles$igraph
     if (name %in% ora$undefined_on || any(meta$tags %in% ora$undefined_when)) next
     v <- igraph_values(spec, g, meta)
@@ -180,4 +230,7 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
 
 writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
            file.path(golden_dir, "igraph", "VERSION"))
-cat(sprintf("Wrote %d igraph golden files (groups).\n", count))
+dir.create(file.path(golden_dir, "stats"), recursive = TRUE, showWarnings = FALSE)
+writeLines(sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
+           file.path(golden_dir, "stats", "VERSION"))
+cat(sprintf("Wrote %d igraph and stats golden files (groups).\n", count))

@@ -383,7 +383,7 @@ writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
 writeLines(sprintf("sna %s", utils::packageVersion("sna")),
            file.path(golden_dir, "sna", "VERSION"))
 dir.create(file.path(golden_dir, "stats"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("R %s stats::cmdscale stats::glm.fit", getRversion()),
+writeLines(sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
            file.path(golden_dir, "stats", "VERSION"))
 if (has_geo) {
   dir.create(file.path(golden_dir, "s2"), recursive = TRUE, showWarnings = FALSE)

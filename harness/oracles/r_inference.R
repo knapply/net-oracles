@@ -331,4 +331,4 @@ compute_stats <- function(variant, spec, fx) {
 }
 
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
-run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit", getRversion()), compute_stats)
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()), compute_stats)

@@ -434,6 +434,10 @@ core_periphery:
         the exhaustive search over cores is limited to 2^17 cores, so
         networks above 17 nodes are skipped (the candidate's tabu search is
         validated on the smaller fixtures, whose optimum is known exactly)
+    stats:
+      call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's
 
 
 core_periphery_ones:
@@ -448,6 +452,10 @@ core_periphery_ones:
         the exhaustive search over cores is limited to 2^17 cores, so
         networks above 17 nodes are skipped (the candidate's tabu search is
         validated on the smaller fixtures, whose optimum is known exactly)
+    stats:
+      call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs ideal 1 (r_groups.R)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's
 
 
 core_periphery_zeros:
@@ -462,6 +470,10 @@ core_periphery_zeros:
         the exhaustive search over cores is limited to 2^17 cores, so
         networks above 17 nodes are skipped (the candidate's tabu search is
         validated on the smaller fixtures, whose optimum is known exactly)
+    stats:
+      call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs ideal 0 (r_groups.R)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's
 
 
 core_periphery_weighted:
