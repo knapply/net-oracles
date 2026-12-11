@@ -12,6 +12,9 @@ prepare   writes a candidate directory CAND for runner/adapters/replay.py: entri
           golden that the most rows of the cell accept (a row with no declaration must match it;
           a row declared undefined that has a golden must match it too, or it would need a
           reason); the rows no pick can satisfy are listed in unanswerable.json with the reason.
+ceiling   the number of those rows held to runner/unanswerable_pin.toml: it may not rise, and a change
+          that lowers it lowers the pin too; printed by kind (no_golden: a script that wrote nothing
+          where its oracle applies; no_reference; shape; value) and by fixture.
 verify    the real lane, unchanged: the candidate is an ordinary candidate directory. --pin writes
           the vectors of the rows that are not value-checked (declared, undefined, partial) from
           this same run and judges with them, so those rows pass by construction and are counted
@@ -172,7 +175,7 @@ def choose(b):
                 answers[ck] = [math.nan]
             else:
                 for r, _m in rows:
-                    bad.append({"id": r["id"], "reason": "no golden of any oracle on this cell"})
+                    bad.append({"id": r["id"], "kind": "no_reference", "reason": "no golden of any oracle on this cell"})
                 answers[ck] = []
         else:
             _s, rk, fails = best
@@ -183,8 +186,11 @@ def choose(b):
             for r, m in fails:
                 ref = b.flats.get(m["ref"].get("cell"), [])
                 raw, detail = verify.row_raw(m, answers[ck], ref, r["tol"])
-                bad.append({"id": r["id"], "reason": f"replayed {rec['subject']['tool']}'s golden; {m['oracle']}'s "
-                                                     f"differs: {raw} {detail}"})
+                kind = ("no_golden" if not m["has_golden"] else "shape" if raw == Outcome.mismatch_shape
+                        else "value")
+                bad.append({"id": r["id"], "kind": kind,
+                            "reason": f"replayed {rec['subject']['tool']}'s golden; {m['oracle']}'s "
+                                      f"differs: {raw} {detail}"})
         for r, m in rows:
             n = b.spec["graphs"][m["fixture"]]["n"]
             info[r["id"]] = [kind_of(m, answers[ck], n), tol_of(m, r["tol"])]
@@ -576,6 +582,47 @@ def report(rows, plants, keys, out, t0, emit):
     return 1 if findings else 0
 
 
+# ------------------------------------------------------------------ the ceiling
+
+PIN = os.path.join(REPO, "runner", "unanswerable_pin.toml")
+UNANSWERABLE_KINDS = {
+    "no_golden": "the row's oracle applies, is not declared undefined and wrote no golden (a script that "
+                 "skips silently, above a node cap or otherwise)",
+    "no_reference": "every oracle of the cell is declared undefined or wrote nothing: no reference at all",
+    "shape": "two oracles' goldens differ in shape with nothing declared",
+    "value": "two oracles' goldens differ beyond the row's tolerance with nothing declared",
+}
+
+
+def ceiling(cand_dir, pin_path=PIN, emit=print):
+    """The count of rows no single answer can satisfy (unanswerable.json) held to the pin's ceiling:
+    it may not rise, and a change that lowers it lowers the pin in the same change. Each such row is
+    open work: a silent skip becomes a computed value or a declaration, a disagreement is explained."""
+    import tomllib
+    with open(os.path.join(cand_dir, "unanswerable.json")) as f:
+        bad = json.load(f)
+    with open(pin_path, "rb") as f:
+        pin = tomllib.load(f)["unanswerable_rows"]
+    by = {}
+    for x in bad:
+        by[x.get("kind", "unknown")] = by.get(x.get("kind", "unknown"), 0) + 1
+    emit(f"unanswerable rows: {len(bad)} (ceiling {pin})")
+    for k, n in sorted(by.items(), key=lambda kv: -kv[1]):
+        emit(f"  {k:<13}{n:>7}  {UNANSWERABLE_KINDS.get(k, 'not classified')}")
+    fx = {}
+    for x in bad:
+        fx[x["id"].split("/")[0]] = fx.get(x["id"].split("/")[0], 0) + 1
+    emit("  by fixture: " + ", ".join(f"{g} {n}" for g, n in sorted(fx.items(), key=lambda kv: -kv[1])))
+    if len(bad) > pin:
+        emit(f"FAIL ceiling: unanswerable rows rose to {len(bad)}, above the pin {pin} ({pin_path})")
+        return 1
+    if len(bad) < pin:
+        emit(f"FAIL ceiling: unanswerable rows fell to {len(bad)}, below the pin {pin}: lower {pin_path} to "
+             f"{len(bad)} in this change")
+        return 1
+    return 0
+
+
 # ------------------------------------------------------------------ CLI
 
 def main(argv):
@@ -587,6 +634,9 @@ def main(argv):
     c = sub.add_parser("coverage")
     c.add_argument("--candidate", required=True)
     c.add_argument("--verify-out", action="append", required=True)
+    e = sub.add_parser("ceiling")
+    e.add_argument("--candidate", required=True)
+    e.add_argument("--pin", default=PIN)
     m = sub.add_parser("mutants")
     m.add_argument("--candidate", required=True)
     m.add_argument("--refs", default=os.path.join(REPO, "harness"))
@@ -602,6 +652,8 @@ def main(argv):
         return prepare(a.refs, a.out)
     if a.cmd == "coverage":
         return coverage(a.candidate, a.verify_out)
+    if a.cmd == "ceiling":
+        return ceiling(a.candidate, a.pin)
     if a.plant_judge_hole:
         plant_judge_hole()
     return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs, a.groups)
