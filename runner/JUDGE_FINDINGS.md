@@ -60,6 +60,33 @@ still held by a pin, and a declaration with no reason still fails the row as une
 writes no `expect/reasons.toml` any more. The goldens are kept: the agreement table reads them as
 `value_vs_undefined`.
 
+### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
+
+The definition goldens of `rst_edge_freq`, `rst_pair_freq` and their weighted and `_nx` variants
+(trees_random) computed the Laplacian pseudo-inverse with `np.linalg.pinv` and its default cutoff.
+On karate and les_miserables the zero singular value came out near 1e-13 and was kept, so entries
+of the pseudo-inverse were near 1e12 and the effective resistances were good to about 12 bits:
+karate's first edge was 0.193115234375 against the exact 134716385323/697779101291 =
+0.1930645..., a relative error of 2.6e-4, and up to 3e-4 elsewhere. These values were committed
+on main and passed every verify, replay and agreement run. Two hosted reruns of the same script
+even wrote different values (0.20751953125 and 0.207763671875 on karate's second edge), and that
+passed too. N11b found the error when it added an exact second source, NetworkX's
+`resistance_distance`. That source agreed with the corrected formula, inv(L + J/n) - J/n, within
+1e-12, and the definition script now uses the corrected formula (merged with N11b).
+
+Why no check caught it:
+
+- The rows have one tolerance, `abs 0.025`. That is the sampling tolerance of a candidate's
+  20,000 random trees. It also holds the oracles to each other (the agreement pair tolerance is
+  twice the looser side's) and a rerun to the committed file (twice the entry's tolerance). An
+  error of 3e-4 is about 80 times smaller than it.
+- There was no second exact source, so nothing compared two exact values at the precision either
+  of them has.
+
+What would catch it: an oracle side that computes an exact value declares its own precision, and
+the oracle-to-oracle and rerun comparisons use that precision instead of the candidate's
+tolerance. Open work.
+
 ## Observations (by design, not findings)
 
 - The judge does not make the candidate's vector canonical: the protocol asks the adapter to send

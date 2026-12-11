@@ -4,12 +4,12 @@
  "counts": {
   "uncorroborated_entries": 221,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 6402
+  "uncorroborated_rows": 6397
  },
  "pin": {
   "uncorroborated_entries": 221,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 6402
+  "uncorroborated_rows": 6397
  },
  "entries": {
   "corroborated": 927,
@@ -18,16 +18,16 @@
   "uncorroborated": 221
  },
  "rows": {
-  "corroborated": 22363,
-  "single": 6094,
+  "corroborated": 22368,
+  "single": 6089,
   "split": 308,
   "unchecked": 4297
  },
  "vectors": {
   "value": 60581,
-  "uncorroborated": 6530,
+  "uncorroborated": 6525,
   "uncorroborated_by_oracle": {
-   "definition": 3508,
+   "definition": 3503,
    "networkx": 2827,
    "ergm": 56,
    "igraph": 51,
@@ -390,6 +390,19 @@
    ],
    "verified_by": [
     "counted by hand; compared with the definition oracle (ergm_definition_oracle.py)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "latent_empty",
+   "measure": "latent_loglik ([l, dl/dalpha, dl/dz]) and latent_move_delta ([change of l, dl/dz after the move])",
+   "cases": 5,
+   "path": "answers/families/latent_empty.toml",
+   "graphs": [
+    "empty"
+   ],
+   "verified_by": [
+    "worked from the definition; compared with the definition oracle (latentnet does not run without ties)"
    ],
    "signed_by": []
   },
@@ -1202,6 +1215,51 @@
    "outcome": "agree",
    "positions": 26,
    "of": 26
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 17,
+   "of": 17
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
   },
   {
    "family": "ergm_tiny_networks",
@@ -3809,6 +3867,161 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "l after the move reported for its change"
   },
   {
    "family": "ergm_tiny_networks",
@@ -7418,7 +7631,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4e0bdc9f906f42e1ba825f22b153b121075f8740f6e488c868f156e43fe3ef2e",
+   "sha256": "f7285a55a25a7c2a5382e58419cc676065717a66d1a775b7522fdeff814a273a",
    "lines": 33062
   }
  }
