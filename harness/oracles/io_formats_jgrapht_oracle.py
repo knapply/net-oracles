@@ -23,8 +23,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import io_formats_cases as C  # noqa: E402
 import system_run as sr  # noqa: E402
 from derived import io_formats as D  # noqa: E402
-from io_formats_common import run  # noqa: E402
+from io_formats_common import TIME_LIMIT  # noqa: E402,F401  (the hard limit of the run)
+import unit  # noqa: E402
 
+ORACLE = "jgrapht"
+AREA = "io_formats"
 JGRAPHT = "1.5.2"
 ORACLE_INPUTS = ["oracles/system/io_formats_jgrapht", "oracles/system_run.py",
                  "oracles/io_formats_jgrapht_oracle.py", "oracles/io_formats_cases.py"]
@@ -95,20 +98,27 @@ def results():
     return by_entry
 
 
-def main() -> None:
-    cache = {}
+_CACHE = {}         # the driver's results, once it has run
 
-    def compute(params):
-        key = (params["fn"], params.get("cases"))
-        if key not in cases():
-            return None
-        if not cache:
-            cache.update(results())
-        return cache[key]
+
+def version() -> str:
     java = sr.which("java")
-    jv = sr.run([java, "-version"]).stderr.splitlines()[0] if java else "java"
-    run("jgrapht", compute, f"JGraphT {JGRAPHT} ({jv})")
+    jv = sr.java_version(java) if java else "java"
+    return f"JGraphT {JGRAPHT} ({jv})"
+
+
+def cell(variant, spec, fx):
+    o = spec["oracles"][ORACLE]
+    if "only_on" in o and fx.name not in o["only_on"]:
+        return None
+    params = spec["params"]
+    key = (params["fn"], params.get("cases"))
+    if key not in cases():
+        return None
+    if not _CACHE:
+        _CACHE.update(results())
+    return _CACHE[key]
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

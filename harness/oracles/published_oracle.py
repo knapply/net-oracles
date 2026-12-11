@@ -23,9 +23,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import write_values, write_version  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "published"
+AREA = None
 N = None
 
 # Krackhardt (1990), "Assessing the political landscape", kite network of
@@ -93,14 +94,16 @@ for fx in ("star8", "complete6"):
     TABLES[(fx, "centralization_closeness")] = [FREEMAN["closeness"][fx]]
 
 
-def main() -> None:
-    for (fx, variant), vals in TABLES.items():
-        # None (not printed in the source) is written as nan and skipped by `partial`.
-        write_values(ORACLE, fx, variant, [math.nan if x is None else x for x in vals])
-    write_version(ORACLE, "published tables (Krackhardt 1990; Zachary 1977; "
-                          "Padgett and Ansell 1993; Freeman 1979)")
-    print(f"published: wrote {len(TABLES)} golden files")
+def version() -> str:
+    return ("published tables (Krackhardt 1990; Zachary 1977; "
+            "Padgett and Ansell 1993; Freeman 1979)")
+
+
+def cell(variant, spec, fx):
+    vals = TABLES.get((fx.name, variant))
+    # None (not printed in the source) is written as nan and skipped by `partial`.
+    return None if vals is None else [math.nan if x is None else x for x in vals]
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

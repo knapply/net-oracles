@@ -20,6 +20,8 @@ suppressPackageStartupMessages({
 })
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "descriptive_more.yaml"))
@@ -218,11 +220,12 @@ FOUR <- {
   }, numeric(1))
 }
 
-counts <- c(igraph = 0L, sna = 0L)
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with what the measures read: the igraph graph (g), its simple unweighted reading
+# (gs), the summed weights with and without the diagonal (W, Wd) and the 0/1 matrix sna reads (m0).
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   n <- meta$n
   g <- igraph::make_empty_graph(n = n, directed = meta$directed)
   if (nrow(e)) {
@@ -246,31 +249,17 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   m0 <- (Wd != 0) * 1
   # sna reads an unweighted matrix: ties only (no weights), no diagonal.
   m0[Wd == 0] <- 0
-
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta)) next
-    ev <- spec$params
-    if ("igraph" %in% names(spec$oracles)) {
-      v <- attempt("igraph", variant, name, igraph_values(variant, ev, g, gs, W, Wd, meta))
-      if (!is.null(v)) {
-        write_values("igraph", name, variant, v)
-        counts[["igraph"]] <- counts[["igraph"]] + 1L
-      }
-    }
-    if ("sna" %in% names(spec$oracles) && n > 0) {
-      v <- attempt("sna", variant, name, sna_values(variant, ev, m0, W, Wd, meta))
-      if (!is.null(v)) {
-        write_values("sna", name, variant, v)
-        counts[["sna"]] <- counts[["sna"]] + 1L
-      }
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g, gs = gs, W = W, Wd = Wd, m0 = m0)
 }
 
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-writeLines(sprintf("sna %s", utils::packageVersion("sna")),
-           file.path(golden_dir, "sna", "VERSION"))
-cat(sprintf("Wrote %d igraph and %d sna golden files (descriptive_more).\n",
-            counts[["igraph"]], counts[["sna"]]))
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
+           function(variant, spec, fx) {
+             set.seed(1)    # igraph's iterative solvers start from R's random numbers
+             igraph_values(variant, spec$params, fx$g, fx$gs, fx$W, fx$Wd, fx$meta)
+           })
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
+           function(variant, spec, fx) {
+             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta)
+           })

@@ -19,12 +19,24 @@ written and the refusal is reported. Any other exception is an error and ends
 the run. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
 unit names one, is a hard limit on the whole loop.
 
+A tool that is a batch program (a compiled or JVM driver that reads fixture
+directories and writes the golden files itself) defines, in place of `cell`:
+
+    def batch(fixtures: Path, out: Path) -> None
+                                   # runs the driver over every fixture directory under
+                                   # `fixtures`; it writes out/<fixture>/<entry>.csv
+
+Its files are installed as the driver wrote them (the tool's own number
+format). Over the protocol the driver runs on the one fixture loaded, and a
+cell's golden text is its file.
+
 Two readers share `cell`: `main` here (the one loop, in process: what
 run_oracles.py, the sized driver and the fuzz lane run) and unit_adapter.py
 (the same cells over the adapter protocol, where the tool is judged, timed
 and written from like any candidate).
 
     python3 unit.py list               # every unit and its tool
+    python3 unit.py check              # fail when an oracle script is not a unit
     python3 unit.py candidate TOOL DIR # a candidate directory for a tracked tool
 """
 
@@ -129,16 +141,35 @@ def emit(mod) -> int:
     return 0
 
 
+def emit_batch(mod) -> int:
+    """A batch unit's loop: the driver once over the fixtures, its files installed under
+    golden/<tool> (files of entries the driver wrote replace the committed ones on every fixture,
+    files of other scripts of the tool stay: system_run.replace_outputs)."""
+    if str(ORACLES_DIR) not in sys.path:
+        sys.path.insert(0, str(ORACLES_DIR))
+    import system_run
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "golden"
+        mod.batch(common.FIXTURES, out)
+        wrote = sum(1 for p in out.rglob("*.csv"))
+        system_run.replace_outputs(out, common.GOLDEN / mod.ORACLE)
+    version = mod.version()     # after the run: a driver that prints its version has run by now
+    common.write_version(mod.ORACLE, version)
+    print(f"{version}: wrote {wrote} golden files (batch)")
+    return 0
+
+
 def main(name: str) -> int:
-    return emit(sys.modules[name])
+    mod = sys.modules[name]
+    return emit_batch(mod) if hasattr(mod, "batch") else emit(mod)
 
 
 # ------------------------------------------------------------ discovery
 
-def unit_files() -> dict[str, list[Path]]:
+def unit_files(oracles_dir: Path = ORACLES_DIR) -> dict[str, list[Path]]:
     """{tool: [unit files]} of oracles/, read from the files' text (nothing is imported)."""
     out: dict[str, list[Path]] = {}
-    for p in sorted(ORACLES_DIR.glob("*_oracle.py")):
+    for p in sorted(oracles_dir.glob("*_oracle.py")):
         text = p.read_text()
         m = ORACLE_RE.search(text)
         if m and UNIT_RE.search(text):
@@ -147,19 +178,29 @@ def unit_files() -> dict[str, list[Path]]:
 
 
 R_HOOK = "unit_register(oracle, version, compute)"
-R_RUN_RE = re.compile(r"^run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
+R_SHARED = 'source(file.path(root, "unit.R"))'      # the shared loop, which has the hook
+R_RUN_RE = re.compile(r"^\s*run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
 
 
-def r_unit_files() -> dict[str, list[Path]]:
+def r_unit_files(oracles_dir: Path = ORACLES_DIR) -> dict[str, list[Path]]:
     """{tool: [R scripts]} whose loop registers with runner/adapters/host.R (the hook line in
     run_oracle) and that call run_oracle("TOOL", ...) at the top level."""
     out: dict[str, list[Path]] = {}
-    for p in sorted(ORACLES_DIR.glob("*.R")):
+    for p in sorted(oracles_dir.glob("*.R")):
         text = p.read_text()
-        if R_HOOK in text:
+        if R_HOOK in text or R_SHARED in text:
             for tool in R_RUN_RE.findall(text):
                 out.setdefault(tool, []).append(p)
     return out
+
+
+def not_units(oracles_dir: Path = ORACLES_DIR) -> list[str]:
+    """The oracle scripts of oracles/ (`*_oracle.py`, `*.R`) that are not units: a script with a loop
+    of its own is not served over the protocol and escapes what the units are held to."""
+    found = {p.name for files in [*unit_files(oracles_dir).values(), *r_unit_files(oracles_dir).values()]
+             for p in files}
+    return sorted(p.name for pattern in ("*_oracle.py", "*.R") for p in oracles_dir.glob(pattern)
+                  if p.name not in found)
 
 
 def load_unit(path: Path):
@@ -213,11 +254,13 @@ def write_candidate(tool: str, dest: Path) -> None:
         adapter = (HERE / "unit_adapter.py").as_posix()
         cmd = [interpreter_of(tool), "-P", "-m", "runner.adapters.host", "--tool", tool, "--file", adapter,
                "--options", json.dumps({"tool": tool})]
+        if any("system_run" in p.read_text() for p in unit_files()[tool]):
+            # a native tool's driver finds its private prefix and its caches through these,
+            # which the runner's scrubbed environment drops
+            env = {k: os.environ[k] for k in ("HOME", "ORACLE_ENV", "ORACLE_BOOTSTRAP") if os.environ.get(k)}
     elif tool in r_unit_files():
-        scripts = r_unit_files()[tool]
-        if len(scripts) != 1:
-            raise SystemExit(f"{tool}: {len(scripts)} R scripts register it; the R host serves one script")
-        cmd = ["Rscript", (HERE.parent / "runner" / "adapters" / "host.R").as_posix(), scripts[0].as_posix(), tool]
+        cmd = ["Rscript", (HERE.parent / "runner" / "adapters" / "host.R").as_posix(),
+               *(p.as_posix() for p in r_unit_files()[tool]), tool]
         # the R library the lock was installed into, which the runner's scrubbed environment drops
         env = {k: os.environ[k] for k in ("R_LIBS_USER", "R_LIBS", "R_LIBS_SITE", "HOME") if os.environ.get(k)}
         # the manifests are UTF-8, and the scripts read them in the locale they run in
@@ -242,6 +285,12 @@ if __name__ == "__main__":
     if args[:1] == ["list"]:
         for tool, files in sorted({**unit_files(), **r_unit_files()}.items()):
             print(tool, " ".join(p.name for p in files))
+    elif args[:1] == ["check"]:
+        bad = not_units(Path(args[1]) if len(args) > 1 else ORACLES_DIR)
+        for name in bad:
+            print(f"not a unit: {name} (it has a loop of its own; see the head of unit.py)")
+        print(f"{len(bad)} oracle scripts are not units")
+        sys.exit(1 if bad else 0)
     elif args[:1] == ["candidate"] and len(args) == 3:
         write_candidate(args[1], Path(args[2]))
     else:
