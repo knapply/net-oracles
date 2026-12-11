@@ -443,11 +443,22 @@ katz_igraph:
       call: "igraph::alpha_centrality(simplify(g, remove.multiple = FALSE), alpha, exo = 1, weights = NA)"
     centiserve:
       call: "centiserve::katzcent(g without loops, alpha = 0.5 / lambda_max)"
-      undefined_on: [cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, path10, real_weights_dir, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, path10, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_weights_dir, single_node, two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        centiserve::katz needs a decay below the reciprocal of the largest
-        eigenvalue; it rejects the call's alpha on these inputs (valid range
-        0.0 to 0.2) or fails on a complex comparison.
+        centiserve::katzcent refuses two kinds of input, and both are its own checks, not the
+        script's (the script's alpha is 0.5 / max |eigenvalue|, taken with Mod, and is real).
+        (1) It accepts only alpha in 0.0 to 0.2 ("Valid alpha is between 0.0-0.2"): on graphs
+        without a cycle the largest eigenvalue is 0 and the call's alpha is the bare fraction 0.5
+        (empty, pair, path10, single_node, two_triangles_isolate, glottolog_chibchan, go_slim), and
+        on cycle7_dir 0.5 / 1. (2) On a directed graph whose loop-free adjacency matrix has non-real
+        eigenvalues it stops with "invalid comparison with complex values" (R's error for ordering
+        complex numbers). Measured with numpy on the loop-free adjacency matrix (run 48761203031):
+        largest |imaginary part| 3.02 on gnp_dir_dense, 1.52 gnp_dir_sparse, 2.17 multi_loops_dir,
+        1.82 bea_use71, 0.169 borders_africa, 0.0302 borders_europe, 1.07 osm_village, 2.11
+        real_weights_dir, 1.87 weighted_dir; every directed fixture with a real spectrum
+        (complete5_dir, state_migration) gets a value. The other oracles cover these fixtures.
 
 katz_exogenous:
   params: {fn: katz, alpha_fraction: 0.9, mode: in, beta: mod3plus1, loops: ignore, normalized: false}
