@@ -220,7 +220,13 @@ run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
 # triangle in a graph). stats::glm.fit fits each model; the z-values are the
 # coefficients over the square roots of the diagonal of the inverse Fisher
 # information (dispersion 1). The null deviance is glm.fit's of the
-# intercept-only model.
+# intercept-only model. Exhaustive p-values enumerate every relabeling of
+# the nodes (Heap's algorithm): Y-permutation relabels the response; double
+# semi-partialling relabels the residuals of each predictor regressed on the
+# others (lm.fit) and refits with them as the last column. A draw counts when
+# glm.fit converges with every coefficient within 50 in absolute value (a
+# finite estimate, the definition oracle's bound); the tails count z <=
+# observed, z >= observed and |z| >= |observed| within 1e-10 max(1, |observed|).
 
 lrqap_cells <- function(fx) {
   n <- fx$n
@@ -228,8 +234,10 @@ lrqap_cells <- function(fx) {
 }
 
 z_of <- function(x, y) {
-  f <- suppressWarnings(stats::glm.fit(x, y, family = stats::binomial()))
-  if (!f$converged || f$rank < ncol(x)) return(rep(NA_real_, ncol(x)))
+  f <- suppressWarnings(stats::glm.fit(x, y, family = stats::binomial(),
+                                       control = stats::glm.control(epsilon = 1e-14, maxit = 100)))
+  if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))
+    return(rep(NA_real_, ncol(x)))
   p <- ncol(x)
   r <- f$qr$qr[seq_len(p), seq_len(p), drop = FALSE]
   r[lower.tri(r)] <- 0
@@ -238,16 +246,70 @@ z_of <- function(x, y) {
   f$coefficients / sqrt(diag(cov))
 }
 
+permutations <- function(n) {
+  out <- vector("list", factorial(n))
+  a <- seq_len(n)
+  c <- rep(1L, n)
+  k <- 1L
+  out[[k]] <- a
+  i <- 1L
+  while (i <= n) {
+    if (c[i] < i) {
+      if (i %% 2L == 1L) a[c(1L, i)] <- a[c(i, 1L)] else a[c(c[i], i)] <- a[c(i, c[i])]
+      k <- k + 1L
+      out[[k]] <- a
+      c[i] <- c[i] + 1L
+      i <- 1L
+    } else {
+      c[i] <- 1L
+      i <- i + 1L
+    }
+  }
+  out
+}
+
+tails <- function(draws, observed) {
+  tol <- 1e-10 * max(1, abs(observed))
+  d <- draws[!is.na(draws)]
+  c(mean(d <= observed + tol), mean(d >= observed - tol), mean(abs(d) >= abs(observed) - tol))
+}
+
+exact_p <- function(fx, m, cells, x, y, method) {
+  observed <- z_of(x, y)
+  if (anyNA(observed)) return(NULL)
+  perms <- permutations(fx$n)
+  k <- ncol(x)
+  tl <- matrix(NA_real_, 3, k)
+  if (identical(method, "y")) {
+    draws <- t(vapply(perms, function(p) z_of(x, m[p, p][cells]), numeric(k)))
+    for (col in seq_len(k)) tl[, col] <- tails(draws[, col], observed[col])
+  } else {
+    for (col in seq_len(k)) {
+      others <- x[, -col, drop = FALSE]
+      res <- matrix(0, fx$n, fx$n)
+      res[cells] <- stats::lm.fit(others, x[, col])$residuals
+      if (!fx$directed) res <- res + t(res)
+      draws <- vapply(perms, function(p) z_of(cbind(others, res[p, p][cells]), y)[k], 0)
+      tl[, col] <- tails(draws, observed[col])
+    }
+  }
+  list(tl[1, ], tl[2, ], tl[3, ])
+}
+
 compute_stats <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || !identical(e$fn, "lr_qap") || isTRUE(e$exhaustive)) return(NULL)
+  if (n < 2 || !identical(e$fn, "lr_qap")) return(NULL)
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   cells <- lrqap_cells(fx)
   x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
   x2 <- dyad_rule("adiff", n)
   x <- cbind(1, x1[cells], x2[cells])
   y <- m[cells]
+  if (isTRUE(e$exhaustive)) {
+    if (!(fx$name %in% unlist(spec$oracles$stats$only_on))) return(NULL)
+    return(exact_p(fx, m, cells, x, y, method_of(e)))
+  }
   if (identical(e$part, "null_deviance")) {
     f <- suppressWarnings(stats::glm.fit(x[, 1, drop = FALSE], y, family = stats::binomial()))
     return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)

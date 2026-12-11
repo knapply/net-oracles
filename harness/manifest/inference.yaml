@@ -140,6 +140,10 @@ lr_qap_exact:
       undefined_reason: >-
         exhaustive enumeration of n! relabelings, run on the fixtures of at
         most 8 nodes where the fit is defined.
+    stats:
+      call: "every relabeling of the residuals of each predictor on the others (stats::lm.fit), z of the relabeled column from stats::glm.fit (r_inference.R)"
+      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 lr_qap_y_exact:
   params: {fn: lr_qap, method: y, exhaustive: true, part: p}
@@ -152,6 +156,10 @@ lr_qap_y_exact:
       undefined_reason: >-
         exhaustive enumeration of n! relabelings, run on the fixtures of at
         most 8 nodes where the fit is defined.
+    stats:
+      call: "every relabeling of y (Heap's algorithm), z of every column from stats::glm.fit, pleeq, pgreq, pgreqabs (r_inference.R)"
+      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 network_autocorrelation_moran:
   params: {fn: network_autocorrelation, kind: moran, neighborhood: out, lag_max: 3}
