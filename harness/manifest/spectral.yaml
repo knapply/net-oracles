@@ -883,7 +883,7 @@ hits_hubs_networkx:
       undefined_when: [edgeless]
     sknetwork:
       call: "sknetwork.ranking.HITS().fit(A).scores_row_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_senate_month, real_small_go_slim]
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_senate_month, real_small_go_slim, real_small_glottolog_chibchan]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
         input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
@@ -904,6 +904,10 @@ hits_hubs_networkx:
         entries; the rerun of this entry agrees with it to 2e-16, but the committed value of the earlier
         hosted run had 24 nonzero entries and differed by up to 0.47 in one entry, so the solver's
         result is not reproducible and the committed value was not the eigenvector.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
+        vectors span a space of dimension three and the vector the solver returns depends on its
+        starting vector; two hosted runs returned vectors that differ by up to 0.094 in one entry.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
       differs_when: [multi_edges]
