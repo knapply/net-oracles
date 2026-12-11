@@ -17,6 +17,11 @@ no node order to permute and an exact tolerance has no value just inside it.
 Reproduce: `python3 -m runner.replay prepare --out cand && python3 -m runner.replay mutants
 --candidate cand --out mutants`.
 
+The matrix's own control: with `--plant-judge-hole` the judge's two-sided comparison runs at ten
+times each row's tolerance, and the value planted 1.25 times the tolerance away (OUT) must come out
+`MISSED`; the workflow requires it on the `vector/rel` and `vector/abs+rel` groups, so a matrix
+that could not see a judge hole would fail too.
+
 ## Reference findings
 
 ### R1. `empty/kpp_distance_reach_optimum_k2`: two oracles disagree with no declaration

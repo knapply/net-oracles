@@ -120,6 +120,16 @@ jobs:
           set -o pipefail
           python -m runner.replay mutants --candidate cand --out "mutants-$SHARD" --shard "$SHARD/2" --jobs 4 \
             2>"mutants-$SHARD.log" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The matrix sees a planted judge hole (a judge with ten times each row's tolerance)
+        if: matrix.shard == 0
+        run: |
+          set +e
+          python -m runner.replay mutants --candidate cand --out hole --groups '^vector/(rel|abs\+rel)$' \
+            --plant-judge-hole --jobs 4 2>hole.log > hole.txt
+          rc=$?
+          set -e
+          grep -E 'MISSED|JUDGE FINDING|mutants:' hole.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$rc" = 1 && grep -q '^JUDGE FINDING OUT on vector/rel ' hole.txt && grep -q '^JUDGE FINDING OUT on vector/abs+rel ' hole.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

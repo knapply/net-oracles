@@ -406,7 +406,18 @@ def _adapter_tool(cand, raw_fault):
     return t
 
 
-def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, emit=print):
+def plant_judge_hole():
+    """The matrix's own control: a judge whose two-sided tolerance is ten times the row's (its _eq,
+    which compare and the pins use). Run with it, the matrix must report OUT as MISSED."""
+    real = judgemod._eq
+
+    def wide(a, b, tol):
+        return real(a, b, {k: (v * 10 if isinstance(v, float) else v) for k, v in tol.items()})
+    judgemod._eq = wide
+
+
+def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=None, emit=print):
+    import re
     t0 = time.time()
     cand = candmod.load(cand_dir)
     with open(os.path.join(cand_dir, "picks.json")) as f:
@@ -421,11 +432,13 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, emit=print
     try:
         run = {"id": ex.run_id, "commit": ex.commit, "started": "", "cache": "miss", "origin_run": None}
         b = verify.build(cand, refs_dir, refs.label(refs_dir), dict(ex.host, calib=None), run, emit=lambda s: None)
-        groups = {}
+        by_group = {}
         for r in b.spec["rows"]:
             k, t = info[r["id"]]
-            groups.setdefault((k, t), []).append(r)
-        keys = sorted(groups)
+            by_group.setdefault((k, t), []).append(r)
+        keys = sorted(by_group)
+        if groups:
+            keys = [k for k in keys if re.search(groups, "/".join(k))]
         if shard:
             s, n = (int(x) for x in shard.split("/"))
             keys = [k for i, k in enumerate(keys) if i % n == s]
@@ -447,7 +460,7 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, emit=print
         for g in keys:
             for fault in FAULTS:
                 got = 0
-                for r in groups[g]:
+                for r in by_group[g]:
                     m = b.meta[r["id"]]
                     ours = _answer(b, picks, m, raw_of)
                     ref = b.flats.get(m["ref"].get("cell"), [])
@@ -586,12 +599,17 @@ def main(argv):
     m.add_argument("--shard", default=None, help="K/N: the K-th of N shards of the groups")
     m.add_argument("--per-group", type=int, default=1, help="rows planted per group and fault")
     m.add_argument("--jobs", type=int, default=0, help="cells at once (default: config pool.jobs)")
+    m.add_argument("--groups", default=None, help="a regular expression on KIND/TOLERANCE: the groups planted")
+    m.add_argument("--plant-judge-hole", action="store_true",
+                   help="the control: judge with ten times each row's tolerance; OUT must come out MISSED")
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
         return prepare(a.refs, a.out)
     if a.cmd == "coverage":
         return coverage(a.candidate, a.verify_out)
-    return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs)
+    if a.plant_judge_hole:
+        plant_judge_hole()
+    return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs, a.groups)
 
 
 if __name__ == "__main__":
