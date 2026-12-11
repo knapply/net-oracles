@@ -575,10 +575,10 @@ N11d,implicit,implicit_invalid,,uncorroborated,1,0,definition,"known-answer fami
 N11d,inference,network_autocorrelation_correlation,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_covariance,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_geary,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
-N11d,inference,network_autocorrelation_geary_exact,network_autocorrelation,uncorroborated,8,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
+N11d,inference,network_autocorrelation_geary_exact,network_autocorrelation,uncorroborated,8,0,definition,documented: ucinet
 N11d,inference,network_autocorrelation_geary_total,network_autocorrelation,partial,9,5,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_moran,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
-N11d,inference,network_autocorrelation_moran_exact,network_autocorrelation,uncorroborated,8,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
+N11d,inference,network_autocorrelation_moran_exact,network_autocorrelation,uncorroborated,8,0,definition,documented: ucinet
 N11d,inference,network_autocorrelation_moran_in,network_autocorrelation,partial,9,5,definition;sna,documented: ucinet
 N11d,inference,network_error_model,,partial,25,21,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,inference,network_lag_model,,partial,25,22,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"

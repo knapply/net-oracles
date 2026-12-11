@@ -362,8 +362,8 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 | `k_plexes_2` | groups | uncorroborated | 27 | definition | documented: ucinet |
 | `k_plexes_3_min5` | groups | uncorroborated | 26 | definition | documented: ucinet |
 | `implicit_invalid` | implicit | uncorroborated | 1 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `network_autocorrelation_geary_exact` | inference | uncorroborated | 8 | definition | run: sna (already an oracle of this measure on other entries); documented: ucinet |
-| `network_autocorrelation_moran_exact` | inference | uncorroborated | 8 | definition | run: sna (already an oracle of this measure on other entries); documented: ucinet |
+| `network_autocorrelation_geary_exact` | inference | uncorroborated | 8 | definition | documented: ucinet |
+| `network_autocorrelation_moran_exact` | inference | uncorroborated | 8 | definition | documented: ucinet |
 | `io_dimacs` | io_formats | uncorroborated | 1 | definition | run: pyigraph (already an oracle of this measure on other entries); documented: jgrapht |
 | `io_invalid` | io_formats | uncorroborated | 1 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `io_tsplib_explicit` | io_formats | uncorroborated | 1 | definition | run: jgrapht (already an oracle of this measure on other entries) |
