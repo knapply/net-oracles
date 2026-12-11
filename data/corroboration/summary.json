@@ -4,30 +4,30 @@
  "counts": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9048
+  "uncorroborated_rows": 9032
  },
  "pin": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9048
+  "uncorroborated_rows": 9032
  },
  "entries": {
-  "corroborated": 638,
+  "corroborated": 652,
   "no-reference": 39,
-  "partial": 466,
+  "partial": 452,
   "uncorroborated": 353
  },
  "rows": {
-  "corroborated": 19659,
-  "single": 8159,
+  "corroborated": 19675,
+  "single": 8143,
   "split": 889,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58306,
-  "uncorroborated": 9948,
+  "uncorroborated": 9932,
   "uncorroborated_by_oracle": {
-   "definition": 5828,
+   "definition": 5812,
    "networkx": 3500,
    "sna": 149,
    "igraph": 116,
@@ -163,9 +163,9 @@
    "uncorroborated": 1
   },
   "ergm": {
-   "corroborated": 3,
+   "corroborated": 5,
    "no-reference": 3,
-   "partial": 21,
+   "partial": 19,
    "uncorroborated": 12
   },
   "flow": {
@@ -289,7 +289,7 @@
    "uncorroborated": 6
   },
   "sbm": {
-   "partial": 12
+   "corroborated": 12
   },
   "signed": {
    "partial": 4
@@ -368,7 +368,7 @@
  },
  "lanes": {
   "N11a": 91,
-  "N11b": 132,
+  "N11b": 118,
   "N11c": 225,
   "N11d": 410
  },
@@ -402,6 +402,20 @@
    "signed_by": []
   },
   {
+   "id": "ergm_tiny_networks",
+   "measure": "ergm_statistics and ergm_change_sums (the 12 undirected and 16 directed terms of ergm_stats_*)",
+   "cases": 4,
+   "path": "answers/families/ergm_tiny_networks.toml",
+   "graphs": [
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "counted by hand; compared with the definition oracle (ergm_definition_oracle.py)"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "map_equation_partitions",
    "measure": "map equation codelength of a given partition (map_equation)",
    "cases": 4,
@@ -414,6 +428,19 @@
    ],
    "verified_by": [
     "worked by hand from the formula; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "sbm_single_node",
+   "measure": "sbm_description_length (total, -ln P(A|e,b), -ln P(b), -ln P(e), -ln P(k|e,b)) and sbm_move_delta",
+   "cases": 12,
+   "path": "answers/families/sbm_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"
    ],
    "signed_by": []
   },
@@ -649,6 +676,24 @@
    "of": 26
   },
   {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "path10",
    "entry": "map_equation",
@@ -791,6 +836,132 @@
    "outcome": "agree",
    "positions": 26,
    "of": 26
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "map_equation_partitions",
@@ -1505,6 +1676,90 @@
    "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
   },
   {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "mutual counted per ordered pair (2 when the second arc closes the pair)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_change_sums_directed",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the change of isolates taken with the opposite sign (without minus with: 2)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwidegree without the factor e^a (weights 1 - r^k: 1 - r = e^-1/2 at degree 1)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "pair",
+   "entry": "ergm_stats_directed",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nodecov counting the tail only (nodeocov, 0)"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "path10",
    "entry": "map_equation",
@@ -1784,6 +2039,451 @@
    "why": "spontaneous infection left out (plain SIS with gamma 2/5)"
   },
   {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_change_sums_undirected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's isolation counted as lost by a tie it cannot have (isolates -1)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a node counted as isolated only when another node exists to be isolated from (isolates 0)"
+  },
+  {
+   "family": "ergm_tiny_networks",
+   "fixture": "single_node",
+   "entry": "ergm_stats_undirected",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwdegree weight e^a at degree 0 (the weight e^a (1 - r^k) read as e^a r^k)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the prior on the number of blocks uniform over 0 .. N instead of 1 .. N (ln (N + 1) = ln 2 for ln N)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 2 requested labels, empty blocks included (ln ((2, 1)) = ln 2 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 3 requested labels, empty blocks included (ln ((3, 1)) = ln 3 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_b5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 5 requested labels, empty blocks included (ln ((5, 1)) = ln 5 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the prior on the number of blocks uniform over 0 .. N instead of 1 .. N (ln (N + 1) = ln 2 for ln N)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 2 requested labels, empty blocks included (ln ((2, 1)) = ln 2 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 3 requested labels, empty blocks included (ln ((3, 1)) = ln 3 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_dl_dc_b5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the partition prior over all 5 requested labels, empty blocks included (ln ((5, 1)) = ln 5 for the one node)"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_single_node",
+   "fixture": "single_node",
+   "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "star8",
    "entry": "map_equation",
@@ -1881,7 +2581,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "545ce02fa972b6bb587b188b90aa0d103e43603d7bff0311ab3836e2e846536f",
+   "sha256": "0ffd50f8d04e122f2f79137cb10561ffd87e52da9d227cc7a025e0b675317f28",
    "lines": 33062
   }
  }

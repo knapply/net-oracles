@@ -83,36 +83,56 @@ def dyads(n, directed):
     return [(i, j) for i in range(n) for j in range(n) if i != j and (directed or i < j)]
 
 
-def statistics(terms, n, directed, a):
-    """g(x) for adjacency `a` (a[i][j] is 0/1 or an array of 0/1)."""
+def statistics(terms, n, directed, a, b=None):
+    """g(x) for adjacency `a` (a[i][j] is 0/1 or an array of 0/1). With a
+    second adjacency `b`, g(a) - g(b) taken unit by unit (each node, dyad or
+    triple of a term's sum contributes its value in `a` minus its value in
+    `b`), so the units a toggled tie leaves alone contribute exactly zero:
+    differences of whole totals would lose the change of a geometrically
+    weighted term to rounding of the totals (1e-10 relative on dense
+    fixtures)."""
     zero = a[0][0] * 0 if n else 0
     dy = dyads(n, directed)
-    outdeg = [sum((a[i][j] for j in range(n) if j != i), zero) for i in range(n)]
-    indeg = [sum((a[j][i] for j in range(n) if j != i), zero) for i in range(n)]
-    sp_cache = {}
 
-    def sp(i, j):
-        if (i, j) not in sp_cache:
-            sp_cache[(i, j)] = sum((a[i][k] * a[k][j] for k in range(n) if k != i and k != j),
-                                   zero)
-        return sp_cache[(i, j)]
+    class Graph:
+        def __init__(self, x):
+            self.a = x
+            self.outdeg = [sum((x[i][j] for j in range(n) if j != i), zero) for i in range(n)]
+            self.indeg = [sum((x[j][i] for j in range(n) if j != i), zero) for i in range(n)]
+            self.cache = {}
 
-    def triples(kind):
-        s = zero
-        for i in range(n):
-            for j in range(n):
-                for k in range(n):
-                    if len({i, j, k}) < 3:
-                        continue
-                    if kind == "t":
-                        s = s + a[i][j] * a[j][k] * a[i][k]
-                    else:
-                        s = s + a[i][j] * a[j][k] * a[k][i]
-        return s
+        def sp(self, i, j):
+            if (i, j) not in self.cache:
+                x = self.a
+                self.cache[(i, j)] = sum((x[i][k] * x[k][j] for k in range(n) if k != i and k != j),
+                                         zero)
+            return self.cache[(i, j)]
 
-    def gw(decay, s):
+    graphs = [Graph(a)] if b is None else [Graph(a), Graph(b)]
+
+    def total(units, f):
+        if b is None:
+            return sum((f(graphs[0], u) for u in units), zero)
+        return sum((f(graphs[0], u) - f(graphs[1], u) for u in units), zero)
+
+    def ordered_triples():
+        return ((i, j, k) for i in range(n) for j in range(n) for k in range(n)
+                if len({i, j, k}) == 3)
+
+    def transitive(g, u):
+        i, j, k = u
+        return g.a[i][j] * g.a[j][k] * g.a[i][k]
+
+    def cyclic(g, u):
+        i, j, k = u
+        return g.a[i][j] * g.a[j][k] * g.a[k][i]
+
+    def gw_total(decay, units, s, on=lambda g, u: 1):
+        # sum over units of on * e^a (1 - r^s), r = 1 - e^-a, as e^a (sum of
+        # on) - e^a (sum of on * r^s): a difference of two graphs then
+        # subtracts the small r^s, not two values near e^a.
         r = 1.0 - math.exp(-decay)
-        return math.exp(decay) * (1.0 - r ** s)
+        return math.exp(decay) * (total(units, on) - total(units, lambda g, u: on(g, u) * r ** s(g, u)))
 
     def choose(d, k):
         # C(d, k) for integer arrays: product form.
@@ -121,58 +141,70 @@ def statistics(terms, n, directed, a):
             c = c * (d - t) / (t + 1)
         return c * (d >= k)
 
+    nodes = range(n)
     out = []
     for t in terms:
         p = t.split(":")
         name = p[0]
         if name == "edges":
-            v = sum((a[i][j] for i, j in dy), zero)
+            v = total(dy, lambda g, u: g.a[u[0]][u[1]])
         elif name == "mutual":
-            v = sum((a[i][j] * a[j][i] for i, j in dy if i < j), zero)
+            v = total([(i, j) for i, j in dy if i < j], lambda g, u: g.a[u[0]][u[1]] * g.a[u[1]][u[0]])
         elif name == "isolates":
-            v = sum(((outdeg[i] + (indeg[i] if directed else 0)) == 0 for i in range(n)), zero)
+            v = total(nodes, lambda g, i: ((g.outdeg[i] + (g.indeg[i] if directed else 0)) == 0) * 1)
         elif name in ("kstar", "ostar"):
-            v = sum((choose(outdeg[i], int(p[1])) for i in range(n)), zero)
+            v = total(nodes, lambda g, i: choose(g.outdeg[i], int(p[1])))
         elif name == "istar":
-            v = sum((choose(indeg[i], int(p[1])) for i in range(n)), zero)
+            v = total(nodes, lambda g, i: choose(g.indeg[i], int(p[1])))
         elif name == "ttriple":
-            v = triples("t")
+            v = total(ordered_triples(), transitive)
         elif name == "ctriple":
-            v = triples("c") / 3
+            v = total(ordered_triples(), cyclic) / 3
         elif name == "triangle":
-            v = triples("t") + triples("c") / 3 if directed else triples("c") / 6
+            v = (total(ordered_triples(), transitive) + total(ordered_triples(), cyclic) / 3
+                 if directed else total(ordered_triples(), cyclic) / 6)
         elif name in ("gwdegree", "gwodegree"):
-            v = sum((gw(float(p[1]), outdeg[i]) for i in range(n)), zero)
+            v = gw_total(float(p[1]), nodes, lambda g, i: g.outdeg[i])
         elif name == "gwidegree":
-            v = sum((gw(float(p[1]), indeg[i]) for i in range(n)), zero)
+            v = gw_total(float(p[1]), nodes, lambda g, i: g.indeg[i])
         elif name == "gwesp":
-            v = sum((a[i][j] * gw(float(p[1]), sp(i, j)) for i, j in dy), zero)
+            v = gw_total(float(p[1]), dy, lambda g, u: g.sp(*u), lambda g, u: g.a[u[0]][u[1]])
         elif name == "gwdsp":
-            v = sum((gw(float(p[1]), sp(i, j)) for i, j in dy), zero)
+            v = gw_total(float(p[1]), dy, lambda g, u: g.sp(*u))
         elif name == "nodematch":
             x = rule(p[1], n)
-            v = sum((a[i][j] for i, j in dy if x[i] == x[j]), zero)
+            v = total([(i, j) for i, j in dy if x[i] == x[j]], lambda g, u: g.a[u[0]][u[1]])
         elif name == "nodefactor":
             x, lev = rule(p[1], n), int(float(p[2]))
-            v = sum((a[i][j] * ((x[i] == lev) + (x[j] == lev)) for i, j in dy), zero)
+            v = total(dy, lambda g, u: g.a[u[0]][u[1]] * ((x[u[0]] == lev) + (x[u[1]] == lev)))
         elif name == "nodecov":
             x = rule(p[1], n)
-            v = sum((a[i][j] * (x[i] + x[j]) for i, j in dy), zero)
+            v = total(dy, lambda g, u: g.a[u[0]][u[1]] * (x[u[0]] + x[u[1]]))
         else:
             raise ValueError(t)
         out.append(v)
     return out
 
 
-def change_rows(terms, n, directed, pairs):
-    """(change statistics, tie indicator) of every dyad, by toggling."""
+def change_rows(terms, n, directed, pairs, chunk=1024):
+    """(change statistics, tie indicator) of every dyad, by toggling: the
+    graphs with and without each dyad's tie are counted from scratch by
+    `statistics`, a chunk of dyads at a time (entry k of every array is the
+    graph of the chunk's k-th dyad)."""
     rows = []
-    for i, j in dyads(n, directed):
-        with_e = adjacency_of(n, directed, pairs | {(i, j)})
-        without = adjacency_of(n, directed, pairs - {(i, j)})
-        plus = statistics(terms, n, directed, with_e)
-        minus = statistics(terms, n, directed, without)
-        rows.append(([float(x - y) for x, y in zip(plus, minus)], float((i, j) in pairs)))
+    dy = dyads(n, directed)
+    base = adjacency_of(n, directed, pairs)
+    for start in range(0, len(dy), chunk):
+        part = dy[start:start + chunk]
+        m = len(part)
+        hi = [[np.full(m, float(base[i][j])) for j in range(n)] for i in range(n)]
+        lo = [[np.full(m, float(base[i][j])) for j in range(n)] for i in range(n)]
+        for k, (i, j) in enumerate(part):
+            for s, t in ((i, j),) if directed else ((i, j), (j, i)):
+                hi[s][t][k], lo[s][t][k] = 1.0, 0.0
+        delta = [np.broadcast_to(v, (m,)) for v in statistics(terms, n, directed, hi, lo)]
+        for k, (i, j) in enumerate(part):
+            rows.append(([float(x[k]) for x in delta], float((i, j) in pairs)))
     return rows
 
 
@@ -427,7 +459,7 @@ def fit_value(e, n, directed, pairs, fixture):
         return b + [ll, -2 * units * math.log(2.0)]
     if names <= DYAD_INDEPENDENT:
         rows = dyad_independent_rows(terms, n, directed, pairs)
-    elif e["method"] == "mple" and n <= 20:
+    elif e["method"] == "mple":
         rows = change_rows(terms, n, directed, pairs)
     else:
         return None

@@ -74,9 +74,6 @@ ergm_change_sums_undirected:
   oracles:
     definition:
       call: "sum over dyads of g(x with the tie) - g(x without it), each counted directly (ergm_definition_oracle.py)"
-      only_on: [complete6, florentine, kite, multi_loops_und, path10, single_node, star8,
-                two_triangles_isolate, twomode_weighted]
-      undefined_reason: Recounting every statistic twice per dyad is limited to fixtures of at most 20 nodes.
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <the terms of ergm_stats_undirected>, output = "matrix");
@@ -97,8 +94,6 @@ ergm_change_sums_directed:
   oracles:
     definition:
       call: "sum over dyads of g(x with the tie) - g(x without it), each counted directly (ergm_definition_oracle.py)"
-      only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir, pair]
-      undefined_reason: Recounting every statistic twice per dyad is limited to fixtures of at most 20 nodes.
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <the terms of ergm_stats_directed>, output = "matrix");
@@ -118,10 +113,11 @@ ergm_mple_undirected:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [florentine, kite, multi_loops_und]
+      only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
+                gnp_und_sparse, les_miserables, uniform_weights, real_weights_und,
+                weighted_und]
       undefined_reason: >-
-        Recounting the change statistics is limited to fixtures of at most
-        20 nodes; the other small fixtures have no finite estimate.
+        The other fixtures have no finite estimate (as for ergm).
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
@@ -143,10 +139,9 @@ ergm_mple_directed:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [multi_loops_dir]
+      only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
-        Recounting the change statistics is limited to fixtures of at most
-        20 nodes; the other small fixtures have no finite estimate.
+        The other fixtures have no finite estimate (as for ergm).
     ergm:
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
@@ -318,10 +313,10 @@ ergm_fit_mple:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [florentine, kite, multi_loops_und]
+      only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
+                gnp_und_sparse, les_miserables]
       undefined_reason: >-
-        Recounting the change statistics is limited to fixtures of at most
-        20 nodes; the other small fixtures have no finite estimate.
+        The other fixtures have no finite estimate (as for ergm).
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
@@ -499,10 +494,9 @@ ergm_fit_mple_directed:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [multi_loops_dir]
+      only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
-        Recounting the change statistics is limited to fixtures of at most
-        20 nodes; the other small fixtures have no finite estimate.
+        The other fixtures have no finite estimate (as for ergm).
     ergm:
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]

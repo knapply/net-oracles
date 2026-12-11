@@ -1,0 +1,83 @@
+# Known answers: ERGM statistics and change-statistic sums on the networks of one node and of one
+# arc, where ergm cannot be run (no nodefactor level left, or no level 2 of mod3) and every
+# statistic can be counted by eye.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "ergm_tiny_networks"
+title = "ERGM statistics and change-statistic sums on one node and on one arc"
+area = "ergm"
+measure = "ergm_statistics and ergm_change_sums (the 12 undirected and 16 directed terms of ergm_stats_*)"
+covers = ["a network without dyads (one node)", "a single arc (directed, two nodes)",
+          "isolates and their change", "mutual ties counted per unordered pair",
+          "geometrically weighted degree, edgewise and dyadwise shared partner terms at degree 0 and 1",
+          "nodefactor levels and nodecov of the endpoints"]
+source = """The term definitions of Hunter and Handcock (2006) and Morris, Handcock and Hunter (2008) as
+manifest/ergm.yaml lists them (gw terms with decay a = 1/2 and weight e^a (1 - (1 - e^-a)^k),
+node attributes mod3 = v mod 3 and num7 = 7v mod 11 of the node id v from 0). No published worked
+example uses these networks; the values are counted here."""
+method = """single_node: one node, no dyad. Every tie-based statistic is an empty sum (0); the node is
+isolated (isolates = 1); its degree is 0, so gwdegree = e^a (1 - r^0) = 0. With no dyad, every
+change-statistic sum is an empty sum: 0. pair: two nodes and the arc 0 -> 1 (mod3 levels 0 and 1,
+num7 values 0 and 7). Statistics are counted on that graph; the change sums add, over the two
+ordered pairs (0, 1) and (1, 0), the statistic with the tie minus without it: toggling (0, 1)
+compares {0 -> 1} with no arc, toggling (1, 0) compares {0 -> 1, 1 -> 0} with {0 -> 1}. A
+geometrically weighted degree term is 1 at degree 1 (e^a (1 - r) = e^a e^-a) and 0 at degree 0."""
+verified_by = ["counted by hand; compared with the definition oracle (ergm_definition_oracle.py)"]
+signed_by = []
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ergm_stats_undirected"
+derivation = """Terms edges, isolates, kstar 2, kstar 3, triangle, gwdegree, gwesp, gwdsp, nodematch mod3, nodefactor mod3 levels 1 and 2, nodecov num7. No tie and no pair: every term is 0 except isolates, which counts the one node of degree 0. gwdegree is e^a (1 - r^0) = 0 for that node."""
+value = ["0", "1", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "a node counted as isolated only when another node exists to be isolated from (isolates 0)"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "gwdegree weight e^a at degree 0 (the weight e^a (1 - r^k) read as e^a r^k)"
+at = 5
+value = "exp(1/2)"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ergm_change_sums_undirected"
+derivation = """One node has no dyad, so each of the 12 sums over dyads is empty: 0."""
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the node's isolation counted as lost by a tie it cannot have (isolates -1)"
+at = 1
+value = "-1"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ergm_stats_directed"
+derivation = """Terms edges, mutual, isolates, istar 2, ostar 2, ttriple, ctriple, triangle, gwidegree, gwodegree, gwesp, gwdsp, nodematch mod3, nodefactor mod3 levels 1 and 2, nodecov num7. One arc 0 -> 1: edges 1; no mutual pair; no isolate; no node has in- or out-degree 2; no triple. In-degrees (0, 1) and out-degrees (1, 0) give gwidegree = gwodegree = 0 + 1 = 1. The arc has no partner node: gwesp 0, and both ordered pairs have none: gwdsp 0. Levels 0 and 1 differ: nodematch 0; the head is of level 1: nodefactor 1 for level 1, 0 for level 2; nodecov 0 + 7 = 7."""
+value = ["1", "0", "0", "0", "0", "0", "0", "0", "1", "1", "0", "0", "0", "1", "0", "7"]
+[[case.plant]]
+why = "gwidegree without the factor e^a (weights 1 - r^k: 1 - r = e^-1/2 at degree 1)"
+at = 8
+value = "exp(-1/2)"
+[[case.plant]]
+why = "nodecov counting the tail only (nodeocov, 0)"
+at = 15
+value = "0"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ergm_change_sums_directed"
+derivation = """Toggling (0, 1) compares {0 -> 1} with no arc; toggling (1, 0) compares {0 -> 1, 1 -> 0} with {0 -> 1}. edges +1 +1 = 2. mutual 0 + 1 = 1 (the pair becomes mutual only with both arcs). isolates: 0 - 2 for (0, 1), 0 - 0 for (1, 0): -2. No in- or out-degree 2 and no triple: istar, ostar, ttriple, ctriple, triangle 0. gwidegree: in-degrees (0, 1) against (0, 0) give 1 - 0, and (1, 1) against (0, 1) give 2 - 1: 2; gwodegree the same by symmetry: 2. No partner node: gwesp, gwdsp 0. nodematch 0 (levels 0 and 1). nodefactor level 1: each toggled arc has node 1 as an end: 2; level 2: 0. nodecov: 7 for each arc: 14."""
+value = ["2", "1", "-2", "0", "0", "0", "0", "0", "2", "2", "0", "0", "0", "2", "0", "14"]
+[[case.plant]]
+why = "mutual counted per ordered pair (2 when the second arc closes the pair)"
+at = 1
+value = "2"
+[[case.plant]]
+why = "the change of isolates taken with the opposite sign (without minus with: 2)"
+at = 2
+value = "2"
