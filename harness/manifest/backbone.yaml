@@ -110,14 +110,14 @@ bb_lans_directed:
     definition:
       call: "min of the shares at the source's out-edges and the target's in-edges"
     backbone:
-      call: "backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values, directed"
-      differs_on: [real_weights_dir, weighted_dir]
-      reason: >-
-        backbone's directed LANS tests an edge only among its source's
-        out-edges (its p-values equal the source-side share on every edge of
-        both fixtures); the candidate also tests it among its target's in-edges
-        and keeps the smaller p-value, as the directed disparity filter does
-        (Serrano et al.), where backbone agrees with the candidate.
+      call: "the smaller of backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values on W and on t(W) (transposed back), directed"
+      note: >-
+        backbone's directed LANS tests an arc only among its source's
+        out-arcs (its p-values on W equal the source-side share on every
+        arc of real_weights_dir and weighted_dir); run on the transpose it
+        tests the arc among its target's in-arcs, so the smaller of the two
+        is the measure's p-value, as the directed disparity filter takes it
+        (Serrano et al.).
 
 bb_mlf:
   params: {fn: weighted_backbone, model: mlf}

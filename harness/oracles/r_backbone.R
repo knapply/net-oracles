@@ -214,6 +214,10 @@ compute <- function(variant, spec, fx) {
     }, 0))
   }
   P <- pvalue_matrix(W, model)
+  # Directed LANS: backbone tests an arc among its source's out-arcs only;
+  # run on the transpose it tests the arc among its target's in-arcs, and
+  # the arc's p-value is the smaller of the two.
+  if (model == "lans" && fx$directed) P <- pmin(P, t(pvalue_matrix(t(W), model)))
   vapply(seq_along(fx$from), function(k) {
     a <- fx$from[k] + 1L
     b <- fx$to[k] + 1L
