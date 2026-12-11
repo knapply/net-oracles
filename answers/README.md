@@ -78,6 +78,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `temporal_star` | earliest arrival and shortest paths with strict waits; burstiness, memory and inter-event times | `star8` as a contact sequence | 5 | waits of zero chained at the hub; B with the sample deviation; simultaneous events merged; pairs ordered by start |
 | `ergm_directed_terms` | ERGM statistics of 37 and 31 directed terms (the first 49 and 44 statistics of `ergm_terms_stats_directed`) | `cycle7_dir`, `complete5_dir` | 2 (in part) | meandeg and density with undirected formulas; gwidegree without e^a; m2star keeping i -> j -> i; mutual per ordered pair; mutual(by) counted once inside a level |
 | `map_equation_partitions` | two-level map equation of a fixed partition | `two_triangles_isolate`, `star8`, `path10`, `cycle7_dir` (directed, teleportation 0.15) | 4 | nats for bits; no exit code word in the module codebooks; the one-module codelength; teleportation left out of the exit flows |
+| `rem_two_triangles` | relational event closure statistics with the product rule (transitive, cyclic, shared outgoing and incoming partners, transitive with decay); recency of the reciprocal dyad | `two_triangles_isolate` as an event stream | 6 | the minimum and binary rules; the current event in its own history; decay without ln 2 / T; the own dyad's recency; recency without the 1; shared incoming for outgoing |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

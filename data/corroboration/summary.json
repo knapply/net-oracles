@@ -2,32 +2,32 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 343,
+  "uncorroborated_entries": 337,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9300
+  "uncorroborated_rows": 9294
  },
  "pin": {
-  "uncorroborated_entries": 343,
+  "uncorroborated_entries": 337,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9300
+  "uncorroborated_rows": 9294
  },
  "entries": {
   "corroborated": 624,
   "no-reference": 39,
-  "partial": 490,
-  "uncorroborated": 343
+  "partial": 496,
+  "uncorroborated": 337
  },
  "rows": {
-  "corroborated": 19407,
-  "single": 8413,
+  "corroborated": 19413,
+  "single": 8407,
   "split": 887,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58017,
-  "uncorroborated": 10200,
+  "uncorroborated": 10194,
   "uncorroborated_by_oracle": {
-   "definition": 6046,
+   "definition": 6040,
    "networkx": 3500,
    "igraph": 150,
    "sna": 149,
@@ -270,8 +270,8 @@
    "uncorroborated": 4
   },
   "rem": {
-   "partial": 35,
-   "uncorroborated": 16
+   "partial": 41,
+   "uncorroborated": 10
   },
   "resilience": {
    "corroborated": 6,
@@ -399,6 +399,19 @@
    ],
    "verified_by": [
     "worked by hand from the formula; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "rem_two_triangles",
+   "measure": "closure statistics with the product rule (transitive, cyclic, shared outgoing and incoming partners; transitive with decay) and recency of the reciprocal dyad",
+   "cases": 6,
+   "path": "answers/families/rem_two_triangles.toml",
+   "graphs": [
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "counted by hand from the event table; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -888,6 +901,60 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
   }
  ],
  "plants": [
@@ -2352,11 +2419,274 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the one-module codelength (the entropy of the visit rates), as if the partition were ignored"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_cyclic): event 12 takes min(2, 3) = 2"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the transitive statistic of the event's own dyad (no reversal): event 12 takes T(0, 1) = 0"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the recency of the event's own dyad (rem_recency_dyad): event 6 reads 5 -> 3 at 3, 1/4"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "recency as 1 / (t - t_last) without the 1: event 2 sums to 1"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_shared_in): event 7 has SI(3, 4) = min(2, 1) = 1"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "sum of squares taken as the square of the sum"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_shared_out): SO(5, 4) = min(2, 1) = 1, sum 4, squares 4"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "shared incoming partners (rem_shared_in_product) given instead: event 9 then reads SI(4, 3) = x53 x54 = 2, sum 4, squares 8"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_transitive): event 12 then has T(1, 0) = min(2, 3) = 2"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the binary rule (rem_transitive_binary): event 9 has T(4, 3) = 1"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the current event counted in its own history (event 9 sees x43 = 1: T(4, 5) = 1 and T(5, 3) = 1 already)"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the weights without the factor L = ln(2)/5 (remstats' decay): event 9's own value 2^(-7/5) + 2^(-4/5)"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule with decay (rem_transitive_decay) at event 5: min(L 2^(-4/5), L 2^(-1/5)) = L 2^(-4/5)"
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "fa211f9b9be7941af6af8b4dd111c882e42b867bc50c6dee2b27b3f9c11f4591",
+   "sha256": "8757d6b0326f918c310c573c137b950e278ba6b70e8e79dfdeb6fcd9b7dc0a96",
    "lines": 33062
   }
  }
