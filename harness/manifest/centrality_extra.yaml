@@ -899,6 +899,10 @@ cx_ebc_subset_proportional:
   oracles:
     definition:
       call: "edge shares sigma_su sigma_vt / sigma_st for s in even, t in thirds (the formula NetworkX documents), NetworkX's subset rescaling"
+    pyigraph:
+      call: "g.edge_betweenness(directed, sources = even, targets = thirds) on the network with parallel edges collapsed and loops dropped; a pair's value split equally among its parallel edges, a loop 0 (pyigraph_oracle.py)"
+      undefined_when: [edgeless]
+      undefined_reason: A network without edges has no edge values.
 
 cx_load_weighted_definition:
   params: {fn: cx_load, weighted: true}

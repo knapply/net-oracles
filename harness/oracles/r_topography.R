@@ -123,6 +123,22 @@ sna_values <- function(variant, m, meta) {
                                                      cmode = path_mode),
     centralization_closeness_sna = sna::centralization(m, sna::closeness, mode = gmode,
                                                        cmode = path_mode),
+    # UCINET's conventions through sna's own functions: out-degree in a digraph,
+    # and closeness centralized over the undirected maximum (n-1)(n-2)/(2n-3),
+    # which sna's closeness(tmaxdev = TRUE) returns for gmode = "graph".
+    centralization_degree_ucinet = sna::centralization(
+      m, sna::degree, mode = gmode, cmode = if (meta$directed) "outdegree" else "indegree"),
+    centralization_closeness_ucinet = sna::centralization(
+      m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /
+      sna::closeness(m, gmode = "graph", tmaxdev = TRUE),
+    eigenvector_ucinet = {
+      s <- pmax(m, t(m))
+      diag(s) <- 0
+      v <- Re(sna::evcent(s, gmode = "graph", diag = FALSE, use.eigen = TRUE))
+      if (anyNA(v) || all(v == 0)) return(NULL)
+      if (sum(v) < 0) v <- -v
+      v / sqrt(sum(v^2))
+    },
     NULL
   )
 }

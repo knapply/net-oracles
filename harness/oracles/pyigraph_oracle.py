@@ -12,6 +12,13 @@ two disagree, the difference is in a binding's defaults or argument
 handling, not in the core. Variants whose R call has no Python
 counterpart are left out and noted in docs/drafts/convention_atlas.md.
 
+A second group of variants has no R call: python-igraph as a second source
+for entries that NetworkX or the definition oracle alone computed
+(answers/lanes.md): personalized PageRank (walks), the center and periphery
+by eccentricity over the nodes each node reaches (distance_measures), the
+edge betweenness of a source and target subset (centrality_extra), and
+betweenness over the lightest of parallel edges (topography).
+
     ~/oracle-envs/pyigraph/bin/python oracles/pyigraph_oracle.py
 """
 
@@ -56,6 +63,60 @@ def spectral_radius_noloops(fx):
         if not fx.directed:
             a[v, u] += 1
     return max(abs(np.linalg.eigvals(a))) if n else 0.0
+
+
+def personalized_pagerank(fx, alpha, weighted):
+    """igraph's PRPACK personalized PageRank with restart weights 2 on node 0
+    and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
+    arc ends, parallel edges add up, as in the candidate's adjacency matrix."""
+    if fx.n == 0:
+        return None
+    g = build(fx, weighted=weighted)
+    reset = [0.0] * fx.n
+    reset[0] += 2.0
+    if fx.n > 1:
+        reset[fx.n - 1] += 1.0
+    return g.personalized_pagerank(damping=1.0 - alpha, reset=reset,
+                                   weights="weight" if weighted and fx.weighted else None)
+
+
+def eccentric_nodes(fx, pick):
+    """Nodes whose eccentricity over the nodes they reach (igraph ignores
+    unreachable nodes) is the least (center) or the largest (periphery)."""
+    if fx.n == 0:
+        return []
+    ecc = build(fx, weighted=False).eccentricity(mode="out")
+    best = pick(ecc)
+    return [v for v in range(fx.n) if ecc[v] == best]
+
+
+def edge_betweenness_subset(fx):
+    """Edge betweenness over sources v % 2 == 0 and targets v % 3 == 0
+    (igraph's sources and targets), on the network with parallel edges
+    collapsed and loops dropped; each input edge gets its pair's value split
+    equally among the pair's parallel edges, a loop 0 (the candidate's
+    `parallel: collapse`)."""
+    if fx.n == 0:
+        return []
+    def key(a, b):
+        return (a, b) if fx.directed else (min(a, b), max(a, b))
+    pairs = sorted({key(a, b) for a, b in zip(fx.src, fx.tgt) if a != b})
+    g = ig.Graph(n=fx.n, edges=pairs, directed=fx.directed)
+    src = [v for v in range(fx.n) if v % 2 == 0]
+    tgt = [v for v in range(fx.n) if v % 3 == 0]
+    value = dict(zip(pairs, g.edge_betweenness(directed=fx.directed, sources=src, targets=tgt)))
+    mult: dict = {}
+    for a, b in zip(fx.src, fx.tgt):
+        mult[key(a, b)] = mult.get(key(a, b), 0) + 1
+    return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]
+
+
+def betweenness_lightest(fx):
+    """Weighted betweenness after merging parallel edges into the lightest
+    (igraph's simplify(combine_edges = 'min')), loops dropped."""
+    g = build(fx)
+    g.simplify(multiple=True, loops=True, combine_edges="min")
+    return g.betweenness(directed=fx.directed, weights="weight")
 
 
 def compute(variant: str, spec: dict, fx):
@@ -172,6 +233,14 @@ def compute(variant: str, spec: dict, fx):
         # positions (r_positions.R)
         "constraint": lambda: gu.constraint(),
         "constraint_weighted": lambda: g.constraint(weights=w),
+        # second sources with no R call (see the docstring)
+        "walks_ppr_exact": lambda: personalized_pagerank(fx, 0.15, False),
+        "walks_ppr_push": lambda: personalized_pagerank(fx, 0.15, False),
+        "walks_ppr_push_weighted": lambda: personalized_pagerank(fx, 0.3, True),
+        "dm_center_reachable": lambda: eccentric_nodes(fx, min),
+        "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
+        "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
+        "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
     }
     # Left out, with the R call they would repeat: alpha_centrality and
     # power_centrality (R binding only), assortativity_nominal(normalized =

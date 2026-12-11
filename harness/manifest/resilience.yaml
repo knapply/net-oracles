@@ -26,6 +26,8 @@ kpp_fragmentation_single:
   oracles:
     definition:
       call: "1 - reachable ordered pairs / (n'(n' - 1)) in G - v, from breadth-first search (resilience_definition_oracle.py)"
+    sna:
+      call: "1 - (sum of sna::reachability(m[-v, -v]) off the diagonal) / (n'(n' - 1)) for each node v, n' = n - 1"
 
 kpp_fragmentation_single_all:
   params: {fn: kpp_single, measure: fragmentation, mode: all}
@@ -34,6 +36,8 @@ kpp_fragmentation_single_all:
   oracles:
     definition:
       call: "as kpp_fragmentation_single, ignoring arc directions"
+    sna:
+      call: "as kpp_fragmentation_single on pmax(m, t(m))"
 
 kpp_distance_fragmentation_single:
   params: {fn: kpp_single, measure: distance_fragmentation}
@@ -138,6 +142,11 @@ kpp_fragmentation_optimum_k2:
       undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
                      real_weights_dir, real_weights_und]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
+    sna:
+      call: "the largest 1 - (sum of sna::reachability(m[-S, -S]) off the diagonal) / (n'(n' - 1)) over every pair S"
+      undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
+                     real_weights_dir, real_weights_und]
+      undefined_reason: Run where the definition oracle runs (networks of at most 40 nodes).
 
 kpp_distance_fragmentation_optimum_k2:
   params: {fn: kpp_optimum, measure: distance_fragmentation, k: 2}
@@ -386,12 +395,25 @@ flow_betweenness_all_pairs:
   note: >-
     One of the candidate readings of UCINET's normalized flow betweenness
     (see flow_betweenness_max and the ucinet preset). No reference
-    tool computes it, so only the definition oracle applies.
+    tool computes it in one call; the sna side divides sna's raw flow
+    betweenness by the total of sna's maximum flows.
   oracles:
     definition:
       call: "raw flow betweenness / total maximum flow over all pairs, pairs involving v included; 0 when the total is 0"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
+    sna:
+      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / the sum of sna::maxflow(m) over pairs of distinct nodes (unordered in a graph); 0 when the total is 0"
+      differs_when: [multi_edges]
+      reason: >-
+        sna reads an adjacency matrix, so parallel edges collapse into one
+        tie of capacity 1; the candidate adds their capacities.
+      undefined_on: *flow_large
+      undefined_when: [one_node]
+      undefined_reason: >-
+        Run where the definition oracle runs (networks of at most 25 nodes;
+        sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
+        routines need at least two nodes.
 
 flow_betweenness_max:
   params: {fn: flow_betweenness, scale: max}
@@ -400,12 +422,25 @@ flow_betweenness_max:
   note: >-
     One of the candidate readings of UCINET's normalized flow betweenness
     (see flow_betweenness_all_pairs and the ucinet preset). No
-    reference tool computes it, so only the definition oracle applies.
+    reference tool computes it in one call; the sna side divides sna's
+    raw flow betweenness by its largest value.
   oracles:
     definition:
       call: "raw flow betweenness / largest raw value in the graph; 0 stays 0 (all 0 when every raw value is 0)"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
+    sna:
+      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / its largest value; all 0 when every value is 0"
+      differs_when: [multi_edges]
+      reason: >-
+        sna reads an adjacency matrix, so parallel edges collapse into one
+        tie of capacity 1; the candidate adds their capacities.
+      undefined_on: *flow_large
+      undefined_when: [one_node]
+      undefined_reason: >-
+        Run where the definition oracle runs (networks of at most 25 nodes;
+        sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
+        routines need at least two nodes.
 
 flow_betweenness_capacity:
   params: {fn: flow_betweenness, scale: raw, capacity: true}
