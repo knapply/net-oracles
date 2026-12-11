@@ -12,6 +12,7 @@ the corpus is defined once:
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -358,6 +359,24 @@ def write_values(oracle: str, fixture: str, variant: str, values) -> None:
                 fh.write(" ".join(f"{float(x):.17g}" for x in v) + "\n")
             else:
                 fh.write(f"{float(v):.17g}\n")
+
+
+def sets_digest(groups) -> list[float]:
+    """A collection of groups of node indices (cycles, cliques), as a set comparison sees it,
+    in nine exact numbers: the number of groups, then the sha256 of its canonical text as eight
+    32-bit words, most significant first. The canonical text is the `sets` form: each group's
+    nodes sorted increasing, the groups sorted lexicographically (repeats kept), one group per
+    line as decimal integers separated by one space, each line ending in a newline, ASCII. Two
+    collections get the same nine numbers exactly when a `sets` comparison finds them equal (up to
+    a sha256 collision), and every number is an integer below 2^32, so a zero-tolerance value
+    comparison judges the digest exactly."""
+    rows = sorted(tuple(sorted(int(x) for x in (g if isinstance(g, (list, tuple)) else (g,))))
+                  for g in groups)
+    h = hashlib.sha256()
+    for r in rows:
+        h.update((" ".join(str(x) for x in r) + "\n").encode("ascii"))
+    d = h.digest()
+    return [float(len(rows))] + [float(int.from_bytes(d[i:i + 4], "big")) for i in range(0, 32, 4)]
 
 
 def write_version(oracle: str, version: str) -> None:

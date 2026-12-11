@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+                    load_fixture, sets_digest, write_values, write_version)
 
 ORACLE = "definition"
 ENUM_MAX_NODES = 15
@@ -203,6 +203,8 @@ def compute(spec, fx):
     cycles = all_cycles(fx, bound)
     if fn == "chordless_cycles":
         cycles = [c for c in cycles if chordless(fx, c)]
+    if e.get("form") == "sets_digest":
+        return sets_digest(cycles)
     return [canonical(c, fx.directed) for c in cycles]
 
 

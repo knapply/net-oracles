@@ -12,6 +12,17 @@
 #
 # The definition oracle enumerates simple cycles by brute force on fixtures
 # of at most 15 nodes.
+#
+# The cyc_*_digest entries hold a cycle collection in nine exact numbers
+# where its full list is too large for the small tier: the number of cycles,
+# then the sha256 of the collection's `sets` text as eight 32-bit words, most
+# significant first. The `sets` text has each cycle's nodes sorted
+# increasing, the cycles sorted lexicographically (repeats kept), one cycle
+# per line as decimal integers separated by one space, each line ending in a
+# newline (harness/common.py sets_digest). Equal digests mean the `sets`
+# comparison of the full lists would find them equal; the digest is compared
+# by value with zero tolerance. scripts/tests/test_compact_goldens.py holds
+# that each digest golden is the digest of its full list wherever both exist.
 
 cyc_basis:
   params: {fn: cycle_basis, order: input}
@@ -155,8 +166,22 @@ cyc_simple_bound4:
       call: "nx.simple_cycles(M, length_bound = 4)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        Size skip. The golden lists every cycle, one per line, and is too large to ship in a small tier:
-        23.6 MB on bea_use71, 25.3 MB on senate_month and 18.6 MB on state_migration (measured).
+        Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large
+        to ship in a small tier: 23.6 MB on bea_use71, 25.3 MB on senate_month and 18.6 MB on
+        state_migration (measured). cyc_simple_bound4_digest holds the same collection exactly on
+        every fixture, these included: its count and the sha256 of its canonical `sets` text.
+
+cyc_simple_bound4_digest:
+  params: {fn: simple_cycles, length_bound: 4, form: sets_digest}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the sets digest of cyc_simple_bound4's cycles: every cycle of at most 4 nodes by depth-first search (n <= 15)"
+      undefined_on: *big
+      undefined_reason: as for cyc_simple
+    networkx:
+      call: "the sets digest of nx.simple_cycles(M, length_bound = 4)"
 
 cyc_chordless:
   params: {fn: chordless_cycles}
@@ -172,8 +197,22 @@ cyc_chordless:
       call: "nx.chordless_cycles(M)"
       undefined_on: [real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
-        Size skip. The golden lists every cycle, one per line, and is too large to ship in a small tier:
-        186 307 lines (33 MB) on activsg200 and 1 831 655 lines (25 MB) on senate_month (measured).
+        Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large
+        to ship in a small tier: 186 307 lines (33 MB) on activsg200 and 1 831 655 lines (25 MB) on
+        senate_month (measured). cyc_chordless_digest holds the same collection exactly on every
+        fixture, these included: its count and the sha256 of its canonical `sets` text.
+
+cyc_chordless_digest:
+  params: {fn: chordless_cycles, form: sets_digest}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the sets digest of cyc_chordless's cycles: the simple cycles whose nodes induce exactly as many edges as the cycle has (n <= 15)"
+      undefined_on: *big
+      undefined_reason: as for cyc_simple
+    networkx:
+      call: "the sets digest of nx.chordless_cycles(M)"
 
 cyc_chordless_bound5:
   params: {fn: chordless_cycles, length_bound: 5}
@@ -189,8 +228,22 @@ cyc_chordless_bound5:
       call: "nx.chordless_cycles(M, length_bound = 5)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        Size skip. The golden lists every cycle, one per line, and is too large to ship in a small tier:
-        1 831 655 lines (25 MB) on senate_month (measured).
+        Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large
+        to ship in a small tier: 1 831 655 lines (25 MB) on senate_month (measured).
+        cyc_chordless_bound5_digest holds the same collection exactly on every fixture, these
+        included: its count and the sha256 of its canonical `sets` text.
+
+cyc_chordless_bound5_digest:
+  params: {fn: chordless_cycles, length_bound: 5, form: sets_digest}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the sets digest of cyc_chordless_bound5's cycles: chordless cycles of at most 5 nodes (n <= 15)"
+      undefined_on: *big
+      undefined_reason: as for cyc_simple
+    networkx:
+      call: "the sets digest of nx.chordless_cycles(M, length_bound = 5)"
 
 cyc_girth:
   params: {fn: girth}

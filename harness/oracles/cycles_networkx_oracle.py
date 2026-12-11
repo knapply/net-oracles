@@ -21,7 +21,7 @@ import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+                    sets_digest, write_values, write_version)
 
 ORACLE = "networkx"
 
@@ -105,12 +105,12 @@ def compute(spec, fx):
                 pairs = list(zip(c, c[1:] + c[:1]))
             out.append(sum(g[a][b]["weight"] if weighted else 1.0 for a, b in pairs))
         return out
-    if fn == "simple_cycles":
-        return [canonical(c, fx.directed)
-                for c in nx.simple_cycles(multigraph(fx), length_bound=e.get("length_bound"))]
-    if fn == "chordless_cycles":
-        return [canonical(c, fx.directed)
-                for c in nx.chordless_cycles(multigraph(fx), length_bound=e.get("length_bound"))]
+    if fn in ("simple_cycles", "chordless_cycles"):
+        gen = nx.simple_cycles if fn == "simple_cycles" else nx.chordless_cycles
+        cycles = gen(multigraph(fx), length_bound=e.get("length_bound"))
+        if e.get("form") == "sets_digest":
+            return sets_digest(cycles)
+        return [canonical(c, fx.directed) for c in cycles]
     if fn == "girth":
         gi = nx.girth(simple(fx))
         return [-2.0 if gi == float("inf") else float(gi)]

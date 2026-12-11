@@ -182,11 +182,23 @@ gmx_non_backtracking:
       call: "arcs numbered by edge (2e: source -> target, 2e + 1: target -> source when undirected); 1 from u -> v to v -> w with w != u"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        Size skip. The operator has one row and one column per arc (twice the edges when undirected),
-        and its golden holds every entry, dense: 15.1 million lines (30 MB) on bea_use71, 31.2 million
-        (62 MB) on senate_month and 7.3 million (15 MB) on state_migration (measured). Such a file is
-        neither reviewable nor sensible to ship in a small tier. The sparse operator is covered on the
-        older fixtures and by the Ihara-Bass entry.
+        Size skip, no loss of coverage. The operator has one row and one column per arc (twice the
+        edges when undirected), and this golden holds every entry, dense: 15.1 million lines (30 MB)
+        on bea_use71, 31.2 million (62 MB) on senate_month and 7.3 million (15 MB) on state_migration
+        (measured). gmx_non_backtracking_ones holds the same matrix exactly on every fixture, these
+        three included, as the positions of its ones (209 263, 350 218 and 137 904 lines; the
+        operator is 0 elsewhere).
+
+gmx_non_backtracking_ones:
+  params: {fn: matrix_operators, kind: non_backtracking, form: ones}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the operator of gmx_non_backtracking (same arc numbering) as the positions of its ones:
+        one line "i j" (0-based row, column) per 1, rows increasing, columns increasing within a
+        row; built from the arcs leaving each node, not by scanning the dense matrix
 
 gmx_ihara_bass:
   params: {fn: matrix_operators, kind: non_backtracking, stat: ihara}

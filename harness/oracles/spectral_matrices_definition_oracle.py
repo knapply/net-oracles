@@ -10,7 +10,8 @@ New here, from the definitions:
   transition      D^-1 A, a row without weight stays 0
   non_backtracking  the Hashimoto operator: arcs numbered by edge (an
                   undirected edge e gives arc 2e: source -> target and
-                  2e + 1: target -> source), 1 from u -> v to v -> w, w != u
+                  2e + 1: target -> source), 1 from u -> v to v -> w, w != u;
+                  with form: ones, the positions (row, column) of its ones
   ihara           the Ihara-Bass side: [1, log] of (1 - u^2)^(m - n)
                   det(I - u A + u^2 (D - I)) at u = 0.1, 0.2 (sign, log of
                   the absolute value), for simple undirected networks
@@ -81,6 +82,28 @@ def non_backtracking(fx):
     return out
 
 
+def arcs(fx):
+    tail, head = [], []
+    for a, b in zip(fx.src, fx.tgt):
+        tail.append(a)
+        head.append(b)
+        if not fx.directed:
+            tail.append(b)
+            head.append(a)
+    return tail, head
+
+
+def non_backtracking_ones(tail, head):
+    """(i, j) for every 1 of the operator, rows increasing, columns increasing within a row:
+    arc j leaves the node arc i enters (tail[j] == head[i]) and does not go back (head[j] !=
+    tail[i])."""
+    leaving = {}
+    for j, t in enumerate(tail):
+        leaving.setdefault(t, []).append(j)
+    return [(i, j) for i in range(len(tail)) for j in leaving.get(head[i], ())
+            if head[j] != tail[i]]
+
+
 def ihara(fx):
     if not simple_undirected(fx):
         return []
@@ -115,6 +138,8 @@ def compute(fx, spec):
     if spec.get("stat") == "ihara":
         return ihara(fx)
     if spec["kind"] == "non_backtracking":
+        if spec.get("form") == "ones":
+            return non_backtracking_ones(*arcs(fx))
         return non_backtracking(fx)
     if spec["kind"] == "modularity" and fx.n == 0:
         return []
