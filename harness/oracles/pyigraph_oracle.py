@@ -228,6 +228,53 @@ def flow_table(fx, use_weights):
     return table
 
 
+def key_player(fx, e):
+    """Borgatti's (2006) key-player measures from igraph's shortest-path
+    lengths (Graph.distances, Dijkstra with weights), loops dropped:
+    distance-weighted fragmentation of G - S from the distances of
+    Graph.induced_subgraph, distance-weighted reach and m-reach from the
+    distances of G; one value per node for single sets, the maximum over
+    every set of k nodes for the optimum (NaN where undefined)."""
+    n = fx.n
+    keep = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+    g = ig.Graph(n=n, edges=[(fx.src[i], fx.tgt[i]) for i in keep], directed=fx.directed)
+    weights = [float(fx.weights[i]) for i in keep] if e.get("weighted") else None
+    mode = e.get("mode", "out")
+    measure = e["measure"]
+    full = g.distances(weights=weights, mode=mode) if n else []
+
+    def value(members):
+        if measure == "distance_fragmentation":
+            rest = [v for v in range(n) if v not in members]
+            if len(rest) < 2:
+                return math.nan
+            ws = None
+            if weights is not None:
+                kept = [i for i, x in enumerate(keep)
+                        if fx.src[x] not in members and fx.tgt[x] not in members]
+                sub = g.subgraph_edges(kept, delete_vertices=False)
+                ws = [weights[i] for i in kept]
+                sub.delete_vertices(sorted(members))
+            else:
+                sub = g.induced_subgraph(rest)
+            d = sub.distances(weights=ws, mode=mode)
+            total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)
+                        if i != j and x != math.inf)
+            return 1 - total / (len(rest) * (len(rest) - 1))
+        near = [min((full[i][j] for i in members), default=math.inf)
+                for j in range(n) if j not in members]
+        if measure == "m_reach":
+            return float(sum(1 for x in near if x <= e.get("m", 1)))
+        return (len(members) + sum(1 / x for x in near if x != math.inf)) / n
+
+    if e["fn"] == "kpp_single":
+        return [value({v}) for v in range(n)]
+    k = int(e["k"])
+    vals = [value(set(c)) for c in itertools.combinations(range(n), k)]
+    vals = [x for x in vals if not math.isnan(x)]
+    return [max(vals) if vals else math.nan]
+
+
 def betweenness_lightest(fx):
     """Weighted betweenness after merging parallel edges into the lightest
     (igraph's simplify(combine_edges = 'min')), loops dropped."""
@@ -490,6 +537,11 @@ def compute(variant: str, spec: dict, fx):
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
+        **{name: (lambda: key_player(fx, e)) for name in (
+            "kpp_distance_fragmentation_single", "kpp_distance_fragmentation_single_weighted",
+            "kpp_distance_fragmentation_optimum_k2", "kpp_distance_reach_single",
+            "kpp_distance_reach_single_in", "kpp_distance_reach_single_weighted",
+            "kpp_distance_reach_optimum_k2", "kpp_m_reach_optimum_k3")},
         **{name: (lambda scale=scale, w=w: flow_table(fx, w)[scale]) for name, scale, w in (
             ("flow_betweenness", "raw", False),
             ("flow_betweenness_normalized", "normalized", False),

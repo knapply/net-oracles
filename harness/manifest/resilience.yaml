@@ -56,6 +56,8 @@ kpp_distance_fragmentation_single:
         distance in the residual network (1 on a binary network with any tie
         left, which makes it Borgatti's DF), so it is undefined when removing
         a node leaves no ties (the centre of star8) or no pairs (one node).
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_fragmentation_single_weighted:
   params: {fn: kpp_single, measure: distance_fragmentation, weighted: true}
@@ -75,6 +77,8 @@ kpp_distance_fragmentation_single_weighted:
         keyplayer's fragmentation is not directional, so it is compared on
         undirected networks only; and keyplayer returns -1 for a network
         without edges, where Borgatti's fragmentation is defined.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_single:
   params: {fn: kpp_single, measure: distance_reach}
@@ -89,6 +93,8 @@ kpp_distance_reach_single:
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
       undefined_when: [edgeless]
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_single_in:
   params: {fn: kpp_single, measure: distance_reach, mode: in}
@@ -103,6 +109,8 @@ kpp_distance_reach_single_in:
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
       undefined_when: [edgeless]
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_single_weighted:
   params: {fn: kpp_single, measure: distance_reach, weighted: true}
@@ -121,6 +129,8 @@ kpp_distance_reach_single_weighted:
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_m_reach_single:
   params: {fn: kpp_single, measure: m_reach, m: 2}
@@ -166,6 +176,8 @@ kpp_distance_fragmentation_optimum_k2:
         single_node has fewer nodes than the set size, so there is no set to
         score; keyplayer's fragmentation is not directional, so it is
         compared on undirected networks only.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_optimum_k2:
   params: {fn: kpp_optimum, measure: distance_reach, k: 2}
@@ -178,6 +190,8 @@ kpp_distance_reach_optimum_k2:
       call: "maximum over every pair S of (|S| + (n - |S|) kpcent(adjacency, S, 'mreach.closeness', M = Inf, method = 'min', binary = TRUE, cmode = 'outdegree')) / n"
       undefined_on: [pair, single_node]
       undefined_reason: no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_m_reach_optimum_k3:
   params: {fn: kpp_optimum, measure: m_reach, m: 1, k: 3}
@@ -190,6 +204,8 @@ kpp_m_reach_optimum_k3:
       call: "maximum over every set S of three nodes of keyplayer::kpcent(adjacency, S, 'mreach.degree', M = 1, method = 'min', binary = TRUE, cmode = 'outdegree')"
       undefined_on: [pair, single_node]
       undefined_reason: fewer nodes than the set size, so there is no set to score.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 group_degree:
   params: {fn: group, measure: degree, mode: out, normalized: true}
