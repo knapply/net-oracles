@@ -1,19 +1,7 @@
 {
- "inputs": "aaca43c2a36feee043def3cccf8fe259a55fddbcf8b9c4d4823b8c3637aefbfc",
+ "inputs": "de0b0bb43e4b6b59e860069778c5215d21fbe68c56b72f7ba30dc3b008baeb83",
  "oracles": [
-  "blockmodeling",
-  "centiserve",
   "definition",
-  "egor",
-  "homophily",
-  "igraph",
-  "manynet",
-  "netrankr",
-  "networkit",
-  "networkx",
-  "pyigraph",
-  "scipy",
-  "sna",
-  "tnet"
+  "networkx"
  ]
 }
