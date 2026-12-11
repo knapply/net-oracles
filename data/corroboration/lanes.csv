@@ -482,8 +482,6 @@ N11d,centrality_extra,cx_cfb_subset_nx,cx_current_flow_subset,uncorroborated,15,
 N11d,centrality_extra,cx_cfc,cx_current_flow_closeness,partial,19,15,definition;netrankr;networkx,documented: centiserve
 N11d,centrality_extra,cx_communicability,cx_communicability,partial,19,18,definition;netrankr;networkx,documented: bct igraph
 N11d,centrality_extra,cx_ebc_all_distinct,cx_betweenness_subset,partial,28,26,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_ebc_subset_nx,cx_betweenness_subset,uncorroborated,28,0,networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_ebc_subset_nx_weighted,cx_betweenness_subset,uncorroborated,7,0,networkx,run: pyigraph (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ebc_subset_proportional,cx_betweenness_subset,partial,28,26,definition;igraph,run: networkx (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb,cx_current_flow,partial,19,15,definition;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb_raw,cx_current_flow,partial,19,15,definition;networkx,run: netrankr (already an oracle of this measure on other entries)
@@ -575,10 +573,10 @@ N11d,implicit,implicit_invalid,,uncorroborated,1,0,definition,"known-answer fami
 N11d,inference,network_autocorrelation_correlation,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_covariance,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_geary,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
-N11d,inference,network_autocorrelation_geary_exact,network_autocorrelation,uncorroborated,8,0,definition,documented: ucinet
+N11d,inference,network_autocorrelation_geary_exact,network_autocorrelation,partial,8,7,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_geary_total,network_autocorrelation,partial,9,5,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_moran,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
-N11d,inference,network_autocorrelation_moran_exact,network_autocorrelation,uncorroborated,8,0,definition,documented: ucinet
+N11d,inference,network_autocorrelation_moran_exact,network_autocorrelation,partial,8,7,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_moran_in,network_autocorrelation,partial,9,5,definition;sna,documented: ucinet
 N11d,inference,network_error_model,,partial,25,21,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,inference,network_lag_model,,partial,25,22,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"

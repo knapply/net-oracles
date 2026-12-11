@@ -301,8 +301,8 @@ cx_dispersion_params,centrality_extra,N11d,corroborated,18,18,0,0,definition;net
 cx_dispersion_raw,centrality_extra,N11d,corroborated,18,18,0,0,definition;networkx,definition;networkx,-
 cx_ebc_all_distinct,centrality_extra,N11d,partial,28,26,0,2,definition;networkx,definition;networkx,-
 cx_ebc_sampled,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-cx_ebc_subset_nx,centrality_extra,N11d,uncorroborated,28,0,28,0,networkx,-,-
-cx_ebc_subset_nx_weighted,centrality_extra,N11d,uncorroborated,7,0,7,0,networkx,-,-
+cx_ebc_subset_nx,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
+cx_ebc_subset_nx_weighted,centrality_extra,N11d,corroborated,7,7,0,0,definition;networkx,definition;networkx,-
 cx_ebc_subset_proportional,centrality_extra,N11d,partial,28,26,2,0,definition;igraph,definition;igraph,-
 cx_ecfb,centrality_extra,N11d,partial,19,15,4,0,definition;networkx,definition;networkx,-
 cx_ecfb_raw,centrality_extra,N11d,partial,19,15,4,0,definition;networkx,definition;networkx,-
@@ -915,10 +915,10 @@ n_cliques_3_min4,groups,N11d,partial,28,13,15,0,definition;networkx,definition;n
 network_autocorrelation_correlation,inference,N11d,partial,28,19,1,8,definition;sna,definition;sna,-
 network_autocorrelation_covariance,inference,N11d,partial,28,19,1,8,definition;sna,definition;sna,-
 network_autocorrelation_geary,inference,N11d,partial,28,19,1,8,definition;sna,definition;sna,-
-network_autocorrelation_geary_exact,inference,N11d,uncorroborated,8,0,8,0,definition,-,-
+network_autocorrelation_geary_exact,inference,N11d,partial,8,7,1,0,definition;sna,definition;sna,-
 network_autocorrelation_geary_total,inference,N11d,partial,9,5,0,4,definition;sna,definition;sna,-
 network_autocorrelation_moran,inference,N11d,partial,28,19,1,8,definition;sna,definition;sna,-
-network_autocorrelation_moran_exact,inference,N11d,uncorroborated,8,0,8,0,definition,-,-
+network_autocorrelation_moran_exact,inference,N11d,partial,8,7,1,0,definition;sna,definition;sna,-
 network_autocorrelation_moran_in,inference,N11d,partial,9,5,0,4,definition;sna,definition;sna,-
 network_error_model,inference,N11d,partial,25,21,2,2,definition;sna,definition;sna,-
 network_lag_model,inference,N11d,partial,25,22,2,1,definition;sna,definition;sna,-
