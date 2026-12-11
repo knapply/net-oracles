@@ -30,6 +30,11 @@ pagerank:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
       differs_on: [multi_loops_dir, multi_loops_und]
       reason: "Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops it matches."
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this
+        network of 130 nodes and 2 791 edges (measured, recorded in golden/gephi/ERRORS.tsv); a cost
+        skip, not a refusal of the input.
     definition:
       call: "solution of x = d P^T x + (d s + 1 - d) p by dense linear algebra (spectral_definition_oracle.py)"
     igraph:

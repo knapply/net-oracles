@@ -522,6 +522,11 @@ distances_weighted:
     jgrapht:
       call: 'JGraphT 1.5.2: DijkstraShortestPath(g_weighted).getPathWeight(i, j) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        real_small_bea_use71 and real_small_senate_month: negative edge weights (1 and 836 of them).
+        DijkstraShortestPath refuses them with IllegalArgumentException, Negative edge weight not
+        allowed (measured, recorded in golden/jgrapht/ERRORS.tsv).
     boost:
       call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map) (oracles/system/boost/oracle.cpp)
 
