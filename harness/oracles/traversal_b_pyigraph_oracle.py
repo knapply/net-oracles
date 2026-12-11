@@ -5,7 +5,8 @@ cut entries of the traversal_b area: the maximum flow value between 0 and
 n - 1, the numbers of edge- and node-disjoint paths between them (Menger
 1927, as maximum flows of unit capacity), and the global minimum cut weight
 (Stoer and Wagner 1997), the width of a DAG (Dilworth 1950, through a maximum
-bipartite matching), and the total length of a minimum cycle basis of
+bipartite matching), the 2-edge-connected subgraphs (the components
+without the bridges), and the total length of a minimum cycle basis of
 an unweighted graph. igraph is run as a black box.
 
 The graphs are those the area's NetworkX oracle reads: parallel edges merged
@@ -93,6 +94,12 @@ def compute(e, fx):
         reach = [(u, v) for u in range(n) for v in g.subcomponent(u, mode="out") if v != u]
         b = ig.Graph.Bipartite([False] * n + [True] * n, [(u, n + v) for u, v in reach])
         return [float(n - len(b.maximum_bipartite_matching()))]
+    if fn == "gb_k_edge_subgraphs" and e.get("k", 2) == 2:
+        # For k = 2 the maximal 2-edge-connected induced subgraphs are the
+        # components left when the bridges are removed.
+        g = ig.Graph(n=n, edges=[(a, b) for a, b in zip(fx.src, fx.tgt) if a != b])
+        g.delete_edges(sorted(g.bridges()))
+        return [float(c) for c in g.connected_components().membership]
     if fn == "gb_mcb_weight":
         # Unweighted only (manifest): the total length of a minimum cycle basis.
         g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)))

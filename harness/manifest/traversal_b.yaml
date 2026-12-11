@@ -406,3 +406,7 @@ gb_k_edge_subgraphs:
       call: "nx.k_edge_subgraphs(G, 2)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX's k_edge_subgraphs rejects multigraphs.
+    pyigraph:
+      call: "for k = 2: the components of the graph without self-loops after g.bridges() are deleted (traversal_b_pyigraph_oracle.py)"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX, which refuses multigraphs here
