@@ -1,0 +1,54 @@
+# The loop of an R oracle script (sourced by the scripts that do not carry
+# their own copy): run_oracle(oracle, version, compute) writes the golden file
+# of every (fixture, entry) the manifest lists for `oracle`, fixtures in
+# sorted order and entries in manifest order, then the VERSION line.
+#
+# The script provides, as globals: fixtures_dir, golden_dir, manifest,
+# load_fixture(name) (a list with name, n, directed, weighted, from, to,
+# weight, and whatever the script's compute needs), applies(spec, fx) and
+# write_values(oracle, fixture, variant, values). compute(variant, spec, fx)
+# returns the values of one cell or NULL when the tool has no value there; an
+# error of the tool is reported and writes nothing.
+#
+# Served over the adapter protocol (runner/adapters/host.R) the script
+# registers its units and does not loop: the host asks for one cell at a
+# time through the same functions.
+
+# The real small networks: a cell the manifest declares undefined for the oracle is not run
+# (declared_skip), and with NETORACLES_PAIR_MAX_SECONDS set every cell runs under that wall-clock
+# limit (pair_call), so a tool that does not end stops and is reported instead of holding the job.
+local({
+  lib <- file.path(get("root", envir = globalenv()), "oracles", "r_lib")
+  for (f in c("declared.R", "pair.R")) sys.source(file.path(lib, f), envir = globalenv())
+})
+
+run_oracle <- function(oracle, version, compute) {
+  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
+  env <- parent.frame()
+  count <- 0L
+  errors <- 0L
+  fixtures_dir <- get("fixtures_dir", envir = env)
+  manifest <- get("manifest", envir = env)
+  for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+    if (!file.exists(file.path(fixtures_dir, name, "meta.json"))) next
+    fx <- get("load_fixture", envir = env)(name)
+    for (variant in names(manifest)) {
+      spec <- manifest[[variant]]
+      if (!(oracle %in% names(spec$oracles)) || !get("applies", envir = env)(spec, fx)) next
+      if (declared_skip(spec, oracle, name)) next
+      v <- pair_call(sprintf("%s %s on %s", oracle, variant, name), function() tryCatch(
+        compute(variant, spec, fx), error = function(err) {
+          errors <<- errors + 1L
+          message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+          NULL
+        }))
+      if (is.null(v)) next
+      get("write_values", envir = env)(oracle, name, variant, v)
+      count <- count + 1L
+    }
+  }
+  golden_dir <- get("golden_dir", envir = env)
+  dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
+  writeLines(version, file.path(golden_dir, oracle, "VERSION"))
+  cat(sprintf("%s: wrote %d golden files (%d inputs rejected by the tool)\n", version, count, errors))
+}

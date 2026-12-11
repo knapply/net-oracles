@@ -18,6 +18,8 @@
 suppressPackageStartupMessages(library(sna))
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "centrality_extra.yaml"))
@@ -68,28 +70,26 @@ load_values <- function(mw, meta) {
   l - rowSums(r) - colSums(r) - 1
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with its matrix of edge values (loops dropped; zero when unweighted).
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
-  if (!file.exists(file.path(d, "meta.json"))) next
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
+  fx <- list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+             from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+             meta = meta, tags = meta$tags)
   e <- e[e$from != e$to, , drop = FALSE]
   mw <- matrix(0, meta$n, meta$n)
   if (nrow(e) && meta$weighted) {
     mw[cbind(e$from + 1L, e$to + 1L)] <- e$weight
     if (!meta$directed) mw[cbind(e$to + 1L, e$from + 1L)] <- e$weight
   }
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    ospec <- spec$oracles$sna
-    if (is.null(ospec) || !applies(spec, meta) || undefined(ospec, name, meta)) next
-    if (!identical(spec$params$fn, "cx_load") || !isTRUE(spec$params$weighted)) next
-    write_values("sna", name, variant, load_values(mw, meta))
-    count <- count + 1L
-  }
+  fx$mw <- mw
+  fx
 }
 
-writeLines(sprintf("sna %s", utils::packageVersion("sna")),
-           file.path(golden_dir, "sna", "VERSION"))
-cat(sprintf("Wrote %d sna golden files (centrality_extra).\n", count))
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
+  if (undefined(spec$oracles$sna, fx$name, fx$meta)) return(NULL)
+  if (!identical(spec$params$fn, "cx_load") || !isTRUE(spec$params$weighted)) return(NULL)
+  load_values(fx$mw, fx$meta)
+})

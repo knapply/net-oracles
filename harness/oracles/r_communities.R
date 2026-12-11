@@ -13,14 +13,16 @@
 suppressPackageStartupMessages(library(igraph))
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "communities.yaml"))
 
 fmt <- function(x) formatC(as.numeric(x), digits = 17, format = "g")
 
-write_values <- function(fixture, variant, values) {
-  d <- file.path(golden_dir, "igraph", fixture)
+write_values <- function(oracle, fixture, variant, values) {
+  d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   lines <- if (is.list(values)) {
     vapply(values, function(v) paste(fmt(v), collapse = " "), character(1))
@@ -201,31 +203,24 @@ igraph_values <- function(spec, g, gu, meta) {
   )
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with the igraph graph without weights (gu) and with them (g).
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
-  if (!file.exists(file.path(d, "meta.json"))) next
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   gu <- igraph::make_empty_graph(n = meta$n, directed = meta$directed)
   if (nrow(e)) {
     gu <- igraph::add_edges(gu, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
   }
   g <- gu
   if (meta$weighted && nrow(e)) igraph::E(g)$weight <- e$weight
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!("igraph" %in% names(spec$oracles)) || !applies(spec, meta)) next
-    if (name %in% unlist(spec$oracles$igraph$undefined_on)) next
-    v <- tryCatch(igraph_values(spec, g, gu, meta), error = function(err) NULL)
-    if (!is.null(v)) {
-      write_values(name, variant, v)
-      count <- count + 1L
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g, gu = gu)
 }
 
-dir.create(file.path(golden_dir, "igraph"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-cat(sprintf("Wrote %d igraph golden files for communities.\n", count))
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
+  if (fx$name %in% unlist(spec$oracles$igraph$undefined_on)) return(NULL)
+  set.seed(1)    # igraph's iterative solvers start from R's random numbers
+  tryCatch(igraph_values(spec, fx$g, fx$gu, fx$meta), error = function(err) NULL)
+})

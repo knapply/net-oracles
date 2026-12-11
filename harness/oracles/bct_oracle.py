@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import system_run as sr  # noqa: E402
-from common import FIXTURES, GOLDEN, write_version  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "bct"
 RELEASE = "2019_03_03"
@@ -30,7 +30,19 @@ URL = "https://drive.usercontent.google.com/download?id=1DmMvRnferBfGe057O-sZwB5
 SHA256 = ""  # filled in after the first verified download
 
 
-def main() -> None:
+_VERSION = []       # the line the driver prints, once it has run
+
+
+def version() -> str:
+    """The driver prints its version; before any run, it is run on no fixture."""
+    if not _VERSION:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "fixtures").mkdir()
+            batch(Path(tmp) / "fixtures", Path(tmp) / "golden")
+    return _VERSION[0]
+
+
+def batch(fixtures: Path, out: Path) -> None:
     octave = sr.which("octave")
     if not octave:
         sr.skip("octave not found (run tools/oracle_env.sh)")
@@ -42,21 +54,17 @@ def main() -> None:
     digest = hashlib.sha256(zpath.read_bytes()).hexdigest()
     if SHA256 and digest != SHA256:
         raise SystemExit(f"BCT archive hash {digest} != pinned {SHA256}")
-    print(f"   BCT archive sha256 {digest}")
+    print(f"   BCT archive sha256 {digest}", file=sys.stderr)
     src = sr.ROOT / "oracles" / "system" / "bct" / "oracle.m"
     with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(zpath) as z:
             z.extractall(tmp)
-        out = Path(tmp) / "golden"
-        env = dict(os.environ, FIXTURES=str(FIXTURES), OUT=str(out), BCT=tmp, BCT_RELEASE=RELEASE)
+        env = dict(os.environ, FIXTURES=str(fixtures), OUT=str(out), BCT=tmp, BCT_RELEASE=RELEASE)
         os.environ.update(env)
         res = sr.run([octave, "--no-gui", "--quiet", str(src)])
-        version = res.stdout.strip().splitlines()[-1]
-        dst = GOLDEN / ORACLE
-        sr.replace_outputs(out, dst)
-    write_version(ORACLE, version)
-    print(f"{version}: wrote {sum(1 for _ in (GOLDEN / ORACLE).rglob('*.csv'))} golden files")
+        _VERSION[:] = [res.stdout.strip().splitlines()[-1]]
+    out.mkdir(parents=True, exist_ok=True)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

@@ -45,6 +45,7 @@ environment(communibet_shimmed) <- list2env(
 # self-contained, see README.md) -------------------------------
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 
@@ -113,7 +114,7 @@ read_meta <- function(path) {
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   if (!meta$weighted) e$weight <- rep(1, nrow(e))
   list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
        from = e$from, to = e$to, weight = e$weight)
@@ -161,6 +162,8 @@ node_rule <- function(rule, n) {
 # nothing, so the comparison shows it as not run until the manifest records
 # it as undefined.
 run_oracle <- function(oracle, version, compute) {
+  # Served over the adapter protocol (runner/adapters/host.R): register, do not loop.
+  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
   count <- 0L
   errors <- 0L
   for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {

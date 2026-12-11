@@ -20,6 +20,8 @@ suppressPackageStartupMessages({
 have_homophily <- requireNamespace("homophily", quietly = TRUE)
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "spectral.yaml"))
@@ -214,11 +216,12 @@ homophily_values <- function(variant, g, meta) {
 
 attempt <- function(expr) tryCatch(expr, error = function(err) NULL)
 
-counts <- c(igraph = 0L, sna = 0L, homophily = 0L)
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with what the measures read: the igraph graph (g, nodes named and grouped), the
+# edge table (e), the 0/1 matrix without its diagonal (m) and the valued matrix (w).
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   g <- igraph::make_empty_graph(n = meta$n, directed = meta$directed)
   if (nrow(e)) {
     g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
@@ -246,32 +249,20 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     w[i, j] <- w[i, j] + x
     if (!meta$directed) w[j, i] <- w[j, i] + x
   }
-
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta) || meta$n == 0) next
-    for (oracle in intersect(names(spec$oracles), c("igraph", "sna", "homophily"))) {
-      v <- attempt(switch(oracle,
-        igraph = igraph_values(variant, spec, g, e, meta, w),
-        sna = sna_values(variant, m, meta, w),
-        homophily = homophily_values(variant, g, meta)
-      ))
-      if (!is.null(v)) {
-        write_values(oracle, name, variant, v)
-        counts[[oracle]] <- counts[[oracle]] + 1L
-      }
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g, e = e, m = m, w = w)
 }
 
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-writeLines(sprintf("sna %s", utils::packageVersion("sna")),
-           file.path(golden_dir, "sna", "VERSION"))
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
+  if (fx$n == 0) return(NULL)
+  set.seed(1)    # igraph's iterative solvers start from R's random numbers
+  attempt(igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w))
+})
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
+  if (fx$n > 0) attempt(sna_values(variant, fx$m, fx$meta, fx$w))
+})
 if (have_homophily) {
-  dir.create(file.path(golden_dir, "homophily"), showWarnings = FALSE)
-  writeLines(sprintf("homophily %s", utils::packageVersion("homophily")),
-             file.path(golden_dir, "homophily", "VERSION"))
+  run_oracle("homophily", sprintf("homophily %s", utils::packageVersion("homophily")),
+             function(variant, spec, fx) if (fx$n > 0) attempt(homophily_values(variant, fx$g, fx$meta)))
 }
-cat(sprintf("Wrote %d igraph, %d sna, and %d homophily golden files (spectral).\n",
-            counts[["igraph"]], counts[["sna"]], counts[["homophily"]]))

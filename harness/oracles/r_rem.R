@@ -33,6 +33,8 @@ if (!all(vapply(needed, requireNamespace, logical(1), quietly = TRUE))) {
 }
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 source(file.path(root, "oracles", "r_lib", "declared.R"))
 source(file.path(root, "oracles", "r_lib", "pair.R"))
@@ -41,8 +43,8 @@ manifest <- yaml::read_yaml(file.path(root, "manifest", "rem.yaml"))
 ORACLE <- "remstats"
 UNDEFINED <- -999
 
-write_rows <- function(fixture, variant, rows) {
-  d <- file.path(golden_dir, ORACLE, fixture)
+write_rows <- function(fixture, variant, rows, oracle = ORACLE) {
+  d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   fmt <- function(v) {
     v[is.na(v) & !is.nan(v)] <- UNDEFINED
@@ -202,34 +204,32 @@ run_fit <- function(ev, n, spec) {
   as.list(c(cf[idx] / decay_scale(spec), rep(NaN, length(idx))))
 }
 
-count <- 0L
-failed <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with its event stream (NULL when the fixture has no usable events).
+load_fixture <- function(name) {
   meta <- read_meta(file.path(fixtures_dir, name, "meta.json"))
-  edges <- read.csv(file.path(fixtures_dir, name, "edges.csv"))
-  w <- if ("weight" %in% names(edges)) edges$weight else NULL
-  streams <- list(plain = event_stream(edges$from, edges$to, w),
-                  ties = event_stream(edges$from, edges$to, w, ties = TRUE))
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (is.null(spec$oracles[[ORACLE]]) || !applies(spec, meta) || declared_skip(spec, ORACLE, name)) next
-    eng <- spec$params
-    ev <- streams[[if (isTRUE(eng$ties)) "ties" else "plain"]]
-    rows <- pair_call(sprintf("remstats %s on %s", variant, name), function() {
-      if (is.null(ev)) {
-        if (eng$fn == "rem_fit") as.list(rep(UNDEFINED, 2 * length(eng$stats))) else list()
-      } else if (eng$fn == "rem_statistic") run_statistic(ev, meta$n, eng)
-      else run_fit(ev, meta$n, eng)
-    })
-    if (is.null(rows)) { failed <- failed + 1L; next }
-    write_rows(name, variant, rows)
-    count <- count + 1L
-  }
+  e <- read_edges(file.path(fixtures_dir, name, "edges.csv"))
+  w <- if ("weight" %in% names(e)) e$weight else NULL
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta,
+       streams = list(plain = event_stream(e$from, e$to, w),
+                      ties = event_stream(e$from, e$to, w, ties = TRUE)))
 }
-d <- file.path(golden_dir, ORACLE)
-dir.create(d, recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("remstats %s, remstimate %s, remify %s",
-                   as.character(packageVersion("remstats")),
-                   as.character(packageVersion("remstimate")),
-                   as.character(packageVersion("remify"))), file.path(d, "VERSION"))
-cat(sprintf("remstats (rem): wrote %d golden files, %d failed\n", count, failed))
+
+write_values <- function(oracle, fixture, variant, values) write_rows(fixture, variant, values, oracle)
+
+run_oracle("remstats", sprintf("remstats %s, remstimate %s, remify %s",
+                               as.character(packageVersion("remstats")),
+                               as.character(packageVersion("remstimate")),
+                               as.character(packageVersion("remify"))),
+           function(variant, spec, fx) {
+             eng <- spec$params
+             ev <- fx$streams[[if (isTRUE(eng$ties)) "ties" else "plain"]]
+             if (is.null(ev)) {
+               if (eng$fn == "rem_fit") as.list(rep(UNDEFINED, 2 * length(eng$stats))) else list()
+             } else if (eng$fn == "rem_statistic") {
+               run_statistic(ev, fx$n, eng)
+             } else {
+               run_fit(ev, fx$n, eng)
+             }
+           })
