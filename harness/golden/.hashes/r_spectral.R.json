@@ -1,11 +1,8 @@
 {
- "inputs": "8e2a985446754835bf7d57adb7421b383af61641780804db9e4d931e9ce2aa21",
+ "inputs": "6b181f61f0df397feb866a652e51f507022ee4a8c4dcd31b258401fc72506530",
  "oracles": [
   "homophily",
   "igraph",
-  "s2",
-  "sf",
-  "sna",
-  "stats"
+  "sna"
  ]
 }

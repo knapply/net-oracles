@@ -1,12 +1,8 @@
 {
- "inputs": "21c9dc91918601430fcbf64adb93559f532b23d1e3d01de7c8b5ddf7133c5e1a",
+ "inputs": "db9d63896df4ffea4a980345c9f74542e9b27397d901ad5106e26c4a938fed2a",
  "oracles": [
-  "backbone",
   "homophily",
   "igraph",
-  "netrankr",
-  "s2",
-  "sf",
   "sna",
   "stats"
  ]
