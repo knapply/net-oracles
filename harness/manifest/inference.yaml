@@ -278,6 +278,10 @@ network_autocorrelation_moran_exact:
       call: "Pr(I <= observed), Pr(I >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py)"
       only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
+    sna:
+      call: "sna::nacf(m, y[p], lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode) for every permutation p; tails within 1e-10 max(1, |observed|); a lag with no pairs at that distance NaN"
+      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 network_autocorrelation_geary_exact:
   params: {fn: network_autocorrelation, kind: geary, neighborhood: out, lag_max: 3, exhaustive: true, part: p}
@@ -288,6 +292,10 @@ network_autocorrelation_geary_exact:
       call: "Pr(C <= observed), Pr(C >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py)"
       only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
+    sna:
+      call: "sna::nacf(m, y[p], lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode) for every permutation p; tails within 1e-10 max(1, |observed|); a lag with no pairs at that distance NaN"
+      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 # Network autocorrelation models by maximum likelihood (sna's lnam with one
 # weight matrix; Ord 1975, Doreian 1980): y = num7, X = (1, num3) with

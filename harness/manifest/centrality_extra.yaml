@@ -98,6 +98,8 @@ cx_ebc_subset_nx:
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, normalized = False)"
+    definition:
+      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
 
 cx_ebc_subset_nx_weighted:
   params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact, weighted: true}
@@ -107,6 +109,8 @@ cx_ebc_subset_nx_weighted:
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
+    definition:
+      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
 
 cx_bc_sampled:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}

@@ -3,7 +3,8 @@
 # logistic network regression netlogit() (QAP p-values, Krackhardt 1988;
 # Dekker, Krackhardt and Snijders 2007) and the network autocorrelation
 # function nacf() (covariance, correlation, Moran's I, Geary's C) and the
-# network autocorrelation models lnam() (lag or error, one weight matrix), run as
+# network autocorrelation models lnam() (lag or error, one weight matrix), with
+# exhaustive relabeling p-values of nacf() on fixtures of at most 8 nodes, run as
 # black boxes on the inputs of manifest/inference.yaml.
 #
 #   Rscript oracles/r_inference.R
@@ -175,7 +176,7 @@ method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || isTRUE(e$exhaustive)) return(NULL)
+  if (n < 2 || (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation"))) return(NULL)
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   mode <- if (fx$directed) "digraph" else "graph"
   switch(e$fn,
@@ -205,13 +206,25 @@ compute <- function(variant, spec, fx) {
     },
     network_autocorrelation = {
       y <- num7(n)
-      as.numeric(limited(sna::nacf(m, y, lag.max = as.integer(e$lag_max), type = e$kind,
-                                   neighborhood.type = e$neighborhood, mode = mode)))
+      lag_max <- as.integer(e$lag_max)
+      ac <- function(v) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = e$kind,
+                                             neighborhood.type = e$neighborhood, mode = mode))
+      if (!isTRUE(e$exhaustive)) return(limited(ac(y)))
+      if (!(fx$name %in% unlist(spec$oracles$sna$only_on))) return(NULL)
+      # Exhaustive: nacf of every relabeling of y (Heap's algorithm, from
+      # the stats section below); a lag with no pairs at that geodesic
+      # distance has no value (nacf reports 0 there), so its tails are NaN.
+      gd <- sna::geodist(m, inf.replace = Inf)$gdist
+      observed <- ac(y)
+      draws <- limited(vapply(permutations(n), function(p) ac(y[p]), numeric(lag_max + 1L)))
+      lapply(seq_len(lag_max + 1L), function(l) {
+        if (!any(gd == l - 1L)) return(c(NaN, NaN))
+        tails(draws[l, ], observed[l])[1:2]
+      })
     },
     NULL)
 }
 
-run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
 
 # ---- R's stats package: the logistic fits of LR-QAP by glm.fit ----------
 #
@@ -317,4 +330,5 @@ compute_stats <- function(variant, spec, fx) {
   NULL
 }
 
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
 run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit", getRversion()), compute_stats)

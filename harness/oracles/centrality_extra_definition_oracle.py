@@ -241,6 +241,35 @@ def rescale_edges(values, n, directed, normalized, rescale, sampled):
     return [x * f for x in values]
 
 
+def equal_split_edges(p, sources, targets):
+    """Arc values under NetworkX's subset accumulation: from each source s,
+    walking the shortest-path DAG from the farthest node back, a target w
+    passes sigma_sv / sigma_sw (1 + delta_w) to each predecessor v, and any
+    other node w passes delta_w in equal parts to its predecessors (not in
+    proportion to sigma_sv, as in the documented formula). Distances and
+    path counts are exact (rationals; parallel arcs counted once)."""
+    tset = set(targets)
+    out = {arc: Fraction(0) for arc in p.arcs}
+    for s in sources:
+        d = p.d[s]
+        reach = sorted((v for v in range(p.n) if d[v] is not None), key=lambda v: d[v])
+        pred = {w: [v for v in reach if (v, w) in p.arcs and d[v] + p.arcs[(v, w)][0] == d[w]]
+                for w in reach if w != s}
+        delta = {v: Fraction(0) for v in reach}
+        sig = p.sigma[s]
+        for w in reversed(reach):
+            if w == s:
+                continue
+            for v in pred[w]:
+                if w in tset:
+                    c = Fraction(sig[v], sig[w]) * (1 + delta[w])
+                else:
+                    c = delta[w] / len(pred[w])
+                out[(v, w)] += c
+                delta[v] += c
+    return out
+
+
 def betweenness(fx, e):
     n = fx.n
     weighted = bool(e.get("weighted"))
@@ -258,10 +287,13 @@ def betweenness(fx, e):
     normalized = bool(e.get("normalized", False))
     if e.get("output", "nodes") == "edges":
         m = len(fx.src)
-        pair_value = {}
-        for (u, v) in p.arcs:
-            pair_value[(u, v)] = sum((p.arc_share(s, u, v, t) for s in sources for t in targets
-                                      if s != t), Fraction(0))
+        if e.get("edge_split") == "networkx":
+            pair_value = equal_split_edges(p, sources, targets)
+        else:
+            pair_value = {}
+            for (u, v) in p.arcs:
+                pair_value[(u, v)] = sum((p.arc_share(s, u, v, t) for s in sources
+                                          for t in targets if s != t), Fraction(0))
         vals = [Fraction(0)] * m
         groups = {}
         for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
