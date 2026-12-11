@@ -1,7 +1,7 @@
 # One tool interface
 
-Design note, 11 December 2026. Status: phase 1 (this note); phase 2 is
-recorded under "Progress and resume note" at the end.
+Design note, 11 December 2026. Status: the core, NetworkX and one R tool are
+implemented; see "Progress and resume note" at the end.
 
 ## The problem
 
@@ -317,8 +317,9 @@ Which tools need care:
    off** (R 4.3.3: `1.323851` is read as 1.3238509999999999). Every R
    tool computes on that weight. The load proof of the R host caught it:
    the edge digest differs. `runner emit --load-mismatch report` writes the
-   values and lists the fixture; the default refuses. To be confirmed on
-   the lock's R, then fixed in the scripts' `load_fixture` or declared.
+   values and lists the fixture; the default refuses. The lock's R (4.6.2)
+   does the same on the hosted runner (oracles run 48786656304). To be
+   fixed in the scripts' `load_fixture` or declared.
 3. **A hosted rerun does not give the committed bytes for linear-algebra
    outputs, and two hosted runs differ from each other**: on the same
    scripts, `definition` had 1,183 files within tolerance in one verify
@@ -338,4 +339,66 @@ Which tools need care:
 
 ## Progress and resume note
 
-(Phase 2 fills this in.)
+State on 11 December 2026 (branch `unify-tools`, not merged).
+
+Done (steps 1 to 3 of the table):
+
+- `harness/unit.py` (the shared loop, refusals, discovery, a candidate
+  directory for a tracked tool), `harness/unit_adapter.py` (a tool's units
+  over the protocol), `runner/adapters/host.py` (`golden` answer of a
+  fetch, `packages` in hello), `runner/adapters/host.R`,
+  `runner/emit.py` (`python3 -m runner emit`), `runner/references.py`
+  (`parse_golden_text`), `harness/run_oracles.py` (a unit's hash covers
+  `unit.py`), `runner/tests/test_units.py`, a `tools` job in `runner.yml`
+  and an R protocol step in `oracles.yml`.
+- All 55 NetworkX scripts are units. netrankr (`r_netrankr.R`) registers
+  with the R host.
+
+Evidence:
+
+- One machine, unchanged scripts against units: 16,515 files of
+  `golden/networkx`, every byte the same except the six entries of
+  finding 1 (84 files), which differ between two runs of the unchanged
+  scripts in the same way (79 files).
+- The same 16,514 values written through the protocol (`runner emit`,
+  one child per fixture, load proof checked): the same bytes as the loop,
+  with the same six entries apart.
+- Hosted, oracles verify of base-1 to base-4 on the branch (run
+  48784704370): success, 126 scripts ran, nothing beyond tolerance. Main's
+  last verify (48685979696) for comparison: `networkx` 497 files within
+  tolerance or bound there, 518 here; the untouched `definition` scripts
+  1,183 there, 1,863 here (finding 3).
+- Hosted, NetworkX through the protocol against the committed tree
+  (runner run 48786659127, job tools): 16,521 files written, 499 within
+  tolerance, 18 bound, none differing.
+- Hosted, R group (oracles run 48786656304): success; netrankr through
+  the protocol wrote 132 files and VERSION, the same bytes as the script
+  in the same job.
+- Runner tests, selftest, gate and the replay workflow green at
+  9bdf3738 (runner 48790196421, replay 48790196420).
+- NetworkX judged as a candidate through `runner verify` (generated
+  directory, `--refs harness`): rows against its own goldens and the
+  definition's match; rows the manifest declares undefined ask for pins,
+  as for any candidate without `expect/`.
+
+Not done, in order:
+
+1. Step 4, `definition` (68 scripts): the table-driven rewrite used for
+   NetworkX applies (a `cell` body per script; check: `diff -r` of the old
+   and new scripts' output in two scratch golden directories on one
+   machine, then a hosted verify of base-1 to base-4).
+2. Step 5: `tool_common.run` becomes a unit loop once; the scripts that
+   call it gain `ORACLE`, `version`, `cell`. The adapter must run under
+   each tool's own interpreter (`# oracle-env:`), which
+   `unit.write_candidate` does not yet choose.
+3. Step 6: the hook line in the other 14 R scripts with the shared
+   plumbing; the 16 with their own loop need `run_oracle` first. The R
+   host serves one script; igraph and sna need several.
+4. Steps 7 to 9 as in the table. Step 8 holds the runner-side changes
+   that touch the gate: `oracle =` in `candidate.toml` (written by
+   `unit.py candidate`, not yet read), the runner reading a `golden`
+   answer, reasons of declared-undefined rows from the pack, `--strict`.
+5. After a merge, the records in `golden/.hashes/` of the 55 NetworkX
+   scripts and `r_netrankr.R` are stale (their inputs changed); the next
+   update run rewrites them. This branch commits nothing under
+   `harness/golden/`.
