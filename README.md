@@ -6,6 +6,16 @@ A neutral, citable survey of network-analysis software: which tool implements wh
 
 Browse it at <https://knapply.github.io/net-oracles/>. Programs can load the data directly; [llms.txt](llms.txt) lists every file, its schema and how the files join.
 
+## What this is for
+
+This repository is a ruler: a neutral public instrument that settles the correct answer for every network measure and then measures any tool against it. Every change to it is judged by five aims:
+
+1. Establish the right answers: run every established tool on a catalogue of graphs, from small known cases to large real networks; cross-check the tools against each other and against exact known answers; explain every disagreement as a convention, a tool's bug, or a value that is not uniquely defined. A value with one source is not yet an established answer.
+2. Judge any candidate, including tools not yet tracked, plugged in once through the adapter protocol with no knowledge of any particular candidate: each row agrees within an honest tolerance, differs for a documented reason, or is wrong.
+3. Compare the tools with each other: the agreement table and the bugs it finds are products in their own right.
+4. Measure speed and memory fairly: one thread against one thread, all cores against all cores, machine load recorded and busy runs refused.
+5. Make every claim defensible: pinned inputs, reproducible runs, verdicts traceable to their sources, and planted faults proving every alarm fires.
+
 ## How to navigate
 
 - `data/` is the source of truth (JSON and CSV only, with a JSON Schema per file in `data/schema/`):
