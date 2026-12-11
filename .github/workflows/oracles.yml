@@ -224,6 +224,11 @@ jobs:
           ORACLE_BOOTSTRAP: "1"
           NETORACLES_PAIR_MAX_SECONDS: ${{ github.event.inputs.run_pair_max_seconds || '0' }}
           NETORACLES_SCRIPT_MAX_MINUTES: ${{ github.event.inputs.script_max_minutes || '150' }}
+          # The R adapter protocol below runs its children on one BLAS thread (runner/config.toml
+          # thread_vars); the scripts it must match byte for byte run on one thread too. On the
+          # real networks (activsg200, senate_month) threaded OpenBLAS changed the last digits of
+          # netrankr's resistance, communicability and current-flow values (run 48831756557).
+          OPENBLAS_NUM_THREADS: ${{ matrix.group == 'r' && '1' || '' }}
         run: |
           all=--all
           if [ "$MODE" = update ] && [ "${{ github.event.inputs.all }}" != "true" ]; then all=; fi
