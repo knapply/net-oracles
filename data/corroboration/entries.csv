@@ -1175,7 +1175,7 @@ rem_fit_ties,rem,N11a,partial,28,2,9,17,definition;remstats,definition;remstats,
 rem_fit_window,rem,N11a,partial,28,13,15,0,definition;remstats,definition;remstats,-
 rem_inertia,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rem_inertia_decay,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
-rem_inertia_type1,rem,N11a,partial,28,1,25,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition,rem_single_event
+rem_inertia_type1,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rem_inertia_weighted,rem,N11a,corroborated,7,7,0,0,definition;remstats,definition;remstats,-
 rem_inertia_window,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rem_receiver_in,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
@@ -1211,7 +1211,7 @@ rem_transitive_decay,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definit
 rem_transitive_product,rem,N11a,partial,28,2,26,0,answers:rem_single_event;answers:rem_two_triangles;definition,answers:rem_single_event;answers:rem_two_triangles;definition,rem_single_event;rem_two_triangles
 rem_transitive_product_decay,rem,N11a,partial,28,2,26,0,answers:rem_single_event;answers:rem_two_triangles;definition,answers:rem_single_event;answers:rem_two_triangles;definition,rem_single_event;rem_two_triangles
 rem_transitive_ties,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
-rem_transitive_type1,rem,N11a,partial,28,1,25,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition,rem_single_event
+rem_transitive_type1,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rem_transitive_weighted,rem,N11a,corroborated,7,7,0,0,definition;remstats,definition;remstats,-
 rem_transitive_window,rem,N11a,partial,28,26,0,2,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rich_club,rewiring,N11d,partial,19,18,0,1,definition;networkx,definition;networkx,-
@@ -1372,7 +1372,7 @@ symmetrize_strong,descriptive_more,N11d,partial,28,24,0,4,definition;igraph;netw
 symmetrize_sum,descriptive_more,N11d,partial,28,26,0,2,definition;igraph,definition;igraph,-
 symmetrize_upper,descriptive_more,N11d,partial,28,26,0,2,definition;sna,definition;sna,-
 symmetrize_weak,descriptive_more,N11d,partial,28,26,0,2,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-
-temporal_active,temporal,N11a,partial,28,1,27,0,answers:temporal_contacts;definition,answers:temporal_contacts;definition,temporal_contacts
+temporal_active,temporal,N11a,corroborated,28,28,0,0,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
 temporal_aggregate,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_aggregate_window,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_average_distance,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
@@ -1383,11 +1383,11 @@ temporal_closeness,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;ans
 temporal_closeness_max_wait,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_closeness_pan_saramaki,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_earliest_arrival,temporal,N11a,corroborated,28,28,0,0,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
-temporal_earliest_arrival_delay,temporal,N11a,partial,28,1,27,0,answers:temporal_contacts;definition,answers:temporal_contacts;definition,temporal_contacts
+temporal_earliest_arrival_delay,temporal,N11a,corroborated,28,28,0,0,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
 temporal_earliest_arrival_duration,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_earliest_arrival_in,temporal,N11a,corroborated,28,28,0,0,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
 temporal_earliest_arrival_instantaneous,temporal,N11a,corroborated,28,28,0,0,definition;tsna,definition;tsna,-
-temporal_earliest_arrival_instantaneous_traversal1,temporal,N11a,partial,28,1,27,0,answers:temporal_contacts;definition,answers:temporal_contacts;definition,temporal_contacts
+temporal_earliest_arrival_instantaneous_traversal1,temporal,N11a,corroborated,28,28,0,0,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
 temporal_earliest_arrival_max_wait,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_earliest_arrival_strict,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_earliest_arrival_window,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
@@ -1412,8 +1412,8 @@ temporal_shortest_in,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;a
 temporal_shortest_max_wait,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_shortest_strict,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
 temporal_shortest_window,temporal,N11a,partial,28,2,26,0,answers:temporal_contacts;answers:temporal_star;definition,answers:temporal_contacts;answers:temporal_star;definition,temporal_contacts;temporal_star
-temporal_windows_sliding,temporal,N11a,partial,28,1,27,0,answers:temporal_contacts;definition,answers:temporal_contacts;definition,temporal_contacts
-temporal_windows_tumbling,temporal,N11a,partial,28,1,27,0,answers:temporal_contacts;definition,answers:temporal_contacts;definition,temporal_contacts
+temporal_windows_sliding,temporal,N11a,partial,28,26,0,2,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
+temporal_windows_tumbling,temporal,N11a,partial,28,26,0,2,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts
 transitivity,descriptive,N11d,corroborated,28,28,0,0,bct;definition;ergm;igraph;jgrapht;networkit;published,bct;definition;ergm;igraph;jgrapht;networkit;published,-
 transitivity_networkx,descriptive,N11d,corroborated,28,28,0,0,bct;definition;ergm;graphblas;networkit;networkx;rustworkx,bct;definition;ergm;graphblas;networkit;networkx;rustworkx,-
 trav_beam,traversal,N11c,partial,28,26,0,2,definition;networkx,definition;networkx,-

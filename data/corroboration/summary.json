@@ -4,30 +4,30 @@
  "counts": {
   "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8866
+  "uncorroborated_rows": 8685
  },
  "pin": {
   "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8866
+  "uncorroborated_rows": 8685
  },
  "entries": {
-  "corroborated": 637,
+  "corroborated": 640,
   "no-reference": 39,
-  "partial": 493,
+  "partial": 490,
   "uncorroborated": 327
  },
  "rows": {
-  "corroborated": 19841,
-  "single": 7925,
-  "split": 941,
+  "corroborated": 20022,
+  "single": 7740,
+  "split": 945,
   "unchecked": 4355
  },
  "vectors": {
-  "value": 58407,
-  "uncorroborated": 9778,
+  "value": 58597,
+  "uncorroborated": 9601,
   "uncorroborated_by_oracle": {
-   "definition": 5612,
+   "definition": 5431,
    "networkx": 3500,
    "igraph": 150,
    "sna": 149,
@@ -44,7 +44,8 @@
    "rsiena": 6,
    "stats": 6,
    "keyplayer": 5,
-   "sf": 5
+   "sf": 5,
+   "tsna": 4
   }
  },
  "areas": {
@@ -326,8 +327,8 @@
    "partial": 3
   },
   "temporal": {
-   "corroborated": 12,
-   "partial": 30
+   "corroborated": 15,
+   "partial": 27
   },
   "topography": {
    "corroborated": 33,
@@ -366,7 +367,7 @@
   }
  },
  "lanes": {
-  "N11a": 78,
+  "N11a": 75,
   "N11b": 146,
   "N11c": 225,
   "N11d": 410
@@ -495,6 +496,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_active",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 36,
+   "of": 36
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_aggregate",
    "against": "definition",
    "outcome": "agree",
@@ -603,6 +613,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_delay",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -632,6 +651,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_instantaneous_traversal1",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_instantaneous_traversal1",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -927,8 +955,26 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_windows_sliding",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 27,
+   "of": 27
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_windows_tumbling",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 14,
+   "of": 14
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_tumbling",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 14,
    "of": 14
@@ -5237,7 +5283,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "d6b618bc14f89278a4286a607d08d94a1b9fd94ec7978f14404773e053f644b0",
+   "sha256": "958f0c9dc84e963574b833ae863c5f252e549d75a70e4235127204594b210a7e",
    "lines": 33062
   }
  }
