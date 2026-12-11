@@ -13,6 +13,8 @@
 suppressPackageStartupMessages(library(igraph))
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "groups.yaml"))
@@ -23,7 +25,7 @@ fmt <- function(x) {
   formatC(x, digits = 17, format = "g")
 }
 
-write_values <- function(fixture, variant, values, oracle = "igraph") {
+write_values <- function(oracle, fixture, variant, values) {
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   lines <- if (is.list(values)) {
@@ -234,43 +236,29 @@ stats_values <- function(spec, g, meta) {
     NULL)
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   g <- igraph::make_empty_graph(n = meta$n, directed = meta$directed)
   if (nrow(e)) {
     g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
     if (meta$weighted) igraph::E(g)$weight <- e$weight
   }
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta)) next
-    if ("stats" %in% names(spec$oracles)) {
-      ora <- spec$oracles$stats
-      if (!(name %in% ora$undefined_on || any(meta$tags %in% ora$undefined_when))) {
-        v <- stats_values(spec, g, meta)
-        if (!is.null(v)) {
-          write_values(name, variant, v, "stats")
-          count <- count + 1L
-        }
-      }
-    }
-    if (!("igraph" %in% names(spec$oracles))) next
-    ora <- spec$oracles$igraph
-    if (name %in% ora$undefined_on || any(meta$tags %in% ora$undefined_when)) next
-    v <- igraph_values(spec, g, meta)
-    if (!is.null(v)) {
-      write_values(name, variant, v)
-      count <- count + 1L
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g)
 }
 
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-dir.create(file.path(golden_dir, "stats"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
-           file.path(golden_dir, "stats", "VERSION"))
-cat(sprintf("Wrote %d igraph and stats golden files (groups).\n", count))
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
+  ora <- spec$oracles$igraph
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  set.seed(1)    # igraph's iterative solvers start from R's random numbers
+  igraph_values(spec, fx$g, fx$meta)
+})
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
+           function(variant, spec, fx) {
+  ora <- spec$oracles$stats
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  stats_values(spec, fx$g, fx$meta)
+})

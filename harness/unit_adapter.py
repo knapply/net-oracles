@@ -20,7 +20,10 @@ runner.adapters.host as a tool module.
 
 from __future__ import annotations
 
+import atexit
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -107,21 +110,43 @@ def measure(entry: str, settings: dict, fx):
     if not common.applies(spec, fx):
         raise Unsupported(f"{entry} does not apply to {fx.name}")
     area = _area(entry)
-    rows = None
+    text = None
     for mod in UNITS:
         if not _covers(mod, area):
             continue
-        try:
-            got = mod.cell(entry, spec, fx)
-        except unit.Refused as exc:
-            raise Unsupported(f"refused: {exc}"[:240])
+        if hasattr(mod, "batch"):
+            got = _batch_text(mod, fx.name, entry)
+        else:
+            try:
+                got = mod.cell(entry, spec, fx)
+            except unit.Refused as exc:
+                raise Unsupported(f"refused: {exc}"[:240])
+            got = None if got is None else unit.golden_text(got)
         if got is not None:
-            if rows is not None:
+            if text is not None:
                 raise RuntimeError(f"two units of {TOOL} answer {entry}")
-            rows = got
-    if rows is None:
+            text = got
+    if text is None:
         raise Unsupported("no value")
-    return {"text": unit.golden_text(rows), "mode": (settings or {}).get("mode", spec.get("compare", "values"))}
+    return {"text": text, "mode": (settings or {}).get("mode", spec.get("compare", "values"))}
+
+
+_BATCH: dict = {}        # (unit, fixture) -> the directory its driver wrote for that fixture
+
+
+def _batch_text(mod, fixture: str, entry: str):
+    """The file a batch unit's driver wrote for (fixture, entry), or None. The driver runs once
+    per fixture, on a directory that holds that fixture only."""
+    key = (mod.__name__, fixture)
+    if key not in _BATCH:
+        tmp = Path(tempfile.mkdtemp(prefix="unit-batch-"))
+        atexit.register(shutil.rmtree, tmp, ignore_errors=True)
+        (tmp / "fixtures").mkdir()
+        (tmp / "fixtures" / fixture).symlink_to(common.FIXTURES / fixture, target_is_directory=True)
+        mod.batch(tmp / "fixtures", tmp / "golden")
+        _BATCH[key] = tmp / "golden" / fixture
+    f = _BATCH[key] / f"{entry}.csv"
+    return f.read_text(newline="") if f.is_file() else None
 
 
 def golden(entry: str, native, fx) -> str:

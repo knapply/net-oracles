@@ -209,7 +209,7 @@ in-process loop goes.
   candidate against its own goldens (self rows), through the protocol,
   with the load proof and the limits.
 - Pack: `refpack` is unchanged. `harness-TAG` gains `unit.py`,
-  `unit_adapter.py`, `oracles/unit.R`; `runner-TAG` gains
+  `unit_adapter.py`, `unit.R`, `fixture_edges.R`; `runner-TAG` gains
   `adapters/host.R` and `emit.py`. Serving a unit over the protocol needs
   both assets of one tag (PACK.json already binds them).
 
@@ -252,9 +252,10 @@ by byte identity on the small tier, one hosted verify per family.
 Which tools need care:
 
 - **R**: scripts that write two tools (`r_core.R`: igraph and sna), and
-  tools written by several scripts (the R host serves one script; igraph
-  and sna need the host to source several); 15 of 31 share a plumbing
-  block (one hook line each) and 16 have their own loop; `NA` against
+  tools written by several scripts (the R host sources each script of
+  the tool into its own environment); 15 of 31 share a plumbing block
+  (one hook line each) and 16 had their own loop (now on the shared
+  `harness/unit.R`: `load_fixture`, one compute per tool); `NA` against
   `NaN`; the load proof needs sha256 in R (`tools::sha256sum`, or the
   `sha256sum` program before R 4.5; no new package); requests parsed by
   `yaml`; R's number parser (finding 2 below).
@@ -328,8 +329,17 @@ Which tools need care:
    tool computes on that weight. The load proof of the R host caught it:
    the edge digest differs. `runner emit --load-mismatch report` writes the
    values and lists the fixture; the default refuses. The lock's R (4.6.2)
-   does the same on the hosted runner (oracles run 48786656304). To be
-   fixed in the scripts' `load_fixture` or declared.
+   does the same on the hosted runner (oracles run 48786656304).
+   Why the scripts never tripped on it: nothing in the script path compares
+   what R read with the file, and one unit in the last place of one weight
+   is far inside every tolerance. Fixed: `harness/fixture_edges.R`
+   (`read_edges`), sourced by all 31 R scripts, reads the weight column as
+   text and converts it exactly (a decimal of at most 15 digits is one
+   exact integer times or over one exact power of ten, one correctly
+   rounded operation). Checked against Python's `float()` on all 1,049
+   weights of the corpus: equal everywhere; R's reader was off on that one
+   weight only. The R protocol step of `oracles.yml` now enforces the load
+   proof (no report mode).
 3. **A hosted rerun does not give the committed bytes where a script
    uses dense linear algebra, and two hosted runs differ from each
    other.** What was compared: the changed files of two verify runs of
@@ -374,69 +384,233 @@ Which tools need care:
    (`automorphisms` wrote `networkx 3.7 (vf2pp_is_isomorphic)`, the rest
    `networkx 3.7`). Units of one tool must name one version; the adapter
    refuses otherwise.
+6. **The golden writer ran every script with the machine's default
+   thread count; the protocol's children run on one thread.** A threaded
+   BLAS (the hosted R uses `libopenblas0-pthread`; NumPy and SciPy ship a
+   threaded OpenBLAS) and a thread pool (rustworkx) sum in an order that
+   depends on the thread count, so last digits followed the core count.
+   Seen on main: netrankr's `cx_communicability` on `les_miserables` (a
+   matrix exponential) written by the script and through the protocol in
+   one job differed in the last digits (oracles run 48805814025, job r).
+   Fixed: `run_oracles.py` runs every script with the six thread
+   variables of `runner/config.toml` set to 1. Expected rewrites of the
+   next update run are listed in the resume note.
+7. **More entries that two runs of the unchanged script do not
+   reproduce** (found by running old and new scripts twice on one
+   machine). Seeded now (the script fixes the seed per cell; reruns give
+   the same bytes; values move in the last digits against the committed
+   files): python-igraph `eigenvector`, `eigenvector_weighted`,
+   `hits_hubs`, `hits_authorities` (`random.seed(1)`); R igraph
+   `eigenvector`, `eigenvector_undirected`, `twomode_eigenvector`,
+   `centralization_eigenvector` (`set.seed(1)` at the start of every
+   igraph cell of the 13 converted scripts). Not seedable through the
+   tool's arguments, held to another oracle at the entry's tolerance:
+   NetworKit `eig_adjacency_largest`, `eig_adjacency_smallest`,
+   `eig_laplacian_smallest`, `eig_laplacian_weighted`; scikit-network
+   `eig_normalized_embedding`, `hits_hubs_networkx`,
+   `hits_authorities_networkx`; rustworkx `betweenness`,
+   `betweenness_normalized`, `edge_betweenness` (thread order; one thread
+   since finding 6) and `bridges` (the order of the list; compared as a
+   set). With R igraph an unseeded start can also end in an ARPACK error:
+   the old `r_topography.R` stopped with it on this machine (igraph
+   1.6.0), writing nothing after that fixture; in the shared loop an error
+   of the tool is one reported cell.
 
 ## Progress and resume note
 
-State on 11 December 2026 (branch `unify-tools`, not merged).
+State on 11 December 2026, branch `unify-tools` (the core, NetworkX, the
+definition and the Python environment tools are merged to main; the rest
+is on the branch).
 
-Done (steps 1 to 3 of the table):
+Done (steps 1 to 7 of the table, and the reasons part of step 8):
 
-- `harness/unit.py` (the shared loop, refusals, discovery, a candidate
-  directory for a tracked tool), `harness/unit_adapter.py` (a tool's units
-  over the protocol), `runner/adapters/host.py` (`golden` answer of a
-  fetch, `packages` in hello), `runner/adapters/host.R`,
-  `runner/emit.py` (`python3 -m runner emit`), `runner/references.py`
-  (`parse_golden_text`), `harness/run_oracles.py` (a unit's hash covers
-  `unit.py`), `runner/tests/test_units.py`, a `tools` job in `runner.yml`
-  and an R protocol step in `oracles.yml`.
-- All 55 NetworkX scripts are units. netrankr (`r_netrankr.R`) registers
-  with the R host.
+- Core: `harness/unit.py` (the shared loop, batch units, refusals,
+  discovery, a candidate directory for a tracked tool under the tool's own
+  interpreter or prefix), `harness/unit_adapter.py`, `harness/unit.R` (the
+  shared R loop), `harness/fixture_edges.R` (exact weights),
+  `runner/adapters/host.py` and `host.R` (several scripts per tool),
+  `runner/emit.py`, tests, a `tools` job in `runner.yml`, an R protocol
+  step in `oracles.yml`.
+- Every oracle script is a unit: `python3 harness/unit.py list` names 42
+  tools over 156 Python and 32 R scripts. Python: `cell` (152 scripts) or
+  `batch` (4 drivers that write their own files: JGraphT, Gephi, Boost,
+  BCT). R: 15 scripts with the hook line in their own loop, 17 on
+  `unit.R`.
+- Finding R2 of `runner/JUDGE_FINDINGS.md`: the verify lane takes the
+  manifest's `undefined_reason` for a declared-undefined row that differs
+  from its golden; candidates carry none; the replay writes no
+  `expect/reasons.toml`.
+- Every script runs on one thread (finding 6); R reads weights exactly
+  (finding 2); seeds where a tool takes one (findings 1 and 7).
 
-Evidence:
+Evidence (one machine: the unchanged script against the unit, two scratch
+golden directories, `diff -r`; the local tool versions differ from the
+lock, so this compares old with new, not with the committed files):
 
-- One machine, unchanged scripts against units: 16,515 files of
-  `golden/networkx`, every byte the same except the six entries of
-  finding 1 (84 files), which differ between two runs of the unchanged
-  scripts in the same way (79 files).
-- The same 16,514 values written through the protocol (`runner emit`,
-  one child per fixture, load proof checked): the same bytes as the loop,
-  with the same six entries apart.
-- Hosted, oracles verify of base-1 to base-4 on the branch (run
-  48784704370): success, 126 scripts ran, nothing beyond tolerance. Main's
-  last verify (48685979696) for comparison: `networkx` 497 files within
-  tolerance or bound there, 518 here; the untouched `definition` scripts
-  1,183 there, 1,863 here (finding 3).
-- Hosted, NetworkX through the protocol against the committed tree
-  (runner run 48786659127, job tools): 16,521 files written, 499 within
-  tolerance, 18 bound, none differing.
-- Hosted, R group (oracles run 48786656304): success; netrankr through
-  the protocol wrote 132 files and VERSION, the same bytes as the script
-  in the same job.
-- Runner tests, selftest, gate and the replay workflow green at
-  9bdf3738 (runner 48790196421, replay 48790196420).
-- NetworkX judged as a candidate through `runner verify` (generated
-  directory, `--refs harness`): rows against its own goldens and the
-  definition's match; rows the manifest declares undefined ask for pins,
-  as for any candidate without `expect/`.
+- NetworkX: 16,515 files, the same bytes except the six entries of
+  finding 1. Through the protocol: the same.
+- definition: 24,606 files, no difference.
+- Python environment tools (bctpy, powerlaw, python-igraph, NetworKit,
+  rustworkx, scikit-network, SciPy, graphblas): 5,611 files through the
+  loop and through the protocol under each tool's interpreter: the same
+  bytes except the entries of finding 7 that two runs of the unchanged
+  script do not reproduce either.
+- R, the 14 scripts that run here (igraph, sna, stats, s2, sf): every
+  file both versions wrote is the same except the four igraph entries
+  now seeded (finding 7); the old scripts stopped early on this machine
+  on three tool errors, which the shared loop reports per cell. sna and
+  igraph through the protocol (several scripts per tool): the same bytes
+  as the loop. Not run here: `r_rem.R`, `r_temporal.R`, and the
+  keyplayer and homophily cells (packages missing); the hosted r group is
+  their check. `r_rem.R` and `r_temporal.R` took the second-source work
+  from main in a merge (event types, weights and ties; walks with a
+  traversal time, latest departure, fastest, slices): the cells are the
+  bodies of main's loops, the traversal of a step is computed once per
+  fixture with the same `profiles` choice as main's pass, and a slice
+  cell returns text lines that `write_values` hands to `write_lines`.
+- R after the merge of main at 1387d2c07 (new second sources in
+  `r_groups.R`, `r_roles.R`, `r_inference.R`, `r_resilience.R`,
+  `r_spectral.R`, `r_topography.R`, `r_backbone.R`, and the new
+  `r_centrality_extra.R`, converted to a unit here): main's eight scripts
+  against the merged ones on one machine: 1,633 files of main's scripts,
+  the same bytes except the seeded igraph eigenvector entries and nine
+  weighted files on `real_weights_und` (igraph and sna `bonacich_weighted*`,
+  igraph `pagerank_weighted`, sna `flow_betweenness_capacity`,
+  `network_lag_model_weighted`), which is the exact weight. Main's
+  `r_groups.R` and `r_topography.R` stop early on this machine's igraph,
+  so the new stats cells of `r_groups.R` (core-periphery and factions by
+  exhaustive search) were not compared here; the hosted r group is their
+  check. No R script reads `edges.csv` with `read.csv` any more.
+- System tools: JGraphT (two scripts) and the published tables: 541
+  files, the same; JGraphT through the protocol (the driver once per
+  fixture): the same 517 value files. Not run here: Gephi, Boost (three
+  scripts), BCT (no tool on this machine); the hosted system group is
+  their check. `golden/jgrapht/ERRORS.tsv` is a file of the driver's
+  whole run and is not served through the protocol.
+- Hosted: see "Hosted runs" below.
+
+Resume here first: read the r job of run 48845988130 (job 150210560095,
+step "R units through the adapter protocol"). On 5f8c41bb the step took
+minutes, because only the 15 scripts with the hook line were served; now
+all 32 R scripts are served cell by cell (igraph about 3,900 files, sna
+about 1,600) and the step ran over 37 minutes without ending. If it
+succeeded, the head is mergeable as it is. If it failed, the log names
+the tool and file whose bytes differ from the scripts' (the candidates
+are the cells converted without a local run: the remstats and tsna
+cells, the keyplayer and homophily cells, the stats cells of
+`r_groups.R`). If it is only slow, bound it: serve the fixtures of a
+tool in parallel children (`--jobs`), or sample the entries per tool
+(`--entries`) in the verify lane and keep the full pass for update runs.
 
 Not done, in order:
 
-1. Step 4, `definition` (68 scripts): the table-driven rewrite used for
-   NetworkX applies (a `cell` body per script; check: `diff -r` of the old
-   and new scripts' output in two scratch golden directories on one
-   machine, then a hosted verify of base-1 to base-4).
-2. Step 5: `tool_common.run` becomes a unit loop once; the scripts that
-   call it gain `ORACLE`, `version`, `cell`. The adapter must run under
-   each tool's own interpreter (`# oracle-env:`), which
-   `unit.write_candidate` does not yet choose.
-3. Step 6: the hook line in the other 14 R scripts with the shared
-   plumbing; the 16 with their own loop need `run_oracle` first. The R
-   host serves one script; igraph and sna need several.
-4. Steps 7 to 9 as in the table. Step 8 holds the runner-side changes
-   that touch the gate: `oracle =` in `candidate.toml` (written by
-   `unit.py candidate`, not yet read), the runner reading a `golden`
-   answer, reasons of declared-undefined rows from the pack, `--strict`.
-5. After a merge, the records in `golden/.hashes/` of the 55 NetworkX
-   scripts and `r_netrankr.R` are stale (their inputs changed); the next
-   update run rewrites them. This branch commits nothing under
-   `harness/golden/`.
+1. Step 8, the runner side: `oracle =` in `candidate.toml` is written by
+   `unit.py candidate` and not yet read (self rows); the verify lane does
+   not yet read a `golden` answer (R tools and batch units answer golden
+   text only, so they can be written from, not yet judged as candidates);
+   `agreement.py --with`; `--strict` on undeclared refusals.
+2. Step 9: the sized tier through the protocol; batch units answer no
+   per-cell time.
+3. The protocol step of `oracles.yml` covers the R group only. The same
+   step for the env and system groups needs a comparison that allows the
+   entries of finding 7 (not byte-stable); for Boost and BCT the unit's
+   `version()` before any run starts the driver on an empty fixture
+   directory, which no run has exercised yet.
+4. Pinning the BLAS kernel (finding 3) and rewriting the goldens once
+   under the pins and seeds: an update run, with the owner of
+   `harness/golden`. This branch commits nothing under `harness/golden/`;
+   the records in `golden/.hashes/` are stale for every script (their
+   inputs changed) and the next update run rewrites them.
+5. `harness/tools/oracle_envs.sh` builds the environments the protocol
+   needs; a tool whose environment is missing is refused by
+   `unit.py candidate` with the path it looked for.
+
+### Hosted runs
+
+| Head | What | Run | Result |
+|---|---|---|---|
+| 81908ccc | oracles verify, base-1..4 and the 13 env groups (default threads) | 48812825324 | success |
+| 5f8c41bb | oracles verify, base, env and r, one thread, exact weights; the R protocol step with the load proof enforced, every protocol file the scripts' bytes (14 R tools) | 48820206016 | success |
+| 4d09d441 | runner | 48822976572 | success |
+| 968c6a14 | runner, replay | 48828365625, 48828365617 | success |
+| 968c6a14 | oracles verify, system and r | 48828363889 | system: Boost and BCT ran, see below; r: compared with the committed outputs, then cancelled in the protocol step to free the queue for the next row |
+| 3ef5e0fc | oracles verify, r and system, after the merges of main (1387d2c07) | 48845988130 | system: success, all seven scripts ran (Gephi and JGraphT included) and no file differs from the committed ones; r: every script ran and the comparison with the committed outputs succeeded; the protocol step was still running after 37 minutes when this note was written |
+
+In 48828363889 the system group ran the Boost (three scripts) and BCT
+units: one file within tolerance, the rest identical to the committed
+files, which is the hosted check of those batch and driver conversions.
+Its Gephi and JGraphT scripts did not start: the jar downloads were
+answered with HTTP 429 by the host of the jars (nothing of this branch).
+
+### What the next update run rewrites, and why
+
+Measured on the hosted runners: run 48820206016 (one thread) against the
+committed files, and against run 48812825324 (default threads; R:
+48786656304) to see what moves between two hosted runs. Sizes are the
+largest difference in a file divided by the file's largest value.
+
+Against the committed files run 48820206016 changed 2,935 files: 2,764
+within tolerance, 127 bound, 44 documented input, none unexplained. Most
+of that is not this branch: two hosted runs of the same scripts differ in
+the last digits wherever LAPACK or BLAS is used (finding 3: the kernel
+follows the runner's CPU), so the split below names what a controlled
+comparison attributes to each cause.
+
+1. One thread (finding 6). Controlled, one machine, 4 threads against 1:
+   only `definition/saom_sim_density` moved (3 files, 3e-16); NetworkX
+   and the Python environment tools moved only in entries that are not
+   run-to-run stable anyway. Hosted R: in the job that failed on main
+   (run 48805814025) the protocol child (one thread) and the script
+   (default threads) wrote different last digits of
+   `netrankr/les_miserables/cx_communicability`; with both on one thread
+   (48820206016) every file is the same bytes. Yet the scripts' netrankr
+   files of 48786656304 (default threads) and of 48820206016 (one
+   thread) are also the same bytes, so the effect of the thread count
+   depends on the runner and is not isolated: expect at most last-digit
+   moves (1e-15) in the R entries that go through BLAS (netrankr `cx_*`),
+   and none is shown.
+2. Exact weights (finding 2): the R tools' weighted entries on
+   `real_weights_und`, one file each, 1e-18 to 4e-16: igraph
+   `bonacich_weighted`, `bonacich_weighted_rescale`,
+   `bonacich_weighted_negative`, `constraint_weighted`,
+   `harmonic_weighted`, `strength_all`, `distances_weighted`,
+   `distances_weighted_strength`, `pagerank_weighted`,
+   `clustering_barrat`, `eigenvector_weighted`, `symmetrize_product`,
+   `_sum`, `_max`, `_mean`, `_min`; sna `bonacich_weighted`,
+   `bonacich_weighted_rescale`, `bonacich_weighted_negative`,
+   `flow_betweenness_capacity`,
+   `structural_equivalence_euclidean_weighted`, `symmetrize_lower`,
+   `symmetrize_upper`, `network_lag_model_weighted` (1.4e-12);
+   blockmodeling `structural_equivalence_euclidean_weighted`; centiserve
+   `harmonic_weighted`; ergm `ergm_mcmle_gwesp` (7e-16).
+3. Seeds (findings 1 and 7), a different but now fixed start vector:
+   NetworkX `gm_fiedler_vector` (2e-8), `gm_fiedler_vector_normalized`
+   (2e-7) and the other entries of finding 1; python-igraph, the
+   four entries whose manifest call now reads `random.seed(1); ...`; R
+   igraph `eigenvector`, `eigenvector_undirected`, `twomode_eigenvector`,
+   `centralization_eigenvector` (seeded from 4d09d441 on; up to the size
+   of the value on fixtures where the vector is not unique).
+4. Not stable between two runs, whatever this branch does (finding 7; an
+   update run rewrites them every time until each is seeded, bounded or
+   declared): cpnet `core_periphery_vs_cpnet`, `_zeros_`, `_ones_`,
+   `_weighted_`, `_minres_vs_cpnet`; R igraph `hits_hubs`,
+   `hits_authorities`; scikit-network `hits_hubs_networkx`,
+   `hits_authorities_networkx`, `eig_normalized_embedding`; NetworKit
+   `eig_laplacian_smallest`, `eig_laplacian_weighted`,
+   `eig_adjacency_largest`, `eig_adjacency_smallest`; rustworkx
+   `bridges`, `betweenness`, `betweenness_normalized`,
+   `edge_betweenness`; definition `gsp_modularity` (0.7 of the value: an
+   eigenvector that is not unique), `core_periphery_correlation` (4e-10),
+   `reciprocity_correlation` (3e-13); remstats `rem_fit_window` (3e-8)
+   and the other `rem_fit_*` (1e-15).
+5. The runner's kernel (finding 3), 1e-16 to 4e-14: 81 definition and 41
+   NetworkX entries between the two hosted runs (the `cx_*` current-flow
+   and resistance families, `katz_*`, `eigenvector_*`, `bonacich_*`,
+   `gsp_*`, `rem_fit_*`, `information_centrality*`), SciPy `spatial_*`
+   (2e-16 to 4e-16), bctpy `betweenness`, `clustering_onnela`,
+   `nxo_directed_clustering_weighted` (2e-16 to 3e-16). These stop moving
+   only when the kernel is pinned (not done, item 4 above).
+
+The per-entry table comes from the two runs' `outputs-GROUP.tar.gz`
+artifacts (`scripts/artifact.py fetch RUN oracles-GROUP`), each file
+compared with the other run's and with the committed one.
