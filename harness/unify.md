@@ -109,8 +109,9 @@ if __name__ == "__main__":
 ```
 
 `cell` returns what `write_values` takes (numbers, or tuples for grouped
-lines), or `None` when the tool has no value there. An exception is a
-refusal with its message. Whatever a script's `main` did around `compute`
+lines), or `None` when the tool has no value there. `unit.Refused(reason)`
+is the tool rejecting the input; any other exception is an error and
+fails the run, in the loop and over the protocol alike. Whatever a script's `main` did around `compute`
 (its skip rules, `np.errstate`, post-processing) moves into `cell`.
 
 Two things consume a unit, and they share `cell`:
@@ -126,12 +127,15 @@ Two things consume a unit, and they share `cell`:
   `measure` calls `cell`, `fetch` returns the golden text through the same
   codec `write_values` uses.
 
-R unit: the script keeps its functions and ends with
-`run_oracle(ORACLE, VERSION, compute)`. `harness/oracles/unit.R` holds the
-loop once; `runner/adapters/host.R` sources a unit with the loop switched
-off and serves the protocol, formatting rows with the unit's own
-formatter. Requests are parsed with the `yaml` package (JSON lines are
-YAML), so the R lock gains nothing.
+R unit: the script keeps its functions and its plumbing block (the R
+scripts stay self-contained) and ends with
+`run_oracle(ORACLE, VERSION, compute)`. One line at the top of
+`run_oracle` registers with `runner/adapters/host.R` when that host
+sourced the script, and loops as before when the script runs on its own.
+The host serves the protocol with the script's own `load_fixture`,
+`compute` and `write_values`, so the golden text it answers is the text
+the script writes. Requests are parsed with the `yaml` package (JSON
+lines are YAML), so the R lock gains nothing.
 
 System tools (Boost, JGraphT, Gephi, nauty, Octave/BCT): the compiled
 driver stays a batch program. The Python unit runs it once per fixture set
@@ -166,6 +170,21 @@ in-process loop goes.
   oracle script leaves the run green. In the other direction, a value on
   a declared-undefined cell is kept as now (the agreement table's
   `undefined_valued`).
+- **A value on a cell declared undefined** (123 rows today: `rem_fit_*`
+  of remstats, `hits_*` of python-igraph and scikit-network, six bctpy
+  entries, two of JGraphT, where the golden holds a marker or a value
+  that differs from the other tools'). Today the verify lane asks every
+  candidate for a reason per such row (`expect/reasons.toml`), which is
+  knowledge of other tools' quirks that a new tool should not need. In
+  the one path the reason is held once, on the reference side: the
+  manifest already requires `undefined_reason` beside every
+  `undefined_on` / `undefined_when`; the golden writer keeps the tool's
+  value as evidence (the agreement table's `value_vs_undefined` needs it)
+  and the pack's `rows.tsv` classes the row `undefined_valued` with that
+  reason. The verify lane then pins the candidate's value on such a row
+  without asking for a reason, and `expect/reasons.toml` is left for
+  reasons that are the candidate's own. (Step 8; it changes what the
+  example candidate's `expect/` holds, so it goes through the anchor.)
 - **`undefined_on` declarations** stay hand-written in the manifest,
   because they are claims with reasons; what the one path adds is that
   each is checked against a recorded refusal or value rather than against
@@ -224,18 +243,21 @@ Order, with worker hours (hosted runs are waits, about 2.5 h each):
 | 5 | Python tools in their own environments, 22 scripts: most use `tool_common.run`, migrated once | 4 |
 | 6 | R, the other 30 scripts | 9 |
 | 7 | System tools, 7 scripts: batch units | 7 |
-| 8 | Candidate as a manifest tool (`oracle =`), self rows, `agreement.py --with`, `--strict` refusals | 12 |
+| 8 | Candidate as a manifest tool (`oracle =`), self rows, the runner reading a `golden` answer (R tools as candidates), reasons of declared-undefined rows held by the pack, `agreement.py --with`, `--strict` refusals | 16 |
 | 9 | Sized tier timed through the protocol (stage M, with the efficiency apparatus); in-process loop retired | 12 |
 
-About 77 worker hours and 5 or 6 hosted runs. Steps 1 to 7 are provable
+About 81 worker hours and 5 or 6 hosted runs. Steps 1 to 7 are provable
 by byte identity on the small tier, one hosted verify per family.
 
 Which tools need care:
 
-- **R**: scripts that write two tools (`r_core.R`: igraph and sna); 15 of
-  31 share a plumbing block and 16 have their own loop; `NA` against
-  `NaN`; the load proof needs sha256 in R (`tools::sha256sum` on a
-  scratch file; no new package); requests parsed by `yaml`.
+- **R**: scripts that write two tools (`r_core.R`: igraph and sna), and
+  tools written by several scripts (the R host serves one script; igraph
+  and sna need the host to source several); 15 of 31 share a plumbing
+  block (one hook line each) and 16 have their own loop; `NA` against
+  `NaN`; the load proof needs sha256 in R (`tools::sha256sum`, or the
+  `sha256sum` program before R 4.5; no new package); requests parsed by
+  `yaml`; R's number parser (finding 2 below).
 - **Java, C++, Octave**: batch drivers, own number formatting (served
   verbatim), build step inside `prepare`; timing per cell is not
   meaningful for a batch and is reported as such (`inner_s` of the batch
@@ -281,6 +303,38 @@ Which tools need care:
 - Gate mode for tracked tools (`expect/` for 42 tools); they are judged
   without a gate until someone needs one held.
 - Runner images, locks, workflows other than adding a check.
+
+## Findings made on the way
+
+1. **Six NetworkX entries do not reproduce byte for byte, before or after.**
+   `eigenvector_networkx`, `eigenvector_weighted_networkx`,
+   `gm_fiedler_value`, `gm_fiedler_value_normalized_weighted`,
+   `gm_fiedler_vector`, `gm_fiedler_vector_normalized`: two runs of the
+   unchanged scripts on one machine differ in the last digits on about 80
+   files (an unseeded start vector). They are within tolerance; a seed per
+   cell would make them exact.
+2. **R reads one weight of `real_weights_und` one unit in the last place
+   off** (R 4.3.3: `1.323851` is read as 1.3238509999999999). Every R
+   tool computes on that weight. The load proof of the R host caught it:
+   the edge digest differs. `runner emit --load-mismatch report` writes the
+   values and lists the fixture; the default refuses. To be confirmed on
+   the lock's R, then fixed in the scripts' `load_fixture` or declared.
+3. **A hosted rerun does not give the committed bytes for linear-algebra
+   outputs, and two hosted runs differ from each other**: on the same
+   scripts, `definition` had 1,183 files within tolerance in one verify
+   run and 1,863 in the next. So "byte-identical to the committed
+   goldens on a hosted runner" is not a criterion any script meets today;
+   the criterion used here is same-machine identity of old and new, plus a
+   hosted verify with nothing beyond tolerance.
+4. **The runner has two degree digests**: `graphio.degree_digest`
+   (decimal text; the host's `describe` path) and `known.digest_degrees`
+   (u32; the verify lane's catalog). A tool module that answers
+   `describe` fails the verify lane's load proof; units answer
+   `load_report` with the verify lane's digest.
+5. **`golden/networkx/VERSION` depended on which script wrote last**
+   (`automorphisms` wrote `networkx 3.7 (vf2pp_is_isomorphic)`, the rest
+   `networkx 3.7`). Units of one tool must name one version; the adapter
+   refuses otherwise.
 
 ## Progress and resume note
 

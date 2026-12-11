@@ -93,7 +93,8 @@ class Units(unittest.TestCase):
         self.assertEqual({k: v for k, v in b.items() if k != "networkx/VERSION"}, mine)
         committed = _tree(os.path.join(HARNESS, "golden", "networkx"))
         for k, v in mine.items():
-            self.assertEqual(v, committed[k.split("/", 1)[1]], k)
+            # a checkout may have translated the committed file's line ends
+            self.assertEqual(v, committed[k.split("/", 1)[1]].replace(b"\r\n", b"\n"), k)
 
     def test_a_refusal_writes_nothing_and_is_listed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -118,7 +119,7 @@ class Units(unittest.TestCase):
             with open(os.path.join(d, "example", "karate", "degree_all.csv"), "rb") as f:
                 got = f.read()
         with open(os.path.join(HARNESS, "golden", "networkx", "karate", "degree_all.csv"), "rb") as f:
-            self.assertEqual(got, f.read())
+            self.assertEqual(got, f.read().replace(b"\r\n", b"\n"))
 
 
 if __name__ == "__main__":
