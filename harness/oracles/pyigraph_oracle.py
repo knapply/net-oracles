@@ -133,6 +133,40 @@ def complement_loops():
     return out
 
 
+def rich_club(g):
+    """phi(k) = 2 E_k / (N_k (N_k - 1)) over the nodes of degree above k,
+    for k = 0, 1, ... while at least two nodes remain (NetworkX's keys)."""
+    deg = g.degree()
+    out = []
+    k = 0
+    while sum(1 for x in deg if x > k) > 1:
+        nk = sum(1 for x in deg if x > k)
+        ek = sum(1 for e in g.es if deg[e.source] > k and deg[e.target] > k)
+        out.append(2 * ek / (nk * (nk - 1)))
+        k += 1
+    return out
+
+
+def rich_club_normalized(fx, e):
+    """The rich-club coefficient over its mean on n_samples degree-preserving
+    rewirings (Graph.rewire with q * m trials each, igraph's generator seeded
+    by random.seed(7)); -1 where a mean is 0."""
+    import random
+    g = simple_undirected(fx)
+    rc = rich_club(g)
+    random.seed(7)
+    total = [0.0] * len(rc)
+    for _ in range(int(e["n_samples"])):
+        h = g.copy()
+        h.rewire(n=int(e["q"]) * g.ecount(), mode="simple")
+        for k, x in enumerate(rich_club(h)[:len(rc)]):
+            total[k] += x
+    mean = [t / int(e["n_samples"]) for t in total]
+    if any(x == 0 for x in mean):
+        return [-1.0]
+    return [a / b for a, b in zip(rc, mean)]
+
+
 def compute(variant: str, spec: dict, fx):
     if variant == "op_complement_loops":
         only = spec["oracles"][ORACLE].get("only_on", [])
@@ -258,6 +292,7 @@ def compute(variant: str, spec: dict, fx):
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
+        "rich_club_normalized": lambda: rich_club_normalized(fx, e),
     }
     # Left out, with the R call they would repeat: alpha_centrality and
     # power_centrality (R binding only), assortativity_nominal(normalized =

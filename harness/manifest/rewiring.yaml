@@ -133,3 +133,13 @@ rich_club_normalized:
       call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7); -1 where it raises"
       undefined_on: *not_small
       undefined_reason: as for small_world_sigma (the normalization averages 200 rewired graphs)
+    pyigraph:
+      call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py); -1 where a mean is 0"
+      size_limit: {nodes: 500}
+      size_reason: "as for NetworkX: a sample mean over 200 rewired graphs, compared on the small networks"
+      undefined_on: [complete6, davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_weights_und, single_node, southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The small networks only, as for NetworkX; complete6 has no
+        degree-preserving swap and single_node no pair of nodes, where igraph
+        returns the graph unchanged or no coefficient and NetworkX raises
+        (written as -1).
