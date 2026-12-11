@@ -199,6 +199,16 @@ def small_world_sigma(fx, e):
     return [-999.0 if math.isnan(r) else r]
 
 
+def relational_compose(fx):
+    """Graph.compose of the simple first graph with the second graph of
+    derived/construct.py (an arc u -> w for u -> v in the first and v -> w
+    in the second), distinct arcs sorted, after the node count."""
+    from derived import construct as C
+    g1 = ig.Graph(n=fx.n, edges=C.first(fx), directed=True)
+    g2 = ig.Graph(n=fx.n, edges=C.second(fx), directed=True)
+    return [(fx.n,)] + [tuple(e) for e in sorted(set(g1.compose(g2).get_edgelist()))]
+
+
 def compute(variant: str, spec: dict, fx):
     if variant == "op_complement_loops":
         only = spec["oracles"][ORACLE].get("only_on", [])
@@ -327,6 +337,7 @@ def compute(variant: str, spec: dict, fx):
         "rich_club_normalized": lambda: rich_club_normalized(fx, e),
         "small_world_sigma": lambda: small_world_sigma(fx, e),
         "bcapprox_all_weighted": lambda: g.betweenness(directed=d, weights=w),
+        "construct_compose": lambda: relational_compose(fx),
     }
     # Left out, with the R call they would repeat: alpha_centrality and
     # power_centrality (R binding only), assortativity_nominal(normalized =
