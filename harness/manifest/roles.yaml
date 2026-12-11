@@ -290,6 +290,8 @@ bridging_coefficient:
   oracles:
     definition:
       call: "(1/d(v)) / sum_{u in N(v)} 1/d(u) over distinct neighbours, exact arithmetic (Hwang et al. 2008); NaN for isolates"
+    networkx:
+      call: "(1/d(v)) / sum over neighbours u of 1/d(u), d from nx.Graph(G).degree (loops dropped); NaN for isolates"
 
 bridging_centrality:
   params: {fn: bridging_centrality}
@@ -298,6 +300,13 @@ bridging_centrality:
   oracles:
     definition:
       call: "exact unnormalized betweenness times the bridging coefficient"
+    networkx:
+      call: "nx.betweenness_centrality(simple G, normalized = False) times the NetworkX bridging coefficient"
+      differs_when: [multi_edges]
+      reason: >-
+        NetworkX counts a pair of adjacent nodes once however many parallel
+        edges join them (its graph here is simple); the definition counts
+        each parallel edge as a distinct shortest path.
 hierarchy:
   params: {fn: hierarchy, weighted: false}
   applies_to: any

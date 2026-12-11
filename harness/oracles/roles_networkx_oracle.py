@@ -22,6 +22,11 @@ proximity prestige, edge betweenness, and information centrality
   mutual weights a_ij + a_ji), and gives the Coleman-Theil index of the
   c_ij over the contacts j of i, sum_j r_j ln r_j / (N ln N) with
   r_j = c_ij N / sum_k c_ik; NaN for fewer than 2 contacts.
+- The bridging coefficient is (1/d(v)) / sum over the neighbours u of
+  1/d(u), with the degrees of the simple undirected graph (`Graph.degree`,
+  loops dropped); bridging centrality multiplies it by
+  `betweenness_centrality(normalized = False)` of the simple graph (directed
+  kept).
 
 Undefined values are written as empty lines.
 
@@ -166,8 +171,25 @@ def hierarchy(fx, e):
     return out
 
 
+def bridging(fx, centrality):
+    u = nx.Graph()
+    u.add_nodes_from(range(fx.n))
+    u.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+    coef = [math.nan if u.degree(v) == 0 else
+            (1 / u.degree(v)) / sum(1 / u.degree(w) for w in u[v]) for v in range(fx.n)]
+    if not centrality:
+        return coef
+    g = nx.DiGraph() if fx.directed else nx.Graph()
+    g.add_nodes_from(range(fx.n))
+    g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+    b = nx.betweenness_centrality(g, normalized=False)
+    return [c * b[v] for v, c in enumerate(coef)]
+
+
 def compute(fx, e):
     fn = e["fn"]
+    if fn in ("bridging_coefficient", "bridging_centrality"):
+        return bridging(fx, fn == "bridging_centrality")
     if fn == "hierarchy":
         return hierarchy(fx, e)
     if fn == "reach":
