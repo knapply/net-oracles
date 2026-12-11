@@ -303,20 +303,18 @@ leading_eigen_weighted:
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g, weights = E(g)$weight)"
-      compare: ge
-      note: >-
-        igraph's ARPACK eigenvector (default tolerance) can place a node whose
-        component is near zero on the other side, giving a slightly lower
-        modularity (0.5404499 against 0.5404514 on les_miserables); the candidate
-        equals the exact-eigenvector definition oracle to 1e-15, so against
-        igraph its modularity must be at least igraph's (compare: ge).
       differs_when: [disconnected]
+      differs_on: [les_miserables]
       reason: >-
         On a disconnected network the leading eigenvector of a division's
         modularity matrix can be degenerate (components with equal
         eigenvalues, zero components for isolated nodes), and the definition
         oracle declines; igraph's ARPACK vector and the candidate's then split
-        differently.
+        differently. On les_miserables igraph's ARPACK eigenvector (default
+        tolerance) places a node whose component is near zero on the other
+        side, giving a slightly lower modularity (0.5404499 against the exact
+        eigenvector's 0.5404514). On the other weighted fixtures igraph agrees
+        with the definition oracle to 1e-15.
 
 fast_greedy:
   params: {fn: fast_greedy, resolution: 1.0, weighted: false}
