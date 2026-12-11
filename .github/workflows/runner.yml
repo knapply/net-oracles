@@ -8,7 +8,9 @@ name: runner
 #   catalog's tolerance, with the canaries around the candidate, held to the protected copy
 #   of its files (below), and the same rows under both mutations (none may pass but empty or
 #   all infinite vectors);
-# - gate: the example candidate in gate mode on the reference pack it pins (fetched from its
+# - gate: the working tree's plan for the example candidate holds every row of the pinned pack's
+#   plan (expect/rows.toml binds the pinned plan; added rows wait for the next pin bump), proved on
+#   a planted shrink; the example candidate in gate mode on the reference pack it pins (fetched from its
 #   release, else rebuilt, and refused unless its sha256, tag and commit are the ones in the
 #   candidate's pin.toml) and on the sized assets it pins (pin.toml [sized.TIER], rebuilt from
 #   their commit by scripts/refpack.py sized and held to the same three), held to the protected copy;
@@ -157,6 +159,38 @@ jobs:
             args="$args --sized $f"
           done < sized.txt
           echo "args=$args" >> "$GITHUB_OUTPUT"
+      # expect/rows.toml binds the plan the gate runs, the pinned pack's; the working tree may add
+      # rows to it (they join rows.toml at the next pin bump, with --write-expect on the new pack) but
+      # may not drop one: a lost entry, oracle or fixture fails at the change that makes it. The check
+      # is proved live on a planted tree, harness/ with one oracle of degree_all dropped. The pin moves
+      # at each reference pack release; rows the tree adds are judged only after that move, and this
+      # step prints them per fixture into the job summary until then.
+      - name: The tree keeps every row of the pinned plan
+        env:
+          TAG: ${{ steps.pin.outputs.tag }}
+          SHA: ${{ steps.pin.outputs.refpack_sha256 }}
+        run: |
+          set -o pipefail
+          python -m runner verify --candidate examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" \
+            --pack-sha256 "$SHA" --tree-plan harness --out tree-out | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir planted-tree
+          for f in harness/*; do [ "$f" = harness/manifest ] || ln -s "$PWD/$f" planted-tree/; done
+          cp -r harness/manifest planted-tree/manifest
+          python3 - planted-tree/manifest/core.yaml <<'PY'
+          import sys, yaml
+          with open(sys.argv[1]) as f:
+              m = yaml.safe_load(f)
+          del m["degree_all"]["oracles"]["networkx"]
+          with open(sys.argv[1], "w") as f:
+              yaml.safe_dump(m, f, sort_keys=False)
+          PY
+          set +e
+          python -m runner verify --candidate examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" \
+            --pack-sha256 "$SHA" --tree-plan planted-tree --out tree-planted-out > tree-planted.txt
+          rc=$?
+          set -e
+          cat tree-planted.txt
+          test "$rc" = 1 && grep -q '^FAIL plan: .*degree_all/networkx' tree-planted.txt
       - name: The anchor refuses an unreviewed change
         env:
           TAG: ${{ steps.pin.outputs.tag }}
