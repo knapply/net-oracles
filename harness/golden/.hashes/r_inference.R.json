@@ -1,13 +1,13 @@
 {
- "inputs": "304659908ec2566511433013a5765d07dd2a8c65918e16345db46f5f839fcebd",
+ "inputs": "21c9dc91918601430fcbf64adb93559f532b23d1e3d01de7c8b5ddf7133c5e1a",
  "oracles": [
+  "backbone",
+  "homophily",
   "igraph",
-  "influencer",
-  "latentnet",
-  "manynet",
-  "remstats",
-  "signnet",
+  "netrankr",
+  "s2",
+  "sf",
   "sna",
-  "tsna"
+  "stats"
  ]
 }
