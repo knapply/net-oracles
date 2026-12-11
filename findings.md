@@ -1095,20 +1095,22 @@ Tool: [keyplayer](tools/keyplayer.html) 1.0.4. Kind: defect. Status: observed.
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
-**Observed:** On the 15-node fixture florentine the only block of cohesion 2 is {1, 2, 3, 4, 5, 6, 7, 11, 12}
+**Observed:** On the 6-node graph of the reproduction the blocks of cohesion 2 are the triangles {0, 1, 2} and {0, 1, 3}; on the 15-node fixture florentine the only block of cohesion 2 is {1, 2, 3, 4, 5, 6, 7, 11, 12}, although {1, 2, 3, 4, 5, 6, 7, 8, 11, 12} has vertex connectivity 2
 
-**Expected:** {1, 2, 3, 4, 5, 6, 7, 8, 11, 12}: it has vertex connectivity 2 and contains the block, so the block is not maximally 2-cohesive as igraph's documentation defines it; an exhaustive search over all node sets finds it as the only maximal 2-connected set, as NetworkX's k\_components does
+**Expected:** One block {0, 1, 2, 3} of cohesion 2: Moody and White (2003) define a k-cohesive block as a maximal subgraph of vertex connectivity at least k, and the diamond {0, 1, 2, 3} stays connected after removing any one node, so it is 2-connected and contains both triangles; it is the only maximal 2-connected set, since nodes 4 and 5 have degree 1 and so belong to no 2-connected set. NetworkX's k\_components gives {2: \[{0, 1, 2, 3}\], 1: \[{0, ..., 5}\]}
 
 **Reproduction:**
 
 ```
 import igraph as ig
-E = [(0,1),(1,5),(1,6),(1,7),(1,8),(1,9),(2,3),(2,4),(2,5),(3,4),(3,11),(4,6),(4,11),(6,7),(7,12),(8,12),(8,13),(9,10),(11,12),(12,14)]
-g = ig.Graph(n=15, edges=E)
+# a diamond (K4 less the edge 2-3) with a pendant node on each of its two hubs
+g = ig.Graph(n=6, edges=[(0,1),(0,2),(0,3),(1,2),(1,3),(0,4),(1,5)])
 cb = g.cohesive_blocks()
-list(zip(cb, cb.cohesions()))   # [..., ([1, 2, 3, 4, 5, 6, 7, 11, 12], 2)]
-g.induced_subgraph([1, 2, 3, 4, 5, 6, 7, 8, 11, 12]).vertex_connectivity()   # 2
+list(zip(cb, cb.cohesions()))   # [([0, 1, 2, 3, 4, 5], 1), ([0, 1, 2], 2), ([0, 1, 3], 2)]
+g.induced_subgraph([0, 1, 2, 3]).vertex_connectivity()   # 2
 ```
 
-**Notes:** Seen on florentine, gnp\_und\_sparse, karate, les\_miserables and weighted\_und: each block igraph reports at level k and NetworkX does not lies strictly inside a NetworkX k-component whose induced connectivity is at least k. The tool was used as a black box and the cause is unknown.
+**Notes:** Every labelled graph of at most 5 nodes gives maximal blocks (each reported block checked against every superset of it); this 6-node case is the smallest found on random graphs of 6 to 8 nodes, and the diamond with one pendant node gives the right block. Also seen on florentine, gnp\_und\_sparse, karate, les\_miserables and weighted\_und: each block igraph reports at level k and NetworkX does not lies strictly inside a NetworkX k-component whose induced connectivity is at least k. The tool was used as a black box and the cause is unknown.
+
+References: [moody2003structural](references.html#moody2003structural)
 {% endraw %}
