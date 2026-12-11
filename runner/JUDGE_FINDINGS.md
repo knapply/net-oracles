@@ -112,9 +112,21 @@ exact sides of the four exact entries, the 3e-4 error fails twice:
 The sampled sides (`rst_edge_freq_nx`/networkx) and the candidate keep abs 0.025. The same split
 applies to every entry whose candidate tolerance is a sampling tolerance and whose oracles are
 exact: the epidemics expectations on networks of at most six nodes, and the Monte Carlo entries of
-inference and fits that have an exact or enumerated oracle. A list is part of the work. The planted
-case is the old pinv, restored in a copy: the rerun comparison and the agreement pair must both
-report it. Not implemented yet; this is the first item of the resume note.
+inference and fits that have an exact or enumerated oracle. Listing those is still open work.
+
+Implemented for the spanning tree entries:
+
+- `precision` is checked by `check_manifest.py`;
+- it is read by `oracle_jobs.entry_rules` for reruns (with the existing 1e-9 floor) and by
+  `agreement.pair_tol` for pairs, so corroboration uses it too;
+- the four exact entries declare it on both of their exact sides, and the `_nx` entries on their
+  definition side;
+- every exact pair still agrees under it (corroboration unchanged).
+
+The plant is in scripts/tests: karate's first three edges as the old pinv wrote them. They agree with
+the exact values at the sampling tolerance, differ at the declared precision, and a rerun of the
+definition side is held to 1e-9. The agreement lane judges a released pack, so it applies the
+precision from the next pack on.
 
 ## Observations (by design, not findings)
 

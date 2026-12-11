@@ -26,7 +26,7 @@ from common import (COMPARE_MODES, TAGS, fixture_names, golden_source,  # noqa: 
 APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
-               "tolerance", "tool_version", "pending_on", "pending_reason",
+               "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
@@ -126,6 +126,11 @@ def check() -> list[str]:
                 if not isinstance(ospec, dict) or "call" not in ospec:
                     problems.append(f"{q}: needs call")
                     continue
+                if "precision" in ospec:
+                    pr = ospec["precision"]
+                    if (not isinstance(pr, dict) or set(pr) != {"rel", "abs"}
+                            or not all(isinstance(pr[k], (int, float)) and pr[k] >= 0 for k in pr)):
+                        problems.append(f"{q}: precision must be {{rel: ..., abs: ...}}, both at least 0")
                 source, gvariant = golden_source(oracle, key)
                 if source != oracle:
                     # A convention check reads another entry's golden files:
