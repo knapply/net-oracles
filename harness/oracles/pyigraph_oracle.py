@@ -26,6 +26,7 @@ complement with loops of the fixed graphs of derived/generators_ext.py
 
 from __future__ import annotations
 
+import itertools
 import sys
 import math
 import random
@@ -179,6 +180,52 @@ def n_cliques(fx, n, min_size, clans):
                 continue
         out.append(c)
     return out
+
+
+_FLOW_TABLES: dict = {}
+
+
+def flow_table(fx, use_weights):
+    """Flow betweenness (Freeman, Borgatti and White 1991) from igraph's
+    maximum flows (Graph.maxflow_value): every input edge an edge of
+    capacity 1 (or its weight), parallel edges adding, loops dropped, an
+    undirected edge usable both ways; removing node v sets the capacities of
+    its edges to 0. Over ordered pairs in a digraph, unordered pairs in a
+    graph."""
+    key = (fx.name, use_weights)
+    if key in _FLOW_TABLES:
+        return _FLOW_TABLES[key]
+    n = fx.n
+    keep = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+    g = ig.Graph(n=n, edges=[(fx.src[i], fx.tgt[i]) for i in keep], directed=fx.directed)
+    cap = [float(fx.weights[i]) if use_weights else 1.0 for i in keep]
+    without = []
+    for v in range(n):
+        without.append([0.0 if v in (fx.src[i], fx.tgt[i]) else c for i, c in zip(keep, cap)])
+    raw, frac, involved = [0.0] * n, [0.0] * n, [0.0] * n
+    total = 0.0
+    pairs = (itertools.permutations(range(n), 2) if fx.directed
+             else itertools.combinations(range(n), 2))
+    for i, j in pairs:
+        f = g.maxflow_value(i, j, capacity=cap)
+        total += f
+        involved[i] += f
+        involved[j] += f
+        for v in range(n):
+            if v in (i, j):
+                continue
+            lost = f - g.maxflow_value(i, j, capacity=without[v])
+            raw[v] += lost
+            if f > 0:
+                frac[v] += lost / f
+    norm = [raw[v] / (total - involved[v]) if total - involved[v] > 0 else math.nan
+            for v in range(n)]
+    largest = max(raw, default=0.0)
+    table = {"raw": raw, "fractional": frac, "normalized": norm,
+             "all_pairs": [x / total if total > 0 else 0.0 for x in raw],
+             "max": [x / largest if largest > 0 else 0.0 for x in raw]}
+    _FLOW_TABLES[key] = table
+    return table
 
 
 def betweenness_lightest(fx):
@@ -443,6 +490,13 @@ def compute(variant: str, spec: dict, fx):
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
+        **{name: (lambda scale=scale, w=w: flow_table(fx, w)[scale]) for name, scale, w in (
+            ("flow_betweenness", "raw", False),
+            ("flow_betweenness_normalized", "normalized", False),
+            ("flow_betweenness_fractional", "fractional", False),
+            ("flow_betweenness_all_pairs", "all_pairs", False),
+            ("flow_betweenness_max", "max", False),
+            ("flow_betweenness_capacity", "raw", True))},
         "n_cliques_2": lambda: n_cliques(fx, 2, 0, False),
         "n_cliques_3_min4": lambda: n_cliques(fx, 3, 4, False),
         "n_clans_2": lambda: n_cliques(fx, 2, 0, True),

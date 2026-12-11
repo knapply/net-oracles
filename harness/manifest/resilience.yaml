@@ -353,6 +353,8 @@ flow_betweenness:
         tie of capacity 1; the candidate adds their capacities.
       undefined_on: [single_node]
       undefined_reason: sna's flow routines need at least two nodes.
+    pyigraph:
+      call: "sum over pairs of other nodes of g.maxflow_value(s, t, capacity) less the value with v's edges at capacity 0, parallel edges adding (pyigraph_oracle.py)"
 
 flow_betweenness_normalized:
   params: {fn: flow_betweenness, scale: normalized}
@@ -371,6 +373,8 @@ flow_betweenness_normalized:
       undefined_reason: >-
         No flow passes between pairs of other nodes, so the normalized
         score is 0/0; the candidate reports NaN.
+    pyigraph:
+      call: "as flow_betweenness, over the total maximum flow between pairs not involving v (pyigraph_oracle.py)"
 
 flow_betweenness_fractional:
   params: {fn: flow_betweenness, scale: fractional}
@@ -387,6 +391,8 @@ flow_betweenness_fractional:
       reason: sna collapses parallel edges.
       undefined_on: [single_node]
       undefined_reason: sna's flow routines need at least two nodes.
+    pyigraph:
+      call: "as flow_betweenness, each pair's loss over its maximum flow (pyigraph_oracle.py)"
 
 flow_betweenness_all_pairs:
   params: {fn: flow_betweenness, scale: all_pairs}
@@ -414,6 +420,8 @@ flow_betweenness_all_pairs:
         Run where the definition oracle runs (networks of at most 25 nodes;
         sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
         routines need at least two nodes.
+    pyigraph:
+      call: "as flow_betweenness, over the total maximum flow over all pairs (pyigraph_oracle.py)"
 
 flow_betweenness_max:
   params: {fn: flow_betweenness, scale: max}
@@ -441,6 +449,8 @@ flow_betweenness_max:
         Run where the definition oracle runs (networks of at most 25 nodes;
         sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
         routines need at least two nodes.
+    pyigraph:
+      call: "as flow_betweenness, over the largest raw value (pyigraph_oracle.py)"
 
 flow_betweenness_capacity:
   params: {fn: flow_betweenness, scale: raw, capacity: true}
@@ -456,3 +466,6 @@ flow_betweenness_capacity:
       call: "sna::flowbet(m, gmode, cmode = 'rawflow') with the weights in the matrix"
       differs_when: [multi_edges]
       reason: sna keeps one value per pair of nodes.
+
+    pyigraph:
+      call: "as flow_betweenness with the edge weights as capacities (pyigraph_oracle.py)"
