@@ -228,6 +228,10 @@ op_complement_loops:
       call: "every pair (ordered when directed) not an edge, with the loop at every node without one"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph(n, edges, directed).complementer(loops = True) of each fixed graph"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 op_product_cartesian:
   params: {fn: op_graph_product, family: product, op: 0}
   applies_to: any

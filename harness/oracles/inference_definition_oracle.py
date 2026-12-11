@@ -8,7 +8,9 @@ conventions).
   exact permutation p-values by enumerating every one of the n! relabelings
   (Y-permutation, Krackhardt 1988; double semi-partialling, Dekker,
   Krackhardt and Snijders 2007, with the residuals of each column on the
-  others from ordinary least squares).
+  others from ordinary least squares); Monte Carlo p-values over relabelings
+  drawn by numpy's generator, compared with sna's within the manifest's
+  binomial band.
 - Network autocorrelation: covariance, correlation, Moran's I and Geary's C
   at lags 0 to 3 in exact rational arithmetic, from breadth-first geodesic
   distances; exact p-values over all n! relabelings of y.
@@ -176,6 +178,20 @@ def tail_counts(stats, observed):
 
 
 def lr_qap_exact(fx, method):
+    return lr_qap_permuted(fx, method, lambda: itertools.permutations(range(fx.n)))
+
+
+def lr_qap_monte_carlo(fx, method, reps, seed):
+    """The permutation p-values over `reps` uniform relabelings drawn by
+    numpy's PCG64 (numpy.random.default_rng(seed).permutation), the
+    permutation draws only (sna's convention)."""
+    def draws():
+        rng = np.random.default_rng(seed)
+        return [tuple(int(v) for v in rng.permutation(fx.n)) for _ in range(reps)]
+    return lr_qap_permuted(fx, method, draws)
+
+
+def lr_qap_permuted(fx, method, relabelings):
     a, cs, x, y = lrqap_design(fx)
     n = fx.n
     fit = logistic_fit(x, y)
@@ -185,7 +201,7 @@ def lr_qap_exact(fx, method):
     k = x.shape[1]
     draws = [[] for _ in range(k)]
     if method == "y":
-        for perm in itertools.permutations(range(n)):
+        for perm in relabelings():
             yp = np.array([read(a, perm[r], perm[c], fx.directed) for r, c in cs], dtype=float)
             f = logistic_fit(x, yp)
             for col in range(k):
@@ -197,7 +213,7 @@ def lr_qap_exact(fx, method):
             rm = [[NAN] * n for _ in range(n)]
             for (r, c), v in zip(cs, res):
                 rm[r][c] = v
-            for perm in itertools.permutations(range(n)):
+            for perm in relabelings():
                 xp = np.array([read(rm, perm[r], perm[c], fx.directed) for r, c in cs])
                 f = logistic_fit(np.column_stack([others, xp]), y)
                 draws[col].append(NAN if f is None else f[0][-1] / f[1][-1])
@@ -368,6 +384,8 @@ def compute(fx, e: dict):
             if fx.n > MAX_EXACT:
                 return None
             return lr_qap_exact(fx, e.get("method", "dsp"))
+        if e.get("part") == "p":
+            return lr_qap_monte_carlo(fx, e.get("method", "dsp"), int(e["reps"]), int(e["seed"]))
         fit = lr_qap_fit(fx)
         if fit is None:
             return None

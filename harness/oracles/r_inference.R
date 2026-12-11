@@ -168,6 +168,10 @@ limited <- function(expr) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
+# The yaml package reads YAML 1.1 booleans, so `method: y` arrives as TRUE;
+# read it back as the method name "y".
+method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
+
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
@@ -178,7 +182,7 @@ compute <- function(variant, spec, fx) {
     lr_qap = {
       x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
       x2 <- dyad_rule("adiff", n)
-      nullhyp <- if (identical(e$method, "y")) "qapy" else "qapspp"
+      nullhyp <- if (method_of(e) == "y") "qapy" else "qapspp"
       set.seed(as.integer(e$seed))
       fit <- limited(sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
                                    diag = FALSE, nullhyp = nullhyp, reps = as.integer(e$reps)))
@@ -208,3 +212,47 @@ compute <- function(variant, spec, fx) {
 }
 
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
+
+# ---- R's stats package: the logistic fits of LR-QAP by glm.fit ----------
+#
+# The response and predictors as above (the simple 0/1 adjacency; every
+# ordered pair of distinct nodes in a digraph, each pair once from the lower
+# triangle in a graph). stats::glm.fit fits each model; the z-values are the
+# coefficients over the square roots of the diagonal of the inverse Fisher
+# information (dispersion 1). The null deviance is glm.fit's of the
+# intercept-only model.
+
+lrqap_cells <- function(fx) {
+  n <- fx$n
+  if (fx$directed) row(diag(n)) != col(diag(n)) else lower.tri(diag(n))
+}
+
+z_of <- function(x, y) {
+  f <- suppressWarnings(stats::glm.fit(x, y, family = stats::binomial()))
+  if (!f$converged || f$rank < ncol(x)) return(rep(NA_real_, ncol(x)))
+  p <- ncol(x)
+  r <- f$qr$qr[seq_len(p), seq_len(p), drop = FALSE]
+  r[lower.tri(r)] <- 0
+  cov <- chol2inv(r)
+  cov[f$qr$pivot, f$qr$pivot] <- cov
+  f$coefficients / sqrt(diag(cov))
+}
+
+compute_stats <- function(variant, spec, fx) {
+  e <- spec$params
+  n <- fx$n
+  if (n < 2 || !identical(e$fn, "lr_qap") || isTRUE(e$exhaustive)) return(NULL)
+  m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
+  cells <- lrqap_cells(fx)
+  x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
+  x2 <- dyad_rule("adiff", n)
+  x <- cbind(1, x1[cells], x2[cells])
+  y <- m[cells]
+  if (identical(e$part, "null_deviance")) {
+    f <- suppressWarnings(stats::glm.fit(x[, 1, drop = FALSE], y, family = stats::binomial()))
+    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)
+  }
+  NULL
+}
+
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit", getRversion()), compute_stats)

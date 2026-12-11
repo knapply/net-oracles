@@ -16,8 +16,10 @@ A second group of variants has no R call: python-igraph as a second source
 for entries that NetworkX or the definition oracle alone computed
 (answers/lanes.md): personalized PageRank (walks), the center and periphery
 by eccentricity over the nodes each node reaches (distance_measures), the
-edge betweenness of a source and target subset (centrality_extra), and
-betweenness over the lightest of parallel edges (topography).
+edge betweenness of a source and target subset (centrality_extra),
+betweenness over the lightest of parallel edges (topography), and the
+complement with loops of the fixed graphs of derived/generators_ext.py
+(written on the one fixture that carries them).
 
     ~/oracle-envs/pyigraph/bin/python oracles/pyigraph_oracle.py
 """
@@ -119,7 +121,22 @@ def betweenness_lightest(fx):
     return g.betweenness(directed=fx.directed, weights="weight")
 
 
+def complement_loops():
+    from derived import generators_ext as D
+    out = []
+    for name, loops in D.COMPLEMENT:
+        if not loops:
+            continue
+        n, edges, directed = D.graph(name)
+        g = ig.Graph(n=n, edges=edges, directed=directed).complementer(loops=True)
+        out += D.pack(n, D.normalize(g.get_edgelist(), directed))
+    return out
+
+
 def compute(variant: str, spec: dict, fx):
+    if variant == "op_complement_loops":
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return complement_loops() if fx.name in only else None
     e = spec["params"]
     n = fx.n
     d = fx.directed
