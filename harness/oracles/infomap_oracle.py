@@ -25,14 +25,17 @@ random walk and is written as -1, as the candidate reports it.
 
 from __future__ import annotations
 
+import sys
 import importlib.metadata
 
 from infomap import Infomap
 
 import map_equation as defn
-from tool_common import run
+from tool_common import cell_of
+import unit  # noqa: E402
 
 ORACLE = "infomap"
+AREA = None
 
 
 def infomap_run(fx, weighted, directed):
@@ -69,5 +72,12 @@ def compute(variant: str, spec: dict, fx):
     return [-1.0 if value is None else float(value)]
 
 
+def version() -> str:
+    return f"infomap {importlib.metadata.version('infomap')}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"infomap {importlib.metadata.version('infomap')}", compute)
+    sys.exit(unit.main(__name__))

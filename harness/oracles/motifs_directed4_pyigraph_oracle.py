@@ -23,8 +23,7 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "motifs_directed4"
@@ -37,19 +36,13 @@ def census(fx):
     return [int(c) for c in counts if not math.isnan(c)]
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            write_values(ORACLE, name, variant, census(fx))
-            count += 1
-    print(f"python-igraph {ig.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"python-igraph {ig.__version__}")
+def version() -> str:
+    return f"python-igraph {ig.__version__}"
+
+
+def cell(variant, v, fx):
+    return census(fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

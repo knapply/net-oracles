@@ -16,10 +16,11 @@ from math import gcd
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "traversal_b"
 NONE = [-1.0]
 
 
@@ -533,19 +534,15 @@ def compute(spec, fx):
     raise ValueError(f"unknown function {fn}")
 
 
-def main():
-    for variant, spec in load_area("traversal_b").items():
-        ospec = spec["oracles"].get("definition")
-        if ospec is None:
-            continue
-        skip = set(ospec.get("undefined_on", []))
-        for name in fixture_names():
-            fx = load_fixture(name)
-            if not applies(spec, fx) or name in skip:
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-    write_version(ORACLE, DEFINITION_VERSION)
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

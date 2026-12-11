@@ -17,10 +17,10 @@ from pathlib import Path
 import pynauty
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_fixture, load_manifest, write_values,
-                    write_version)  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "nauty"
+AREA = None
 CAP = 5000
 
 
@@ -43,40 +43,34 @@ def graph(fx, labels: bool, reverse: bool = False):
                          vertex_coloring=coloring)
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if "multi_edges" in fx.tags or fx.n == 0:
-            continue
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if variant == "automorphic_equivalence":
-                _, _, _, orbits, _ = pynauty.autgrp(graph(fx, False))
-                write_values(ORACLE, name, variant, orbits)
-            elif variant in ("vf2pp_iso", "vf2pp_iso_labels"):
-                _, g1, g2, _, _ = pynauty.autgrp(graph(fx, variant.endswith("labels")))
-                labels = variant.endswith("labels")
-                # Isomorphisms onto the reversed copy: as many as the
-                # automorphisms when the two (coloured) graphs are isomorphic.
-                g_a, g_b = graph(fx, labels), graph(fx, labels, True)
-                # nauty's certificate is the adjacency matrix in canonical
-                # order; the vertex colours in that order must agree as well.
-                color = [v % 2 if labels else 0 for v in range(fx.n)]
-                same = (pynauty.certificate(g_a) == pynauty.certificate(g_b)
-                        and [color[v] for v in pynauty.canon_label(g_a)]
-                        == [color[v] for v in pynauty.canon_label(g_b)])
-                size = round(g1 * 10 ** g2) if same else 0
-                c = min(size, CAP)
-                write_values(ORACLE, name, variant, [(c, 1 if c else 0)])
-            else:
-                continue
-            count += 1
-    write_version(ORACLE, f"nauty via pynauty {pynauty.__version__} (nauty {getattr(pynauty, "nauty_version", None) or getattr(pynauty, "_nauty_version", "?")})")
-    print(f"nauty (pynauty {pynauty.__version__}): wrote {count} golden files")
+def version() -> str:
+    return f"nauty via pynauty {pynauty.__version__} (nauty {getattr(pynauty, "nauty_version", None) or getattr(pynauty, "_nauty_version", "?")})"
+
+
+def cell(variant, spec, fx):
+    if "multi_edges" in fx.tags or fx.n == 0:
+        return None
+    if variant == "automorphic_equivalence":
+        _, _, _, orbits, _ = pynauty.autgrp(graph(fx, False))
+        return orbits
+    elif variant in ("vf2pp_iso", "vf2pp_iso_labels"):
+        _, g1, g2, _, _ = pynauty.autgrp(graph(fx, variant.endswith("labels")))
+        labels = variant.endswith("labels")
+        # Isomorphisms onto the reversed copy: as many as the
+        # automorphisms when the two (coloured) graphs are isomorphic.
+        g_a, g_b = graph(fx, labels), graph(fx, labels, True)
+        # nauty's certificate is the adjacency matrix in canonical
+        # order; the vertex colours in that order must agree as well.
+        color = [v % 2 if labels else 0 for v in range(fx.n)]
+        same = (pynauty.certificate(g_a) == pynauty.certificate(g_b)
+                and [color[v] for v in pynauty.canon_label(g_a)]
+                == [color[v] for v in pynauty.canon_label(g_b)])
+        size = round(g1 * 10 ** g2) if same else 0
+        c = min(size, CAP)
+        return [(c, 1 if c else 0)]
+    else:
+        return None
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
