@@ -1,16 +1,6 @@
 {
- "inputs": "9571997d58cd0e696164f73bb0db0be9694a528ca7b3bca8fbed1d788f4815b8",
+ "inputs": "c50256f1ae10c6efb97a3380c940a08b0e1483a4a56b08661045c7b1bb39364f",
  "oracles": [
-  "centiserve",
-  "definition",
-  "egor",
-  "homophily",
-  "igraph",
-  "netrankr",
-  "networkit",
-  "networkx",
-  "pyigraph",
-  "sna",
-  "tnet"
+  "definition"
  ]
 }

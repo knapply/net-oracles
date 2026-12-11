@@ -16,6 +16,27 @@ multi_loops_und	coreness_all	IllegalArgumentException: Graph must be simple
 multi_loops_und	max_cliques	IllegalArgumentException: Graph must be simple
 pair	transitivity	IllegalArgumentException: Graph must be undirected
 pair	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_bea_use71	betweenness_weighted	IllegalArgumentException: Negative edge weight not allowed
+real_small_bea_use71	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_bea_use71	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_bea_use71	max_cliques	IllegalArgumentException: Graph must be simple
+real_small_bea_use71	distances_weighted	IllegalArgumentException: Negative edge weight not allowed
+real_small_borders_africa	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_borders_africa	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_borders_europe	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_borders_europe	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_glottolog_chibchan	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_glottolog_chibchan	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_go_slim	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_go_slim	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_go_slim	max_cliques	IllegalArgumentException: Graph must be simple
+real_small_osm_village	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_osm_village	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_senate_month	betweenness_weighted	IllegalArgumentException: Negative edge weight not allowed
+real_small_senate_month	distances_weighted	IllegalArgumentException: Negative edge weight not allowed
+real_small_state_migration	transitivity	IllegalArgumentException: Graph must be undirected
+real_small_state_migration	coreness_all	IllegalArgumentException: Graph must be undirected
+real_small_state_migration	max_cliques	IllegalArgumentException: Graph must be simple
 real_weights_dir	transitivity	IllegalArgumentException: Graph must be undirected
 real_weights_dir	coreness_all	IllegalArgumentException: Graph must be undirected
 weighted_dir	transitivity	IllegalArgumentException: Graph must be undirected

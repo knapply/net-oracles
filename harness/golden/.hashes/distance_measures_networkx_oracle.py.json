@@ -1,11 +1,9 @@
 {
- "inputs": "a9d05bf0639be804fd1f9af802d52c884fe5620bcb4996f060795be66ef2059e",
+ "inputs": "60cc6b243a3c35469a51f9485442b7547922f51dfb2af11e8d25fe156a2c702a",
  "oracles": [
-  "boost",
   "definition",
-  "graphblas",
-  "igraph",
   "networkx",
-  "published"
+  "published",
+  "scipy"
  ]
 }

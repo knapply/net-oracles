@@ -1,9 +1,8 @@
 {
- "inputs": "2def8245bc8a2ebaa71533bb183f2863aabf20917f6cfa76cb911e144e58aa2f",
+ "inputs": "ba95011e4503906c1e43ff82a203feab37437b363c0bf00d9a33009a163a99a1",
  "oracles": [
   "bct",
   "boost",
-  "definition",
   "gephi",
   "jgrapht"
  ]
