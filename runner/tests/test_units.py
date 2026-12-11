@@ -74,7 +74,7 @@ class Units(unittest.TestCase):
         fixtures = ["florentine", "karate", "cycle7_dir"]
         with tempfile.TemporaryDirectory() as d:
             loop, proto = os.path.join(d, "loop"), os.path.join(d, "proto")
-            env = dict(os.environ, NETORACLES_GOLDEN_DIR=loop)
+            env = config.child_env(config.load(), None, {"NETORACLES_GOLDEN_DIR": loop})
             subprocess.run([sys.executable, os.path.join(HARNESS, "oracles", "paths_networkx_oracle.py")],
                            check=True, env=env, cwd=HARNESS, capture_output=True)
             report = os.path.join(d, "report.json")
