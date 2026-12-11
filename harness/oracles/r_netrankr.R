@@ -141,6 +141,8 @@ node_rule <- function(rule, n) {
 # nothing, so the comparison shows it as not run until the manifest records
 # it as undefined.
 run_oracle <- function(oracle, version, compute) {
+  # Served over the adapter protocol (runner/adapters/host.R): register, do not loop.
+  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
   count <- 0L
   errors <- 0L
   for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {

@@ -1,6 +1,6 @@
 """`python3 -m runner emit`: reference values written through the adapter protocol.
 
-    python3 -m runner emit --tool NAME --out DIR [--refs DIR] [--fixtures A,B] [--entries REGEX]
+    python3 -m runner emit --tool NAME --out DIR [--refs DIR] [--fixtures A,B] [--entries REGEX] [--jobs N]
     python3 -m runner emit --candidate DIR --name NAME --out DIR [--refs DIR] ...
 
 The golden writer as a driver of the one tool interface: for every fixture of the reference
@@ -12,12 +12,17 @@ the one golden parser read it; an adapter that answers values has them written w
 line (a grouped vector, references.flatten, one group per line). A refusal (`unsupported`) writes
 nothing and is listed; any other failure fails the run.
 
+A fixture whose load proof fails ends the run, unless `--load-mismatch report`: its values are then
+written and the fixture is listed in the report (`load_mismatch`), for a tool known to read a
+fixture differently from its file until that is fixed.
+
 `--tool NAME` serves the units of a tool tracked in the manifest (harness/unit.py) and plans every
 entry that lists it; `--candidate DIR` plans the entries of its entries.toml [verify] and needs
 `--name`, the directory its values are written under. `--report FILE` writes what was written and
 every refusal as JSON. Nothing is judged here: `runner verify` judges, on the same protocol.
 """
 import argparse
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -66,14 +71,15 @@ def text_of(rows):
     return "".join(out)
 
 
-def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, emit):
-    """One child for one fixture. Returns (written paths, refusals, version, packages)."""
+def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=False):
+    """One child for one fixture. Returns (written paths, refusals, version, packages, load mismatch or
+    None). `report_load`: a failed load proof is returned, not raised."""
     lim = dict(cfg["limits"])
     argv = list(cand.cmd)
     env = config.child_env(cfg, 1, cand.env)
     child = runmod.Child(argv, env, config.REPO, os.path.join(log_dir, f"{name}-{gid}.err"), lim,
                          time.monotonic(), lambda cpu: None)
-    written, refused = [], []
+    written, refused, mismatch = [], [], None
     try:
         hello, _, _ = child.rpc({"op": "hello"}, before_hello=True)
         if hello["ok"] is False:
@@ -86,7 +92,12 @@ def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, emit):
         if lresp["ok"] is False:
             raise runmod.failure_of("load", lresp)
         runmod.check_shape("load", lresp)
-        runmod.check_load(lresp, g, g.get("degree_digest"), g.get("edge_digest"))
+        try:
+            runmod.check_load(lresp, g, g.get("degree_digest"), g.get("edge_digest"))
+        except runmod.CellFail as e:
+            if not report_load:
+                raise
+            mismatch = str(e)
         for key, call, mode in plan:
             child.t0 = time.monotonic()
             resp, _, _ = child.rpc({"op": "call", "entry": key, "loops": 1,
@@ -117,7 +128,7 @@ def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, emit):
             written.append(path)
     finally:
         child.kill()
-    return written, refused, hello["version"], hello.get("packages")
+    return written, refused, hello["version"], hello.get("packages"), mismatch
 
 
 def main(argv=None):
@@ -130,15 +141,22 @@ def main(argv=None):
     ap.add_argument("--fixtures")
     ap.add_argument("--entries")
     ap.add_argument("--report")
+    ap.add_argument("--load-mismatch", choices=("fail", "report"), default="fail",
+                    help="a fixture whose load proof fails: fail the run (default), or write its values and list it")
+    ap.add_argument("--jobs", type=int, default=1, help="fixtures at once, one child each")
     ap.add_argument("--config")
     args = ap.parse_args(argv)
     if bool(args.tool) == bool(args.candidate):
         ap.error("one of --tool NAME and --candidate DIR")
     cfg = config.load(args.config)
-    scratch = tempfile.TemporaryDirectory()
+    with tempfile.TemporaryDirectory() as scratch:
+        return run(ap, args, cfg, scratch)
+
+
+def run(ap, args, cfg, scratch):
     if args.tool:
-        _unit_module().write_candidate(args.tool, __import__("pathlib").Path(scratch.name) / "cand")
-        cand, name = candmod.load(os.path.join(scratch.name, "cand")), args.tool
+        _unit_module().write_candidate(args.tool, __import__("pathlib").Path(scratch) / "cand")
+        cand, name = candmod.load(os.path.join(scratch, "cand")), args.tool
     else:
         if not args.name:
             ap.error("--candidate needs --name, the directory its values are written under")
@@ -148,9 +166,10 @@ def main(argv=None):
     sel = re.compile(args.entries) if args.entries else None
     manifest = [(key, spec) for _area, key, spec in refs.load_manifest(args.refs, cand.verify_entries)
                 if not sel or sel.search(key)]
-    log_dir = os.path.join(scratch.name, "logs")
+    log_dir = os.path.join(scratch, "logs")
     os.makedirs(log_dir)
-    written, refused, versions, packages = [], [], set(), None
+    written, refused, versions, packages, mismatches = [], [], set(), None, []
+    work = []
     for gid, g in catalog.items():
         if want and gid not in want:
             continue
@@ -162,14 +181,29 @@ def main(argv=None):
                 os_ = spec.get("oracles", {}).get(name) or {}
                 plan.append((key, cand.verify_entries[key] or spec.get("params"),
                              os_.get("compare", spec.get("compare", "values"))))
+        work.append((gid, g, plan))
+
+    def one(item):
+        gid, g, plan = item
         try:
-            w, r, version, packages = emit_fixture(cand, cfg, g, gid, plan, args.out, name, log_dir, print)
+            return gid, emit_fixture(cand, cfg, g, gid, plan, args.out, name, log_dir,
+                                     args.load_mismatch == "report"), None
         except runmod.CellFail as e:
+            return gid, None, e
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        results = list(pool.map(one, work))
+    for gid, got, err in results:
+        if err is not None:
             log = os.path.join(log_dir, f"{name}-{gid}.err")
             tail = open(log, errors="replace").read()[-2000:] if os.path.exists(log) else ""
-            print(f"emit: {name} on {gid}: {e.status.value if hasattr(e.status, 'value') else e.status}: {e}\n{tail}",
-                  file=sys.stderr)
+            status = getattr(err.status, "value", err.status)
+            print(f"emit: {name} on {gid}: {status}: {err}\n{tail}", file=sys.stderr)
             return 1
+        w, r, version, packages, mismatch = got
+        if mismatch:
+            mismatches.append({"fixture": gid, "detail": mismatch})
+            print(f"emit: {name} on {gid}: load proof failed, reported: {mismatch}", file=sys.stderr)
         written += w
         refused += r
         versions.add(version)
@@ -180,10 +214,11 @@ def main(argv=None):
         os.makedirs(os.path.join(args.out, name), exist_ok=True)
         with open(os.path.join(args.out, name, "VERSION"), "w", newline="") as f:
             f.write(versions.pop().rstrip("\n") + "\n")
-    print(f"emit: {name}: wrote {len(written)} golden files, {len(refused)} refused")
+    print(f"emit: {name}: wrote {len(written)} golden files, {len(refused)} refused"
+          + (f", {len(mismatches)} fixtures loaded differently from their files" if mismatches else ""))
     if args.report:
         with open(args.report, "w") as f:
-            json.dump({"tool": name, "packages": packages, "refused": refused,
+            json.dump({"tool": name, "packages": packages, "refused": refused, "load_mismatch": mismatches,
                        "written": sorted(os.path.relpath(p, args.out).replace(os.sep, "/") for p in written)},
                       f, indent=1)
     return 0
