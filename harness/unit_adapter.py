@@ -1,0 +1,132 @@
+"""A tracked tool behind the adapter protocol: every unit of one tool (unit.py), served by
+runner.adapters.host as a tool module.
+
+    python -P -m runner.adapters.host --tool networkx --file harness/unit_adapter.py \
+        --options '{"tool": "networkx"}'
+
+    options   tool: the tool whose units are served; units: optional file names (oracles/NAME),
+              to serve only those
+    hello     the tool, the VERSION line its units write, and the versions of the packages loaded
+    load      a fixture of the corpus or of a pack: `path` is its edges.csv, beside its meta.json.
+              The load proof is of the parsed fixture (the edges every cell builds its graphs
+              from), not of one graph object: a unit builds a different one per entry
+    call      entry: a manifest key that lists the tool; settings.call, when given and not empty,
+              must be the entry's params in this tree's manifest (a pack of another commit is
+              refused, not answered with another commit's meaning). A cell without a value, an
+              entry that does not apply to the fixture and a unit.Refused are `unsupported`
+    fetch     the golden text of the cell (the one codec) when the driver offers `golden`, else
+              its values in the entry's comparison mode, as the judge reads a stored golden
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import common  # noqa: E402
+import unit  # noqa: E402
+
+from runner import graphio, known, references  # noqa: E402
+
+TOOL = None
+UNITS: list = []
+MANIFEST: dict = {}
+
+
+class Unsupported(Exception):
+    pass
+
+
+def configure(options: dict) -> None:
+    global TOOL, UNITS, MANIFEST
+    TOOL = options["tool"]
+    files = unit.unit_files().get(TOOL, [])
+    if options.get("units"):
+        files = [p for p in files if p.name in set(options["units"])]
+    if not files:
+        raise RuntimeError(f"no unit of {TOOL!r}")
+    UNITS = [unit.load_unit(p) for p in files]
+    MANIFEST = common.load_manifest()
+
+
+def hello() -> dict:
+    import importlib.metadata as md
+    dists = md.packages_distributions()
+    packages = {"python": sys.version.split()[0]}
+    for name in sorted({m.split(".")[0] for m in sys.modules} - set(sys.stdlib_module_names)):
+        for d in dists.get(name, []):
+            packages[d] = md.version(d)
+    versions = sorted({u.version() for u in UNITS})
+    if len(versions) != 1:
+        raise RuntimeError(f"the units of {TOOL} name different versions: {versions}")
+    return {"tool": TOOL, "version": versions[0], "packages": packages}
+
+
+def prepare(graph: dict):
+    if "path" not in graph:
+        raise Unsupported("a unit computes on fixture directories only")
+    d = Path(graph["path"]).resolve().parent
+    common.FIXTURES = d.parent
+    return common.load_fixture(d.name)
+
+
+def load_report(fx) -> dict:
+    """The proof of the parsed fixture, in the verify lane's digests (runner.verify.corpus)."""
+    edges = list(zip(fx.src, fx.tgt))
+    held = list(zip(fx.src, fx.tgt, fx.weights)) if fx.weighted else edges
+    return {"loaded_n": fx.n, "loaded_m": len(edges), "degree_digest": known.degree_digest(fx.n, edges),
+            "edge_digest": graphio.edge_digest(held, fx.directed, fx.weighted)}
+
+
+def _covers(mod, area_of: str) -> bool:
+    area = getattr(mod, "AREA", None)
+    return area is None or area_of == area or (not isinstance(area, str) and area_of in area)
+
+
+_AREAS: dict = {}
+
+
+def _area(entry: str) -> str:
+    if not _AREAS:
+        for a, entries in common.load_manifest_by_area().items():
+            for k in entries:
+                _AREAS[k] = a
+    return _AREAS[entry]
+
+
+def measure(entry: str, settings: dict, fx):
+    spec = MANIFEST.get(entry)
+    if spec is None or TOOL not in spec.get("oracles", {}):
+        raise Unsupported(f"the manifest does not list {TOOL} for {entry!r}")
+    call = (settings or {}).get("call")
+    if call and call != spec.get("params"):
+        raise Unsupported(f"{entry}: the call is not this manifest's params")
+    if not common.applies(spec, fx):
+        raise Unsupported(f"{entry} does not apply to {fx.name}")
+    area = _area(entry)
+    rows = None
+    for mod in UNITS:
+        if not _covers(mod, area):
+            continue
+        try:
+            got = mod.cell(entry, spec, fx)
+        except unit.Refused as exc:
+            raise Unsupported(f"refused: {exc}"[:240])
+        if got is not None:
+            if rows is not None:
+                raise RuntimeError(f"two units of {TOOL} answer {entry}")
+            rows = got
+    if rows is None:
+        raise Unsupported("no value")
+    return {"text": unit.golden_text(rows), "mode": (settings or {}).get("mode", spec.get("compare", "values"))}
+
+
+def golden(entry: str, native, fx) -> str:
+    return native["text"]
+
+
+def values(entry: str, native, fx) -> list[float]:
+    return references.mode_values(references.parse_golden_text(native["text"]), native["mode"])

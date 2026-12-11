@@ -27,11 +27,11 @@ import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 from worlds_definition_oracle import world_edges  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "worlds"
 
 
 def world_graph(fx, spec, world):
@@ -61,19 +61,13 @@ def compute(fx, spec):
     return [matrix[w][v] for v in range(fx.n) for w in range(worlds)]
 
 
-def main() -> None:
-    spec = load_area("worlds")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if "networkx" not in v["oracles"] or not applies(v, fx):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (possible worlds): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

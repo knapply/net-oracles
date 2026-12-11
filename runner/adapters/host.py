@@ -20,6 +20,9 @@ and may supply:
                                       computed from the fixture file would prove nothing about
                                       what the tool loaded.
     to_values(result) -> flat numbers     conversion, outside the clock
+    golden(entry, result, handle) -> str  the body of the golden file for the cell (a `value`
+                                          header, one line per row); answered when a fetch offers
+                                          `golden`, which is how a reference value is written
     report_inner(entry, inner_s) -> list  test hook (the planted-fault stub only)
 
 Protocol: JSON lines on stdin and stdout; stderr is the log. fd 1 is moved to
@@ -124,15 +127,17 @@ def serve(mod, options, name):
             continue
         try:
             if op == "hello":
-                build = None
+                build = packages = None
                 if hasattr(mod, "hello"):
                     h = mod.hello()
                     tool, version, build = h.get("tool", name), h["version"], h.get("build")
+                    packages = h.get("packages")           # {name: version} the values depend on
                 else:
                     tool, version = getattr(mod, "NAME", name), mod.version()
                 _send({"ok": True, "tool": str(tool), "version": str(version),
                        "pid": os.getpid(), "threads": portable.usable_cpus(),
-                       **({"build": str(build)} if build is not None else {})})
+                       **({"build": str(build)} if build is not None else {}),
+                       **({"packages": {str(k): str(v) for k, v in packages.items()}} if packages else {})})
             elif op == "load":
                 graph = {k: v for k, v in req.items() if k != "op"}
                 graph.setdefault("directed", False)
@@ -174,6 +179,12 @@ def serve(mod, options, name):
                 _send({"ok": True, "inner_s": inner, "token": token, "fn": entry})
             elif op == "fetch":
                 entry, result = results[req["token"]]
+                if req.get("golden") and hasattr(mod, "golden"):
+                    # the reference form: the body of the golden file for this cell, which the
+                    # driver parses with the one golden parser and stores as it is
+                    text = str(mod.golden(entry, result, handle[0]))
+                    _send({"ok": True, "len": max(0, text.count("\n") - 1), "golden": text})
+                    continue
                 if hasattr(mod, "values"):
                     values = mod.values(entry, result, handle[0])
                 elif hasattr(mod, "to_values"):

@@ -82,6 +82,16 @@ python3 run_oracles.py --all        # every script
 python3 run_oracles.py networkx     # scripts matching a word
 ```
 
+An oracle script is being turned into a unit (`harness/unify.md`): it names
+its tool and computes one (entry, fixture), and the loop, the file writing
+and the refusals are shared (`harness/unit.py`). A tool with units is also
+served over the adapter protocol the runner judges candidates with
+(`harness/unit_adapter.py`, `runner/adapters/host.R`), so the same code can
+be judged and timed like any candidate (`python3 harness/unit.py candidate
+TOOL DIR`, then `python3 -m runner verify --candidate DIR`) and its
+reference values written through the protocol (`python3 -m runner emit
+--tool TOOL --out DIR`). NetworkX and netrankr are served this way so far.
+
 The sized tier (mid-size and large graphs, `sizes/README.md`) is built by
 seeded generators and pinned downloads and regenerated with
 `python3 sizes/run_sized.py`.

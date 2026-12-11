@@ -22,10 +22,10 @@ import numpy as np
 from scipy.stats import entropy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "descriptive_more"
 UNDEF = -999.0
 SIZE4_MAX_NODES = 40
 
@@ -215,24 +215,18 @@ def compute(fx, e):
             "motif_census": lambda: motif_census(fx, e)}[fn]()
 
 
-def main() -> None:
-    spec = load_area("descriptive_more")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            e = v["params"]
-            if e["fn"] == "partition_quality" and not fx.src:
-                continue
-            if e["fn"] == "motif_census" and e["size"] == 4 and fx.n > SIZE4_MAX_NODES:
-                continue
-            write_values(ORACLE, name, variant, compute(fx, e))
-            count += 1
-    print(f"networkx {nx.__version__} (descriptive_more): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    e = spec["params"]
+    if e["fn"] == "partition_quality" and not fx.src:
+        return None
+    if e["fn"] == "motif_census" and e["size"] == 4 and fx.n > SIZE4_MAX_NODES:
+        return None
+    return compute(fx, e)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

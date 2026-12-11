@@ -20,10 +20,11 @@ import numpy as np
 from networkx.algorithms import bipartite
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (FIXTURES, applies, fixture_names, load_area, load_fixture,
-                    write_values, write_version)  # noqa: E402
+from common import FIXTURES, load_area  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "twomode"
 UNDEFINED = -1.0
 
 
@@ -178,22 +179,13 @@ def compute(fx, e):
     return twomode_values(fx, types, e)
 
 
-def main() -> None:
-    spec = manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            values = compute(fx, v["params"])
-            if values is None:
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx {nx.__version__} (two-mode and ego): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

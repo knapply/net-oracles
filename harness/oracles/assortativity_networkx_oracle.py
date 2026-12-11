@@ -17,10 +17,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "assortativity"
 UNDEFINED = -999.0
 
 
@@ -84,24 +84,16 @@ def compute(fx, e):
     return None
 
 
-def main() -> None:
-    spec = load_area("assortativity")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            e = dict(v["params"])
-            if variant.endswith("_pearson"):
-                e["variant"] = "pearson"
-            values = compute(fx, e)
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    print(f"networkx {nx.__version__} (assortativity): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    e = dict(spec["params"])
+    if variant.endswith("_pearson"):
+        e["variant"] = "pearson"
+    return compute(fx, e)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

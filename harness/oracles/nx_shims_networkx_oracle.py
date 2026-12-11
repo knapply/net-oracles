@@ -18,11 +18,11 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "nx_shims"
 
 
 def multigraph(fx):
@@ -407,25 +407,16 @@ def compute(spec, fx):
     raise ValueError(fn)
 
 
-def main() -> None:
-    spec = load_area("nx_shims")
-    count = errors = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            try:
-                values = compute(v["params"], fx)
-            except Exception as exc:  # NetworkX rejects this input
-                errors += 1
-                print(f"  {variant} on {name}: {type(exc).__name__}: {str(exc)[:120]}")
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (nx shims): wrote {count} golden files, {errors} inputs rejected")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    try:
+        return compute(spec["params"], fx)
+    except Exception as exc:  # NetworkX rejects this input
+        raise unit.Refused(f"{type(exc).__name__}: {str(exc)[:120]}")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
