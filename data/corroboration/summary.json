@@ -2,39 +2,39 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 302,
+  "uncorroborated_entries": 299,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 7739
+  "uncorroborated_rows": 7466
  },
  "pin": {
-  "uncorroborated_entries": 302,
+  "uncorroborated_entries": 299,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 7739
+  "uncorroborated_rows": 7466
  },
  "entries": {
-  "corroborated": 693,
+  "corroborated": 707,
   "no-reference": 39,
-  "partial": 462,
-  "uncorroborated": 302
+  "partial": 451,
+  "uncorroborated": 299
  },
  "rows": {
-  "corroborated": 20971,
-  "single": 6749,
-  "split": 990,
+  "corroborated": 21244,
+  "single": 6459,
+  "split": 1007,
   "unchecked": 4352
  },
  "vectors": {
-  "value": 60015,
-  "uncorroborated": 8743,
+  "value": 60454,
+  "uncorroborated": 8496,
   "uncorroborated_by_oracle": {
    "definition": 5621,
-   "networkx": 2481,
+   "networkx": 2208,
    "igraph": 150,
    "sna": 149,
    "ergm": 106,
    "remstats": 58,
+   "pyigraph": 56,
    "scipy": 51,
-   "pyigraph": 30,
    "rustworkx": 21,
    "nauty": 18,
    "networkit": 13,
@@ -106,9 +106,8 @@
    "uncorroborated": 9
   },
   "connectivity": {
-   "corroborated": 16,
-   "partial": 6,
-   "uncorroborated": 2
+   "corroborated": 18,
+   "partial": 6
   },
   "construct": {
    "corroborated": 20,
@@ -170,8 +169,7 @@
   },
   "flow": {
    "corroborated": 9,
-   "partial": 2,
-   "uncorroborated": 1
+   "partial": 3
   },
   "generators_ext": {
    "corroborated": 18,
@@ -341,13 +339,13 @@
    "partial": 12
   },
   "traversal_b": {
-   "corroborated": 15,
-   "partial": 13
+   "corroborated": 22,
+   "partial": 6
   },
   "trees": {
-   "corroborated": 17,
+   "corroborated": 22,
    "no-reference": 1,
-   "partial": 12
+   "partial": 7
   },
   "trees_random": {
    "no-reference": 1,
@@ -369,7 +367,7 @@
  "lanes": {
   "N11a": 91,
   "N11b": 146,
-  "N11c": 156,
+  "N11c": 142,
   "N11d": 410
  },
  "families": [
@@ -1004,7 +1002,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "7cfc0516ac05d39f72740bc666f71c9fb7679b80a5c3d179da1f7b02056d8a3d",
+   "sha256": "ece95b75178a3ccc4f2d4ed3100cffdacefba3dfb7e1d41db79f9b256ae20a11",
    "lines": 33062
   }
  }
