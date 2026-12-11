@@ -440,3 +440,59 @@ Not done, in order:
    scripts and `r_netrankr.R` are stale (their inputs changed); the next
    update run rewrites them. This branch commits nothing under
    `harness/golden/`.
+
+## Plan: stable goldens (the BLAS kernel and the unstable entries)
+
+Planning only; nothing below is done, and nothing in `harness/golden/` is
+rewritten by this note. Goal: a rerun gives the committed bytes for every
+entry that is not declared unstable, so `oracle_jobs.py compare` can require
+`identical` there and any other move is an alarm.
+
+1. **Pin the kernel (finding 3).** Add `OPENBLAS_CORETYPE` to the
+   variables `run_oracles.py` sets for every script, read from
+   `runner/config.toml` beside the six thread variables, so the protocol
+   children and the golden writer use one kernel. The candidate value is
+   `Haswell`, which every hosted x86 runner supports. Set the same variable
+   for the R steps, because the hosted R links OpenBLAS too. Record the
+   kernel that is actually in use with each run (NumPy's runtime report, and
+   `sessionInfo()` for R) in the host step that `oracles.yml` already has.
+   Refuse a run whose recorded kernel is not the pinned one.
+2. **Prove the pin before relying on it.** Run one base group twice on
+   hosted runners with different CPU models, with the pin set: every file
+   must come out as the same bytes. Then run a planted job without the pin
+   (or with `SkylakeX`) on the same group: the comparison must report the
+   last-digit moves already measured (509 files of
+   `spectral_definition_oracle.py`). This shows the check fires.
+3. **Seed where the tool takes a seed (finding 7, item 4 of the resume
+   note).** For each entry, check whether the tool exposes a seed through
+   its arguments or a global generator, and use it per cell as the
+   converted R igraph cells do (`set.seed(1)`):
+   - R igraph `hits_hubs` and `hits_authorities`;
+   - cpnet `core_periphery_*`;
+   - scikit-network `hits_*_networkx` and `eig_normalized_embedding`;
+   - NetworKit `eig_*`.
+   The manifest's `call` names the seed, as it does for the four Fiedler
+   entries.
+4. **Declare what cannot be seeded.** Add a manifest field, for example
+   `rerun: within_tolerance` with a `rerun_reason`, read by
+   `oracle_jobs.py compare`. A file of an entry without the field must be
+   `identical`, so a new unstable entry fails until it is either declared
+   or fixed. The first entries to declare:
+   - rustworkx `betweenness*` and `edge_betweenness` (thread order, if
+     moves remain on one thread);
+   - `bridges` (list order; compared as a set);
+   - the iterative fits (`rem_fit_*`, `core_periphery_correlation`,
+     `reciprocity_correlation`).
+   `gsp_modularity` is different: its eigenvector is not unique, so it is
+   declared undefined on the fixtures with a repeated leading eigenvalue,
+   or compared as a subspace. It is not held loosely.
+5. **One rewrite, reviewed.** Run a single update under the pin and the
+   seeds, with N6 if the value codec lands first. Every changed file is
+   listed with its largest relative move against the committed value, and
+   no file may move beyond its entry's tolerance. The lead reviews the list
+   before it is accepted.
+6. **Hold the result.** Hold every non-declared entry to `identical` in
+   verify, and keep the planted job of step 2 in `oracles.yml` (one small
+   group). The number of `within_tolerance` declarations is pinned as a
+   ceiling that may only fall, the same way `agreement/corroboration_pin.toml`
+   is.
