@@ -39,6 +39,10 @@ findings.md (distance-weighted reach is -Inf on a network without edges); the ma
 for `pair` and `single_node` only. Suggested fix: `undefined_on` (or `differs_on`) for `empty` on
 the keyplayer oracle, with the F091 reason.
 
+Resolved: the keyplayer oracle declares `empty` in `undefined_on` with the F091 reason (the
+definition's 0.4 is the value: each member counts 1, an unreachable node 1 / infinity = 0), and its
+-Inf golden is removed.
+
 Reproduce: `python3 -m runner.replay prepare --out cand` lists it in `cand/unanswerable.json`; a
 verify run of the replay on `--fixtures empty` fails on that row alone.
 
