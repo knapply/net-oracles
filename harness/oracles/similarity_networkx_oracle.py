@@ -16,10 +16,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,
-                    write_version)  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "similarity"
 GED_MAX_NODES = 10
 
 
@@ -125,22 +125,16 @@ def undefined(fx, spec):
     return fx.name in o.get("undefined_on", []) or tags & set(o.get("undefined_when", []))
 
 
-def main() -> None:
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
     warnings.simplefilter("ignore")
-    spec = load_area("similarity")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or undefined(fx, v):
-                continue
-            values = compute(fx, v["params"])
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    print(f"networkx {nx.__version__} (similarity): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+    if undefined(fx, spec):
+        return None
+    return compute(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

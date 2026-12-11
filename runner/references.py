@@ -248,9 +248,16 @@ def parse_golden(path):
     when the file does not exist. `NA` is NaN; an empty line is an empty group."""
     try:
         with open(path) as f:
-            lines = f.read().split("\n")
+            text = f.read()
     except FileNotFoundError:
         return None
+    return parse_golden_text(text)
+
+
+def parse_golden_text(text):
+    """The body of a golden file as parse_golden reads it (the one parser: a stored golden and the
+    golden text an adapter answers a fetch with are read here)."""
+    lines = text.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
     out = []

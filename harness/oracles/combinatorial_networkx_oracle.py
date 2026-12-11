@@ -15,8 +15,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "combinatorial"
@@ -79,22 +78,14 @@ def _cliques_order(fx, e):
     return [list(c) for c in nx.find_cliques(g)] + [list(c) for c in nx.find_cliques_recursive(g)]
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            f = MEASURES.get(v["params"]["fn"])
-            values = f(fx, v["params"]) if f else None
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    print(f"networkx {nx.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    f = MEASURES.get(spec["params"]["fn"])
+    return f(fx, spec["params"]) if f else None
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
