@@ -59,15 +59,44 @@ class PlanTests(unittest.TestCase):
             self.assertRegex(r["ref"]["digest"], "^[0-9a-f]{64}$")
             self.assertIn("@" + self.pin, r["ref"]["id"])
 
-    def test_the_full_plan_has_the_committed_shape(self):
+    def test_the_full_plan_on_the_tree_is_clean(self):
+        # expect/rows.toml is the plan of the pinned pack, which the gate job holds; the tree's plan
+        # is held to it there (verify --tree-plan: no pinned row lost, added rows wait for the bump)
         b = verify.build(self.cand, REFS, self.pin, self.host, self.runmeta)
-        with open(self.cand.expect_path("rows.toml")) as f:
-            # the [sized.*] rows come from the pinned sized asset, not harness/ (the gate job holds them)
-            expected = {k: v for k, v in verify.parse_shape(f.read()).items() if not k.startswith("sized.")}
-        self.assertEqual(verify.shape_problems(expected, verify.plan_shape(b.spec["rows"])), [],
-                         "python3 -m runner verify --candidate examples/candidate-networkx --write-expect")
         self.assertEqual(b.declared_problems, [])
         self.assertEqual(b.counts["entries_not_in_manifest"], [])
+
+    def test_the_tree_plan_check_fires_on_a_real_shrink(self):
+        """A planted tree: harness/ with one oracle of an entry the example runs dropped from the
+        manifest. Held to the real plan it loses exactly that oracle's rows; the other way round the
+        same rows are additions, which pass."""
+        import yaml
+        d = tempfile.mkdtemp()
+        for name in os.listdir(REFS):
+            if name != "manifest":
+                os.symlink(os.path.join(REFS, name), os.path.join(d, name))
+        os.makedirs(os.path.join(d, "manifest"))
+        for name in os.listdir(os.path.join(REFS, "manifest")):
+            with open(os.path.join(REFS, "manifest", name)) as f:
+                text = f.read()
+            if name == "core.yaml":
+                m = yaml.safe_load(text)
+                del m["degree_all"]["oracles"]["networkx"]
+                text = yaml.safe_dump(m, sort_keys=False)
+            with open(os.path.join(d, "manifest", name), "w") as f:
+                f.write(text)
+        real = verify.plan_ids(verify.build(self.cand, REFS, self.pin, self.host, self.runmeta).spec["rows"])
+        planted = verify.plan_ids(verify.build(self.cand, d, refs.label(d), self.host, self.runmeta).spec["rows"])
+        lost = {i for ids in real.values() for i in ids} - {i for ids in planted.values() for i in ids}
+        self.assertTrue(lost)
+        self.assertTrue(all(i.endswith("/degree_all/networkx") for i in lost), sorted(lost)[:5])
+        problems, added = verify.tree_plan_problems(real, planted)
+        self.assertEqual(len(problems), len({i.split("/")[0] for i in lost}), problems)
+        self.assertEqual(added, {})
+        self.assertEqual(verify.tree_plan_problems(real, real), ([], {}))
+        problems, added = verify.tree_plan_problems(planted, real)
+        self.assertEqual(problems, [])
+        self.assertEqual(sum(added.values()), len(lost))
 
     def test_the_candidate_key_follows_its_files(self):
         d = tempfile.mkdtemp()
