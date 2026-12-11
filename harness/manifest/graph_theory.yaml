@@ -121,6 +121,10 @@ gt_fas_valid:
       call: "1 when removing the candidate's set leaves no cycle and its size equals its length"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+    pyigraph:
+      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of the candidate, checked on igraph's set"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      undefined_reason: as for the definition oracle
 
 gt_fas_eades_valid:
   params: {fn: gt_fas_eades_valid}
@@ -129,6 +133,8 @@ gt_fas_eades_valid:
   oracles:
     definition:
       call: "1 when removing the Eades-Lin-Smyth set leaves no cycle (Kahn's algorithm; union-find when undirected)"
+    pyigraph:
+      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of the candidate, checked on igraph's set"
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
@@ -137,6 +143,14 @@ gt_fas_eades_bound:
   oracles:
     definition:
       call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993); the runner checks it on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
+      note: >-
+        The bound is stated for connected digraphs. On the edgeless digraph
+        (empty: five nodes, no arc) m / 2 - n / 6 = -5/6, below every set's
+        size, so the literal inequality fails while nothing needs removing;
+        the 1 there stands for the empty set, which the check accepts (the
+        igraph side, checked literally first, reported 0 there).
+    pyigraph:
+      call: "1 when g.feedback_arc_set(method = 'eades') on the simple digraph keeping one arc of each antiparallel pair (the one from the smaller node) has at most m / 2 - n / 6 arcs or none: the bound checked on igraph's set"
 
 gt_fvs_size:
   params: {fn: gt_fvs_size}
@@ -147,6 +161,10 @@ gt_fvs_size:
       call: "fewest nodes whose removal leaves no cycle: node subsets by increasing size; a looped node is always removed"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the candidate's exact search is limited to 22 nodes
+    pyigraph:
+      call: "len(g.feedback_vertex_set()) (exact)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: as for the definition oracle
 
 gt_fvs_valid:
   params: {fn: gt_fvs_valid}
@@ -157,6 +175,10 @@ gt_fvs_valid:
       call: "1 when removing the candidate's set leaves no cycle and its size equals its length"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the candidate's exact search is limited to 22 nodes
+    pyigraph:
+      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of the candidate, checked on igraph's set"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: as for the definition oracle
 
 gt_match_greedy:
   params: {fn: gt_match_greedy}
@@ -342,6 +364,8 @@ gt_plfit_loglik:
   oracles:
     definition:
       call: "the discrete power-law log-likelihood of the tail at the maximizing exponent"
+    powerlaw:
+      call: "sum of F.power_law.loglikelihoods(F.power_law.data) for F = powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False)"
 
 gt_plfit_loglik_small:
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}

@@ -121,6 +121,73 @@ measure("gt_plfit_distance")(plfit_runner("D"))
 measure("gt_plfit_xmin")(plfit_runner("xmin"))
 
 
+# ---- feedback sets: igraph's sets, and the properties the entries state ----------------------
+def acyclic_without(fx, nodes=(), edge_ids=()):
+    """igraph's own test that removing the nodes (or edges) leaves no cycle: is_dag when
+    directed, a forest (no loop, no parallel pair, m = n - c) when undirected."""
+    g = build(fx)
+    if edge_ids:
+        g.delete_edges(sorted(edge_ids))
+    if nodes:
+        g.delete_vertices(sorted(nodes))
+    if fx.directed:
+        return g.is_dag()
+    return g.is_tree() if g.vcount() and g.is_connected() else (
+        g.ecount() == g.vcount() - len(g.connected_components()) and g.is_simple())
+
+
+@measure("gt_fvs_size")
+def _fvs_size(fx, e):
+    return [len(build(fx).feedback_vertex_set())]
+
+
+@measure("gt_fvs_valid")
+def _fvs_valid(fx, e):
+    """1 when removing igraph's minimum feedback vertex set leaves no cycle and its members are
+    distinct: the property the entry asks of the candidate's set, checked on igraph's."""
+    fvs = build(fx).feedback_vertex_set()
+    return [int(len(set(fvs)) == len(fvs) and acyclic_without(fx, nodes=fvs))]
+
+
+def feedback_arcs(fx, method):
+    g = build(fx)
+    try:
+        return g.feedback_arc_set(method=method)
+    except TypeError:
+        return g.feedback_arc_set(algo=method)
+
+
+@measure("gt_fas_valid")
+def _fas_valid(fx, e):
+    """1 when removing igraph's exact minimum feedback arc set leaves no cycle, as asked of the
+    candidate's set."""
+    fas = feedback_arcs(fx, "ip")
+    return [int(len(set(fas)) == len(fas) and acyclic_without(fx, edge_ids=fas))]
+
+
+@measure("gt_fas_eades_valid")
+def _fas_eades_valid(fx, e):
+    """1 when removing igraph's Eades-Lin-Smyth set leaves no cycle."""
+    fas = feedback_arcs(fx, "eades")
+    return [int(len(set(fas)) == len(fas) and acyclic_without(fx, edge_ids=fas))]
+
+
+@measure("gt_fas_eades_bound")
+def _fas_eades_bound(fx, e):
+    """1 when igraph's Eades-Lin-Smyth set on the simple digraph without 2-cycles (loops
+    dropped; of each antiparallel pair the arc from the smaller node kept) has at most
+    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), or is empty: the bound is stated for
+    connected digraphs, and on an edgeless one it is negative while nothing needs removing."""
+    pairs = {(a, b) for a, b in zip(fx.src, fx.tgt) if a != b}
+    arcs = sorted((a, b) for a, b in pairs if (b, a) not in pairs or a < b)
+    g = ig.Graph(n=fx.n, edges=arcs, directed=True)
+    try:
+        fas = g.feedback_arc_set(method="eades")
+    except TypeError:
+        fas = g.feedback_arc_set(algo="eades")
+    return [int(len(fas) <= len(arcs) / 2 - fx.n / 6 + 1e-12 or not fas)]
+
+
 def main() -> None:
     spec = load_area(AREA)
     count = 0
