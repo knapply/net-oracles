@@ -121,9 +121,7 @@ cyc_simple_bound4:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "every cycle of at most 4 nodes by depth-first search (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "every cycle of at most 4 nodes by depth-first search bounded at 4 nodes (every fixture)"
     networkx:
       call: "nx.simple_cycles(M, length_bound = 4)"
     pyigraph:
@@ -149,9 +147,7 @@ cyc_chordless_bound5:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "chordless cycles of at most 5 nodes (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "chordless cycles of at most 5 nodes (a depth-first search bounded at 5 nodes, every fixture)"
     networkx:
       call: "nx.chordless_cycles(M, length_bound = 5)"
 

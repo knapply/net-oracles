@@ -8,7 +8,8 @@ Independent of the candidate: the size of a cycle basis is m - n + c
 some node to its ends, sorted by weight, kept greedily while independent
 modulo 2), with every edge of the multigraph counted; simple cycles are
 enumerated by depth-first search over paths whose first node is the
-cycle's lowest (small fixtures only), and chordless cycles are those among
+cycle's lowest (unbounded: small fixtures only; bounded in length: every
+fixture), and chordless cycles are those among
 them whose nodes induce exactly as many edges as the cycle is long; the
 girth is the least, over all edges u-v, of one plus the distance from v
 back to u without that edge. Encodings follow
@@ -379,9 +380,9 @@ def compute(spec, fx):
         return horton_weights(fx, e.get("weighted", False))
     if fn == "girth":
         return [girth(fx)]
-    if fx.n > ENUM_MAX_NODES:
-        return None
     bound = e.get("length_bound")
+    if fx.n > ENUM_MAX_NODES and bound is None:
+        return None  # unbounded enumeration on small fixtures only
     cycles = all_cycles(fx, bound)
     if fn == "chordless_cycles":
         cycles = [c for c in cycles if chordless(fx, c)]
