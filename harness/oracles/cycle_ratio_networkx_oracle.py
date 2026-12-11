@@ -17,10 +17,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "cycle_ratio"
 
 
 def cost(e):
@@ -49,22 +49,16 @@ def compute(fx, spec):
     return [max(values) if spec.get("extreme") == "maximum" else min(values)]
 
 
-def main() -> None:
-    spec = load_area("cycle_ratio")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            o = v["oracles"].get(ORACLE)
-            if o is None or not applies(v, fx):
-                continue
-            if "only_on" in o and name not in o["only_on"]:
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (cycle ratio): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    o = spec["oracles"][ORACLE]
+    if "only_on" in o and fx.name not in o["only_on"]:
+        return None
+    return compute(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

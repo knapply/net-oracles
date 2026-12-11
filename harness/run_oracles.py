@@ -9,7 +9,8 @@ golden file it can.
 
 Incremental by default: a script runs only when its inputs changed since
 the golden files were last written. Its inputs are the script itself,
-common.py (Python), the fixtures and derived data, its area's
+common.py (Python; and unit.py for a unit, whose loop is the shared one),
+the fixtures and derived data, its area's
 manifest file (or every manifest file for a script not named after an
 area), and the installed versions of the packages the script imports
 (read in the interpreter that runs it), so an upgraded tool reruns too. The hash of those inputs and the oracles the
@@ -73,7 +74,7 @@ R_VERSIONS = ('for (p in commandArgs(TRUE)) cat(p, "==", tryCatch(format(utils::
               'error = function(e) "missing"), "\\n", sep = "")')
 PY_IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
-LOCAL_MODULES = {"common", "fixtures"}
+LOCAL_MODULES = {"common", "fixtures", "unit"}
 
 
 def interpreter(script: Path) -> tuple[list[str] | None, str]:
@@ -127,6 +128,8 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         add(HERE / "common.py")
         if "tool_common" in script.read_text():
             add(ORACLES / "tool_common.py")
+        if "unit.main(" in script.read_text():
+            add(HERE / "unit.py")       # a unit's loop is the shared one (unify.md)
     # Driver sources of a system-tool oracle (oracles/system/<tool>/).
     drivers = ORACLES / "system" / script.stem.removesuffix("_oracle")
     for p in sorted(drivers.rglob("*")) if drivers.is_dir() else []:

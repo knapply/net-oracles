@@ -21,10 +21,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "trees_random"
 DRAWS = 2000
 
 
@@ -44,21 +44,15 @@ def frequencies(fx, weighted):
     return [c / DRAWS for c in count]
 
 
-def main() -> None:
-    spec = load_area("trees_random")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            o = v["oracles"].get(ORACLE)
-            if o is None or not applies(v, fx) or name not in o["only_on"]:
-                continue
-            write_values(ORACLE, name, variant,
-                         frequencies(fx, v["params"].get("weighted", False)))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (random spanning trees): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if fx.name not in spec["oracles"][ORACLE]["only_on"]:
+        return None
+    return frequencies(fx, spec["params"].get("weighted", False))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

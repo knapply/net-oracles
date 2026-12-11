@@ -18,7 +18,11 @@ import networkx as nx
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from derived import io_formats as D  # noqa: E402
-from io_formats_common import run  # noqa: E402
+from io_formats_common import TIME_LIMIT  # noqa: E402,F401  (the hard limit of the run)
+import unit  # noqa: E402
+
+ORACLE = "networkx"
+AREA = "io_formats"
 
 
 def from_graph(g, directed, value=None):
@@ -68,5 +72,16 @@ def compute(params):
     return out
 
 
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    o = spec["oracles"][ORACLE]
+    if "only_on" in o and fx.name not in o["only_on"]:
+        return None
+    return compute(spec["params"])
+
+
 if __name__ == "__main__":
-    run("networkx", compute, f"networkx {nx.__version__}")
+    sys.exit(unit.main(__name__))
