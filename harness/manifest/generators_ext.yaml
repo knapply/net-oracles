@@ -109,6 +109,10 @@ gen_hexagonal_lattice:
       call: "nx.hexagonal_lattice_graph(m, n, periodic, with_positions=False), nodes numbered by the rank of their (column, row) label"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    rustworkx:
+      call: "rustworkx.generators.hexagonal_lattice_graph(m, n, multigraph=False, periodic=periodic), nodes as the library numbers them"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_triangular_lattice:
   params: {fn: cat_lattice_triangular, family: triangular}
   applies_to: any
