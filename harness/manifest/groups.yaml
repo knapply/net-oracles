@@ -45,6 +45,8 @@ n_cliques_2:
 
     networkx:
       call: "nx.find_cliques on the graph joining nodes at distance <= 2 (single_source_shortest_path_length, cutoff 2)"
+    pyigraph:
+      call: "Graph.maximal_cliques() of the graph joining nodes at distance <= 2 (Graph.neighborhood, order 2), undirected simple reading (pyigraph_oracle.py)"
 
 n_cliques_3_min4:
   params: {fn: n_cliques, n: 3, min_size: 4}
@@ -61,6 +63,8 @@ n_cliques_3_min4:
 
     networkx:
       call: "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4"
+    pyigraph:
+      call: "Graph.maximal_cliques(min = 4) of the graph joining nodes at distance <= 3 (Graph.neighborhood, order 3), undirected simple reading (pyigraph_oracle.py)"
 
 n_clans_2:
   params: {fn: n_clans, n: 2, min_size: 0}
@@ -77,6 +81,8 @@ n_clans_2:
 
     networkx:
       call: "2-cliques whose induced subgraph is connected with nx.diameter <= 2"
+    pyigraph:
+      call: "Graph.maximal_cliques() of the distance-2 graph, kept when the induced subgraph is connected with Graph.diameter() <= 2 (pyigraph_oracle.py)"
 
 k_plexes_2:
   params: {fn: k_plexes, k: 2, min_size: 3}

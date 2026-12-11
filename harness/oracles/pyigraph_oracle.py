@@ -161,6 +161,26 @@ def automorphism_orbits(fx):
     return [label.setdefault(find(v), len(label)) for v in range(fx.n)]
 
 
+def n_cliques(fx, n, min_size, clans):
+    """Maximal cliques (Graph.maximal_cliques) of the graph joining nodes at
+    distance <= n in the undirected simple reading (Graph.neighborhood of
+    order n), with at least min_size members; for n-clans, those whose
+    induced subgraph is connected with diameter <= n."""
+    g = ig.Graph(n=fx.n, edges=[(a, b) for a, b in zip(fx.src, fx.tgt) if a != b])
+    g.simplify()
+    reach = g.neighborhood(order=n)
+    p = ig.Graph(n=fx.n, edges=[(v, u) for v in range(fx.n) for u in reach[v] if u > v])
+    out = []
+    for c in p.maximal_cliques(min=max(min_size, 0)):
+        c = tuple(sorted(c))
+        if clans and len(c) > 1:
+            sub = g.induced_subgraph(c)
+            if not sub.is_connected() or sub.diameter() > n:
+                continue
+        out.append(c)
+    return out
+
+
 def betweenness_lightest(fx):
     """Weighted betweenness after merging parallel edges into the lightest
     (igraph's simplify(combine_edges = 'min')), loops dropped."""
@@ -423,6 +443,9 @@ def compute(variant: str, spec: dict, fx):
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
+        "n_cliques_2": lambda: n_cliques(fx, 2, 0, False),
+        "n_cliques_3_min4": lambda: n_cliques(fx, 3, 4, False),
+        "n_clans_2": lambda: n_cliques(fx, 2, 0, True),
         "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
         "rich_club_normalized": lambda: rich_club_normalized(fx, e),
         "small_world_sigma": lambda: small_world_sigma(fx, e),
