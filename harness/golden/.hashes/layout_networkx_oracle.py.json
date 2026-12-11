@@ -1,17 +1,6 @@
 {
- "inputs": "a08815aedbc8a0fffffd3bb50d3c50e7bb612524d4ce4149e251f4791fb7cadf",
+ "inputs": "c137b8ec636308f7df4895b167c4352c161f9fe815f62ad9006e12e456cd0d77",
  "oracles": [
-  "bct",
-  "cdlib",
-  "cpnet",
-  "definition",
-  "igraph",
-  "infomap",
-  "jgrapht",
-  "networkit",
-  "networkx",
-  "powerlaw",
-  "pyigraph",
-  "remstats"
+  "networkx"
  ]
 }

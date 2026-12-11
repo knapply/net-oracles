@@ -1,12 +1,9 @@
 {
- "inputs": "11114444065673b8392d8a673b4b2180c2d348bf5bfe7d965f90c9295352b009",
+ "inputs": "90f92dccb25169c153aeb1c5286e51d308c189578b9bfa16c2c01bd24694bb26",
  "oracles": [
-  "bctpy",
   "definition",
-  "igraph",
-  "nauty",
   "networkx",
-  "sna",
-  "tsna"
+  "published",
+  "scipy"
  ]
 }
