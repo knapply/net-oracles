@@ -23,6 +23,8 @@ nxs_forest_counts:
   oracles:
     definition:
       call: "nodes, edges, weakly connected components by union-find, largest in-degree"
+    networkx:
+      call: "[G.number_of_nodes(), G.number_of_edges(), nx.number_connected_components(G) (weakly when directed), largest in-degree (0 when undirected)] on the multigraph"
 
 nxs_forest_flags:
   params: {fn: nxs_forest_flags}
@@ -87,6 +89,8 @@ nxs_tree_lca_set:
   oracles:
     definition:
       call: "for every pair u <= v the first ancestor of u that is an ancestor of v, sorted"
+    networkx:
+      call: "nx.tree_all_pairs_lowest_common_ancestor(T, root = 0) as (smaller, larger, ancestor), sorted"
 
 nxs_greedy_branching_max:
   params: {fn: nxs_greedy_branching, kind: max}
@@ -145,6 +149,8 @@ nxs_recursive_cycles_set:
   oracles:
     definition:
       call: "depth-first search from each start over larger nodes only; every closed simple path"
+    networkx:
+      call: "nx.recursive_simple_cycles(D) on the simple digraph with loops, each cycle rotated to start at its smallest node, sorted"
 
 nxs_cycle_basis:
   params: {fn: nxs_cycle_basis}
@@ -161,6 +167,8 @@ nxs_cycle_basis_check:
   oracles:
     definition:
       call: "a basis has m - n + c cycles, each a simple cycle of the graph, independent over GF(2) (rank = m - n + c)"
+    networkx:
+      call: "[len(B), 1 if every cycle of B is a simple cycle of G, GF(2) rank of the cycles' edge vectors] for B = nx.cycle_basis(G) on the simple graph: the definition's properties checked on NetworkX's basis"
 
 nxs_find_cycle_none:
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: none, source: -1}
@@ -225,6 +233,8 @@ nxs_find_cycle_check_none:
   oracles:
     definition:
       call: "found = the graph has a cycle (loop, repeated pair or directed cycle); the walk returned is closed, has distinct edges, follows the orientation"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 nxs_find_cycle_check_none_source:
   params: {fn: nxs_find_cycle_check, orientation: 0, orientation_name: none, source: 0}
@@ -233,6 +243,8 @@ nxs_find_cycle_check_none_source:
   oracles:
     definition:
       call: "found = a cycle among the nodes reached from n // 2 along arcs (or edges); the walk returned is closed, has distinct edges, follows the orientation"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 nxs_find_cycle_check_original:
   params: {fn: nxs_find_cycle_check, orientation: 0, orientation_name: original, source: -1}
@@ -241,6 +253,8 @@ nxs_find_cycle_check_original:
   oracles:
     definition:
       call: "found = a directed cycle exists (nodes without in-arcs removed repeatedly); walk checks as above"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 nxs_find_cycle_check_reverse:
   params: {fn: nxs_find_cycle_check, orientation: 1, orientation_name: reverse, source: -1}
@@ -249,6 +263,8 @@ nxs_find_cycle_check_reverse:
   oracles:
     definition:
       call: "found = a directed cycle exists; every edge travelled against its direction"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 nxs_find_cycle_check_reverse_source:
   params: {fn: nxs_find_cycle_check, orientation: 1, orientation_name: reverse, source: 0}
@@ -257,6 +273,8 @@ nxs_find_cycle_check_reverse_source:
   oracles:
     definition:
       call: "found = a directed cycle among the nodes that reach n // 2; every edge travelled against its direction"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 nxs_find_cycle_check_ignore:
   params: {fn: nxs_find_cycle_check, orientation: 2, orientation_name: ignore, source: -1}
@@ -265,6 +283,8 @@ nxs_find_cycle_check_ignore:
   oracles:
     definition:
       call: "found = the underlying undirected multigraph has a cycle (union-find: an antiparallel pair is one); walk checks as above"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 nxs_find_cycle_check_ignore_source:
   params: {fn: nxs_find_cycle_check, orientation: 2, orientation_name: ignore, source: 0}
@@ -273,6 +293,8 @@ nxs_find_cycle_check_ignore_source:
   oracles:
     definition:
       call: "found = a cycle in the undirected component of n // 2; walk checks as above"
+    networkx:
+      call: "[found, closed, distinct edges, follows the orientation] for the cycle of nx.find_cycle with the same source and orientation: the definition's checks applied to NetworkX's cycle"
 
 # ---- contraction, citation index, triangles ----------------------------------
 #
@@ -529,6 +551,13 @@ nxs_fw_tree_valid:
         Negative weights are outside the measure's domain (lengths, transition
         probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
+    networkx:
+      call: "per reachable pair of distinct nodes, 1 when the predecessors of nx.floyd_warshall_tree(G) lead from the target back to the source along arcs summing to its distance: the definition's check applied to NetworkX's tree"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain (lengths, transition
+        probabilities, attenuated walks): the candidate declines (no value) where
+        the oracle computes numbers from them.
 
 nxs_fw_tree_dist_negative:
   params: {fn: nxs_fw_tree, part: dist, negative: true}
@@ -555,6 +584,8 @@ nxs_fw_tree_valid_negative:
   oracles:
     definition:
       call: "one 1 per reachable pair of distinct nodes (checked against plain Floyd-Warshall)"
+    networkx:
+      call: "as nxs_fw_tree_valid on the DAG with negative lengths: the definition's check applied to NetworkX's tree"
 
 nxs_johnson_lengths:
   params: {fn: nxs_johnson_lengths}
@@ -599,6 +630,10 @@ nxs_topological_sorts_set:
       call: "recurse on any node whose predecessors are all placed; all orders (undefined above 5000)"
       undefined_on: [star8]
       undefined_reason: more than 5000 orders; the definition lists them all
+    networkx:
+      call: "every order of nx.all_topological_sorts(D), sorted (undefined above 5000)"
+      undefined_on: [star8]
+      undefined_reason: more than 5000 orders
 
 nxs_colliders_order:
   params: {fn: nxs_colliders, v_structures: false, ordered: true}
@@ -616,6 +651,8 @@ nxs_colliders_set:
   oracles:
     definition:
       call: "(a, c, b) with a < b two distinct parents of c, sorted"
+    networkx:
+      call: "nx.dag.colliders(D) as (smaller parent, child, larger parent), sorted"
 
 nxs_v_structures_order:
   params: {fn: nxs_colliders, v_structures: true, ordered: true}
@@ -633,6 +670,8 @@ nxs_v_structures_set:
   oracles:
     definition:
       call: "colliders whose two parents are not adjacent, sorted"
+    networkx:
+      call: "nx.dag.v_structures(D) as (smaller parent, child, larger parent), sorted"
 
 # Eulerian circuit of the multigraph with every edge doubled (undirected) or
 # given its reverse (directed), from node 0: (source, target, key) per step in
@@ -660,3 +699,7 @@ nxs_euler_valid:
       undefined_reason: >-
         edges in a second component are never reached from node 0, so no
         circuit from node 0 covers all edges
+    networkx:
+      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0] for nx.eulerian_circuit(M, source = 0, keys = True) on the multigraph of the edges (nodes without edges left out): the definition's checks applied to NetworkX's circuit"
+      undefined_on: [two_triangles_isolate]
+      undefined_reason: edges outside the component of node 0 are never reached (NetworkX refuses the graph)

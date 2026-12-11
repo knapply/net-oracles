@@ -32,6 +32,8 @@ conn_local_node:
         at most 20 nodes
     networkx:
       call: "nx.connectivity.local_node_connectivity(G, 0, n - 1)"
+    pyigraph:
+      call: "g.vertex_connectivity(source = 0, target = n - 1) on the simple graph, the arc 0 -> n - 1 (if any) removed first and counted as one path"
 
 conn_local_edge:
   params: {fn: local_connectivity, kind: edge}
@@ -44,6 +46,8 @@ conn_local_edge:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.connectivity.local_edge_connectivity(G, 0, n - 1)"
+    pyigraph:
+      call: "g.edge_connectivity(source = 0, target = n - 1) on the simple graph"
 
 conn_node:
   params: {fn: connectivity, kind: node}
@@ -56,6 +60,8 @@ conn_node:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.node_connectivity(G)"
+    pyigraph:
+      call: "g.vertex_connectivity(checks = True) on the simple graph"
 
 conn_edge:
   params: {fn: connectivity, kind: edge}
@@ -68,6 +74,8 @@ conn_edge:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.edge_connectivity(G)"
+    pyigraph:
+      call: "g.edge_connectivity(checks = True) on the simple graph"
 
 conn_all_pairs_node:
   params: {fn: all_pairs_node}
@@ -86,6 +94,8 @@ conn_all_pairs_node:
         most 12 nodes
     networkx:
       call: "nx.all_pairs_node_connectivity(G), with 0 on the diagonal"
+    pyigraph:
+      call: "local node connectivity of every ordered pair as for conn_local_node, 0 on the diagonal"
 
 conn_average_node:
   params: {fn: average_node}
@@ -102,6 +112,8 @@ conn_average_node:
       undefined_reason: as for conn_all_pairs_node
     networkx:
       call: "nx.average_node_connectivity(G)"
+    pyigraph:
+      call: "mean local node connectivity (as for conn_local_node) over ordered pairs (unordered when undirected)"
 
 conn_st_edge_cut:
   params: {fn: st_edge_cut}
@@ -131,6 +143,8 @@ conn_st_node_cut:
       undefined_reason: as for conn_local_node
     networkx:
       call: "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; -1 if G.has_edge(0, n - 1)"
+    pyigraph:
+      call: "[g.vertex_connectivity(source = 0, target = n - 1), 1] on the simple graph; -1 if 0 -> n - 1 is an arc"
 
 conn_node_cut:
   params: {fn: node_cut_check, convention: engine}
@@ -147,6 +161,8 @@ conn_node_cut:
       undefined_reason: >-
         NetworkX raises an error for a network that is not connected; the
         candidate returns the empty cut.
+    pyigraph:
+      call: "[g.vertex_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
 
 conn_node_cut_networkx:
   params: {fn: node_cut_check, convention: networkx}
@@ -155,6 +171,10 @@ conn_node_cut_networkx:
   oracles:
     networkx:
       call: "[len(nx.minimum_node_cut(G)), 1]"
+      undefined_when: [disconnected]
+      undefined_reason: as for conn_node_cut
+    pyigraph:
+      call: "[g.vertex_connectivity(checks = True), 1] on the simple graph"
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
 
@@ -171,6 +191,8 @@ conn_edge_cut:
       call: "[len(nx.minimum_edge_cut(G)), 1]"
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
+    pyigraph:
+      call: "[g.edge_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
 
 conn_node_disjoint_paths:
   params: {fn: disjoint_paths_check, kind: node}
@@ -183,6 +205,8 @@ conn_node_disjoint_paths:
       undefined_reason: as for conn_local_node
     networkx:
       call: "[len(list(nx.node_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
+    pyigraph:
+      call: "[local node connectivity of 0 and n - 1 as for conn_local_node, 1]"
 
 conn_edge_disjoint_paths:
   params: {fn: disjoint_paths_check, kind: edge}
@@ -195,6 +219,8 @@ conn_edge_disjoint_paths:
       undefined_reason: as for conn_local_node
     networkx:
       call: "[len(list(nx.edge_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
+    pyigraph:
+      call: "[g.edge_connectivity(source = 0, target = n - 1), 1]"
 
 conn_k_components:
   params: {fn: k_components}

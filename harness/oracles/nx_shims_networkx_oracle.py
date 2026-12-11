@@ -70,9 +70,13 @@ def from_prufer(fx, ordered):
     return sorted((min(e), max(e)) for e in t.edges())
 
 
-def tree_lca(fx):
+def tree_lca(fx, ordered=True):
     t = D.tree_fixture(fx, directed=True)
-    return [(u, v, a) for (u, v), a in nx.tree_all_pairs_lowest_common_ancestor(simple(t), root=0)]
+    found = [(u, v, a) for (u, v), a in nx.tree_all_pairs_lowest_common_ancestor(simple(t), root=0)]
+    if ordered:
+        return found
+    # The set: each unordered pair once as (smaller, larger, ancestor), sorted.
+    return sorted({(min(u, v), max(u, v), a) for u, v, a in found})
 
 
 def greedy_branching(fx, kind):
@@ -99,11 +103,19 @@ def simple_nx(s):
     return g
 
 
-def recursive_cycles(fx):
+def recursive_cycles(fx, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if not D.small(fx):
         return []
-    return [tuple(c) for c in nx.recursive_simple_cycles(simple_nx(s))]
+    found = [tuple(c) for c in nx.recursive_simple_cycles(simple_nx(s))]
+    if ordered:
+        return found
+    # The set: each cycle rotated to start at its smallest node, sorted.
+    rotated = []
+    for c in found:
+        i = c.index(min(c))
+        rotated.append(c[i:] + c[:i])
+    return sorted(rotated)
 
 
 def cycle_basis(fx):
@@ -201,18 +213,137 @@ def dag_reach(fx):
     return sorted((u, v) for u in g for v in nx.descendants(g, u))
 
 
-def topo_sorts(fx, limit):
+def topo_sorts(fx, limit, ordered=True):
     s = D.sort_graph(fx)
     if s is None:
         return []
-    return [tuple(o) for o in itertools.islice(nx.all_topological_sorts(simple_nx(s)), limit)]
+    if ordered:
+        return [tuple(o) for o in itertools.islice(nx.all_topological_sorts(simple_nx(s)), limit)]
+    # The set: every order (one more is read to tell a complete list from a cut one), sorted.
+    found = [tuple(o) for o in itertools.islice(nx.all_topological_sorts(simple_nx(s)), limit + 1)]
+    if len(found) > limit:
+        raise ValueError(f"more than {limit} orders")
+    return sorted(found)
 
 
-def colliders(fx, v_structures):
+def colliders(fx, v_structures, ordered=True):
     s = D.simple_graph(fx)
     g = simple_nx(s)
     gen = nx.dag.v_structures(g) if v_structures else nx.dag.colliders(g)
-    return [tuple(t) for t in gen]
+    found = [tuple(t) for t in gen]
+    if ordered:
+        return found
+    # The set: (smaller parent, child, larger parent), sorted.
+    return sorted((min(a, b), c, max(a, b)) for a, c, b in found)
+
+
+def forest_counts(fx):
+    g = multigraph(fx)
+    comps = (nx.number_weakly_connected_components(g) if fx.directed
+             else nx.number_connected_components(g))
+    indeg = max((d for _, d in g.in_degree()), default=0) if fx.directed else 0
+    return [g.number_of_nodes(), g.number_of_edges(), comps, indeg]
+
+
+def gf2_rank(vectors):
+    """Rank over GF(2) of integer bit vectors (Gaussian elimination on the leading bit)."""
+    basis = {}
+    for v in vectors:
+        while v:
+            top = v.bit_length() - 1
+            if top not in basis:
+                basis[top] = v
+                break
+            v ^= basis[top]
+    return len(basis)
+
+
+def cycle_basis_check(fx):
+    """[number of cycles, 1 if each is a simple cycle of the graph, GF(2) rank of their edge
+    vectors] for NetworkX's cycle basis: the properties the definition states."""
+    s = D.simple_graph(fx)
+    g = simple_nx(s)
+    index = {frozenset(e): i for i, e in enumerate(g.edges())}
+    basis = nx.cycle_basis(g)
+    simple_ok, vectors = True, []
+    for c in basis:
+        steps = [frozenset((c[i], c[(i + 1) % len(c)])) for i in range(len(c))]
+        if len(c) < 3 or len(set(c)) != len(c) or any(st not in index for st in steps):
+            simple_ok = False
+            continue
+        vectors.append(sum(1 << index[st] for st in steps))
+    return [len(basis), int(simple_ok), gf2_rank(vectors)]
+
+
+def find_cycle_check(fx, orientation, source):
+    """[found, closed, distinct edges, follows the orientation] for the cycle nx.find_cycle
+    returns: the checks the definition states, applied to NetworkX's own answer."""
+    s = D.simple_graph(fx, loops=True)
+    g = simple_nx(s)
+    try:
+        edges = nx.find_cycle(g, source=None if source < 0 else s.n // 2,
+                              orientation=ORIENT[orientation])
+    except nx.NetworkXNoCycle:
+        return [0, 1, 1, 1]
+    steps, keys, follows = [], [], True
+    for e in edges:
+        u, v = e[0], e[1]
+        flag = e[2] if len(e) == 3 else "forward"
+        if not g.has_edge(u, v):
+            follows = False
+        if s.directed:
+            want = {"none": "forward", "original": "forward", "reverse": "reverse"}.get(orientation)
+            if want is not None and flag != want:
+                follows = False
+        steps.append((v, u) if flag == "reverse" else (u, v))
+        keys.append((u, v) if s.directed else frozenset((u, v)))
+    closed = all(steps[i][1] == steps[(i + 1) % len(steps)][0] for i in range(len(steps)))
+    return [1, int(closed), int(len(set(keys)) == len(keys)), int(follows)]
+
+
+def fw_tree_valid(fx, negative):
+    """One flag per reachable pair of distinct nodes: 1 when following NetworkX's
+    predecessors from the target leads back to the source along arcs whose lengths sum to the
+    distance NetworkX reports (within 1e-9 relative)."""
+    s = D.fw_graph(fx, negative)
+    g = weighted_digraph(s)
+    pred, dist = nx.floyd_warshall_tree(g)
+    out = []
+    for u in range(s.n):
+        for v in range(s.n):
+            d = dist[u].get(v, float("inf"))
+            if u == v or d == float("inf"):
+                continue
+            total, x, ok = 0.0, v, True
+            for _ in range(s.n):
+                if x == u:
+                    break
+                p = pred[u].get(x)
+                if p is None or not g.has_edge(p, x):
+                    ok = False
+                    break
+                total += g[p][x]["weight"]
+                x = p
+            ok = ok and x == u and abs(total - d) <= 1e-9 * max(1.0, abs(d))
+            out.append(int(ok))
+    return out
+
+
+def euler_valid(fx):
+    """[every edge used once, each step starts where the last ended, the walk starts and ends at
+    node 0] for nx.eulerian_circuit on the multigraph of the edges (nodes without edges left out,
+    since NetworkX asks for a connected graph)."""
+    e = D.eulerian(fx)
+    g = (nx.MultiDiGraph if e.directed else nx.MultiGraph)()
+    g.add_node(0)
+    for k, (a, b) in enumerate(zip(e.src, e.tgt)):
+        g.add_edge(a, b, key=k)
+    walk = list(nx.eulerian_circuit(g, source=0, keys=True))
+    used = sorted(k for _, _, k in walk)
+    once = int(used == list(range(len(e.src))))
+    chain = int(all(walk[i][1] == walk[i + 1][0] for i in range(len(walk) - 1)))
+    ends = int(not walk or (walk[0][0] == 0 and walk[-1][1] == 0))
+    return [once, chain, ends]
 
 
 def euler_circuit(fx):
@@ -232,13 +363,13 @@ def compute(spec, fx):
     if fn == "nxs_from_prufer":
         return from_prufer(fx, spec.get("ordered", True))
     if fn == "nxs_tree_lca":
-        return tree_lca(fx)
+        return tree_lca(fx, spec.get("ordered", True))
     if fn == "nxs_greedy_branching":
         return greedy_branching(fx, spec["kind"])
     if fn == "nxs_is_simple_path":
         return is_simple_path(fx)
     if fn == "nxs_recursive_cycles":
-        return recursive_cycles(fx)
+        return recursive_cycles(fx, spec.get("ordered", True))
     if fn == "nxs_cycle_basis":
         return cycle_basis(fx)
     if fn == "nxs_find_cycle":
@@ -258,11 +389,21 @@ def compute(spec, fx):
     if fn == "nxs_dag_reachability":
         return dag_reach(fx)
     if fn == "nxs_topological_sorts":
-        return topo_sorts(fx, spec.get("limit", 2000))
+        return topo_sorts(fx, spec.get("limit", 2000), spec.get("ordered", True))
     if fn == "nxs_colliders":
-        return colliders(fx, spec.get("v_structures", False))
+        return colliders(fx, spec.get("v_structures", False), spec.get("ordered", True))
     if fn == "nxs_euler_circuit":
         return euler_circuit(fx)
+    if fn == "nxs_forest_counts":
+        return forest_counts(fx)
+    if fn == "nxs_cycle_basis_check":
+        return cycle_basis_check(fx)
+    if fn == "nxs_find_cycle_check":
+        return find_cycle_check(fx, spec.get("orientation_name", "none"), spec.get("source", -1))
+    if fn == "nxs_fw_tree_valid":
+        return fw_tree_valid(fx, spec.get("negative", False))
+    if fn == "nxs_euler_valid":
+        return euler_valid(fx)
     raise ValueError(fn)
 
 

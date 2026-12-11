@@ -387,3 +387,5 @@ paths_k_shortest_weighted:
         at most 10 nodes; larger ones have too many simple paths.
     networkx:
       call: "nx.path_weight of the first 10 paths of nx.shortest_simple_paths(H, 0, n - 1, weight = 'weight'), H the simple graph keeping the lightest parallel edge"
+    pyigraph:
+      call: "the lengths of g.get_k_shortest_paths(0, n - 1, k = 10, weights = len) on the simple graph keeping the lightest parallel edge"
