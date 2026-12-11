@@ -273,10 +273,19 @@ model_value <- function(spec, fx, nw) {
       control = ergm::control.simulate.formula(MCMC.burnin = e$burnin,
                                                MCMC.interval = e$oracle_interval)))),
     ergm_fit = within_limit(sprintf("%s on %s", spec_name(spec), fx$name), {
+      mcmle <- function(init) ergm::ergm(f, control = ergm::control.ergm(
+        seed = 1, MCMLE.maxit = 30, init = init,
+        MCMC.samplesize = if (is.null(o$samples)) 4096 else o$samples))
+      # From its MPLE start ergm can stop (chains stuck at the empty or
+      # complete graph, or no finite MPLE); on an induced subgraph it is
+      # then started again from every coefficient 0 (density 1/2 per dyad).
       fit <- if (identical(e$method, "mple")) ergm::ergm(f, estimate = "MPLE") else
-        ergm::ergm(f, control = ergm::control.ergm(
-          seed = 1, MCMLE.maxit = 30,
-          MCMC.samplesize = if (is.null(o$samples)) 4096 else o$samples))
+        if (is.null(e$nodes)) mcmle(NULL) else
+          tryCatch(mcmle(NULL), error = function(err) {
+            message(sprintf("  %s on %s: from the MPLE: %s; again from 0", spec_name(spec),
+                            fx$name, substr(conditionMessage(err), 1, 80)))
+            mcmle(rep(0, length(stat(nw, f))))
+          })
       v <- as.numeric(stats::coef(fit))
       if (isTRUE(e$loglik))
         v <- c(v, as.numeric(stats::logLik(fit)), as.numeric(ergm::logLikNull(fit)))
