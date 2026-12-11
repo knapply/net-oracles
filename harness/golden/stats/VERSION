@@ -1,1 +1,1 @@
-R 4.6.2 stats::cmdscale stats::glm.fit
+R 4.6.2 stats::cmdscale stats::glm.fit stats::cor
