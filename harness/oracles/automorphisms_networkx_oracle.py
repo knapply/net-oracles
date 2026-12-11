@@ -31,10 +31,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aut_reduce import (first_appearance, limbs16, perturbed_pairs, relabeled,  # noqa: E402
                         rev_pairs, user_colors)
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "automorphisms"
 RELABELINGS = 8
 FACTS: dict = {}
 
@@ -148,21 +148,15 @@ def compute(fx, spec):
             int(isomorphic(*perturbed_pairs(fx.n, pairs)))]
 
 
-def main() -> None:
-    manifest = load_area("automorphisms")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n == 0:
-            continue
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, spec))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__} (vf2pp_is_isomorphic)")
-    print(f"networkx: wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if fx.n == 0:
+        return None
+    return compute(fx, spec)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

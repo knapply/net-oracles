@@ -26,10 +26,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_fixture, load_manifest,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = None
 MEASURES = {"label_propagation", "fluid_communities", "leiden"}
 
 
@@ -121,26 +121,17 @@ def compute(spec: dict, fx):
     return None
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            if spec["params"]["fn"] not in MEASURES:
-                continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if name in spec["oracles"][ORACLE].get("undefined_on", []):
-                continue
-            values = compute(spec, fx)
-            if values is None:
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (communities): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if spec["params"]["fn"] not in MEASURES:
+        return None
+    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

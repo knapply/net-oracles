@@ -1,0 +1,190 @@
+"""Units: one tool's way to compute one cell, said once (unify.md).
+
+A unit is an oracle script without a loop of its own. It names its tool and
+the manifest files it reads and defines the value of one (entry, fixture):
+
+    ORACLE = "networkx"            # the tool: golden/<ORACLE>/
+    AREA = "paths"                 # manifest file(s): a name, a tuple of names, or None for all
+
+    def version() -> str           # the line written to golden/<ORACLE>/VERSION
+    def cell(variant, spec, fx)    # the rows of one (entry, fixture), as write_values takes
+                                   # them, or None when the tool has no value there
+
+    if __name__ == "__main__":
+        import unit
+        sys.exit(unit.main(__name__))
+
+`cell` may raise unit.Refused(reason) for an input the tool rejects: nothing is
+written and the refusal is reported. Any other exception is an error and ends
+the run. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
+unit names one, is a hard limit on the whole loop.
+
+Two readers share `cell`: `main` here (the one loop, in process: what
+run_oracles.py, the sized driver and the fuzz lane run) and unit_adapter.py
+(the same cells over the adapter protocol, where the tool is judged, timed
+and written from like any candidate).
+
+    python3 unit.py list               # every unit and its tool
+    python3 unit.py candidate TOOL DIR # a candidate directory for a tracked tool
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import signal
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import common  # noqa: E402
+
+ORACLES_DIR = HERE / "oracles"
+UNIT_RE = re.compile(r"^\s*sys\.exit\(unit\.main\(__name__\)\)", re.M)
+ORACLE_RE = re.compile(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", re.M)
+
+
+class Refused(Exception):
+    """The tool rejects this input: no value, and the reason why."""
+
+
+def manifest_of(mod) -> dict:
+    """The manifest entries a unit reads, in file order."""
+    area = getattr(mod, "AREA", None)
+    if area is None:
+        return common.load_manifest()
+    if isinstance(area, str):
+        return common.load_area(area)
+    out: dict = {}
+    for a in area:
+        out.update(common.load_area(a))
+    return out
+
+
+def declared_undefined(ospec: dict, fx) -> bool:
+    """Whether the manifest declares that the oracle has no answer on this fixture."""
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    return (fx.name in ospec.get("undefined_on", []) or bool(tags & set(ospec.get("undefined_when", [])))
+            or ("only_on" in ospec and fx.name not in ospec["only_on"]))
+
+
+def golden_text(rows) -> str:
+    """The body of the golden file write_values writes for these rows (the one codec)."""
+    keep = common.GOLDEN
+    with tempfile.TemporaryDirectory() as d:
+        common.GOLDEN = Path(d)
+        try:
+            common.write_values("o", "f", "v", rows)
+            with open(Path(d) / "o" / "f" / "v.csv", newline="") as fh:
+                return fh.read()
+        finally:
+            common.GOLDEN = keep
+
+
+def _alarm(signum, frame):
+    raise TimeoutError("the unit ran over its hard limit (TIME_LIMIT seconds)")
+
+
+def emit(mod) -> int:
+    """The one loop: every (fixture, entry) the manifest lists for the unit's tool, in fixture then
+    manifest order. common.applies is asked just before a cell and common.write_values called just
+    after it, which is what the sized driver times."""
+    oracle = mod.ORACLE
+    limit = getattr(mod, "TIME_LIMIT", None)
+    if limit and hasattr(signal, "SIGALRM"):
+        signal.signal(signal.SIGALRM, _alarm)
+        signal.alarm(int(limit))
+    manifest = manifest_of(mod)
+    wrote, declined, refused = 0, 0, []
+    for name in common.fixture_names():
+        fx = common.load_fixture(name)
+        for variant, spec in manifest.items():
+            if oracle not in spec["oracles"] or not common.applies(spec, fx):
+                continue
+            try:
+                rows = mod.cell(variant, spec, fx)
+            except Refused as exc:
+                how = "declared" if declared_undefined(spec["oracles"][oracle], fx) else "undeclared"
+                refused.append((variant, name, how, str(exc)[:200]))
+                continue
+            if rows is None:
+                declined += 1
+                continue
+            common.write_values(oracle, name, variant, rows)
+            wrote += 1
+    version = mod.version()
+    common.write_version(oracle, version)
+    label = getattr(mod, "AREA", None)
+    label = "" if label is None else f" ({label if isinstance(label, str) else ', '.join(label)})"
+    print(f"{version}{label}: wrote {wrote} golden files, {declined} cells without a value, "
+          f"{len(refused)} refused")
+    for variant, name, how, why in refused:
+        print(f"  refused ({how}): {variant} on {name}: {why}")
+    if hasattr(mod, "finish"):
+        mod.finish()
+    return 0
+
+
+def main(name: str) -> int:
+    return emit(sys.modules[name])
+
+
+# ------------------------------------------------------------ discovery
+
+def unit_files() -> dict[str, list[Path]]:
+    """{tool: [unit files]} of oracles/, read from the files' text (nothing is imported)."""
+    out: dict[str, list[Path]] = {}
+    for p in sorted(ORACLES_DIR.glob("*_oracle.py")):
+        text = p.read_text()
+        m = ORACLE_RE.search(text)
+        if m and UNIT_RE.search(text):
+            out.setdefault(m.group(1), []).append(p)
+    return out
+
+
+def load_unit(path: Path):
+    spec = importlib.util.spec_from_file_location("unit_" + path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def entries_of(tool: str) -> list[str]:
+    """Manifest entries that list the tool itself (not `<tool>/<entry>` keys, which read
+    another entry's goldens)."""
+    return [k for k, spec in common.load_manifest().items() if tool in spec.get("oracles", {})]
+
+
+def write_candidate(tool: str, dest: Path) -> None:
+    """A candidate directory for a tracked tool: the host serving its units, and every manifest
+    entry that lists it. `oracle` names the manifest tool the candidate is."""
+    if tool not in unit_files():
+        raise SystemExit(f"no unit of {tool!r}; tools with units: {', '.join(unit_files()) or 'none'}")
+    dest.mkdir(parents=True, exist_ok=True)
+    adapter = (HERE / "unit_adapter.py").as_posix()
+    cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", tool, "--file", adapter,
+           "--options", json.dumps({"tool": tool})]
+    (dest / "candidate.toml").write_text(
+        f"# Generated by harness/unit.py candidate {tool}: the tracked tool behind the candidate interface.\n"
+        f"name = {json.dumps(tool)}\nprotocol = 1\noracle = {json.dumps(tool)}\n"
+        f"cmd = {json.dumps(cmd)}\nthreads = [1]\n")
+    lines = ["# Generated: every manifest entry that lists the tool; the unit reads the entry's params.\n",
+             "[verify]\n"]
+    lines += [f"{json.dumps(k)} = {{}}\n" for k in entries_of(tool)]
+    (dest / "entries.toml").write_text("".join(lines))
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[:1] == ["list"]:
+        for tool, files in unit_files().items():
+            print(tool, " ".join(p.name for p in files))
+    elif args[:1] == ["candidate"] and len(args) == 3:
+        write_candidate(args[1], Path(args[2]))
+    else:
+        print(__doc__.strip())
+        sys.exit(2)

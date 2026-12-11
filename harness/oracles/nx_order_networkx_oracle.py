@@ -15,10 +15,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "nx_order"
 
 try:
     import pandas  # noqa: F401  (NetworkX's prominent_group needs it)
@@ -154,26 +154,20 @@ def compute(fx, e):
     raise ValueError(fn)
 
 
-def main() -> None:
-    spec = load_area("nx_order")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            if fx.n == 0:
-                continue
-            if v["params"]["fn"] == "nxo_prominent" and not HAVE_PANDAS:
-                continue  # NetworkX's prominent_group needs pandas; keep the golden files
-            if "multi_edges" in fx.tags and v["params"]["fn"] in ("nxo_kosaraju",
-                                                                 "nxo_biconnected"):
-                continue
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (nx_order): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    e = spec["params"]
+    if fx.n == 0:
+        return None
+    if e["fn"] == "nxo_prominent" and not HAVE_PANDAS:
+        return None  # NetworkX's prominent_group needs pandas; keep the golden files
+    if "multi_edges" in fx.tags and e["fn"] in ("nxo_kosaraju", "nxo_biconnected"):
+        return None
+    return compute(fx, e)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
