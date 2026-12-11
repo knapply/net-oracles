@@ -1,33 +1,8 @@
 {
- "inputs": "daaf781ff5e7477190287f5d39544790722d53a43a9a296e427940eabfbce2d1",
+ "inputs": "a5005967decab335c093d5ae2f825d80aeaa6712a8948c3108a2d657e5c9c094",
  "oracles": [
-  "bct",
-  "bctpy",
-  "blockmodeling",
-  "boost",
-  "cdlib",
-  "cpnet",
   "definition",
-  "egor",
-  "graphblas",
-  "igraph",
-  "influencer",
-  "infomap",
-  "jgrapht",
-  "manynet",
-  "nauty",
-  "netrankr",
-  "networkit",
   "networkx",
-  "powerlaw",
-  "published",
-  "pyigraph",
-  "remstats",
-  "rsiena",
-  "rustworkx",
-  "scipy",
-  "sknetwork",
-  "sna",
-  "tsna"
+  "published"
  ]
 }
