@@ -20,10 +20,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "flow"
 MISSING = -1.0
 
 
@@ -146,21 +146,15 @@ def compute(spec, fx):
     raise ValueError(fn)
 
 
-def main() -> int:
-    manifest = load_area("flow")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            ospec = spec["oracles"].get(ORACLE)
-            if ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", []):
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (flow): wrote {count} golden files")
-    return 0
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

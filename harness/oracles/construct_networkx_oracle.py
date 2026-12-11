@@ -14,11 +14,11 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 from derived import construct as D  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "construct"
 
 
 def pack(g, directed, relabel=None):
@@ -108,19 +108,13 @@ def compute(params, fx):
     return pack(r, fx.directed)
 
 
-def main() -> None:
-    spec = load_area("construct")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            write_values(ORACLE, name, variant, compute(v["params"], fx))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (construct): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(spec["params"], fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

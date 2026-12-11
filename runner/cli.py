@@ -31,6 +31,7 @@ def main(argv):
     st.add_argument("-v", "--verbose", action="store_true", help="print executor progress lines")
     sub.add_parser("known", help="known answers through the NetworkX adapter and a candidate", add_help=False)
     sub.add_parser("verify", help="a candidate on the small corpus against a reference pack", add_help=False)
+    sub.add_parser("emit", help="reference values of a tool, written through the adapter protocol", add_help=False)
     rn = sub.add_parser("run", help="plan, run and judge a plan spec (JSON)")
     rn.add_argument("spec")
     rn.add_argument("--store")
@@ -40,6 +41,9 @@ def main(argv):
     if argv and argv[0] == "known":
         from runner import known_run
         return known_run.main(argv[1:])
+    if argv and argv[0] == "emit":
+        from runner import emit
+        return emit.main(argv[1:])
     if argv and argv[0] == "verify":
         from runner import verify
         return verify.main(argv[1:])

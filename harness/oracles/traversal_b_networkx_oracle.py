@@ -15,10 +15,10 @@ import networkx as nx
 from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "traversal_b"
 NONE = [-1.0]
 
 
@@ -178,17 +178,13 @@ def compute(spec, fx):
     raise ValueError(f"unknown function {fn}")
 
 
-def main():
-    for variant, spec in load_area("traversal_b").items():
-        if "networkx" not in spec["oracles"]:
-            continue
-        for name in fixture_names():
-            fx = load_fixture(name)
-            if not applies(spec, fx):
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
