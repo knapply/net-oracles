@@ -61,7 +61,7 @@ jobs:
         run: |
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          grep -qx 'plants 71, flagged 71  ([0-9]* s)' selftest.txt
+          grep -qx 'plants 77, flagged 77  ([0-9]* s)' selftest.txt
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: |

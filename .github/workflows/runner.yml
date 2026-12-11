@@ -59,7 +59,7 @@ jobs:
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
           # every plant, at its exact outcome: a plant lost from the list fails here too
-          grep -qx 'plants 71, flagged 71  ([0-9]* s)' selftest.txt
+          grep -qx 'plants 77, flagged 77  ([0-9]* s)' selftest.txt
       - name: Unit tests
         run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
