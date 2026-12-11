@@ -29,6 +29,10 @@
 # traversal = duration, and the fewest-contacts criterion have no tsna
 # counterpart and are skipped.
 #
+# Contacts active at a time (temporal_active) and in windows
+# (temporal_windows) are decided by networkDynamic::is.active() on one edge
+# per contact with its spell [start, end) (see nd_slices).
+#
 # Infinities are written as -1000 and NaN as -999, as the candidate adapter
 # does.
 
@@ -175,6 +179,53 @@ tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
   list(arrival = arrival, reach = reach, latest = latest, fastest = fastest)
 }
 
+# Contacts with their start and end times (derived/temporal.py): contact e
+# (0-based) lasts DURATIONS[e mod 7] from its start.
+contact_ends <- function(m) {
+  if (m == 0L) return(numeric())
+  contact_starts(m) + c(0, 1, 0, 2, 3, 0, 1)[(seq_len(m) - 1) %% 7 + 1]
+}
+
+SLICES <- c("temporal_active", "temporal_windows")
+
+# Which contacts are active at each time of the grid (temporal_active: the
+# first start minus 1 to the last end plus 1 in half units) or in each window
+# [a, a + width) (temporal_windows: a from the first start by `step` while a
+# is at most the last end), decided by networkDynamic::is.active() on a
+# network with one edge per contact (multiple = TRUE, edge e + 1 for contact
+# e) activated over [start, end): a point spell when start = end. One line
+# per time or window, the 0-based indices of the active contacts.
+nd_slices <- function(e, meta, params) {
+  m <- nrow(e)
+  t0 <- contact_starts(m)
+  t1 <- contact_ends(m)
+  net <- network::network.initialize(meta$n, directed = meta$directed, loops = TRUE,
+                                     multiple = TRUE)
+  if (m > 0L) {
+    net <- network::add.edges(net, tail = as.list(e$from + 1L), head = as.list(e$to + 1L))
+    net <- networkDynamic::activate.edges(net, onset = t0, terminus = t1, e = seq_len(m))
+  }
+  active <- function(...) {
+    if (m == 0L) return("")
+    a <- networkDynamic::is.active(net, e = seq_len(m), ...)
+    paste(which(a) - 1L, collapse = " ")
+  }
+  if (params$fn == "temporal_active") {
+    lo <- if (m) min(t0) - 1 else 0
+    hi <- if (m) max(t1) + 1 else 0
+    return(vapply(seq(lo, hi, by = 0.5), function(t) active(at = t), ""))
+  }
+  if (m == 0L) return(character())
+  a <- seq(min(t0), max(t1), by = params$step)
+  vapply(a, function(x) active(onset = x, terminus = x + params$width, rule = "any"), "")
+}
+
+write_lines <- function(oracle, fixture, variant, lines) {
+  d <- file.path(golden_dir, oracle, fixture)
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("value", lines), file.path(d, paste0(variant, ".csv")))
+}
+
 tsna_value <- function(res, params, n) {
   fn <- params$fn
   if (fn == "temporal_paths") {
@@ -202,10 +253,16 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
   e <- utils::read.csv(file.path(d, "edges.csv"))
-  wanted <- Filter(function(v) "tsna" %in% names(manifest[[v]]$oracles) &&
-                     applies(manifest[[v]], meta) &&
-                     !is.null(tsna_step(manifest[[v]]$params)), names(manifest))
-  if (!length(wanted) || meta$n == 0L) next
+  mine <- Filter(function(v) "tsna" %in% names(manifest[[v]]$oracles) &&
+                   applies(manifest[[v]], meta), names(manifest))
+  if (meta$n == 0L) next
+  for (variant in Filter(function(v) manifest[[v]]$params$fn %in% SLICES, mine)) {
+    write_lines("tsna", name, variant, nd_slices(e, meta, manifest[[variant]]$params))
+    count <- count + 1L
+  }
+  wanted <- Filter(function(v) !(manifest[[v]]$params$fn %in% SLICES) &&
+                     !is.null(tsna_step(manifest[[v]]$params)), mine)
+  if (!length(wanted)) next
   steps <- unique(vapply(wanted, function(v) tsna_step(manifest[[v]]$params), 0))
   for (step in steps) {
     here <- Filter(function(v) tsna_step(manifest[[v]]$params) == step, wanted)
