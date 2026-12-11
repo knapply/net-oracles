@@ -714,6 +714,14 @@ cx_voterank:
   oracles:
     networkx:
       call: "nx.voterank(G)"
+    definition:
+      call: "the voting rounds of Zhang et al. (2016) in rational arithmetic over the edges as given, <k> the mean (out-)degree, ties to the first node"
+      differs_on: [weighted_und]
+      reason: >-
+        In the fourth round nodes 23 and 43 of weighted_und score exactly
+        939/133 each; the definition elects the first in node order, while
+        NetworkX's floating-point sums leave 43 a rounding error ahead, so
+        the two orders differ from the fourth node on.
 
 cx_laplacian:
   params: {fn: cx_laplacian}

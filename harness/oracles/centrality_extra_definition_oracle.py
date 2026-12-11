@@ -31,7 +31,12 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - trophic levels: Gaussian elimination in rational arithmetic;
 - reaching centrality (unweighted): reachability and exact distances;
 - dispersion (undirected simple networks): the definition over pairs of
-  common neighbors.
+  common neighbors;
+- VoteRank (Zhang et al. 2016): the voting rounds of the paper in rational
+  arithmetic over the edges as given (parallel edges vote and weaken
+  separately, a self-loop votes for its own node, twice when undirected),
+  the average degree (out-degree in a digraph) as the weakening divisor, ties
+  to the first node in node order.
 
 Node sets, states, and sampled sources and pairs repeat
 the candidate's adapter. NaN is written as -999 and
@@ -745,6 +750,41 @@ def dispersion(fx, e):
     return out
 
 
+def voterank(fx):
+    """Zhang et al. (2016): every round each node scores the sum of the voting
+    abilities of the nodes that vote for it (its out-neighbours in a digraph,
+    as NetworkX reads it, every neighbour when undirected), the elected score
+    nothing, the highest-scoring node is elected (first in node order on a
+    tie) unless its score is 0, its ability drops to 0 and each neighbour it
+    reaches loses 1 / <k> of its ability (not below 0)."""
+    n = fx.n
+    if n == 0:
+        return []
+    edges = list(zip(fx.src, fx.tgt))
+    m = len(edges)
+    avg = Fraction(m if fx.directed else 2 * m, n)
+    ability = [Fraction(1)] * n
+    elected = []
+    for _ in range(n):
+        score = [Fraction(0)] * n
+        for u, v in edges:
+            score[u] += ability[v]
+            if not fx.directed:
+                score[v] += ability[u]
+        for u in elected:
+            score[u] = Fraction(0)
+        best = max(range(n), key=lambda u: (score[u], -u))
+        if score[best] == 0:
+            break
+        elected.append(best)
+        ability[best] = Fraction(0)
+        for u, v in edges:
+            if u == best or (not fx.directed and v == best):
+                other = v if u == best else u
+                ability[other] = max(ability[other] - 1 / avg, Fraction(0))
+    return [float(v) for v in elected]
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -788,6 +828,8 @@ def compute(spec, fx):
         return reaching(fx, e)
     if fn == "cx_dispersion":
         return dispersion(fx, e)
+    if fn == "cx_voterank":
+        return voterank(fx)
     raise ValueError(f"no definition oracle for {fn}")
 
 
