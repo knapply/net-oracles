@@ -19,10 +19,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "assortativity"
 UNDEFINED = -999.0
 
 
@@ -164,21 +165,17 @@ def compute(fx, e):
     return None
 
 
-def main() -> None:
-    spec = load_area("assortativity")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            values = compute(fx, v["params"])
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (assortativity): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

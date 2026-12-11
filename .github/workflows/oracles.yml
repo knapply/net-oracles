@@ -166,6 +166,17 @@ jobs:
         continue-on-error: true
         uses: ./.github/actions/r-lock
 
+      # Reference values computed with dense linear algebra depend in their last digits on the
+      # BLAS kernel, which OpenBLAS picks from the CPU: the CPU is recorded with every run.
+      - name: Host
+        run: |
+          {
+            echo "### host of ${{ matrix.group }}"
+            lscpu | grep -E '^Model name'
+            if grep -qw avx512f /proc/cpuinfo; then echo "avx512f: yes"; else echo "avx512f: no"; fi
+            echo "OPENBLAS_CORETYPE=${OPENBLAS_CORETYPE:-unset}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Run
         id: run
         continue-on-error: true

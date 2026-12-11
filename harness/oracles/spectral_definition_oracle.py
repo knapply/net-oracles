@@ -27,10 +27,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,
-                    load_fixture, write_values, write_version)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "spectral"
 MAX_NODES = 80
 UNDEFINED = ()
 
@@ -375,24 +376,22 @@ def compute(fx, e):
     return None
 
 
-def main() -> None:
-    spec = load_area("spectral")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        if fx.n > MAX_NODES or fx.n == 0:
-            continue
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            values = compute(fx, v["params"])
-            if values is None:
-                continue
-            write_values(ORACLE, name, variant, defined(values))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (spectral): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    if fx.n > MAX_NODES or fx.n == 0:
+        return None
+    values = compute(fx, v["params"])
+    if values is None:
+        return None
+    return defined(values)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

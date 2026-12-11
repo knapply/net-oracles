@@ -20,10 +20,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION, applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "traversal"
 
 
 def rows(fx, direction=1):
@@ -396,23 +397,23 @@ def compute(spec, fx):
     raise ValueError(fn)
 
 
-def main() -> int:
-    manifest = load_area("traversal")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
-        for variant, spec in manifest.items():
-            ospec = spec["oracles"].get(ORACLE)
-            if (ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", [])
-                    or tags & set(ospec.get("undefined_when", []))):
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (traversal): wrote {count} golden files")
-    return 0
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    name = fx.name
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    ospec = spec["oracles"].get(ORACLE)
+    if (ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", [])
+            or tags & set(ospec.get("undefined_when", []))):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

@@ -21,8 +21,8 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+from common import applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "graph_theory"
@@ -188,25 +188,22 @@ def _fas_eades_bound(fx, e):
     return [int(len(fas) <= len(arcs) / 2 - fx.n / 6 + 1e-12 or not fas)]
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            ospec = v["oracles"].get(ORACLE)
-            if ospec is None or not applies(v, fx) or name in ospec.get("undefined_on", []):
-                continue
-            if set(fx.tags) & set(ospec.get("undefined_when", [])):
-                continue
-            f = MEASURES.get(variant)
-            if f is None:
-                continue
-            write_values(ORACLE, name, variant, f(fx, v["params"]))
-            count += 1
-    print(f"python-igraph {ig.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"python-igraph {ig.__version__}")
+def version() -> str:
+    return f"python-igraph {ig.__version__}"
+
+
+def cell(variant, v, fx):
+    name = fx.name
+    ospec = v["oracles"].get(ORACLE)
+    if ospec is None or not applies(v, fx) or name in ospec.get("undefined_on", []):
+        return None
+    if set(fx.tags) & set(ospec.get("undefined_when", [])):
+        return None
+    f = MEASURES.get(variant)
+    if f is None:
+        return None
+    return f(fx, v["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

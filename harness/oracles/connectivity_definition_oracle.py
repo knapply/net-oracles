@@ -26,10 +26,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION, applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "connectivity"
 MAX_NODES = 20
 PAIRS_MAX_NODES = 12
 KCOMP_MAX_NODES = 10
@@ -298,24 +299,21 @@ def compute(spec, fx):
     raise ValueError(fn)
 
 
-def main() -> int:
-    manifest = load_area("connectivity")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            ospec = spec["oracles"].get(ORACLE)
-            if ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", []):
-                continue
-            values = compute(spec, fx)
-            if values is None:
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (connectivity): wrote {count} golden files")
-    return 0
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    name = fx.name
+    ospec = spec["oracles"].get(ORACLE)
+    if ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", []):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))

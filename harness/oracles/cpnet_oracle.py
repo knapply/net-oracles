@@ -28,6 +28,7 @@ observed or ideal pattern that does not vary), as the candidate reports it.
 
 from __future__ import annotations
 
+import sys
 import importlib.metadata
 
 import cpnet
@@ -35,9 +36,11 @@ import networkx as nx
 import numpy as np
 
 import groups_definition_oracle as defn
-from tool_common import run
+from tool_common import cell_of
+import unit  # noqa: E402
 
 ORACLE = "cpnet"
+AREA = None
 
 
 def plain_graph(fx):
@@ -116,5 +119,12 @@ def compute(variant: str, spec: dict, fx):
     return [min(best)] if best else None
 
 
+def version() -> str:
+    return f"cpnet {importlib.metadata.version('cpnet')}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"cpnet {importlib.metadata.version('cpnet')}", compute)
+    sys.exit(unit.main(__name__))

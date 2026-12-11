@@ -13,6 +13,7 @@ are recorded in the manifest's `call` entries.
 
 from __future__ import annotations
 
+import sys
 import numpy as np
 import sknetwork
 from scipy import sparse
@@ -22,9 +23,11 @@ import sknetwork.ranking as ranking
 from sknetwork.ranking import HITS, PageRank
 from sknetwork.topology import get_connected_components, get_core_decomposition
 
-from tool_common import adjacency, node_rule, run
+from tool_common import adjacency, cell_of, node_rule
+import unit  # noqa: E402
 
 ORACLE = "sknetwork"
+AREA = None
 
 
 def matrix(fx, *, weighted=False, loops="once", simple=False):
@@ -124,5 +127,12 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return f"scikit-network {sknetwork.__version__}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"scikit-network {sknetwork.__version__}", compute)
+    sys.exit(unit.main(__name__))

@@ -18,10 +18,11 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "nx_order"
 
 
 def prominent_undefined(fx, k):
@@ -352,40 +353,38 @@ def label_spreading(fx, e, rel=1e-9):
     return out
 
 
-def main() -> None:
-    spec = load_area("nx_order")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            e = v["params"]
-            if e["fn"] == "nxo_triangles":
-                vals = triangles(fx)
-            elif e["fn"] == "nxo_flow_hierarchy":
-                vals = flow_hierarchy(fx, bool(e.get("weighted")))
-            elif e["fn"] == "nxo_directed_clustering":
-                vals = directed_clustering(fx, bool(e.get("weighted")))
-            elif e["fn"] == "nxo_successor_transitivity":
-                vals = successor_transitivity(fx)
-            elif e["fn"] == "nxo_node_reciprocity":
-                vals = node_reciprocity(fx)
-            elif e["fn"] in ("nxo_kosaraju", "nxo_biconnected"):
-                if "multi_edges" in fx.tags:
-                    continue  # undefined_when multi_edges, as for NetworkX
-                vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
-            elif e["fn"] == "nxo_label_spreading":
-                vals = label_spreading(fx, e)
-            elif e["fn"] == "nxo_prominent":
-                vals = prominent_value(fx, e.get("k", 2))
-            else:
-                continue
-            write_values(ORACLE, name, variant, vals)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (nx_order): wrote {count} golden files")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    e = v["params"]
+    if e["fn"] == "nxo_triangles":
+        vals = triangles(fx)
+    elif e["fn"] == "nxo_flow_hierarchy":
+        vals = flow_hierarchy(fx, bool(e.get("weighted")))
+    elif e["fn"] == "nxo_directed_clustering":
+        vals = directed_clustering(fx, bool(e.get("weighted")))
+    elif e["fn"] == "nxo_successor_transitivity":
+        vals = successor_transitivity(fx)
+    elif e["fn"] == "nxo_node_reciprocity":
+        vals = node_reciprocity(fx)
+    elif e["fn"] in ("nxo_kosaraju", "nxo_biconnected"):
+        if "multi_edges" in fx.tags:
+            return None  # undefined_when multi_edges, as for NetworkX
+        vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
+    elif e["fn"] == "nxo_label_spreading":
+        vals = label_spreading(fx, e)
+    elif e["fn"] == "nxo_prominent":
+        vals = prominent_value(fx, e.get("k", 2))
+    else:
+        return None
+    return vals
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

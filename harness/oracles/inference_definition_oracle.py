@@ -32,13 +32,14 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_area,  # noqa: E402
-                    load_fixture, write_values, write_version)
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = "inference"
 MAX_NODES = 80
 MAX_EXACT = 8
-TIME_LIMIT = 300
+CELL_TIME_LIMIT = 300
 TIE_EPS = 1e-10
 NAN = float("nan")
 
@@ -381,36 +382,33 @@ def compute(fx, e: dict):
     return None
 
 
-def main() -> None:
-    spec = load_area("inference")
+def _rows(values):
+    return values
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
     signal.signal(signal.SIGALRM, _alarm)
-    count = 0
-    for fixture in fixture_names():
-        fx = load_fixture(fixture)
-        if fx.n > MAX_NODES:
-            continue
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx):
-                continue
-            o = v["oracles"][ORACLE]
-            if fixture in o.get("undefined_on", []) or ("only_on" in o and fixture not in o["only_on"]):
-                continue
-            signal.alarm(TIME_LIMIT)
-            try:
-                with np.errstate(all="ignore"):
-                    values = compute(fx, v["params"])
-            except TimeLimit:
-                print(f"  {variant} on {fixture}: over {TIME_LIMIT} s, skipped")
-                values = None
-            finally:
-                signal.alarm(0)
-            if values is None:
-                continue
-            write_values(ORACLE, fixture, variant, values)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (inference): wrote {count} golden files")
+    fixture = fx.name
+    if fx.n > MAX_NODES:
+        return None
+    o = v["oracles"][ORACLE]
+    if fixture in o.get("undefined_on", []) or ("only_on" in o and fixture not in o["only_on"]):
+        return None
+    signal.alarm(CELL_TIME_LIMIT)
+    try:
+        with np.errstate(all="ignore"):
+            values = compute(fx, v["params"])
+    except TimeLimit:
+        print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
+        values = None
+    finally:
+        signal.alarm(0)
+    return values
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
