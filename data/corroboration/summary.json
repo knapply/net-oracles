@@ -2,42 +2,40 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 259,
+  "uncorroborated_entries": 248,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7029
+  "uncorroborated_rows": 6770
  },
  "pin": {
-  "uncorroborated_entries": 259,
+  "uncorroborated_entries": 248,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7029
+  "uncorroborated_rows": 6770
  },
  "entries": {
-  "corroborated": 867,
+  "corroborated": 890,
   "no-reference": 38,
-  "partial": 332,
-  "uncorroborated": 259
+  "partial": 320,
+  "uncorroborated": 248
  },
  "rows": {
-  "corroborated": 21705,
-  "single": 6708,
-  "split": 321,
-  "unchecked": 4328
+  "corroborated": 21995,
+  "single": 6465,
+  "split": 305,
+  "unchecked": 4297
  },
  "vectors": {
-  "value": 59674,
-  "uncorroborated": 7157,
+  "value": 60242,
+  "uncorroborated": 6898,
   "uncorroborated_by_oracle": {
-   "definition": 3971,
-   "networkx": 2869,
+   "definition": 3792,
+   "networkx": 2827,
    "ergm": 106,
    "igraph": 85,
-   "sna": 72,
+   "pyigraph": 35,
+   "sna": 27,
    "gephi": 19,
-   "nauty": 18,
    "rsiena": 6,
-   "keyplayer": 5,
-   "pyigraph": 4,
-   "networkit": 2
+   "keyplayer": 1
   }
  },
  "areas": {
@@ -72,14 +70,14 @@
    "partial": 3
   },
   "bmatching": {
-   "corroborated": 2,
+   "corroborated": 3,
    "no-reference": 2,
-   "uncorroborated": 2
+   "uncorroborated": 1
   },
   "centrality_extra": {
-   "corroborated": 33,
+   "corroborated": 34,
    "partial": 20,
-   "uncorroborated": 8
+   "uncorroborated": 7
   },
   "combinatorial": {
    "corroborated": 3,
@@ -176,10 +174,10 @@
    "uncorroborated": 16
   },
   "groups": {
-   "corroborated": 9,
+   "corroborated": 18,
    "no-reference": 5,
-   "partial": 10,
-   "uncorroborated": 12
+   "partial": 7,
+   "uncorroborated": 6
   },
   "implicit": {
    "corroborated": 12,
@@ -261,8 +259,8 @@
    "partial": 14
   },
   "resilience": {
-   "corroborated": 9,
-   "partial": 18
+   "corroborated": 20,
+   "partial": 7
   },
   "rewiring": {
    "corroborated": 5,
@@ -271,8 +269,8 @@
   },
   "roles": {
    "corroborated": 30,
-   "partial": 9,
-   "uncorroborated": 2
+   "partial": 10,
+   "uncorroborated": 1
   },
   "sbm": {
    "partial": 12
@@ -314,9 +312,8 @@
    "partial": 24
   },
   "topography": {
-   "corroborated": 35,
-   "partial": 5,
-   "uncorroborated": 2
+   "corroborated": 36,
+   "partial": 6
   },
   "traversal": {
    "corroborated": 19
@@ -352,7 +349,7 @@
   "N11a": 38,
   "N11b": 145,
   "N11c": 191,
-  "N11d": 255
+  "N11d": 232
  },
  "families": [
   {
@@ -5283,7 +5280,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "cdc60d5a9efd611a689af1795178bb693c57fe37483ed1255ef9e2fd3fee4409",
+   "sha256": "9b3ddc9fdf4fb0db2d68558695524da7e91921b2e2521b70e51f469b0c1d3629",
    "lines": 33062
   }
  }
