@@ -8,7 +8,9 @@ unique even where paths of equal length tie.
 
 The network is the simple graph that keeps the lightest of parallel edges
 (the length NetworkX's weight function reads), self-loops dropped (no
-simple path uses one), lengths the fixture's weights.
+simple path uses one), lengths the fixture's weights, or 1 per edge for
+the unweighted entry. On a single node the one path, from 0 to itself, has
+length 0.
 
     ~/oracle-envs/pyigraph/bin/python oracles/paths_pyigraph_oracle.py
 """
@@ -32,11 +34,11 @@ ORACLE = "pyigraph"
 AREA = "paths"
 
 
-def k_shortest_lengths(fx, k):
+def k_shortest_lengths(fx, k, weighted=True):
     if fx.n < 2:
-        return []
+        return [0.0] if fx.n == 1 else []
     best = {}
-    for a, b, w in zip(fx.src, fx.tgt, fx.weights):
+    for a, b, w in zip(fx.src, fx.tgt, fx.weights if weighted else [1.0] * len(fx.src)):
         if a == b:
             continue
         key = (a, b) if fx.directed else (min(a, b), max(a, b))
@@ -50,8 +52,8 @@ def k_shortest_lengths(fx, k):
 
 
 def compute(e, fx):
-    if e["fn"] == "paths_k_shortest" and e.get("lengths") == "weights":
-        return k_shortest_lengths(fx, int(e.get("k", 10)))
+    if e["fn"] == "paths_k_shortest":
+        return k_shortest_lengths(fx, int(e.get("k", 10)), e.get("lengths") == "weights")
     return None
 
 
