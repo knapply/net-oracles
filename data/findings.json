@@ -343,13 +343,15 @@
   "version": "3.7",
   "measure": "cx_betweenness_subset",
   "kind": "defect",
-  "status": "observed",
+  "status": "reproduced",
   "title": "edge_betweenness_centrality_subset deviates from its documented formula",
-  "reproduction": null,
-  "observed": "values differ from the documented subset definition",
-  "expected": "documented formula",
-  "evidence": "Observed on the shared fixture corpus.",
-  "references": []
+  "reproduction": "import networkx as nx\nG = nx.Graph([(0,1),(1,2),(0,3),(0,4),(3,5),(4,5),(2,6),(5,6),(6,7)])\nb = nx.edge_betweenness_centrality_subset(G, [0], [7], normalized=False)\nb[(2,6)], b[(5,6)]  # (0.25, 0.25); documented formula: (1/6, 1/3)",
+  "observed": "0.25 for edges (2,6) and (5,6) in the reproduction (normalized=False halves undirected values), and the edges (0,1), (1,2), (0,3), (0,4), (3,5), (4,5) get 0.25, 0.25, 0.125, 0.125, 0.125, 0.125: the dependency of the non-target node 6 is split equally between its two shortest-path predecessors",
+  "expected": "1/6 for (2,6) and 1/3 for (5,6), and 1/6 for each of the other six edges listed: the documented sum over s in sources, t in targets of sigma(s, t | e) / sigma(s, t), halved for undirected graphs; the single pair (0, 7) has 3 shortest paths, 1 through node 2 and 2 through node 5",
+  "evidence": "NetworkX 3.7 _accumulate_edges_subset passes a non-target node's dependency delta_w to each predecessor as delta_w / len(P[w]) instead of sigma_v / sigma_w * delta_w; the two agree only when every predecessor of a non-target node has the same path count. A definition oracle that re-derives this equal split in exact arithmetic matches NetworkX on all 28 fixtures (entry cx_ebc_subset_nx), while the documented formula (entry cx_ebc_subset_proportional) matches igraph's edge_betweenness with sources and targets.",
+  "references": [
+   "brandes2008variants"
+  ]
  },
  {
   "id": "F025",
@@ -1346,5 +1348,22 @@
   "expected": "0.4: (|S| + sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5, since no other node is reachable",
   "evidence": "The definition oracle and the formula give 0.4; the tool was used as a black box and the cause is unknown.",
   "references": []
+ },
+ {
+  "id": "F092",
+  "tool": "sna",
+  "version": "2.8",
+  "measure": "cx_load",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "geodist counts shortest paths wrongly on valued networks",
+  "reproduction": "W <- matrix(0, 4, 4)\ne <- rbind(c(1,2,2), c(1,3,3), c(1,4,1), c(2,3,5), c(2,4,5), c(3,4,1))\nfor (k in 1:6) { W[e[k,1], e[k,2]] <- e[k,3]; W[e[k,2], e[k,1]] <- e[k,3] }\ng <- sna::geodist(W, ignore.eval = FALSE)\ng$gdist[2, 3]   # 4 (correct)\ng$counts[2, 3]  # 2; the only path of length 4 is 2-1-4-3",
+  "observed": "counts[2, 3] = 2 for the undirected valued 4-node network in the reproduction, with gdist[2, 3] = 4; on the fixture real_weights_und, 31 node pairs are reported with 2 shortest paths. sna's loadcent and betweenness with ignore.eval = FALSE inherit the counts",
+  "expected": "1: from node 2 to node 3 the walks 2-3 (5), 2-1-3 (5), 2-4-3 (6) and 2-1-4-3 (2 + 1 + 1 = 4) give a single shortest path of length 4, so sigma(2, 3) = 1 under the definition of shortest-path counts used by betweenness (Brandes 2001)",
+  "evidence": "The distances are right and only the path counts are wrong; the definition oracle (exact rationals, all-pairs) and NetworkX's weighted load agree with each other on every weighted fixture. Seen in sna 2.8 in the oracle runs and in sna 2.7.2 locally; the tool was used as a black box and the cause is unknown.",
+  "references": [
+   "brandes2001faster",
+   "butts2008sna"
+  ]
  }
 ]

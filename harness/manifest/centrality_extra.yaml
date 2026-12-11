@@ -936,8 +936,8 @@ cx_load_weighted_definition:
       call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
       differs_on: [real_weights_dir, real_weights_und]
       reason: >-
-        sna's shortest-path counts on valued networks are wrong when a
-        shorter path to a node is found after a longer one: geodist(W,
+        sna's shortest-path counts on valued networks are wrong (finding
+        F092; the distances are right): geodist(W,
         ignore.eval = FALSE) gives 2 shortest paths for 31 pairs of
         real_weights_und that have one (5 to 0, length 4.085337, one path
         through 9), and loadcent splits by these counts. A four-node graph
