@@ -1,0 +1,73 @@
+# Independence of sources, for the corroboration count (scripts/corroboration.py).
+#
+# A source is a lineage: one body of code that computes the value. Two oracles
+# of one lineage agreeing are one source, not two. The rule, in order:
+#
+# 1. A tool of data/tools.json is its `library` there (python-igraph and R
+#    igraph are both igraph; bctpy and BCT are bct; nx-parallel is networkx).
+# 2. An oracle that is not a tool of data/tools.json is named here under
+#    [[source]], with its lineage and why.
+# 3. A wrapper whose measures call another library is that library under
+#    [[wrapper]] (all its entries, or the entries listed).
+# 4. The definition oracle (harness/oracles/AREA_definition_oracle.py) is this
+#    repository's own code: lineage `definition`. When the script of an area
+#    imports the Python package of a tool that is also an oracle of that area,
+#    the import must be reviewed here: [[shared]] makes the definition that
+#    tool's lineage on the listed entries (the definition calls it for the
+#    value), [[reviewed]] records that the import does not compute the value.
+#    An unreviewed import fails `scripts/corroboration.py check`.
+# 5. A known-answer case (answers/families/*.toml) is its own lineage,
+#    `answers:FAMILY`: a value derived by hand with the derivation printed,
+#    independent of every tool. A second script written here would not be
+#    (owner rule of 10 December 2026): it would be `definition` again.
+#
+# Corroborated means two or more lineages agree. The definition oracle with one
+# published tool is corroborated; the definition alone, or one tool alone, or
+# two tools of one lineage, are not.
+
+[[source]]
+id = "published"
+lineage = "published"
+why = "values printed in the literature (the manifest's call names the table); independent of every tool"
+
+[[source]]
+id = "scipy"
+lineage = "scipy"
+why = "SciPy (scipy.io, scipy.spatial): not a network library, its own code"
+
+[[source]]
+id = "stats"
+lineage = "r-stats"
+why = "R's stats package (glm): the model fit, with statistics computed by the R script"
+
+[[source]]
+id = "powerlaw"
+lineage = "powerlaw"
+why = "the Python powerlaw package (Alstott, Bullmore and Plenz 2014), its own fitting code"
+
+[[source]]
+id = "homophily"
+lineage = "homophily"
+why = "the R homophily package's assortativity functions, its own code"
+
+[[wrapper]]
+tool = "manynet"
+lineage = "igraph"
+entries = "*"
+why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
+
+[[shared]]
+area = "approximation"
+oracle = "definition"
+lineage = "networkx"
+imports = ["networkx"]
+entries = "*"
+why = "approximation_definition_oracle.py reruns NetworkX's own procedures (nx.approximation.local_node_connectivity and the like): the same code as the networkx oracle, so one source"
+
+[[shared]]
+area = "centrality_extra"
+oracle = "definition"
+lineage = "networkx"
+imports = ["networkx"]
+entries = ["cx_cfb_approx"]
+why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"

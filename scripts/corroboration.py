@@ -1,0 +1,769 @@
+#!/usr/bin/env python3
+"""Corroboration: how many independent sources agree on each reference value,
+counted per row and per measure from the committed harness/ (manifest, fixtures
+and goldens of this commit, not a pinned pack), with the known-answer families
+of answers/families/ as sources of their own.
+
+    python3 scripts/corroboration.py count [--tables DIR]   # write data/corroboration/
+    python3 scripts/corroboration.py check [--tables DIR]   # fail if stale, if a count rose, a case is contradicted,
+                                                            # a plant is missed or a definition import is unreviewed
+    (--answers DIR and --pin FILE read a planted copy instead: the workflow's planted faults)
+
+A value with one source is not yet an established answer. This script says
+which values have a second source and which do not.
+
+Sources. Every oracle side of a (fixture, entry) is assigned a lineage by the
+rule written at the head of agreement/lineage.toml: the tool's library in
+data/tools.json, the [[source]] and [[wrapper]] lines there, `definition` for
+the definition oracle unless a reviewed [[shared]] import makes it the
+library it calls, and `answers:FAMILY` for a known-answer case. Two sides of
+one lineage are one source.
+
+Rows. A row is one (fixture, entry) of the small corpus whose sides are built
+as the reference packs build them (scripts/refpack.py rows). A side has a
+value when its class is `value` or `documented` and its golden exists; `bound`
+and `undefined` sides have none. A row is value-checked when at least one side
+of class `value` has a value. Two sides of different lineages agree when
+runner.judge.compare matches their vectors at the pair tolerance of the
+agreement lane (twice the looser side's tolerance); a known-answer case,
+being exact, agrees with a side within that side's own tolerance. The row's
+`agreeing` count is the largest number of lineages that agree with one side
+(that side's lineage included); the row is corroborated when it is 2 or more.
+`sources` is the number of lineages with a value.
+
+    corroborated   agreeing >= 2
+    single         one lineage has a value
+    split          two or more lineages have values and none agree (documented
+                   conventions, or a difference the agreement lane reports)
+
+Vectors. For comparison with the per-vector count of the review that asked
+for this (one (fixture, entry, oracle) side of class `value`): a vector is
+corroborated when a side of another lineage, or a known-answer case, agrees
+with it.
+
+Measures. A manifest entry is corroborated when every value-checked row is,
+partial when some are, uncorroborated when none is, and no-reference when it
+has no value-checked row. The gate (agreement/corroboration_pin.toml) pins the
+numbers of uncorroborated entries, of uncorroborated value-checked rows and of
+no-reference entries: `check` fails when any is above the pin, and also when
+it is below (lower the pin in the same change, so the pin is always the
+count).
+
+Lanes. Every entry that is not corroborated is listed in
+data/corroboration/lanes.csv with its second-source lane (N11a to N11d, by
+area, LANES below) and a suggested second source: the tools data/capabilities.csv
+says document the measure (reported-in-docs) and that are of a lineage the
+entry lacks, else a known-answer family.
+
+Known answers. answers/families/*.toml (format: answers/README.md) bind exact
+values, derived by hand, to (fixture, entry) rows of the harness. A case
+contradicted by a side it should agree with fails `check` (the case, the
+golden or the definition is wrong; the disagreement is to be explained).
+Plants: for every case, its value moved to twice the tolerance must come out
+contradicted and at half of it agreeing (tolerance 0: one ulp, contradicted),
+and every named plant of the family (a plausible wrong value, such as another
+convention's answer) must come out contradicted.
+
+Outputs (data/corroboration/, and answers/lanes.md for readers): summary.json (counts per area and oracle,
+the pin, the plants), entries.csv (one line per manifest entry), lanes.csv.
+The full row table (rows.csv, one line per (fixture, entry)) is written by
+--tables and its sha256 recorded in summary.json.
+
+Needs PyYAML.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import collections
+import csv
+import hashlib
+import io
+import json
+import math
+import os
+import sys
+import tomllib
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+import agreement as agr  # noqa: E402
+import refpack  # noqa: E402
+from runner import judge as judgemod  # noqa: E402
+from runner import references as refs  # noqa: E402
+from runner.schema import Outcome  # noqa: E402
+
+HARNESS = ROOT / "harness"
+DATA = ROOT / "data"
+OUT = DATA / "corroboration"
+LINEAGE = ROOT / "agreement" / "lineage.toml"
+PIN = ROOT / "agreement" / "corroboration_pin.toml"
+LANES_MD = ROOT / "answers" / "lanes.md"
+ANSWERS = ROOT / "answers" / "families"
+DEFINITION = "definition"
+VALUED = ("value", "documented")
+
+# Second-source lanes of the lock plan, by manifest area. N11a and N11b are named
+# by the plan; N11c takes the shims, graph theory, trees and the other algorithmic
+# areas, N11d groups, the extra centralities and the rest.
+LANES = {
+    "N11a": ("temporal", "rem"),
+    "N11b": ("communities", "community_nx", "models_fit", "ergm", "trees_random", "epidemics", "random_walks",
+             "sbm", "latent_space"),
+    "N11c": ("nx_shims", "nx_order", "nx_power", "graph_theory", "trees", "traversal", "traversal_b", "paths",
+             "cycles", "flow", "matching", "planarity", "isomorphism", "automorphisms", "combinatorial",
+             "orderings", "connectivity", "cut_measures", "graph_matrices", "structure_nx", "bipartite_nx"),
+}
+LANE_REST = "N11d"
+
+# Python package of a tool, for the import review of the definition scripts.
+IMPORTS = {"networkx": "networkx", "igraph": "igraph", "pyigraph": "igraph", "networkit": "networkit",
+           "graphtool": "graph_tool", "rustworkx": "rustworkx", "sknetwork": "sknetwork", "graphblas": "graphblas",
+           "cdlib": "cdlib", "infomap": "infomap", "graspologic": "graspologic", "cpnet": "cpnet", "bctpy": "bct",
+           "nauty": "pynauty", "scipy": "scipy", "powerlaw": "powerlaw"}
+
+
+# ------------------------------------------------------------------ inputs
+
+class Tree(dict):
+    """The files of harness/ that rows() reads, {relative path: bytes}, read on first use."""
+
+    def __init__(self, base: Path):
+        super().__init__()
+        self.base = base
+        self.paths = []
+        for top in ("manifest", "fixtures", "golden"):
+            for dp, _dn, fn in os.walk(base / top):
+                for f in fn:
+                    self.paths.append(os.path.relpath(os.path.join(dp, f), base).replace(os.sep, "/"))
+        self.paths.sort()
+        self.known = set(self.paths)
+
+    def __iter__(self):
+        return iter(self.paths)
+
+    def __contains__(self, k):
+        return k in self.known
+
+    def __getitem__(self, k):
+        if k not in self.known:
+            raise KeyError(k)
+        return (self.base / k).read_bytes()
+
+
+def load_lineage(path: Path = LINEAGE) -> dict:
+    d = tomllib.loads(path.read_text())
+    library, _names = agr.tools_info()
+    for s in d.get("source", []):
+        if s["id"] in library:
+            sys.exit(f"{path}: [[source]] {s['id']} is a tool of data/tools.json; its library there is its lineage")
+        library[s["id"]] = s["lineage"]
+    return {"library": library, "wrapper": d.get("wrapper", []), "shared": d.get("shared", []),
+            "reviewed": d.get("reviewed", [])}
+
+
+def _covers(entries, e: str) -> bool:
+    return entries == "*" or e in entries
+
+
+def lineage_of(lin: dict, oracle: str, entry: str, area: str) -> str:
+    tool = agr.base(oracle)
+    if tool == DEFINITION:
+        for s in lin["shared"]:
+            if s["area"] == area and s["oracle"] == DEFINITION and _covers(s["entries"], entry):
+                return s["lineage"]
+        return DEFINITION
+    for w in lin["wrapper"]:
+        if w["tool"] == tool and _covers(w["entries"], entry):
+            return w["lineage"]
+    if tool not in lin["library"]:
+        sys.exit(f"oracle {oracle!r} of {entry} is neither a tool of data/tools.json nor a [[source]] of "
+                 f"agreement/lineage.toml: say which lineage it is")
+    return lin["library"][tool]
+
+
+def module_imports(path: Path) -> set[str]:
+    """Top-level package names a script imports anywhere (module level or inside functions)."""
+    tree = ast.parse(path.read_text())
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            out.add(node.module.split(".")[0])
+    return out
+
+
+def import_review(lin: dict, areas: dict, oracle_dir: Path = HARNESS / "oracles") -> list[str]:
+    """Problems: a definition script importing the package of a tool that is an oracle of its area,
+    with no [[shared]] or [[reviewed]] line for that area and package."""
+    problems = []
+    for area, tools in sorted(areas.items()):
+        script = oracle_dir / f"{area}_definition_oracle.py"
+        if not script.exists() or DEFINITION not in tools:
+            continue
+        have = module_imports(script)
+        for t in sorted(tools - {DEFINITION}):
+            pkg = IMPORTS.get(t)
+            if pkg is None or pkg not in have:
+                continue
+            ok = [r for r in lin["shared"] + lin["reviewed"] if r["area"] == area and pkg in r.get("imports", [])]
+            if not ok:
+                problems.append(f"{script.relative_to(ROOT) if script.is_relative_to(ROOT) else script} imports {pkg}, the package of the {t} oracle of "
+                                f"area {area}: review it in agreement/lineage.toml ([[shared]] if the definition "
+                                f"calls it for a value, [[reviewed]] if not)")
+    return problems
+
+
+# ------------------------------------------------------------ known answers
+
+def _num(x) -> float:
+    if isinstance(x, bool):
+        raise ValueError("a boolean is not a value")
+    if isinstance(x, (int, float)):
+        return float(x)
+    s = str(x).strip()
+    if s in ("inf", "+inf", "-inf", "nan"):
+        return float(s)
+    try:
+        return float(Fraction(s))
+    except ValueError:
+        return closed_form(s)
+
+
+def case_lines(value) -> list:
+    """A case's value as golden lines: a number per line, or a list for a line of several numbers."""
+    if not isinstance(value, list):
+        value = [value]
+    return [tuple(_num(y) for y in v) if isinstance(v, list) else _num(v) for v in value]
+
+
+_FUNCS = {"log2": math.log2, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt}
+
+
+def closed_form(expr: str) -> float:
+    """The float of a closed form written with numbers, + - * / **, parentheses and log2, ln, exp,
+    sqrt: integers and fractions are kept exact until a function is applied."""
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            return Fraction(n.value) if isinstance(n.value, int) else n.value
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd)):
+            v = ev(n.operand)
+            return -v if isinstance(n.op, ast.USub) else v
+        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
+            a, b = ev(n.left), ev(n.right)
+            if isinstance(n.op, ast.Pow):
+                if isinstance(a, Fraction) and isinstance(b, Fraction) and b.denominator == 1:
+                    return a ** int(b)
+                return float(a) ** float(b)
+            return {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b,
+                    ast.Div: lambda: a / b}[type(n.op)]()
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNCS
+                and len(n.args) == 1 and not n.keywords):
+            return _FUNCS[n.func.id](float(ev(n.args[0])))
+        raise ValueError(f"not allowed in a closed form: {ast.dump(n)[:60]}")
+    return float(ev(ast.parse(expr, mode="eval")))
+
+
+CASE_KEYS = ("graph", "graph_sha256", "entry", "value", "derivation")
+# A value is a number, a fraction "p/q", "inf", "nan", or a closed form evaluated by closed_form().
+FAMILY_KEYS = ("id", "title", "area", "measure", "covers", "method", "source", "verified_by")
+
+
+def load_families(adir: Path = ANSWERS) -> list[dict]:
+    """The families of answers/families/*.toml, each checked for its fields and every value parsed."""
+    fams = []
+    for p in sorted(adir.glob("*.toml")) if adir.exists() else []:
+        d = tomllib.loads(p.read_text())
+        f = d.get("family") or {}
+        for k in FAMILY_KEYS:
+            if k not in f:
+                sys.exit(f"{p}: [family] has no {k}")
+        if f["id"] != p.stem:
+            sys.exit(f"{p}: family id {f['id']!r} is not the file name")
+        cases = d.get("case") or []
+        if not cases:
+            sys.exit(f"{p}: no [[case]]")
+        for c in cases:
+            for k in CASE_KEYS:
+                if k not in c:
+                    sys.exit(f"{p}: a case has no {k}")
+            if not c.get("plant"):
+                sys.exit(f"{p}: {c['entry']} on {c['graph']} has no [[case.plant]] (a plausible wrong value it must catch)")
+            for pl in c.get("plant", []):
+                if "value" not in pl or "why" not in pl:
+                    sys.exit(f"{p}: a plant of {c['entry']} needs value and why")
+                if "at" in pl and not isinstance(c["value"], list):
+                    sys.exit(f"{p}: a plant of {c['entry']} has `at` but the case's value is a scalar")
+            for v in (c["value"] if isinstance(c["value"], list) else [c["value"]]):
+                try:
+                    _num(v) if not isinstance(v, list) else [_num(y) for y in v]
+                except (ValueError, ZeroDivisionError, SyntaxError) as err:
+                    sys.exit(f"{p}: {c['entry']} on {c['graph']}: value {v!r}: {err}")
+        f["path"] = str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)
+        f["cases"] = cases
+        fams.append(f)
+    return fams
+
+
+def positions_of(c: dict) -> list[int] | None:
+    """The positions of the side's flat vector a case gives (`first` N: 0..N-1; `positions`), or None
+    for the whole vector."""
+    if "first" in c:
+        return list(range(int(c["first"])))
+    if "positions" in c:
+        return [int(i) for i in c["positions"]]
+    return None
+
+
+def case_vector(c: dict, spec: dict, oracle_spec: dict, value=None) -> list:
+    vals = case_lines(c["value"] if value is None else value)
+    if positions_of(c) is not None:
+        return [float(x) for x in vals]
+    if "lines" in oracle_spec:
+        vals = refs.lines_of(vals, oracle_spec["lines"])
+    return refs.mode_values(vals, spec.get("compare", "values"))
+
+
+def side_part(c: dict, s: dict) -> list | None:
+    """The part of a side a case speaks for: the side's vector in the entry's mode, or with
+    `first`/`positions` those positions of its golden file's numbers in file order (before the
+    mode's encoding); None when the side is too short."""
+    pos = positions_of(c)
+    if pos is None:
+        return s["values"]
+    raw = []
+    for x in s["raw"]:
+        raw.extend(x if isinstance(x, tuple) else (x,))
+    if pos and max(pos) >= len(raw):
+        return None
+    return [raw[i] for i in pos]
+
+
+def side_size(c: dict, s: dict) -> int:
+    if positions_of(c) is None:
+        return len(s["values"])
+    return sum(len(x) if isinstance(x, tuple) else 1 for x in s["raw"])
+
+
+def exact_compare(vc, vs, side_row: dict) -> bool:
+    """An exact case against a side: within the side's own tolerance (not doubled)."""
+    tol = {"abs": side_row["abs"], "rel": side_row["rel"]}
+    oc, _ = judgemod.compare(vs, vc, [], dict(judgemod.DEFAULT_TOL, **tol))
+    return oc == Outcome.match
+
+
+def moved(vec: list, tol: dict, factor: float) -> list | None:
+    """`vec` with its first finite value moved `factor` times its tolerance (abs + rel |x|) up,
+    or one ulp for a tolerance of 0; None when no value is finite."""
+    i = next((k for k, x in enumerate(vec) if math.isfinite(x)), None)
+    if i is None:
+        return None
+    x = vec[i]
+    t = tol["abs"] + tol["rel"] * abs(x)
+    out = list(vec)
+    out[i] = math.nextafter(x, math.inf) if t == 0 else x + factor * t
+    return out
+
+
+# ---------------------------------------------------------------- counting
+
+def area_of(manifest_rows) -> dict:
+    return {key: Path(f).stem for f, key, _s in manifest_rows}
+
+
+def build(harness: Path = HARNESS, adir: Path = ANSWERS):
+    lin = load_lineage()
+    tree = Tree(harness)
+    mrows = refpack.manifest(tree)
+    manifest = {k: s for _f, k, s in mrows}
+    area = area_of(mrows)
+    rows = refpack.rows(tree)
+    fams = load_families(adir)
+    problems = []
+
+    areas_tools = collections.defaultdict(set)
+    for e, s in manifest.items():
+        for o in s.get("oracles") or {}:
+            areas_tools[area[e]].add(agr.base(o))
+    problems += import_review(lin, areas_tools, harness / "oracles")
+
+    by = collections.defaultdict(dict)
+    for r in rows:
+        r["rel"], r["abs"] = float(r["rel"]), float(r["abs"])
+        by[(r["fixture"], r["entry"])][r["oracle"]] = r
+
+    # known-answer cases by row
+    cases = collections.defaultdict(list)
+    plants = []
+    for f in fams:
+        for c in f["cases"]:
+            g = c["graph"]
+            ep = harness / "fixtures" / g / "edges.csv"
+            if not ep.exists():
+                problems.append(f"{f['path']}: graph {g} is not a fixture of harness/fixtures")
+                continue
+            have = hashlib.sha256(ep.read_bytes()).hexdigest()
+            if have != c["graph_sha256"]:
+                problems.append(f"{f['path']}: harness/fixtures/{g}/edges.csv has sha256 {have}, the case "
+                                f"{c['entry']} was derived for {c['graph_sha256']}")
+            if c["entry"] not in manifest:
+                problems.append(f"{f['path']}: entry {c['entry']} is not in the manifest")
+                continue
+            if (g, c["entry"]) not in by:
+                problems.append(f"{f['path']}: {c['entry']} has no row on {g}")
+                continue
+            cases[(g, c["entry"])].append((f, c))
+
+    cache: dict = {}
+    checks = []
+    table = []
+    vec_count = collections.Counter()
+    vec_lone = collections.Counter()
+    for (g, e), group in sorted(by.items()):
+        spec = manifest[e]
+        sides = {}
+        for o, r in sorted(group.items()):
+            v = agr.side_values(str(harness), r, spec, cache)
+            if r["class"] in VALUED and v is not None and r["compare"] not in agr.BOUNDS:
+                sides[o] = {"row": r, "values": v, "raw": cache[os.path.join(str(harness), r["golden"])],
+                            "lin": lineage_of(lin, o, e, area[e]),
+                            "partial": "partial" in r["flags"].split(";")}
+        agrees = {o: {s["lin"]} for o, s in sides.items()}
+        names = sorted(sides)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                A, B = sides[a], sides[b]
+                if A["lin"] == B["lin"]:
+                    continue
+                oc, _d = agr.compare_values(A["values"], B["values"], A["partial"], B["partial"],
+                                            agr.pair_tol(A["row"], B["row"]))
+                if oc == "agree":
+                    agrees[a].add(B["lin"])
+                    agrees[b].add(A["lin"])
+        case_ids = []
+        for f, c in cases.get((g, e), []):
+            cid = f"answers:{f['id']}"
+            hit = None
+            for o, s in sorted(sides.items()):
+                ospec = (spec.get("oracles") or {}).get(o) or {}
+                vc = case_vector(c, spec, ospec)
+                part = side_part(c, s)
+                if part is not None and exact_compare(vc, part, s["row"]):
+                    whole = positions_of(c) is None or len(part) == side_size(c, s)
+                    if whole:
+                        agrees[o].add(cid)
+                    hit = hit or o
+                    checks.append({"family": f["id"], "fixture": g, "entry": e, "against": o,
+                                   "outcome": "agree" if whole else "agree_in_part",
+                                   "positions": len(vc), "of": side_size(c, s)})
+                elif s["row"]["class"] == "value" and o not in c.get("differs", []):
+                    checks.append({"family": f["id"], "fixture": g, "entry": e, "against": o,
+                                   "outcome": "contradicted", "positions": len(vc), "of": side_size(c, s)})
+                    problems.append(f"{f['path']}: case {e} on {g} contradicts the {o} reference "
+                                    f"(the case, the golden or the definition is wrong: explain it, or name the "
+                                    f"side under the case's `differs` with the convention)")
+            if hit and any(cid in a for a in agrees.values()):
+                case_ids.append(cid)
+            if not sides:
+                problems.append(f"{f['path']}: case {e} on {g} has no side with a value to check")
+            if hit is None:
+                continue
+            # plants, around the first side the case agrees with
+            s = sides[hit]
+            ospec = (spec.get("oracles") or {}).get(hit) or {}
+            vc = case_vector(c, spec, ospec)
+            part = side_part(c, s)
+            tol = {"abs": s["row"]["abs"], "rel": s["row"]["rel"]}
+            zero = tol["abs"] + tol["rel"] == 0
+            for name, factor, want in ((("ulp", 0, False),) if zero else (("x2", 2.0, False), ("x0.5", 0.5, True))):
+                pv = moved(vc, tol, factor)
+                if pv is None:
+                    continue
+                got = exact_compare(pv, part, s["row"])
+                plants.append({"family": f["id"], "fixture": g, "entry": e, "against": hit, "plant": name,
+                               "expect": "agree" if want else "contradicted",
+                               "outcome": "agree" if got else "contradicted", "ok": got == want})
+            for k, pl in enumerate(c.get("plant", [])):
+                if "at" in pl:
+                    wrong = list(c["value"])
+                    wrong[int(pl["at"])] = pl["value"]
+                else:
+                    wrong = pl["value"]
+                pv = case_vector(c, spec, ospec, value=wrong)
+                got = len(pv) == len(part) and exact_compare(pv, part, s["row"])
+                plants.append({"family": f["id"], "fixture": g, "entry": e, "against": hit,
+                               "plant": f"named{k + 1}", "expect": "contradicted",
+                               "outcome": "agree" if got else "contradicted", "ok": not got, "why": pl["why"]})
+        valued = [o for o, s in sides.items() if s["row"]["class"] == "value"]
+        lins = sorted({s["lin"] for s in sides.values()} | set(case_ids))
+        agreeing = max((len(a) for a in agrees.values()), default=0)
+        if not valued:
+            status = "unchecked"
+        elif agreeing >= 2:
+            status = "corroborated"
+        elif len(lins) <= 1:
+            status = "single"
+        else:
+            status = "split"
+        for o in valued:
+            tool = agr.base(o)
+            vec_count[tool] += 1
+            if len(agrees[o]) < 2:
+                vec_lone[tool] += 1
+        best = max(agrees.values(), key=len, default=set())
+        table.append({"fixture": g, "entry": e, "area": area[e], "status": status, "sources": len(lins),
+                      "agreeing": agreeing, "lineages": ";".join(lins), "agreeing_lineages": ";".join(sorted(best))})
+
+    # per entry
+    ent = {}
+    for e in manifest:
+        ent[e] = {"entry": e, "area": area[e], "rows": 0, "corroborated_rows": 0, "single_rows": 0, "split_rows": 0,
+                  "lineages": set(), "agreeing": set(), "answers": set()}
+    for t in table:
+        d = ent[t["entry"]]
+        if t["status"] == "unchecked":
+            continue
+        d["rows"] += 1
+        d[{"corroborated": "corroborated_rows", "single": "single_rows", "split": "split_rows"}[t["status"]]] += 1
+        d["lineages"] |= set(t["lineages"].split(";")) - {""}
+        if t["status"] == "corroborated":
+            d["agreeing"] |= set(t["agreeing_lineages"].split(";"))
+    for f in fams:
+        for c in f["cases"]:
+            if c["entry"] in ent:
+                ent[c["entry"]]["answers"].add(f["id"])
+    for d in ent.values():
+        d["status"] = ("no-reference" if d["rows"] == 0 else "corroborated" if d["corroborated_rows"] == d["rows"]
+                       else "partial" if d["corroborated_rows"] else "uncorroborated")
+
+    lanes = lane_rows(ent, manifest, lin, area)
+    return {"table": table, "entries": ent, "lanes": lanes, "families": fams, "plants": plants,
+            "problems": problems, "checks": checks, "vec_count": vec_count, "vec_lone": vec_lone}
+
+
+def lane_of(a: str) -> str:
+    for lane, areas in LANES.items():
+        if a in areas:
+            return lane
+    return LANE_REST
+
+
+def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
+    measures = {m["id"] for m in json.loads((DATA / "measures.json").read_text())}
+    link_map, skip = agr.load_map()
+    links = agr.measure_links(manifest, measures, link_map, skip)
+    entry_measure = {}
+    for (e, _t), m in sorted(links.items()):
+        entry_measure.setdefault(e, m)
+    docs = collections.defaultdict(set)
+    with open(DATA / "capabilities.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["state"] == "reported-in-docs":
+                docs[r["measure"]].add(r["tool"])
+    runs = collections.defaultdict(set)
+    for (e, t), m in links.items():
+        if t != DEFINITION:
+            runs[m].add(t)
+    out = []
+    for e, d in sorted(ent.items(), key=lambda kv: (lane_of(kv[1]["area"]), kv[1]["area"], kv[0])):
+        if d["status"] == "corroborated":
+            continue
+        have = d["lineages"] | {lineage_of(lin, o, e, d["area"]) for o in manifest[e].get("oracles") or {}}
+        m = entry_measure.get(e, "")
+
+        def new(ts):
+            return sorted({t for t in ts if lin["library"].get(t, t) not in have})
+        ran, documented = new(runs.get(m, ())), new(docs.get(m, ()))
+        documented = [t for t in documented if t not in ran]
+        parts = []
+        if ran:
+            parts.append("run: " + " ".join(ran) + " (already an oracle of this measure on other entries)")
+        if documented:
+            parts.append("documented: " + " ".join(documented))
+        if not parts:
+            parts.append("known-answer family (" + FAMILY_HINT.get(d["area"], FAMILY_HINT["*"]) + ")")
+        suggest = "; ".join(parts)
+        out.append({"lane": lane_of(d["area"]), "area": d["area"], "entry": e, "measure": m, "status": d["status"],
+                    "rows": d["rows"], "corroborated_rows": d["corroborated_rows"],
+                    "lineages": ";".join(sorted(d["lineages"])) or "-", "suggested_second_source": suggest})
+    return out
+
+
+# Where no published tool documents the measure: the shape of known-answer family to write.
+FAMILY_HINT = {
+    "temporal": "contact sequences on a directed path or cycle with hand-timed contacts; see answers/families/temporal_contacts.toml",
+    "rem": "event sequences of three or four events whose statistics are counted by hand",
+    "ergm": "change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml",
+    "models_fit": "graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)",
+    "communities": "fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml",
+    "community_nx": "fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml",
+    "epidemics": "deterministic limits (rate 1, single seed) on paths and stars, worked step by step",
+    "random_walks": "walk matrices of cycles and complete graphs (circulant: closed-form eigenvalues)",
+    "trees_random": "counts and probabilities on trees of four to six nodes enumerated by hand",
+    "*": "small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them",
+}
+
+
+# ------------------------------------------------------------------ outputs
+
+def csv_text(cols, items) -> str:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n", extrasaction="ignore")
+    w.writeheader()
+    for it in items:
+        w.writerow(it)
+    return buf.getvalue()
+
+
+def load_pin(path: Path = PIN) -> dict:
+    return tomllib.loads(path.read_text()) if path.exists() else {}
+
+
+def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str]]:
+    ent = res["entries"]
+    table = res["table"]
+    problems = list(res["problems"])
+    est = collections.Counter(d["status"] for d in ent.values())
+    rst = collections.Counter(t["status"] for t in table)
+    by_area = collections.defaultdict(collections.Counter)
+    for d in ent.values():
+        by_area[d["area"]][d["status"]] += 1
+    lane_count = collections.Counter(r["lane"] for r in res["lanes"])
+    counts = {"uncorroborated_entries": est["uncorroborated"], "no_reference_entries": est["no-reference"],
+              "uncorroborated_rows": rst["single"] + rst["split"]}
+    pin = load_pin(pin_path)
+    for k, v in counts.items():
+        if k not in pin:
+            problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")
+        elif v > pin[k]:
+            problems.append(f"{k} rose to {v}, above the pin {pin[k]}: a value lost its second source "
+                            f"(data/corroboration/entries.csv says which)")
+        elif v < pin[k]:
+            problems.append(f"{k} fell to {v}, below the pin {pin[k]}: lower agreement/corroboration_pin.toml "
+                            f"to {v} in this change")
+    for p in res["plants"]:
+        if not p["ok"]:
+            problems.append(f"plant {p['plant']} of {p['family']} at {p['fixture']}/{p['entry']}: {p['outcome']}, "
+                            f"planted for {p['expect']}")
+    if not res["plants"] and res["families"]:
+        problems.append("no plant ran: the known-answer families prove nothing")
+    rows_cols = ["fixture", "entry", "area", "status", "sources", "agreeing", "lineages", "agreeing_lineages"]
+    tables = {"rows.csv": csv_text(rows_cols, table)}
+    ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", "single_rows", "split_rows",
+             "lineages", "agreeing_lineages", "answers"]
+    erows = [dict(d, lane=lane_of(d["area"]), lineages=";".join(sorted(d["lineages"])) or "-",
+                  agreeing_lineages=";".join(sorted(d["agreeing"])) or "-",
+                  answers=";".join(sorted(d["answers"])) or "-") for _e, d in sorted(ent.items())]
+    lcols = ["lane", "area", "entry", "measure", "status", "rows", "corroborated_rows", "lineages",
+             "suggested_second_source"]
+    summary = {
+        "schema": 1,
+        "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
+        "counts": counts,
+        "pin": {k: pin.get(k) for k in counts},
+        "entries": dict(sorted(est.items())),
+        "rows": dict(sorted(rst.items())),
+        "vectors": {"value": sum(res["vec_count"].values()), "uncorroborated": sum(res["vec_lone"].values()),
+                    "uncorroborated_by_oracle": dict(sorted(res["vec_lone"].items(), key=lambda kv: (-kv[1], kv[0])))},
+        "areas": {a: dict(sorted(c.items())) for a, c in sorted(by_area.items())},
+        "lanes": dict(sorted(lane_count.items())),
+        "families": [{"id": f["id"], "measure": f["measure"], "cases": len(f["cases"]), "path": f["path"],
+                      "graphs": sorted({c["graph"] for c in f["cases"]}), "verified_by": f["verified_by"],
+                      "signed_by": f.get("signed_by", [])} for f in res["families"]],
+        "checks": res["checks"],
+        "plants": res["plants"],
+        "tables": {n: {"sha256": hashlib.sha256(t.encode()).hexdigest(), "lines": t.count("\n") - 1}
+                   for n, t in tables.items()},
+    }
+    files = {OUT / "summary.json": json.dumps(summary, indent=1) + "\n",
+             LANES_MD: lanes_md(res["lanes"], summary),
+             OUT / "entries.csv": csv_text(ecols, erows),
+             OUT / "lanes.csv": csv_text(lcols, res["lanes"])}
+    return files, tables, summary, problems
+
+
+def lanes_md(lanes: list[dict], summary: dict) -> str:
+    """answers/lanes.md: the entries without a second source, by lane, for the workers who add one."""
+    c = summary["counts"]
+    out = ["# Second sources by lane", "",
+           "Generated by `python3 scripts/corroboration.py count` from data/corroboration/lanes.csv; do not edit.",
+           "",
+           f"{c['uncorroborated_entries']} manifest entries have no row on which two independent sources agree "
+           f"(uncorroborated), {c['no_reference_entries']} have no value-checked row at all (no-reference), and "
+           f"{summary['entries'].get('partial', 0)} are corroborated on some rows only (partial; listed in lanes.csv). "
+           f"{c['uncorroborated_rows']} value-checked (fixture, entry) rows have no second source. Independence: "
+           "agreement/lineage.toml. A suggestion `run:` names a tool already run as an oracle of the same measure on "
+           "other entries; `documented:` a tool whose documentation offers the measure (data/capabilities.csv); a "
+           "known-answer family follows answers/README.md. A tool of another lineage is preferred where one exists; a "
+           "family is needed where none does, and is welcome beside a tool.", ""]
+    by = collections.defaultdict(list)
+    for r in lanes:
+        by[r["lane"]].append(r)
+    out += ["| lane | uncorroborated | no-reference | partial |", "|---|---|---|---|"]
+    for lane in sorted(by):
+        n = collections.Counter(r["status"] for r in by[lane])
+        out.append(f"| {lane} | {n['uncorroborated']} | {n['no-reference']} | {n['partial']} |")
+    out.append("")
+    for lane in sorted(by):
+        areas = sorted({r["area"] for r in by[lane]})
+        out += [f"## {lane}", "", "Areas: " + ", ".join(areas) + ".", "",
+                "| entry | area | status | rows | sources now | suggested second source |", "|---|---|---|---|---|---|"]
+        for r in by[lane]:
+            if r["status"] == "partial":
+                continue
+            sug = r["suggested_second_source"].replace("|", "/")
+            out.append(f"| `{r['entry']}` | {r['area']} | {r['status']} | {r['rows']} | {r['lineages']} | {sug} |")
+        out.append("")
+    return "\n".join(out)
+
+
+def report(summary: dict) -> str:
+    c, v = summary["counts"], summary["vectors"]
+    lines = [f"entries: {summary['entries']}",
+             f"rows (fixture, entry): {summary['rows']}",
+             f"value vectors: {v['value']}, with no agreeing independent source: {v['uncorroborated']} "
+             f"({', '.join(f'{k} {n}' for k, n in list(v['uncorroborated_by_oracle'].items())[:6])})",
+             f"uncorroborated entries {c['uncorroborated_entries']}, no-reference entries "
+             f"{c['no_reference_entries']}, uncorroborated rows {c['uncorroborated_rows']}",
+             f"lanes: {summary['lanes']}",
+             f"plants: {sum(p['ok'] for p in summary['plants'])} of {len(summary['plants'])} at their outcome"]
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("cmd", choices=("count", "check"))
+    ap.add_argument("--tables", type=Path, help="write the full row table here")
+    ap.add_argument("--answers", type=Path, default=ANSWERS, help="the families' directory (a planted copy, in CI)")
+    ap.add_argument("--pin", type=Path, default=PIN, help="the pin (a planted copy, in CI)")
+    a = ap.parse_args(argv)
+    res = build(adir=a.answers)
+    files, tables, summary, problems = outputs(res, a.pin)
+    print(report(summary))
+    if a.tables:
+        a.tables.mkdir(parents=True, exist_ok=True)
+        for n, t in tables.items():
+            (a.tables / n).write_text(t)
+    if a.cmd == "count":
+        OUT.mkdir(parents=True, exist_ok=True)
+        for p, t in files.items():
+            p.write_text(t)
+        for p in problems:
+            print("problem:", p, file=sys.stderr)
+        return 1 if problems else 0
+    for p, t in files.items():
+        if not p.exists() or p.read_text() != t:
+            problems.append(f"{p.relative_to(ROOT)} is stale: run scripts/corroboration.py count")
+    for p in problems:
+        print("problem:", p, file=sys.stderr)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

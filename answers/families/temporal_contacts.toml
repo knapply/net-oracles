@@ -1,0 +1,210 @@
+# Known answers: time-respecting paths on the directed 7-cycle read as a contact sequence.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "temporal_contacts"
+title = "Time-respecting paths on the contact sequence of the directed 7-cycle"
+area = "temporal"
+measure = "earliest arrival, latest departure, fastest and shortest time-respecting paths; temporal reach"
+covers = ["directed", "interval contacts (start < end)", "instantaneous contacts (start = end)",
+          "simultaneous arrival and departure (a wait of zero)", "unreachable pairs",
+          "a cycle that time order cuts into paths"]
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+(time-respecting paths, latency, reachability; `holme2012temporal`); Kempe, Kleinberg and Kumar (2002)
+(`kempe2002connectivity`). No published table gives these values for this contact sequence: the
+contacts are the harness's own (harness/derived/temporal.py), so the values are worked here by hand
+from the definitions and the conventions of harness/manifest/temporal.yaml."""
+method = """The graph is harness/fixtures/cycle7_dir: arcs 0->1, 1->2, ..., 5->6, 6->0, edge e being the
+e-th line of edges.csv (e = 0..6). harness/derived/temporal.py turns edge e into a contact with
+start s_e = (37 e + 11) mod p and end s_e + DURATIONS[e mod 7], with p = max(3, floor(m/3) + 2)
+= max(3, 2 + 2) = 4 for m = 7 and DURATIONS = (0, 1, 0, 2, 3, 0, 1). Since 37 = 1 (mod 4),
+s_e = (e + 3) mod 4:
+
+    contact  arc    start  end
+    c0       0->1   3      3
+    c1       1->2   0      1
+    c2       2->3   1      1
+    c3       3->4   2      4
+    c4       4->5   3      6
+    c5       5->6   0      0
+    c6       6->0   1      2
+
+Conventions of the manifest's default (traversal zero, no waiting limit, non-strict): a walk
+leaves along a contact at its start time and arrives at the same time (traversal zero); the next
+contact of the walk must start no earlier than the arrival (wait >= 0). With traversal = duration
+the walk arrives at the contact's end instead. The observation window runs from the first start
+(0) to the last arrival (3 with traversal zero: the largest start). A matrix is written row by
+row, row = origin, column = destination, 49 numbers; -1000 is the manifest's marker for
+unreachable. The diagonal is the window start (earliest arrival, fastest and shortest give 0)
+or the window end (latest departure gives 3).
+
+Every node has one outgoing contact, so from each origin there is exactly one walk to follow:
+from origin v take v's contact, then keep taking the next node's contact while it starts no
+earlier than the arrival. The walks (traversal zero):
+
+    from 0: c0 at 3 reaches 1; c1 starts at 0 < 3: stop.            reaches {1}
+    from 1: c1 at 0 -> 2, c2 at 1 -> 3, c3 at 2 -> 4, c4 at 3 -> 5;
+            c5 starts at 0 < 3: stop.                               reaches {2, 3, 4, 5}
+    from 2: c2 at 1 -> 3, c3 at 2 -> 4, c4 at 3 -> 5; stop.         reaches {3, 4, 5}
+    from 3: c3 at 2 -> 4, c4 at 3 -> 5; stop.                       reaches {4, 5}
+    from 4: c4 at 3 -> 5; stop.                                     reaches {5}
+    from 5: c5 at 0 -> 6, c6 at 1 -> 0, c0 at 3 -> 1; c1 at 0 < 3.  reaches {6, 0, 1}
+    from 6: c6 at 1 -> 0, c0 at 3 -> 1; stop.                       reaches {0, 1}
+
+Because the walk from each origin is unique, it is at once the earliest-arriving, the
+latest-departing, the fastest and the shortest walk to every node it reaches; the four
+matrices are read off the table above."""
+verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_earliest_arrival"
+derivation = """Arrival time of the walk at each node it reaches (the time printed after the node in
+the walk table); the origin is reached at the window start 0."""
+value = [
+    0, 3, -1000, -1000, -1000, -1000, -1000,
+    -1000, 0, 0, 1, 2, 3, -1000,
+    -1000, -1000, 0, 1, 2, 3, -1000,
+    -1000, -1000, -1000, 0, 2, 3, -1000,
+    -1000, -1000, -1000, -1000, 0, 3, -1000,
+    1, 3, -1000, -1000, -1000, 0, 0,
+    1, 3, -1000, -1000, -1000, -1000, 0,
+]
+[[case.plant]]
+why = "a tool that arrives at the contact's end (traversal = duration) under the default: c3 then arrives at 4, after c4 has started, so 5 is lost from origins 1 to 3"
+value = [
+    0, 3, -1000, -1000, -1000, -1000, -1000,
+    -1000, 0, 1, 1, 4, -1000, -1000,
+    -1000, -1000, 0, 1, 4, -1000, -1000,
+    -1000, -1000, -1000, 0, 4, -1000, -1000,
+    -1000, -1000, -1000, -1000, 0, 6, -1000,
+    2, 3, -1000, -1000, -1000, 0, 0,
+    2, 3, -1000, -1000, -1000, -1000, 0,
+]
+[[case.plant]]
+why = "the origin written as unreachable instead of reached at the window start (row 1, column 1)"
+at = 8
+value = -1000
+[[case.plant]]
+why = "time order ignored from origin 5 (static reachability): 1 -> 2 taken at 0 although 1 is reached at 3"
+at = 37
+value = 3
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_earliest_arrival_duration"
+derivation = """traversal = duration: each contact arrives at its end. From 1: c1 (0, ends 1) -> 2 at 1;
+c2 starts at 1 >= 1 -> 3 at 1; c3 (2, ends 4) -> 4 at 4; c4 starts at 3 < 4: stop. From 2 and
+3 likewise up to 4 at 4. From 4: c4 ends at 6. From 5: c5 -> 6 at 0, c6 (1, ends 2) -> 0 at 2,
+c0 (3, ends 3) -> 1 at 3. From 6: 0 at 2, 1 at 3. From 0: 1 at 3."""
+value = [
+    0, 3, -1000, -1000, -1000, -1000, -1000,
+    -1000, 0, 1, 1, 4, -1000, -1000,
+    -1000, -1000, 0, 1, 4, -1000, -1000,
+    -1000, -1000, -1000, 0, 4, -1000, -1000,
+    -1000, -1000, -1000, -1000, 0, 6, -1000,
+    2, 3, -1000, -1000, -1000, 0, 0,
+    2, 3, -1000, -1000, -1000, -1000, 0,
+]
+[[case.plant]]
+why = "the traversal-zero answer, as a tool that ignores the traversal option gives"
+value = [
+    0, 3, -1000, -1000, -1000, -1000, -1000,
+    -1000, 0, 0, 1, 2, 3, -1000,
+    -1000, -1000, 0, 1, 2, 3, -1000,
+    -1000, -1000, -1000, 0, 2, 3, -1000,
+    -1000, -1000, -1000, -1000, 0, 3, -1000,
+    1, 3, -1000, -1000, -1000, 0, 0,
+    1, 3, -1000, -1000, -1000, -1000, 0,
+]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_latest_departure"
+derivation = """The walk to every node reached from an origin starts with the origin's one contact, so the
+latest departure is that contact's start: 3 from 0, 0 from 1, 1 from 2, 2 from 3, 3 from 4, 0
+from 5, 1 from 6. The origin itself: the window end, 3."""
+value = [
+    3, 3, -1000, -1000, -1000, -1000, -1000,
+    -1000, 3, 0, 0, 0, 0, -1000,
+    -1000, -1000, 3, 1, 1, 1, -1000,
+    -1000, -1000, -1000, 3, 2, 2, -1000,
+    -1000, -1000, -1000, -1000, 3, 3, -1000,
+    0, 0, -1000, -1000, -1000, 3, 0,
+    1, 1, -1000, -1000, -1000, -1000, 3,
+]
+[[case.plant]]
+why = "the departure from the last intermediate node instead of the origin (origin 1 to 5: c4 at 3)"
+at = 12
+value = 3
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_fastest"
+derivation = """Duration = arrival - departure along the unique walk: from 1, departure 0, so the
+arrival times 0, 1, 2, 3 at 2, 3, 4, 5; from 2, departure 1: 0, 1, 2; from 3, departure 2:
+0, 1; from 4: 0; from 5, departure 0: 6 at 0, 0 at 1, 1 at 3; from 6, departure 1: 0 at 0,
+1 at 2; from 0, departure 3: 0. Diagonal 0."""
+value = [
+    0, 0, -1000, -1000, -1000, -1000, -1000,
+    -1000, 0, 0, 1, 2, 3, -1000,
+    -1000, -1000, 0, 0, 1, 2, -1000,
+    -1000, -1000, -1000, 0, 0, 1, -1000,
+    -1000, -1000, -1000, -1000, 0, 0, -1000,
+    1, 3, -1000, -1000, -1000, 0, 0,
+    0, 2, -1000, -1000, -1000, -1000, 0,
+]
+[[case.plant]]
+why = "the arrival time given for the duration (origin 6 to 1: arrival 3, duration 2)"
+at = 43
+value = 3
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_shortest"
+derivation = """Number of contacts on the unique walk: the position of the node in the walk table (1 for
+the first node reached, 2 for the second, ...); diagonal 0."""
+value = [
+    0, 1, -1000, -1000, -1000, -1000, -1000,
+    -1000, 0, 1, 2, 3, 4, -1000,
+    -1000, -1000, 0, 1, 2, 3, -1000,
+    -1000, -1000, -1000, 0, 1, 2, -1000,
+    -1000, -1000, -1000, -1000, 0, 1, -1000,
+    2, 3, -1000, -1000, -1000, 0, 1,
+    1, 2, -1000, -1000, -1000, -1000, 0,
+]
+[[case.plant]]
+why = "the static shortest path, which ignores time (origin 5 to 2: three arcs 5->6->0->1 then 1->2, so 4, where the temporal walk cannot reach 2)"
+at = 37
+value = 4
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_reach_out"
+derivation = """Size of each origin's reach set in the walk table, the origin not counted: 1, 4, 3, 2, 1,
+3, 2."""
+value = [1, 4, 3, 2, 1, 3, 2]
+[[case.plant]]
+why = "the origin counted in its own reach set"
+value = [2, 5, 4, 3, 2, 4, 3]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "temporal_reachability_ratio"
+derivation = """Reachable ordered pairs of distinct nodes over all n (n - 1) = 42 of them:
+(1 + 4 + 3 + 2 + 1 + 3 + 2) / 42 = 16/42 = 8/21."""
+value = "8/21"
+[[case.plant]]
+why = "divided by n^2 = 49 (the diagonal counted as possible pairs)"
+value = "16/49"
+[[case.plant]]
+why = "the reachability of the static graph (a strongly connected cycle: every pair, ratio 1)"
+value = 1
