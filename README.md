@@ -161,7 +161,10 @@ python3 -m runner verify --candidate examples/candidate-networkx --gate --build 
     --sized dist/sized-mid-2026.12.3.tar.zst --out EMPTY_DIR
 python3 scripts/refpack.py sized TAG --tier mid --commit SHA  # a sized asset, rebuilt from its commit
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
-python3 -m runner verify --candidate DIR --write-expect       # write expect/rows.toml
+python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --sized ASSET --write-expect
+                                                              # write expect/rows.toml: the pinned pack's plan
+python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --tree-plan harness
+                                                              # the tree's plan keeps every pinned row
 python3 -m runner verify --candidate DIR --mutate [all|one]   # what the judge cannot see
 ```
 
@@ -173,7 +176,12 @@ tolerance, a dropped value, a load report that loses a node, an edge or its
 degree digest, and the one-sided, partial, waived and undefined rows' faults;
 with an overlay, one more on the first overlay row the run passed; with sized
 rows, one more on the first sized row the run passed)
-and holds the plan to the candidate's `expect/rows.toml`. What the gate is held
+and holds the plan to the candidate's `expect/rows.toml`, the plan of the pinned
+pack (rewritten when the pin moves). The working tree's plan is held to the
+pinned one by `--tree-plan`: a manifest change may add rows, which join
+`rows.toml` at the next pin bump, but may not drop one. The pin moves at each
+reference pack release; rows added since the pin are judged by the gate only
+after that move, and the gate job's summary lists them per fixture until then. What the gate is held
 to (`pin.toml`, `entries.toml`, `overlay.yaml`, `expect/`) is read from a protected copy,
 `--base BASE` (the merge base's copy of the candidate directory); the gate fails,
 naming each file, when the candidate's own copies differ. A change to them goes
