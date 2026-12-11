@@ -18,6 +18,13 @@ corrected) the degree prior with the uniform kind, which is the candidate's.
 A move's change is the entropy of the state after the move minus before,
 each built afresh from the partition.
 
+Fits (manifest/models_fit.yaml, `sbm_fit` entries): the least description
+length over FIT_RUNS seeded runs of minimize_blockmodel_dl, each refined by
+greedy sweeps (fit_length). On the `*_optimum` entries, run only on the
+fixtures their `only_on` lists, this is a second source for the exhaustive
+minimum over every partition: graph-tool's own search and entropy against
+the definition oracle's enumeration and formulas.
+
 Epidemics (manifest/epidemics.yaml, discrete entries): the
 SIState, SISState, SIRState and SIRSState processes from the entry's
 source node, iterate_sync() once per step, the mean share of nodes in each
@@ -124,6 +131,9 @@ def epidemic_curve(e, fx):
 
 def compute(variant, spec, fx):
     e = spec["params"]
+    only = spec["oracles"][ORACLE].get("only_on")
+    if only is not None and fx.name not in only:
+        return None
     if e["fn"] == "epidemic_simulate":
         return epidemic_curve(e, fx)
     if fx.n < 2 or not fx.src:

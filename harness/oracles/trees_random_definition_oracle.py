@@ -69,7 +69,15 @@ def laplacian_pinv(fx, w):
             lap[b, b] += x
             lap[a, b] -= x
             lap[b, a] -= x
-    return np.linalg.pinv(lap)
+    # The pseudo-inverse of the Laplacian of a connected network, as
+    # (L + J/n)^-1 - J/n (J all ones): exact in exact arithmetic and well
+    # conditioned. np.linalg.pinv(lap) with its default cutoff kept the zero
+    # singular value of karate and les_miserables (computed near 1e-13) and
+    # returned entries near 1e12, so effective resistances to about 12 bits
+    # (0.193115... against the exact 0.1930645... = 134716385323/697779101291
+    # on karate's first edge).
+    j = np.full((n, n), 1.0 / n)
+    return np.linalg.inv(lap + j) - j
 
 
 def transfer_current(fx, w):

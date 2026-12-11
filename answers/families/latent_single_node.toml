@@ -1,0 +1,73 @@
+# Known answers: the latent space model's log-likelihood, its gradient and a move's change on a
+# network of one node, which has no pair of nodes (latentnet needs three nodes).
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "latent_single_node"
+title = "Latent space log-likelihood, gradient and move delta on one node"
+area = "latent_space"
+measure = "latent_loglik ([l, dl/dalpha, dl/dz]) and latent_move_delta ([change of l, dl/dz after the move])"
+covers = ["dimensions 1, 2 and 3", "the case-control estimator over all pairs", "a move of node 0"]
+source = """Hoff, Raftery and Handcock (2002), Latent space approaches to social network analysis,
+JASA 97: l = sum over pairs i != j (i < j undirected) of y_ij eta_ij - ln(1 + exp(eta_ij)), eta_ij
+= alpha - |z_i - z_j|. No published worked example covers one node; the values are worked here."""
+method = """One node has no pair i != j: every sum over pairs is empty, so l = 0, dl/dalpha = 0 and
+each coordinate of dl/dz_0 = 0, whatever alpha and the position; moving the node leaves l = 0, a
+change of 0, and the gradient after the move is 0 again."""
+verified_by = ["worked by hand; compared with the definition oracle (latentnet needs three nodes)"]
+signed_by = []
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "latent_loglik_d1"
+derivation = """Log-likelihood in 1 dimension, alpha = 3/2. One node: no pair, every sum is empty (method): l = 0, dl/dalpha = 0 and a gradient of 0 in each coordinate."""
+value = ["0", "0", "0"]
+[[case.plant]]
+why = "the node's pair with itself counted (distance 0, eta = alpha = 3/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+value = ["-ln(1 + exp(3/2))", "-1/(1 + exp(-(3/2)))", "0"]
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "latent_loglik_d2"
+derivation = """Log-likelihood in 2 dimensions, alpha = 1/2. One node: no pair, every sum is empty (method): l = 0, dl/dalpha = 0 and a gradient of 0 in each coordinate."""
+value = ["0", "0", "0", "0"]
+[[case.plant]]
+why = "the node's pair with itself counted (distance 0, eta = alpha = 1/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+value = ["-ln(1 + exp(1/2))", "-1/(1 + exp(-(1/2)))", "0", "0"]
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "latent_loglik_d3"
+derivation = """Log-likelihood in 3 dimensions, alpha = -2/5. One node: no pair, every sum is empty (method): l = 0, dl/dalpha = 0 and a gradient of 0 in each coordinate."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the node's pair with itself counted (distance 0, eta = alpha = -2/5, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+value = ["-ln(1 + exp(-2/5))", "-1/(1 + exp(-(-2/5)))", "0", "0", "0"]
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "latent_loglik_case_control_all"
+derivation = """Log-likelihood in 2 dimensions, alpha = 1/2. One node: no pair, every sum is empty (method): l = 0, dl/dalpha = 0 and a gradient of 0 in each coordinate."""
+value = ["0", "0", "0", "0"]
+[[case.plant]]
+why = "the node's pair with itself counted (distance 0, eta = alpha = 1/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+value = ["-ln(1 + exp(1/2))", "-1/(1 + exp(-(1/2)))", "0", "0"]
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "latent_move_delta_d2"
+derivation = """Move of node 0 in 2 dimensions, alpha = 1/2. One node: no pair, every sum is empty (method): change 0 and a gradient of 0 in each coordinate."""
+value = ["0", "0", "0"]
+[[case.plant]]
+why = "the node's pair with itself counted (eta = alpha, distance 0), and l after the move reported for its change"
+value = ["-ln(1 + exp(1/2))", "0", "0"]
