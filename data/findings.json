@@ -1414,5 +1414,33 @@
   "references": [
    "brandes2005centrality"
   ]
+ },
+ {
+  "id": "F098",
+  "tool": "ergm",
+  "version": "4.12.0",
+  "measure": "cat_degcrossprod",
+  "kind": "convention",
+  "status": "observed",
+  "title": "degcrossprod is half the mean over ties of the product of the end degrees",
+  "reproduction": null,
+  "observed": "summary(nw ~ degcrossprod) is 12.5 on the complete graph on six nodes, where every tie joins two nodes of degree 5; 0 on one node with no ties",
+  "expected": "25, the mean over ties of d(i) d(j); undefined (0/0) without ties",
+  "evidence": "Measured on the 18 undirected fixtures with ties: ergm's value equals exactly half the mean over ties of d(i) d(j) on every one (ratio 0.5 within 3e-16), counted directly from the fixture's ties. Whether the half is the documented definition was not checked; the tool was used as a black box.",
+  "references": []
+ },
+ {
+  "id": "F099",
+  "tool": "ergm",
+  "version": "4.12.0",
+  "measure": "cat_tripercent",
+  "kind": "defect",
+  "status": "observed",
+  "title": "tripercent is accurate to about 5e-8 relative",
+  "reproduction": null,
+  "observed": "summary(nw ~ tripercent(\"mod3\")) on karate is 7.8947365283966064; with diff = TRUE the levels give 5.882352963089943, 0, 11.764705926179886",
+  "expected": "150/19 = 7.894736842105263 (3 triangles inside levels over 41 - 3 = 38 connected triples there: 100 t / (two-paths - 2 t)); 100/17 = 5.882352941176471 and 200/17 = 11.764705882352942",
+  "evidence": "Counted from the fixture's ties for the 19 undirected fixtures: 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 fixtures and within 4.5e-8 relative on the other five (gnp_und_dense, karate, les_miserables, multi_loops_und, weighted_und), an error of the size of single-precision rounding. The tool was used as a black box and the cause is unknown.",
+  "references": []
  }
 ]

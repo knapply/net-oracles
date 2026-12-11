@@ -88,6 +88,10 @@ sbm_fit_optimum:
       call: "the least description length over every partition of the nodes (restricted growth strings), formulas of sbm_definition_oracle.py"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Exhaustive search over all partitions is feasible only for 2 to 8 nodes; the other fixtures have a graph-tool comparison (sbm_fit_vs_graphtool) and the property checks.
+    graphtool:
+      call: 'the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = False)), each refined by greedy mcmc_sweep under the same entropy (graphtool_oracle.py): graph-tool''s own search and entropy, a second source for the exhaustive minimum on these small networks'
+      only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
+      undefined_reason: as for the definition (the larger networks are compared one-sidedly in sbm_fit_vs_graphtool)
 
 
 sbm_fit_dc_optimum:
@@ -99,6 +103,10 @@ sbm_fit_dc_optimum:
       call: "the least description length over every partition of the nodes (restricted growth strings), formulas of sbm_definition_oracle.py"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Exhaustive search over all partitions is feasible only for 2 to 8 nodes; the other fixtures have a graph-tool comparison (sbm_fit_vs_graphtool) and the property checks.
+    graphtool:
+      call: 'the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = True)), each refined by greedy mcmc_sweep under the same entropy (graphtool_oracle.py): graph-tool''s own search and entropy, a second source for the exhaustive minimum on these small networks'
+      only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
+      undefined_reason: as for the definition (the larger networks are compared one-sidedly in sbm_fit_dc_vs_graphtool)
 
 
 sbm_fit_vs_graphtool:

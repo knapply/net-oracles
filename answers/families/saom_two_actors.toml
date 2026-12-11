@@ -1,0 +1,35 @@
+# Known answers: the stochastic actor-oriented model with the outdegree effect only, on two actors
+# (RSiena needs three), where each actor's one possible tie is a two-state Markov chain.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "saom_two_actors"
+title = "SAOM expected ties and changes on two actors, outdegree effect only"
+area = "ergm"
+measure = "saom_sim_mean: [expected ties at the end of the period, expected number of changed ties]"
+covers = ["a tie present at the start and a tie absent at the start", "outdegree parameter -1, rate 3, period 1"]
+source = """Snijders (2001), The statistical evaluation of social network dynamics, Sociological
+Methodology 31: each actor gets opportunities at rate lambda and then changes one tie or none, with
+probabilities proportional to exp(beta x outdegree after the choice) (multinomial logit over the
+options). No published worked example uses two actors; the values are worked here."""
+method = """With two actors each actor has one possible tie and two options per opportunity: keep the
+state or toggle the tie. With beta = -1, from no tie the add has probability e^-1 / (1 + e^-1) =
+1 / (1 + e) = p; from a tie the removal has probability 1 / (1 + e^-1) = 1 - p. At rate lambda = 3
+the tie is a two-state chain with rates 3p (add) and 3(1 - p) (remove), total 3, so P(tie at t = 1)
+= p + (s - p) e^-3 for start state s. The fixture `pair` has the arc 0 -> 1 and not 1 -> 0."""
+verified_by = ["worked by hand from the chain; compared with the definition oracle's matrix exponential"]
+signed_by = []
+
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "saom_sim_density"
+derivation = """Actor 0 starts with its tie: P(tie) = p + (1 - p) e^-3; actor 1 without: P(tie) = p (1 - e^-3), p = 1/(1 + e). Expected ties: their sum. Changed ties: actor 0's tie lost, 1 - p - (1 - p) e^-3 = (1 - p)(1 - e^-3), plus actor 1's tie gained, p (1 - e^-3)."""
+value = ["1/(1 + exp(1)) + (1 - 1/(1 + exp(1)))*exp(-3) + 1/(1 + exp(1))*(1 - exp(-3))", "(1 - 1/(1 + exp(1)))*(1 - exp(-3)) + 1/(1 + exp(1))*(1 - exp(-3))"]
+[[case.plant]]
+why = "every opportunity counted as a change (rate 3 x period 1 x 2 actors = 6 changes)"
+value = ["1/(1 + exp(1)) + (1 - 1/(1 + exp(1)))*exp(-3) + 1/(1 + exp(1))*(1 - exp(-3))", "6"]
+[[case.plant]]
+why = "the option to change nothing left out (every opportunity toggles the tie: rates 3 both ways)"
+value = ["1/2 + 1/2*exp(-6) + 1/2*(1 - exp(-6))", "1/2*(1 - exp(-6)) + 1/2*(1 - exp(-6))"]
