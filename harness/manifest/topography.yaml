@@ -453,6 +453,10 @@ closeness_ucinet:
   oracles:
     definition:
       call: "(n - 1) / sum of distances, unreachable distances set to the largest observed distance plus 1"
+    sna:
+      call: "(n - 1) / rowSums(d), d = sna::geodist(m)$gdist with unreachable distances set to the largest finite one plus 1 (r_topography.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node.
 
 closeness_ucinet_in:
   params: {fn: closeness, mode: in, normalized: true, unreachable: max_plus_one, simple: true}
@@ -461,6 +465,10 @@ closeness_ucinet_in:
   oracles:
     definition:
       call: "as closeness_ucinet, on distances from other nodes"
+    sna:
+      call: "(n - 1) / rowSums(d), d = sna::geodist(m)$gdist on the transpose with unreachable distances set to the largest finite one plus 1 (r_topography.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node.
 
 closeness_weighted:
   params: {fn: closeness, mode: out, weighted: true, normalized: true, unreachable: ignore}
