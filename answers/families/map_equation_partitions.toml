@@ -1,0 +1,107 @@
+# Known answers: the two-level map equation of fixed partitions of four small graphs.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "map_equation_partitions"
+title = "Two-level map equation of the partition floor(3 v / n) on four small graphs"
+area = "communities"
+measure = "map equation codelength of a given partition (map_equation)"
+covers = ["undirected", "directed (teleportation tau = 0.15)", "an isolated node (visit rate 0)",
+          "a module with no exit flow", "unequal visit rates (star)"]
+source = """Rosvall and Bergstrom (2008), Maps of random walks on complex networks reveal community
+structure, PNAS 105(4) (`rosvall2008maps`), equation (3) and its supporting information for the
+directed exit flow with teleportation; Rosvall, Axelsson and Bergstrom (2009), The map equation,
+EPJ Special Topics 178 (`rosvall2009map`), equation (4), the expanded form used below. The papers
+work other example networks; these four graphs are worked here from the formula."""
+method = """The partition is the manifest's: node v of n goes to module floor(3 v / n). Codelength in bits:
+
+    L = q H(Q) + sum_i p_i H(P_i)
+
+with q_i the exit flow of module i, q = sum_i q_i, p_i = q_i + sum_{a in i} p_a the flow of
+module i's codebook, and H the entropy in bits of the normalized rates. Expanded
+(Rosvall, Axelsson and Bergstrom 2009, eq. 4):
+
+    L = q log2 q - 2 sum_i q_i log2 q_i - sum_a p_a log2 p_a + sum_i p_i log2 p_i.
+
+Undirected graphs: the visit rate of node a is p_a = d_a / 2m and the exit flow of a module is
+the number of edges leaving it over 2m (no teleportation). Directed graphs: p_a is the PageRank
+of a with teleportation tau = 0.15, and q_i = tau (n - n_i)/n sum_{a in i} p_a + (1 - tau)
+sum_{a in i, b not in i} p_a / outdeg_a (teleportation recorded, as in the 2008 supporting
+information). A rate of 0 contributes 0 (0 log 0 = 0). Values are written as closed forms and
+evaluated by the checker."""
+verified_by = ["worked by hand from the formula; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "map_equation"
+derivation = """Edges 0-1, 1-2, 2-0, 3-4, 4-5, 5-3; node 6 isolated; m = 6, 2m = 12. Modules floor(3v/7):
+A = {0, 1, 2}, B = {3, 4}, C = {5, 6}. Visit rates 2/12 = 1/6 for nodes 0 to 5, 0 for node 6.
+Exit flows: A has no leaving edge, q_A = 0; B: edges 4-5 and 5-3 leave, q_B = 2/12 = 1/6; C: the
+same two edges, q_C = 1/6; q = 1/3. Index codebook: q H(1/2, 1/2) = 1/3. Module A: p_A = 1/2, rates
+(0, 1/6, 1/6, 1/6) / (1/2): H = log2 3, term (1/2) log2 3. Module B: p_B = 1/6 + 2/6 = 1/2, rates
+(1/3, 1/3, 1/3): term (1/2) log2 3. Module C: p_C = 1/6 + 1/6 + 0 = 1/3, rates (1/2, 1/2, 0): term
+1/3. L = 1/3 + log2 3 + 1/3 = 2/3 + log2 3 = 2.25162916738782..."""
+value = "2/3 + log2(3)"
+[[case.plant]]
+why = "nats instead of bits"
+value = "(2/3)*ln(2) + ln(3)"
+[[case.plant]]
+why = "module codebooks without the exit code word (p_i = sum of the visit rates only)"
+value = "2/3 + log2(3)/2"
+[[case.plant]]
+why = "the one-module codelength (the entropy of the visit rates), as if the partition were ignored"
+value = "log2(6)"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "map_equation"
+derivation = """Hub 0, leaves 1 to 7; m = 7, 2m = 14; p_0 = 7/14 = 1/2, each leaf 1/14. Modules floor(3v/8):
+A = {0, 1, 2}, B = {3, 4, 5}, C = {6, 7}. Exit flows: A loses the five edges to leaves 3 to 7,
+q_A = 5/14; B: three edges, 3/14; C: two, 2/14 = 1/7; q = 10/14 = 5/7. Codebook flows
+p_A = 5/14 + 7/14 + 2/14 = 1, p_B = 3/14 + 3/14 = 3/7, p_C = 2/14 + 2/14 = 2/7. Expanded form:
+L = (5/7) log2 (5/7) - 2 [(5/14) log2 (5/14) + (3/14) log2 (3/14) + (1/7) log2 (1/7)]
+    - [(1/2) log2 (1/2) + 7 (1/14) log2 (1/14)] + 1 log2 1 + (3/7) log2 (3/7) + (2/7) log2 (2/7)
+  = 3.83224888960023..."""
+value = "(5/7)*log2(5/7) - 2*((5/14)*log2(5/14) + (3/14)*log2(3/14) + (1/7)*log2(1/7)) - ((1/2)*log2(1/2) + (1/2)*log2(1/14)) + (3/7)*log2(3/7) + (2/7)*log2(2/7)"
+[[case.plant]]
+why = "the one-module codelength 1/2 + (1/2) log2 14"
+value = "1/2 + log2(14)/2"
+[[case.plant]]
+why = "module codebooks without the exit code word: p_i = 9/14, 3/14, 1/7 and the index term q H(Q) alone"
+value = "(5/7)*log2(5/7) - ((5/14)*log2(5/14) + (3/14)*log2(3/14) + (1/7)*log2(1/7)) - ((1/2)*log2(1/2) + (1/2)*log2(1/14)) + (9/14)*log2(9/14) + (3/14)*log2(3/14) + (1/7)*log2(1/7)"
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "map_equation"
+derivation = """Path 0 - 1 - ... - 9; m = 9, 2m = 18; end nodes 1/18, inner nodes 2/18. Modules floor(3v/10):
+A = {0, 1, 2, 3}, B = {4, 5, 6}, C = {7, 8, 9}. Exit flows: A: edge 3-4, 1/18; B: edges 3-4 and
+6-7, 2/18; C: edge 6-7, 1/18; q = 4/18 = 2/9, H(1/4, 1/2, 1/4) = 3/2, index term 1/3.
+A: p_A = 1/18 + 7/18 = 8/18, rates (1, 1, 2, 2, 2)/8: H = 2 (1/8)(3) + 3 (1/4)(2) = 9/4, term
+(8/18)(9/4) = 1.
+B: p_B = 2/18 + 6/18 = 8/18, rates (2, 2, 2, 2)/8: H = 2, term 8/9.
+C: p_C = 1/18 + 5/18 = 6/18, rates (1, 2, 2, 1)/6: H = 1/3 + log2 3, term 1/9 + (1/3) log2 3.
+L = 1/3 + 1 + 8/9 + 1/9 + (1/3) log2 3 = 7/3 + (1/3) log2 3 = 2.86165416690705..."""
+value = "7/3 + log2(3)/3"
+[[case.plant]]
+why = "nats instead of bits"
+value = "(7/3 + log2(3)/3)*ln(2)"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "map_equation"
+derivation = """Directed cycle v -> v+1 mod 7: every node has in- and out-degree 1, so the PageRank is
+uniform for any tau, p_a = 1/7. Modules floor(3v/7): A = {0, 1, 2}, B = {3, 4}, C = {5, 6};
+each module is left by one arc (2 -> 3, 4 -> 5, 6 -> 0). Exit flows with tau = 3/20:
+q_A = (3/20)(4/7)(3/7) + (17/20)(1/7) = 36/980 + 119/980 = 155/980,
+q_B = q_C = (3/20)(5/7)(2/7) + (17/20)(1/7) = 30/980 + 119/980 = 149/980; q = 453/980.
+Codebook flows: p_A = 155/980 + 420/980 = 575/980, p_B = p_C = 149/980 + 280/980 = 429/980.
+L = q log2 q - 2 sum q_i log2 q_i + log2 7 + sum p_i log2 p_i = 3.29224272013497..."""
+value = "(453/980)*log2(453/980) - 2*((155/980)*log2(155/980) + 2*(149/980)*log2(149/980)) + log2(7) + (575/980)*log2(575/980) + 2*(429/980)*log2(429/980)"
+[[case.plant]]
+why = "teleportation left out of the exit flows (unrecorded teleportation): q_i = 1/7 for each module"
+value = "(3/7)*log2(3/7) - 6*(1/7)*log2(1/7) + log2(7) + (4/7)*log2(4/7) + 2*(3/7)*log2(3/7)"

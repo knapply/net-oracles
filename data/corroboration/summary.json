@@ -1,0 +1,1011 @@
+{
+ "schema": 1,
+ "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
+ "counts": {
+  "uncorroborated_entries": 376,
+  "no_reference_entries": 39,
+  "uncorroborated_rows": 9338
+ },
+ "pin": {
+  "uncorroborated_entries": 376,
+  "no_reference_entries": 39,
+  "uncorroborated_rows": 9338
+ },
+ "entries": {
+  "corroborated": 624,
+  "no-reference": 39,
+  "partial": 457,
+  "uncorroborated": 376
+ },
+ "rows": {
+  "corroborated": 19369,
+  "single": 8451,
+  "split": 887,
+  "unchecked": 4355
+ },
+ "vectors": {
+  "value": 58017,
+  "uncorroborated": 10238,
+  "uncorroborated_by_oracle": {
+   "definition": 6084,
+   "networkx": 3500,
+   "igraph": 150,
+   "sna": 149,
+   "ergm": 106,
+   "remstats": 58,
+   "scipy": 51,
+   "pyigraph": 27,
+   "rustworkx": 21,
+   "gephi": 19,
+   "nauty": 18,
+   "networkit": 13,
+   "boost": 10,
+   "s2": 10,
+   "rsiena": 6,
+   "stats": 6,
+   "keyplayer": 5,
+   "sf": 5
+  }
+ },
+ "areas": {
+  "approx_centrality": {
+   "corroborated": 3,
+   "no-reference": 2,
+   "partial": 2,
+   "uncorroborated": 3
+  },
+  "approximation": {
+   "no-reference": 2,
+   "uncorroborated": 17
+  },
+  "assortativity": {
+   "corroborated": 13,
+   "partial": 14
+  },
+  "automorphisms": {
+   "corroborated": 16
+  },
+  "backbone": {
+   "corroborated": 4,
+   "partial": 2,
+   "uncorroborated": 1
+  },
+  "bipartite_nx": {
+   "corroborated": 14,
+   "partial": 5,
+   "uncorroborated": 2
+  },
+  "blockmodels": {
+   "no-reference": 4,
+   "partial": 3
+  },
+  "bmatching": {
+   "no-reference": 2,
+   "uncorroborated": 4
+  },
+  "centrality_extra": {
+   "corroborated": 26,
+   "partial": 20,
+   "uncorroborated": 15
+  },
+  "combinatorial": {
+   "corroborated": 3,
+   "uncorroborated": 2
+  },
+  "communities": {
+   "corroborated": 7,
+   "no-reference": 5,
+   "partial": 10,
+   "uncorroborated": 29
+  },
+  "community_nx": {
+   "corroborated": 8,
+   "no-reference": 1,
+   "partial": 2,
+   "uncorroborated": 9
+  },
+  "connectivity": {
+   "corroborated": 3,
+   "partial": 15,
+   "uncorroborated": 6
+  },
+  "construct": {
+   "corroborated": 20,
+   "partial": 1,
+   "uncorroborated": 1
+  },
+  "core": {
+   "corroborated": 9,
+   "partial": 1
+  },
+  "cores": {
+   "corroborated": 1,
+   "partial": 12
+  },
+  "css": {
+   "partial": 7,
+   "uncorroborated": 1
+  },
+  "cut_measures": {
+   "corroborated": 3
+  },
+  "cycle_ratio": {
+   "partial": 4,
+   "uncorroborated": 4
+  },
+  "cycles": {
+   "corroborated": 1,
+   "partial": 8,
+   "uncorroborated": 4
+  },
+  "descriptive": {
+   "corroborated": 35,
+   "partial": 6
+  },
+  "descriptive_more": {
+   "corroborated": 13,
+   "partial": 15,
+   "uncorroborated": 2
+  },
+  "distance_measures": {
+   "corroborated": 13,
+   "partial": 10,
+   "uncorroborated": 2
+  },
+  "eigenvectors": {
+   "corroborated": 1,
+   "partial": 4,
+   "uncorroborated": 7
+  },
+  "epidemics": {
+   "corroborated": 5,
+   "partial": 1,
+   "uncorroborated": 3
+  },
+  "ergm": {
+   "corroborated": 3,
+   "no-reference": 3,
+   "partial": 21,
+   "uncorroborated": 12
+  },
+  "flow": {
+   "partial": 9,
+   "uncorroborated": 3
+  },
+  "generators_ext": {
+   "corroborated": 18,
+   "uncorroborated": 10
+  },
+  "graph_matrices": {
+   "corroborated": 14,
+   "partial": 5
+  },
+  "graph_theory": {
+   "corroborated": 15,
+   "no-reference": 4,
+   "partial": 4,
+   "uncorroborated": 16
+  },
+  "groups": {
+   "corroborated": 6,
+   "no-reference": 5,
+   "partial": 12,
+   "uncorroborated": 13
+  },
+  "implicit": {
+   "corroborated": 11,
+   "uncorroborated": 2
+  },
+  "inference": {
+   "corroborated": 2,
+   "no-reference": 1,
+   "partial": 8,
+   "uncorroborated": 6
+  },
+  "io_formats": {
+   "corroborated": 23,
+   "uncorroborated": 3
+  },
+  "isomorphism": {
+   "corroborated": 19,
+   "partial": 2
+  },
+  "latent_space": {
+   "partial": 5
+  },
+  "layout": {
+   "corroborated": 4,
+   "no-reference": 2,
+   "uncorroborated": 5
+  },
+  "linkpred": {
+   "partial": 22
+  },
+  "matching": {
+   "corroborated": 8,
+   "partial": 8,
+   "uncorroborated": 2
+  },
+  "models_fit": {
+   "no-reference": 2,
+   "uncorroborated": 16
+  },
+  "motifs_directed4": {
+   "corroborated": 1
+  },
+  "nx_order": {
+   "corroborated": 8,
+   "uncorroborated": 8
+  },
+  "nx_power": {
+   "corroborated": 7,
+   "partial": 2
+  },
+  "nx_shims": {
+   "corroborated": 10,
+   "partial": 12,
+   "uncorroborated": 38
+  },
+  "orderings": {
+   "corroborated": 2,
+   "uncorroborated": 3
+  },
+  "paths": {
+   "corroborated": 31,
+   "partial": 2,
+   "uncorroborated": 1
+  },
+  "planarity": {
+   "corroborated": 7,
+   "uncorroborated": 3
+  },
+  "positions": {
+   "corroborated": 5,
+   "partial": 5,
+   "uncorroborated": 2
+  },
+  "random_walks": {
+   "corroborated": 2,
+   "partial": 2,
+   "uncorroborated": 4
+  },
+  "rem": {
+   "partial": 35,
+   "uncorroborated": 16
+  },
+  "resilience": {
+   "corroborated": 6,
+   "partial": 16,
+   "uncorroborated": 5
+  },
+  "rewiring": {
+   "corroborated": 3,
+   "partial": 3,
+   "uncorroborated": 3
+  },
+  "roles": {
+   "corroborated": 16,
+   "partial": 19,
+   "uncorroborated": 6
+  },
+  "sbm": {
+   "partial": 12
+  },
+  "signed": {
+   "partial": 4
+  },
+  "similarity": {
+   "corroborated": 15,
+   "partial": 3
+  },
+  "spatial": {
+   "corroborated": 10,
+   "partial": 31
+  },
+  "spectral": {
+   "corroborated": 33,
+   "partial": 17,
+   "uncorroborated": 3
+  },
+  "spectral_matrices": {
+   "corroborated": 12,
+   "partial": 3,
+   "uncorroborated": 6
+  },
+  "steiner": {
+   "no-reference": 4,
+   "uncorroborated": 4
+  },
+  "structure_nx": {
+   "corroborated": 16,
+   "partial": 3,
+   "uncorroborated": 13
+  },
+  "subgroups": {
+   "corroborated": 12,
+   "partial": 3
+  },
+  "temporal": {
+   "corroborated": 2,
+   "partial": 7,
+   "uncorroborated": 33
+  },
+  "topography": {
+   "corroborated": 33,
+   "partial": 3,
+   "uncorroborated": 6
+  },
+  "traversal": {
+   "corroborated": 7,
+   "partial": 12
+  },
+  "traversal_b": {
+   "corroborated": 15,
+   "partial": 13
+  },
+  "trees": {
+   "corroborated": 10,
+   "no-reference": 1,
+   "partial": 10,
+   "uncorroborated": 9
+  },
+  "trees_random": {
+   "no-reference": 1,
+   "partial": 2,
+   "uncorroborated": 6
+  },
+  "twomode": {
+   "corroborated": 37,
+   "uncorroborated": 3
+  },
+  "walks": {
+   "uncorroborated": 3
+  },
+  "worlds": {
+   "corroborated": 3,
+   "uncorroborated": 1
+  }
+ },
+ "lanes": {
+  "N11a": 91,
+  "N11b": 146,
+  "N11c": 225,
+  "N11d": 410
+ },
+ "families": [
+  {
+   "id": "ergm_directed_terms",
+   "measure": "ergm summary statistics (ergm_terms_stats_directed: the first statistics of its term list)",
+   "cases": 2,
+   "path": "answers/families/ergm_directed_terms.toml",
+   "graphs": [
+    "complete5_dir",
+    "cycle7_dir"
+   ],
+   "verified_by": [
+    "worked by hand from the term definitions; compared with the ergm package's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "map_equation_partitions",
+   "measure": "map equation codelength of a given partition (map_equation)",
+   "cases": 4,
+   "path": "answers/families/map_equation_partitions.toml",
+   "graphs": [
+    "cycle7_dir",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the formula; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "temporal_contacts",
+   "measure": "earliest arrival, latest departure, fastest and shortest time-respecting paths; temporal reach",
+   "cases": 7,
+   "path": "answers/families/temporal_contacts.toml",
+   "graphs": [
+    "cycle7_dir"
+   ],
+   "verified_by": [
+    "worked by hand from the contact table; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  }
+ ],
+ "checks": [
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "outcome": "agree_in_part",
+   "positions": 44,
+   "of": 176
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "outcome": "agree_in_part",
+   "positions": 49,
+   "of": 184
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "cycle7_dir",
+   "entry": "map_equation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "path10",
+   "entry": "map_equation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "star8",
+   "entry": "map_equation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  }
+ ],
+ "plants": [
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "m2star with the two-paths i -> j -> i of the mutual dyads kept (sum in * out)"
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "mutual counted per ordered pair instead of per dyad"
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwidegree(0.5) without the factor e^a"
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named4",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "mutual(by mod3) counting a dyad inside a level once instead of at both ends (level 0: 7)"
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "meandeg with the undirected formula 2 m / n"
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "density over the C(n, 2) unordered pairs, an undirected denominator"
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "ergm",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwidegree(0.5) without the factor e^a (the other scaling in the literature): 7 e^-0.5"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "cycle7_dir",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "cycle7_dir",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "cycle7_dir",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "teleportation left out of the exit flows (unrecorded teleportation): q_i = 1/7 for each module"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a tool that arrives at the contact's end (traversal = duration) under the default: c3 then arrives at 4, after c4 has started, so 5 is lost from origins 1 to 3"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the origin written as unreachable instead of reached at the window start (row 1, column 1)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "definition",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "time order ignored from origin 5 (static reachability): 1 -> 2 taken at 0 although 1 is reached at 3"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the traversal-zero answer, as a tool that ignores the traversal option gives"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arrival time given for the duration (origin 6 to 1: arrival 3, duration 2)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the departure from the last intermediate node instead of the origin (origin 1 to 5: c4 at 3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the origin counted in its own reach set"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "divided by n^2 = 49 (the diagonal counted as possible pairs)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the reachability of the static graph (a strongly connected cycle: every pair, ratio 1)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the static shortest path, which ignores time (origin 5 to 2: three arcs 5->6->0->1 then 1->2, so 4, where the temporal walk cannot reach 2)"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "path10",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "path10",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "path10",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nats instead of bits"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "star8",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "star8",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "star8",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the one-module codelength 1/2 + (1/2) log2 14"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "star8",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "module codebooks without the exit code word: p_i = 9/14, 3/14, 1/7 and the index term q H(Q) alone"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nats instead of bits"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "module codebooks without the exit code word (p_i = sum of the visit rates only)"
+  },
+  {
+   "family": "map_equation_partitions",
+   "fixture": "two_triangles_isolate",
+   "entry": "map_equation",
+   "against": "definition",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the one-module codelength (the entropy of the visit rates), as if the partition were ignored"
+  }
+ ],
+ "tables": {
+  "rows.csv": {
+   "sha256": "e227ea86665039eb2db69b339d85b169097043375c20e41735a3d79aceefa165",
+   "lines": 33062
+  }
+ }
+}
