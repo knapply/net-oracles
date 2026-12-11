@@ -202,7 +202,12 @@ gt_match_path_growing:
   oracles:
     definition:
       call: "path growing from the lowest-numbered unused node taking the heaviest free edge (ties by input position), edges alternating between two matchings, the heavier kept (Drake and Hougardy)"
-      note: no tool implements the algorithm, so the stated procedure is the definition
+      note: >-
+        JGraphT's PathGrowingWeightedMatching (no heuristics) implements the
+        algorithm but grows its paths from other nodes and keeps the other
+        matching when the two weigh the same: run on the fixtures it differs
+        on 19 of 28, distinct weights included, so the procedure does not fix
+        one result and the stated procedure is the definition.
 
 gt_match_valid:
   params: {fn: gt_match_valid}

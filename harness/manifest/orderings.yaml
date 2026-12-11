@@ -25,6 +25,12 @@ ord_degeneracy_order:
   oracles:
     definition:
       call: "repeatedly remove the node of least remaining degree, ties to the smallest id (orderings_definition_oracle.py)"
+      note: >-
+        Other tools order differently: JGraphT's DegeneracyOrderingIterator
+        differs on 21 of 28 fixtures, and on 18 of them it does not always
+        remove a node of least remaining degree (each node still has at most
+        the degeneracy of later neighbours), so the stated rule is the
+        definition.
 
 ord_degeneracy_width:
   params: {fn: vertex_orderings, kind: degeneracy, stat: width}
@@ -43,6 +49,11 @@ ord_mcs_order:
   oracles:
     definition:
       call: "repeatedly visit the unvisited node with the most visited neighbours, ties to the smallest id"
+      note: >-
+        The order depends on how ties are broken: JGraphT's
+        MaximumCardinalityIterator gives a different valid order (each node
+        has the most visited neighbours when visited) on 19 of 28 fixtures,
+        so the stated tie rule is the definition.
 
 ord_mcs_width:
   params: {fn: vertex_orderings, kind: max-cardinality, stat: width}
@@ -51,6 +62,10 @@ ord_mcs_width:
   oracles:
     definition:
       call: "the largest number of visited neighbours at a visit of the definition order"
+      note: >-
+        The width depends on the tie rule too: JGraphT's
+        MaximumCardinalityIterator order gives 3 on florentine (2 here) and
+        differs on 7 of 28 fixtures.
 
 ord_mcs_chordal:
   params: {fn: vertex_orderings, kind: max-cardinality, stat: chordal}
