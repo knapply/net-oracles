@@ -383,6 +383,13 @@ cx_ecfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+    definition:
+      call: "as cx_ecfb_subset: half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        Compared where NetworkX defines the measure (connected simple
+        graphs), the scope of this NetworkX-convention entry.
 
 cx_cfb_approx:
   params: {fn: cx_current_flow_approx, seed: 1, epsilon: 0.5}
@@ -949,3 +956,11 @@ cx_ecfb_subset:
   oracles:
     definition:
       call: "half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
+    networkx:
+      call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        NetworkX defines these measures for connected simple graphs and
+        raises an error otherwise; on a single node it divides by
+        (n - 1)(n - 2) = 0.
