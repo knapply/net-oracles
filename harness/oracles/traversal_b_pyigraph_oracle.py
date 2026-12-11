@@ -4,7 +4,8 @@
 cut entries of the traversal_b area: the maximum flow value between 0 and
 n - 1, the numbers of edge- and node-disjoint paths between them (Menger
 1927, as maximum flows of unit capacity), and the global minimum cut weight
-(Stoer and Wagner 1997). igraph is run as a black box.
+(Stoer and Wagner 1997), and the total length of a minimum cycle basis of
+an unweighted graph. igraph is run as a black box.
 
 The graphs are those the area's NetworkX oracle reads: parallel edges merged
 with the weight of the last one, an undirected edge an arc each way. Disjoint
@@ -82,6 +83,10 @@ def compute(e, fx):
         if n < 2 or not g.is_connected():
             return NONE   # NetworkX's stoer_wagner refuses these
         return [float(g.mincut_value(capacity=[pairs[p] for p in edges]))]
+    if fn == "gb_mcb_weight":
+        # Unweighted only (manifest): the total length of a minimum cycle basis.
+        g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)))
+        return [float(sum(len(c) for c in g.minimum_cycle_basis()))]
     return None
 
 

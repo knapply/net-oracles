@@ -219,6 +219,10 @@ gb_mcb_weight:
       call: "total weight of nx.minimum_cycle_basis(G, weight)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX's minimum_cycle_basis rejects multigraphs.
+    pyigraph:
+      call: "total length of g.minimum_cycle_basis() on the multigraph (traversal_b_pyigraph_oracle.py)"
+      undefined_when: [weighted, multi_edges]
+      undefined_reason: igraph's minimum cycle basis counts edges and ignores weights; NetworkX refuses parallel edges
 
 gb_edge_disjoint:
   params: {fn: gb_disjoint_paths, nodes: false}
