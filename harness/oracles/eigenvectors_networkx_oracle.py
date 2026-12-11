@@ -33,10 +33,10 @@ import scipy
 import scipy.linalg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture,  # noqa: E402
-                    write_values, write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "eigenvectors"
 GAP = 1e-8
 SIGN_TIE = 1e-6
 
@@ -95,22 +95,15 @@ def eigenpairs(fx, e):
     return out
 
 
-def main() -> None:
-    spec = load_area("eigenvectors")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            o = v["oracles"].get(ORACLE)
-            if o is None or not applies(v, fx):
-                continue
-            if name in o.get("undefined_on", []) or set(fx.tags) & set(o.get("undefined_when", [])):
-                continue
-            write_values(ORACLE, name, variant, eigenpairs(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (eigenvectors, SciPy {scipy.__version__}): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if unit.declared_undefined(spec["oracles"][ORACLE], fx):
+        return None
+    return eigenpairs(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
