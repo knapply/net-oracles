@@ -1,0 +1,7 @@
+# The sized tiers (mid, large) are held non-blocking until the named stage.
+# The sized groups still run, print every difference and a count ("sized: N differ,
+# non-blocking until stage M"); only those differences stop failing the run. A failed
+# regeneration still fails it, and the small corpus is never held.
+# Delete this file and sized differences block again.
+non_blocking_until: M
+reason: the sized goldens predate the stricter compare (no seeded projections in old summaries; some igraph leading_eigen, hits and eigenvector files have no unique answer); sized work is stage M

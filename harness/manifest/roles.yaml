@@ -420,6 +420,12 @@ centralization_eigenvector:
       undefined_reason: "The leading eigenvalue is not simple (two identical components), so the eigenvector, and the centralization, is not determined by the network."
     igraph:
       call: "igraph::centr_eigen(g, directed = FALSE, scale = TRUE)$centralization"
+      undefined_on: [two_triangles_isolate]
+      undefined_reason: >-
+        The largest eigenvalue of the adjacency matrix is repeated (measured, numpy: 2 and 2,
+        the next 0; the two triangles are identical components, gap 0), so the principal
+        eigenvector, and the centralization built from it, is not unique and depends on the
+        starting vector.
       differs_when: [disconnected, two_nodes]
       reason: >-
         On a disconnected graph the leading eigenvalue need not be simple, so
@@ -587,6 +593,13 @@ classical_mds_points:
       undefined_reason: "The leading eigenvalues are not distinct (symmetric distance matrices), so the configuration is unique only up to a rotation; eigenvalues and fit are still compared."
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$points with the same sign rule"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, star8]
+      undefined_reason: >-
+        The leading eigenvalues of -1/2 J D^2 J are repeated (measured, numpy eigvalsh:
+        complete5_dir, complete6 and empty 0.5 four times; star8 2 four times; cycle7_dir
+        8.3753137451 twice, then 0.4096980661 twice), so the two-dimensional configuration is
+        unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
+        its version.
       differs_when: [symmetric_nodes, disconnected]
       reason: >-
         The configuration is unique only up to a rotation within an eigenspace
@@ -634,6 +647,13 @@ classical_mds_stress:
       undefined_reason: "Stress is compared only where the configuration is unique; with equal eigenvalues the rotation does not change it, but the oracle does not fix one."
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
+      undefined_on: [complete5_dir, complete6, empty, star8]
+      undefined_reason: >-
+        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (measured,
+        numpy eigvalsh: complete5_dir, complete6 and empty 0.5 four times; star8 2 four times),
+        so which part of the eigenspace is kept, and with it the stress, is not unique.
+        cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
+        0.4096980661), where the stress is unique and stays checked.
       differs_when: [symmetric_nodes, disconnected]
       reason: >-
         as for classical_mds_points: with tied eigenvalues the two dimensions

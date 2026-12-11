@@ -16,7 +16,9 @@ commit, the fixtures of one tier and what judging them needs, at their harness/ 
 A fixture is admitted when it is generated (its meta.json `source` names the generator) or when
 it is a real network tied to a pin (real_problems): its meta.json names a source of
 sources.lock.json (`pinned_source`), the raw file it was built from (source.raw) has the pinned
-sha256 and size, the fixture's own counts and direction are the pin's, and every golden pack of
+sha256 and size, the fixture's own counts and direction are the pin's, its edges.csv is the graph
+the pin records (graph_sha256: the digest of n, direction, weights and the edge rows as the reader
+made them), and every golden pack of
 the fixture records that same sha256 (`source_sha256`), so a value computed on a file the source
 has since republished is refused. Nothing else is admitted: a downloaded network without that
 tie, or with any difference from it, is refused (check_asset). A harness/ directory with
@@ -35,8 +37,12 @@ counts of NaN and infinities, sum, extremes, order statistics, top values, a see
 for whole-number vectors and groups the SHA-256 of the canonical text), or `skipped` (the oracle
 timed out or rejected the input: the row is size_limited, not compared). summary_agree compares
 a candidate's vector with a summary within the row's tolerance, and exactly (the hash) where
-the tolerance is zero or the mode is partition or sets. For a floating-point vector longer than
-FULL_MAX that is a statistical check plus a seeded sample, not an elementwise one.
+the tolerance is zero or the mode is partition or sets. A floating-point or whole-number vector longer than
+FULL_MAX is also held element by element at the row's tolerance by `proj` (seeded block
+projections: positions pinned in 64 blocks, so values at the wrong nodes or an error at an unsampled
+position beyond the tolerance fail) and `nonfin` (the positions of NaN and infinities). A summary
+written before `proj` existed has none and is judged by the statistics and the sample alone until the
+packs are regenerated.
 """
 import gzip
 import hashlib
@@ -153,7 +159,7 @@ def _text(vals):
     return "\n".join(out)
 
 
-def summarize(vals):
+def summarize(vals, proj=True):
     n = len(vals)
     if any(isinstance(v, tuple) for v in vals):
         tl = [_tup(v) for v in vals]
@@ -183,7 +189,110 @@ def summarize(vals):
     s["val"] = [None if vals[i] != vals[i] else vals[i] for i in idx]
     if s["kind"] == "int":
         s["sha"] = hashlib.sha256(_text(vals).encode()).hexdigest()
+    if proj and n:
+        s["proj"] = {"b": min(PROJ_BLOCKS, n), "k": PROJ_K, "dot": projections(vals)}
+        nf = nonfinite_sha(vals)
+        if nf:
+            s["nonfin"] = nf
     return s
+
+# A floating-point vector longer than FULL_MAX is also pinned element by element, at the row's tolerance
+# scheme, by seeded random projections: for each of PROJ_BLOCKS contiguous blocks of positions and each
+# of PROJ_K seeded weight vectors r (entries in [-1, 1) from a counter-based generator that depends only
+# on the position and the projection), the dot product r . x over the finite values of the block. A
+# vector that agrees elementwise within rel*max(|a|,|b|) + abs agrees in every dot product within
+# abs*sum|r| + rel*sum|r|*max(|a|,|b|) (+ rounding), so an honest vector always passes; values that are
+# right as a multiset but sit at other positions, or an error at an unsampled position that exceeds the
+# tolerance by more than the block's size, change a dot product beyond that bound. Positions of NaN and
+# infinities are pinned exactly (`nonfin`). Numbers are the same with or without NumPy up to rounding.
+PROJ_BLOCKS = 64
+PROJ_K = 2
+PROJ_ROUND = 1e-13          # rounding allowance, relative to sum|r||x| of the block
+_M64 = (1 << 64) - 1
+
+
+def _mix_py(i, j):
+    z = (i * 0x9E3779B97F4A7C15 + (j + 1) * 0xD1B54A32D192ED03) & _M64
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & _M64
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _M64
+    z ^= z >> 31
+    return (z >> 11) * 2.0 ** -52 - 1.0
+
+
+def _weights_np(np, lo, hi, j):
+    i = np.arange(lo, hi, dtype=np.uint64)
+    z = i * np.uint64(0x9E3779B97F4A7C15) + np.uint64(((j + 1) * 0xD1B54A32D192ED03) & _M64)
+    z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    z ^= z >> np.uint64(31)
+    return (z >> np.uint64(11)).astype(np.float64) * 2.0 ** -52 - 1.0
+
+
+def projections(vals, bounds=False):
+    """Block-by-block seeded projections of the finite values of a vector of numbers (non-finite
+    ones count as 0): (dots, sums, wsums) as flat lists in block-major order, `sums` the
+    sum |r||x| and `wsums` the sum |r| of each (block, projection); the last two only with `bounds`."""
+    n = len(vals)
+    b = min(PROJ_BLOCKS, n)
+    size = -(-n // b) if n else 1
+    dots, sums, wsums = [], [], []
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+    if np is not None:
+        x = np.asarray(vals, dtype=np.float64)
+        x = np.where(np.isfinite(x), x, 0.0)
+    for blk in range(b):
+        lo, hi = blk * size, min(n, (blk + 1) * size)
+        for j in range(PROJ_K):
+            if np is not None:
+                d = s = w = 0.0
+                for a in range(lo, hi, 1 << 20):
+                    e = min(hi, a + (1 << 20))
+                    r = _weights_np(np, a, e, j)
+                    d += float(np.dot(r, x[a:e]))
+                    if bounds:
+                        ar = np.abs(r)
+                        s += float(np.dot(ar, np.abs(x[a:e])))
+                        w += float(ar.sum())
+            else:
+                rs = [_mix_py(i, j) for i in range(lo, hi)]
+                xs = [v if v == v and not math.isinf(v) else 0.0 for v in vals[lo:hi]]
+                d = math.fsum(r * v for r, v in zip(rs, xs))
+                s = math.fsum(abs(r) * abs(v) for r, v in zip(rs, xs)) if bounds else 0.0
+                w = math.fsum(abs(r) for r in rs) if bounds else 0.0
+            dots.append(d)
+            sums.append(s)
+            wsums.append(w)
+    return (dots, sums, wsums) if bounds else dots
+
+
+def nonfinite_sha(vals):
+    """sha256 of the positions and kinds of the NaN and infinite values, or None without any."""
+    out = [f"{i} {'nan' if v != v else 'inf' if v > 0 else '-inf'}" for i, v in enumerate(vals)
+           if v != v or math.isinf(v)]
+    return hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None
+
+
+def proj_agree(ours, theirs, rel, abs_):
+    """(ok, detail): the projections of the vector `ours` against the summary's, within the row's
+    tolerance (see above)."""
+    if not 0 <= rel < 1:
+        return True, ""       # a tolerance of 100 % or more bounds nothing
+    p = theirs["proj"]
+    dots, sums, wsums = projections(ours, bounds=True)
+    if len(dots) != len(p["dot"]):
+        return False, f"projections {len(dots)} against {len(p['dot'])} (summary)"
+    size = -(-len(ours) // min(PROJ_BLOCKS, len(ours)))
+    for k, (d, s, w, t) in enumerate(zip(dots, sums, wsums, p["dot"])):
+        allow = abs_ * w + rel * (s + abs_ * w) / (1 - rel) + PROJ_ROUND * s
+        if abs(d - t) > allow:
+            blk = k // PROJ_K
+            return False, (f"positions {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
+                           f"{k % PROJ_K} is {d!r} against {t!r}, further than the tolerance allows "
+                           f"({allow:.3g}) (summary, element by element)")
+    return True, ""
 
 
 def _close(a, b, rel, abs_):
@@ -197,7 +306,7 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
     tuples) matches an oracle's summary; `shape` is True when the lengths differ."""
     if len(ours) != theirs["n"]:
         return False, f"length {len(ours)} against {theirs['n']} (summary)", True
-    mine = summarize(ours)
+    mine = summarize(ours, proj=False)
     if theirs["kind"] == "tuple" or mine["kind"] == "tuple":
         if theirs["kind"] != mine["kind"]:
             return False, "one side is a vector of groups, the other of numbers", True
@@ -250,6 +359,12 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
     for i, a, b in zip(theirs["idx"], mine["val"], theirs["val"]):
         if not _close(a, b, rel, abs_):
             return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+    if "proj" in theirs and mine["kind"] in ("float", "int"):
+        if nonfinite_sha(ours) != theirs.get("nonfin"):
+            return False, "the positions of NaN or infinite values differ (summary)", False
+        ok, why = proj_agree(ours, theirs, rel, abs_)
+        if not ok:
+            return False, why, False
     return True, "", False
 
 
@@ -364,6 +479,16 @@ def asset_meta(d):
         return json.load(f)
 
 
+def graph_digest(n, directed, weighted, edges_csv):
+    """sha256 of the graph a fixture holds: its node count, direction and weights, and the bytes of
+    its edges.csv (the edge rows in the order the reader made them). A source file read by another
+    reader (node numbering, edge order, weights, a mis-parse that keeps the counts) is another graph
+    with another digest. Equal to the harness's (sizes/sized.py)."""
+    h = hashlib.sha256(f"sized graph 1\n{int(n)} {int(bool(directed))} {int(bool(weighted))}\n".encode())
+    h.update(edges_csv)
+    return h.hexdigest()
+
+
 def _data_rows(path):
     with open(path, "rb") as f:
         return max(0, sum(1 for _ in f) - 1)
@@ -399,6 +524,19 @@ def real_problems(d, name, fm, lock):
     edges = os.path.join(d, FIXTURES, name, "edges.csv")
     if os.path.isfile(edges) and _data_rows(edges) != pin.get("m"):
         out.append(f"{name}: edges.csv has {_data_rows(edges)} edge rows, the pin has {pin.get('m')}")
+    # The graph the reader made of the pinned file, not only the file: a pin that records it
+    # (graph_sha256; assets cut before it was recorded carry none) must be met by edges.csv, and
+    # meta.json must name it.
+    if pin.get("graph_sha256"):
+        if fm.get("graph_sha256") != pin["graph_sha256"]:
+            out.append(f"{name}: meta.json graph_sha256 {fm.get('graph_sha256')!r} is not the pin's "
+                       f"{pin['graph_sha256']}")
+        if os.path.isfile(edges):
+            with open(edges, "rb") as fh:
+                have = graph_digest(pin.get("n"), pin.get("directed"), pin.get("weighted"), fh.read())
+            if have != pin["graph_sha256"]:
+                out.append(f"{name}: edges.csv makes the graph {have}, not the pin's graph_sha256 "
+                           f"{pin['graph_sha256']} (another reading of the same source file)")
     gdir = os.path.join(d, GOLDEN)
     for oracle in sorted(os.listdir(gdir)):
         pack = os.path.join(gdir, oracle, name + ".json.gz")

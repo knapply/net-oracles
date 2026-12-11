@@ -650,6 +650,16 @@ hits_authorities:
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::authority_score(g, weights = NA)$vector"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
+        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
+        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
+        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
+        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
+        rounding). The leading singular vectors then span a space of dimension 2 or more, and
+        the vector ARPACK returns depends on its starting vector and on the library version, so
+        the reference value is not unique.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -661,6 +671,16 @@ hits_authorities:
         hits() does.
     pyigraph:
       call: "python-igraph: gu.authority_score(scale=True)"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
+        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
+        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
+        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
+        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
+        rounding). The leading singular vectors then span a space of dimension 2 or more, and
+        the vector ARPACK returns depends on its starting vector and on the library version, so
+        the reference value is not unique.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -691,6 +711,16 @@ hits_hubs:
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::hub_score(g, weights = NA)$vector"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
+        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
+        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
+        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
+        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
+        rounding). The leading singular vectors then span a space of dimension 2 or more, and
+        the vector ARPACK returns depends on its starting vector and on the library version, so
+        the reference value is not unique.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -702,6 +732,16 @@ hits_hubs:
         hits() does.
     pyigraph:
       call: "python-igraph: gu.hub_score(scale=True)"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
+        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
+        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
+        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
+        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
+        rounding). The leading singular vectors then span a space of dimension 2 or more, and
+        the vector ARPACK returns depends on its starting vector and on the library version, so
+        the reference value is not unique.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -752,15 +792,18 @@ hits_authorities_networkx:
       undefined_when: [edgeless]
     sknetwork:
       call: "sknetwork.ranking.HITS().fit(A).scores_col_, scaled to sum 1"
-      differs_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
-      reason: >-
-        Repeated leading singular value on these fixtures: scikit-network takes
-        the leading singular vectors from a sparse SVD solver and clips their
-        negative entries (ranking/hits.py), which picks another vector of the
-        eigenspace. The definition oracle declares these fixtures undefined.
-      undefined_on: [empty, single_node]
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: >-
-        scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
+        empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
+        input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
+        repeated on every listed fixture (measured, numpy eigvalsh of A^T A with the adjacency
+        matrix the oracle reads: cycle7_dir 1 and 1 (A^T A is the identity); davis_twomode and
+        southern_women 45.453325164732 twice; path10 3.682507065662 twice; star8 7 and 7;
+        two_triangles_isolate 4 and 4; twomode_random 20.383868140604 twice; twomode_weighted
+        16.905601470173 twice; gaps 0 to 3e-14, rounding). The leading singular vectors then
+        span a space of dimension 2 or more, and the vector the sparse SVD solver returns
+        depends on its starting vector and on the library version, so the reference value is not
+        unique.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
       differs_when: [multi_edges]
@@ -811,15 +854,18 @@ hits_hubs_networkx:
       undefined_when: [edgeless]
     sknetwork:
       call: "sknetwork.ranking.HITS().fit(A).scores_row_, scaled to sum 1"
-      differs_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
-      reason: >-
-        Repeated leading singular value on these fixtures: scikit-network takes
-        the leading singular vectors from a sparse SVD solver and clips their
-        negative entries (ranking/hits.py), which picks another vector of the
-        eigenspace. The definition oracle declares these fixtures undefined.
-      undefined_on: [empty, single_node]
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: >-
-        scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
+        empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
+        input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
+        repeated on every listed fixture (measured, numpy eigvalsh of A^T A with the adjacency
+        matrix the oracle reads: cycle7_dir 1 and 1 (A^T A is the identity); davis_twomode and
+        southern_women 45.453325164732 twice; path10 3.682507065662 twice; star8 7 and 7;
+        two_triangles_isolate 4 and 4; twomode_random 20.383868140604 twice; twomode_weighted
+        16.905601470173 twice; gaps 0 to 3e-14, rounding). The leading singular vectors then
+        span a space of dimension 2 or more, and the vector the sparse SVD solver returns
+        depends on its starting vector and on the library version, so the reference value is not
+        unique.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
       differs_when: [multi_edges]

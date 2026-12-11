@@ -21,8 +21,10 @@ network this script
   3. turns it into a network with the parser of the entry's `kind`, and
   4. writes fixtures-sized/<name>/ like gen.py (edges.csv,
      meta.json with tags, `size`, source, licence, and `pinned_source`
-     (the lock entry's name) and `source_sha256` (the file's hash), which the
-     judge's sized admission checks against the lock).
+     (the lock entry's name), `source_sha256` (the file's hash) and `graph_sha256`
+     (the digest of the graph the reader made of it: n, direction, weights and the
+     edge rows in order), which the judge's sized admission checks against the lock;
+     a reader change that alters the graph is refused here and by the admission).
 
 `--small --sources DIR [--out DIR2]` writes the small-tier fixtures (DIR2/<id>/, default
 fixtures/) of the pinned small catalogue entries from their verified mirror units in DIR;
@@ -48,6 +50,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -56,6 +59,7 @@ HARNESS = HERE.parent
 sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(HERE))
 
+import sized  # noqa: E402  (graph_digest)
 import catalogue  # noqa: E402  (provenance, pins, parsers, download, verification: no oracle code)
 from catalogue import (LOCK, PARSERS, get, licences_text, load_lock, mirror_name,  # noqa: E402,F401
                        parse_clickstream, sources, verify_bytes)
@@ -67,7 +71,11 @@ def real_meta(s: dict, sha: str) -> dict:
             "pinned_source": s["name"], "source_sha256": sha}
 
 
-def write_real(s: dict, data: bytes, sha: str, out: Path, gen):
+def write_real(s: dict, data: bytes, sha: str, out: Path, gen, pinned: dict | None = None):
+    """Build the fixture of real network `s` from its source bytes and record its graph_sha256 in
+    meta.json (sized.graph_digest: n, direction, weights and the edge rows as the reader made them).
+    Given the lock entry, a graph other than the pinned one (a reader that numbers nodes or orders
+    edges differently, a mis-parse that keeps the counts) is refused and nothing is left written."""
     types = None
     if s["kind"] in catalogue.LEGACY:
         labels, edges, weights, directed = PARSERS[s["kind"]](data, s)
@@ -79,6 +87,14 @@ def write_real(s: dict, data: bytes, sha: str, out: Path, gen):
     source = f"{s['description']} ({s['url']}); licence: {s['licence']}; cite: {s['cite']}"
     meta = gen.write_fixture(out, s["name"], s["tier"], n, edges, directed, weights, types, source,
                              real_meta(s, sha))
+    d = out / s["name"]
+    meta["graph_sha256"] = sized.graph_digest(n, directed, weights is not None, (d / "edges.csv").read_bytes())
+    want = (pinned or {}).get("graph_sha256")
+    if pinned is not None and want and meta["graph_sha256"] != want:
+        shutil.rmtree(d, ignore_errors=True)
+        raise RuntimeError(f"{s['name']}: the reader makes the graph {meta['graph_sha256']}, the lock's "
+                           f"graph_sha256 is {want} (the reader or the source file changed the graph)")
+    (d / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", newline="")
     return meta, n, edges, weights, directed
 
 
@@ -87,12 +103,15 @@ def build_pinned(s: dict, data: bytes, pinned: dict | None, out: Path, gen) -> d
     its sha256 and the network it parses to (n, m, directed, weighted) must equal the lock
     entry. Nothing is written otherwise."""
     sha = verify_bytes(s, data, pinned)
+    if not pinned.get("graph_sha256"):
+        raise RuntimeError(f"{s['name']}: the lock has no graph_sha256 (the digest of the graph the reader "
+                           "makes of the file; fetch.py records it)")
     labels, edges, weights, directed = PARSERS[s["kind"]](data, s)
     got = (len(labels), len(edges), directed, weights is not None)
     want = (pinned["n"], pinned["m"], pinned["directed"], pinned["weighted"])
     if got != want:
         raise RuntimeError(f"{s['name']}: parses to (n, m, directed, weighted) {got}, the lock has {want}")
-    return write_real(s, data, sha, out, gen)[0]
+    return write_real(s, data, sha, out, gen, pinned)[0]
 
 
 def fetch_one(s: dict, lock: dict, cache: Path, out: Path, gen) -> bool:
@@ -103,11 +122,11 @@ def fetch_one(s: dict, lock: dict, cache: Path, out: Path, gen) -> bool:
     if pinned and pinned["sha256"] != sha:
         raise RuntimeError(f"hash {sha} differs from sources.lock.json ({pinned['sha256']}): "
                            "the source changed")
-    meta, n, edges, weights, directed = write_real(s, data, sha, out, gen)
+    meta, n, edges, weights, directed = write_real(s, data, sha, out, gen, pinned)
     entry = dict(pinned or {})     # keeps a repin's record (previous_sha256, repinned, reason)
     entry.update({"sha256": sha, "bytes": len(data), "n": n, "m": len(edges),
                   "directed": directed, "weighted": weights is not None, "url": s["url"],
-                  "licence": s["licence"]})
+                  "licence": s["licence"], "graph_sha256": meta["graph_sha256"]})
     if entry != pinned:
         lock[name] = entry
         LOCK.write_text(json.dumps(lock, indent=1, sort_keys=True) + "\n")
