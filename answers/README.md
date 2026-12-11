@@ -1,0 +1,82 @@
+# Known answers and corroboration
+
+A value with one source is not yet an established answer. This directory holds the exact answers
+that give a reference value a source independent of every tool, and `lanes.md`, the list of
+values that still have only one source.
+
+## The count
+
+`python3 scripts/corroboration.py count` reads the committed harness (manifest, fixtures and
+goldens of this commit) and these families, and writes `data/corroboration/`:
+
+- `entries.csv`: one line per manifest entry: its value-checked rows, how many are corroborated,
+  the lineages with a value and the lineages that agree, and its status: `corroborated` (every
+  value-checked row), `partial` (some rows), `uncorroborated` (none), `no-reference` (no
+  value-checked row at all).
+- `lanes.csv` and `lanes.md` here: every entry that is not corroborated, in its second-source lane
+  (N11a: temporal and relational events; N11b: communities, model fits, ERGMs, random processes;
+  N11c: shims, graph theory, trees, algorithms; N11d: the rest), with a suggested second source.
+- `summary.json`: the counts, per area and per oracle, the pin, every case check and every plant.
+
+The full row table (one line per fixture and entry) is written with `--tables DIR`; its sha256 is
+in `summary.json`.
+
+`python3 scripts/corroboration.py check` regenerates all of it and fails when a file is stale,
+when a count is above or below `agreement/corroboration_pin.toml` (the counts may not rise, and a
+change that lowers one lowers the pin with it), when a case contradicts a reference, when a plant
+comes out at the wrong outcome, or when a definition script imports a tool's package unreviewed.
+
+## Independence
+
+Corroborated means two or more independent sources agree. A source is a lineage, one body of code
+(rules and every exception, with reasons: `agreement/lineage.toml`):
+
+1. a tool is its `library` in `data/tools.json` (python-igraph and R igraph are one lineage,
+   bctpy and BCT one, nx-parallel is NetworkX);
+2. an oracle that is not a tool there is named under `[[source]]` (published tables are their own
+   lineage);
+3. a wrapper is the library it calls (`[[wrapper]]`; counted conservatively);
+4. the definition oracle is this repository's own code, lineage `definition`, unless its script
+   calls a tool of the same area for the value (`[[shared]]`: it is then that tool's lineage). A
+   definition script that imports the package of a tool of its area must be reviewed there, or
+   `check` fails;
+5. a known-answer case here is its own lineage, `answers:FAMILY`. A second script written in this
+   repository is not independent: it would be `definition` again.
+
+Two sides of different lineages agree when they match at the agreement lane's pair tolerance
+(twice the looser side's); a known-answer case is exact, so a side agrees with it within the side's
+own tolerance. A row's `agreeing` count is the largest number of lineages that agree with one of
+its sides.
+
+## Known-answer families
+
+A family is a file `families/ID.toml` (copy `TEMPLATE.toml`). It is written for measures that no
+second published tool offers, and is welcome beside a tool. Each family has:
+
+- `[family]`: `id`, `title`, `area`, `measure`, `covers` (the conventions the cases exercise:
+  direction, weights, self-loops, parallel edges, undefined values), `source` (the published
+  definition and, where one exists, the published worked example the values come from; when none
+  exists it says so), `method` (what the cases share, in a form a reader can apply by hand),
+  `verified_by` (who worked or checked the values) and `signed_by` (the owner's signature on a
+  sample);
+- one `[[case]]` per (fixture, entry): the graph (a fixture of `harness/fixtures`, pinned by the
+  sha256 of its `edges.csv`), the entry, the exact value (integers, fractions, or closed forms the
+  checker evaluates: `"2/3 + log2(3)"`), the `derivation` in prose a reader can check by hand, and
+  at least one `[[case.plant]]`: a plausible wrong value (another convention's answer, a common
+  mistake) with why. A case may speak for part of a long vector (`first`, `positions`); it is then
+  checked and planted but does not corroborate the row, which it covers only in part.
+
+Every check compares the case with every side of its row. A case that contradicts a side of class
+`value` fails `check`: the case, the golden or the definition is wrong, and the disagreement is to
+be explained (`differs` names a side that differs by a documented convention). Plants run on every
+`check`: each case moved by twice its side's tolerance must be contradicted and by half of it must
+agree (tolerance 0: one ulp, contradicted), and every named plant must be contradicted.
+
+| family | measure | graphs | cases | plants |
+|---|---|---|---|---|
+| `temporal_contacts` | earliest arrival (traversal zero and duration), latest departure, fastest and shortest time-respecting paths, reach, reachability ratio | `cycle7_dir` as a contact sequence | 7 | traversal = duration under the default; the origin as unreachable; time order ignored; the departure from the last hop; arrival given for duration; static shortest path; the origin in its own reach; ratio over n^2; static reachability |
+| `ergm_directed_terms` | ERGM statistics of 37 and 31 directed terms (the first 49 and 44 statistics of `ergm_terms_stats_directed`) | `cycle7_dir`, `complete5_dir` | 2 (in part) | meandeg and density with undirected formulas; gwidegree without e^a; m2star keeping i -> j -> i; mutual per ordered pair; mutual(by) counted once inside a level |
+| `map_equation_partitions` | two-level map equation of a fixed partition | `two_triangles_isolate`, `star8`, `path10`, `cycle7_dir` (directed, teleportation 0.15) | 4 | nats for bits; no exit code word in the module codebooks; the one-module codelength; teleportation left out of the exit flows |
+
+The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
+sources and `summary.json` lists them as unsigned.
