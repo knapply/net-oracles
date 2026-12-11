@@ -79,6 +79,42 @@ ids = "e97ae80ede41cb9e"
 rows = 38
 ids = "ea448b2b3927e81d"
 
+[real_small_activsg200]
+rows = 44
+ids = "2cc49ea098678bb6"
+
+[real_small_bea_use71]
+rows = 67
+ids = "0d084779e123707f"
+
+[real_small_borders_africa]
+rows = 61
+ids = "5ccd702dbc85ab95"
+
+[real_small_borders_europe]
+rows = 61
+ids = "4f1419cdacfb1829"
+
+[real_small_glottolog_chibchan]
+rows = 61
+ids = "2abb43c310658627"
+
+[real_small_go_slim]
+rows = 61
+ids = "b348b5057fe7955b"
+
+[real_small_osm_village]
+rows = 67
+ids = "16becd499c7bc806"
+
+[real_small_senate_month]
+rows = 44
+ids = "385b1a9b34a69d7a"
+
+[real_small_state_migration]
+rows = 67
+ids = "a0e6c98a5fe3fce7"
+
 [real_weights_dir]
 rows = 67
 ids = "dba71b4b4f9137e7"

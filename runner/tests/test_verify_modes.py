@@ -115,7 +115,7 @@ class ReferenceDirTests(unittest.TestCase):
         refs_dir = os.path.join(config.REPO, "harness")
         self.assertEqual(refs.check_dir(refs_dir), [])
         c = verify.corpus(refs_dir)
-        self.assertEqual(len(c), 28)
+        self.assertEqual(len(c), 37)
         self.assertEqual(c["karate"]["n"], 34)
         self.assertEqual(c["karate"]["format"], "edges_csv")
 
