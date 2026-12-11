@@ -142,10 +142,11 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    # The *_nx entries list their fixtures (only_on, filtered by unit.main):
-    # sampled frequencies; the others are exact or checked properties.
-    if "only_on" in spec["oracles"][ORACLE]:
-        return frequencies(fx, spec["params"].get("weighted", False))
+    # The *_nx entries list their fixtures (only_on): sampled frequencies;
+    # the others are exact or checked properties.
+    only = spec["oracles"][ORACLE].get("only_on")
+    if only is not None:
+        return frequencies(fx, spec["params"].get("weighted", False)) if fx.name in only else None
     return compute(fx, spec["params"])
 
 
