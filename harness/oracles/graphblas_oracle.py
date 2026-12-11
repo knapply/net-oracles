@@ -18,14 +18,17 @@ manifest records where that matters.
 
 from __future__ import annotations
 
+import sys
 import importlib.metadata
 
 import networkx as nx
 import numpy as np
 
-from tool_common import adjacency, node_rule, run, weights
+from tool_common import adjacency, cell_of, node_rule, weights
+import unit  # noqa: E402
 
 ORACLE = "graphblas"
+AREA = None
 B = {"backend": "graphblas"}
 
 
@@ -118,8 +121,14 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return (f"graphblas-algorithms {importlib.metadata.version('graphblas-algorithms')} "
+            f"(python-graphblas {importlib.metadata.version('python-graphblas')}, "
+            f"SuiteSparse:GraphBLAS {importlib.metadata.version('suitesparse-graphblas')})")
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"graphblas-algorithms {importlib.metadata.version('graphblas-algorithms')} "
-                f"(python-graphblas {importlib.metadata.version('python-graphblas')}, "
-                f"SuiteSparse:GraphBLAS {importlib.metadata.version('suitesparse-graphblas')})",
-        compute)
+    sys.exit(unit.main(__name__))

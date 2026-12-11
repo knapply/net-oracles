@@ -19,7 +19,7 @@
                      entries.toml [verify] (references.load_overlay names what is refused)
     expect/          facts about this candidate, written by the runner's own modes:
                      pins.tsv       the vectors of rows that are not value-checked (--pin)
-                     reasons.toml   why a declared-undefined row differs from its golden
+                     reasons.toml   a reason of the candidate's own on a declared-undefined row (optional)
                      documented.toml per-cell waivers: {fixture, measure, oracle, reason}
                      rows.toml      per fixture: row count and digest of row ids (--write-expect)
                      known.toml     declarations against the known answers ({graph, measure,

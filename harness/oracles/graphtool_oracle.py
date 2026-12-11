@@ -33,12 +33,15 @@ compartment over EPIDEMIC_RUNS runs (states S = 0, I = 1, R = 2).
 
 from __future__ import annotations
 
+import sys
 import graph_tool.all as gt
 
-from tool_common import run  # noqa: I001  (puts the harness on the path)
+from tool_common import cell_of  # noqa: I001  (puts the harness on the path)
+import unit  # noqa: E402
 from derived.models import blocks, move_target  # noqa: E402
 
 ORACLE = "graphtool"
+AREA = None
 
 
 def compact(labels):
@@ -146,5 +149,12 @@ def compute(variant, spec, fx):
     return [pieces(fx, moved, dc)[0] - pieces(fx, labels, dc)[0]]
 
 
+def version() -> str:
+    return f"graph-tool {gt.__version__}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"graph-tool {gt.__version__}", compute)
+    sys.exit(unit.main(__name__))

@@ -667,7 +667,7 @@ hits_authorities:
         returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
         hits() does.
     pyigraph:
-      call: "python-igraph: gu.authority_score(scale=True)"
+      call: "python-igraph: random.seed(1); gu.authority_score(scale=True)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
@@ -728,7 +728,7 @@ hits_hubs:
         returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
         hits() does.
     pyigraph:
-      call: "python-igraph: gu.hub_score(scale=True)"
+      call: "python-igraph: random.seed(1); gu.hub_score(scale=True)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy

@@ -14,15 +14,18 @@ others to scikit-learn; either way the call is cdlib's.
 
 from __future__ import annotations
 
+import sys
 import importlib.metadata
 import math
 
 import networkx as nx
 from cdlib import NodeClustering, evaluation
 
-from tool_common import groups_of, node_rule, run
+from tool_common import cell_of, groups_of, node_rule
+import unit  # noqa: E402
 
 ORACLE = "cdlib"
+AREA = None
 
 
 def clustering(labels, graph=None):
@@ -68,5 +71,12 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
+def version() -> str:
+    return f"cdlib {importlib.metadata.version('cdlib')}"
+
+
+cell = cell_of(compute)
+
+
 if __name__ == "__main__":
-    run(ORACLE, f"cdlib {importlib.metadata.version('cdlib')}", compute)
+    sys.exit(unit.main(__name__))

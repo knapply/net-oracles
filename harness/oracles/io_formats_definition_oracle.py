@@ -22,7 +22,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 from derived import io_formats as D  # noqa: E402
 import io_formats_cases as C  # noqa: E402
-from io_formats_common import run  # noqa: E402
+from io_formats_common import TIME_LIMIT  # noqa: E402,F401  (the hard limit of the run)
+import unit  # noqa: E402
+
+ORACLE = "definition"
+AREA = "io_formats"
 
 
 def edgelist(text, directed, _delimiter=None):
@@ -458,5 +462,16 @@ def compute(params):
     return out
 
 
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    o = spec["oracles"][ORACLE]
+    if "only_on" in o and fx.name not in o["only_on"]:
+        return None
+    return compute(spec["params"])
+
+
 if __name__ == "__main__":
-    run("definition", compute, DEFINITION_VERSION)
+    sys.exit(unit.main(__name__))

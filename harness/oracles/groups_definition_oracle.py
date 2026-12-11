@@ -60,10 +60,11 @@ import numpy as np
 from scipy.optimize import minimize
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (DEFINITION_VERSION, applies, fixture_names, load_fixture,
-                    load_manifest, write_values, write_version)  # noqa: E402
+from common import DEFINITION_VERSION  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "definition"
+AREA = None
 MEASURES = {"n_cliques", "n_clans", "k_plexes", "lambda_connectivity", "lambda_sets",
             "factions_errors", "factions_correlation", "girvan_newman", "leading_eigen",
             "fast_greedy", "core_periphery", "core_periphery_continuous", "compactness",
@@ -735,33 +736,21 @@ def compute(spec: dict, fx):
     return None
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    skipped = []
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            if spec["params"]["fn"] not in MEASURES:
-                continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if name in spec["oracles"][ORACLE].get("undefined_on", []):
-                continue
-            try:
-                values = compute(spec, fx)
-            except TooMany:
-                values = None
-            if values is None:
-                skipped.append((variant, name))
-                continue
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    write_version(ORACLE, DEFINITION_VERSION)
-    print(f"definition (groups): wrote {count} golden files")
-    for variant, name in skipped:
-        print(f"  no answer: {variant} on {name}")
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, spec, fx):
+    name = fx.name
+    if spec["params"]["fn"] not in MEASURES:
+        return None
+    if name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    try:
+        return compute(spec, fx)
+    except TooMany:
+        return None
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))
