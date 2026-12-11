@@ -347,7 +347,7 @@ N11c,structure_nx,st_hampath,st_hampath,partial,9,1,answers:structure_nx_small_g
 N11c,structure_nx,st_intersection,st_intersection,partial,19,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_junction,st_junction,partial,19,1,answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_kfactor_edges,st_kfactor_edges,partial,28,3,answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,structure_nx,st_kl,st_kl,uncorroborated,10,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,structure_nx,st_kl,st_kl,partial,28,8,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_mwm_pairs,st_mwm_pairs,partial,28,1,answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_perfect,st_perfect,partial,19,7,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_triads,st_triads,partial,9,8,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -372,7 +372,6 @@ N11c,traversal_b,gb_node_boundary,gb_node_boundary,partial,28,24,definition;netw
 N11c,traversal_b,gb_spanner_ok,gb_spanner_ok,partial,19,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,trees,dag_closure_cycles,closure,partial,9,8,definition;networkx,documented: boost graphtool igraph jgrapht
 N11c,trees,dag_closure_never,closure,partial,9,8,definition;networkx,documented: boost graphtool igraph jgrapht
-N11c,trees,dag_lca,dag_lca,uncorroborated,10,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,trees,dag_reduction,reduction,partial,28,26,definition;networkx,documented: boost jgrapht netrankr rustworkx
 N11c,trees,tree_maxst_edges_kruskal,spanning_tree,partial,19,18,definition;networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11c,trees,tree_mst_edges_boruvka,spanning_tree,partial,19,18,definition;networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx

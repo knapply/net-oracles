@@ -359,7 +359,7 @@ dag_dominance_frontiers,trees,N11c,corroborated,9,9,0,0,definition;networkx,defi
 dag_generations,trees,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 dag_immediate_dominators,trees,N11c,corroborated,9,9,0,0,definition;networkx,definition;networkx,-
 dag_is_dag,trees,N11c,corroborated,28,28,0,0,definition;networkx;rustworkx,definition;networkx;rustworkx,-
-dag_lca,trees,N11c,uncorroborated,10,0,10,0,networkx,-,-
+dag_lca,trees,N11c,corroborated,10,10,0,0,definition;networkx,definition;networkx,-
 dag_lca_check,trees,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 dag_lexicographic,trees,N11c,corroborated,28,28,0,0,networkx;rustworkx,networkx;rustworkx,-
 dag_longest_length,trees,N11c,corroborated,28,28,0,0,definition;networkx;rustworkx,definition;networkx;rustworkx,-
@@ -1335,7 +1335,7 @@ st_junction,structure_nx,N11c,partial,19,1,18,0,answers:structure_nx_small_graph
 st_junction_valid,structure_nx,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-
 st_kfactor,structure_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 st_kfactor_edges,structure_nx,N11c,partial,28,3,25,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs
-st_kl,structure_nx,N11c,uncorroborated,10,0,10,0,networkx,-,-
+st_kl,structure_nx,N11c,partial,28,8,1,19,definition;networkx,definition;networkx,-
 st_kuratowski,structure_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 st_mwm,structure_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 st_mwm_pairs,structure_nx,N11c,partial,28,1,27,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs
