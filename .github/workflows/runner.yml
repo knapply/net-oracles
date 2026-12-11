@@ -15,6 +15,11 @@ name: runner
 # - mutation: the example candidate behind a fault that changes every finite value
 #   v -> v * 1.5 + 7 and NaN -> 1, then behind one that changes one value per vector, sized rows
 #   included; only one-sided bound rows and empty (or all infinite) vectors may still pass.
+# - tools: a tool tracked in the manifest behind the same protocol (harness/unit.py,
+#   harness/unit_adapter.py): its reference values are written through the protocol
+#   (`runner emit`, one child per fixture, the load proof checked) into the committed tree,
+#   and scripts/oracle_jobs.py compare, the rule the oracles workflow holds a rerun to, must
+#   find no output that differs.
 #
 # The protected copy is the candidate's pin.toml, entries.toml, overlay.yaml and expect/ at the merge base
 # with main. A branch that changes them runs with --accept-expect-change, which prints the
@@ -213,3 +218,27 @@ jobs:
           d=${DIGEST#sha256:}
           if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [networkx]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # the interpreter the reference values were written with (the oracles workflow's lock)
+      - run: python -m pip install -q -r harness/tools/locks/main.txt
+      - name: Reference values through the protocol
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          set -o pipefail
+          python -m runner emit --tool "$TOOL" --out harness/golden --jobs 4 --report "emit-$TOOL.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compared with the committed ones
+        run: python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"

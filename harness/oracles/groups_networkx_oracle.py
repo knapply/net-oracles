@@ -48,10 +48,10 @@ from networkx.algorithms.community.modularity_max import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_fixture, load_manifest,
-                    write_values, write_version)  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = None
 MEASURES = {"bicomponents", "n_cliques", "n_clans", "lambda_connectivity", "lambda_sets",
             "girvan_newman", "fast_greedy", "compactness", "small_world_observed"}
 
@@ -306,32 +306,20 @@ def compute(spec: dict, fx):
     return None
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    tie_breaks = []
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            if spec["params"]["fn"] not in MEASURES:
-                continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx):
-                continue
-            if name in spec["oracles"][ORACLE].get("undefined_on", []):
-                continue
-            try:
-                values = compute(spec, fx)
-            except TieBreak:
-                tie_breaks.append((variant, name))
-                continue
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx {nx.__version__} (groups): wrote {count} golden files")
-    for variant, name in tie_breaks:
-        print(f"  tie-break difference (list under undefined_on): {variant} on {name}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if spec["params"]["fn"] not in MEASURES:
+        return None
+    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    try:
+        return compute(spec, fx)
+    except TieBreak:
+        raise unit.Refused("tie-break difference (list under undefined_on)")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

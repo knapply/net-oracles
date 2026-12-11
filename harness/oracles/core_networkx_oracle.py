@@ -12,10 +12,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, declared_undefined, fixture_names, load_fixture, load_manifest, write_values,
-                    write_version)  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = None
 TRIADS = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U",
           "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
 
@@ -66,21 +66,13 @@ def compute(variant: str, fx) -> list[float] | None:
     return None
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_undefined(spec, ORACLE, fx):
-                continue
-            values = compute(variant, fx)
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    print(f"networkx {nx.__version__} (core): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(variant, fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

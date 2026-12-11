@@ -16,10 +16,10 @@ import networkx as nx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, declared_undefined, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "layout"
 
 
 def skeleton(n, src, tgt, weights):
@@ -78,21 +78,13 @@ def compute(fx, e):
     return None
 
 
-def main() -> None:
-    spec = load_area("layout")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
-                continue
-            values = compute(fx, v["params"])
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    print(f"networkx {nx.__version__} (layout): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(fx, spec["params"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

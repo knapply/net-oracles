@@ -19,10 +19,11 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, declared_undefined, drop_zero_strength, fixture_names, load_area, load_fixture, write_values,
-                    write_version)  # noqa: E402
+from common import drop_zero_strength  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "topography"
 
 
 def multigraph(fx):
@@ -134,21 +135,13 @@ def compute(variant: str, spec: dict, fx):
     return None
 
 
-def main() -> None:
-    spec = load_area("topography")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
-                continue
-            values = compute(variant, v, fx)
-            if values is not None:
-                write_values(ORACLE, name, variant, values)
-                count += 1
-    print(f"networkx {nx.__version__} (topography): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    return compute(variant, spec, fx)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

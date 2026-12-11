@@ -33,10 +33,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, declared_skip, fixture_names, load_fixture, load_manifest,
-                    write_values, write_version)  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = None
 FUNCTIONS = {"constraint", "effective_size", "efficiency"}
 
 
@@ -74,22 +74,16 @@ def compute(fn: str, fx, weighted: bool) -> list:
     return [() if math.isnan(d[v]) else d[v] for v in range(fx.n)]
 
 
-def main() -> None:
-    manifest = load_manifest()
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            e = spec["params"]
-            if e["fn"] not in FUNCTIONS:
-                continue
-            if ORACLE not in spec["oracles"] or not applies(spec, fx) or declared_skip(spec, ORACLE, fx):
-                continue
-            write_values(ORACLE, name, variant, compute(e["fn"], fx, e["weighted"]))
-            count += 1
-    print(f"networkx {nx.__version__} (positions): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    e = spec["params"]
+    if e["fn"] not in FUNCTIONS:
+        return None
+    return compute(e["fn"], fx, e["weighted"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

@@ -18,8 +18,7 @@ import networkx as nx
 from networkx.algorithms import threshold as nx_threshold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "graph_theory"
@@ -142,23 +141,14 @@ def _voronoi_distance(fx, e):
     return out
 
 
-def main() -> None:
-    spec = load_area(AREA)
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or fx.name in (v["oracles"][ORACLE].get("undefined_on") or []):
-                continue
-            f = MEASURES.get(variant)
-            if f is None:
-                continue
-            values = f(fx, v["params"])
-            write_values(ORACLE, name, variant, values)
-            count += 1
-    print(f"networkx {nx.__version__} ({AREA}): wrote {count} golden files")
-    write_version(ORACLE, f"networkx {nx.__version__}")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    f = MEASURES.get(variant)
+    return f(fx, spec["params"]) if f else None
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

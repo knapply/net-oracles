@@ -18,10 +18,11 @@ import networkx as nx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, declared_undefined, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+from common import applies  # noqa: E402
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "graph_matrices"
 GAP = 1e-6
 # Entries at most this fraction of the largest |entry| count as zero when
 # the Fiedler vector's sign is chosen (the candidate's SIGN_TIE).
@@ -128,25 +129,18 @@ def compute(fx, e):
     raise ValueError(fn)
 
 
-def main() -> None:
-    spec = load_area("graph_matrices")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, v in spec.items():
-            if ORACLE not in v["oracles"] or not applies(v, fx) or declared_undefined(v, ORACLE, fx):
-                continue
-            if fx.name in NO_CONVERGENCE and v["params"].get("output") == "vector" \
-                    and v["params"].get("normalized"):
-                continue
-            if "multi_edges" in fx.tags and v["params"]["fn"] in ("gm_bethe_hessian",
-                                                                 "gm_modularity"):
-                continue  # not implemented for multigraphs (declared undefined)
-            write_values(ORACLE, name, variant, compute(fx, v["params"]))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (graph_matrices): wrote {count} golden files")
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    e = spec["params"]
+    if fx.name in NO_CONVERGENCE and e.get("output") == "vector" and e.get("normalized"):
+        return None
+    if "multi_edges" in fx.tags and e["fn"] in ("gm_bethe_hessian", "gm_modularity"):
+        return None  # not implemented for multigraphs (declared undefined)
+    return compute(fx, e)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(unit.main(__name__))

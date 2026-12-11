@@ -23,10 +23,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (applies, fixture_names, load_area, load_fixture, write_values,  # noqa: E402
-                    write_version)
+import unit  # noqa: E402
 
 ORACLE = "networkx"
+AREA = "paths"
 INFINITE = -1e9
 NEGATIVE_CYCLE = -2e9
 
@@ -224,21 +224,15 @@ def path_sum(h, path):
     return total
 
 
-def main() -> int:
-    manifest = load_area("paths")
-    count = 0
-    for name in fixture_names():
-        fx = load_fixture(name)
-        for variant, spec in manifest.items():
-            ospec = spec["oracles"].get(ORACLE)
-            if ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", []):
-                continue
-            write_values(ORACLE, name, variant, compute(spec, fx))
-            count += 1
-    write_version(ORACLE, f"networkx {nx.__version__}")
-    print(f"networkx (paths): wrote {count} golden files")
-    return 0
+def version() -> str:
+    return f"networkx {nx.__version__}"
+
+
+def cell(variant, spec, fx):
+    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    return compute(spec, fx)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(unit.main(__name__))
