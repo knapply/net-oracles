@@ -13,6 +13,7 @@ suppressPackageStartupMessages(library(igraph))
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "motifs_directed4.yaml"))
@@ -23,28 +24,34 @@ read_meta <- function(path) {
   list(n = as.integer(get("n")), directed = get("directed") == "true")
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+applies <- function(spec, fx) TRUE
+
+# The fixture; for a directed one, the motif counts of its simple graph (classes igraph does
+# not count, NA, dropped), which every entry of the area writes.
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  if (!meta$directed) next
   e <- read_edges(file.path(d, "edges.csv"))
-  g <- igraph::make_empty_graph(n = meta$n, directed = TRUE)
-  if (nrow(e)) g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
-  g <- igraph::simplify(g)
-  counts_by_class <- igraph::motifs(g, 4)
-  values <- counts_by_class[!is.na(counts_by_class)]
-  for (variant in names(manifest)) {
-    if (!("igraph" %in% names(manifest[[variant]]$oracles))) next
-    out <- file.path(golden_dir, "igraph", name)
-    dir.create(out, recursive = TRUE, showWarnings = FALSE)
-    writeLines(c("value", formatC(as.numeric(values), digits = 17, format = "g")),
-               file.path(out, paste0(variant, ".csv")))
-    count <- count + 1L
+  values <- NULL
+  if (meta$directed) {
+    g <- igraph::make_empty_graph(n = meta$n, directed = TRUE)
+    if (nrow(e)) g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
+    g <- igraph::simplify(g)
+    counts_by_class <- igraph::motifs(g, 4)
+    values <- counts_by_class[!is.na(counts_by_class)]
   }
+  weighted <- "weight" %in% names(e)
+  list(name = name, n = meta$n, directed = meta$directed, weighted = weighted,
+       from = e$from, to = e$to, weight = if (weighted) e$weight else rep(1, nrow(e)),
+       values = values)
 }
 
-dir.create(file.path(golden_dir, "igraph"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-cat(sprintf("Wrote %d igraph golden files (motifs_directed4).\n", count))
+write_values <- function(oracle, fixture, variant, values) {
+  out <- file.path(golden_dir, oracle, fixture)
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("value", formatC(as.numeric(values), digits = 17, format = "g")),
+             file.path(out, paste0(variant, ".csv")))
+}
+
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
+           function(variant, spec, fx) fx$values)

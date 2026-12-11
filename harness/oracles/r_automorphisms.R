@@ -26,6 +26,7 @@ suppressPackageStartupMessages(library(igraph))
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "automorphisms.yaml"))
@@ -151,81 +152,76 @@ rev_edges <- function(n, from, to) list(perm = rev(seq_len(n)) - 1L,
 perturbed_edges <- function(n, from, to) list(perm = seq_len(n) - 1L,
                                               from = c(from[-1], 0L), to = c(to[-1], n - 1L))
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
-  n <- meta$n
-  if (n == 0) next
   e <- read_edges(file.path(d, "edges.csv"))
-  from <- as.integer(e$from)
-  to <- as.integer(e$to)
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta) || !("igraph" %in% names(spec$oracles))) next
-    eng <- spec$params
-    kind <- if (is.null(eng$colors)) "none" else eng$colors
-    multi <- identical(eng$edges, "multiplicity")
-    base <- if (kind == "none") integer(n) else (seq_len(n) - 1L) %% 2L
-    red <- reduce_graph(n, from, to, meta$directed, base, multi)
-    values <- tryCatch({
-      if (eng$fn == "automorphism") {
-        colors <- color_ids(red$tuples)[[1]]
-        g <- make_igraph(red, meta$directed)
-        if (eng$output == "orbits") {
-          gens <- igraph::automorphism_group(g, colors = colors)
-          parent <- seq_len(red$n)
-          find <- function(x) { while (parent[x] != x) x <- parent[x]; x }
-          for (p in gens) for (v in seq_len(red$n)) {
-            a <- find(v); b <- find(as.integer(p)[v])
-            if (a != b) parent[a] <- b
-          }
-          first_appearance(vapply(seq_len(n), find, 1L))
-        } else {
-          size <- igraph::count_automorphisms(g, colors = colors)$group_size
-          if (!grepl("^[0-9]+$", size)) stop("group_size is not an exact integer: ", size)
-          decimal_to_limbs16(size)
-        }
-      } else {
-        make_other <- function(perm, f, t) {
-          moved <- integer(n)
-          moved[perm + 1L] <- base
-          reduce_graph(n, f, t, meta$directed, moved, multi)
-        }
-        same <- function(other) {
-          ids <- color_ids(red$tuples, other$tuples)
-          canonical_key(red, ids[[1]], meta$directed) == canonical_key(other, ids[[2]], meta$directed)
-        }
-        if (eng$check == "relabelings") {
-          hits <- 0L
-          for (s in 0:7) {
-            set.seed(1000L * nchar(name) + s)
-            perm <- sample.int(n) - 1L
-            flip <- if (meta$directed) rep(FALSE, length(from)) else stats::runif(length(from)) < 0.5
-            f <- perm[from + 1L]; t <- perm[to + 1L]
-            f2 <- ifelse(flip, t, f); t2 <- ifelse(flip, f, t)
-            order <- sample.int(length(f2))
-            hits <- hits + as.integer(same(make_other(perm, f2[order], t2[order])))
-          }
-          hits
-        } else {
-          r <- rev_edges(n, from, to)
-          p <- perturbed_edges(n, from, to)
-          c(as.integer(same(make_other(r$perm, r$from, r$to))),
-            as.integer(same(make_other(p$perm, p$from, p$to))))
-        }
-      }
-    }, error = function(err) {
-      message(sprintf("igraph %s on %s failed: %s", variant, name, conditionMessage(err)))
-      NULL
-    })
-    if (!is.null(values)) {
-      write_values("igraph", name, variant, values)
-      count <- count + 1L
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta)
 }
-dir.create(file.path(golden_dir, "igraph"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-cat(sprintf("igraph: wrote %d golden files\n", count))
+
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
+  name <- fx$name
+  meta <- fx$meta
+  n <- fx$n
+  if (n == 0) return(NULL)
+  from <- as.integer(fx$from)
+  to <- as.integer(fx$to)
+  eng <- spec$params
+  kind <- if (is.null(eng$colors)) "none" else eng$colors
+  multi <- identical(eng$edges, "multiplicity")
+  base <- if (kind == "none") integer(n) else (seq_len(n) - 1L) %% 2L
+  red <- reduce_graph(n, from, to, meta$directed, base, multi)
+  tryCatch({
+    if (eng$fn == "automorphism") {
+      colors <- color_ids(red$tuples)[[1]]
+      g <- make_igraph(red, meta$directed)
+      if (eng$output == "orbits") {
+        gens <- igraph::automorphism_group(g, colors = colors)
+        parent <- seq_len(red$n)
+        find <- function(x) { while (parent[x] != x) x <- parent[x]; x }
+        for (p in gens) for (v in seq_len(red$n)) {
+          a <- find(v); b <- find(as.integer(p)[v])
+          if (a != b) parent[a] <- b
+        }
+        first_appearance(vapply(seq_len(n), find, 1L))
+      } else {
+        size <- igraph::count_automorphisms(g, colors = colors)$group_size
+        if (!grepl("^[0-9]+$", size)) stop("group_size is not an exact integer: ", size)
+        decimal_to_limbs16(size)
+      }
+    } else {
+      make_other <- function(perm, f, t) {
+        moved <- integer(n)
+        moved[perm + 1L] <- base
+        reduce_graph(n, f, t, meta$directed, moved, multi)
+      }
+      same <- function(other) {
+        ids <- color_ids(red$tuples, other$tuples)
+        canonical_key(red, ids[[1]], meta$directed) == canonical_key(other, ids[[2]], meta$directed)
+      }
+      if (eng$check == "relabelings") {
+        hits <- 0L
+        for (s in 0:7) {
+          set.seed(1000L * nchar(name) + s)
+          perm <- sample.int(n) - 1L
+          flip <- if (meta$directed) rep(FALSE, length(from)) else stats::runif(length(from)) < 0.5
+          f <- perm[from + 1L]; t <- perm[to + 1L]
+          f2 <- ifelse(flip, t, f); t2 <- ifelse(flip, f, t)
+          order <- sample.int(length(f2))
+          hits <- hits + as.integer(same(make_other(perm, f2[order], t2[order])))
+        }
+        hits
+      } else {
+        r <- rev_edges(n, from, to)
+        p <- perturbed_edges(n, from, to)
+        c(as.integer(same(make_other(r$perm, r$from, r$to))),
+          as.integer(same(make_other(p$perm, p$from, p$to))))
+      }
+    }
+  }, error = function(err) {
+    message(sprintf("igraph %s on %s failed: %s", variant, name, conditionMessage(err)))
+    NULL
+  })
+})

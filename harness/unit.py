@@ -147,7 +147,8 @@ def unit_files() -> dict[str, list[Path]]:
 
 
 R_HOOK = "unit_register(oracle, version, compute)"
-R_RUN_RE = re.compile(r"^run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
+R_SHARED = 'source(file.path(root, "unit.R"))'      # the shared loop, which has the hook
+R_RUN_RE = re.compile(r"^\s*run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
 
 
 def r_unit_files() -> dict[str, list[Path]]:
@@ -156,7 +157,7 @@ def r_unit_files() -> dict[str, list[Path]]:
     out: dict[str, list[Path]] = {}
     for p in sorted(ORACLES_DIR.glob("*.R")):
         text = p.read_text()
-        if R_HOOK in text:
+        if R_HOOK in text or R_SHARED in text:
             for tool in R_RUN_RE.findall(text):
                 out.setdefault(tool, []).append(p)
     return out

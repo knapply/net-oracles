@@ -138,6 +138,8 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             add(HERE / "unit.py")       # a unit's loop is the shared one (unify.md)
     if script.suffix == ".R":
         add(HERE / "fixture_edges.R")   # how every R script reads a fixture's weights
+        if 'source(file.path(root, "unit.R"))' in script.read_text():
+            add(HERE / "unit.R")        # the shared loop of the R scripts that source it
     # Driver sources of a system-tool oracle (oracles/system/<tool>/).
     drivers = ORACLES / "system" / script.stem.removesuffix("_oracle")
     for p in sorted(drivers.rglob("*")) if drivers.is_dir() else []:

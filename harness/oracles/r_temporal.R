@@ -36,6 +36,7 @@ suppressPackageStartupMessages({
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "temporal.yaml"))
@@ -116,30 +117,24 @@ tsna_paths <- function(e, meta) {
   list(arrival = arrival, reach = reach)
 }
 
-count <- 0L
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture; the temporal paths of tsna are computed once per fixture, when an entry asks.
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
   e <- read_edges(file.path(d, "edges.csv"))
-  wanted <- Filter(function(v) "tsna" %in% names(manifest[[v]]$oracles) &&
-                     applies(manifest[[v]], meta), names(manifest))
-  if (!length(wanted) || meta$n == 0L) next
-  res <- tsna_paths(e, meta)
-  for (variant in wanted) {
-    fn <- manifest[[variant]]$params$fn
-    values <- switch(fn,
-      temporal_paths = as.vector(t(res$arrival)),
-      temporal_reach = res$reach,
-      NULL
-    )
-    if (is.null(values)) next
-    write_values("tsna", name, variant, values)
-    count <- count + 1L
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, e = e, cache = new.env())
 }
 
-dir.create(file.path(golden_dir, "tsna"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("tsna %s; networkDynamic %s", utils::packageVersion("tsna"),
-                   utils::packageVersion("networkDynamic")),
-           file.path(golden_dir, "tsna", "VERSION"))
-cat(sprintf("Wrote %d tsna golden files (temporal).\n", count))
+run_oracle("tsna", sprintf("tsna %s; networkDynamic %s", utils::packageVersion("tsna"),
+                           utils::packageVersion("networkDynamic")),
+           function(variant, spec, fx) {
+             if (fx$n == 0L) return(NULL)
+             if (is.null(fx$cache$res)) fx$cache$res <- tsna_paths(fx$e, fx$meta)
+             switch(spec$params$fn,
+               temporal_paths = as.vector(t(fx$cache$res$arrival)),
+               temporal_reach = fx$cache$res$reach,
+               NULL
+             )
+           })

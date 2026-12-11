@@ -30,6 +30,7 @@ suppressPackageStartupMessages({
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "roles.yaml"))
@@ -312,8 +313,9 @@ geo_values <- function(variant, spec, e_df, meta) {
 has_geo <- requireNamespace("s2", quietly = TRUE) && requireNamespace("sf", quietly = TRUE)
 if (has_geo) suppressPackageStartupMessages({ library(s2); library(sf) })
 
-counts <- c(igraph = 0L, sna = 0L, stats = 0L, s2 = 0L, sf = 0L)
-for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
+# The fixture with what the measures read: the igraph graph (g), the edge table (e) and the
+# 0/1 and summed-weight matrices.
+load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
   e <- read_edges(file.path(d, "edges.csv"))
@@ -336,49 +338,23 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
       if (!meta$directed && i[k] != j[k]) valued[j[k], i[k]] <- valued[j[k], i[k]] + w[k]
     }
   }
-
-  for (variant in names(manifest)) {
-    spec <- manifest[[variant]]
-    if (!applies(spec, meta)) next
-    for (oracle in intersect(c("igraph", "sna", "stats", "s2", "sf"), names(spec$oracles))) {
-      if (oracle == "sna" && n == 0) next
-      if (oracle %in% c("s2", "sf") && !has_geo) next
-      v <- tryCatch(
-        switch(oracle,
-          igraph = igraph_values(variant, spec, g, meta),
-          sna = sna_values(variant, spec, binary, valued, meta),
-          stats = stats_values(variant, spec, g, meta),
-          s2 = geo_values(variant, spec, e, meta),
-          sf = geo_values(variant, spec, e, meta)
-        ),
-        error = function(err) {
-          message(sprintf("%s %s on %s failed: %s", oracle, variant, name, conditionMessage(err)))
-          NULL
-        }
-      )
-      if (!is.null(v)) {
-        write_values(oracle, name, variant, v)
-        counts[[oracle]] <- counts[[oracle]] + 1L
-      }
-    }
-  }
+  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+       meta = meta, g = g, e = e, binary = binary, valued = valued)
 }
 
-writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
-           file.path(golden_dir, "igraph", "VERSION"))
-writeLines(sprintf("sna %s", utils::packageVersion("sna")),
-           file.path(golden_dir, "sna", "VERSION"))
-dir.create(file.path(golden_dir, "stats"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("R %s stats::cmdscale", getRversion()),
-           file.path(golden_dir, "stats", "VERSION"))
+run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
+  set.seed(1)    # igraph's iterative solvers start from R's random numbers
+  igraph_values(variant, spec, fx$g, fx$meta)
+})
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
+  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta)
+})
+run_oracle("stats", sprintf("R %s stats::cmdscale", getRversion()),
+           function(variant, spec, fx) stats_values(variant, spec, fx$g, fx$meta))
 if (has_geo) {
-  dir.create(file.path(golden_dir, "s2"), recursive = TRUE, showWarnings = FALSE)
-  writeLines(sprintf("s2 %s (sphere of radius %s m)", utils::packageVersion("s2"), EARTH_RADIUS_M),
-             file.path(golden_dir, "s2", "VERSION"))
-  dir.create(file.path(golden_dir, "sf"), recursive = TRUE, showWarnings = FALSE)
-  writeLines(sprintf("sf %s (GEOS %s)", utils::packageVersion("sf"), sf::sf_extSoftVersion()[["GEOS"]]),
-             file.path(golden_dir, "sf", "VERSION"))
+  run_oracle("s2", sprintf("s2 %s (sphere of radius %s m)", utils::packageVersion("s2"), EARTH_RADIUS_M),
+             function(variant, spec, fx) geo_values(variant, spec, fx$e, fx$meta))
+  run_oracle("sf", sprintf("sf %s (GEOS %s)", utils::packageVersion("sf"), sf::sf_extSoftVersion()[["GEOS"]]),
+             function(variant, spec, fx) geo_values(variant, spec, fx$e, fx$meta))
 }
-cat(sprintf("Wrote %d igraph, %d sna, %d stats, %d s2, and %d sf golden files (roles).\n",
-            counts[["igraph"]], counts[["sna"]], counts[["stats"]], counts[["s2"]],
-            counts[["sf"]]))
