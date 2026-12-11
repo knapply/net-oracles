@@ -1,17 +1,9 @@
 {
- "inputs": "f4a6c409a975cc72db725cf31aca099443b22d178a81154de01387fa1ab61d94",
+ "inputs": "9470f6429c0636bc0891558ea8110fb87912248bd50221596bf691049a8359b1",
  "oracles": [
-  "egor",
-  "ergm",
   "igraph",
-  "influencer",
   "keyplayer",
-  "latentnet",
-  "manynet",
-  "netrankr",
-  "remstats",
-  "signnet",
   "sna",
-  "tsna"
+  "stats"
  ]
 }
