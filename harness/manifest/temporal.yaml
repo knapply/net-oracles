@@ -50,6 +50,12 @@ temporal_earliest_arrival:
   oracles:
     definition:
       call: "earliest arrival over all walks in the arc graph (temporal_definition_oracle.py)"
+    tsna:
+      call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0)$tdist for every v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_earliest_arrival_in:
   params: {fn: temporal_paths, criterion: earliest_arrival, direction: in}
@@ -58,6 +64,12 @@ temporal_earliest_arrival_in:
   oracles:
     definition:
       call: "earliest arrival over all walks in the arc graph"
+    tsna:
+      call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0)$tdist for every v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_earliest_arrival_strict:
   params: {fn: temporal_paths, criterion: earliest_arrival, strict: true}
@@ -82,6 +94,12 @@ temporal_earliest_arrival_delay:
   oracles:
     definition:
       call: "earliest arrival, each contact taking one time unit to traverse"
+    tsna:
+      call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 1)$tdist for every v"
+      note: >-
+        With a fixed traversal time a walk never reads a contact's end time, so the
+        contacts are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_earliest_arrival_max_wait:
   params: {fn: temporal_paths, criterion: earliest_arrival, max_wait: 2}
@@ -116,6 +134,13 @@ temporal_latest_departure:
   oracles:
     definition:
       call: "latest departure over all walks in the arc graph"
+    tsna:
+      call: "max{d : tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) reaches u}, d over the departure times of v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R). A walk found from d leaves at d or later, and the
+        latest walk is found from its own departure time.
 
 temporal_latest_departure_out:
   params: {fn: temporal_paths, criterion: latest_departure, direction: out}
@@ -124,6 +149,12 @@ temporal_latest_departure_out:
   oracles:
     definition:
       call: "latest departure over all walks in the arc graph"
+    tsna:
+      call: "max{d : tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) reaches u}, d over the departure times of v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_latest_departure_duration_strict:
   params: {fn: temporal_paths, criterion: latest_departure, traversal: duration, strict: true}
@@ -148,6 +179,14 @@ temporal_fastest:
   oracles:
     definition:
       call: "smallest arrival minus departure over all walks (one search per first contact)"
+    tsna:
+      call: "min over d of tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0)$tdist, d over the departure times of v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R). tdist from start = d is the duration of a walk that
+        leaves at d and never less than the duration of the walk found, so its
+        minimum over the departure times of v is the fastest walk's duration.
 
 temporal_fastest_in:
   params: {fn: temporal_paths, criterion: fastest, direction: in}
@@ -156,6 +195,12 @@ temporal_fastest_in:
   oracles:
     definition:
       call: "smallest arrival minus departure over all walks"
+    tsna:
+      call: "min over d of tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0)$tdist, d over the departure times of v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_fastest_duration_strict:
   params: {fn: temporal_paths, criterion: fastest, traversal: duration, strict: true}
@@ -220,6 +265,12 @@ temporal_reach_out:
   oracles:
     definition:
       call: "number of other nodes reached by some walk (set of influence; Holme 2005)"
+    tsna:
+      call: "sum(is.finite(tPath(nd, v, 'fwd', 'earliest.arrive', ...)$tdist)) - 1"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_reach_out_instantaneous:
   params: {fn: temporal_reach, direction: out, instantaneous: true}
@@ -238,6 +289,8 @@ temporal_reach_in_instantaneous:
   oracles:
     definition:
       call: "source set, all contacts instantaneous"
+    tsna:
+      call: "number of other origins whose tPath(nd, v, 'fwd', 'earliest.arrive', ...) reaches the node"
 
 temporal_earliest_arrival_instantaneous_traversal1:
   params: {fn: temporal_paths, criterion: earliest_arrival, instantaneous: true, traversal: 1}
@@ -246,6 +299,8 @@ temporal_earliest_arrival_instantaneous_traversal1:
   oracles:
     definition:
       call: "earliest arrival over walks, instantaneous contacts, each traversal taking one time unit"
+    tsna:
+      call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 1)$tdist for every v"
 
 temporal_reach_in:
   params: {fn: temporal_reach, direction: in}
@@ -254,6 +309,12 @@ temporal_reach_in:
   oracles:
     definition:
       call: "number of other nodes that reach the node (source set)"
+    tsna:
+      call: "number of other origins whose tPath(nd, v, 'fwd', 'earliest.arrive', ...) reaches the node"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_reach_out_max_wait:
   params: {fn: temporal_reach, direction: out, max_wait: 1}
@@ -278,6 +339,12 @@ temporal_reachability_ratio:
   oracles:
     definition:
       call: "share of ordered pairs of distinct nodes joined by a walk (Holme 2005)"
+    tsna:
+      call: "sum over v of (sum(is.finite(tPath(nd, v, 'fwd', 'earliest.arrive', ...)$tdist)) - 1), over n (n - 1)"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times
+        (oracles/r_temporal.R).
 
 temporal_closeness:
   params: {fn: temporal_closeness}

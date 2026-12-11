@@ -470,6 +470,13 @@ rem_shared_in_binary_decay:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = "decay", memory_value = 5)
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        The binary statistic counts shared partners with any past event, which the
+        decay weights (all positive) do not change, so no decay scale applies.
 
 rem_inertia_type1:
   params: {fn: rem_statistic, stat: inertia, event_type: 1}
@@ -478,6 +485,15 @@ rem_inertia_type1:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ inertia(consider_type = TRUE), memory = "full")[, type 1]
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
+        states the statistic per type over a risk set of (sender, receiver, type),
+        counting only past events of that type, and the golden is the slice of type
+        1.
 
 rem_transitive_type1:
   params: {fn: rem_statistic, stat: transitive, event_type: 1}
@@ -486,6 +502,15 @@ rem_transitive_type1:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ otp(consider_type = TRUE), memory = "full")[, type 1]
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
+        states the statistic per type over a risk set of (sender, receiver, type),
+        counting only past events of that type, and the golden is the slice of type
+        1.
 
 rem_inertia_weighted:
   params: {fn: rem_statistic, stat: inertia, weighted: true}
@@ -495,6 +520,12 @@ rem_inertia_weighted:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ inertia(), memory = "full"), weighted events
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events carry the fixture's edge weight (remify's weight column).
 
 rem_transitive_weighted:
   params: {fn: rem_statistic, stat: transitive, weighted: true}
@@ -504,6 +535,12 @@ rem_transitive_weighted:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ otp(), memory = "full"), weighted events
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events carry the fixture's edge weight (remify's weight column).
 
 rem_shared_out_weighted_decay:
   params: {fn: rem_statistic, stat: shared_out, weighted: true, memory: decay, param: 5}
@@ -513,6 +550,13 @@ rem_shared_out_weighted_decay:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: c * remstats::remstats(reh, tie_effects = ~ osp(), memory = "decay", memory_value = 5), weighted events, c = (ln 2 / 5) 2^(-1/5)
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events carry the fixture's edge weight (remify's weight column). The decay
+        scale c is that of rem_inertia_decay.
 
 rem_reciprocity_ties:
   params: {fn: rem_statistic, stat: reciprocity, ties: true}
@@ -521,6 +565,14 @@ rem_reciprocity_ties:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ reciprocity(), memory = "full"), simultaneous events
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
+        the statistics once per time point, and both events of a time point take its
+        row.
 
 rem_transitive_ties:
   params: {fn: rem_statistic, stat: transitive, ties: true}
@@ -529,6 +581,14 @@ rem_transitive_ties:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ otp(), memory = "full"), simultaneous events
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
+        the statistics once per time point, and both events of a time point take its
+        row.
 
 rem_recency_dyad_ties:
   params: {fn: rem_statistic, stat: recency_dyad, ties: true}
@@ -537,6 +597,14 @@ rem_recency_dyad_ties:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ recencyContinue(), memory = "full"), simultaneous events
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
+      note: >-
+        Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
+        the statistics once per time point, and both events of a time point take its
+        row.
 
 rem_fit_basic:
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in, transitive]}
@@ -703,3 +771,17 @@ rem_fit_ties:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    remstats:
+      call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
+        + otp(), memory = "full"), method = "MLE"), simultaneous events
+      partial: true
+      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      note: >-
+        Coefficients only (remstimate's standard errors are written as NaN), at
+        the tolerance of rem_fit_basic. Events come in simultaneous pairs.
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short. On the others the maximum
+        partial likelihood estimate does not exist (the likelihood is monotone;
+        the candidate and the definition oracle report it as -999) and remstimate
+        returns its last iterate.

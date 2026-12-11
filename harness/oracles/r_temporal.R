@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
-# Golden values from tsna (Bender-deMoll and Morris) for earliest-arrival
-# paths and temporal reachability over instantaneous contacts
-# (manifest/temporal.yaml, variants with a `tsna` oracle).
+# Golden values from tsna (Bender-deMoll and Morris) for time-respecting
+# paths and temporal reachability (manifest/temporal.yaml, variants with a
+# `tsna` oracle).
 #
 #   Rscript oracles/r_temporal.R
 #
@@ -19,6 +19,15 @@
 # `start + tdist`; unreachable nodes have tdist = Inf. Interval contacts are
 # left out because tsna lets a path join a contact part-way through its
 # spell, which the candidate does not model (see ?temporal_distances).
+#
+# The point spells also answer the entries whose walks leave every contact at
+# its start and arrive a fixed traversal time later (traversal zero, the
+# default, or a number, given to tPath as graph.step.time) with no waiting
+# rule and the default window: their definition never reads a contact's end
+# time. Latest departure and fastest walks come from one tPath per departure
+# time of each origin (see tsna_paths); strict and bounded waits, windows,
+# traversal = duration, and the fewest-contacts criterion have no tsna
+# counterpart and are skipped.
 #
 # Infinities are written as -1000 and NaN as -999, as the candidate adapter
 # does.
@@ -77,15 +86,44 @@ contact_starts <- function(m) {
   (e * 37 + 11) %% p
 }
 
-# Earliest arrival at every node from every node (row = origin), and the
-# number of other nodes each node reaches, by tsna::tPath().
-tsna_paths <- function(e, meta) {
+# The rule of an entry tsna can follow: every contact leaves at its start and
+# arrives `step` later (traversal zero or a number; graph.step.time = step),
+# any wait of zero or more, the default window. With traversal zero or a
+# number the end times play no part in the definition (the walk never uses
+# them), so the instantaneous contacts below are the entry's own contacts.
+# NULL for an entry whose rule tsna cannot follow.
+tsna_step <- function(params) {
+  if (!is.null(params$strict) || !is.null(params$min_wait) || !is.null(params$max_wait) ||
+      !is.null(params$start) || !is.null(params$end)) return(NULL)
+  tr <- params$traversal
+  if (is.null(tr) || identical(tr, "zero")) return(0)
+  if (is.numeric(tr)) return(tr)
+  NULL
+}
+
+# All-pairs matrices (row = origin) by tsna::tPath() with graph.step.time =
+# step, over instantaneous contacts at the start times of derived/temporal.py:
+#   arrival   earliest arrival from the window start (one tPath per origin);
+#   latest    latest departure: for origin v, the largest start time d of a
+#             contact leaving v from which tPath(start = d) still reaches the
+#             node (a walk found from d leaves at d or later, and the latest
+#             walk is found from its own departure time);
+#   fastest   the smallest tdist over the same calls: tPath(start = d) measures
+#             from d, which is the walk's duration when it leaves at d, and
+#             never less than the duration of the walk it finds.
+# Diagonals: the window start (arrival), the window end (latest), 0 (fastest),
+# as in the manifest's conventions. reach = other nodes reached.
+tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
   n <- meta$n
   m <- nrow(e)
   arrival <- matrix(Inf, n, n)
+  latest <- matrix(-Inf, n, n)
+  fastest <- matrix(Inf, n, n)
   if (m == 0L) {
     diag(arrival) <- 0
-    return(list(arrival = arrival, reach = rep(0, n)))
+    diag(latest) <- 0
+    diag(fastest) <- 0
+    return(list(arrival = arrival, reach = rep(0, n), latest = latest, fastest = fastest))
   }
   t0 <- contact_starts(m)
   from <- e$from + 1L
@@ -104,15 +142,53 @@ tsna_paths <- function(e, meta) {
                                                         verbose = FALSE))
   start <- min(t0)
   end <- max(t0) + 1
+  path <- function(v, s) {
+    p <- suppressWarnings(tsna::tPath(nd, v = v, direction = "fwd", type = "earliest.arrive",
+                                      start = s, end = end, graph.step.time = step))
+    as.numeric(p$tdist)
+  }
   reach <- numeric(n)
   for (v in seq_len(n)) {
-    p <- suppressWarnings(tsna::tPath(nd, v = v, direction = "fwd", type = "earliest.arrive",
-                                      start = start, end = end, graph.step.time = 0))
-    d <- as.numeric(p$tdist)
+    d <- path(v, start)
     arrival[v, ] <- ifelse(is.finite(d), start + d, Inf)
     reach[v] <- sum(is.finite(d)) - 1
+    if (profiles) {
+      # departure times of v: starts of its contacts that leave v (either
+      # endpoint when undirected), self-loops excluded
+      leaves <- if (meta$directed) from == v else (from == v | to == v)
+      for (s in sort(unique(t0[leaves & from != to]))) {
+        ds <- path(v, s)
+        ok <- is.finite(ds)
+        latest[v, ok] <- pmax(latest[v, ok], s)
+        fastest[v, ok] <- pmin(fastest[v, ok], ds[ok])
+      }
+    }
   }
-  list(arrival = arrival, reach = reach)
+  diag(latest) <- max(t0) + step
+  diag(fastest) <- 0
+  list(arrival = arrival, reach = reach, latest = latest, fastest = fastest)
+}
+
+tsna_value <- function(res, params, n) {
+  fn <- params$fn
+  if (fn == "temporal_paths") {
+    mat <- switch(params$criterion,
+      earliest_arrival = res$arrival,
+      latest_departure = res$latest,
+      fastest = res$fastest,
+      NULL)
+    if (is.null(mat)) return(NULL)
+    return(as.vector(t(mat)))
+  }
+  if (fn == "temporal_reach") {
+    if (identical(params$direction, "in")) return(colSums(is.finite(res$arrival)) - 1)
+    return(res$reach)
+  }
+  if (fn == "temporal_reachability_ratio") {
+    if (n < 2) return(NaN)
+    return(sum(res$reach) / (n * (n - 1)))
+  }
+  NULL
 }
 
 count <- 0L
@@ -121,19 +197,23 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   meta <- read_meta(file.path(d, "meta.json"))
   e <- utils::read.csv(file.path(d, "edges.csv"))
   wanted <- Filter(function(v) "tsna" %in% names(manifest[[v]]$oracles) &&
-                     applies(manifest[[v]], meta), names(manifest))
+                     applies(manifest[[v]], meta) &&
+                     !is.null(tsna_step(manifest[[v]]$params)), names(manifest))
   if (!length(wanted) || meta$n == 0L) next
-  res <- tsna_paths(e, meta)
-  for (variant in wanted) {
-    fn <- manifest[[variant]]$params$fn
-    values <- switch(fn,
-      temporal_paths = as.vector(t(res$arrival)),
-      temporal_reach = res$reach,
-      NULL
-    )
-    if (is.null(values)) next
-    write_values("tsna", name, variant, values)
-    count <- count + 1L
+  steps <- unique(vapply(wanted, function(v) tsna_step(manifest[[v]]$params), 0))
+  for (step in steps) {
+    here <- Filter(function(v) tsna_step(manifest[[v]]$params) == step, wanted)
+    profiles <- any(vapply(here, function(v) {
+      identical(manifest[[v]]$params$criterion, "latest_departure") ||
+        identical(manifest[[v]]$params$criterion, "fastest")
+    }, TRUE))
+    res <- tsna_paths(e, meta, step = step, profiles = profiles)
+    for (variant in here) {
+      values <- tsna_value(res, manifest[[variant]]$params, meta$n)
+      if (is.null(values)) next
+      write_values("tsna", name, variant, values)
+      count <- count + 1L
+    }
   }
 }
 

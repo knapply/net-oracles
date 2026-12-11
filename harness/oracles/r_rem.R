@@ -64,8 +64,11 @@ read_meta <- function(path) {
        weighted = get("weighted") == "true")
 }
 
-# The event stream of derived/rem.py (0-based actors).
-event_stream <- function(src, tgt) {
+# The event stream of derived/rem.py (0-based actors): time, sender,
+# receiver, weight (the edge's weight, 1 when unweighted) and type
+# ((e + j) mod 2); with `ties` the k-th event (0-based) happens at
+# floor(k / 2) + 1, so events come in simultaneous pairs.
+event_stream <- function(src, tgt, w = NULL, ties = FALSE) {
   occ <- list()
   for (e in seq_along(src) - 1L) {
     u <- src[e + 1L]; v <- tgt[e + 1L]
@@ -82,7 +85,9 @@ event_stream <- function(src, tgt) {
   if (length(occ) == 0L) return(NULL)
   m <- do.call(rbind, occ)
   m <- m[order(m[, 1], m[, 2], m[, 3]), , drop = FALSE]
-  data.frame(time = seq_len(nrow(m)), sender = m[, 4], receiver = m[, 5])
+  k <- seq_len(nrow(m)) - 1
+  data.frame(time = if (ties) k %/% 2 + 1 else k + 1, sender = m[, 4], receiver = m[, 5],
+             weight = if (is.null(w)) 1 else w[m[, 2] + 1], type = (m[, 2] + m[, 3]) %% 2)
 }
 
 EFFECTS <- c(inertia = "inertia", reciprocity = "reciprocity",
@@ -95,10 +100,11 @@ EFFECTS <- c(inertia = "inertia", reciprocity = "reciprocity",
              recency_receiver_in = "recencyReceiveReceiver")
 CLOSURE <- c("transitive", "cyclic", "shared_out", "shared_in")
 
-effect_term <- function(stat, triad) {
+effect_term <- function(stat, triad, typed = FALSE) {
   f <- EFFECTS[[stat]]
-  if (stat %in% CLOSURE && identical(triad, "binary")) paste0(f, "(unique = TRUE)")
-  else paste0(f, "()")
+  args <- c(if (stat %in% CLOSURE && identical(triad, "binary")) "unique = TRUE",
+            if (typed) "consider_type = TRUE")
+  paste0(f, "(", paste(args, collapse = ", "), ")")
 }
 
 # remstats statistics for `stats` on a fixture's stream; returns the array
@@ -107,11 +113,18 @@ compute_stats <- function(ev, n, spec, stats) {
   actors <- sprintf("a%04d", seq_len(n) - 1L)
   edgelist <- data.frame(time = ev$time, actor1 = actors[ev$sender + 1L],
                          actor2 = actors[ev$receiver + 1L])
+  # Event types: remstats then states every statistic per type, counting only
+  # past events of that type, over a risk set of (sender, receiver, type); the
+  # entry's statistic is the slice of type `event_type`.
+  typed <- !is.null(spec$event_type)
+  if (typed) edgelist$type <- as.character(ev$type)
+  # Weighted events: remstats counts a past event by its weight.
+  if (isTRUE(spec$weighted)) edgelist$weight <- ev$weight
   reh <- remify::remify(edgelist = edgelist, model = "tie", actors = actors,
                         directed = TRUE, ordinal = TRUE)
   triad <- if (is.null(spec$triad)) "min" else spec$triad
-  form <- as.formula(paste("~", paste(vapply(stats, effect_term, "", triad = triad),
-                                      collapse = " + ")))
+  form <- as.formula(paste("~", paste(vapply(stats, effect_term, "", triad = triad,
+                                             typed = typed), collapse = " + ")))
   memory <- if (is.null(spec$memory)) "full" else spec$memory
   args <- list(reh = reh, tie_effects = form, memory = memory)
   if (memory != "full") args$memory_value <- spec$param
@@ -120,6 +133,8 @@ compute_stats <- function(ev, n, spec, stats) {
   if (is.null(rs)) rs <- reh$riskset
   snd <- as.character(rs[[if ("sender" %in% names(rs)) "sender" else 1]])
   rcv <- as.character(rs[[if ("receiver" %in% names(rs)) "receiver" else 2]])
+  keep <- if (typed) as.character(rs[["type"]]) == as.character(spec$event_type)
+          else rep(TRUE, length(snd))
   names3 <- dimnames(out)[[3]]
   cols <- vapply(stats, function(s) {
     want <- EFFECTS[[s]]
@@ -127,7 +142,7 @@ compute_stats <- function(ev, n, spec, stats) {
     if (length(hit) != 1L) stop("no unique column for ", want, " in ", paste(names3, collapse = ","))
     hit
   }, 1L)
-  list(arr = unclass(out)[, , cols, drop = FALSE], snd = snd, rcv = rcv, reh = reh,
+  list(arr = unclass(out)[, keep, cols, drop = FALSE], snd = snd[keep], rcv = rcv[keep], reh = reh,
        out = out, actors = actors)
 }
 
@@ -136,22 +151,29 @@ compute_stats <- function(ev, n, spec, stats) {
 # the previous event's time, one time unit earlier. The statistics of the
 # definition are therefore remstats' times c = (ln 2 / T) 2^(-1/T), for the
 # count and smaller-of-two-counts statistics compared here.
+# The binary closure statistics count partners with any past event, which the
+# decay weights (all positive) do not change: no scale.
 decay_scale <- function(spec) {
-  if (!identical(spec$memory, "decay")) return(1)
+  if (!identical(spec$memory, "decay") || identical(spec$triad, "binary")) return(1)
   log(2) / spec$param * 2^(-1 / spec$param)
 }
 
 run_statistic <- function(ev, n, spec) {
   r <- compute_stats(ev, n, spec, spec$stat)
   a <- matrix(r$arr[, , 1], ncol = dim(r$arr)[2])
-  # remstats leaves out the first event, whose history is empty: its
-  # statistics are zero by definition.
-  if (nrow(a) == nrow(ev) - 1L) a <- rbind(0, a)
+  # One row per time point (per event without ties; with ties both events of
+  # a time point share its history and risk set). remstats leaves out the
+  # first time point, whose history is empty: its statistics are zero by
+  # definition.
+  tp <- match(ev$time, sort(unique(ev$time)))
+  if (nrow(a) == max(tp) - 1L) a <- rbind(0, a)
+  if (nrow(a) != max(tp)) stop(sprintf("%d rows of statistics for %d time points", nrow(a), max(tp)))
   key <- paste(r$snd, r$rcv)
   obs <- match(paste(r$actors[ev$sender + 1L], r$actors[ev$receiver + 1L]), key)
   cs <- decay_scale(spec)
   lapply(seq_len(nrow(ev)), function(k) {
-    c(a[k, obs[k]] * cs, sum(a[k, ]) * cs, sum(a[k, ]^2) * cs^2)
+    r <- tp[k]
+    c(a[r, obs[k]] * cs, sum(a[r, ]) * cs, sum(a[r, ]^2) * cs^2)
   })
 }
 
@@ -178,11 +200,14 @@ failed <- 0L
 for (name in sort(list.files(fixtures_dir))) {
   meta <- read_meta(file.path(fixtures_dir, name, "meta.json"))
   edges <- read.csv(file.path(fixtures_dir, name, "edges.csv"))
-  ev <- event_stream(edges$from, edges$to)
+  w <- if ("weight" %in% names(edges)) edges$weight else NULL
+  streams <- list(plain = event_stream(edges$from, edges$to, w),
+                  ties = event_stream(edges$from, edges$to, w, ties = TRUE))
   for (variant in names(manifest)) {
     spec <- manifest[[variant]]
     if (is.null(spec$oracles[[ORACLE]]) || !applies(spec, meta)) next
     eng <- spec$params
+    ev <- streams[[if (isTRUE(eng$ties)) "ties" else "plain"]]
     rows <- tryCatch({
       if (is.null(ev)) {
         if (eng$fn == "rem_fit") as.list(rep(UNDEFINED, 2 * length(eng$stats))) else list()
