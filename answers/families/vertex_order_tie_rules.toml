@@ -1,0 +1,99 @@
+# Known answers: degeneracy and maximum cardinality search orders under their stated tie rule,
+# worked by hand on small graphs. Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "vertex_order_tie_rules"
+title = "Degeneracy and maximum cardinality search orders, and the search's width, on the kite, the star and two triangles"
+area = "orderings"
+measure = "vertex orderings (ord_degeneracy_order, ord_mcs_order, ord_mcs_width)"
+covers = ["undirected", "ties broken by the smallest id", "isolated node", "remaining (not original) degrees"]
+source = """Degeneracy order: Matula and Beck (1983), Smallest-last ordering and clustering and graph
+coloring algorithms, Journal of the ACM 30(3) (repeatedly remove a node of least remaining degree).
+Maximum cardinality search: Tarjan and Yannakakis (1984), Simple linear-time algorithms to test
+chordality of graphs, SIAM Journal on Computing 13(3) (repeatedly visit an unvisited node with the most
+visited neighbours). Neither publishes these graphs; the ties are broken as the manifest entries state
+(the smallest id), so the values are worked here from the definitions."""
+method = """The simple undirected graph of the fixture (orderings.yaml). Degeneracy order: list the
+nodes in the order they are removed, each time removing a node of least degree among the nodes left,
+the smallest id among equals. Maximum cardinality search: visit first the smallest id (all counts are
+0), then each time the unvisited node with the most visited neighbours, the smallest id among equals;
+the width is the largest such count at a visit.
+
+Kite (harness/fixtures/kite, Krackhardt's kite, 10 nodes, 18 edges): neighbours
+0: 1 2 3 5; 1: 0 3 4 6; 2: 0 3 5; 3: 0 1 2 4 5 6; 4: 1 3 6; 5: 0 2 3 6 7; 6: 1 3 4 5 7; 7: 5 6 8;
+8: 7 9; 9: 8.
+Two triangles and an isolate: triangles 0 1 2 and 3 4 5, node 6 alone."""
+verified_by = ["worked by hand from the definitions, step by step as printed"]
+signed_by = []
+
+[[case]]
+graph = "kite"
+graph_sha256 = "0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e"
+entry = "ord_degeneracy_order"
+derivation = """Degrees 4 4 3 6 3 5 5 3 2 1. Remove 9 (degree 1); 8 drops to 1: remove 8; 7 drops to 2
+(neighbours 5, 6), the least: remove 7. Left 0..6 with degrees 0:4 1:4 2:3 3:6 4:3 5:4 6:4; least 3,
+ties 2 and 4: remove 2. Now 0:3 (1 3 5), 1:4, 3:5, 4:3, 5:3 (0 3 6), 6:4; ties 0, 4, 5: remove 0. Now
+1:3 (3 4 6), 3:4, 4:3, 5:2 (3 6), 6:4: remove 5. Now 1:3, 3:3 (1 4 6), 4:3, 6:3: remove 1. Now 3, 4, 6
+form a triangle, degree 2 each: remove 3, then 4 and 6 have degree 1: remove 4, then 6.
+Order 9 8 7 2 0 5 1 3 4 6."""
+value = [9, 8, 7, 2, 0, 5, 1, 3, 4, 6]
+[[case.plant]]
+why = "ordered by original degree (the smallest id among equals) instead of remaining degree"
+value = [9, 8, 2, 4, 7, 0, 1, 5, 6, 3]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ord_degeneracy_order"
+derivation = """Centre 0 with leaves 1..7. The leaves have degree 1 and the centre 7: remove 1, 2, 3, 4,
+5, 6 in turn (the centre's degree falls to 1). Then 0 and 7 both have degree 1: remove 0 (smaller id),
+then 7. Order 1 2 3 4 5 6 0 7."""
+value = [1, 2, 3, 4, 5, 6, 0, 7]
+[[case.plant]]
+why = "the centre kept to the end (original degrees)"
+value = [1, 2, 3, 4, 5, 6, 7, 0]
+
+[[case]]
+graph = "kite"
+graph_sha256 = "0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e"
+entry = "ord_mcs_order"
+derivation = """Visit 0 (all counts 0). Counts: 1, 2, 3, 5 have 1: visit 1. Then 3 has 2 (0, 1),
+2 5 4 6 have 1: visit 3. Then 2 (0 3), 5 (0 3), 4 (1 3), 6 (1 3) have 2: visit 2. Then 5 has 3
+(0 2 3), 4 and 6 have 2: visit 5. Then 6 has 3 (1 3 5), 4 has 2, 7 has 1: visit 6. Then 4 has 3
+(1 3 6), 7 has 2 (5 6): visit 4. Then 7 (2), then 8 (1), then 9 (1). Order 0 1 3 2 5 6 4 7 8 9."""
+value = [0, 1, 3, 2, 5, 6, 4, 7, 8, 9]
+[[case.plant]]
+why = "breadth-first order from 0 (neighbours by id) instead of the most visited neighbours"
+value = [0, 1, 2, 3, 5, 4, 6, 7, 8, 9]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ord_mcs_order"
+derivation = """Visit 0; 1 and 2 have 1: visit 1; 2 has 2: visit 2. Now 3, 4, 5, 6 have 0: visit 3,
+then 4 and 5 have 1: visit 4, then 5 (2), then 6. Order 0 1 2 3 4 5 6."""
+value = [0, 1, 2, 3, 4, 5, 6]
+[[case.plant]]
+why = "the isolated node visited when all counts are 0 by the largest id first"
+value = [6, 5, 4, 3, 2, 1, 0]
+
+[[case]]
+graph = "kite"
+graph_sha256 = "0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits of the kite's order above are 0 1 2 2 3 3 3 2 1 1, so the
+width is 3."""
+value = 3
+[[case.plant]]
+why = "the size of the largest clique met (count + 1) instead of the count"
+value = 4
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ord_mcs_width"
+derivation = """Counts at the visits 0 1 2 0 1 2 0: width 2."""
+value = 2
+[[case.plant]]
+why = "the triangle's size instead of the largest count"
+value = 3

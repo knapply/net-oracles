@@ -337,6 +337,13 @@ dag_lca:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "per pair u <= v, the common ancestor (a node is its own) none of whose proper descendants is one, from the ancestor sets of the arcs a -> b, a < b; -1 if none"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        on these fixtures some pair has two or more lowest common ancestors
+        (the definition finds them all), so no single answer is defined; on
+        the other ten every pair has at most one
     networkx:
       call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, -1 if absent"
       reason: >-
@@ -345,8 +352,9 @@ dag_lca:
         candidate from the one of smallest index, so they can return different,
         equally valid ancestors (checked pair by pair on the corpus: every
         differing answer of both is a lowest common ancestor). dag_lca_check
-        confirms every candidate answer.
-      differs_when: [directed, undirected]
+        confirms every candidate answer. The fixtures listed are those where
+        some pair has several lowest common ancestors (found by the definition).
+      differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
 
 dag_lca_check:
   params: {fn: dag_lca_check}

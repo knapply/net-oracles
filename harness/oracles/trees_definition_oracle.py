@@ -212,6 +212,29 @@ def dag_succ(fx):
     return succ
 
 
+def dag_lca(fx):
+    """Per pair u <= v (u-major), the lowest common ancestor in the DAG of the
+    arcs a -> b with a < b (a node is its own ancestor): the common ancestor
+    none of whose proper descendants is one; -1 when there is no common
+    ancestor. None (undefined) when some pair has two or more lowest common
+    ancestors, so that the answer is not unique."""
+    n = fx.n
+    succ = dag_succ(fx)
+    anc = [{v} for v in range(n)]
+    for v in range(n):  # arcs go from smaller to larger ids: ids are a topological order
+        for w in succ[v]:
+            anc[w] |= anc[v]
+    out = []
+    for u in range(n):
+        for v in range(u, n):
+            common = anc[u] & anc[v]
+            lowest = [w for w in common if not any(x != w and w in anc[x] for x in common)]
+            if len(lowest) > 1:
+                return None
+            out.append(float(lowest[0]) if lowest else MISSING)
+    return out
+
+
 def reach_from(succ, s, removed=None):
     seen = set()
     q = deque([s])
@@ -514,6 +537,8 @@ def compute(spec, fx):
                     f.add(y)
             out.append(tuple(sorted(f)))
         return out
+    if fn == "dag_lca":
+        return dag_lca(fx)
     if fn == "dag_lca_check":
         succ = dag_succ(fx)
         anc = [{v} for v in range(n)]

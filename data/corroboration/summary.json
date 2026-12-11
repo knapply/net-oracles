@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 299,
-  "no_reference_entries": 39,
-  "uncorroborated_rows": 7466
+  "uncorroborated_entries": 292,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 7460
  },
  "pin": {
-  "uncorroborated_entries": 299,
-  "no_reference_entries": 39,
-  "uncorroborated_rows": 7466
+  "uncorroborated_entries": 292,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 7460
  },
  "entries": {
   "corroborated": 707,
-  "no-reference": 39,
-  "partial": 451,
-  "uncorroborated": 299
+  "no-reference": 38,
+  "partial": 459,
+  "uncorroborated": 292
  },
  "rows": {
-  "corroborated": 21244,
-  "single": 6459,
+  "corroborated": 21260,
+  "single": 6453,
   "split": 1007,
-  "unchecked": 4352
+  "unchecked": 4342
  },
  "vectors": {
-  "value": 60454,
-  "uncorroborated": 8496,
+  "value": 60464,
+  "uncorroborated": 8490,
   "uncorroborated_by_oracle": {
-   "definition": 5621,
-   "networkx": 2208,
+   "definition": 5605,
+   "networkx": 2218,
    "igraph": 150,
    "sna": 149,
    "ergm": 106,
@@ -182,8 +182,8 @@
   "graph_theory": {
    "corroborated": 27,
    "no-reference": 4,
-   "partial": 5,
-   "uncorroborated": 3
+   "partial": 6,
+   "uncorroborated": 2
   },
   "groups": {
    "corroborated": 6,
@@ -222,8 +222,7 @@
   },
   "matching": {
    "corroborated": 12,
-   "partial": 4,
-   "uncorroborated": 2
+   "partial": 6
   },
   "models_fit": {
    "no-reference": 2,
@@ -243,12 +242,11 @@
   },
   "nx_shims": {
    "corroborated": 29,
-   "partial": 29,
-   "uncorroborated": 2
+   "partial": 31
   },
   "orderings": {
    "corroborated": 2,
-   "uncorroborated": 3
+   "partial": 3
   },
   "paths": {
    "corroborated": 32,
@@ -344,8 +342,8 @@
   },
   "trees": {
    "corroborated": 22,
-   "no-reference": 1,
-   "partial": 7
+   "partial": 7,
+   "uncorroborated": 1
   },
   "trees_random": {
    "no-reference": 1,
@@ -386,6 +384,20 @@
    "signed_by": []
   },
   {
+   "id": "greedy_colour_orders",
+   "measure": "greedy colourings (color_smallest_last, color_independent_set)",
+   "cases": 4,
+   "path": "answers/families/greedy_colour_orders.toml",
+   "graphs": [
+    "kite",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "map_equation_partitions",
    "measure": "map equation codelength of a given partition (map_equation)",
    "cases": 4,
@@ -402,6 +414,35 @@
    "signed_by": []
   },
   {
+   "id": "nx_shims_contraction_input",
+   "measure": "contracted edge lists (nxs_contracted_loops_input, nxs_contracted_noloops_input)",
+   "cases": 4,
+   "path": "answers/families/nx_shims_contraction_input.toml",
+   "graphs": [
+    "complete6",
+    "cycle7_dir",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the edge files"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "path_growing_matching",
+   "measure": "approximate weighted matching by path growing (gt_match_path_growing)",
+   "cases": 2,
+   "path": "answers/families/path_growing_matching.toml",
+   "graphs": [
+    "kite",
+    "path10"
+   ],
+   "verified_by": [
+    "worked by hand from the edge files"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "temporal_contacts",
    "measure": "earliest arrival, latest departure, fastest and shortest time-respecting paths; temporal reach",
    "cases": 7,
@@ -411,6 +452,21 @@
    ],
    "verified_by": [
     "worked by hand from the contact table; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "vertex_order_tie_rules",
+   "measure": "vertex orderings (ord_degeneracy_order, ord_mcs_order, ord_mcs_width)",
+   "cases": 6,
+   "path": "answers/families/vertex_order_tie_rules.toml",
+   "graphs": [
+    "kite",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions, step by step as printed"
    ],
    "signed_by": []
   }
@@ -424,6 +480,15 @@
    "outcome": "agree_in_part",
    "positions": 44,
    "of": 176
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete6",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 35,
+   "of": 35
   },
   {
    "family": "ergm_directed_terms",
@@ -442,6 +507,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "cycle7_dir",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "cycle7_dir",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
   },
   {
    "family": "temporal_contacts",
@@ -507,6 +590,69 @@
    "of": 49
   },
   {
+   "family": "greedy_colour_orders",
+   "fixture": "kite",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "kite",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "kite",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "path10",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "path10",
    "entry": "map_equation",
@@ -514,6 +660,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "star8",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "star8",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
   },
   {
    "family": "map_equation_partitions",
@@ -525,9 +689,45 @@
    "of": 1
   },
   {
+   "family": "nx_shims_contraction_input",
+   "fixture": "star8",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "star8",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "two_triangles_isolate",
    "entry": "map_equation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_mcs_width",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -598,6 +798,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "mutual(by mod3) counting a dyad inside a level once instead of at both ends (level 0: 7)"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete6",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete6",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the merged pairs listed again"
   },
   {
    "family": "ergm_directed_terms",
@@ -682,6 +903,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "teleportation left out of the exit flows (unrecorded teleportation): q_i = 1/7 for each module"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "cycle7_dir",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "cycle7_dir",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "out-arcs before in-arcs"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "cycle7_dir",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "cycle7_dir",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop kept"
   },
   {
    "family": "temporal_contacts",
@@ -874,6 +1137,153 @@
    "why": "the static shortest path, which ignores time (origin 5 to 2: three arcs 5->6->0->1 then 1->2, so 4, where the temporal walk cannot reach 2)"
   },
   {
+   "family": "greedy_colour_orders",
+   "fixture": "kite",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "kite",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 6 given colour 3, the colour of its neighbour 5"
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "kite",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "kite",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "coloured in the removal order instead of its reverse"
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "kite",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "kite",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the second matching kept when the two weigh the same"
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ordered by original degree (the smallest id among equals) instead of remaining degree"
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "breadth-first order from 0 (neighbours by id) instead of the most visited neighbours"
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "kite",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the size of the largest clique met (count + 1) instead of the count"
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "path10",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "path10",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the lighter matching"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "path10",
    "entry": "map_equation",
@@ -903,6 +1313,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "nats instead of bits"
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "star8",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "star8",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre taken first (largest degree first)"
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "star8",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_orders",
+   "fixture": "star8",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre coloured first"
   },
   {
    "family": "map_equation_partitions",
@@ -945,6 +1397,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "module codebooks without the exit code word: p_i = 9/14, 3/14, 1/7 and the index term q H(Q) alone"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "star8",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "star8",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the edge 0 7 kept as a loop"
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "star8",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "star8",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre kept to the end (original degrees)"
   },
   {
    "family": "map_equation_partitions",
@@ -998,11 +1492,53 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the one-module codelength (the entropy of the visit rates), as if the partition were ignored"
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node visited when all counts are 0 by the largest id first"
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_order_tie_rules",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the triangle's size instead of the largest count"
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "ece95b75178a3ccc4f2d4ed3100cffdacefba3dfb7e1d41db79f9b256ae20a11",
+   "sha256": "01dc53b8eb87c1fae01a1bbf5eaaafb1bc1b22518d34c45917730df536ca8a85",
    "lines": 33062
   }
  }
