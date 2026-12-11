@@ -63,11 +63,14 @@ through 11ef8ef0 (N11a). Pin after the merge: 300 uncorroborated entries,
   (trees_random definition), 48798420569 (ergm/saom definition),
   48803865310 (R, zero-start refit; reverted).
 - Verify: 48803252824 (base-3 failed; fixed in 6c40a634), 48812238745
-  (base-3 green), 48831414285 (full verify on the merged head).
+  (base-3 green); 48831414285 (cancelled: the replay on the merged head
+  found the NetworkX spanning tree sides without a golden on single_node,
+  now declared undefined there); the full verify on the final head is
+  named in the report.
 
 ## Resume
 
-1. Read the outcome of verify 48831414285. If a job fails, fix only the
+1. Read the outcome of the last oracles verify on this branch. If a job fails, fix only the
    entries this branch changed.
 2. Accept goldens only for the changed entries (`git checkout
    oracles/<run id> -- <paths>`). The CI output branches also carry
