@@ -1,0 +1,473 @@
+# Known answers: every relational event statistic on a stream of one event.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "rem_single_event"
+title = "Relational event statistics on a stream of one event"
+area = "rem"
+measure = "every relational event statistic of harness/manifest/rem.yaml (counts, closure under the minimum, binary and product rules, recency, window and decay memory, event types, simultaneous events) at the first event of a stream"
+covers = ["an empty history", "a risk set of two dyads", "no third actor (no two-path)"]
+source = """Definitions: Butts (2008), A relational event framework for social action
+(`butts2008relational`); Brandes, Lerner and Snijders (2009) (`brandes2009networks`). No published
+table exists for this stream; the value follows from the definitions alone. remify rejects a
+stream this short, so remstats gives no value here (harness/manifest/rem.yaml, undefined_on: pair)."""
+method = """The graph is harness/fixtures/pair: one edge 0-1 (e = 0), n = 2. harness/derived/rem.py makes it occur
+1 + (7 * 0 + 3) mod 3 = 1 time, from 0 to 1 ((5 * 0 + 3 * 0) mod 4 = 0, not reversed), at time 1:
+a stream of one event, 0 -> 1. Its history is every event before time 1, which is none: every
+count, weight and last time is empty, so every statistic is 0 on both dyads of the risk set,
+(0, 1) and (1, 0). The line written for the event (own dyad, sum over the risk set, sum of
+squares) is 0 0 0 for every statistic, whatever its memory, rule, type or weights."""
+verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_cyclic"
+derivation = """The one event has an empty history: cyclic is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_cyclic_binary"
+derivation = """The one event has an empty history: cyclic is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_cyclic_product"
+derivation = """The one event has an empty history: cyclic is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_inertia"
+derivation = """The one event has an empty history: inertia is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_inertia_decay"
+derivation = """The one event has an empty history: inertia is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_inertia_type1"
+derivation = """The one event has an empty history: inertia is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_inertia_window"
+derivation = """The one event has an empty history: inertia is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_receiver_in"
+derivation = """The one event has an empty history: receiver in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_receiver_in_decay"
+derivation = """The one event has an empty history: receiver in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_receiver_in_window"
+derivation = """The one event has an empty history: receiver in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_receiver_out"
+derivation = """The one event has an empty history: receiver out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_dyad"
+derivation = """The one event has an empty history: recency dyad is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_dyad_ties"
+derivation = """The one event has an empty history: recency dyad is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_receiver_in"
+derivation = """The one event has an empty history: recency receiver in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_receiver_out"
+derivation = """The one event has an empty history: recency receiver out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_reciprocal"
+derivation = """The one event has an empty history: recency reciprocal is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_sender_in"
+derivation = """The one event has an empty history: recency sender in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_recency_sender_out"
+derivation = """The one event has an empty history: recency sender out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_reciprocity"
+derivation = """The one event has an empty history: reciprocity is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_reciprocity_ties"
+derivation = """The one event has an empty history: reciprocity is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_reciprocity_window"
+derivation = """The one event has an empty history: reciprocity is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_sender_in"
+derivation = """The one event has an empty history: sender in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[0, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_sender_out"
+derivation = """The one event has an empty history: sender out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "the event counted in its own history (0 -> 1 already in the counts)"
+value = [[1, 1, 1]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_sender_out_decay"
+derivation = """The one event has an empty history: sender out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_in"
+derivation = """The one event has an empty history: shared in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_in_binary"
+derivation = """The one event has an empty history: shared in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_in_binary_decay"
+derivation = """The one event has an empty history: shared in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_in_product"
+derivation = """The one event has an empty history: shared in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_in_window"
+derivation = """The one event has an empty history: shared in is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_out"
+derivation = """The one event has an empty history: shared out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_out_binary"
+derivation = """The one event has an empty history: shared out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_out_decay"
+derivation = """The one event has an empty history: shared out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_shared_out_product"
+derivation = """The one event has an empty history: shared out is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_binary"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_decay"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_product"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_product_decay"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_ties"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_type1"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rem_transitive_window"
+derivation = """The one event has an empty history: transitive is 0 on both dyads."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+value = [[-999, -999, -999]]

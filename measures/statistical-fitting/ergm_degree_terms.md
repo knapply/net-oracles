@@ -92,7 +92,7 @@ Measure id: `cat_degcrossprod`. Original family: Graph theory and combinatorics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f092">F092</a></td><td>ergm (statnet)</td><td>convention</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f094">F094</a></td><td>ergm (statnet)</td><td>convention</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr></tbody></table></div>
 
 **Tools cited:** [hunter2008ergm](../../references.html#hunter2008ergm)
 
