@@ -4,12 +4,12 @@
  "counts": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9031
+  "uncorroborated_rows": 9026
  },
  "pin": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9031
+  "uncorroborated_rows": 9026
  },
  "entries": {
   "corroborated": 653,
@@ -18,16 +18,16 @@
   "uncorroborated": 353
  },
  "rows": {
-  "corroborated": 19676,
-  "single": 8142,
+  "corroborated": 19681,
+  "single": 8137,
   "split": 889,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58306,
-  "uncorroborated": 9931,
+  "uncorroborated": 9926,
   "uncorroborated_by_oracle": {
-   "definition": 5811,
+   "definition": 5806,
    "networkx": 3500,
    "sna": 149,
    "igraph": 116,
@@ -412,6 +412,19 @@
    ],
    "verified_by": [
     "counted by hand; compared with the definition oracle (ergm_definition_oracle.py)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "latent_single_node",
+   "measure": "latent_loglik ([l, dl/dalpha, dl/dz]) and latent_move_delta ([change of l, dl/dz after the move])",
+   "cases": 5,
+   "path": "answers/families/latent_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle (latentnet needs three nodes)"
    ],
    "signed_by": []
   },
@@ -867,6 +880,51 @@
    "outcome": "agree",
    "positions": 12,
    "of": 12
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "lukes_single_node",
@@ -2134,6 +2192,161 @@
    "why": "gwdegree weight e^a at degree 0 (the weight e^a (1 - r^k) read as e^a r^k)"
   },
   {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = 1/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = 3/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = 1/2, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (distance 0, eta = alpha = -2/5, no tie): l = -ln(1 + e^alpha), dl/dalpha = -p"
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_single_node",
+   "fixture": "single_node",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted (eta = alpha, distance 0), and l after the move reported for its change"
+  },
+  {
    "family": "lukes_single_node",
    "fixture": "single_node",
    "entry": "nx_lukes_partitioning",
@@ -2635,7 +2848,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "46271fc44fc962e4cfd1f2245a66aafce3741e091daa8ca339241391a288f281",
+   "sha256": "cc18e627a28d1cecef759d7845ec1bc131c7b22e65b741aed415d59db184834a",
    "lines": 33062
   }
  }

@@ -806,11 +806,11 @@ latapy_clustering_min,bipartite_nx,N11c,corroborated,19,19,0,0,definition;networ
 latent_fit_d1_check,models_fit,N11b,uncorroborated,28,0,28,0,definition,-,-
 latent_fit_d2_check,models_fit,N11b,uncorroborated,28,0,28,0,definition,-,-
 latent_fit_d3_check,models_fit,N11b,uncorroborated,28,0,28,0,definition,-,-
-latent_loglik_case_control_all,latent_space,N11b,partial,28,23,5,0,definition;latentnet,definition;latentnet,-
-latent_loglik_d1,latent_space,N11b,partial,28,23,5,0,definition;latentnet,definition;latentnet,-
-latent_loglik_d2,latent_space,N11b,partial,28,23,5,0,definition;latentnet,definition;latentnet,-
-latent_loglik_d3,latent_space,N11b,partial,28,22,6,0,definition;latentnet,definition;latentnet,-
-latent_move_delta_d2,latent_space,N11b,partial,28,23,5,0,definition;latentnet,definition;latentnet,-
+latent_loglik_case_control_all,latent_space,N11b,partial,28,24,4,0,answers:latent_single_node;definition;latentnet,answers:latent_single_node;definition;latentnet,latent_single_node
+latent_loglik_d1,latent_space,N11b,partial,28,24,4,0,answers:latent_single_node;definition;latentnet,answers:latent_single_node;definition;latentnet,latent_single_node
+latent_loglik_d2,latent_space,N11b,partial,28,24,4,0,answers:latent_single_node;definition;latentnet,answers:latent_single_node;definition;latentnet,latent_single_node
+latent_loglik_d3,latent_space,N11b,partial,28,23,5,0,answers:latent_single_node;definition;latentnet,answers:latent_single_node;definition;latentnet,latent_single_node
+latent_move_delta_d2,latent_space,N11b,partial,28,24,4,0,answers:latent_single_node;definition;latentnet,answers:latent_single_node;definition;latentnet,latent_single_node
 latent_posterior_d1,models_fit,N11b,uncorroborated,1,0,1,0,definition,-,-
 latent_posterior_d2,models_fit,N11b,uncorroborated,1,0,1,0,definition,-,-
 latent_sample_check,models_fit,N11b,uncorroborated,28,0,28,0,definition,-,-
