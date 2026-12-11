@@ -184,6 +184,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="girvan2002community"></a>`girvan2002community` Girvan, M.; Newman, M.E.J. (2002) Community structure in social and biological networks. \*Proceedings of the National Academy of Sciences\*, 99(12), 7821–7826. doi:10.1073/pnas.122653799
 - <a id="glover1989tabu"></a>`glover1989tabu` Glover, F. (1989) Tabu Search—Part I. \*ORSA Journal on Computing\*, 1(3), 190–206. doi:10.1287/ijoc.1.3.190
 - <a id="goh2001universal"></a>`goh2001universal` Goh, K.I.; Kahng, B.; Kim, D. (2001) Universal Behavior of Load Distribution in Scale-Free Networks. \*Physical Review Letters\*, 87(27), 278701. doi:10.1103/PhysRevLett.87.278701
+- <a id="goh2008burstiness"></a>`goh2008burstiness` Goh, K.I.; Barabási, A.L. (2008) Burstiness and memory in complex systems. \*EPL (Europhysics Letters)\*, 81(4), 48002. doi:10.1209/0295-5075/81/48002
 - <a id="goldberg1993heuristic"></a>`goldberg1993heuristic` Goldberg, A.V.; Radzik, T. (1993) A Heuristic Improvement of the Bellman-Ford Algorithm. \*Applied Mathematics Letters\*, 6(3), 3–6. doi:10.1016/0893-9659(93)90022-F
 - <a id="goltsev2006k"></a>`goltsev2006k` Goltsev, A.V.; Dorogovtsev, S.N.; Mendes, J.F.F. (2006) $k$-Core (Bootstrap) Percolation on Complex Networks: Critical Phenomena and Nonlocal Effects. \*Physical Review E\*, 73(5), 056101. doi:10.1103/PhysRevE.73.056101
 - <a id="golub2013matrix"></a>`golub2013matrix` Golub, G.H.; Van Loan, C.F. (2013) Matrix Computations.
@@ -221,7 +222,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="holland1981exponential"></a>`holland1981exponential` Holland, P.W.; Leinhardt, S. (1981) An Exponential Family of Probability Distributions for Directed Graphs. \*Journal of the American Statistical Association\*, 76(373), 33–50. doi:10.1080/01621459.1981.10477598
 - <a id="holland1983stochastic"></a>`holland1983stochastic` Holland, P.W.; Laskey, K.B.; Leinhardt, S. (1983) Stochastic Blockmodels: First Steps. \*Social Networks\*, 5(2), 109–137. doi:10.1016/0378-8733(83)90021-7
 - <a id="holme2002growing"></a>`holme2002growing` Holme, P.; Kim, B.J. (2002) Growing Scale-Free Networks with Tunable Clustering. \*Physical Review E\*, 65(2), 026107. doi:10.1103/PhysRevE.65.026107
-- <a id="holme2012temporal"></a>`holme2012temporal` Holme, P.; Saramäki, J. (2012) Temporal Networks. \*Physics Reports\*, 519(3), 97–125. doi:10.1016/j.physrep.2012.03.001
+- <a id="holme2012temporal"></a>`holme2012temporal` Pan, R.K.; Saramäki, J. (2011) Path lengths, correlations, and centrality in temporal networks. \*Physical Review E\*, 84(1), 016105. doi:10.1103/PhysRevE.84.016105
 - <a id="hoory2006expander"></a>`hoory2006expander` Hoory, S.; Linial, N.; Wigderson, A. (2006) Expander Graphs and Their Applications. \*Bulletin of the American Mathematical Society\*, 43(4), 439–561. doi:10.1090/S0273-0979-06-01126-8
 - <a id="hopcroft1973algorithm"></a>`hopcroft1973algorithm` Hopcroft, J.; Tarjan, R. (1973) Algorithm 447: Efficient Algorithms for Graph Manipulation. \*Communications of the ACM\*, 16(6), 372–378. doi:10.1145/362248.362272
 - <a id="hopcroft1973n52"></a>`hopcroft1973n52` Hopcroft, J.E.; Karp, R.M. (1973) An $n^5/2$ Algorithm for Maximum Matchings in Bipartite Graphs. \*SIAM Journal on Computing\*, 2(4), 225–231. doi:10.1137/0202019
