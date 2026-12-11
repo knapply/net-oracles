@@ -413,6 +413,8 @@ automorphic_equivalence:
         candidate and the definition oracle respect) cannot be represented.'
       undefined_when:
       - multi_edges
+    pyigraph:
+      call: "orbits of Graph.automorphism_group(color) (bliss), a node coloured by its self-loop count and k > 1 parallel edges replaced by a path through a node coloured by k (pyigraph_oracle.py)"
 
 # ---- Blockmodels -----------------------------------------------------------------
 

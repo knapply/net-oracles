@@ -118,6 +118,49 @@ def edge_betweenness_subset(fx):
     return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]
 
 
+def automorphism_orbits(fx):
+    """Orbits of the automorphism group from the generators bliss returns
+    (Graph.automorphism_group), joined by union-find and numbered by first
+    appearance. bliss takes simple graphs with vertex colours, so the
+    multigraph is encoded: a node's colour is its number of self-loops, and
+    a pair joined by k > 1 parallel edges (arcs, in a digraph) is replaced by
+    a path through a new node coloured by k, above every node colour; the
+    orbits of the original nodes are those of the multigraph."""
+    loops = [0] * fx.n
+    mult: dict = {}
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            loops[a] += 1
+        else:
+            key = (a, b) if fx.directed else (min(a, b), max(a, b))
+            mult[key] = mult.get(key, 0) + 1
+    base = max(loops, default=0) + 1
+    colour = list(loops)
+    edges = []
+    for (a, b), k in sorted(mult.items()):
+        if k == 1:
+            edges.append((a, b))
+        else:
+            colour.append(base + k)
+            m = len(colour) - 1
+            edges += [(a, m), (m, b)]
+    g = ig.Graph(n=len(colour), edges=edges, directed=fx.directed)
+    parent = list(range(len(colour)))
+
+    def find(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+    for perm in g.automorphism_group(color=colour) if fx.n else []:
+        for v, w in enumerate(perm):
+            a, b = find(v), find(w)
+            if a != b:
+                parent[max(a, b)] = min(a, b)
+    label: dict = {}
+    return [label.setdefault(find(v), len(label)) for v in range(fx.n)]
+
+
 def betweenness_lightest(fx):
     """Weighted betweenness after merging parallel edges into the lightest
     (igraph's simplify(combine_edges = 'min')), loops dropped."""
@@ -379,6 +422,7 @@ def compute(variant: str, spec: dict, fx):
         "dm_center_reachable": lambda: eccentric_nodes(fx, min),
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
+        "automorphic_equivalence": lambda: automorphism_orbits(fx),
         "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
         "rich_club_normalized": lambda: rich_club_normalized(fx, e),
         "small_world_sigma": lambda: small_world_sigma(fx, e),
