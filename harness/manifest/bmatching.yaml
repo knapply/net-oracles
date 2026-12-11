@@ -5,7 +5,9 @@
 #
 # No NetworkX, igraph, sna or UCINET function computes a b-matching. The
 # definition oracle is the integer program (scipy.optimize.milp, HiGHS, zero
-# gap) and exhaustive search on small fixtures. NetworKit's BSuitorMatcher
+# gap) and exhaustive search on small fixtures; the NetworkX oracle reduces
+# b-matching to matching (Tutte's gadget) and runs NetworkX's blossom
+# algorithm (bmatching_networkx_oracle.py). NetworKit's BSuitorMatcher
 # (the b-Suitor algorithm) is the one tool that implements it, as a
 # half-approximation, and so is the reference for the greedy method.
 
@@ -16,6 +18,10 @@ bmatching_cardinality:
   oracles:
     definition:
       call: "the optimum of the integer program: maximize the number of edges chosen with at most b(v) at each node v, every edge once, self-loops excluded"
+    networkx:
+      call: "nx.max_weight_matching(gadget, maxcardinality = True) less |E|, on Tutte's gadget (b(v) copies of v, two nodes per edge) (bmatching_networkx_oracle.py)"
+      size_limit: {nodes: 500}
+      size_reason: "Edmonds' blossom algorithm in Python on a gadget of up to seven edges per edge: the small corpus"
 
 bmatching_weight:
   params: {fn: bmatching_weight}
@@ -25,6 +31,10 @@ bmatching_weight:
   oracles:
     definition:
       call: "the optimum of the integer program: maximize the total weight of the edges chosen with at most b(v) at each node v, every edge once, edges of weight zero or less and self-loops excluded"
+    networkx:
+      call: "nx.max_weight_matching(gadget) less the total weight, every gadget edge of e weighted w_e (bmatching_networkx_oracle.py)"
+      size_limit: {nodes: 500}
+      size_reason: "Edmonds' blossom algorithm in Python on a gadget of up to seven edges per edge: the small corpus"
 
 bmatching_valid:
   params: {fn: bmatching_valid}
@@ -43,6 +53,10 @@ bmatching_greedy_half:
   oracles:
     definition:
       call: "the optimum weight of the integer program; the candidate value is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
+    networkx:
+      call: "the optimum weight: nx.max_weight_matching(gadget) less the total weight, as in bmatching_weight (bmatching_networkx_oracle.py)"
+      size_limit: {nodes: 500}
+      size_reason: "Edmonds' blossom algorithm in Python on a gadget of up to seven edges per edge: the small corpus"
 
 bmatching_greedy_upper:
   params: {fn: bmatching_greedy_weight}
@@ -53,6 +67,10 @@ bmatching_greedy_upper:
   oracles:
     definition:
       call: "the optimum weight of the integer program; no b-matching is heavier, so the greedy weight is at most it"
+    networkx:
+      call: "the optimum weight: nx.max_weight_matching(gadget) less the total weight, as in bmatching_weight (bmatching_networkx_oracle.py)"
+      size_limit: {nodes: 500}
+      size_reason: "Edmonds' blossom algorithm in Python on a gadget of up to seven edges per edge: the small corpus"
 
 bmatching_greedy_bsuitor:
   params: {fn: bmatching_greedy_weight}
@@ -69,3 +87,9 @@ bmatching_greedy_bsuitor:
         weights tie) are broken by neighbour order, parallel edges and
         self-loops are not part of its simple-graph model, and edges of weight
         zero or less are not excluded as the candidate excludes them.
+    definition:
+      call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight"
+      undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
+      undefined_reason: >-
+        Compared where the greedy order is fixed by the weights (no ties) on
+        simple graphs, the scope of the NetworKit side.

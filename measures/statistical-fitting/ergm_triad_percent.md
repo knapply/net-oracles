@@ -34,7 +34,7 @@ Measure id: `cat_tripercent`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f095">F095</a></td><td>ergm (statnet)</td><td>defect</td><td>tripercent is accurate to about 5e-8 relative</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f099">F099</a></td><td>ergm (statnet)</td><td>defect</td><td>tripercent is accurate to about 5e-8 relative</td></tr></tbody></table></div>
 
 **Tools cited:** [hunter2008ergm](../../references.html#hunter2008ergm)
 {% endraw %}

@@ -1,13 +1,10 @@
 {
- "inputs": "688be5d821c3472a865a25e733e141ce8aceb51a4d3c6db891882b0d2df0e905",
+ "inputs": "20d6e0682ed1631030c79a24d05e91ab421bd4e7073ea9033cb07f16fe5426f2",
  "oracles": [
-  "bct",
-  "boost",
-  "definition",
-  "jgrapht",
-  "nauty",
-  "published",
-  "signnet",
-  "sna"
+  "igraph",
+  "s2",
+  "sf",
+  "sna",
+  "stats"
  ]
 }

@@ -29,9 +29,9 @@ through 11ef8ef0 (N11a). Pin after the merge: 300 uncorroborated entries,
 
 ## Disagreements, explained
 
-- F094: ergm's degcrossprod is half the mean over ties of d(i) d(j)
+- F098: ergm's degcrossprod is half the mean over ties of d(i) d(j)
   (convention, measured on 18 fixtures).
-- F095: ergm's tripercent is accurate only to about 5e-8 relative (defect,
+- F099: ergm's tripercent is accurate only to about 5e-8 relative (defect,
   5 of 19 fixtures).
 - ergm_terms_change_sums_directed on multi_loops_dir: ergm gives 332 and
   the definition gives 382 on the Symmetrize term (declared `differs_on`;
@@ -47,7 +47,7 @@ through 11ef8ef0 (N11a). Pin after the merge: 300 uncorroborated entries,
 - The *_check entries are self-checks of the candidate.
 - The communities definition goldens depend on the candidate's partition.
   The nx_* seeded entries are defined by NetworkX's random draws.
-- The undirected ergm catalog rows stay single-source: F094, F095, and the
+- The undirected ergm catalog rows stay single-source: F098, F099, and the
   single_node conventions.
 
 ## Leads not pursued

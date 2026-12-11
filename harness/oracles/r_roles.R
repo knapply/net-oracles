@@ -155,6 +155,21 @@ sna_values <- function(variant, spec, binary, valued, meta) {
       out[is.na(out)] <- -1
       out
     },
+    block_fit = {
+      # Overall density from sna::gden; the fit is the squared Pearson
+      # correlation (stats::cor) of each off-diagonal tie with its block's
+      # density from sna::blockmodel, NaN where either side is constant.
+      if (isTRUE(e$loops) || isTRUE(e$weighted) || meta$n < 2) return(NULL)
+      classes <- partition_for(e$partition, meta$n) + 1L
+      bm <- sna::blockmodel(binary, classes, block.content = "density", mode = gmode, diag = FALSE)
+      dens <- unname(as.matrix(bm$block.model))
+      idx <- match(classes, sort(unique(classes)))
+      off <- row(binary) != col(binary)
+      x <- binary[off]
+      y <- dens[cbind(idx[row(binary)[off]], idx[col(binary)[off]])]
+      r2 <- if (stats::sd(x) == 0 || stats::sd(y) == 0) NaN else stats::cor(x, y)^2
+      c(sna::gden(binary, mode = gmode, diag = FALSE), r2)
+    },
     NULL
   )
 }
@@ -368,7 +383,7 @@ writeLines(sprintf("igraph %s", utils::packageVersion("igraph")),
 writeLines(sprintf("sna %s", utils::packageVersion("sna")),
            file.path(golden_dir, "sna", "VERSION"))
 dir.create(file.path(golden_dir, "stats"), recursive = TRUE, showWarnings = FALSE)
-writeLines(sprintf("R %s stats::cmdscale", getRversion()),
+writeLines(sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
            file.path(golden_dir, "stats", "VERSION"))
 if (has_geo) {
   dir.create(file.path(golden_dir, "s2"), recursive = TRUE, showWarnings = FALSE)

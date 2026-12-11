@@ -26,6 +26,8 @@ kpp_fragmentation_single:
   oracles:
     definition:
       call: "1 - reachable ordered pairs / (n'(n' - 1)) in G - v, from breadth-first search (resilience_definition_oracle.py)"
+    sna:
+      call: "1 - (sum of sna::reachability(m[-v, -v]) off the diagonal) / (n'(n' - 1)) for each node v, n' = n - 1"
 
 kpp_fragmentation_single_all:
   params: {fn: kpp_single, measure: fragmentation, mode: all}
@@ -34,6 +36,8 @@ kpp_fragmentation_single_all:
   oracles:
     definition:
       call: "as kpp_fragmentation_single, ignoring arc directions"
+    sna:
+      call: "as kpp_fragmentation_single on pmax(m, t(m))"
 
 kpp_distance_fragmentation_single:
   params: {fn: kpp_single, measure: distance_fragmentation}
@@ -52,6 +56,8 @@ kpp_distance_fragmentation_single:
         distance in the residual network (1 on a binary network with any tie
         left, which makes it Borgatti's DF), so it is undefined when removing
         a node leaves no ties (the centre of star8) or no pairs (one node).
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_fragmentation_single_weighted:
   params: {fn: kpp_single, measure: distance_fragmentation, weighted: true}
@@ -71,6 +77,8 @@ kpp_distance_fragmentation_single_weighted:
         keyplayer's fragmentation is not directional, so it is compared on
         undirected networks only; and keyplayer returns -1 for a network
         without edges, where Borgatti's fragmentation is defined.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_single:
   params: {fn: kpp_single, measure: distance_reach}
@@ -85,6 +93,8 @@ kpp_distance_reach_single:
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
       undefined_when: [edgeless]
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_single_in:
   params: {fn: kpp_single, measure: distance_reach, mode: in}
@@ -99,6 +109,8 @@ kpp_distance_reach_single_in:
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
       undefined_when: [edgeless]
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_single_weighted:
   params: {fn: kpp_single, measure: distance_reach, weighted: true}
@@ -117,6 +129,8 @@ kpp_distance_reach_single_weighted:
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_m_reach_single:
   params: {fn: kpp_single, measure: m_reach, m: 2}
@@ -138,6 +152,11 @@ kpp_fragmentation_optimum_k2:
       undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
                      real_weights_dir, real_weights_und]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
+    sna:
+      call: "the largest 1 - (sum of sna::reachability(m[-S, -S]) off the diagonal) / (n'(n' - 1)) over every pair S"
+      undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
+                     real_weights_dir, real_weights_und]
+      undefined_reason: Run where the definition oracle runs (networks of at most 40 nodes).
 
 kpp_distance_fragmentation_optimum_k2:
   params: {fn: kpp_optimum, measure: distance_fragmentation, k: 2}
@@ -157,6 +176,8 @@ kpp_distance_fragmentation_optimum_k2:
         single_node has fewer nodes than the set size, so there is no set to
         score; keyplayer's fragmentation is not directional, so it is
         compared on undirected networks only.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_optimum_k2:
   params: {fn: kpp_optimum, measure: distance_reach, k: 2}
@@ -169,6 +190,8 @@ kpp_distance_reach_optimum_k2:
       call: "maximum over every pair S of (|S| + (n - |S|) kpcent(adjacency, S, 'mreach.closeness', M = Inf, method = 'min', binary = TRUE, cmode = 'outdegree')) / n"
       undefined_on: [pair, single_node]
       undefined_reason: no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_m_reach_optimum_k3:
   params: {fn: kpp_optimum, measure: m_reach, m: 1, k: 3}
@@ -181,6 +204,8 @@ kpp_m_reach_optimum_k3:
       call: "maximum over every set S of three nodes of keyplayer::kpcent(adjacency, S, 'mreach.degree', M = 1, method = 'min', binary = TRUE, cmode = 'outdegree')"
       undefined_on: [pair, single_node]
       undefined_reason: fewer nodes than the set size, so there is no set to score.
+    pyigraph:
+      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 group_degree:
   params: {fn: group, measure: degree, mode: out, normalized: true}
@@ -344,6 +369,8 @@ flow_betweenness:
         tie of capacity 1; the candidate adds their capacities.
       undefined_on: [single_node]
       undefined_reason: sna's flow routines need at least two nodes.
+    pyigraph:
+      call: "sum over pairs of other nodes of g.maxflow_value(s, t, capacity) less the value with v's edges at capacity 0, parallel edges adding (pyigraph_oracle.py)"
 
 flow_betweenness_normalized:
   params: {fn: flow_betweenness, scale: normalized}
@@ -362,6 +389,8 @@ flow_betweenness_normalized:
       undefined_reason: >-
         No flow passes between pairs of other nodes, so the normalized
         score is 0/0; the candidate reports NaN.
+    pyigraph:
+      call: "as flow_betweenness, over the total maximum flow between pairs not involving v (pyigraph_oracle.py)"
 
 flow_betweenness_fractional:
   params: {fn: flow_betweenness, scale: fractional}
@@ -378,6 +407,8 @@ flow_betweenness_fractional:
       reason: sna collapses parallel edges.
       undefined_on: [single_node]
       undefined_reason: sna's flow routines need at least two nodes.
+    pyigraph:
+      call: "as flow_betweenness, each pair's loss over its maximum flow (pyigraph_oracle.py)"
 
 flow_betweenness_all_pairs:
   params: {fn: flow_betweenness, scale: all_pairs}
@@ -386,12 +417,27 @@ flow_betweenness_all_pairs:
   note: >-
     One of the candidate readings of UCINET's normalized flow betweenness
     (see flow_betweenness_max and the ucinet preset). No reference
-    tool computes it, so only the definition oracle applies.
+    tool computes it in one call; the sna side divides sna's raw flow
+    betweenness by the total of sna's maximum flows.
   oracles:
     definition:
       call: "raw flow betweenness / total maximum flow over all pairs, pairs involving v included; 0 when the total is 0"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
+    sna:
+      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / the sum of sna::maxflow(m) over pairs of distinct nodes (unordered in a graph); 0 when the total is 0"
+      differs_when: [multi_edges]
+      reason: >-
+        sna reads an adjacency matrix, so parallel edges collapse into one
+        tie of capacity 1; the candidate adds their capacities.
+      undefined_on: *flow_large
+      undefined_when: [one_node]
+      undefined_reason: >-
+        Run where the definition oracle runs (networks of at most 25 nodes;
+        sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
+        routines need at least two nodes.
+    pyigraph:
+      call: "as flow_betweenness, over the total maximum flow over all pairs (pyigraph_oracle.py)"
 
 flow_betweenness_max:
   params: {fn: flow_betweenness, scale: max}
@@ -400,12 +446,27 @@ flow_betweenness_max:
   note: >-
     One of the candidate readings of UCINET's normalized flow betweenness
     (see flow_betweenness_all_pairs and the ucinet preset). No
-    reference tool computes it, so only the definition oracle applies.
+    reference tool computes it in one call; the sna side divides sna's
+    raw flow betweenness by its largest value.
   oracles:
     definition:
       call: "raw flow betweenness / largest raw value in the graph; 0 stays 0 (all 0 when every raw value is 0)"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
+    sna:
+      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / its largest value; all 0 when every value is 0"
+      differs_when: [multi_edges]
+      reason: >-
+        sna reads an adjacency matrix, so parallel edges collapse into one
+        tie of capacity 1; the candidate adds their capacities.
+      undefined_on: *flow_large
+      undefined_when: [one_node]
+      undefined_reason: >-
+        Run where the definition oracle runs (networks of at most 25 nodes;
+        sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
+        routines need at least two nodes.
+    pyigraph:
+      call: "as flow_betweenness, over the largest raw value (pyigraph_oracle.py)"
 
 flow_betweenness_capacity:
   params: {fn: flow_betweenness, scale: raw, capacity: true}
@@ -421,3 +482,6 @@ flow_betweenness_capacity:
       call: "sna::flowbet(m, gmode, cmode = 'rawflow') with the weights in the matrix"
       differs_when: [multi_edges]
       reason: sna keeps one value per pair of nodes.
+
+    pyigraph:
+      call: "as flow_betweenness with the edge weights as capacities (pyigraph_oracle.py)"

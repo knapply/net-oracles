@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # oracle-env: rustworkx
-"""Golden values from rustworkx (Treinish et al. 2022) for the binomial tree of
-manifest/generators_ext.yaml (encodings in the candidate's adapter, cases
-in derived/generators_ext.py): `rustworkx.generators.binomial_tree_graph`,
-run as a black box, nodes numbered as the library numbers them.
+"""Golden values from rustworkx (Treinish et al. 2022) for the binomial tree and
+the hexagonal lattice of manifest/generators_ext.yaml (encodings in the
+candidate's adapter, cases in derived/generators_ext.py):
+`rustworkx.generators.binomial_tree_graph` and `hexagonal_lattice_graph`
+(simple, periodic as the case asks), run as a black box, nodes numbered as
+the library numbers them.
 
     ~/oracle-envs/rustworkx/bin/python oracles/generators_ext_rustworkx_oracle.py
 """
@@ -33,6 +35,11 @@ def compute(params):
     if family == "binomial_tree":
         for order in D.BINOMIAL_TREE:
             g = rx.generators.binomial_tree_graph(order)
+            edges = [(int(a), int(b)) for a, b in g.edge_list()]
+            out += D.pack(g.num_nodes(), D.normalize(edges, False))
+    elif family == "hexagonal":
+        for m, n, periodic in D.HEXAGONAL:
+            g = rx.generators.hexagonal_lattice_graph(m, n, multigraph=False, periodic=periodic)
             edges = [(int(a), int(b)) for a, b in g.edge_list()]
             out += D.pack(g.num_nodes(), D.normalize(edges, False))
     else:

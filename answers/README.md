@@ -44,8 +44,9 @@ Corroborated means two or more independent sources agree. A source is a lineage,
    repository is not independent: it would be `definition` again.
 
 Two sides of different lineages agree when they match at the agreement lane's pair tolerance
-(twice the looser side's); a known-answer case is exact, so a side agrees with it within the side's
-own tolerance. A row's `agreeing` count is the largest number of lineages that agree with one of
+(twice the looser side's), or when both are empty (the same answer, such as no cut point or an
+empty center); a known-answer case is exact, so a side agrees with it within the side's own
+tolerance. A row's `agreeing` count is the largest number of lineages that agree with one of
 its sides.
 
 ## Known-answer families

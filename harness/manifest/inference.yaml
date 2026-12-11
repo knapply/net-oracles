@@ -80,6 +80,12 @@ lr_qap_null:
       undefined_reason: >-
         No finite maximum likelihood estimate (every dyad tied, or none) or
         no residual degrees of freedom.
+    stats:
+      call: "stats::glm.fit(intercept, y, family = binomial())$deviance (r_inference.R)"
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
+      undefined_reason: >-
+        No finite maximum likelihood estimate (every dyad tied, or none) or
+        no residual degrees of freedom.
 
 lr_qap_p:
   params: {fn: lr_qap, method: dsp, reps: 1000, seed: 1, part: p}
@@ -95,6 +101,12 @@ lr_qap_p:
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of
         freedom.
+    definition:
+      call: "Monte Carlo double semi-partialling: 1000 relabelings from numpy.random.default_rng(1).permutation, z of the permuted residual column, pleeq, pgreq, pgreqabs over the draws (inference_definition_oracle.py)"
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
+      undefined_reason: >-
+        No finite maximum likelihood estimate (every dyad tied, or none) or
+        no residual degrees of freedom.
 
 lr_qap_y_p:
   params: {fn: lr_qap, method: y, reps: 1000, seed: 1, part: p}
@@ -106,21 +118,16 @@ lr_qap_y_p:
   oracles:
     sna:
       call: "sna::netlogit(..., nullhyp = 'qapy', reps = 1000): pleeq, pgreq, pgreqabs"
-      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
-        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, path10, real_weights_dir, real_weights_und, southern_women, star8,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
-        weighted_und]
-      reason: >-
-        sna 2.8's netlogit gives for nullhyp = 'qapy' exactly the p-values it
-        gives for 'qapspp' with the same seed (the golden files of
-        lr_qap_y_p and lr_qap_p are identical), so it reports no
-        Y-permutation test; the candidate's Y-permutation is checked exactly
-        against the definition oracle's enumeration (lr_qap_y_exact).
       undefined_on: [complete5_dir, complete6, empty, pair, single_node]
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of
         freedom.
+    definition:
+      call: "Monte Carlo Y-permutation: 1000 relabelings of y from numpy.random.default_rng(1).permutation, z of every column, pleeq, pgreq, pgreqabs over the draws (inference_definition_oracle.py)"
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
+      undefined_reason: >-
+        No finite maximum likelihood estimate (every dyad tied, or none) or
+        no residual degrees of freedom.
 
 lr_qap_exact:
   params: {fn: lr_qap, method: dsp, exhaustive: true, part: p}
@@ -133,6 +140,10 @@ lr_qap_exact:
       undefined_reason: >-
         exhaustive enumeration of n! relabelings, run on the fixtures of at
         most 8 nodes where the fit is defined.
+    stats:
+      call: "every relabeling of the residuals of each predictor on the others (stats::lm.fit), z of the relabeled column from stats::glm.fit (r_inference.R)"
+      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 lr_qap_y_exact:
   params: {fn: lr_qap, method: y, exhaustive: true, part: p}
@@ -145,6 +156,10 @@ lr_qap_y_exact:
       undefined_reason: >-
         exhaustive enumeration of n! relabelings, run on the fixtures of at
         most 8 nodes where the fit is defined.
+    stats:
+      call: "every relabeling of y (Heap's algorithm), z of every column from stats::glm.fit, pleeq, pgreq, pgreqabs (r_inference.R)"
+      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 network_autocorrelation_moran:
   params: {fn: network_autocorrelation, kind: moran, neighborhood: out, lag_max: 3}
@@ -263,6 +278,10 @@ network_autocorrelation_moran_exact:
       call: "Pr(I <= observed), Pr(I >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py)"
       only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
+    sna:
+      call: "sna::nacf(m, y[p], lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode) for every permutation p; tails within 1e-10 max(1, |observed|); a lag with no pairs at that distance NaN"
+      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 network_autocorrelation_geary_exact:
   params: {fn: network_autocorrelation, kind: geary, neighborhood: out, lag_max: 3, exhaustive: true, part: p}
@@ -273,6 +292,10 @@ network_autocorrelation_geary_exact:
       call: "Pr(C <= observed), Pr(C >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py)"
       only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
+    sna:
+      call: "sna::nacf(m, y[p], lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode) for every permutation p; tails within 1e-10 max(1, |observed|); a lag with no pairs at that distance NaN"
+      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, star8, two_triangles_isolate]
+      undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 # Network autocorrelation models by maximum likelihood (sna's lnam with one
 # weight matrix; Ord 1975, Doreian 1980): y = num7, X = (1, num3) with

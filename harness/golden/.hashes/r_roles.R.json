@@ -1,7 +1,6 @@
 {
- "inputs": "bd0d86aaf95910cb7bbe704ebe77e5ea7644fbd2e70d5170f83a867b82d24162",
+ "inputs": "7ac73dfed57da5a23174fa5b14aabe5571ffd491aacf0872586ab25fb2783f20",
  "oracles": [
-  "definition",
   "igraph",
   "s2",
   "sf",

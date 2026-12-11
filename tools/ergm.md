@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f070">F070</a></td><td>convention</td><td>A network object holds each tie once and no loops</td></tr><tr><td><a href="../findings.html#f094">F094</a></td><td>convention</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr><tr><td><a href="../findings.html#f095">F095</a></td><td>defect</td><td>tripercent is accurate to about 5e-8 relative</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f070">F070</a></td><td>convention</td><td>A network object holds each tie once and no loops</td></tr><tr><td><a href="../findings.html#f098">F098</a></td><td>convention</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr><tr><td><a href="../findings.html#f099">F099</a></td><td>defect</td><td>tripercent is accurate to about 5e-8 relative</td></tr></tbody></table></div>
 {% endraw %}
