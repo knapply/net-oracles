@@ -1,0 +1,248 @@
+"""Tests of the corroboration count (scripts/corroboration.py) on a small hand-made harness: the
+lineage rule, the row statuses, known-answer cases and their plants, the import review and the
+pin gate."""
+import hashlib
+import shutil
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import corroboration as co  # noqa: E402
+
+MANIFEST = """\
+m_two:
+  params: {fn: x}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition: {call: d}
+    networkx: {call: n}
+m_lone:
+  params: {fn: x}
+  applies_to: any
+  tolerance: {rel: 1.0e-9, abs: 0}
+  oracles:
+    definition: {call: d}
+m_one_lineage:
+  params: {fn: x}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    igraph: {call: r}
+    pyigraph: {call: p}
+m_split:
+  params: {fn: x}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition: {call: d}
+    networkx: {call: n}
+m_none:
+  params: {fn: x}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition: {call: d, undefined_on: [g]}
+"""
+GOLDEN = {("definition", "m_two"): [1, 2, 3], ("networkx", "m_two"): [1, 2, 3],
+          ("definition", "m_lone"): ["0.5"], ("igraph", "m_one_lineage"): [4], ("pyigraph", "m_one_lineage"): [4],
+          ("definition", "m_split"): [1], ("networkx", "m_split"): [2]}
+EDGES = "from,to\n0,1\n1,2\n"
+SHA = hashlib.sha256(EDGES.encode()).hexdigest()
+
+
+def family(value="1/2", plant="3/4", entry="m_lone", extra=""):
+    return textwrap.dedent(f"""\
+        [family]
+        id = "fam"
+        title = "t"
+        area = "area"
+        measure = "m"
+        covers = ["undirected"]
+        source = "s"
+        method = "m"
+        verified_by = ["hand"]
+
+        [[case]]
+        graph = "g"
+        graph_sha256 = "{SHA}"
+        entry = "{entry}"
+        derivation = "d"
+        value = {value!r}
+        {extra}
+        [[case.plant]]
+        why = "w"
+        value = {plant!r}
+        """).replace("'", '"')
+
+
+class Harness:
+    def __init__(self, definition_imports=""):
+        self.dir = Path(tempfile.mkdtemp())
+        h = self.dir / "harness"
+        (h / "manifest").mkdir(parents=True)
+        (h / "manifest" / "area.yaml").write_text(MANIFEST)
+        (h / "fixtures" / "g").mkdir(parents=True)
+        (h / "fixtures" / "g" / "meta.json").write_text('{"n": 3, "directed": false, "weighted": false, "tags": []}')
+        (h / "fixtures" / "g" / "edges.csv").write_text(EDGES)
+        for (o, e), vals in GOLDEN.items():
+            d = h / "golden" / o / "g"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{e}.csv").write_text("value\n" + "".join(f"{v}\n" for v in vals))
+        (h / "oracles").mkdir()
+        (h / "oracles" / "area_definition_oracle.py").write_text(definition_imports + "\nX = 1\n")
+        self.harness = h
+        self.answers = self.dir / "answers"
+        self.answers.mkdir()
+
+    def family(self, text):
+        (self.answers / "fam.toml").write_text(text)
+
+    def build(self):
+        return co.build(harness=self.harness, adir=self.answers)
+
+    def close(self):
+        shutil.rmtree(self.dir)
+
+
+def status(res, entry):
+    return next(t["status"] for t in res["table"] if t["entry"] == entry)
+
+
+class Lineage(unittest.TestCase):
+    def test_rule(self):
+        lin = co.load_lineage()
+        self.assertEqual(co.lineage_of(lin, "pyigraph", "e", "a"), "igraph")
+        self.assertEqual(co.lineage_of(lin, "bctpy", "e", "a"), "bct")
+        self.assertEqual(co.lineage_of(lin, "manynet", "e", "a"), "igraph")
+        self.assertEqual(co.lineage_of(lin, "definition", "e", "paths"), "definition")
+        self.assertEqual(co.lineage_of(lin, "definition", "ap_anything", "approximation"), "networkx")
+        self.assertEqual(co.lineage_of(lin, "definition", "cx_cfb_approx", "centrality_extra"), "networkx")
+        self.assertEqual(co.lineage_of(lin, "definition", "cx_load", "centrality_extra"), "definition")
+        self.assertEqual(co.lineage_of(lin, "published/degree", "e", "a"), "published")
+
+
+class Rows(unittest.TestCase):
+    def setUp(self):
+        self.h = Harness()
+
+    def tearDown(self):
+        self.h.close()
+
+    def test_statuses(self):
+        res = self.h.build()
+        self.assertEqual(status(res, "m_two"), "corroborated")
+        self.assertEqual(status(res, "m_lone"), "single")
+        self.assertEqual(status(res, "m_one_lineage"), "single")   # two wrappers of one library: one source
+        self.assertEqual(status(res, "m_split"), "split")
+        self.assertEqual(status(res, "m_none"), "unchecked")
+        self.assertEqual(res["entries"]["m_none"]["status"], "no-reference")
+        self.assertEqual(res["entries"]["m_lone"]["status"], "uncorroborated")
+        self.assertEqual(res["vec_lone"]["definition"], 2)       # m_lone and m_split
+
+    def test_case_corroborates_and_plants_fire(self):
+        self.h.family(family())
+        res = self.h.build()
+        self.assertEqual(status(res, "m_lone"), "corroborated")
+        self.assertEqual(res["problems"], [])
+        got = {p["plant"]: (p["outcome"], p["ok"]) for p in res["plants"]}
+        self.assertEqual(got, {"x2": ("contradicted", True), "x0.5": ("agree", True),
+                               "named1": ("contradicted", True)})
+
+    def test_wrong_case_is_contradicted(self):
+        self.h.family(family(value="1/3"))
+        res = self.h.build()
+        self.assertEqual(status(res, "m_lone"), "single")
+        self.assertTrue(any("contradicts the definition reference" in p for p in res["problems"]))
+
+    def test_closed_form_case(self):
+        self.h.family(family(value="log2(2)/2", plant="ln(2)/2"))
+        res = self.h.build()
+        self.assertEqual(res["problems"], [])
+        self.assertEqual(status(res, "m_lone"), "corroborated")
+
+    def test_a_plant_that_is_the_answer_fails(self):
+        self.h.family(family(plant="1/2"))
+        res = self.h.build()
+        _f, _t, _s, problems = co.outputs(res, self.h.dir / "nopin.toml")
+        self.assertTrue(any("plant named1 of fam" in p for p in problems))
+
+    def test_zero_tolerance_plant_is_one_ulp(self):
+        self.h.family(family(value=[1, 2, 3], plant=[1, 2, 4], entry="m_two"))
+        res = self.h.build()
+        self.assertEqual(res["problems"], [])
+        self.assertEqual({p["plant"] for p in res["plants"]}, {"ulp", "named1"})
+        self.assertTrue(all(p["ok"] for p in res["plants"]))
+
+    def test_partial_case_does_not_corroborate(self):
+        self.h.family(family(value=[1, 2], plant=[1, 5], entry="m_two", extra="first = 2"))
+        res = self.h.build()
+        self.assertEqual(res["problems"], [])
+        self.assertEqual([c["outcome"] for c in res["checks"]], ["agree_in_part", "agree_in_part"])
+        row = next(t for t in res["table"] if t["entry"] == "m_two")
+        self.assertNotIn("answers:fam", row["lineages"])
+
+    def test_moved_graph_is_refused(self):
+        self.h.family(family())
+        (self.h.harness / "fixtures" / "g" / "edges.csv").write_text(EDGES + "2,0\n")
+        res = self.h.build()
+        self.assertTrue(any("was derived for" in p for p in res["problems"]))
+
+    def test_case_without_plant_is_refused(self):
+        self.h.family(family().split("[[case.plant]]")[0])
+        with self.assertRaises(SystemExit):
+            self.h.build()
+
+
+class Imports(unittest.TestCase):
+    def test_unreviewed_import_fails(self):
+        h = Harness(definition_imports="import networkx as nx")
+        try:
+            res = h.build()
+            self.assertTrue(any("imports networkx" in p for p in res["problems"]))
+        finally:
+            h.close()
+
+    def test_unrelated_import_passes(self):
+        h = Harness(definition_imports="import numpy")
+        try:
+            self.assertEqual(h.build()["problems"], [])
+        finally:
+            h.close()
+
+
+class Pin(unittest.TestCase):
+    def test_gate(self):
+        h = Harness()
+        try:
+            res = h.build()
+            pin = h.dir / "pin.toml"
+            # m_lone, m_split uncorroborated; m_one_lineage too; m_none no-reference; 3 rows
+            pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n")
+            self.assertEqual(co.outputs(res, pin)[3], [])
+            pin.write_text("uncorroborated_entries = 2\nno_reference_entries = 1\nuncorroborated_rows = 3\n")
+            self.assertTrue(any("rose to 3" in p for p in co.outputs(res, pin)[3]))
+            pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 3\n")
+            self.assertTrue(any("fell to 3" in p for p in co.outputs(res, pin)[3]))
+        finally:
+            h.close()
+
+
+class ClosedForm(unittest.TestCase):
+    def test_values(self):
+        self.assertEqual(co.closed_form("2/3 + log2(3)"), 2 / 3 + 1.584962500721156)
+        self.assertEqual(co.closed_form("(1/3)**2"), 1 / 9)
+        self.assertEqual(co._num("7/21"), 1 / 3)
+
+    def test_refuses_anything_else(self):
+        for bad in ("__import__('os')", "open('x')", "a + 1", "log2"):
+            with self.assertRaises(ValueError):
+                co.closed_form(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
