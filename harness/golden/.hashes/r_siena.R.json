@@ -1,17 +1,13 @@
 {
- "inputs": "162deded648cc292e3d2046ef3ce68afe70817a6fefe8623ec4bba503ddf6e6a",
+ "inputs": "05eff8c87a7fd9b84a5cf6999aa6bf0599287f9b0a0f105c614e45a13eb9dee1",
  "oracles": [
+  "backbone",
   "blockmodeling",
   "centiserve",
-  "definition",
-  "egor",
   "igraph",
-  "manynet",
   "netrankr",
-  "networkx",
   "rsiena",
-  "scipy",
   "sna",
-  "tnet"
+  "tsna"
  ]
 }
