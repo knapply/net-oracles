@@ -41,7 +41,39 @@ UNDEFINED = -999.0
 
 
 def history(ev, t, spec):
-    """Count matrix, event-count matrix, and last-time matrix at time t."""
+    """Count matrix, event-count matrix, and last-time matrix at time t, rebuilt from the events
+    strictly before t (the stream is in time order, so they are a prefix of it)."""
+    s, r, times, w, kind = ev
+    n = spec["_n"]
+    x = np.zeros((n, n))
+    cnt = np.zeros((n, n))
+    last = np.full((n, n), -np.inf)
+    memory = spec.get("memory", "full")
+    param = float(spec.get("param", 0))
+    etype = spec.get("event_type")
+    arr = spec.get("_arrays")
+    if arr is None:
+        return _history_loop(ev, t, spec)
+    S, R, T, W, K = arr
+    m = int(np.searchsorted(T, t, side="left"))
+    keep = np.arange(m) if etype is None else np.flatnonzero(K[:m] == etype)
+    # the last time of each dyad: the stream is in time order, so the largest
+    np.maximum.at(last, (S[keep], R[keep]), T[keep])
+    if memory == "window":
+        keep = keep[T[keep] >= t - param]
+    weight = W[keep] if spec.get("weighted") else np.ones(len(keep))
+    if memory == "decay":
+        lam = math.log(2) / param
+        weight = np.array([wt * (math.exp(-(t - te) * lam) * lam) for wt, te in zip(weight, T[keep])],
+                          dtype=float)
+    # np.add.at adds in event order, as the loop does
+    np.add.at(x, (S[keep], R[keep]), weight)
+    np.add.at(cnt, (S[keep], R[keep]), 1.0)
+    return x, cnt, last
+
+
+def _history_loop(ev, t, spec):
+    """history() event by event, for a stream that is not in time order."""
     s, r, times, w, kind = ev
     n = spec["_n"]
     x = np.zeros((n, n))
@@ -128,6 +160,10 @@ def design(fx, spec, stats):
     """Per event: (observed dyad index, events x dyads x p design)."""
     ev = event_stream(fx, ties=spec.get("ties", False))
     spec = dict(spec, _n=fx.n)
+    T = np.asarray(ev[2], dtype=float)
+    if len(T) and np.all(np.diff(T) >= 0):
+        spec["_arrays"] = (np.asarray(ev[0], dtype=int), np.asarray(ev[1], dtype=int), T,
+                           np.asarray(ev[3], dtype=float), np.asarray(ev[4]))
     n = fx.n
     off = ~np.eye(n, dtype=bool)
     obs, rows = [], []

@@ -177,6 +177,12 @@ nx_edge_current_flow_partition:
       undefined_reason: the definition oracle has no exact current-flow betweenness; NetworkX is the reference
     networkx:
       call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
+      undefined_on: [real_small_state_migration]
+      undefined_reason: >-
+        state_migration read as a simple undirected graph is complete (52 nodes), so every edge has
+        the same current-flow betweenness in exact arithmetic and the edges removed first are picked
+        by rounding and dict order: the committed golden splits off nodes 28 and 42, verify run
+        48779367813 nodes 34 and 36 (measured). The partition is not unique, so it is not a reference.
       reason: >-
         Edges whose current-flow betweenness ties in exact arithmetic (symmetric positions) differ in the last digits; NetworkX removes the one its rounding and dict order rank first, the candidate the first in edge order.
       differs_when: [symmetric_nodes]
