@@ -191,8 +191,13 @@ kpp_distance_reach_optimum_k2:
       call: "maximum of DR(S) over every pair S, from the all-pairs distance matrix"
     keyplayer:
       call: "maximum over every pair S of (|S| + (n - |S|) kpcent(adjacency, S, 'mreach.closeness', M = Inf, method = 'min', binary = TRUE, cmode = 'outdegree')) / n"
-      undefined_on: [pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_go_slim, real_small_osm_village, real_small_senate_month]
-      undefined_reason: no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
+      undefined_on: [empty, pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_go_slim, real_small_osm_village, real_small_senate_month]
+      undefined_reason: >-
+        no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
+        On empty (five nodes, no edges) keyplayer returns -Inf (its golden committed in 2647c55c and reproduced by every verify since; findings F091),
+        which is not a reach. By the definition every member counts 1 and every node the set cannot reach counts
+        1 / infinity = 0, so DR = (2 + 0) / 5 = 0.4, the definition oracle's value. The tool's value is a defect of
+        the tool on edgeless input, not a convention, so it is not kept as a reference.
         Provisional cost skip. On activsg200, bea_use71, go_slim, osm_village, senate_month the
         exhaustive search over every set of the given size did not finish within 150 s in a measured
         hosted run (four vCPUs, nine R processes running at once); to be measured again on a runner
