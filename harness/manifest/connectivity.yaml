@@ -259,6 +259,8 @@ conn_k_edge_components_2:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.k_edge_components(G, k = 2)"
+    pyigraph:
+      call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 2 over all pairs, on the simple graph"
 
 conn_k_edge_components_3:
   params: {fn: k_edge_components, k: 3}
@@ -272,6 +274,8 @@ conn_k_edge_components_3:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.k_edge_components(G, k = 3)"
+    pyigraph:
+      call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 3 over all pairs, on the simple graph"
 
 conn_local_bridges:
   params: {fn: local_bridges}

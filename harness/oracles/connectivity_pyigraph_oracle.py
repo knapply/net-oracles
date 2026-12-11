@@ -138,6 +138,23 @@ def compute(e, fx):
         return [] if n < 2 else st_cut_networkx(fx, pairs, "edge")
     if fn == "st_node_cut" and e.get("convention") == "networkx":
         return [MISSING] if n < 2 else st_cut_networkx(fx, pairs, "node")
+    if fn == "k_edge_components":
+        # Classes of the relation min(lambda(u, v), lambda(v, u)) >= k, an
+        # equivalence (lambda(u, w) >= min(lambda(u, v), lambda(v, w))), with
+        # lambda igraph's s-t edge connectivity; labels by first member.
+        k = e["k"]
+        label = [-1] * n
+        nxt = 0
+        for u in range(n):
+            if label[u] >= 0:
+                continue
+            label[u] = nxt
+            for v in range(u + 1, n):
+                if label[v] < 0 and local_edge(g, u, v) >= k and (
+                        not fx.directed or local_edge(g, v, u) >= k):
+                    label[v] = nxt
+            nxt += 1
+        return label
     if fn == "k_components":
         # Cohesive blocks (Moody and White): for each k, the blocks of cohesion
         # at least k with more than k nodes that lie in no larger such block.
