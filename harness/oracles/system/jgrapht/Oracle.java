@@ -19,6 +19,9 @@ import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.alg.interfaces.MatchingAlgorithm;
 import org.jgrapht.alg.matching.GreedyWeightedMatching;
 import org.jgrapht.alg.matching.PathGrowingWeightedMatching;
+import org.jgrapht.alg.matching.SparseEdmondsMaximumCardinalityMatching;
+import org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatching;
+import org.jgrapht.alg.matching.blossom.v5.ObjectiveSense;
 import org.jgrapht.alg.shortestpath.FloydWarshallShortestPaths;
 import org.jgrapht.alg.tour.HeldKarpTSP;
 
@@ -216,6 +219,7 @@ public class Oracle {
             put(f, "gt_match_valid", List.of(disjoint(pg, greedy) ? 1.0 : 0.0, maximal ? 1.0 : 0.0,
                 disjoint(pg, growing) ? 1.0 : 0.0));
         });
+        if (!f.directed) optimalMatchings(f);
         if (f.directed || f.n > 18) return;   // the exact search stops at 18 nodes, as for the definition
         Graph<Integer, DefaultWeightedEdge> sw = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
         for (int v = 0; v < f.n; v++) sw.addVertex(v);
@@ -242,6 +246,75 @@ public class Oracle {
                 && new HashSet<>(vs).size() == f.n && Math.abs(sum - tour.getWeight()) <= 1e-9 * Math.max(1, sum);
             put(f, "gt_tsp_exact_valid", List.of(ok ? 1.0 : 0.0));
         });
+    }
+
+    // Maximum matchings of the simple undirected graph without loops; parallel
+    // edges keep their largest weight (their smallest for the minimum).
+    static Graph<Integer, DefaultWeightedEdge> merged(Fx f, boolean keepMax) {
+        Graph<Integer, DefaultWeightedEdge> g = suppliedGraph(f.n);
+        for (int v = 0; v < f.n; v++) g.addVertex(v);
+        for (int i = 0; i < f.m; i++) {
+            if (f.src[i] == f.tgt[i]) continue;
+            DefaultWeightedEdge e = g.getEdge(f.src[i], f.tgt[i]);
+            if (e == null) g.setEdgeWeight(g.addEdge(f.src[i], f.tgt[i]), f.w[i]);
+            else g.setEdgeWeight(e, keepMax ? Math.max(g.getEdgeWeight(e), f.w[i]) : Math.min(g.getEdgeWeight(e), f.w[i]));
+        }
+        return g;
+    }
+
+    // Kolmogorov's matching adds vertices of its own: they are numbered from n.
+    static Graph<Integer, DefaultWeightedEdge> suppliedGraph(int n) {
+        return new SimpleWeightedGraph<>(org.jgrapht.util.SupplierUtil.createIntegerSupplier(n),
+            org.jgrapht.util.SupplierUtil.createDefaultWeightedEdgeSupplier());
+    }
+
+    // The matching's weight under g and 1 if no two of its edges share an end.
+    static double[] summary(Graph<Integer, DefaultWeightedEdge> g, Set<DefaultWeightedEdge> m, double size) {
+        double total = 0;
+        for (DefaultWeightedEdge e : m) total += g.getEdgeWeight(e);
+        return new double[] {size, total, disjoint(g, m) ? 1 : 0};
+    }
+
+    // A copy of g whose weights are base + sign * w: with base above the total
+    // weight, a heaviest matching of the copy is a largest matching of g that is
+    // the heaviest (sign 1) or the lightest (sign -1) among the largest.
+    static Graph<Integer, DefaultWeightedEdge> shifted(Graph<Integer, DefaultWeightedEdge> g, double sign,
+                                                     Map<DefaultWeightedEdge, DefaultWeightedEdge> back) {
+        double total = 0;
+        for (DefaultWeightedEdge e : g.edgeSet()) total += Math.abs(g.getEdgeWeight(e));
+        Graph<Integer, DefaultWeightedEdge> h = suppliedGraph(g.vertexSet().size());
+        for (int v : g.vertexSet()) h.addVertex(v);
+        for (DefaultWeightedEdge e : g.edgeSet()) {
+            DefaultWeightedEdge c = h.addEdge(g.getEdgeSource(e), g.getEdgeTarget(e));
+            h.setEdgeWeight(c, total + 1 + sign * g.getEdgeWeight(e));
+            back.put(c, e);
+        }
+        return h;
+    }
+
+    static void optimalMatchings(Fx f) {
+        Graph<Integer, DefaultWeightedEdge> gmax = merged(f, true);
+        tryRun(f, "matching_max", () -> {
+            Set<DefaultWeightedEdge> m = new SparseEdmondsMaximumCardinalityMatching<>(gmax).getMatching().getEdges();
+            put(f, "matching_max", List.of(new double[] {m.size(), m.size(), disjoint(gmax, m) ? 1 : 0}));
+        });
+        if (!f.weighted) return;
+        tryRun(f, "matching_max_weight", () -> {
+            Set<DefaultWeightedEdge> m = new KolmogorovWeightedMatching<>(gmax, ObjectiveSense.MAXIMIZE).getMatching().getEdges();
+            put(f, "matching_max_weight", List.of(summary(gmax, m, -1)));
+        });
+        for (String v : new String[] {"matching_max_weight_card", "matching_min_weight"}) {
+            boolean heavy = v.equals("matching_max_weight_card");
+            Graph<Integer, DefaultWeightedEdge> g = heavy ? gmax : merged(f, false);
+            tryRun(f, v, () -> {
+                Map<DefaultWeightedEdge, DefaultWeightedEdge> back = new HashMap<>();
+                Graph<Integer, DefaultWeightedEdge> h = shifted(g, heavy ? 1 : -1, back);
+                Set<DefaultWeightedEdge> m = new HashSet<>();
+                for (DefaultWeightedEdge e : new KolmogorovWeightedMatching<>(h, ObjectiveSense.MAXIMIZE).getMatching().getEdges())
+                    m.add(back.get(e));
+                put(f, v, List.of(summary(g, m, m.size())));
+            });
+        }
     }
 
     static boolean disjoint(Graph<Integer, DefaultWeightedEdge> g, Set<DefaultWeightedEdge> m) {
