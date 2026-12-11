@@ -1,0 +1,190 @@
+# Known answers: the undirected 8-star read as a contact sequence: walks that must chain
+# contacts at the hub with a positive wait, and the hub's event timing.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "temporal_star"
+title = "The contact sequence of the 8-star"
+area = "temporal"
+measure = "earliest arrival and shortest paths with strict waits; burstiness, memory and inter-event times"
+covers = ["undirected", "simultaneous contacts at one node (a wait of zero)", "strict waits",
+          "repeated event times", "fewer than two inter-event times (undefined)"]
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+(time-respecting paths; `holme2012temporal`); Goh and Barabasi (2008), Burstiness and memory in
+complex systems, EPL 81, 48002, Eqs. 1 and 4 (`goh2008burstiness`). No published table gives these
+values for this contact sequence: the contacts are the harness's own (harness/derived/temporal.py),
+so the values are worked here by hand from the definitions and the conventions of
+harness/manifest/temporal.yaml."""
+method = """The graph is harness/fixtures/star8: undirected edges 0-1, ..., 0-7, edge e = k - 1 joining
+the hub 0 to leaf k. harness/derived/temporal.py turns edge e into a contact with start
+s_e = (37 e + 11) mod p and end s_e + DURATIONS[e mod 7], p = max(3, floor(7/3) + 2) = 4 and
+DURATIONS = (0, 1, 0, 2, 3, 0, 1). Since 37 = 1 (mod 4), s_e = (e + 3) mod 4:
+
+    contact  edge   start  end
+    c0       0-1    3      3
+    c1       0-2    0      1
+    c2       0-3    1      1
+    c3       0-4    2      4
+    c4       0-5    3      6
+    c5       0-6    0      0
+    c6       0-7    1      2
+
+An undirected contact can be crossed either way. Leaves 2 and 6 meet the hub at 0, leaves 3 and
+7 at 1, leaf 4 at 2, leaves 1 and 5 at 3: simultaneous contacts at the hub, which only a wait of
+zero can chain. Matrices are written row by row, row = origin, 64 numbers, -1000 for
+unreachable; -999 marks an undefined value."""
+verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_earliest_arrival_strict"
+derivation = """Strict waits (a wait > 0 at every intermediate node), traversal zero. Every walk between two
+leaves passes the hub 0, and leaf l can be reached from leaf k only by k's contact to the hub and
+then l's contact from it, which needs s_l > s_k: two contacts at one time cannot be chained. The hub reaches every leaf at its contact's
+start; leaf k reaches the hub at s_k and every leaf l with s_l > s_k at s_l: leaves 2 and 6 (at 0)
+reach 1, 3, 4, 5, 7; leaves 3 and 7 (at 1) reach 1, 4, 5; leaf 4 (at 2) reaches 1, 5; leaves 1 and
+5 (at 3) reach only the hub. The diagonal is the window start 0; the window end is the last start,
+3."""
+value = [
+    0, 3, 0, 1, 2, 3, 0, 1,
+    3, 0, -1000, -1000, -1000, -1000, -1000, -1000,
+    0, 3, 0, 1, 2, 3, -1000, 1,
+    1, 3, -1000, 0, 2, 3, -1000, -1000,
+    2, 3, -1000, -1000, 0, 3, -1000, -1000,
+    3, -1000, -1000, -1000, -1000, 0, -1000, -1000,
+    0, 3, -1000, 1, 2, 3, 0, 1,
+    1, 3, -1000, -1000, 2, 3, -1000, 0,
+]
+[[case.plant]]
+why = "waits of zero allowed (the default rule): simultaneous contacts chained, so leaf 2 reaches 6 at 0, 3 reaches 7 at 1, 1 reaches 5 at 3"
+value = [
+    0, 3, 0, 1, 2, 3, 0, 1,
+    3, 0, -1000, -1000, -1000, 3, -1000, -1000,
+    0, 3, 0, 1, 2, 3, 0, 1,
+    1, 3, -1000, 0, 2, 3, -1000, 1,
+    2, 3, -1000, -1000, 0, 3, -1000, -1000,
+    3, 3, -1000, -1000, -1000, 0, -1000, -1000,
+    0, 3, 0, 1, 2, 3, 0, 1,
+    1, 3, -1000, 1, 2, 3, -1000, 0,
+]
+[[case.plant]]
+why = "the walk allowed to leave the hub before it arrived there (static reachability: leaf 1 reaches 2 at 0)"
+at = 10
+value = 0
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_shortest_strict"
+derivation = """Strict waits (a wait > 0 at every intermediate node), traversal zero. Every walk between two
+leaves passes the hub 0, and leaf l can be reached from leaf k only by k's contact to the hub and
+then l's contact from it, which needs s_l > s_k: two contacts at one time cannot be chained. Contacts: the hub to a leaf is one contact, a leaf to the
+hub one, a leaf to a leaf two (the reach sets of temporal_earliest_arrival_strict). Diagonal 0."""
+value = [
+    0, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, -1000, -1000, -1000, -1000, -1000, -1000,
+    1, 2, 0, 2, 2, 2, -1000, 2,
+    1, 2, -1000, 0, 2, 2, -1000, -1000,
+    1, 2, -1000, -1000, 0, 2, -1000, -1000,
+    1, -1000, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 2, -1000, 2, 2, 2, 0, 2,
+    1, 2, -1000, -1000, 2, 2, -1000, 0,
+]
+[[case.plant]]
+why = "waits of zero allowed: leaf 2 reaches 6 in two contacts at time 0"
+at = 22
+value = 2
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_burstiness_nodes"
+derivation = """The graph is harness/fixtures/star8: undirected edges 0-1, ..., 0-7, edge e = k - 1 joining
+the hub to leaf k. harness/derived/temporal.py gives m = 7 contacts, p = max(3, floor(7/3) + 2) = 4,
+s_e = (37 e + 11) mod 4 = (e + 3) mod 4 and durations (0, 1, 0, 2, 3, 0, 1): 0-1 [3, 3], 0-2
+[0, 1], 0-3 [1, 1], 0-4 [2, 4], 0-5 [3, 6], 0-6 [0, 0], 0-7 [1, 2]. Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times, sigma
+the population standard deviation (undefined, -999, with fewer than two), and the memory
+coefficient M, the correlation of consecutive inter-event times (undefined with fewer than three).
+The hub's events are the seven starts, sorted 0, 0,
+1, 1, 2, 3, 3: inter-event times 0, 1, 0, 1, 1, 0, mean 1/2, every deviation 1/2, so sigma = 1/2
+and B = 0. M: x = (0, 1, 0, 1, 1), y = (1, 0, 1, 1, 0), both of mean 3/5 and variance 6/25; the
+products of deviations are -6/25, -6/25, -6/25, 4/25, -6/25, summing to -4/5, over k - 1 = 5:
+covariance -4/25, so M = (-4/25) / (6/25) = -2/3. Every leaf has one event: (1, -999, -999)."""
+value = [
+    [7, 0, "-2/3"],
+    [1, -999, -999],
+    [1, -999, -999],
+    [1, -999, -999],
+    [1, -999, -999],
+    [1, -999, -999],
+    [1, -999, -999],
+    [1, -999, -999],
+]
+[[case.plant]]
+why = "B with the sample standard deviation (sum of squared deviations 3/2 over k - 1 = 5: sigma = sqrt(3/10))"
+at = 0
+value = [7, '(sqrt(3/10) - 1/2) / (sqrt(3/10) + 1/2)', '-2/3']
+[[case.plant]]
+why = "the hub's simultaneous events merged (times 0, 1, 2, 3: gaps 1, 1, 1, B = -1)"
+at = 0
+value = [4, -1, -999]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_burstiness_pairs"
+derivation = """The graph is harness/fixtures/star8: undirected edges 0-1, ..., 0-7, edge e = k - 1 joining
+the hub to leaf k. harness/derived/temporal.py gives m = 7 contacts, p = max(3, floor(7/3) + 2) = 4,
+s_e = (37 e + 11) mod 4 = (e + 3) mod 4 and durations (0, 1, 0, 2, 3, 0, 1): 0-1 [3, 3], 0-2
+[0, 1], 0-3 [1, 1], 0-4 [2, 4], 0-5 [3, 6], 0-6 [0, 0], 0-7 [1, 2]. Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times, sigma
+the population standard deviation (undefined, -999, with fewer than two), and the memory
+coefficient M, the correlation of consecutive inter-event times (undefined with fewer than three).
+One line per pair in order of first contact (from,
+to, events, B, M): each pair has one contact."""
+value = [
+    [0, 1, 1, -999, -999],
+    [0, 2, 1, -999, -999],
+    [0, 3, 1, -999, -999],
+    [0, 4, 1, -999, -999],
+    [0, 5, 1, -999, -999],
+    [0, 6, 1, -999, -999],
+    [0, 7, 1, -999, -999],
+]
+[[case.plant]]
+why = "pairs in order of first start instead of first contact (0-2 and 0-6 at 0 first)"
+value = [
+    [0, 2, 1, -999, -999],
+    [0, 6, 1, -999, -999],
+    [0, 3, 1, -999, -999],
+    [0, 7, 1, -999, -999],
+    [0, 4, 1, -999, -999],
+    [0, 1, 1, -999, -999],
+    [0, 5, 1, -999, -999],
+]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_inter_event_nodes"
+derivation = """The graph is harness/fixtures/star8: undirected edges 0-1, ..., 0-7, edge e = k - 1 joining
+the hub to leaf k. harness/derived/temporal.py gives m = 7 contacts, p = max(3, floor(7/3) + 2) = 4,
+s_e = (37 e + 11) mod 4 = (e + 3) mod 4 and durations (0, 1, 0, 2, 3, 0, 1): 0-1 [3, 3], 0-2
+[0, 1], 0-3 [1, 1], 0-4 [2, 4], 0-5 [3, 6], 0-6 [0, 0], 0-7 [1, 2]. (node, inter-event time) for consecutive events of each
+node: the hub's times 0, 0, 1, 1, 2, 3, 3 give 0, 1, 0, 1, 1, 0; the leaves have one event each."""
+value = [
+    [0, 0],
+    [0, 1],
+    [0, 0],
+    [0, 1],
+    [0, 1],
+    [0, 0],
+]
+[[case.plant]]
+why = "simultaneous events dropped (gaps 1, 1, 1)"
+value = [
+    [0, 1],
+    [0, 1],
+    [0, 1],
+]
