@@ -102,7 +102,7 @@ def projection_edges(p):
     return sorted(out)
 
 
-def numpy_projection(g, first, second, onto_second, weight):
+def numpy_projection(g, first, second, onto_second, weight, loops=False):
     """Cosine, sample covariance (np.cov) and Pearson correlation
     (np.corrcoef) of the rows of the binary biadjacency matrix, for the
     projected pairs (at least one shared partner), u < v."""
@@ -120,7 +120,7 @@ def numpy_projection(g, first, second, onto_second, weight):
             m = np.corrcoef(a)
     out = []
     for i in range(len(rows)):
-        for j in range(i + 1, len(rows)):
+        for j in range(i if loops else i + 1, len(rows)):
             if shared[i, j] > 0:
                 out.append((float(rows[i]), float(rows[j]), float(m[i, j])))
     return sorted(out)
@@ -130,15 +130,32 @@ def product_weight(g, u, v):
     return sum(g[u][e]["weight"] * g[v][e]["weight"] for e in set(g[u]) & set(g[v]))
 
 
+def projection_loops(g, first, second, nodes, e, weight):
+    """The projection with its diagonal: NetworkX's projected pairs, and
+    for each node with a partner its pair with itself (the count of its
+    partners, nx.degree; the sum of its squared weights by the same
+    product_weight; np.cov's variance)."""
+    if weight in ("cosine", "covariance", "correlation"):
+        return numpy_projection(g, first, second, e["second"], weight, loops=True)
+    if weight == "count":
+        out = projection_edges(bipartite.weighted_projected_graph(g, nodes))
+        diag = {u: float(g.degree(u)) for u in nodes}
+    else:
+        out = projection_edges(bipartite.generic_weighted_projected_graph(
+            g, nodes, weight_function=lambda b, u, v: product_weight(b, u, v)))
+        diag = {u: float(product_weight(g, u, u)) for u in nodes}
+    return sorted(out + [(float(u), float(u), w) for u, w in diag.items() if g.degree(u) > 0])
+
+
 def twomode_values(fx, types, e):
     g = weighted_graph(fx)
     first = [v for v in range(fx.n) if types[v] == 0]
     second = [v for v in range(fx.n) if types[v] == 1]
     if e["fn"] == "project":
-        if e.get("loops"):
-            return None
         nodes = second if e["second"] else first
         weight = e.get("weight", "count")
+        if e.get("loops"):
+            return projection_loops(g, first, second, nodes, e, weight)
         if weight == "count":
             return projection_edges(bipartite.weighted_projected_graph(g, nodes))
         if weight == "newman":

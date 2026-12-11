@@ -1,7 +1,6 @@
 {
- "inputs": "cce04916f4fd08e030a36a0301dab9b2424054387445b27c75ddf6e6b0c0efba",
+ "inputs": "744785a2330d752225ca55947de5734a5de369a64313e7397588a2f68b084ded",
  "oracles": [
-  "cdlib",
   "scipy"
  ]
 }

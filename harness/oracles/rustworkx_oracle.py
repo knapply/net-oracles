@@ -54,11 +54,33 @@ def labels(groups, n):
     return out
 
 
+def steiner_edges(fx, e):
+    """Edge positions of rx.steiner_tree (Mehlhorn's 2-approximation) on the
+    simple reading, terminals every third node; nothing where the steiner
+    entries compare nothing (steiner_definition_oracle.unusable)."""
+    from steiner_definition_oracle import terminal_list, unusable
+    wt = bool(e.get("weighted"))
+    if unusable(fx, wt):
+        return []
+    g = rx.PyGraph()
+    g.add_nodes_from(list(range(fx.n)))
+    position = {}
+    for k, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a == b:
+            continue
+        position[frozenset((a, b))] = k
+        g.add_edge(a, b, float(fx.weights[k]) if wt and fx.weighted else 1.0)
+    tree = rx.steiner_tree(g, terminal_list(fx, e.get("terminals", "third")), weight_fn=float)
+    return sorted(float(position[frozenset((a, b))]) for a, b in tree.edge_list())
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
     n = fx.n
     wt = bool(e.get("weighted"))
+    if fn == "steiner_tree" and e.get("method") == "mehlhorn" and e.get("stat") == "edges":
+        return steiner_edges(fx, e)
     if fn == "betweenness" and not wt:
         g = build(fx)
         return ordered(rx.betweenness_centrality(g, normalized=e["normalized"]), n)

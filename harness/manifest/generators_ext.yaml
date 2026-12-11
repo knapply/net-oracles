@@ -109,6 +109,10 @@ gen_hexagonal_lattice:
       call: "nx.hexagonal_lattice_graph(m, n, periodic, with_positions=False), nodes numbered by the rank of their (column, row) label"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    rustworkx:
+      call: "rustworkx.generators.hexagonal_lattice_graph(m, n, multigraph=False, periodic=periodic), nodes as the library numbers them"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_triangular_lattice:
   params: {fn: cat_lattice_triangular, family: triangular}
   applies_to: any
@@ -179,6 +183,10 @@ gen_bigraphical:
       call: "exhaustive search for a simple bipartite graph with the row and column degrees"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "igraph.is_bigraphical(rows, columns, multiple = False)"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_havel_hakimi:
   params: {fn: gen_degree_realization, family: havel_hakimi}
   applies_to: any
@@ -206,6 +214,10 @@ gen_gale_ryser:
       call: "an independent implementation of the documented rule (rows longest first, joined to the largest residual columns); degrees and simplicity checked"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Realize_Bipartite_Degree_Sequence(rows, columns, allowed_edge_types = 'simple', method = 'largest'), columns numbered after the rows"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 op_complement:
   params: {fn: op_complement, family: complement}
   applies_to: any
@@ -226,6 +238,10 @@ op_complement_loops:
   oracles:
     definition:
       call: "every pair (ordered when directed) not an edge, with the loop at every node without one"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph(n, edges, directed).complementer(loops = True) of each fixed graph"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 op_product_cartesian:
@@ -287,6 +303,10 @@ gen_full_citation:
   oracles:
     definition:
       call: "every node joined to every earlier node (arcs from the later node when directed)"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Full_Citation(n, directed)"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_windmill:
