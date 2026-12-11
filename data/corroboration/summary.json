@@ -2,37 +2,37 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 353,
+  "uncorroborated_entries": 349,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9025
+  "uncorroborated_rows": 8975
  },
  "pin": {
-  "uncorroborated_entries": 353,
+  "uncorroborated_entries": 349,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9025
+  "uncorroborated_rows": 8975
  },
  "entries": {
-  "corroborated": 653,
+  "corroborated": 661,
   "no-reference": 39,
-  "partial": 451,
-  "uncorroborated": 353
+  "partial": 447,
+  "uncorroborated": 349
  },
  "rows": {
-  "corroborated": 19682,
-  "single": 8136,
-  "split": 889,
+  "corroborated": 19732,
+  "single": 8085,
+  "split": 890,
   "unchecked": 4355
  },
  "vectors": {
-  "value": 58306,
-  "uncorroborated": 9925,
+  "value": 58356,
+  "uncorroborated": 9875,
   "uncorroborated_by_oracle": {
    "definition": 5805,
    "networkx": 3500,
    "sna": 149,
    "igraph": 116,
-   "ergm": 106,
    "remstats": 58,
+   "ergm": 56,
    "scipy": 51,
    "pyigraph": 27,
    "rustworkx": 21,
@@ -163,10 +163,10 @@
    "uncorroborated": 1
   },
   "ergm": {
-   "corroborated": 5,
+   "corroborated": 13,
    "no-reference": 3,
-   "partial": 19,
-   "uncorroborated": 12
+   "partial": 15,
+   "uncorroborated": 8
   },
   "flow": {
    "partial": 9,
@@ -368,7 +368,7 @@
  },
  "lanes": {
   "N11a": 91,
-  "N11b": 117,
+  "N11b": 109,
   "N11c": 225,
   "N11d": 410
  },
@@ -502,10 +502,28 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
+   "against": "definition",
+   "outcome": "agree_in_part",
+   "positions": 44,
+   "of": 176
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed",
    "against": "ergm",
    "outcome": "agree_in_part",
    "positions": 44,
    "of": 176
+  },
+  {
+   "family": "ergm_directed_terms",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed",
+   "against": "definition",
+   "outcome": "agree_in_part",
+   "positions": 49,
+   "of": 184
   },
   {
    "family": "ergm_directed_terms",
@@ -1107,7 +1125,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1117,7 +1135,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -1127,7 +1145,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1138,7 +1156,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1149,7 +1167,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named3",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1160,7 +1178,7 @@
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named4",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1171,7 +1189,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1181,7 +1199,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -1191,7 +1209,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1202,7 +1220,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -1213,7 +1231,7 @@
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
-   "against": "ergm",
+   "against": "definition",
    "plant": "named3",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -2912,7 +2930,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8af8ee7d9f70b578a7a25e4c01af90a867d73ea44b3979bb2ac941307586b9c3",
+   "sha256": "e5b421cc1f8dd3eb81d84a14e19d449964532f7de9ebb8c65459fae9ca3795f0",
    "lines": 33062
   }
  }
