@@ -417,8 +417,22 @@ hierarchy_weighted:
   oracles:
     definition:
       call: "as hierarchy with z_ij = a_ij + a_ji from total edge weights"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
+        strengths p_ij = z_ij / sum_q z_iq are proportions only for non-negative weights;
+        with negative weights a node's total can be zero or negative (NetworkX divides by
+        a zero total and raises ZeroDivisionError), so the constraint and the hierarchy
+        index built on it are not defined.
     networkx:
       call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
+        strengths p_ij = z_ij / sum_q z_iq are proportions only for non-negative weights;
+        with negative weights a node's total can be zero or negative (NetworkX divides by
+        a zero total and raises ZeroDivisionError), so the constraint and the hierarchy
+        index built on it are not defined.
 
 # ---- Eigenvector centralization ----------------------------------------------
 
