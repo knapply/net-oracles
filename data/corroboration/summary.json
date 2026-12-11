@@ -2,37 +2,37 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 331,
+  "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9253
+  "uncorroborated_rows": 8885
  },
  "pin": {
-  "uncorroborated_entries": 331,
+  "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9253
+  "uncorroborated_rows": 8885
  },
  "entries": {
-  "corroborated": 624,
+  "corroborated": 637,
   "no-reference": 39,
-  "partial": 502,
-  "uncorroborated": 331
+  "partial": 493,
+  "uncorroborated": 327
  },
  "rows": {
-  "corroborated": 19454,
-  "single": 8366,
-  "split": 887,
+  "corroborated": 19822,
+  "single": 7944,
+  "split": 941,
   "unchecked": 4355
  },
  "vectors": {
-  "value": 58017,
-  "uncorroborated": 10153,
+  "value": 58407,
+  "uncorroborated": 9797,
   "uncorroborated_by_oracle": {
-   "definition": 5999,
+   "definition": 5631,
    "networkx": 3500,
    "igraph": 150,
    "sna": 149,
    "ergm": 106,
-   "remstats": 58,
+   "remstats": 70,
    "scipy": 51,
    "pyigraph": 27,
    "rustworkx": 21,
@@ -270,8 +270,8 @@
    "uncorroborated": 4
   },
   "rem": {
-   "partial": 47,
-   "uncorroborated": 4
+   "corroborated": 3,
+   "partial": 48
   },
   "resilience": {
    "corroborated": 6,
@@ -326,8 +326,8 @@
    "partial": 3
   },
   "temporal": {
-   "corroborated": 2,
-   "partial": 40
+   "corroborated": 12,
+   "partial": 30
   },
   "topography": {
    "corroborated": 33,
@@ -366,7 +366,7 @@
   }
  },
  "lanes": {
-  "N11a": 91,
+  "N11a": 78,
   "N11b": 146,
   "N11c": 225,
   "N11d": 410
@@ -585,6 +585,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_delay",
    "against": "definition",
    "outcome": "agree",
@@ -605,6 +614,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_in",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -657,6 +675,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_fastest",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -668,6 +695,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_fastest_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_in",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -702,6 +738,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_latest_departure_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -729,8 +774,26 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_out",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_reach_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -756,8 +819,26 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_instantaneous",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_reach_out",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -776,6 +857,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_reachability_ratio",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -4493,7 +4583,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e3d07c2070f8f62016fdd1864e884240d1a19da0be2931476fc618120ec802a3",
+   "sha256": "f84bdb5201b49c40121a06f0d19489c5a11710cd760996a177b4da6a4470c0cb",
    "lines": 33062
   }
  }

@@ -97,8 +97,10 @@ temporal_earliest_arrival_delay:
     tsna:
       call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 1)$tdist for every v"
       note: >-
-        With a fixed traversal time a walk never reads a contact's end time, so the
-        contacts are given to tsna as point spells at their start times
+        With a fixed traversal time a walk never reads a contact's end time. tsna
+        traverses an edge only while its spell covers the whole step (point spells
+        gave no path with graph.step.time = 1, hosted run 48789087007), so each
+        contact is given as the spell [s, s + 1] from its start s
         (oracles/r_temporal.R).
 
 temporal_earliest_arrival_max_wait:
@@ -301,6 +303,10 @@ temporal_earliest_arrival_instantaneous_traversal1:
       call: "earliest arrival over walks, instantaneous contacts, each traversal taking one time unit"
     tsna:
       call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 1)$tdist for every v"
+      note: >-
+        tsna traverses an edge only while its spell covers the whole step, so each
+        contact is given as the spell [s, s + 1] from its start s
+        (oracles/r_temporal.R).
 
 temporal_reach_in:
   params: {fn: temporal_reach, direction: in}

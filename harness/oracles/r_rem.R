@@ -19,6 +19,9 @@
 # sorted order is the node order, and the risk set is every ordered pair of
 # distinct actors.
 #
+# Variants with event types, weights or simultaneous events pass them to remify
+# (type and weight columns; equal times), as derived/rem.py defines them.
+#
 # Statistic variants write, per event, the statistic of the event's dyad
 # and its sum and sum of squares over the risk set; fits write the
 # coefficients, then NaN in place of the standard errors.
@@ -113,9 +116,10 @@ compute_stats <- function(ev, n, spec, stats) {
   actors <- sprintf("a%04d", seq_len(n) - 1L)
   edgelist <- data.frame(time = ev$time, actor1 = actors[ev$sender + 1L],
                          actor2 = actors[ev$receiver + 1L])
-  # Event types: remstats then states every statistic per type, counting only
-  # past events of that type, over a risk set of (sender, receiver, type); the
-  # entry's statistic is the slice of type `event_type`.
+  # Event types: with consider_type = TRUE remstats states every statistic
+  # once per type (columns inertia.0, inertia.1, ...), each counting only past
+  # events of that type, over the risk set of (sender, receiver); the entry's
+  # statistic is the column of type `event_type`.
   typed <- !is.null(spec$event_type)
   if (typed) edgelist$type <- as.character(ev$type)
   # Weighted events: remstats counts a past event by its weight.
@@ -133,12 +137,13 @@ compute_stats <- function(ev, n, spec, stats) {
   if (is.null(rs)) rs <- reh$riskset
   snd <- as.character(rs[[if ("sender" %in% names(rs)) "sender" else 1]])
   rcv <- as.character(rs[[if ("receiver" %in% names(rs)) "receiver" else 2]])
-  keep <- if (typed) as.character(rs[["type"]]) == as.character(spec$event_type)
+  keep <- if (typed && "type" %in% names(rs)) as.character(rs[["type"]]) == as.character(spec$event_type)
           else rep(TRUE, length(snd))
   names3 <- dimnames(out)[[3]]
   cols <- vapply(stats, function(s) {
-    want <- EFFECTS[[s]]
-    hit <- which(names3 == want | startsWith(names3, want))
+    want <- if (typed) paste0(EFFECTS[[s]], ".", spec$event_type) else EFFECTS[[s]]
+    hit <- which(names3 == want)
+    if (length(hit) == 0L) hit <- which(startsWith(names3, want))
     if (length(hit) != 1L) stop("no unique column for ", want, " in ", paste(names3, collapse = ","))
     hit
   }, 1L)

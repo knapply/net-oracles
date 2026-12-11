@@ -137,7 +137,13 @@ tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
   }
   base <- network::network.initialize(n, directed = meta$directed, loops = TRUE,
                                       multiple = FALSE)
-  spells <- data.frame(onset = t0, terminus = t0, tail = from, head = to)
+  # tsna traverses an edge only while its spell lasts for the whole step: with
+  # graph.step.time = 1 point spells gave no path at all (hosted run
+  # 48789087007, every fixture with a contact). A contact that leaves at s and
+  # arrives step later is therefore the spell [s, s + step]; contact times
+  # are integers, so no walk reaches a node strictly inside a spell and joins
+  # it part-way.
+  spells <- data.frame(onset = t0, terminus = t0 + step, tail = from, head = to)
   nd <- suppressMessages(networkDynamic::networkDynamic(base.net = base, edge.spells = spells,
                                                         verbose = FALSE))
   start <- min(t0)
