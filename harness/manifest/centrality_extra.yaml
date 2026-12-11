@@ -11,7 +11,8 @@
 # the runner and every oracle.
 #
 # Oracles: `definition` is centrality_extra_definition_oracle.py;
-# `networkx` is centrality_extra_networkx_oracle.py.
+# `networkx` is centrality_extra_networkx_oracle.py; `sna` is
+# r_centrality_extra.R (weighted load).
 
 cx_bc_all_distinct:
   params: {fn: cx_betweenness_subset, rescale: unordered, parallel: distinct}
@@ -133,6 +134,8 @@ cx_ebc_subset_nx:
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, normalized = False)"
+    definition:
+      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
 
 cx_ebc_subset_nx_weighted:
   params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact, weighted: true}
@@ -151,6 +154,8 @@ cx_ebc_subset_nx_weighted:
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
         state_migration has 254 zero-weight edges).
+    definition:
+      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
 
 cx_bc_sampled:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
@@ -455,6 +460,13 @@ cx_cfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+    definition:
+      call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        Compared where NetworkX defines the measure (connected simple
+        graphs), the scope of this NetworkX-convention entry.
 
 cx_ecfb_subset_nx:
   params: {fn: cx_current_flow_subset, networkx: true, output: edges}
@@ -470,6 +482,13 @@ cx_ecfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+    definition:
+      call: "as cx_ecfb_subset: half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        Compared where NetworkX defines the measure (connected simple
+        graphs), the scope of this NetworkX-convention entry.
 
 cx_cfb_approx:
   params: {fn: cx_current_flow_approx, seed: 1, epsilon: 0.5}
@@ -818,6 +837,14 @@ cx_voterank:
   oracles:
     networkx:
       call: "nx.voterank(G)"
+      differs_on: [weighted_und]
+      reason: >-
+        In the fourth round nodes 23 and 43 of weighted_und score exactly
+        939/133 each; the definition elects the first in node order, while
+        NetworkX's floating-point sums leave 43 a rounding error ahead, so
+        the two orders differ from the fourth node on.
+    definition:
+      call: "the voting rounds of Zhang et al. (2016) in rational arithmetic over the edges as given, <k> the mean (out-)degree, ties to the first node"
 
 cx_laplacian:
   params: {fn: cx_laplacian}
@@ -1004,6 +1031,10 @@ cx_ebc_subset_proportional:
   oracles:
     definition:
       call: "edge shares sigma_su sigma_vt / sigma_st for s in even, t in thirds (the formula NetworkX documents), NetworkX's subset rescaling"
+    pyigraph:
+      call: "g.edge_betweenness(directed, sources = even, targets = thirds) on the network with parallel edges collapsed and loops dropped; a pair's value split equally among its parallel edges, a loop 0 (pyigraph_oracle.py)"
+      undefined_when: [edgeless]
+      undefined_reason: A network without edges has no edge values.
 
 cx_load_weighted_definition:
   params: {fn: cx_load, weighted: true}
@@ -1022,6 +1053,18 @@ cx_load_weighted_definition:
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
         state_migration has 254 zero-weight edges).
+    sna:
+      call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
+      differs_on: [real_weights_dir, real_weights_und]
+      reason: >-
+        sna's shortest-path counts on valued networks are wrong (finding
+        F094; the distances are right): geodist(W,
+        ignore.eval = FALSE) gives 2 shortest paths for 31 pairs of
+        real_weights_und that have one (5 to 0, length 4.085337, one path
+        through 9), and loadcent splits by these counts. A four-node graph
+        with weights 0-1 2, 0-2 3, 0-3 1, 1-2 5, 1-3 5, 2-3 1 gives 2 paths
+        from 1 to 2 where the only one of length 4 is 1-0-3-2. On the other
+        weighted fixtures sna agrees with the definition oracle.
 
 cx_cfb_subset:
   params: {fn: cx_current_flow_subset}
@@ -1038,3 +1081,11 @@ cx_ecfb_subset:
   oracles:
     definition:
       call: "half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
+    networkx:
+      call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        NetworkX defines these measures for connected simple graphs and
+        raises an error otherwise; on a single node it divides by
+        (n - 1)(n - 2) = 0.

@@ -2,7 +2,9 @@
 # `mehlhorn1988faster`) and Kou, Markowsky and Berman's (1981,
 # `kou1981fast`) 2-approximations. Format: see ../README.md; runners in
 # the candidate's adapter (through the generic net_run), definition oracle
-# steiner_definition_oracle.py, NetworkX oracle steiner_networkx_oracle.py.
+# steiner_definition_oracle.py, NetworkX oracle steiner_networkx_oracle.py,
+# rustworkx (rustworkx_oracle.py: its own Mehlhorn construction, whose ties
+# fall differently on some networks).
 #
 # The candidate follows NetworkX's searches, spanning trees and tie rules, so
 # its tree is NetworkX's: the entries compare the edge positions exactly.
@@ -38,6 +40,17 @@ steiner_mehlhorn:
   oracles:
     networkx:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'mehlhorn'), edge positions"
+    rustworkx:
+      call: "rx.steiner_tree(G, terminals, weight_fn = float) (Mehlhorn's algorithm), edge positions"
+      differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables, real_weights_und,
+                   southern_women, twomode_random, uniform_weights, weighted_und]
+      reason: >-
+        Mehlhorn's construction is fixed only up to ties in the Voronoi
+        regions, the shortest paths and the spanning trees; the candidate
+        follows NetworkX's tie rules and rustworkx breaks them its own way,
+        so on these networks its tree is another tree of the construction
+        (of equal weight, except on les_miserables, rustworkx's 32 edges
+        against NetworkX's 30, and uniform_weights, 17 against 18).
 
 steiner_mehlhorn_weighted:
   params: {fn: steiner_tree, method: mehlhorn, stat: edges, terminals: third, weighted: true}
@@ -47,6 +60,16 @@ steiner_mehlhorn_weighted:
   oracles:
     networkx:
       call: "as steiner_mehlhorn with the edge weights"
+    rustworkx:
+      call: "as steiner_mehlhorn's rustworkx side with the edge weights"
+      differs_on: [les_miserables, uniform_weights, weighted_und]
+      reason: >-
+        Mehlhorn's construction is fixed only up to ties in the Voronoi
+        regions, the shortest paths and the spanning trees; the candidate
+        follows NetworkX's tie rules and rustworkx breaks them its own way,
+        so on these networks its tree is another tree of the construction
+        (weights: rustworkx's 45 against NetworkX's 44 on les_miserables,
+        42.5 against 45 on uniform_weights, 38 against 38 on weighted_und).
 
 steiner_kou:
   params: {fn: steiner_tree, method: kou, stat: edges, terminals: three}

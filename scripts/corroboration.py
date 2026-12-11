@@ -25,7 +25,9 @@ value when its class is `value` or `documented` and its golden exists; `bound`
 and `undefined` sides have none. A row is value-checked when at least one side
 of class `value` has a value. Two sides of different lineages agree when
 runner.judge.compare matches their vectors at the pair tolerance of the
-agreement lane (twice the looser side's tolerance); a known-answer case,
+agreement lane (twice the looser side's tolerance), or both vectors are empty
+(the same answer: an empty set of cut points, bridges or center nodes, which
+the agreement lane calls vacuous); a known-answer case,
 being exact, agrees with a side within that side's own tolerance. The row's
 `agreeing` count is the largest number of lineages that agree with one side
 (that side's lineage included); the row is corroborated when it is 2 or more.
@@ -443,7 +445,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
                     continue
                 oc, _d = agr.compare_values(A["values"], B["values"], A["partial"], B["partial"],
                                             agr.pair_tol(A["row"], B["row"]))
-                if oc == "agree":
+                # two empty vectors (the agreement lane's `vacuous`) are the same answer: sides of
+                # class value that both write no entry (no cut point, no bridge, an empty center)
+                if oc in ("agree", "vacuous"):
                     agrees[a].add(B["lin"])
                     agrees[b].add(A["lin"])
         case_ids = []

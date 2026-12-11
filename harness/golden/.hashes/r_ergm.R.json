@@ -1,7 +1,8 @@
 {
- "inputs": "015a85be39e512c1f371580c79f57199eab039a237a998285e78b1d5b9602849",
+ "inputs": "c07c71983157e0e6ee21ce2af9373db2ad4962f2c420b420e1e12b22f64b9630",
  "oracles": [
   "backbone",
+  "blockmodeling",
   "centiserve",
   "ergm",
   "homophily",

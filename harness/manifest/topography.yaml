@@ -59,6 +59,8 @@ betweenness_networkx_weighted:
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
         state_migration has 254 zero-weight edges).
+    pyigraph:
+      call: "g.simplify(combine_edges = 'min'); g.betweenness(directed, weights = 'weight'): parallel edges merged into the lightest, as NetworkX's shortest paths use it"
 
 density:
   params: {fn: density, loops: false}
@@ -460,6 +462,10 @@ closeness_ucinet:
   oracles:
     definition:
       call: "(n - 1) / sum of distances, unreachable distances set to the largest observed distance plus 1"
+    sna:
+      call: "(n - 1) / rowSums(d), d = sna::geodist(m)$gdist with unreachable distances set to the largest finite one plus 1 (r_topography.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node.
 
 closeness_ucinet_in:
   params: {fn: closeness, mode: in, normalized: true, unreachable: max_plus_one, simple: true}
@@ -468,6 +474,10 @@ closeness_ucinet_in:
   oracles:
     definition:
       call: "as closeness_ucinet, on distances from other nodes"
+    sna:
+      call: "(n - 1) / rowSums(d), d = sna::geodist(m)$gdist on the transpose with unreachable distances set to the largest finite one plus 1 (r_topography.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node.
 
 closeness_weighted:
   params: {fn: closeness, mode: out, weighted: true, normalized: true, unreachable: ignore}
@@ -968,6 +978,15 @@ eigenvector_ucinet:
       undefined_reason: >-
         Two components share the largest eigenvalue, so there is no unique
         leading eigenvector.
+    sna:
+      call: "sna::evcent(pmax(m, t(m)), gmode = 'graph', diag = FALSE, use.eigen = TRUE): the leading eigenvector of the symmetrized binary matrix, signed to a positive sum, scaled to unit norm"
+      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Two components share the largest eigenvalue on two_triangles_isolate,
+        and every vector is a leading eigenvector of the zero matrix of a
+        network without edges (the candidate returns the uniform vector, sna
+        a basis vector), so there is no unique leading eigenvector.
 
 centralization_degree:
   params: {fn: centralization, measure: degree, mode: all, loops: true, convention: igraph}
@@ -1011,6 +1030,8 @@ centralization_degree_ucinet:
   oracles:
     definition:
       call: "Freeman centralization of adjacency-matrix out-degree (degree, if undirected) over (n-1)^2 or (n-1)(n-2)"
+    sna:
+      call: "sna::centralization(m, sna::degree, mode = gmode, cmode = 'outdegree' | 'indegree') (out-degree in a digraph; an undirected tie once)"
 
 centralization_betweenness:
   params: {fn: centralization, measure: betweenness, convention: igraph}
@@ -1063,6 +1084,10 @@ centralization_closeness_ucinet:
   oracles:
     definition:
       call: "Freeman centralization of closeness over (n-1)(n-2)/(2n-3); undefined unless every node reaches every other"
+    sna:
+      call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
+      undefined_when: [not_strongly_connected, disconnected, two_nodes, one_node]
+      undefined_reason: Closeness centralization in UCINET's convention needs every node to reach every other and n >= 3 (the maximum (n-1)(n-2)/(2n-3) is 0 for two nodes).
 
 # ---- parameter values other than the defaults (second audit) -----------------
 

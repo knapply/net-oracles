@@ -5,7 +5,10 @@
 # eigenvalues). Format: see ../README.md; runners in
 # the candidate's adapter (through the generic net_run), definition
 # oracle spectral_matrices_definition_oracle.py, NetworkX oracle
-# spectral_matrices_networkx_oracle.py.
+# spectral_matrices_networkx_oracle.py (also, through NetworkX's builders and
+# line graph, a second source for the signless Laplacian, the transition
+# and non-backtracking matrices, the Ihara-Bass determinant and the signless
+# spectrum).
 #
 # The matrix builders are those the C entry points of graph_matrices.yaml
 # call; these entries check the registry measure's output with the same
@@ -155,6 +158,8 @@ gmx_signless:
   oracles:
     definition:
       call: "D + A with D the row sums of A"
+    networkx:
+      call: "nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G) (L + 2A = D + A)"
 
 gmx_signless_weighted:
   params: {fn: matrix_operators, kind: signless_laplacian, weighted: true}
@@ -164,6 +169,8 @@ gmx_signless_weighted:
   oracles:
     definition:
       call: "D + A with weights"
+    networkx:
+      call: "as gmx_signless with weight = 'weight'"
 
 gmx_transition:
   params: {fn: matrix_operators, kind: transition}
@@ -172,6 +179,8 @@ gmx_transition:
   oracles:
     definition:
       call: "A[u][v] / (row sum of A at u); a row without weight stays 0"
+    networkx:
+      call: "nx.to_numpy_array(nx.stochastic_graph(G.to_directed())): each arc over its tail's total weight, a row without weight 0"
 
 gmx_non_backtracking:
   params: {fn: matrix_operators, kind: non_backtracking}
@@ -188,6 +197,13 @@ gmx_non_backtracking:
         (measured). gmx_non_backtracking_ones holds the same matrix exactly on every fixture, these
         three included, as the positions of its ones (209 263, 350 218 and 137 904 lines; the
         operator is 0 elsewhere).
+    networkx:
+      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Size skip, as for the definition oracle: the dense operator is 15.1 million lines on
+        bea_use71, 31.2 million on senate_month and 7.3 million on state_migration;
+        gmx_non_backtracking_ones holds the same matrix on these three.
 
 gmx_non_backtracking_ones:
   params: {fn: matrix_operators, kind: non_backtracking, form: ones}
@@ -207,6 +223,10 @@ gmx_ihara_bass:
   oracles:
     definition:
       call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass); simple networks only"
+    networkx:
+      call: "sign and log |det(I - uB)| at u = 0.1, 0.2, B the non-backtracking matrix from nx.line_graph (gmx_non_backtracking's networkx side): the left side of the Ihara-Bass formula"
+      undefined_when: [loops, multi_edges]
+      undefined_reason: The Ihara-Bass formula holds for simple networks; the definition side writes nothing for the others.
 
 gsp_adjacency:
   params: {fn: graph_spectrum, kind: adjacency}
@@ -268,3 +288,7 @@ gsp_signless_laplacian:
   oracles:
     definition:
       call: "numpy.linalg.eigvalsh of D + A"
+    networkx:
+      call: "one 0 per bipartite component (nx.is_bipartite), then the largest n - zeros of 2 + nx.adjacency_spectrum(nx.line_graph(G)): D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
+      undefined_when: [loops, multi_edges]
+      undefined_reason: The line-graph identity holds for simple networks.

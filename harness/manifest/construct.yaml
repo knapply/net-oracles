@@ -17,8 +17,8 @@
 # the sorted edge list. The union of edge sets is nx.compose; NetworkX's
 # union demands disjoint node sets. compose is the relational composition
 # (an arc u -> w when u -> v in the first and v -> w in the second), defined
-# for directed graphs only, definition oracle only (NetworkX's compose is
-# the union).
+# for directed graphs only, from the definition oracle and python-igraph's
+# Graph.compose (NetworkX's compose is the union).
 #
 # line_graph runs on the simple loop-free graph of the fixture; its nodes are
 # the edges numbered by their rank in the sorted edge list.
@@ -229,6 +229,8 @@ construct_compose:
   oracles:
     definition:
       call: "arc u -> w when u -> v in the first graph and v -> w in the second"
+    pyigraph:
+      call: "Graph.compose(first, second) of the two directed graphs, distinct arcs"
 
 construct_line_graph:
   params: {fn: line_graph}

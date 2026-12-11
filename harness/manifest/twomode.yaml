@@ -414,6 +414,10 @@ project_first_loops:
       call: "B B^T including its diagonal (Everett and Borgatti 2013)"
       undefined_on: *onemode
       undefined_reason: *onemode_reason
+    networkx:
+      call: "nx.bipartite.weighted_projected_graph(G, first_mode_nodes) and each node's pair with itself weighted by G.degree(u)"
+      undefined_on: *onemode
+      undefined_reason: *onemode_reason
 
 project_first_newman:
   params: {fn: project, second: false, weight: newman}
@@ -476,6 +480,10 @@ project_second_product:
   oracles:
     definition:
       call: "W^T W including its diagonal"
+      undefined_on: *onemode
+      undefined_reason: *onemode_reason
+    networkx:
+      call: "nx.bipartite.generic_weighted_projected_graph(G, second_mode_nodes, sum of w_ue w_ve) and each node's pair with itself weighted by the sum of its squared weights"
       undefined_on: *onemode
       undefined_reason: *onemode_reason
 
@@ -598,5 +606,11 @@ project_second_covariance_loops:
   oracles:
     definition:
       call: "sample covariance of the binary incidence columns including the diagonal (the variance of each column)"
+      undefined_on: *onemode
+      undefined_reason: *onemode_reason
+    networkx:
+      call: "np.cov(a.T) for the biadjacency matrix a of nx.bipartite.biadjacency_matrix, at the pairs with a shared partner and each node with itself"
+      size_limit: {nodes: 500}
+      size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
       undefined_on: *onemode
       undefined_reason: *onemode_reason

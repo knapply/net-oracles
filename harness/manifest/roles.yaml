@@ -383,6 +383,8 @@ bridging_coefficient:
   oracles:
     definition:
       call: "(1/d(v)) / sum_{u in N(v)} 1/d(u) over distinct neighbours, exact arithmetic (Hwang et al. 2008); NaN for isolates"
+    networkx:
+      call: "(1/d(v)) / sum over neighbours u of 1/d(u), d from nx.Graph(G).degree (loops dropped); NaN for isolates"
 
 bridging_centrality:
   params: {fn: bridging_centrality}
@@ -391,6 +393,13 @@ bridging_centrality:
   oracles:
     definition:
       call: "exact unnormalized betweenness times the bridging coefficient"
+    networkx:
+      call: "nx.betweenness_centrality(simple G, normalized = False) times the NetworkX bridging coefficient"
+      differs_when: [multi_edges]
+      reason: >-
+        NetworkX counts a pair of adjacent nodes once however many parallel
+        edges join them (its graph here is simple); the definition counts
+        each parallel edge as a distinct shortest path.
 hierarchy:
   params: {fn: hierarchy, weighted: false}
   applies_to: any
@@ -398,6 +407,8 @@ hierarchy:
   oracles:
     definition:
       call: "Coleman-Theil index of Burt's c_ij = (p_ij + sum_q p_iq p_qj)^2 over contacts, exact before the logarithms; NaN for < 2 contacts"
+    networkx:
+      call: "Coleman-Theil index of nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped); NaN for < 2 contacts"
 hierarchy_weighted:
   params: {fn: hierarchy, weighted: true}
   applies_to: any
@@ -406,6 +417,8 @@ hierarchy_weighted:
   oracles:
     definition:
       call: "as hierarchy with z_ij = a_ij + a_ji from total edge weights"
+    networkx:
+      call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
 
 # ---- Eigenvector centralization ----------------------------------------------
 
@@ -503,6 +516,8 @@ automorphic_equivalence:
         labelling did not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
+    pyigraph:
+      call: "orbits of Graph.automorphism_group(color) (bliss), a node coloured by its self-loop count and k > 1 parallel edges replaced by a path through a node coloured by k (pyigraph_oracle.py)"
 
 # ---- Blockmodels -----------------------------------------------------------------
 
@@ -579,6 +594,10 @@ block_fit:
   oracles:
     definition:
       call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic"
+    sna:
+      call: "c(sna::gden(m, mode, diag = FALSE), stats::cor(x, y)^2): x the off-diagonal ties, y their block's density from sna::blockmodel(m, v %% 3, block.content = 'density')$block.model (r_roles.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node, which has no off-diagonal pair.
 
 # ---- Classical scaling -------------------------------------------------------------
 

@@ -94,6 +94,17 @@ igraph_values <- function(variant, g, meta) {
   )
 }
 
+ucinet_closeness <- function(m, meta, out) {
+  n <- meta$n
+  if (n < 2) return(NULL)
+  d <- sna::geodist(m, inf.replace = Inf)$gdist
+  if (!out) d <- t(d)
+  longest <- max(c(0, d[is.finite(d)]))
+  d[!is.finite(d)] <- longest + 1
+  diag(d) <- 0
+  (n - 1) / rowSums(d)
+}
+
 sna_values <- function(variant, m, meta) {
   gmode <- if (meta$directed) "digraph" else "graph"
   path_mode <- if (meta$directed) "directed" else "undirected"
@@ -124,6 +135,26 @@ sna_values <- function(variant, m, meta) {
                                                      cmode = path_mode),
     centralization_closeness_sna = sna::centralization(m, sna::closeness, mode = gmode,
                                                        cmode = path_mode),
+    # UCINET's conventions through sna's own functions: out-degree in a digraph,
+    # and closeness centralized over the undirected maximum (n-1)(n-2)/(2n-3),
+    # which sna's closeness(tmaxdev = TRUE) returns for gmode = "graph".
+    centralization_degree_ucinet = sna::centralization(
+      m, sna::degree, mode = gmode, cmode = if (meta$directed) "outdegree" else "indegree"),
+    centralization_closeness_ucinet = sna::centralization(
+      m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /
+      sna::closeness(m, gmode = "graph", tmaxdev = TRUE),
+    # UCINET's closeness: an unreachable distance counts as the longest
+    # finite distance of sna's geodist plus 1.
+    closeness_ucinet = ucinet_closeness(m, meta, out = TRUE),
+    closeness_ucinet_in = ucinet_closeness(m, meta, out = FALSE),
+    eigenvector_ucinet = {
+      s <- pmax(m, t(m))
+      diag(s) <- 0
+      v <- Re(sna::evcent(s, gmode = "graph", diag = FALSE, use.eigen = TRUE))
+      if (anyNA(v) || all(v == 0)) return(NULL)
+      if (sum(v) < 0) v <- -v
+      v / sqrt(sum(v^2))
+    },
     NULL
   )
 }

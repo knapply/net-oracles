@@ -53,6 +53,25 @@ read_meta <- function(path) {
        tags = tags[nzchar(tags)])
 }
 
+# Total maximum flow over ordered pairs of distinct nodes (unordered pairs in
+# a graph), from sna's maxflow.
+total_maxflow <- function(m, meta) {
+  f <- sna::maxflow(m)
+  diag(f) <- 0
+  if (meta$directed) sum(f) else sum(f) / 2
+}
+
+# Borgatti's fragmentation F = 1 - (reachable ordered pairs) / (n (n - 1))
+# from sna's reachability matrix (a graph's matrix is symmetric); NA below
+# two nodes.
+reach_fragmentation <- function(m) {
+  n <- nrow(m)
+  if (n < 2) return(NA_real_)
+  r <- sna::reachability(m)
+  diag(r) <- 0
+  1 - sum(r) / (n * (n - 1))
+}
+
 sna_values <- function(variant, m, mw, meta) {
   gmode <- if (meta$directed) "digraph" else "graph"
   switch(variant,
@@ -63,6 +82,23 @@ sna_values <- function(variant, m, mw, meta) {
                                                ignore.eval = TRUE),
     flow_betweenness_capacity = sna::flowbet(mw, gmode = gmode, cmode = "rawflow",
                                              ignore.eval = FALSE),
+    flow_betweenness_all_pairs = {
+      raw <- sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE)
+      total <- total_maxflow(m, meta)
+      if (total == 0) raw * 0 else raw / total
+    },
+    flow_betweenness_max = {
+      raw <- sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE)
+      if (max(raw) == 0) raw * 0 else raw / max(raw)
+    },
+    kpp_fragmentation_single = vapply(seq_len(meta$n), function(v)
+      reach_fragmentation(m[-v, -v, drop = FALSE]), numeric(1)),
+    kpp_fragmentation_single_all = vapply(seq_len(meta$n), function(v)
+      reach_fragmentation(pmax(m, t(m))[-v, -v, drop = FALSE]), numeric(1)),
+    kpp_fragmentation_optimum_k2 = {
+      b <- best_set(meta$n, 2L, function(s) reach_fragmentation(m[-s, -s, drop = FALSE]))
+      if (is.null(b) || !is.finite(b)) NA_real_ else b
+    },
     NULL
   )
 }

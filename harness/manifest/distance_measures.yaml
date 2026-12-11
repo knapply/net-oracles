@@ -51,6 +51,8 @@ dm_center_reachable:
   oracles:
     definition:
       call: "smallest eccentricity over the nodes each node reaches"
+    pyigraph:
+      call: "nodes v of least g.eccentricity(mode = 'out')[v] (igraph ignores the nodes v does not reach)"
 
 dm_periphery:
   params: {fn: dm_periphery}
@@ -97,6 +99,8 @@ dm_periphery_reachable:
   oracles:
     definition:
       call: "largest eccentricity over the nodes each node reaches"
+    pyigraph:
+      call: "nodes v of largest g.eccentricity(mode = 'out')[v] (igraph ignores the nodes v does not reach)"
 
 dm_barycenter:
   params: {fn: dm_barycenter, tie: exact}

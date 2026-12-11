@@ -12,11 +12,21 @@ two disagree, the difference is in a binding's defaults or argument
 handling, not in the core. Variants whose R call has no Python
 counterpart are left out and noted in docs/drafts/convention_atlas.md.
 
+A second group of variants has no R call: python-igraph as a second source
+for entries that NetworkX or the definition oracle alone computed
+(answers/lanes.md): personalized PageRank (walks), the center and periphery
+by eccentricity over the nodes each node reaches (distance_measures), the
+edge betweenness of a source and target subset (centrality_extra),
+betweenness over the lightest of parallel edges (topography), and the
+complement with loops of the fixed graphs of derived/generators_ext.py
+(written on the one fixture that carries them).
+
     ~/oracle-envs/pyigraph/bin/python oracles/pyigraph_oracle.py
 """
 
 from __future__ import annotations
 
+import itertools
 import sys
 import math
 import random
@@ -63,10 +73,349 @@ def spectral_radius_noloops(fx):
     return max(abs(np.linalg.eigvals(a))) if n else 0.0
 
 
+def personalized_pagerank(fx, alpha, weighted):
+    """igraph's PRPACK personalized PageRank with restart weights 2 on node 0
+    and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
+    arc ends, parallel edges add up, as in the candidate's adjacency matrix."""
+    if fx.n == 0:
+        return None
+    g = build(fx, weighted=weighted)
+    reset = [0.0] * fx.n
+    reset[0] += 2.0
+    if fx.n > 1:
+        reset[fx.n - 1] += 1.0
+    return g.personalized_pagerank(damping=1.0 - alpha, reset=reset,
+                                   weights="weight" if weighted and fx.weighted else None)
+
+
+def eccentric_nodes(fx, pick):
+    """Nodes whose eccentricity over the nodes they reach (igraph ignores
+    unreachable nodes) is the least (center) or the largest (periphery)."""
+    if fx.n == 0:
+        return []
+    ecc = build(fx, weighted=False).eccentricity(mode="out")
+    best = pick(ecc)
+    return [v for v in range(fx.n) if ecc[v] == best]
+
+
+def edge_betweenness_subset(fx):
+    """Edge betweenness over sources v % 2 == 0 and targets v % 3 == 0
+    (igraph's sources and targets), on the network with parallel edges
+    collapsed and loops dropped; each input edge gets its pair's value split
+    equally among the pair's parallel edges, a loop 0 (the candidate's
+    `parallel: collapse`)."""
+    if fx.n == 0:
+        return []
+    def key(a, b):
+        return (a, b) if fx.directed else (min(a, b), max(a, b))
+    pairs = sorted({key(a, b) for a, b in zip(fx.src, fx.tgt) if a != b})
+    g = ig.Graph(n=fx.n, edges=pairs, directed=fx.directed)
+    src = [v for v in range(fx.n) if v % 2 == 0]
+    tgt = [v for v in range(fx.n) if v % 3 == 0]
+    value = dict(zip(pairs, g.edge_betweenness(directed=fx.directed, sources=src, targets=tgt)))
+    mult: dict = {}
+    for a, b in zip(fx.src, fx.tgt):
+        mult[key(a, b)] = mult.get(key(a, b), 0) + 1
+    return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]
+
+
+def automorphism_orbits(fx):
+    """Orbits of the automorphism group from the generators bliss returns
+    (Graph.automorphism_group), joined by union-find and numbered by first
+    appearance. bliss takes simple graphs with vertex colours, so the
+    multigraph is encoded: a node's colour is its number of self-loops, and
+    a pair joined by k > 1 parallel edges (arcs, in a digraph) is replaced by
+    a path through a new node coloured by k, above every node colour; the
+    orbits of the original nodes are those of the multigraph."""
+    loops = [0] * fx.n
+    mult: dict = {}
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            loops[a] += 1
+        else:
+            key = (a, b) if fx.directed else (min(a, b), max(a, b))
+            mult[key] = mult.get(key, 0) + 1
+    base = max(loops, default=0) + 1
+    colour = list(loops)
+    edges = []
+    for (a, b), k in sorted(mult.items()):
+        if k == 1:
+            edges.append((a, b))
+        else:
+            colour.append(base + k)
+            m = len(colour) - 1
+            edges += [(a, m), (m, b)]
+    g = ig.Graph(n=len(colour), edges=edges, directed=fx.directed)
+    parent = list(range(len(colour)))
+
+    def find(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+    for perm in g.automorphism_group(color=colour) if fx.n else []:
+        for v, w in enumerate(perm):
+            a, b = find(v), find(w)
+            if a != b:
+                parent[max(a, b)] = min(a, b)
+    label: dict = {}
+    return [label.setdefault(find(v), len(label)) for v in range(fx.n)]
+
+
+def n_cliques(fx, n, min_size, clans):
+    """Maximal cliques (Graph.maximal_cliques) of the graph joining nodes at
+    distance <= n in the undirected simple reading (Graph.neighborhood of
+    order n), with at least min_size members; for n-clans, those whose
+    induced subgraph is connected with diameter <= n."""
+    g = ig.Graph(n=fx.n, edges=[(a, b) for a, b in zip(fx.src, fx.tgt) if a != b])
+    g.simplify()
+    reach = g.neighborhood(order=n)
+    p = ig.Graph(n=fx.n, edges=[(v, u) for v in range(fx.n) for u in reach[v] if u > v])
+    out = []
+    for c in p.maximal_cliques(min=max(min_size, 0)):
+        c = tuple(sorted(c))
+        if clans and len(c) > 1:
+            sub = g.induced_subgraph(c)
+            if not sub.is_connected() or sub.diameter() > n:
+                continue
+        out.append(c)
+    return out
+
+
+_FLOW_TABLES: dict = {}
+
+
+def flow_table(fx, use_weights):
+    """Flow betweenness (Freeman, Borgatti and White 1991) from igraph's
+    maximum flows (Graph.maxflow_value): every input edge an edge of
+    capacity 1 (or its weight), parallel edges adding, loops dropped, an
+    undirected edge usable both ways; removing node v sets the capacities of
+    its edges to 0. Over ordered pairs in a digraph, unordered pairs in a
+    graph."""
+    key = (fx.name, use_weights)
+    if key in _FLOW_TABLES:
+        return _FLOW_TABLES[key]
+    n = fx.n
+    keep = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+    g = ig.Graph(n=n, edges=[(fx.src[i], fx.tgt[i]) for i in keep], directed=fx.directed)
+    cap = [float(fx.weights[i]) if use_weights else 1.0 for i in keep]
+    without = []
+    for v in range(n):
+        without.append([0.0 if v in (fx.src[i], fx.tgt[i]) else c for i, c in zip(keep, cap)])
+    raw, frac, involved = [0.0] * n, [0.0] * n, [0.0] * n
+    total = 0.0
+    pairs = (itertools.permutations(range(n), 2) if fx.directed
+             else itertools.combinations(range(n), 2))
+    for i, j in pairs:
+        f = g.maxflow_value(i, j, capacity=cap)
+        total += f
+        involved[i] += f
+        involved[j] += f
+        for v in range(n):
+            if v in (i, j):
+                continue
+            lost = f - g.maxflow_value(i, j, capacity=without[v])
+            raw[v] += lost
+            if f > 0:
+                frac[v] += lost / f
+    norm = [raw[v] / (total - involved[v]) if total - involved[v] > 0 else math.nan
+            for v in range(n)]
+    largest = max(raw, default=0.0)
+    table = {"raw": raw, "fractional": frac, "normalized": norm,
+             "all_pairs": [x / total if total > 0 else 0.0 for x in raw],
+             "max": [x / largest if largest > 0 else 0.0 for x in raw]}
+    _FLOW_TABLES[key] = table
+    return table
+
+
+def key_player(fx, e):
+    """Borgatti's (2006) key-player measures from igraph's shortest-path
+    lengths (Graph.distances, Dijkstra with weights), loops dropped:
+    distance-weighted fragmentation of G - S from the distances of
+    Graph.induced_subgraph, distance-weighted reach and m-reach from the
+    distances of G; one value per node for single sets, the maximum over
+    every set of k nodes for the optimum (NaN where undefined)."""
+    n = fx.n
+    keep = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+    g = ig.Graph(n=n, edges=[(fx.src[i], fx.tgt[i]) for i in keep], directed=fx.directed)
+    weights = [float(fx.weights[i]) for i in keep] if e.get("weighted") else None
+    mode = e.get("mode", "out")
+    measure = e["measure"]
+    full = g.distances(weights=weights, mode=mode) if n else []
+
+    def value(members):
+        if measure == "distance_fragmentation":
+            rest = [v for v in range(n) if v not in members]
+            if len(rest) < 2:
+                return math.nan
+            ws = None
+            if weights is not None:
+                kept = [i for i, x in enumerate(keep)
+                        if fx.src[x] not in members and fx.tgt[x] not in members]
+                sub = g.subgraph_edges(kept, delete_vertices=False)
+                ws = [weights[i] for i in kept]
+                sub.delete_vertices(sorted(members))
+            else:
+                sub = g.induced_subgraph(rest)
+            d = sub.distances(weights=ws, mode=mode)
+            total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)
+                        if i != j and x != math.inf)
+            return 1 - total / (len(rest) * (len(rest) - 1))
+        near = [min((full[i][j] for i in members), default=math.inf)
+                for j in range(n) if j not in members]
+        if measure == "m_reach":
+            return float(sum(1 for x in near if x <= e.get("m", 1)))
+        return (len(members) + sum(1 / x for x in near if x != math.inf)) / n
+
+    if e["fn"] == "kpp_single":
+        return [value({v}) for v in range(n)]
+    k = int(e["k"])
+    vals = [value(set(c)) for c in itertools.combinations(range(n), k)]
+    vals = [x for x in vals if not math.isnan(x)]
+    return [max(vals) if vals else math.nan]
+
+
+def betweenness_lightest(fx):
+    """Weighted betweenness after merging parallel edges into the lightest
+    (igraph's simplify(combine_edges = 'min')), loops dropped."""
+    g = build(fx)
+    g.simplify(multiple=True, loops=True, combine_edges="min")
+    return g.betweenness(directed=fx.directed, weights="weight")
+
+
+def complement_loops():
+    from derived import generators_ext as D
+    out = []
+    for name, loops in D.COMPLEMENT:
+        if not loops:
+            continue
+        n, edges, directed = D.graph(name)
+        g = ig.Graph(n=n, edges=edges, directed=directed).complementer(loops=True)
+        out += D.pack(n, D.normalize(g.get_edgelist(), directed))
+    return out
+
+
+def rich_club(g):
+    """phi(k) = 2 E_k / (N_k (N_k - 1)) over the nodes of degree above k,
+    for k = 0, 1, ... while at least two nodes remain (NetworkX's keys)."""
+    deg = g.degree()
+    out = []
+    k = 0
+    while sum(1 for x in deg if x > k) > 1:
+        nk = sum(1 for x in deg if x > k)
+        ek = sum(1 for e in g.es if deg[e.source] > k and deg[e.target] > k)
+        out.append(2 * ek / (nk * (nk - 1)))
+        k += 1
+    return out
+
+
+def rich_club_normalized(fx, e):
+    """The rich-club coefficient over its mean on n_samples degree-preserving
+    rewirings (Graph.rewire with q * m trials each, igraph's generator seeded
+    by random.seed(7)); -1 where a mean is 0."""
+    import random
+    g = simple_undirected(fx)
+    rc = rich_club(g)
+    random.seed(7)
+    total = [0.0] * len(rc)
+    for _ in range(int(e["n_samples"])):
+        h = g.copy()
+        h.rewire(n=int(e["q"]) * g.ecount(), allowed_edge_types="simple")
+        for k, x in enumerate(rich_club(h)[:len(rc)]):
+            total[k] += x
+    mean = [t / int(e["n_samples"]) for t in total]
+    if any(x == 0 for x in mean):
+        return [-1.0]
+    return [a / b for a, b in zip(rc, mean)]
+
+
+def connected_reference(g, niter):
+    """A degree-preserving rewiring (Graph.rewire, 2 niter m trials) that is
+    connected, redrawn up to 100 times."""
+    for _ in range(100):
+        h = g.copy()
+        h.rewire(n=2 * niter * g.ecount(), allowed_edge_types="simple")
+        if h.is_connected():
+            return h
+    raise RuntimeError("no connected rewiring in 100 draws")
+
+
+def small_world_sigma(fx, e):
+    """sigma = (C / C_r) / (L / L_r), C the transitivity and L the mean
+    distance, C_r and L_r means over nrand connected rewirings; the mean of
+    sigma over seeds 0 .. seeds - 1 (random.seed); -1 for a disconnected
+    network, NaN when C_r is 0."""
+    import random
+    g = simple_undirected(fx)
+    if g.vcount() < 2 or not g.is_connected():
+        return [-1.0]
+    c, ell = g.transitivity_undirected(), g.average_path_length()
+    vals = []
+    for seed in range(int(e["seeds"])):
+        random.seed(seed)
+        refs = [connected_reference(g, int(e["niter"])) for _ in range(int(e["nrand"]))]
+        cr = sum(h.transitivity_undirected() for h in refs) / len(refs)
+        lr = sum(h.average_path_length() for h in refs) / len(refs)
+        vals.append(math.nan if cr == 0 else (c / cr) / (ell / lr))
+    r = sum(vals) / len(vals)
+    return [-999.0 if math.isnan(r) else r]
+
+
+def relational_compose(fx):
+    """Graph.compose of the simple first graph with the second graph of
+    derived/construct.py (an arc u -> w for u -> v in the first and v -> w
+    in the second), distinct arcs sorted, after the node count."""
+    from derived import construct as C
+    g1 = ig.Graph(n=fx.n, edges=C.first(fx), directed=True)
+    g2 = ig.Graph(n=fx.n, edges=C.second(fx), directed=True)
+    return [(fx.n,)] + [tuple(e) for e in sorted(set(g1.compose(g2).get_edgelist()))]
+
+
+def hypercube_q0():
+    """Graph.Hypercube(0): the cube of dimension 0, packed as derived/implicit.py packs it."""
+    from derived import implicit as D
+    g = ig.Graph.Hypercube(0)
+    return D.pack(g.vcount(), D.normalize(g.get_edgelist(), False))
+
+
+def generator_cases(variant):
+    """The fixed cases of derived/generators_ext.py through python-igraph:
+    is_bigraphical (simple), Graph.Full_Citation, and
+    Graph.Realize_Bipartite_Degree_Sequence(method = "largest") for the
+    Gale-Ryser construction (rows longest first, joined to the columns of
+    largest residual degree; columns numbered after the rows)."""
+    from derived import generators_ext as D
+    out = []
+    if variant == "gen_bigraphical":
+        return [(int(ig.is_bigraphical(r, c, multiple=False)),) for r, c in D.BIGRAPHICAL]
+    if variant == "gen_full_citation":
+        for n in (0, 1, 2, 5):
+            for directed in (False, True):
+                g = ig.Graph.Full_Citation(n, directed=directed)
+                out += D.pack(n, D.normalize(g.get_edgelist(), directed))
+        return out
+    if variant == "gen_gale_ryser":
+        for rows, columns in D.realization_cases("gale_ryser"):
+            g = ig.Graph.Realize_Bipartite_Degree_Sequence(
+                rows, columns, allowed_edge_types="simple", method="largest")
+            out += D.pack(len(rows) + len(columns), D.normalize(g.get_edgelist(), False))
+        return out
+    raise ValueError(variant)
+
+
 def compute(variant: str, spec: dict, fx):
     # python-igraph draws from Python's random module (the start vector of its eigenvector and
     # hub/authority solver): a fixed seed per cell makes a rerun write the same bytes
     random.seed(SEED)
+    if variant in ("gen_bigraphical", "gen_full_citation", "gen_gale_ryser"):
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return generator_cases(variant) if fx.name in only else None
+    if variant == "implicit_hypercube_q0":
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return hypercube_q0() if fx.name in only else None
+    if variant == "op_complement_loops":
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return complement_loops() if fx.name in only else None
     e = spec["params"]
     n = fx.n
     d = fx.directed
@@ -180,6 +529,34 @@ def compute(variant: str, spec: dict, fx):
         # positions (r_positions.R)
         "constraint": lambda: gu.constraint(),
         "constraint_weighted": lambda: g.constraint(weights=w),
+        # second sources with no R call (see the docstring)
+        "walks_ppr_exact": lambda: personalized_pagerank(fx, 0.15, False),
+        "walks_ppr_push": lambda: personalized_pagerank(fx, 0.15, False),
+        "walks_ppr_push_weighted": lambda: personalized_pagerank(fx, 0.3, True),
+        "dm_center_reachable": lambda: eccentric_nodes(fx, min),
+        "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
+        "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
+        "automorphic_equivalence": lambda: automorphism_orbits(fx),
+        **{name: (lambda: key_player(fx, e)) for name in (
+            "kpp_distance_fragmentation_single", "kpp_distance_fragmentation_single_weighted",
+            "kpp_distance_fragmentation_optimum_k2", "kpp_distance_reach_single",
+            "kpp_distance_reach_single_in", "kpp_distance_reach_single_weighted",
+            "kpp_distance_reach_optimum_k2", "kpp_m_reach_optimum_k3")},
+        **{name: (lambda scale=scale, w=w: flow_table(fx, w)[scale]) for name, scale, w in (
+            ("flow_betweenness", "raw", False),
+            ("flow_betweenness_normalized", "normalized", False),
+            ("flow_betweenness_fractional", "fractional", False),
+            ("flow_betweenness_all_pairs", "all_pairs", False),
+            ("flow_betweenness_max", "max", False),
+            ("flow_betweenness_capacity", "raw", True))},
+        "n_cliques_2": lambda: n_cliques(fx, 2, 0, False),
+        "n_cliques_3_min4": lambda: n_cliques(fx, 3, 4, False),
+        "n_clans_2": lambda: n_cliques(fx, 2, 0, True),
+        "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
+        "rich_club_normalized": lambda: rich_club_normalized(fx, e),
+        "small_world_sigma": lambda: small_world_sigma(fx, e),
+        "bcapprox_all_weighted": lambda: g.betweenness(directed=d, weights=w),
+        "construct_compose": lambda: relational_compose(fx),
     }
     # Left out, with the R call they would repeat: alpha_centrality and
     # power_centrality (R binding only), assortativity_nominal(normalized =

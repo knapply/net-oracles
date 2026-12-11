@@ -1,15 +1,10 @@
 {
- "inputs": "6ed161bffded9da115a543ebd2f657834c4c235c898c4adaf53f491ab27fad98",
+ "inputs": "20d6e0682ed1631030c79a24d05e91ab421bd4e7073ea9033cb07f16fe5426f2",
  "oracles": [
-  "blockmodeling",
-  "egor",
   "igraph",
-  "influencer",
-  "latentnet",
-  "manynet",
-  "remstats",
-  "signnet",
+  "s2",
+  "sf",
   "sna",
-  "tsna"
+  "stats"
  ]
 }
