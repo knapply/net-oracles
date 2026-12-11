@@ -1,10 +1,6 @@
 {
- "inputs": "45942db6869809898cb3760d42503c530917ec9ae054a5e771a4901f6d820c47",
+ "inputs": "934e7ac4fd18ffb173c462387237382e560c78cb192ced20947d01b677a0e54f",
  "oracles": [
-  "definition",
-  "graphblas",
-  "igraph",
-  "networkx",
-  "sna"
+  "graphblas"
  ]
 }

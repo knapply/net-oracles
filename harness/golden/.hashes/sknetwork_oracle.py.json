@@ -1,8 +1,6 @@
 {
- "inputs": "34475b3d6a7798817f266e360b60047a5e70c7fa011f42f9de5470ddfc784087",
+ "inputs": "f89d9b12a6273fd1385c2879c58bf993754123ebb02d19dea15c386ccc77d63b",
  "oracles": [
-  "definition",
-  "networkit",
   "sknetwork"
  ]
 }

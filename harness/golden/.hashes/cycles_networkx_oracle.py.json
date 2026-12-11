@@ -1,10 +1,6 @@
 {
- "inputs": "13bf45b4ee13323fcb700eae38466824fcd44e56b28dd98d23308b786fea4769",
+ "inputs": "a9458353a8ca20fafc1a1174f2a377783268c24009653374291d493cb0abbc21",
  "oracles": [
-  "boost",
-  "definition",
-  "graphblas",
-  "networkx",
-  "published"
+  "networkx"
  ]
 }

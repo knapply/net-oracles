@@ -1,18 +1,7 @@
 {
- "inputs": "cbc8495338d26e265b4058aa09d373f55b5e155f524b9361a48b9a149d637c7a",
+ "inputs": "9b99af66726d8c308063e44adbee35928a38f73f9ae98d57b62bc5e3d57f4b68",
  "oracles": [
-  "centiserve",
   "definition",
-  "homophily",
-  "igraph",
-  "netrankr",
-  "networkit",
-  "networkx",
-  "pyigraph",
-  "s2",
-  "sf",
-  "sna",
-  "stats",
-  "tnet"
+  "networkx"
  ]
 }

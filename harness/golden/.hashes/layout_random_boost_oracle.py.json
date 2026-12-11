@@ -1,11 +1,7 @@
 {
- "inputs": "949ce3a468af0defe2f50293adb7f6d2d0d0ad04c25816ef6005f5a043205494",
+ "inputs": "546f622055c84578c7c8e0ddb6b8752da6abab5bc2923c7881e525f8687fab64",
  "oracles": [
   "boost",
-  "networkit",
-  "networkx",
-  "pyigraph",
-  "rustworkx",
-  "scipy"
+  "jgrapht"
  ]
 }
