@@ -1,0 +1,33 @@
+# Template of a known-answer family. Copy to answers/families/ID.toml (ID = the family's id),
+# fill in every field, run `python3 scripts/corroboration.py count`, and commit the family with
+# the regenerated data/corroboration/ and answers/lanes.md. Rules: answers/README.md.
+
+[family]
+id = "ID"                                   # the file name without .toml
+title = "One line: the measure and the graphs"
+area = "AREA"                               # the manifest file the entries are in (harness/manifest/AREA.yaml)
+measure = "the measure in words, with the manifest entries it covers"
+covers = ["directed", "weights", "self-loops", "parallel edges"]   # the conventions the cases exercise
+source = """The published definition (author, year, title, venue, equation or section; the citation key
+of data/references.bib), and the published worked example the values come from where one exists. When
+none exists, say so: the values are then worked here from the definition."""
+method = """What every case shares: the graph as the fixture defines it, the conventions of the manifest
+entry (normalization, encoding of unreachable or undefined values, the order of the vector), and the
+formula, in a form a reader can apply by hand."""
+verified_by = ["who worked or checked the values by hand, and how"]
+signed_by = []                              # the owner's signature on a sample, added by the owner
+
+[[case]]
+graph = "FIXTURE"                           # a fixture of harness/fixtures
+graph_sha256 = "sha256 of harness/fixtures/FIXTURE/edges.csv"
+entry = "MANIFEST_ENTRY"
+# first = N                                 # optional: only the first N numbers of the golden file
+# positions = [0, 3, 4]                     # optional: only these numbers of the golden file
+# differs = ["tool"]                        # optional: sides that differ by a documented convention
+derivation = """The steps from the graph to the value, each one checkable with pencil and paper."""
+# A value: an integer, a fraction "p/q", "inf", "nan", a closed form ("2/3 + log2(3)": numbers,
+# + - * / **, parentheses, log2, ln, exp, sqrt), or a list of these in the golden file's order.
+value = 0
+[[case.plant]]                              # at least one per case: a plausible wrong value
+why = "the convention or mistake that gives it"
+value = 1                                   # the whole value, or with `at = i` the number at position i

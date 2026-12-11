@@ -7,6 +7,7 @@ of answers/families/ as sources of their own.
     python3 scripts/corroboration.py count [--tables DIR]   # write data/corroboration/
     python3 scripts/corroboration.py check [--tables DIR]   # fail if stale, if a count rose, a case is contradicted,
                                                             # a plant is missed or a definition import is unreviewed
+    (--answers DIR and --pin FILE read a planted copy instead: the workflow's planted faults)
 
 A value with one source is not yet an established answer. This script says
 which values have a second source and which do not.
@@ -63,7 +64,7 @@ contradicted and at half of it agreeing (tolerance 0: one ulp, contradicted),
 and every named plant of the family (a plausible wrong value, such as another
 convention's answer) must come out contradicted.
 
-Outputs (data/corroboration/): summary.json (counts per area and oracle,
+Outputs (data/corroboration/, and answers/lanes.md for readers): summary.json (counts per area and oracle,
 the pin, the plants), entries.csv (one line per manifest entry), lanes.csv.
 The full row table (rows.csv, one line per (fixture, entry)) is written by
 --tables and its sha256 recorded in summary.json.
@@ -100,6 +101,7 @@ DATA = ROOT / "data"
 OUT = DATA / "corroboration"
 LINEAGE = ROOT / "agreement" / "lineage.toml"
 PIN = ROOT / "agreement" / "corroboration_pin.toml"
+LANES_MD = ROOT / "answers" / "lanes.md"
 ANSWERS = ROOT / "answers" / "families"
 DEFINITION = "definition"
 VALUED = ("value", "documented")
@@ -210,7 +212,7 @@ def import_review(lin: dict, areas: dict, oracle_dir: Path = HARNESS / "oracles"
                 continue
             ok = [r for r in lin["shared"] + lin["reviewed"] if r["area"] == area and pkg in r.get("imports", [])]
             if not ok:
-                problems.append(f"{script.relative_to(ROOT)} imports {pkg}, the package of the {t} oracle of "
+                problems.append(f"{script.relative_to(ROOT) if script.is_relative_to(ROOT) else script} imports {pkg}, the package of the {t} oracle of "
                                 f"area {area}: review it in agreement/lineage.toml ([[shared]] if the definition "
                                 f"calls it for a value, [[reviewed]] if not)")
     return problems
@@ -291,6 +293,8 @@ def load_families(adir: Path = ANSWERS) -> list[dict]:
             for k in CASE_KEYS:
                 if k not in c:
                     sys.exit(f"{p}: a case has no {k}")
+            if not c.get("plant"):
+                sys.exit(f"{p}: {c['entry']} on {c['graph']} has no [[case.plant]] (a plausible wrong value it must catch)")
             for pl in c.get("plant", []):
                 if "value" not in pl or "why" not in pl:
                     sys.exit(f"{p}: a plant of {c['entry']} needs value and why")
@@ -301,7 +305,7 @@ def load_families(adir: Path = ANSWERS) -> list[dict]:
                     _num(v) if not isinstance(v, list) else [_num(y) for y in v]
                 except (ValueError, ZeroDivisionError, SyntaxError) as err:
                     sys.exit(f"{p}: {c['entry']} on {c['graph']}: value {v!r}: {err}")
-        f["path"] = str(p.relative_to(ROOT))
+        f["path"] = str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)
         f["cases"] = cases
         fams.append(f)
     return fams
@@ -562,17 +566,29 @@ def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
         for r in csv.DictReader(f):
             if r["state"] == "reported-in-docs":
                 docs[r["measure"]].add(r["tool"])
+    runs = collections.defaultdict(set)
+    for (e, t), m in links.items():
+        if t != DEFINITION:
+            runs[m].add(t)
     out = []
     for e, d in sorted(ent.items(), key=lambda kv: (lane_of(kv[1]["area"]), kv[1]["area"], kv[0])):
         if d["status"] == "corroborated":
             continue
         have = d["lineages"] | {lineage_of(lin, o, e, d["area"]) for o in manifest[e].get("oracles") or {}}
         m = entry_measure.get(e, "")
-        tools = sorted(t for t in docs.get(m, ()) if lin["library"].get(t, t) not in have)
-        if tools:
-            suggest = "tool: " + " | ".join(tools)
-        else:
-            suggest = "known-answer family (" + FAMILY_HINT.get(d["area"], FAMILY_HINT["*"]) + ")"
+
+        def new(ts):
+            return sorted({t for t in ts if lin["library"].get(t, t) not in have})
+        ran, documented = new(runs.get(m, ())), new(docs.get(m, ()))
+        documented = [t for t in documented if t not in ran]
+        parts = []
+        if ran:
+            parts.append("run: " + " ".join(ran) + " (already an oracle of this measure on other entries)")
+        if documented:
+            parts.append("documented: " + " ".join(documented))
+        if not parts:
+            parts.append("known-answer family (" + FAMILY_HINT.get(d["area"], FAMILY_HINT["*"]) + ")")
+        suggest = "; ".join(parts)
         out.append({"lane": lane_of(d["area"]), "area": d["area"], "entry": e, "measure": m, "status": d["status"],
                     "rows": d["rows"], "corroborated_rows": d["corroborated_rows"],
                     "lineages": ";".join(sorted(d["lineages"])) or "-", "suggested_second_source": suggest})
@@ -609,7 +625,7 @@ def load_pin(path: Path = PIN) -> dict:
     return tomllib.loads(path.read_text()) if path.exists() else {}
 
 
-def outputs(res: dict) -> tuple[dict, dict, dict, list[str]]:
+def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str]]:
     ent = res["entries"]
     table = res["table"]
     problems = list(res["problems"])
@@ -621,7 +637,7 @@ def outputs(res: dict) -> tuple[dict, dict, dict, list[str]]:
     lane_count = collections.Counter(r["lane"] for r in res["lanes"])
     counts = {"uncorroborated_entries": est["uncorroborated"], "no_reference_entries": est["no-reference"],
               "uncorroborated_rows": rst["single"] + rst["split"]}
-    pin = load_pin()
+    pin = load_pin(pin_path)
     for k, v in counts.items():
         if k not in pin:
             problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")
@@ -666,9 +682,45 @@ def outputs(res: dict) -> tuple[dict, dict, dict, list[str]]:
                    for n, t in tables.items()},
     }
     files = {OUT / "summary.json": json.dumps(summary, indent=1) + "\n",
+             LANES_MD: lanes_md(res["lanes"], summary),
              OUT / "entries.csv": csv_text(ecols, erows),
              OUT / "lanes.csv": csv_text(lcols, res["lanes"])}
     return files, tables, summary, problems
+
+
+def lanes_md(lanes: list[dict], summary: dict) -> str:
+    """answers/lanes.md: the entries without a second source, by lane, for the workers who add one."""
+    c = summary["counts"]
+    out = ["# Second sources by lane", "",
+           "Generated by `python3 scripts/corroboration.py count` from data/corroboration/lanes.csv; do not edit.",
+           "",
+           f"{c['uncorroborated_entries']} manifest entries have no row on which two independent sources agree "
+           f"(uncorroborated), {c['no_reference_entries']} have no value-checked row at all (no-reference), and "
+           f"{summary['entries'].get('partial', 0)} are corroborated on some rows only (partial; listed in lanes.csv). "
+           f"{c['uncorroborated_rows']} value-checked (fixture, entry) rows have no second source. Independence: "
+           "agreement/lineage.toml. A suggestion `run:` names a tool already run as an oracle of the same measure on "
+           "other entries; `documented:` a tool whose documentation offers the measure (data/capabilities.csv); a "
+           "known-answer family follows answers/README.md. A tool of another lineage is preferred where one exists; a "
+           "family is needed where none does, and is welcome beside a tool.", ""]
+    by = collections.defaultdict(list)
+    for r in lanes:
+        by[r["lane"]].append(r)
+    out += ["| lane | uncorroborated | no-reference | partial |", "|---|---|---|---|"]
+    for lane in sorted(by):
+        n = collections.Counter(r["status"] for r in by[lane])
+        out.append(f"| {lane} | {n['uncorroborated']} | {n['no-reference']} | {n['partial']} |")
+    out.append("")
+    for lane in sorted(by):
+        areas = sorted({r["area"] for r in by[lane]})
+        out += [f"## {lane}", "", "Areas: " + ", ".join(areas) + ".", "",
+                "| entry | area | status | rows | sources now | suggested second source |", "|---|---|---|---|---|---|"]
+        for r in by[lane]:
+            if r["status"] == "partial":
+                continue
+            sug = r["suggested_second_source"].replace("|", "/")
+            out.append(f"| `{r['entry']}` | {r['area']} | {r['status']} | {r['rows']} | {r['lineages']} | {sug} |")
+        out.append("")
+    return "\n".join(out)
 
 
 def report(summary: dict) -> str:
@@ -688,9 +740,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("count", "check"))
     ap.add_argument("--tables", type=Path, help="write the full row table here")
+    ap.add_argument("--answers", type=Path, default=ANSWERS, help="the families' directory (a planted copy, in CI)")
+    ap.add_argument("--pin", type=Path, default=PIN, help="the pin (a planted copy, in CI)")
     a = ap.parse_args(argv)
-    res = build()
-    files, tables, summary, problems = outputs(res)
+    res = build(adir=a.answers)
+    files, tables, summary, problems = outputs(res, a.pin)
     print(report(summary))
     if a.tables:
         a.tables.mkdir(parents=True, exist_ok=True)
