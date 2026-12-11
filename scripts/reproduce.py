@@ -27,11 +27,12 @@ A numeric cell is within the tolerance when |a - b| <= tol or
 |a - b| <= tol * max(|a|, |b|) (NaN matches NaN, an infinity only itself); any
 other cell must be equal as text. Every cell outside it is listed with its
 file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
-documented input (`differs_when`, `undefined_on`), within the entry's own
+documented input (the oracle's own `undefined_on` / `undefined_when`), within the entry's own
 tolerance (an iterative or sampled oracle; twice the manifest tolerance, the
 bound two runs within it of the reference can be apart), a tool version that
 moved, or unexplained. Exit 1 when a cell is unexplained, a reference file is
-missing from the candidate, or a regenerated file has another shape.
+missing from the candidate, a regenerated file has another shape, or a reference file was not
+written on the run with no recorded reason.
 
 A reference file the regeneration did not write, or a sized value it did not
 compute, is listed with its reason: written by a script kept with candidate
@@ -202,7 +203,7 @@ def compare_small(path: str, ref: bytes, new: bytes, t: Tally):
 
 # --------------------------------------------------------------- sized tier
 
-SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha")
+SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin")
 
 
 def compare_record(ra: dict, rb: dict, t: Tally, where: str):
@@ -215,6 +216,15 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
     sa, sb = ra["summary"], rb["summary"]
     out = []
     for k in sorted(set(sa) | set(sb)):
+        if k == "proj":
+            # the seeded projections of a float vector (sized.py): a committed summary from before
+            # they were recorded has none (the regeneration adds them); two that exist are compared
+            # cell by cell like the rest
+            if sa.get(k) and sb.get(k):
+                out += cell(t, sa[k]["dot"], sb[k]["dot"], f"{where} proj")
+            continue
+        if k == "nonfin" and (k not in sa or k not in sb) and "proj" not in sa:
+            continue
         if k in SUMMARY_EXACT:
             if not t.text(sa.get(k), sb.get(k)):
                 out.append((f"{where} {k}", sa.get(k), sb.get(k)))
@@ -229,9 +239,8 @@ def cause_small(path: str, versions_moved: set[str], outside: list) -> str:
     tol, mode, differs_when, undefined = oracle_jobs.entry_rules(golden_rel(path))
     if mode in ("ge", "le"):
         return f"bound: compare {mode} (a heuristic's value; one-sided)"
-    where = oracle_jobs.parse_path(golden_rel(path))
-    if where and (differs_when & oracle_jobs.fixture_tags(where[1]) or where[1] in undefined):
-        return "documented input (differs_when / undefined_on)"
+    if oracle_jobs.documented_input(golden_rel(path)):
+        return "documented input (the oracle's own undefined_on / undefined_when)"
     within = True
     for _, a, b in outside:
         x, y = as_float(a), as_float(b)
@@ -317,9 +326,8 @@ def cause_sized(oracle: str, fixture: str, entry: str, versions_moved: set[str],
     if mode in ("ge", "le"):
         return f"bound: compare {mode} (a heuristic's value; one-sided)"
     tags = sized_tags(fixture)
-    if (fixture in (oe.get("differs_on") or []) or fixture in (oe.get("undefined_on") or [])
-            or tags & set(oe.get("differs_when") or []) or tags & set(oe.get("undefined_when") or [])):
-        return "documented input (differs_when / differs_on / undefined_on: no unique answer)"
+    if fixture in (oe.get("undefined_on") or []) or tags & set(oe.get("undefined_when") or []):
+        return "documented input (the oracle's own undefined_on / undefined_when: no unique answer)"
     tt = oe.get("tolerance") or e.get("tolerance") or {}
     tol = (max(2 * float(tt.get("abs", 0)), 1e-9), max(2 * float(tt.get("rel", 0)), 1e-9))
     within = all(
@@ -486,6 +494,7 @@ def main(argv=None) -> int:
             new_values[p[1]] = new_values.get(p[1], 0) + len(sized_pack(new[path])["entries"])
 
     outside_cells = sum(f["cells"] for f in outside_files)
+    unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
     unexplained = [f for f in outside_files if f["cause"] == "unexplained"]
     by_cause: dict[str, list[int]] = {}
     for f in outside_files:
@@ -504,6 +513,11 @@ def main(argv=None) -> int:
         "outside": {"files": len(outside_files), "cells": outside_cells,
                     "by_cause": {k: {"files": v[0], "cells": v[1]} for k, v in sorted(by_cause.items())}},
         "unexplained_cells": sum(f["cells"] for f in unexplained),
+        "failing": [{"file": f["file"], "entry": f.get("entry", ""), "tier": f["tier"],
+                     "what": f"{f['cells']} cells, {f['cause']}"} for f in unexplained]
+                   + [{"file": s["file"], "entry": "", "tier": "?", "what": s["problem"]} for s in shape]
+                   + [{"file": m, "entry": "", "tier": "?", "what": "missing from the candidate"} for m in missing]
+                   + [{"file": p, "entry": "", "tier": "?", "what": "not written on this run"} for p in unwritten],
         "shape_problems": shape, "missing_in_candidate": missing,
         "not_regenerated": [{"tier": k[0], "oracle": k[1], "area": k[2], "reason": k[3], **v}
                             for k, v in sorted(not_regen.items())],
@@ -539,7 +553,6 @@ def main(argv=None) -> int:
         L += [f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {v['files']} | {v['cells']} |"
               for k, v in sorted(not_regen.items())]
         L.append("")
-        unwritten = [p for v in not_regen.values() for p in v.get("paths", [])]
         if unwritten:
             L += ["Not written on this run, with no recorded reason (first 40):", ""]
             L += [f"- `{p}`" for p in unwritten[:40]] + [""]
@@ -570,7 +583,7 @@ def main(argv=None) -> int:
             fh.write(text)
     if a.report:
         a.report.write_text(json.dumps(rep, indent=1, default=str) + "\n")
-    return 1 if (unexplained or shape or missing) else 0
+    return 1 if (unexplained or shape or missing or unwritten) else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3 @@
+# Committed reference outputs that no manifest row reads (scripts/golden_audit.py).
+# Empty: the 110 earlier ones were removed as superseded. A new orphan fails the check; add a line here only with a reason the owner has reviewed.
+path	kind	reason

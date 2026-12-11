@@ -76,6 +76,89 @@ class SameAsHarness(unittest.TestCase):
                              self.h.summary_agree(ours, s, rel, abs_, mode, exact)[0], (mode, exact))
 
 
+class FloatVectorsElementwise(unittest.TestCase):
+    """A floating-point vector above FULL_MAX is held to its golden element by element (seeded block
+    projections), not by statistics and 256 fixed positions."""
+
+    def setUp(self):
+        rng = random.Random(5)
+        self.n = 100_000
+        self.x = [rng.random() * 10 for _ in range(self.n)]
+        self.s = sized.summarize(self.x)
+        sampled = set(self.s["idx"])
+        self.free = [i for i in range(self.n) if i not in sampled]
+        self.rng = rng
+
+    def agree(self, ours, rel=1e-9, abs_=1e-12):
+        return sized.summary_agree(ours, self.s, rel, abs_)[0]
+
+    def test_the_same_vector_and_one_within_tolerance_pass(self):
+        self.assertTrue(self.agree(self.x))
+        self.assertTrue(self.agree([v * (1 + 5e-10) for v in self.x]))
+
+    def test_values_permuted_among_unsampled_positions_fail(self):
+        pos = self.rng.sample(self.free, 99_000)
+        vals = [self.x[i] for i in pos]
+        self.rng.shuffle(vals)
+        y = self.x[:]
+        for i, v in zip(pos, vals):
+            y[i] = v
+        self.assertFalse(self.agree(y))
+
+    def test_errors_at_unsampled_positions_fail(self):
+        y = self.x[:]
+        y[self.free[10]] += 0.01
+        y[self.free[20000]] -= 0.01          # the sum, extremes and quantiles stay within tolerance
+        self.assertFalse(self.agree(y))
+
+    def test_a20_rotation_among_unsampled_non_extreme_positions_fails(self):
+        # the review's case: 100,000 floats, the values rotated among every position that is neither
+        # sampled nor an extreme; the statistics and the 256 sampled positions all agree
+        keep = set(self.s["idx"]) | {i for i, v in enumerate(self.x) if v in (self.s["min"], self.s["max"])
+                                     or v in self.s["top"]}
+        pos = [i for i in range(self.n) if i not in keep]
+        y = self.x[:]
+        for k, i in enumerate(pos):
+            y[i] = self.x[pos[(k + 1) % len(pos)]]
+        self.assertGreater(sum(a != b for a, b in zip(self.x, y)), 99_000)
+        self.assertFalse(self.agree(y))
+
+    def test_a20_whole_numbers_with_a_nonzero_tolerance(self):
+        ints = [float(self.rng.randrange(1000)) for _ in range(self.n)]
+        s = sized.summarize(ints)
+        pos = [i for i in range(self.n) if i not in set(s["idx"])]
+        y = ints[:]
+        for k, i in enumerate(pos):
+            y[i] = ints[pos[(k + 1) % len(pos)]]
+        self.assertTrue(sized.summary_agree(ints, s, 1e-9, 1e-12)[0])
+        self.assertFalse(sized.summary_agree(y, s, 1e-9, 1e-12)[0])
+
+    def test_nan_in_another_place_fails(self):
+        x = self.x[:]
+        x[self.free[5]] = float("nan")
+        s = sized.summarize(x)
+        y = self.x[:]
+        y[self.free[6]] = float("nan")
+        self.assertFalse(sized.summary_agree(y, s, 1e-9, 1e-12)[0])
+        self.assertTrue(sized.summary_agree(x, s, 1e-9, 1e-12)[0])
+
+    def test_without_numpy_the_same_numbers(self):
+        import sys
+        from unittest import mock
+        with mock.patch.dict(sys.modules, {"numpy": None}):
+            plain = sized.summarize(self.x[:5000])["proj"]["dot"]
+        fast = sized.summarize(self.x[:5000])["proj"]["dot"]
+        for a, b in zip(plain, fast):
+            self.assertAlmostEqual(a, b, delta=1e-9)
+
+    def test_the_generating_copy_agrees(self):
+        h = _harness_sized()
+        self.assertEqual(h.summarize(self.x[:5000])["proj"], sized.summarize(self.x[:5000])["proj"])
+        y = self.x[:]
+        y[self.free[1]] += 0.01
+        self.assertFalse(h.summary_agree(y, self.s, 1e-9, 1e-12)[0])
+
+
 class Flat(unittest.TestCase):
     def test_unflatten_round_trip(self):
         for vals, mode in (([3.0, 1.0, 2.0], "values"), ([(1.0, 2.0), (3.0,), ()], "values"),
@@ -120,14 +203,20 @@ class RealNetworks(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.d = os.path.join(self.tmp, "asset")
         self.rows = [(i, (i + 1) % 6) for i in range(6)]
+        graph = sized.graph_digest(6, False, False, self.edges_csv(self.rows))
         self.pin = {"sha256": _sha(RAW), "bytes": len(RAW), "n": 6, "m": 6, "directed": False,
-                    "weighted": False, "url": "https://example.invalid/f.txt", "licence": "public domain"}
+                    "weighted": False, "url": "https://example.invalid/f.txt", "licence": "public domain",
+                    "graph_sha256": graph}
         self.meta = {"n": 6, "m": 6, "directed": False, "weighted": False, "tags": ["size_mid"],
                      "source": "a network (https://example.invalid/f.txt); licence: public domain",
                      "size": "mid", "spec": "v1:" + _sha(RAW), "licence": "public domain",
                      "url": "https://example.invalid/f.txt", "pinned_source": self.NAME,
-                     "source_sha256": _sha(RAW)}
+                     "source_sha256": _sha(RAW), "graph_sha256": graph}
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    @staticmethod
+    def edges_csv(rows):
+        return ("from,to\n" + "".join(f"{a},{b}\n" for a, b in rows)).encode()
 
     def build(self, lock=None, meta=None, raw=RAW, rows=None, pack_sha="same", licences=True, generated=True):
         d = self.d
@@ -222,6 +311,26 @@ class RealNetworks(unittest.TestCase):
     def test_edge_rows_disagree_with_the_pin(self):
         self.build(rows=self.rows[:-1])
         self.refused("edges.csv has 5 edge rows")
+
+    def test_graph_another_reader_made_of_the_same_file_is_refused(self):
+        # the same source file and counts, the nodes numbered the other way round: a reader change
+        self.build(rows=[(5 - a, 5 - b) for a, b in self.rows[::-1]])
+        self.refused("graph_sha256")
+
+    def test_edge_order_is_part_of_the_graph(self):
+        self.build(rows=self.rows[::-1])
+        self.refused("graph_sha256")
+
+    def test_meta_names_another_graph(self):
+        self.meta["graph_sha256"] = _sha(b"x")
+        self.build()
+        self.refused("meta.json graph_sha256")
+
+    def test_a_pin_of_an_earlier_asset_without_a_graph_digest_is_still_read(self):
+        del self.pin["graph_sha256"]
+        del self.meta["graph_sha256"]
+        self.build()
+        self.assertEqual(self.problems(), [])
 
     def test_tampered_file_in_the_asset(self):
         self.build()

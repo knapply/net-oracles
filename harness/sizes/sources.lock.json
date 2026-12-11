@@ -2,6 +2,7 @@
  "real_large_clickstream_plwiki": {
   "bytes": 24162096,
   "directed": true,
+  "graph_sha256": "8250ee413c55e1e708bd61d722af8abfead94741bf20b9b235104fdfed5e9e77",
   "licence": "CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)",
   "m": 965527,
   "n": 339588,
@@ -15,6 +16,7 @@
  "real_large_clickstream_svwiki": {
   "bytes": 6992484,
   "directed": true,
+  "graph_sha256": "0e2405a352eca8bb3aeb028de18db73c415c15088d33d49f0530f283cd41aea3",
   "licence": "CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)",
   "m": 238862,
   "n": 125322,
@@ -28,6 +30,7 @@
  "real_large_clickstream_ukwiki": {
   "bytes": 8572430,
   "directed": true,
+  "graph_sha256": "8d52387595eeb0d4b892f26342ca9ca666f02ca70c00f9528e9b748b519cfcd8",
   "licence": "CC0 1.0 (Wikimedia Analytics datasets, dumps.wikimedia.org/other/clickstream/readme.html)",
   "m": 199071,
   "n": 103739,
@@ -41,6 +44,7 @@
  "real_mid_activsg10k": {
   "bytes": 2913834,
   "directed": false,
+  "graph_sha256": "0eae885582dc2261adcd723f8f0912bc556bbe3ccc4fd9c02bb6dc682e2b0485",
   "licence": "CC BY 4.0 (stated in the header of the MATPOWER case file)",
   "m": 12706,
   "n": 10000,
@@ -51,6 +55,7 @@
  "real_mid_activsg2000": {
   "bytes": 659546,
   "directed": false,
+  "graph_sha256": "786bdefd5cc60b45a77514e5a635c9de75e9ded3e048139d0f2112618ca7e600",
   "licence": "CC BY 4.0 (stated in the header of the MATPOWER case file)",
   "m": 3206,
   "n": 2000,
@@ -61,6 +66,7 @@
  "real_mid_biogrid_pombe": {
   "bytes": 135058534,
   "directed": false,
+  "graph_sha256": "dbc380d058a4e8e6914b0f9815e252a86b2036edfd48e90b3b66a70de7126341",
   "licence": "MIT License (BioGRID)",
   "m": 83004,
   "n": 4768,
@@ -71,6 +77,7 @@
  "real_mid_clics3": {
   "bytes": 12181049,
   "directed": false,
+  "graph_sha256": "b874ec7c5458fa68cd585f228ef5335b5beedbc238b0e2ee92bc5759a672d727",
   "licence": "CC BY 4.0 (CLICS3 README)",
   "m": 4228,
   "n": 2919,
@@ -81,6 +88,7 @@
  "real_mid_commuting_counties": {
   "bytes": 6082366,
   "directed": true,
+  "graph_sha256": "883b882593fae3bfd3425b696d03fdf0bb96e7abdcdbb6bf398d80870b5a2c9d",
   "licence": "public domain in the United States (work of the US Government, 17 U.S.C. 105)",
   "m": 121034,
   "n": 3222,
@@ -91,6 +99,7 @@
  "real_mid_copenhagen": {
   "bytes": 501760,
   "directed": true,
+  "graph_sha256": "477b4b874d04b5dc5055918c25297ad46ddf8e22a54d15dfa628150d5d0d0f21",
   "licence": "MIT License (DataCite record of the figshare DOI)",
   "m": 34362,
   "n": 844,
@@ -101,6 +110,7 @@
  "real_mid_fem_mesh2d": {
   "bytes": 142017,
   "directed": false,
+  "graph_sha256": "e4aefbe15da2deb5fdb581451990117a5100943422616a2625aa180582682c47",
   "licence": "CC BY 4.0 (SuiteSparse Matrix Collection)",
   "m": 47434,
   "n": 9604,
@@ -111,6 +121,7 @@
  "real_mid_glottolog_full": {
   "bytes": 25876480,
   "directed": true,
+  "graph_sha256": "685faf2f46fda0c494dcd16bb42fad717dce85f64aa36dab09c15fa08a7a45ea",
   "licence": "CC BY 4.0 (Glottolog CLDF metadata, dc:license)",
   "m": 26847,
   "n": 27275,
@@ -121,6 +132,7 @@
  "real_mid_hemibrain_mb": {
   "bytes": 45872577,
   "directed": true,
+  "graph_sha256": "2d3bf5a3dec6778aa254d9ed7d8254750d2a1f7086799570901745ff7cb90b33",
   "licence": "CC BY (Janelia FlyEM hemibrain page; version not stated)",
   "m": 67304,
   "n": 2273,
@@ -131,6 +143,7 @@
  "real_mid_house_session": {
   "bytes": 69488640,
   "directed": false,
+  "graph_sha256": "28904a233ba0380c103ddcc6fb4fb0f6f41a677255b87f4bd87171d1043b40a0",
   "licence": "public domain in the United States (work of the US Government, 17 U.S.C. 105)",
   "m": 307803,
   "n": 1149,
@@ -141,6 +154,7 @@
  "real_mid_minnesota": {
   "bytes": 23015,
   "directed": false,
+  "graph_sha256": "2e5ce5699d4fc2f501c44625e55fda817a2084927fc9291ce76cf086a4dc63b1",
   "licence": "CC BY 4.0 (SuiteSparse Matrix Collection)",
   "m": 3303,
   "n": 2642,
@@ -151,6 +165,7 @@
  "real_mid_openflights_routes": {
   "bytes": 2377148,
   "directed": true,
+  "graph_sha256": "4f29bcec9c081be88cabe0d7784c17e7c4c3547040222ee4e20680f733f825c1",
   "licence": "Open Database License 1.0 (database), Database Contents License (contents), as stated on openflights.org/data.html",
   "m": 67663,
   "n": 3425,
@@ -161,6 +176,7 @@
  "real_mid_osm_town": {
   "bytes": 2740307,
   "directed": true,
+  "graph_sha256": "ad324e9686c125bfe831922cafbb768734936a0e4ed5cf4cd091d135a330271d",
   "licence": "Open Database License 1.0 (OpenStreetMap contributors)",
   "m": 2870,
   "n": 1394,
@@ -171,6 +187,7 @@
  "real_mid_string_ecoli": {
   "bytes": 8646512,
   "directed": false,
+  "graph_sha256": "1faafff3e8d7e12f3ae26673f85da3e2b7d2f982fade60c2bd5be1fadbad65e7",
   "licence": "CC BY 4.0 (STRING)",
   "m": 102054,
   "n": 4140,
@@ -181,6 +198,7 @@
  "real_mid_us_counties": {
   "bytes": 726724,
   "directed": false,
+  "graph_sha256": "4f781fee413b6d15d8b2ba6d0a34fa18c582613840e9a7f8d664b2a964bd0fe0",
   "licence": "public domain (work of the US Government, 17 U.S.C. 105; US Census Bureau)",
   "m": 9483,
   "n": 3224,

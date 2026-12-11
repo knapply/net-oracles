@@ -53,11 +53,11 @@ tolerance where it has one, and never tighter than 1e-9; every other cell
 equal), `differs`, `new` or `removed`. Entries are compared the way the
 manifest says: `compare: sets` and `sorted` ignore row order, `partition`
 ignores group labels, and `ge` / `le` mark a heuristic whose value is only a
-bound, so a rerun is reported as `bound` and need not reproduce. A differing
-file on an input that the oracle's `differs_when` tags name, or on which an
-oracle of the entry declares the value undefined (`undefined_on`: no unique
-answer, such as a repeated leading eigenvalue), is reported as `documented
-input`. Only `differs` and `removed`
+bound, so a rerun is reported as `bound`: its values need not reproduce, its shape (rows, cells,
+numbers, finiteness) must. A differing file on an input that the manifest declares
+undefined for this very oracle (`undefined_on`, or `undefined_when` meeting the input's tags in
+the oracle's own block) is reported as `documented input`; another oracle's declaration and a
+`differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
 fail. The bound is twice the manifest
 tolerance: that tolerance bounds each run's distance from the reference
 value, so two runs of an iterative or sampled oracle can be twice as far from
@@ -76,6 +76,8 @@ import gzip
 import io
 import json
 import math
+import os
+import tempfile
 import re
 import subprocess
 import sys
@@ -217,6 +219,57 @@ def entry_rules(path: str) -> tuple[tuple[float, float], str, set[str], set[str]
     return tol, mode, set(oe.get("differs_when") or []), undefined
 
 
+def documented_input(path: str) -> str:
+    """Why a changed reference output is excused as a documented input, or "": only the manifest's
+    own declaration for this oracle on this fixture and measure counts (`undefined_on`, or
+    `undefined_when` meeting the fixture's tags, in the oracle's own block): the judge does not
+    value-check that row, so no reference is lost. Another oracle's `undefined_on` does not excuse
+    this oracle's file (the judge reads this file for a row of its own), and a `differs_when`
+    convention difference is deterministic, so a rerun reproduces it."""
+    where = parse_path(path)
+    if not where:
+        return ""
+    oracle, fixture, key = where
+    oe = ((entries().get(key) or {}).get("oracles") or {}).get(oracle)
+    if not isinstance(oe, dict):
+        return ""
+    if fixture in (oe.get("undefined_on") or []):
+        return "undefined_on"
+    if fixture_tags(fixture) & set(oe.get("undefined_when") or []):
+        return "undefined_when"
+    return ""
+
+
+def bound_shape_ok(old: bytes, new: bytes, path: str) -> bool:
+    """A `ge` / `le` file need not reproduce its values, but it keeps its shape: the same header,
+    the same number of rows and cells, a number where there was a number, and finite where it was
+    finite."""
+    a, b = _rows(old, path), _rows(new, path)
+    if a is None or b is None or len(a) != len(b) or a[:1] != b[:1]:
+        return False
+    for ra, rb in zip(a[1:], b[1:]):
+        if len(ra) != len(rb):
+            return False
+        for x, y in zip(ra, rb):
+            ux, uy = x.split(), y.split()
+            if len(ux) != len(uy):
+                return False
+            for u, v in zip(ux, uy):
+                fu, fv = _num(u), _num(v)
+                if (fu is None) != (fv is None) or (fu is None and u != v):
+                    return False
+                if fu is not None and math.isfinite(fu) != math.isfinite(fv):
+                    return False
+    return True
+
+
+def _num(c: str) -> float | None:
+    try:
+        return float(c)
+    except ValueError:
+        return None
+
+
 def groups() -> dict[str, list[Path]]:
     g: dict[str, list[Path]] = {}
     base = []
@@ -294,6 +347,48 @@ def needs(group: str) -> str:
     return "main"
 
 
+STAGE_FILE = HARNESS / "sizes" / "STAGE"
+
+
+def sized_hold(path: Path | None = None) -> dict[str, str] | None:
+    """The explicit hold on the sized tiers: harness/sizes/STAGE with `non_blocking_until: <stage>`
+    and `reason: <why>`. While the file exists, the sized groups still run and print every
+    difference, and only their differences stop failing the run. None when the file is absent
+    (sized differences block) or does not name a stage."""
+    path = path or STAGE_FILE
+    if not path.exists():
+        return None
+    kv = {}
+    for line in path.read_text().splitlines():
+        if line.strip() and not line.lstrip().startswith("#") and ":" in line:
+            k, v = line.split(":", 1)
+            kv[k.strip()] = v.strip()
+    return kv if kv.get("non_blocking_until") else None
+
+
+def sized_verdict(group: str, status: int, differs: int, report: Path | None,
+                  hold: dict[str, str] | None, out=None) -> int:
+    """Exit status of a sized group. Without a hold, any failure blocks. With one, only the
+    differences of the comparison are held back (counted and listed); a failed regeneration
+    (`status`) or a comparison that did not run (`differs` not 0 or 1) still blocks."""
+    out = out or sys.stdout
+    if not (hold and differs == 1):
+        return 1 if status or differs else 0
+    failing = []
+    if report and report.exists():
+        failing = json.loads(report.read_text()).get("failing", [])
+    lines = [f"sized: {len(failing)} differ, non-blocking until stage {hold['non_blocking_until']}"
+             f" ({group}; {hold.get('reason', 'no reason given')})"]
+    lines += [f"  - {f['file']} {f['entry']}: {f['what']}" for f in failing]
+    text = "\n".join(lines) + "\n"
+    out.write(text)
+    summ = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summ:
+        with open(summ, "a") as fh:
+            fh.write("\n" + text)
+    return 1 if status else 0
+
+
 def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) -> int:
     """Regenerate one oracle's (or the R tools') packs of one tier into an
     empty directory, compare them with the committed packs, then put them in
@@ -327,6 +422,10 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
         cmp += ["--report", str(report)]
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         cmp += ["--summary", os.environ["GITHUB_STEP_SUMMARY"]]
+    hold = sized_hold()
+    if hold and not report:
+        report = Path(tempfile.mkstemp(suffix=".json")[1])
+        cmp += ["--report", str(report)]
     differs = subprocess.run(cmp, cwd=ROOT).returncode
     paths = []
     areas = entry_areas()
@@ -349,7 +448,7 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
         written.write_text("".join(x + "\n" for x in paths))
     print(f"{group}: {len(paths)} packs written")
     shutil.rmtree(out_root, ignore_errors=True)
-    return 1 if status or differs else 0
+    return sized_verdict(group, status, differs, report, hold)
 
 
 def cmd_guard_sized(allow: bool) -> int:
@@ -493,7 +592,7 @@ def classify(path: str) -> str:
         return "identical"
     tol, mode, differs_when, undefined = entry_rules(path)
     if mode in ("ge", "le"):
-        return "bound"
+        return "bound" if bound_shape_ok(old.stdout, new, path) else "differs"
     a, b = _rows(old.stdout, path), _rows(new, path)
     if a is not None and b is not None and a[:1] == b[:1]:
         head, a, b = a[:1], a[1:], b[1:]
@@ -503,10 +602,7 @@ def classify(path: str) -> str:
             a, b = _canonical_partition(a), _canonical_partition(b)
         if _same(a, b, tol):
             return "within tolerance"
-    where = parse_path(path)
-    if where and (differs_when & fixture_tags(where[1]) or where[1] in undefined):
-        return "documented input"
-    return "differs"
+    return "documented input" if documented_input(path) else "differs"
 
 
 def changed_outputs() -> list[str]:
