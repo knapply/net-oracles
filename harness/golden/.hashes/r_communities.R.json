@@ -1,11 +1,6 @@
 {
- "inputs": "0d5ad146e92870644c94bea17949ff5f2ef4ec321ac8baa0243106847ca48195",
+ "inputs": "0681fcdf8da3ef9ca4dfd2c8faaac6d22dcf82b8ebb70039d5ae3ba8a30389f9",
  "oracles": [
-  "definition",
-  "egor",
-  "igraph",
-  "netrankr",
-  "networkx",
-  "sna"
+  "igraph"
  ]
 }
