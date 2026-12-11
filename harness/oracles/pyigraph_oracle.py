@@ -326,6 +326,7 @@ def compute(variant: str, spec: dict, fx):
         "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
         "rich_club_normalized": lambda: rich_club_normalized(fx, e),
         "small_world_sigma": lambda: small_world_sigma(fx, e),
+        "bcapprox_all_weighted": lambda: g.betweenness(directed=d, weights=w),
     }
     # Left out, with the R call they would repeat: alpha_centrality and
     # power_centrality (R binding only), assortativity_nominal(normalized =
