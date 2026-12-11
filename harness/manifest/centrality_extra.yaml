@@ -11,7 +11,8 @@
 # the runner and every oracle.
 #
 # Oracles: `definition` is centrality_extra_definition_oracle.py;
-# `networkx` is centrality_extra_networkx_oracle.py.
+# `networkx` is centrality_extra_networkx_oracle.py; `sna` is
+# r_centrality_extra.R (weighted load).
 
 cx_bc_all_distinct:
   params: {fn: cx_betweenness_subset, rescale: unordered, parallel: distinct}
@@ -912,6 +913,18 @@ cx_load_weighted_definition:
   oracles:
     definition:
       call: "as cx_load with weighted lengths; every predecessor receives its share"
+    sna:
+      call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
+      differs_on: [real_weights_dir, real_weights_und]
+      reason: >-
+        sna's shortest-path counts on valued networks are wrong when a
+        shorter path to a node is found after a longer one: geodist(W,
+        ignore.eval = FALSE) gives 2 shortest paths for 31 pairs of
+        real_weights_und that have one (5 to 0, length 4.085337, one path
+        through 9), and loadcent splits by these counts. A four-node graph
+        with weights 0-1 2, 0-2 3, 0-3 1, 1-2 5, 1-3 5, 2-3 1 gives 2 paths
+        from 1 to 2 where the only one of length 4 is 1-0-3-2. On the other
+        weighted fixtures sna agrees with the definition oracle.
 
 cx_cfb_subset:
   params: {fn: cx_current_flow_subset}
