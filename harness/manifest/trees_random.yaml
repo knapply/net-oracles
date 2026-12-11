@@ -26,6 +26,10 @@ rst_valid:
   oracles:
     definition:
       call: "[1, 1]: every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees"
+    networkx:
+      call: "[1, 1] when each of 50 draws of nx.random_spanning_tree(G, weight = None, seed = k) is a spanning tree of G and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py): the exact properties on another lineage's sampler"
+      undefined_when: [disconnected]
+      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value)
 
 rst_valid_weighted:
   params: {fn: random_spanning_tree, stat: valid, draws: 2000, weighted: true}
@@ -35,6 +39,10 @@ rst_valid_weighted:
   oracles:
     definition:
       call: "as rst_valid, weighted"
+    networkx:
+      call: "[1, 1] when each of 50 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) is a spanning tree of G and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py): the exact properties on another lineage's sampler"
+      undefined_when: [disconnected]
+      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value)
 
 rst_edge_freq:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}
@@ -43,6 +51,10 @@ rst_edge_freq:
   oracles:
     definition:
       call: "P(e in T) = w_e * effective resistance of e (pseudo-inverse of the Laplacian), 20000 draws"
+    networkx:
+      call: "w_e R(a, b) from nx.resistance_distance(G, weight = None, invert_weight = False) on the multigraph: the exact probability with NetworkX's linear algebra (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
+      undefined_when: [disconnected]
+      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value)
 
 rst_edge_freq_weighted:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000, weighted: true}
@@ -52,6 +64,10 @@ rst_edge_freq_weighted:
   oracles:
     definition:
       call: "as rst_edge_freq with the edge weights as conductances"
+    networkx:
+      call: "w_e R(a, b) from nx.resistance_distance(G, weight = 'weight', invert_weight = False) on the multigraph: the exact probability with NetworkX's linear algebra (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
+      undefined_when: [disconnected]
+      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value)
 
 rst_pair_freq:
   params: {fn: random_spanning_tree, stat: pair_freq, draws: 20000}
@@ -60,6 +76,10 @@ rst_pair_freq:
   oracles:
     definition:
       call: "P(e, f in T) = Y_ee Y_ff - Y_ef^2 (transfer current) for the pairs among the first eight edges"
+    networkx:
+      call: "Y_ee Y_ff - Y_ef^2 with Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c) - R(b, d)) / 2 from nx.resistance_distance(G, weight = None, invert_weight = False): the transfer current by polarization of NetworkX's effective resistances (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
+      undefined_when: [disconnected]
+      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value)
 
 rst_pair_freq_weighted:
   params: {fn: random_spanning_tree, stat: pair_freq, draws: 20000, weighted: true}
@@ -69,6 +89,10 @@ rst_pair_freq_weighted:
   oracles:
     definition:
       call: "as rst_pair_freq, weighted"
+    networkx:
+      call: "Y_ee Y_ff - Y_ef^2 with Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c) - R(b, d)) / 2 from nx.resistance_distance(G, weight = 'weight', invert_weight = False): the transfer current by polarization of NetworkX's effective resistances (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
+      undefined_when: [disconnected]
+      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value)
 
 rst_chi_square:
   params: {fn: random_spanning_tree, stat: chi_square, draws: 100000}

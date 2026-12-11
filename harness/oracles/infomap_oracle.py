@@ -17,6 +17,15 @@ Two uses, one per kind of variant:
   must again be no larger. This isolates the search from flow conventions
   that differ between the tools for directed networks.
 
+- `map_equation*`: the codelength Infomap computes for the fixed partition
+  floor(3 v / n) without searching (no_infomap, the partition given as the
+  initial partition): Infomap's own map equation, a second source for the
+  definition oracle's. Undirected: visit rates proportional to node strength,
+  no teleportation; directed: teleportation 0.15 to nodes (to_nodes),
+  recorded in the codelength (recorded_teleportation), as the definition
+  oracle's map equation. Infomap counts an undirected self-link once in its
+  node's flow, where the definition counts a loop twice (its degree).
+
 Ten trials, seed 1 on Infomap's side too. A network without edges has no
 random walk and is written as -1, as the candidate reports it.
 
@@ -48,18 +57,39 @@ def infomap_run(fx, weighted, directed):
     return im.codelength, [modules.get(v, -1 - v) for v in range(fx.n)]
 
 
+def fixed_partition_length(fx, weighted):
+    flow = dict(recorded_teleportation=True, teleportation_probability=0.15, to_nodes=True) \
+        if fx.directed else {}
+    im = Infomap(two_level=True, directed=fx.directed, silent=True, no_infomap=True, **flow)
+    for v in range(fx.n):
+        im.add_node(v)
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        im.add_link(a, b, fx.weights[i] if weighted else 1.0)
+    im.run(initial_partition={v: 3 * v // fx.n for v in range(fx.n)})
+    return im.codelength
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     weighted = bool(e.get("weighted", False))
     if fx.n == 0:
         return None
+    if e["fn"] == "map_equation":
+        return [fixed_partition_length(fx, weighted)]
     has_links = any(a != b for a, b in zip(fx.src, fx.tgt))
     if "_native" in variant:
         if fx.directed:
             return None
         if not has_links:
             return [-1.0]
-        length, _ = infomap_run(fx, weighted, False)
+        length, membership = infomap_run(fx, weighted, False)
+        links = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+        loopless = type(fx)(fx.name, fx.n, fx.directed, fx.weighted, fx.tags,
+                            [fx.src[i] for i in links], [fx.tgt[i] for i in links],
+                            [fx.weights[i] for i in links] if fx.weights else None)
+        exact = defn.map_equation(loopless, membership, weighted)
+        if abs(exact - length) > 1e-9 * max(1.0, abs(exact)):
+            raise ValueError(f"Infomap reports {length!r} for a partition whose map equation is {exact!r}")
         return [length]
     if not has_links:
         membership = [0] * fx.n  # no flow to optimize: any partition is a valid bound
