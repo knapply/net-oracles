@@ -1338,7 +1338,7 @@ st_kfactor_edges,structure_nx,N11c,partial,28,3,25,0,answers:structure_nx_small_
 st_kl,structure_nx,N11c,uncorroborated,10,0,10,0,networkx,-,-
 st_kuratowski,structure_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 st_mwm,structure_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-st_mwm_pairs,structure_nx,N11c,uncorroborated,28,0,28,0,networkx,-,-
+st_mwm_pairs,structure_nx,N11c,partial,28,1,27,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs
 st_perfect,structure_nx,N11c,partial,19,7,12,0,definition;networkx,definition;networkx,-
 st_planar,structure_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 st_polynomials,structure_nx,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-

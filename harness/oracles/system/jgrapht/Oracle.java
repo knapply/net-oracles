@@ -219,6 +219,17 @@ public class Oracle {
             put(f, "gt_match_valid", List.of(disjoint(pg, greedy) ? 1.0 : 0.0, maximal ? 1.0 : 0.0,
                 disjoint(pg, growing) ? 1.0 : 0.0));
         });
+        // The weight of a heaviest matching of the simple graph, directions ignored
+        // and parallel edges keeping their largest weight: the reference of the
+        // approximate matchings' bounds (once per method, two methods).
+        for (String v : new String[] {"gt_match_half_bound", "gt_match_upper_bound"})
+            tryRun(f, v, () -> {
+                Graph<Integer, DefaultWeightedEdge> g = merged(f, true);
+                double total = 0;
+                for (DefaultWeightedEdge e : new KolmogorovWeightedMatching<>(g, ObjectiveSense.MAXIMIZE).getMatching().getEdges())
+                    total += g.getEdgeWeight(e);
+                put(f, v, List.of(total, total));
+            });
         if (!f.directed) optimalMatchings(f);
         if (f.directed || f.n > 18) return;   // the exact search stops at 18 nodes, as for the definition
         Graph<Integer, DefaultWeightedEdge> sw = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
@@ -229,6 +240,8 @@ public class Oracle {
         if (f.n < 3 || !new ConnectivityInspector<>(sw).isConnected()) {
             tryRun(f, "gt_tsp_exact_length", () -> put(f, "gt_tsp_exact_length", List.of(-1.0)));
             tryRun(f, "gt_tsp_exact_valid", () -> put(f, "gt_tsp_exact_valid", List.of(-1.0)));
+            tryRun(f, "gt_tsp_heuristics_bound", () -> put(f, "gt_tsp_heuristics_bound", List.of(-1.0)));
+            tryRun(f, "gt_tsp_christofides_ratio", () -> put(f, "gt_tsp_christofides_ratio", List.of(-1.0)));
             return;
         }
         tryRun(f, "gt_tsp_exact_length", () -> {
@@ -239,6 +252,11 @@ public class Oracle {
                 for (int v = u + 1; v < f.n; v++) cg.setEdgeWeight(cg.addEdge(u, v), fw.getPathWeight(u, v));
             GraphPath<Integer, DefaultWeightedEdge> tour = new HeldKarpTSP<Integer, DefaultWeightedEdge>().getTour(cg);
             put(f, "gt_tsp_exact_length", List.of(tour.getWeight()));
+            // the optimum as the reference of the heuristics' bounds: no tour is
+            // shorter (five heuristics), and Christofides' is at most 3/2 of it
+            double opt = tour.getWeight();
+            put(f, "gt_tsp_heuristics_bound", List.of(opt, opt, opt, opt, opt));
+            put(f, "gt_tsp_christofides_ratio", List.of(1.5 * opt));
             List<Integer> vs = tour.getVertexList();
             double sum = 0;
             for (int i = 0; i + 1 < vs.size(); i++) sum += cg.getEdgeWeight(cg.getEdge(vs.get(i), vs.get(i + 1)));

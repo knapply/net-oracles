@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 270,
+  "uncorroborated_entries": 269,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7405
+  "uncorroborated_rows": 7404
  },
  "pin": {
-  "uncorroborated_entries": 270,
+  "uncorroborated_entries": 269,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7405
+  "uncorroborated_rows": 7404
  },
  "entries": {
   "corroborated": 707,
   "no-reference": 38,
-  "partial": 481,
-  "uncorroborated": 270
+  "partial": 482,
+  "uncorroborated": 269
  },
  "rows": {
-  "corroborated": 21298,
-  "single": 6398,
+  "corroborated": 21299,
+  "single": 6397,
   "split": 1007,
   "unchecked": 4359
  },
  "vectors": {
   "value": 60447,
-  "uncorroborated": 8435,
+  "uncorroborated": 8434,
   "uncorroborated_by_oracle": {
    "definition": 5603,
-   "networkx": 2165,
+   "networkx": 2164,
    "igraph": 150,
    "sna": 149,
    "ergm": 106,
@@ -313,8 +313,8 @@
   },
   "structure_nx": {
    "corroborated": 16,
-   "partial": 14,
-   "uncorroborated": 2
+   "partial": 15,
+   "uncorroborated": 1
   },
   "subgroups": {
    "corroborated": 12,
@@ -490,7 +490,7 @@
   {
    "id": "structure_nx_small_graphs",
    "measure": "NetworkX structural measures (st_asteroidal, st_cds, st_chordal_order, st_coloring, st_counterexample, st_embedding, st_fill, st_hampath, st_junction, st_kfactor_edges, st_tsp)",
-   "cases": 19,
+   "cases": 20,
    "path": "answers/families/structure_nx_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -854,6 +854,15 @@
    "outcome": "agree",
    "positions": 4,
    "of": 4
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "pair",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
   },
   {
    "family": "path_growing_matching",
@@ -1997,6 +2006,27 @@
    "why": "the edge offered as a 2-factor too"
   },
   {
+   "family": "structure_nx_small_graphs",
+   "fixture": "pair",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "pair",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the pair oriented from the smaller node"
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "path10",
    "entry": "gt_match_path_growing",
@@ -2775,7 +2805,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "d73209c3823ab63c6aa140ad6a17226f2cd6d046db4dbd5d1838d90b437360ab",
+   "sha256": "f9612a29d77331a8cb55e7968c24fcb887410f6ef92eb3ab5becb5c0ec1450e7",
    "lines": 33062
   }
  }

@@ -260,3 +260,20 @@ value = -1
 [[case.plant]]
 why = "a tour of one component"
 value = [4, 0, 1, 2, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "st_mwm_pairs"
+derivation = """One edge 0-1 (read as undirected), so every optimal matching, with or without maximum
+cardinality and for the minimum weight too, is that edge. Its orientation follows NetworkX's
+published max_weight_matching (Edmonds' blossom algorithm after Van Rantwijk): both free nodes are
+labelled and queued 0, 1; the queue is popped from the end, so node 1 is scanned first; the edge to
+0 has zero slack and 0 is also free, so the path 1-0 is augmented with mate[1] = 0 set before mate[0] = 1,
+and the dictionary is turned into pairs in its order, keeping (1, 0). min_weight_matching runs the same
+algorithm on weights 2 - w (here 1) with maximum cardinality: again (1, 0). Each list: its length 1,
+then 1 0."""
+value = [1, 1, 0, 1, 1, 0, 1, 1, 0]
+[[case.plant]]
+why = "the pair oriented from the smaller node"
+value = [1, 0, 1, 1, 0, 1, 1, 0, 1]

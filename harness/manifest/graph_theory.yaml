@@ -227,6 +227,8 @@ gt_match_half_bound:
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
+    jgrapht:
+      call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
 gt_match_upper_bound:
   params: {fn: gt_match_upper_bound}
@@ -236,6 +238,8 @@ gt_match_upper_bound:
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph, once per method: no matching is heavier than the maximum"
+    jgrapht:
+      call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
 gt_diversity:
   params: {fn: gt_diversity}
@@ -348,6 +352,10 @@ gt_tsp_heuristics_bound:
       call: "the optimal tour length, five times (no tour is shorter), as for gt_tsp_exact_length"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
+    jgrapht:
+      call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_reason: run up to 18 nodes, as for the definition oracle
 
 gt_tsp_christofides_ratio:
   params: {fn: gt_tsp_christofides_ratio}
@@ -359,6 +367,10 @@ gt_tsp_christofides_ratio:
       call: "3/2 of the optimal tour length (Christofides 1976: the closure is metric)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
+    jgrapht:
+      call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_reason: run up to 18 nodes, as for the definition oracle
 
 gt_plfit_alpha:
   params: {fn: gt_plfit_alpha, xmin: 2.0}
