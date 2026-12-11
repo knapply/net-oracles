@@ -86,6 +86,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `ergm_tiny_networks` | ERGM statistics and change-statistic sums of the 12 undirected and 16 directed terms of `ergm_stats_*` | `single_node`, `pair` (one arc) | 4 | isolates only beside another node; gw weight e^a r^k; gwidegree without e^a; nodeocov for nodecov; isolates lost by an impossible tie; mutual per ordered pair; the change of isolates with its sign flipped |
 | `lukes_single_node` | Lukes tree partitioning (edges kept, size check) | `single_node` | 1 | one node read as not a tree; the size check failed without an edge |
 | `latent_single_node` | latent space log-likelihood with its gradient, and the change of a node move | `single_node` | 5 | the node's pair with itself counted |
+| `latent_pair` | latent space log-likelihood with its gradient, and the change of a node move, on a directed network | `pair` (one arc) | 5 | the network read as undirected; l after the move reported for its change |
 | `saom_two_actors` | SAOM expected ties and changed ties, outdegree effect only | `pair` | 1 | no option to keep the state; every opportunity counted as a change |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as

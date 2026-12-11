@@ -243,12 +243,12 @@ def case_lines(value) -> list:
     return [tuple(_num(y) for y in v) if isinstance(v, list) else _num(v) for v in value]
 
 
-_FUNCS = {"log2": math.log2, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt}
+_FUNCS = {"log2": math.log2, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt, "sin": math.sin}
 
 
 def closed_form(expr: str) -> float:
     """The float of a closed form written with numbers, + - * / **, parentheses and log2, ln, exp,
-    sqrt: integers and fractions are kept exact until a function is applied."""
+    sqrt, sin (radians): integers and fractions are kept exact until a function is applied."""
     def ev(n):
         if isinstance(n, ast.Expression):
             return ev(n.body)
