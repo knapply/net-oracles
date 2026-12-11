@@ -1,7 +1,7 @@
 """NetworkX adapter (the adapter protocol).
 
     prepare(graph) -> handle            the NetworkX graph, nodes added 0..n-1
-    load_report(handle) -> dict         loaded_n, loaded_m, degree_digest from the
+    load_report(handle) -> dict         loaded_n, loaded_m, degree_digest, edge_digest from the
                                         tool's own graph object
     measure(entry, settings, handle)    the native result of the call
     values(entry, native, handle)       the native result as a flat list of floats
@@ -33,7 +33,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from runner import known  # noqa: E402
+from runner import graphio, known  # noqa: E402
 
 TOOL = "networkx"
 
@@ -56,7 +56,8 @@ def prepare(graph: dict):
 
 def load_report(g) -> dict:
     return {"loaded_n": g.number_of_nodes(), "loaded_m": g.number_of_edges(),
-            "degree_digest": known.digest_degrees([g.degree(v) for v in g.nodes])}
+            "degree_digest": known.digest_degrees([g.degree(v) for v in g.nodes]),
+            "edge_digest": graphio.edge_digest(g.edges(), g.is_directed())}
 
 
 def _need(settings: dict, key: str, allowed) -> None:

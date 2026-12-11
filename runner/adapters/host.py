@@ -9,7 +9,16 @@ A tool module supplies:
     measure(entry, settings, handle)      the timed call; returns the native result
 and may supply:
     configure(options)                    called once, before prepare
-    describe(handle) -> {n, m, degrees}   what the tool's own graph object holds
+    load_report(handle) -> {loaded_n, loaded_m, degree_digest, edge_digest}
+                                          the load proof, from the tool's own graph object
+                                          (runner.graphio.edge_digest binds which edges,
+                                          direction and weights)
+    describe(handle) -> {n, edges[, degrees]}
+                                          what the tool's own graph object holds; the host
+                                          derives both digests. edges: (u, v[, weight]) as held.
+                                      A module with neither is refused at load: a proof the host
+                                      computed from the fixture file would prove nothing about
+                                      what the tool loaded.
     to_values(result) -> flat numbers     conversion, outside the clock
     report_inner(entry, inner_s) -> list  test hook (the planted-fault stub only)
 
@@ -134,17 +143,20 @@ def serve(mod, options, name):
                 if hasattr(mod, "load_report"):
                     d = mod.load_report(handle[0])
                     _send({"ok": True, "loaded_n": int(d["loaded_n"]), "loaded_m": int(d["loaded_m"]),
-                           "degree_digest": str(d["degree_digest"]), "seconds": dt,
-                           "peak_kb": portable.self_peak_kb()})
+                           "degree_digest": str(d["degree_digest"]), "edge_digest": str(d["edge_digest"]),
+                           "seconds": dt, "peak_kb": portable.self_peak_kb()})
                     continue
-                if hasattr(mod, "describe"):
-                    d = mod.describe(handle[0])
-                    n, m, degs = d["n"], d["m"], d["degrees"]
-                else:
-                    edges = graphio.read_canonical(graph["path"], graph["directed"], graph["weighted"])
-                    n, m = graph["n"], len(edges)
-                    degs = graphio.degree_sequence(n, edges, graph["directed"])
-                _send({"ok": True, "loaded_n": n, "loaded_m": m, "degree_digest": graphio.degree_digest(degs),
+                if not hasattr(mod, "describe"):
+                    _send({"ok": False, "error": "the tool module has neither load_report nor describe: "
+                                                 "it cannot prove what it loaded"})
+                    continue
+                d = mod.describe(handle[0])
+                n, edges = d["n"], d["edges"]
+                degs = d["degrees"] if d.get("degrees") is not None else \
+                    graphio.degree_sequence(n, edges, graph["directed"])
+                _send({"ok": True, "loaded_n": n, "loaded_m": len(edges),
+                       "degree_digest": graphio.degree_digest(degs),
+                       "edge_digest": graphio.edge_digest(edges, graph["directed"], graph["weighted"]),
                        "seconds": dt, "peak_kb": portable.self_peak_kb()})
             elif op == "call":
                 entry, settings, loops = req["entry"], req.get("settings") or {}, int(req.get("loops", 1))

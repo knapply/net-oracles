@@ -25,6 +25,7 @@ on:
   push:
     paths:
       - "runner/**"
+      - "harness/**"
       - "examples/**"
       - "scripts/refpack.py"
       - "packs/**"

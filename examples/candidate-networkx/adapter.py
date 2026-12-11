@@ -12,7 +12,7 @@ import struct
 
 import networkx as nx
 
-from runner import references
+from runner import graphio, references
 from runner.adapters import networkx as known_adapter
 
 BUILD = "example-1"
@@ -66,9 +66,11 @@ def prepare(graph):
 
 def load_report(h):
     if isinstance(h, Fixture):
-        degs = [d for _v, d in sorted(h.multigraph().degree())]
-        return {"loaded_n": h.n, "loaded_m": len(h.src),
-                "degree_digest": hashlib.sha256(b"".join(struct.pack("<I", d) for d in sorted(degs))).hexdigest()}
+        mg = h.multigraph()
+        degs = [d for _v, d in sorted(mg.degree())]
+        return {"loaded_n": h.n, "loaded_m": mg.number_of_edges(),
+                "degree_digest": hashlib.sha256(b"".join(struct.pack("<I", d) for d in sorted(degs))).hexdigest(),
+                "edge_digest": graphio.edge_digest(mg.edges(data="weight"), h.directed, h.weighted)}
     return known_adapter.load_report(h)
 
 

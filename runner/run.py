@@ -62,6 +62,26 @@ HOLD_VALUES = 1 << 16
 _PLATFORM_NOTED = False      # the platform's limitations are printed by the first executor of a process
 
 
+def check_load(resp, g, want_degrees, want_edges):
+    """The load proof: the tool's own report of what it loaded against the fixture. Node and edge
+    counts, the digest of the degree sequence, and the digest of the weighted edge list (which
+    edges, in which direction, with which weights: graphio.edge_digest). A graph with no edge digest
+    to compare cannot be proved, which is a failure, never a pass. Raises CellFail(wrong_input)."""
+    facts = []
+    if resp["loaded_n"] != g["n"]:
+        facts.append(f"nodes {resp['loaded_n']} != {g['n']}")
+    if resp["loaded_m"] != g["m"]:
+        facts.append(f"edges {resp['loaded_m']} != {g['m']}")
+    if want_degrees is not None and resp["degree_digest"] != want_degrees:
+        facts.append("degree digest differs")
+    if want_edges is None:
+        facts.append("the graph has no edge digest to prove the load against")
+    elif resp["edge_digest"] != want_edges:
+        facts.append("edge digest differs (direction, weights or which edges)")
+    if facts:
+        raise CellFail(Status.wrong_input, "loaded " + "; ".join(facts))
+
+
 class CellFail(Exception):
     def __init__(self, status, detail):
         super().__init__(detail)
@@ -143,7 +163,8 @@ SHAPES = {
               "pid": lambda x: isinstance(x, int), "threads": lambda x: isinstance(x, int)},
     "load": {"loaded_n": lambda x: isinstance(x, int) and not isinstance(x, bool),
              "loaded_m": lambda x: isinstance(x, int) and not isinstance(x, bool),
-             "degree_digest": lambda x: isinstance(x, str), "seconds": _is_num},
+             "degree_digest": lambda x: isinstance(x, str), "edge_digest": lambda x: isinstance(x, str),
+             "seconds": _is_num},
     "call": {"inner_s": _nonneg_list, "token": lambda x: isinstance(x, str)},
     "calib": {"inner_s": _nonneg_list, "token": lambda x: isinstance(x, str)},
     "fetch": {"len": lambda x: isinstance(x, int) and not isinstance(x, bool)},
@@ -691,24 +712,17 @@ class Executor:
 
         # load
         resp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
-                                                 ("id", "sha256", "m", "degree_digest", "format") and v is not None}})
+                                                 ("id", "sha256", "m", "degree_digest", "edge_digest", "format") and v is not None}})
         if resp["ok"] is False:
             raise failure_of("load", resp)
         check_shape("load", resp)
         parts["load"] = resp
-        want = g.get("degree_digest")
-        if want is None and g.get("format") == "canonical" and g.get("path"):
+        want, want_edges = g.get("degree_digest"), g.get("edge_digest")
+        if (want is None or want_edges is None) and g.get("format") == "canonical" and g.get("path"):
             edges = graphio.read_canonical(g["path"], g["directed"], g["weighted"])
-            want = graphio.describe(g["n"], edges, g["directed"])["degree_digest"]
-        facts = []
-        if resp["loaded_n"] != g["n"]:
-            facts.append(f"nodes {resp['loaded_n']} != {g['n']}")
-        if resp["loaded_m"] != g["m"]:
-            facts.append(f"edges {resp['loaded_m']} != {g['m']}")
-        if want is not None and resp["degree_digest"] != want:
-            facts.append("degree digest differs")
-        if facts:
-            raise CellFail(Status.wrong_input, "loaded " + "; ".join(facts))
+            d = graphio.describe(g["n"], edges, g["directed"], g["weighted"])
+            want, want_edges = want or d["degree_digest"], want_edges or d["edge_digest"]
+        check_load(resp, g, want, want_edges)
         _, rss = child.sample()
         base_kb = rss
 
@@ -896,7 +910,7 @@ class Executor:
             "subject": {"tool": cell.tool["name"], "version": version, "adapter_rev": cell.adapter_key[:16]},
             "graph": {"id": g["id"], "sha256": g["sha256"], "n": g["n"], "m": g["m"],
                       "loaded_n": load.get("loaded_n"), "loaded_m": load.get("loaded_m"),
-                      "loaded_proof": load.get("degree_digest")},
+                      "loaded_proof": load.get("edge_digest")},
             "measure": {"entry": cell.entry, "fn": parts.get("fn"), "settings": cell.settings,
                         "work": cell.work},
             "value": value, "ref": cell.ref,
