@@ -1,0 +1,598 @@
+"""The replay candidate and its mutants: the runner and the judge proven with no real tool.
+
+    python3 -m runner.replay prepare  --refs DIR --out CAND
+    python3 -m runner verify --candidate CAND --refs DIR --pin --out OUT [--fixtures A,B]
+    python3 -m runner.replay coverage --candidate CAND --verify-out OUT [--verify-out OUT2 ...]
+    python3 -m runner.replay mutants  --candidate CAND --refs DIR --out OUT [--shard K/N]
+
+prepare   writes a candidate directory CAND for runner/adapters/replay.py: entries.toml maps every
+          manifest entry, picks.json names for each (fixture, entry) cell the one golden file its
+          answer is read from, and rowinfo.json classes every planned row by output kind and
+          tolerance class. A cell is judged against every oracle of its entry, so the pick is the
+          golden that the most rows of the cell accept (a row with no declaration must match it;
+          a row declared undefined that has a golden must match it too, or it would need a
+          reason); the rows no pick can satisfy are listed in unanswerable.json with the reason.
+verify    the real lane, unchanged: the candidate is an ordinary candidate directory. --pin writes
+          the vectors of the rows that are not value-checked (declared, undefined, partial) from
+          this same run and judges with them, so those rows pass by construction and are counted
+          apart (their classes are printed); every other row is judged on its value.
+coverage  rows judged per output kind and per tolerance class with their outcomes, from the
+          verify run(s), and the rows the replay cannot answer (each with its reason: the
+          references of two oracles of the row's cell disagree beyond the row's tolerance with no
+          declaration, so no candidate can pass both). Fails when a planned row was not judged or
+          a row fails that is not on that list.
+mutants   plants each fault of FAULTS in one row of every (output kind, tolerance class) group the
+          plan has, through runner.adapters.fault_proxy (protocol-level faults) or the replay
+          adapter's own `fault` option (faults of the raw output, before the comparison mode makes
+          it canonical), judges each planted cell by the row's own rule (verify.settle, the pins
+          taken from the clean cell), and prints the matrix group x fault: `caught` and `ok` are
+          what the judge must do, `MISSED` (a fault that passes) and `FALSE` (an equivalent answer
+          that fails) are judge findings and fail the command, and so does `WRONG` (a fault caught
+          with an outcome that is not the one it plants, CAUGHT_AS: a crash is not a catch); `-` is a fault the group cannot
+          carry (no row of the group has, say, two distinct values).
+
+Output kinds: refusal (the reference declares the cell undefined), side_file (a vector longer than
+the host's inline limit), partition, sets, multiset (`sorted`), object (a vector of groups), matrix
+(n x n values), scalar, vector, empty. Tolerance classes: exact, rel, abs, abs+rel (two-sided, no
+declaration), ge, le (one-sided), partial, declared (a waived difference held by its pin).
+"""
+import argparse
+import json
+import math
+import os
+import sys
+import time
+
+from runner import candidate as candmod, config, judge as judgemod, plan as planmod, references as refs, \
+    verify
+from runner.adapters import host as hostmod
+from runner.schema import Outcome
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ADAPTER = os.path.join(REPO, "runner", "adapters", "replay.py")
+BUILD = "replay-1"
+
+# fault -> (where it is planted, expected: "fail" or "pass"; PERM_RAW depends on the mode)
+FAULTS = {
+    "CLEAN": ("none", "pass"),            # the replay itself, the control
+    "OUT": ("proxy", "fail"),             # one value just outside the row's tolerance (1.25 x)
+    "IN": ("proxy", "pass"),              # the same value just inside (0.5 x)
+    "NAN": ("proxy", "fail"),             # a NaN where a number is due
+    "VAL": ("proxy", "fail"),             # a number where the reference's answer is NaN
+    "DROP": ("proxy", "fail"),            # the last value dropped
+    "EXTRA": ("proxy", "fail"),           # one value appended
+    "PERM": ("proxy", "fail"),            # two values of the canonical vector swapped (protocol order)
+    "PERM_RAW": ("adapter", None),        # two nodes' answers swapped before the mode is applied
+    "RELABEL_EQ": ("adapter", "pass"),    # partition labels renamed by a bijection
+    "RELABEL_BAD": ("adapter", "fail"),   # two groups of a partition merged
+    "REFUSE": ("proxy", "fail"),          # `unsupported` where a value is due
+    "LOAD_E": ("proxy", "fail"),          # the load proof's edge digest differs
+    "LOAD_N": ("proxy", "fail"),          # the load proof is one node short
+}
+PROXY_FAULT = {"REFUSE": "REFUSE", "LOAD_E": "P5E", "LOAD_N": "P5", "DROP": "P3", "EXTRA": "EXTRA", "PERM": "PERM"}
+KINDS = ("scalar", "vector", "matrix", "object", "multiset", "partition", "sets", "side_file", "refusal", "empty")
+TOLS = ("exact", "rel", "abs", "abs+rel", "ge", "le", "partial", "declared")
+
+
+# ------------------------------------------------------------------ classes
+
+def value_positions(flat):
+    """Indices of the values of a flat vector (a grouped one's header and group lengths left out)."""
+    if not flat or flat[0] != -math.inf or len(flat) < 2:
+        return list(range(len(flat)))
+    out, i = [], 2
+    try:
+        for _ in range(int(flat[1])):
+            k = int(flat[i])
+            out.extend(range(i + 1, i + 1 + k))
+            i += 1 + k
+    except (IndexError, ValueError, OverflowError):
+        return list(range(len(flat)))
+    return out if i == len(flat) else list(range(len(flat)))
+
+
+def kind_of(meta, flat, n):
+    if meta["decl"] == "undefined":
+        return "refusal"
+    if len(flat) > hostmod.INLINE_VALUES:
+        return "side_file"
+    mode = meta["mode"]
+    if mode in ("partition", "sets"):
+        return mode
+    if mode == "sorted":
+        return "multiset"
+    if not flat:
+        return "empty"
+    if flat[0] == -math.inf and len(flat) >= 2:
+        return "object"
+    if n >= 3 and len(flat) == n * n:
+        return "matrix"
+    return "scalar" if len(flat) == 1 else "vector"
+
+
+def tol_of(meta, tol):
+    if meta["special"] in ("ge", "le", "partial"):
+        return meta["special"]
+    if meta["decl"] in ("differs", "pending"):
+        return "declared"
+    a, r = tol["abs"], tol["rel"]
+    return "exact" if a == 0 and r == 0 else "rel" if a == 0 else "abs" if r == 0 else "abs+rel"
+
+
+# ------------------------------------------------------------------ prepare
+
+def write_candidate(out, refs_dir, keys):
+    os.makedirs(out, exist_ok=True)
+    opts = json.dumps({"refs": os.path.abspath(refs_dir), "picks": "{dir}/picks.json"})
+    cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "replay", "--file", ADAPTER,
+           "--options", opts, "--offline"]
+    with open(os.path.join(out, "candidate.toml"), "w") as f:
+        f.write("# The replay candidate (runner/replay.py prepare): answers from the committed references.\n")
+        f.write('name = "replay"\nprotocol = 1\nbuild = "%s"\nthreads = [1]\ncmd = %s\n' % (BUILD, json.dumps(cmd)))
+    with open(os.path.join(out, "entries.toml"), "w") as f:
+        f.write("[verify]\n" + "".join(f'{json.dumps(k)} = {{fn = "replay"}}\n' for k in keys))
+    if not os.path.exists(os.path.join(out, "picks.json")):
+        with open(os.path.join(out, "picks.json"), "w") as f:
+            f.write("{}")
+
+
+def _ok(meta, ours, ref, tol):
+    raw, _ = verify.row_raw(meta, ours, ref, tol)
+    return raw == Outcome.match
+
+
+def choose(b):
+    """{cell: pick}, {row id: [kind, tol class]}, [unanswerable rows], {cell: flat answered}."""
+    cells = {}
+    for r in b.spec["rows"]:
+        m = b.meta[r["id"]]
+        cells.setdefault(f"{m['fixture']}/{m['entry']}", []).append((r, m))
+    picks, info, bad, answers = {}, {}, [], {}
+    for ck, rows in cells.items():
+        cands = []
+        for r, m in rows:
+            rk = m["ref"].get("cell")
+            if rk in b.flats and rk not in [c[0] for c in cands]:
+                cands.append((rk, m))
+        best = None
+        for rk, m0 in cands:
+            flat = b.flats[rk]
+            fails = []
+            for r, m in rows:
+                needs = m["decl"] is None or (m["decl"] == "undefined" and m["has_golden"])
+                ref = b.flats.get(m["ref"].get("cell"), [])
+                if needs and not _ok(m, flat, ref, r["tol"]):
+                    fails.append((r, m))
+            score = (len(fails), m0["decl"] is not None)
+            if best is None or score < best[0]:
+                best = (score, rk, fails)
+        if best is None:
+            if all(m["decl"] == "undefined" for _r, m in rows):
+                picks[ck] = {"nan": True}
+                answers[ck] = [math.nan]
+            else:
+                for r, _m in rows:
+                    bad.append({"id": r["id"], "reason": "no golden of any oracle on this cell"})
+                answers[ck] = []
+        else:
+            _s, rk, fails = best
+            rec = b.refs[rk]
+            picks[ck] = {"src": rec["subject"]["tool"], "var": rec["measure"]["entry"],
+                         "lines": rec["measure"]["settings"]["lines"]}
+            answers[ck] = b.flats[rk]
+            for r, m in fails:
+                ref = b.flats.get(m["ref"].get("cell"), [])
+                raw, detail = verify.row_raw(m, answers[ck], ref, r["tol"])
+                bad.append({"id": r["id"], "reason": f"replayed {rec['subject']['tool']}'s golden; {m['oracle']}'s "
+                                                     f"differs: {raw} {detail}"})
+        for r, m in rows:
+            n = b.spec["graphs"][m["fixture"]]["n"]
+            info[r["id"]] = [kind_of(m, answers[ck], n), tol_of(m, r["tol"])]
+    return picks, info, bad, answers
+
+
+def prepare(refs_dir, out, emit=print):
+    keys = [k for _a, k, _s in refs.load_manifest(refs_dir)]
+    write_candidate(out, refs_dir, keys)
+    cand = candmod.load(out)
+    b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
+    picks, info, bad, _answers = choose(b)
+    # a row declared undefined whose golden differs from the answer replayed needs a reason, as it
+    # would from any candidate (expect/reasons.toml); a row with no declaration cannot be excused
+    reasons = [x for x in bad if b.meta[x["id"]]["decl"] == "undefined"]
+    bad = [x for x in bad if b.meta[x["id"]]["decl"] != "undefined"]
+    os.makedirs(os.path.join(out, "expect"), exist_ok=True)
+    with open(os.path.join(out, "expect", "reasons.toml"), "w") as f:
+        f.write("# Rows declared undefined whose golden differs from the golden the replay answers with\n"
+                "# (runner/replay.py prepare; regenerated with the picks).\n")
+        for x in reasons:
+            m = b.meta[x["id"]]
+            f.write(f"\n[[reason]]\nfixtures = [{json.dumps(m['fixture'])}]\nmeasure = {json.dumps(m['entry'])}\n"
+                    f"oracle = {json.dumps(m['oracle'])}\nreason = {json.dumps('declared undefined; ' + x['reason'])}\n")
+    for name, obj in (("picks.json", picks), ("rowinfo.json", info), ("unanswerable.json", bad)):
+        with open(os.path.join(out, name), "w") as f:
+            json.dump(obj, f, sort_keys=True, indent=None if name != "unanswerable.json" else 1)
+    emit(f"replay: {len(keys)} entries, {len(picks)} cells, {len(info)} rows; {len(reasons)} rows declared "
+         f"undefined differ from the golden replayed (expect/reasons.toml); {len(bad)} rows no single answer "
+         f"can satisfy")
+    return 0
+
+
+# ------------------------------------------------------------------ coverage
+
+def _table(title, counts, cols):
+    lines = [f"| {title} | " + " | ".join(cols) + " | total |", "|" + "---|" * (len(cols) + 2)]
+    for k in sorted(counts):
+        row = counts[k]
+        lines.append(f"| {k} | " + " | ".join(str(row.get(c, 0)) for c in cols) + f" | {sum(row.values())} |")
+    return lines
+
+
+def coverage(cand_dir, outs, emit=print):
+    with open(os.path.join(cand_dir, "rowinfo.json")) as f:
+        info = json.load(f)
+    with open(os.path.join(cand_dir, "unanswerable.json")) as f:
+        bad = json.load(f)
+    seen, by_kind, by_tol, fails = set(), {}, {}, []
+    for o in outs:
+        with open(os.path.join(o, "rows.jsonl")) as f:
+            for line in f:
+                it = json.loads(line)
+                if it["canary"]:
+                    continue
+                seen.add(it["id"])
+                kind, tcls = info.get(it["id"], ["?", "?"])
+                verdict = "PASS" if it["klass"] == "pass" else "FAIL"
+                cls = it["class"] if verdict == "PASS" else "FAIL"
+                by_kind.setdefault(kind, {}).setdefault(cls, 0)
+                by_kind[kind][cls] += 1
+                by_tol.setdefault(tcls, {}).setdefault(cls, 0)
+                by_tol[tcls][cls] += 1
+                if verdict == "FAIL":
+                    fails.append(f"{it['id']}: {it['outcome']} {it['detail'][:160]}")
+    cols = sorted({c for d in (by_kind, by_tol) for row in d.values() for c in row})
+    lines = ["Rows judged per output kind (columns: verify classes; FAIL is any failing row)", ""]
+    lines += _table("kind", by_kind, cols) + ["", "Rows judged per tolerance class", ""]
+    lines += _table("tolerance", by_tol, cols)
+    planned = set(info)
+    fixtures = {x.split("/", 1)[0] for x in seen}
+    planned_here = {x for x in planned if x.split("/", 1)[0] in fixtures}
+    lines += ["", f"rows planned {len(planned_here)} (fixtures run: {len(fixtures)}), judged {len(seen & planned_here)}, "
+              f"failing {len(fails)}; rows the replay cannot answer: "
+              f"{sum(1 for x in bad if x['id'].split('/', 1)[0] in fixtures)}"]
+    known = {x["id"] for x in bad}
+    for x in bad:
+        if x["id"].split("/", 1)[0] in fixtures:
+            lines.append(f"UNANSWERABLE {x['id']}: {x['reason']}")
+    unexpected = [x for x in fails if x.split(":", 1)[0] not in known]
+    for x in unexpected[:200]:
+        lines.append(f"FAIL {x}")
+    lines.append(f"failing rows outside the unanswerable list: {len(unexpected)}")
+    for x in lines:
+        emit(x)
+    ok = not unexpected and planned_here <= seen
+    emit("replay coverage " + ("passes" if ok else "fails") + " (every row judged; every failing row is one no "
+         "single answer can satisfy, listed above)" if ok else "")
+    return 0 if ok else 1
+
+
+# ------------------------------------------------------------------ mutants
+
+def _slack(a, b, tol):
+    return tol["abs"] + tol["rel"] * max(abs(a), abs(b))
+
+
+def _within(a, b, tol):
+    """An independent statement of the two-sided rule (not the judge's code)."""
+    if a != a or b != b:
+        return a != a and b != b
+    if math.isinf(a) or math.isinf(b):
+        return a == b
+    return abs(a - b) <= _slack(a, b, tol)
+
+
+def moved(b, tol, k, down):
+    """A value k times the row's tolerance from b (down: toward -inf, else away from zero; for an
+    exact tolerance, one ulp), checked against _within; None when none is found."""
+    if not math.isfinite(b):
+        return None
+    sign = -1.0 if (down if down is not None else b < 0) else 1.0
+    if tol["abs"] == 0 and tol["rel"] == 0:
+        if k <= 1:
+            return None
+        x = math.nextafter(b, sign * math.inf)
+    else:
+        if k * tol["rel"] >= 0.5:
+            return None
+        d = k * (tol["abs"] + tol["rel"] * abs(b))
+        for _ in range(60):
+            d = k * (tol["abs"] + tol["rel"] * max(abs(b), abs(b + sign * d)))
+        x = b + sign * d
+    if not math.isfinite(x) or x == b:
+        return None
+    return x if _within(x, b, tol) == (k <= 1) else None
+
+
+def _distinct_pair(vals, pos, tol):
+    for a in range(len(pos)):
+        for c in range(a + 1, min(len(pos), a + 64)):
+            i, j = pos[a], pos[c]
+            if not _within(vals[i], vals[j], tol) and not (math.isinf(vals[i]) and math.isinf(vals[j])):
+                return i, j
+    return None
+
+
+def _line_differs(x, y, tol):
+    xs, ys = (x if isinstance(x, tuple) else (x,)), (y if isinstance(y, tuple) else (y,))
+    return len(xs) != len(ys) or any(not _within(p, q, tol) for p, q in zip(xs, ys))
+
+
+def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
+    """(options, expected) for planting `fault` in this row, or None when the row cannot carry it."""
+    tol = row["tol"]
+    mode, special = meta["mode"], meta["special"]
+    base = ours if pinned else ref
+    pos = [i for i in value_positions(ours) if i < len(base)] if len(base) == len(ours) else []
+    if special == "partial" and not pinned:
+        pos = [i for i in pos if ref[i] == ref[i]]
+    where, expected = FAULTS[fault]
+    if fault == "CLEAN":
+        return {}, "pass"
+    if fault in ("OUT", "IN"):
+        k = 1.25 if fault == "OUT" else 0.5
+        down = {"ge": True, "le": False}.get(special)
+        for i in pos:
+            x = moved(base[i], tol, k, down)
+            if x is not None:
+                return {"fault": "SET", "index": i, "value": repr(x)}, expected
+        return None
+    if fault == "NAN":
+        i = next((i for i in pos if math.isfinite(base[i])), None)
+        return None if i is None else ({"fault": "SET", "index": i, "value": "nan"}, expected)
+    if fault == "VAL":
+        i = next((i for i in pos if base[i] != base[i]), None)
+        return None if i is None else ({"fault": "SET", "index": i, "value": "1.0"}, expected)
+    if fault == "DROP":
+        return ({"fault": "P3"}, expected) if ours else None
+    if fault == "EXTRA":
+        return {"fault": "EXTRA", "value": 0.0}, expected
+    if fault == "PERM":
+        p = _distinct_pair(ours, pos, tol)
+        return None if p is None else ({"fault": "PERM", "i": p[0], "j": p[1]}, expected)
+    if fault in ("REFUSE", "LOAD_E", "LOAD_N"):
+        return {"fault": PROXY_FAULT[fault]}, expected
+    if raw_lines is None or len(raw_lines) < 2:
+        return None
+    target = f"{meta['fixture']}/{meta['entry']}"
+    if fault == "PERM_RAW":
+        if mode in ("sorted", "sets"):
+            return {"kind": "PERM_RAW", "i": 0, "j": len(raw_lines) - 1, "target": target}, "pass"
+        if mode == "partition":
+            sizes = {}
+            for v in raw_lines:
+                sizes[v] = sizes.get(v, 0) + 1
+            for i in range(len(raw_lines)):
+                for j in range(i + 1, len(raw_lines)):
+                    a, c = raw_lines[i], raw_lines[j]
+                    if a == a and c == c and a != c and (sizes[a] > 1 or sizes[c] > 1):
+                        return {"kind": "PERM_RAW", "i": i, "j": j, "target": target}, "fail"
+            return None
+        for i in range(len(raw_lines)):
+            for j in range(i + 1, min(len(raw_lines), i + 64)):
+                if _line_differs(raw_lines[i], raw_lines[j], tol):
+                    return {"kind": "PERM_RAW", "i": i, "j": j, "target": target}, "fail"
+        return None
+    if mode != "partition" or any(isinstance(v, tuple) for v in raw_lines):
+        return None
+    labels = []
+    for v in raw_lines:
+        if v == v and v not in labels:
+            labels.append(v)
+    if fault == "RELABEL_EQ":
+        return ({"kind": "RELABEL_EQ", "target": target}, "pass") if labels else None
+    if len(labels) < 2:
+        return None
+    return {"kind": "RELABEL_BAD", "a": labels[0], "b": labels[1], "target": target}, "fail"
+
+
+def _adapter_tool(cand, raw_fault):
+    t = cand.tool(BUILD)
+    cmd = list(t["cmd"])
+    i = cmd.index("--options")
+    opts = json.loads(cmd[i + 1])
+    opts["fault"] = raw_fault
+    cmd[i + 1] = json.dumps(opts, sort_keys=True)
+    t["cmd"] = cmd
+    return t
+
+
+def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, emit=print):
+    t0 = time.time()
+    cand = candmod.load(cand_dir)
+    with open(os.path.join(cand_dir, "picks.json")) as f:
+        picks = json.load(f)
+    with open(os.path.join(cand_dir, "rowinfo.json")) as f:
+        info = json.load(f)
+    cfg = config.load()
+    if jobs:
+        cfg["pool"]["jobs"] = jobs
+    os.makedirs(out, exist_ok=True)
+    ex = verify.SessionExecutor(cfg, None, out_dir=out, emit=lambda s: print(s, file=sys.stderr, flush=True))
+    try:
+        run = {"id": ex.run_id, "commit": ex.commit, "started": "", "cache": "miss", "origin_run": None}
+        b = verify.build(cand, refs_dir, refs.label(refs_dir), dict(ex.host, calib=None), run, emit=lambda s: None)
+        groups = {}
+        for r in b.spec["rows"]:
+            k, t = info[r["id"]]
+            groups.setdefault((k, t), []).append(r)
+        keys = sorted(groups)
+        if shard:
+            s, n = (int(x) for x in shard.split("/"))
+            keys = [k for i, k in enumerate(keys) if i % n == s]
+        golden_cache = {}
+
+        def raw_of(m):
+            p = picks.get(f"{m['fixture']}/{m['entry']}") or {}
+            if "src" not in p:
+                return None
+            path = refs.golden_path(refs_dir, p["src"], m["fixture"], p["var"])
+            if path not in golden_cache:
+                golden_cache[path] = refs.parse_golden(path)
+            raw = golden_cache[path]
+            return refs.lines_of(raw, p["lines"]) if p.get("lines") is not None and raw is not None else raw
+
+        tools = {verify.SUBJECT: cand.tool(BUILD)}
+        rows, plants = [], {}           # plants: row id -> (group, fault, expected, orig id)
+        used = set()
+        for g in keys:
+            for fault in FAULTS:
+                got = 0
+                for r in groups[g]:
+                    m = b.meta[r["id"]]
+                    ours = _answer(b, picks, m, raw_of)
+                    ref = b.flats.get(m["ref"].get("cell"), [])
+                    if ours is None:
+                        continue
+                    pinned = verify.needs_pin(m, ours, ref)
+                    fo = fault_options(fault, m, r, ours, ref, raw_of(m), pinned)
+                    if fo is None:
+                        continue
+                    opts, expected = fo
+                    rid = f"mut-{fault}/{r['id']}"
+                    if fault == "CLEAN":
+                        tname = verify.SUBJECT
+                    else:
+                        tname = f"m{len(tools)}"
+                        tools[tname] = (cand.fault_tool(opts, BUILD) if FAULTS[fault][0] == "proxy"
+                                        else _adapter_tool(cand, opts))
+                    rows.append(dict(r, id=rid, tool=tname, lane="plant"))
+                    plants[rid] = (g, fault, expected, r["id"], opts)
+                    used.add(r["id"])
+                    got += 1
+                    if got >= per_group:
+                        break
+        # every row a fault was planted in also runs clean (its pin comes from that clean cell)
+        for rid in sorted(used):
+            cid = f"mut-CLEAN/{rid}"
+            if cid not in plants:
+                r = next(x for x in b.spec["rows"] if x["id"] == rid)
+                rows.append(dict(r, id=cid, tool=verify.SUBJECT, lane="plant"))
+                plants[cid] = (tuple(info[rid]), "CLEAN", "pass", rid, {})
+        spec = {"tools": tools, "graphs": b.spec["graphs"], "rows": rows}
+        plan = planmod.expand(spec, planmod.host_context(cfg))
+        for j in plan.judgements:
+            orig = plants[j.id][3]
+            j.ref = b.meta[orig]["ref"]
+            b.meta[j.id] = dict(b.meta[orig], pin_id=orig)
+        emit(f"[mutants] {len(keys)} groups, {len(rows)} planted rows, {len(plan.cells)} cells")
+        for rk, rec in b.refs.items():
+            if rec["value"] is not None:
+                ex.keep_blob(b.flats[rk])
+        records = ex.run_cells(plan.cells)
+        for rk, rec in b.refs.items():
+            records[rk] = rec
+            if rec["value"] is not None:
+                ex._blob(b.flats[rk], rec["value"]["digest"])
+        blobs = ex.blob_getter()
+        v = judgemod.judge(plan, records, blobs, cfg)
+        verify.settle_rows(v.rows, plan, records, blobs, b, {})
+        pins = {plants[r.id][3]: r.info["pin_now"] for r in v.rows
+                if plants[r.id][1] == "CLEAN" and "pin_now" in r.info}
+        v = judgemod.judge(plan, records, blobs, cfg)
+        verify.settle_rows(v.rows, plan, records, blobs, b, pins)
+    finally:
+        ex.drop_held()
+    return report(v.rows, plants, keys, out, t0, emit)
+
+
+def _answer(b, picks, m, raw_of):
+    p = picks.get(f"{m['fixture']}/{m['entry']}")
+    if p is None:
+        return None
+    if p.get("nan"):
+        return [math.nan]
+    raw = raw_of(m)
+    return None if raw is None else refs.mode_values(raw, m["mode"])
+
+
+SYMBOL = {("fail", False): "caught", ("fail", True): "MISSED", ("pass", True): "ok", ("pass", False): "FALSE"}
+# The outcomes a caught fault may be judged with: a fault caught for another reason (a crash of the
+# planted cell, a garbage response) is not the judge seeing it, and is reported as WRONG.
+VALUE_FAIL = ("mismatch.", "drift", "unexplained", "stale_waiver")
+CAUGHT_AS = {"DROP": ("mismatch.shape", "drift"), "EXTRA": ("mismatch.shape", "drift"),
+             "REFUSE": ("blocked:unsupported",), "LOAD_E": ("blocked:wrong_input",),
+             "LOAD_N": ("blocked:wrong_input",)}
+
+
+def report(rows, plants, keys, out, t0, emit):
+    cells, findings, outcomes = {}, [], {}
+    for r in rows:
+        g, fault, expected, orig, opts = plants[r.id]
+        passed = r.klass == "pass"
+        sym = SYMBOL[(expected, passed)]
+        if sym == "caught" and not str(r.outcome).startswith(CAUGHT_AS.get(fault, VALUE_FAIL)):
+            sym = "WRONG"
+        outcomes.setdefault((g, fault), []).append(str(r.outcome))
+        prev = cells.get((g, fault))
+        if prev is None or sym in ("MISSED", "FALSE", "WRONG"):
+            cells[(g, fault)] = sym
+        if sym in ("MISSED", "FALSE", "WRONG"):
+            findings.append({"group": list(g), "fault": fault, "expected": expected, "row": orig,
+                             "outcome": str(r.outcome), "detail": r.detail[:300], "fault_options": opts})
+    faults = list(FAULTS)
+    short = {f: f.replace("RELABEL_", "RL_").replace("PERM_RAW", "PERM_R") for f in faults}
+    lines = ["| kind / tolerance | " + " | ".join(short[f] for f in faults) + " |",
+             "|" + "---|" * (len(faults) + 1)]
+    for g in keys:
+        lines.append(f"| {g[0]} / {g[1]} | " + " | ".join(cells.get((g, f), "-") for f in faults) + " |")
+    tally = {}
+    for s in cells.values():
+        tally[s] = tally.get(s, 0) + 1
+    per_kind = {}
+    for (g, f), s in cells.items():
+        d = per_kind.setdefault(g[0], {})
+        d[s] = d.get(s, 0) + 1
+    lines += ["", "cells: " + ", ".join(f"{n} {s}" for s, n in sorted(tally.items()))]
+    lines += [f"  {k}: " + ", ".join(f"{n} {s}" for s, n in sorted(d.items())) for k, d in sorted(per_kind.items())]
+    for x in findings:
+        lines.append(f"JUDGE FINDING {x['fault']} on {x['group'][0]}/{x['group'][1]} {x['row']}: expected "
+                     f"{x['expected']}, judged {x['outcome']} ({x['detail'][:160]}) fault {json.dumps(x['fault_options'])}")
+    lines.append(f"mutants: {len(rows)} planted rows in {time.time() - t0:.0f} s; "
+                 + ("no judge finding" if not findings else f"{len(findings)} judge findings"))
+    for x in lines:
+        emit(x)
+    with open(os.path.join(out, "matrix.json"), "w") as f:
+        json.dump({"cells": [[list(g), fl, s, outcomes.get((g, fl))] for (g, fl), s in sorted(cells.items())],
+                   "findings": findings},
+                  f, indent=1)
+    return 1 if findings else 0
+
+
+# ------------------------------------------------------------------ CLI
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="python3 -m runner.replay")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("prepare")
+    p.add_argument("--refs", default=os.path.join(REPO, "harness"))
+    p.add_argument("--out", required=True)
+    c = sub.add_parser("coverage")
+    c.add_argument("--candidate", required=True)
+    c.add_argument("--verify-out", action="append", required=True)
+    m = sub.add_parser("mutants")
+    m.add_argument("--candidate", required=True)
+    m.add_argument("--refs", default=os.path.join(REPO, "harness"))
+    m.add_argument("--out", required=True)
+    m.add_argument("--shard", default=None, help="K/N: the K-th of N shards of the groups")
+    m.add_argument("--per-group", type=int, default=1, help="rows planted per group and fault")
+    m.add_argument("--jobs", type=int, default=0, help="cells at once (default: config pool.jobs)")
+    a = ap.parse_args(argv)
+    if a.cmd == "prepare":
+        return prepare(a.refs, a.out)
+    if a.cmd == "coverage":
+        return coverage(a.candidate, a.verify_out)
+    return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,172 @@
+name: replay
+
+# The runner and the judge proven on hosted runners with no real tool (runner/replay.py):
+# - replay: the replay candidate (runner/adapters/replay.py) answers every manifest entry on every
+#   small-tier fixture from the committed goldens; the real verify lane judges it, in four shards
+#   of the fixtures, canaries included. Every row must be judged and pass, except the rows no
+#   single answer can satisfy (two oracles' goldens disagree beyond the row's tolerance with no
+#   declaration), which are listed by name with the reason;
+# - coverage: rows judged per output kind and per tolerance class, from the four shards;
+# - mutants: every fault of runner/replay.py FAULTS planted in one row of every (output kind,
+#   tolerance class) group, through runner/adapters/fault_proxy.py or the replay adapter's raw
+#   faults; the matrix group x fault is printed, and a fault the judge lets through (MISSED) or an
+#   equivalent answer it fails (FALSE) fails the job: a judge finding (runner/JUDGE_FINDINGS.md);
+# - example: examples/candidate-networkx through the verify path a real candidate uses (its
+#   pin.toml, entries.toml, overlay.yaml and expect/) on the small tier of the pack it pins, with
+#   the candidate-agnosticism test (runner/tests/test_candidate_agnostic.py).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "runner/**"
+      - "harness/**"
+      - "examples/**"
+      - ".github/workflows/replay.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    name: replay (shard ${{ matrix.shard }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r runner/requirements.txt
+      - name: The replay candidate
+        run: python -m runner.replay prepare --out cand
+      - name: Verify (the fixtures of this shard)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          fx=$(ls harness/fixtures | awk -v s="$SHARD" 'NR % 4 == s' | paste -sd, -)
+          echo "fixtures: $fx"
+          set +e
+          python -m runner verify --candidate cand --refs harness --pin --jobs 4 --fixtures "$fx" \
+            --out "verify-$SHARD" 2>"verify-$SHARD.log" | tee "verify-$SHARD.txt"
+          echo "verify exit $?"
+          set -e -o pipefail
+          # judged here: coverage decides (every row judged, failures only on the listed rows)
+          python -m runner.replay coverage --candidate cand --verify-out "verify-$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-verify-${{ matrix.shard }}
+          path: |
+            verify-${{ matrix.shard }}/rows.jsonl
+            verify-${{ matrix.shard }}/summary.json
+            verify-${{ matrix.shard }}.txt
+            verify-${{ matrix.shard }}.log
+          retention-days: 14
+
+  coverage:
+    needs: replay
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r runner/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: replay-verify-*
+          merge-multiple: false
+      - name: The replay candidate
+        run: python -m runner.replay prepare --out cand
+      - name: Coverage of the whole small tier
+        run: |
+          set -o pipefail
+          args=""
+          for s in 0 1 2 3; do args="$args --verify-out replay-verify-$s/verify-$s"; done
+          python -m runner.replay coverage --candidate cand $args | tee -a "$GITHUB_STEP_SUMMARY"
+
+  mutants:
+    name: mutants (shard ${{ matrix.shard }} of 2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r runner/requirements.txt
+      - name: Unit tests of the faults
+        run: python -m unittest runner.tests.test_replay -v
+      - name: The replay candidate
+        run: python -m runner.replay prepare --out cand
+      - name: The matrix output kind x tolerance class x fault
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -o pipefail
+          python -m runner.replay mutants --candidate cand --out "mutants-$SHARD" --shard "$SHARD/2" --jobs 4 \
+            2>"mutants-$SHARD.log" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-mutants-${{ matrix.shard }}
+          path: |
+            mutants-${{ matrix.shard }}/matrix.json
+            mutants-${{ matrix.shard }}.log
+          retention-days: 14
+
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r runner/requirements.txt
+      - name: The runner knows no particular candidate
+        run: python -m unittest runner.tests.test_candidate_agnostic -v
+      - name: The pinned reference pack
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          eval "$(python3 - examples/candidate-networkx/pin.toml <<'PY'
+          import re, sys, tomllib
+          pin = tomllib.load(open(sys.argv[1], "rb"))
+          forms = {"tag": r"[0-9]{4}\.[0-9]{2}\.[0-9]+", "commit": r"[0-9a-f]{40}", "refpack_sha256": r"[0-9a-f]{64}"}
+          for key, form in forms.items():
+              if not isinstance(pin.get(key), str) or not re.fullmatch(form, pin[key]):
+                  sys.exit(f"pin.toml: {key} is not of the form {form}")
+              print(f"{key.upper()}={pin[key]}")
+          PY
+          )"
+          mkdir -p dist
+          if ! gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "refpack-$TAG.tar.zst" -D dist 2>/dev/null; then
+            python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$REFPACK_SHA256" >> "$GITHUB_OUTPUT"
+      - name: The example candidate on the small tier (its own pin.toml, entries.toml, overlay.yaml, expect/)
+        env:
+          TAG: ${{ steps.pin.outputs.tag }}
+          SHA: ${{ steps.pin.outputs.sha }}
+        run: |
+          set -o pipefail
+          python -m runner verify --candidate examples/candidate-networkx --build example-1 --jobs 4 \
+            --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --out example-out 2>example.log \
+            | tee -a "$GITHUB_STEP_SUMMARY"
