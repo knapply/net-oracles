@@ -36,7 +36,6 @@ second source on at least some fixtures; none is uncorroborated.
 
 - 48789087007 and 48797496105: update runs, tsna and remstats goldens
   accepted.
-- 48805814025: update run for the strict earliest-arrival tsna goldens.
-  If its goldens are not committed yet, take harness/golden/tsna/* and
-  .hashes/r_temporal.R.json from its oracles-r artifact, then rerun
-  scripts/corroboration.py count and check and lower the pin.
+- 48805814025: update run; strict earliest-arrival tsna goldens accepted (28 of 28 agree).
+  Its r job reported a protocol failure from netrankr on real_weights_und
+  (stale after the unified interface, not an N11a script).

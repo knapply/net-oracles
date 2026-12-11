@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8685
+  "uncorroborated_rows": 8659
  },
  "pin": {
   "uncorroborated_entries": 327,
@@ -12,22 +12,22 @@
   "uncorroborated_rows": 8685
  },
  "entries": {
-  "corroborated": 640,
+  "corroborated": 641,
   "no-reference": 39,
-  "partial": 490,
+  "partial": 489,
   "uncorroborated": 327
  },
  "rows": {
-  "corroborated": 20022,
-  "single": 7740,
+  "corroborated": 20048,
+  "single": 7714,
   "split": 945,
   "unchecked": 4355
  },
  "vectors": {
-  "value": 58597,
-  "uncorroborated": 9601,
+  "value": 58625,
+  "uncorroborated": 9575,
   "uncorroborated_by_oracle": {
-   "definition": 5431,
+   "definition": 5405,
    "networkx": 3500,
    "igraph": 150,
    "sna": 149,
@@ -327,8 +327,8 @@
    "partial": 3
   },
   "temporal": {
-   "corroborated": 15,
-   "partial": 27
+   "corroborated": 16,
+   "partial": 26
   },
   "topography": {
    "corroborated": 33,
@@ -367,7 +367,7 @@
   }
  },
  "lanes": {
-  "N11a": 75,
+  "N11a": 74,
   "N11b": 146,
   "N11c": 225,
   "N11d": 410
@@ -678,6 +678,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -1461,6 +1470,15 @@
    "fixture": "star8",
    "entry": "temporal_earliest_arrival_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 64,
    "of": 64
@@ -5283,7 +5301,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "958f0c9dc84e963574b833ae863c5f252e549d75a70e4235127204594b210a7e",
+   "sha256": "3bf75d9ae34bccc67b09b39f112b6a8e64ecbeea6575db0eabb15751bc176592",
    "lines": 33062
   }
  }
