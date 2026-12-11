@@ -1,7 +1,7 @@
 {
- "inputs": "2e804a89248d60f6afe2612c33762606ddd733659e4a998dadea1446a8bd21fc",
+ "inputs": "b186dc4f940e86daf4be199a1b3b5bf7fb7c27a5b0c9a5626c735e1821b5799e",
  "oracles": [
-  "networkx",
-  "rustworkx"
+  "definition",
+  "networkx"
  ]
 }
