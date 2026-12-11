@@ -153,6 +153,10 @@ cyc_simple_bound4:
       undefined_reason: as for cyc_simple
     networkx:
       call: "nx.simple_cycles(M, length_bound = 4)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Size skip. The golden lists every cycle, one per line, and is too large to ship in a small tier:
+        23.6 MB on bea_use71, 25.3 MB on senate_month and 18.6 MB on state_migration (measured).
 
 cyc_chordless:
   params: {fn: chordless_cycles}
@@ -166,6 +170,10 @@ cyc_chordless:
       undefined_reason: as for cyc_simple
     networkx:
       call: "nx.chordless_cycles(M)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Size skip. The golden lists every cycle, one per line, and is too large to ship in a small tier:
+        186 307 lines (33 MB) on activsg200 and 1 831 655 lines (25 MB) on senate_month (measured).
 
 cyc_chordless_bound5:
   params: {fn: chordless_cycles, length_bound: 5}
@@ -179,6 +187,10 @@ cyc_chordless_bound5:
       undefined_reason: as for cyc_simple
     networkx:
       call: "nx.chordless_cycles(M, length_bound = 5)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        Size skip. The golden lists every cycle, one per line, and is too large to ship in a small tier:
+        1 831 655 lines (25 MB) on senate_month (measured).
 
 cyc_girth:
   params: {fn: girth}
