@@ -87,3 +87,9 @@ bmatching_greedy_bsuitor:
         weights tie) are broken by neighbour order, parallel edges and
         self-loops are not part of its simple-graph model, and edges of weight
         zero or less are not excluded as the candidate excludes them.
+    definition:
+      call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight"
+      undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
+      undefined_reason: >-
+        Compared where the greedy order is fixed by the weights (no ties) on
+        simple graphs, the scope of the NetworKit side.
