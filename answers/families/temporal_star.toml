@@ -1,13 +1,15 @@
-# Known answers: the undirected 8-star read as a contact sequence: walks that must chain
-# contacts at the hub with a positive wait, and the hub's event timing.
+# Known answers: the undirected 8-star read as a contact sequence: walks through the hub under
+# every waiting rule (including walks that return to the hub to reset a wait bound), Pan and
+# Saramaki closeness, aggregation, and the hub's event timing.
 # Format: answers/README.md. Checked by scripts/corroboration.py.
 
 [family]
 id = "temporal_star"
 title = "The contact sequence of the 8-star"
 area = "temporal"
-measure = "earliest arrival and shortest paths with strict waits; burstiness, memory and inter-event times"
+measure = "earliest arrival, latest departure, fastest and shortest paths under strict, bounded-wait, windowed and duration traversal rules; reach; Pan and Saramaki average temporal distance and closeness; aggregation; burstiness, memory and inter-event times"
 covers = ["undirected", "simultaneous contacts at one node (a wait of zero)", "strict waits",
+          "walks that revisit a node (back to the hub to reset a wait bound)", "bounded waits",
           "repeated event times", "fewer than two inter-event times (undefined)"]
 source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
 (time-respecting paths; `holme2012temporal`); Goh and Barabasi (2008), Burstiness and memory in
@@ -188,3 +190,510 @@ value = [
     [0, 1],
     [0, 1],
 ]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_shortest"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Default rule (traversal zero, waits >= 0): leaf k reaches the hub at s_k and leaf l at s_l
+when s_l >= s_k. Contacts: hub to leaf 1, leaf to hub 1, leaf k to leaf l 2 when s_l >= s_k
+(starts: leaves 2, 6 at 0; 3, 7 at 1; 4 at 2; 1, 5 at 3). Diagonal 0."""
+value = [
+    0, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    1, 2, 0, 2, 2, 2, 2, 2,
+    1, 2, -1000, 0, 2, 2, -1000, 2,
+    1, 2, -1000, -1000, 0, 2, -1000, -1000,
+    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 2, 2, 2, 2, 2, 0, 2,
+    1, 2, -1000, 2, 2, 2, -1000, 0,
+]
+[[case.plant]]
+why = "the static distance (every leaf reaches every leaf in 2)"
+at = 10
+value = 2
+[[case.plant]]
+why = "strict waits (simultaneous contacts not chained): leaf 2 does not reach 6"
+at = 22
+value = -1000
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_shortest_in"
+derivation = """direction = in computes the same matrix as temporal_shortest: Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Default rule (traversal zero, waits >= 0): leaf k reaches the hub at s_k and leaf l at s_l
+when s_l >= s_k. Contacts: hub to leaf 1, leaf
+to hub 1, leaf k to leaf l 2 when s_l >= s_k. Diagonal 0."""
+value = [
+    0, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    1, 2, 0, 2, 2, 2, 2, 2,
+    1, 2, -1000, 0, 2, 2, -1000, 2,
+    1, 2, -1000, -1000, 0, 2, -1000, -1000,
+    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 2, 2, 2, 2, 2, 0, 2,
+    1, 2, -1000, 2, 2, 2, -1000, 0,
+]
+[[case.plant]]
+why = "the matrix transposed (row = destination)"
+value = [
+    0, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, 2, 2, 2, 2, 2, 2,
+    1, -1000, 0, -1000, -1000, -1000, 2, -1000,
+    1, -1000, 2, 0, -1000, -1000, 2, 2,
+    1, -1000, 2, 2, 0, -1000, 2, 2,
+    1, 2, 2, 2, 2, 0, 2, 2,
+    1, -1000, 2, -1000, -1000, -1000, 0, -1000,
+    1, -1000, 2, 2, -1000, -1000, 2, 0,
+]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_shortest_max_wait"
+derivation = """Every walk between two leaves passes the hub, and a walk may go back to the hub along the contact
+it just took (a wait of 0 at the leaf), arriving at the hub again at that contact's start. Under an
+upper bound on waits this resets the wait at the hub, so a walk climbs through the leaves' start
+times: at the hub at time h it can take any leaf contact starting in [h, h + max_wait] and return to
+the hub at that start. With max_wait = 1, from leaf 2 (at 0): the hub at 0
+(1 contact), leaves 6, 3, 7 (at 0, 1, 1) in 2; back from 3 or 7 to the hub at 1 (3), leaf 4 (at 2) in 4;
+back to the hub at 2 (5), leaves 1 and 5 (at 3) in 6. Leaf 6 likewise. From 3 (at 1): the hub (1), 7
+and 4 in 2, back from 4 at 2 (3), 1 and 5 in 4; 7 likewise. From 4 (at 2): the hub, 1 and 5 in 2. From 1
+and 5 (at 3): the hub and the other in 2. The hub reaches every leaf in 1."""
+value = [
+    0, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    1, 6, 0, 2, 4, 6, 2, 2,
+    1, 4, -1000, 0, 2, 4, -1000, 2,
+    1, 2, -1000, -1000, 0, 2, -1000, -1000,
+    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 6, 2, 2, 4, 6, 0, 2,
+    1, 4, -1000, 2, 2, 4, -1000, 0,
+]
+[[case.plant]]
+why = "the wait bound ignored (leaf 2 reaches 1 in 2 contacts)"
+at = 17
+value = 2
+[[case.plant]]
+why = "walks that revisit a node left out: leaf 2 cannot climb past the leaves at 1, so 1 is unreached"
+at = 17
+value = -1000
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_shortest_window"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. All contacts instantaneous, window [2, 8]: a walk must start with a
+contact at 2 or later. The hub's contacts at 2 and 3 reach leaves 4, 1, 5 (1 contact); leaves 4, 1, 5
+reach the hub (1) and the leaves among 4, 1, 5 at or after their own start (2): 4 reaches 1 and 5, 1
+reaches 5, 5 reaches 1. Leaves 2, 3, 6, 7 (contacts at 0 and 1) reach nothing. Diagonal 0."""
+value = [
+    0, 1, -1000, -1000, 1, 1, -1000, -1000,
+    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    -1000, -1000, 0, -1000, -1000, -1000, -1000, -1000,
+    -1000, -1000, -1000, 0, -1000, -1000, -1000, -1000,
+    1, 2, -1000, -1000, 0, 2, -1000, -1000,
+    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    -1000, -1000, -1000, -1000, -1000, -1000, 0, -1000,
+    -1000, -1000, -1000, -1000, -1000, -1000, -1000, 0,
+]
+[[case.plant]]
+why = "the window start ignored (the hub reaches leaf 2 by its contact at 0)"
+at = 2
+value = 1
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_reach_out_max_wait"
+derivation = """Every walk between two leaves passes the hub, and a walk may go back to the hub along the contact
+it just took (a wait of 0 at the leaf), arriving at the hub again at that contact's start. Under an
+upper bound on waits this resets the wait at the hub, so a walk climbs through the leaves' start
+times: at the hub at time h it can take any leaf contact starting in [h, h + max_wait] and return to
+the hub at that start. With max_wait = 1 (the reach sets of
+temporal_shortest_max_wait) every leaf still reaches the hub and every leaf starting no earlier than
+itself: the hub 7; leaves 1 and 5, 2; 2 and 6, 7; 3 and 7, 5; 4, 3."""
+value = [7, 2, 7, 5, 3, 2, 7, 5]
+[[case.plant]]
+why = "walks that revisit a node left out (no return to the hub)"
+value = [7, 2, 4, 3, 3, 2, 4, 3]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_reach_in_duration_strict"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Traversal = duration with strict waits: a contact arrives at its end and the next one must
+start after it. Ends: leaf 1 at 3, 2 at 1, 3 at 1, 4 at 4, 5 at 6, 6 at 0, 7 at 2. Leaf k reaches the hub
+at e_k and leaf l (at e_l) when s_l > e_k: leaf 6 (e 0) reaches 3, 7, 4, 1, 5; leaves 2 and 3 (e 1) reach
+4, 1, 5; leaf 7 (e 2) reaches 1, 5; leaves 1, 4, 5 (e 3, 4, 6) reach only the hub. The hub reaches every
+leaf directly. The window ends at the last end, 6. Source sets: the hub from every leaf (7); leaf 1
+from the hub, 2, 3, 6, 7 (5); 2 from the hub (1); 3 from the hub and 6 (2); 4 from the hub, 2, 3, 6
+(4); 5 from the hub, 2, 3, 6, 7 (5); 6 from the hub (1); 7 from the hub and 6 (2)."""
+value = [7, 5, 1, 2, 4, 5, 1, 2]
+[[case.plant]]
+why = "non-strict waits (a contact may start at the previous end): leaf 3 also reached from 2, leaf 7 from 2 and 3"
+value = [7, 5, 1, 3, 4, 5, 1, 4]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_earliest_arrival_max_wait"
+derivation = """Every walk between two leaves passes the hub, and a walk may go back to the hub along the contact
+it just took (a wait of 0 at the leaf), arriving at the hub again at that contact's start. Under an
+upper bound on waits this resets the wait at the hub, so a walk climbs through the leaves' start
+times: at the hub at time h it can take any leaf contact starting in [h, h + max_wait] and return to
+the hub at that start. Traversal zero, max_wait = 2: from the hub at
+time h a walk takes the leaves starting in [h, h + 2] and can return at their starts, so every leaf
+starting no earlier than the origin's contact is reached at its start: leaves 2 and 6 (at 0) reach 3, 7
+at 1, 4 at 2, and 1, 5 at 3 by way of 3, 7 or 4; the hub reaches every leaf at its start. The matrix is
+the default earliest arrival. Diagonal 0."""
+value = [
+    0, 3, 0, 1, 2, 3, 0, 1,
+    3, 0, -1000, -1000, -1000, 3, -1000, -1000,
+    0, 3, 0, 1, 2, 3, 0, 1,
+    1, 3, -1000, 0, 2, 3, -1000, 1,
+    2, 3, -1000, -1000, 0, 3, -1000, -1000,
+    3, 3, -1000, -1000, -1000, 0, -1000, -1000,
+    0, 3, 0, 1, 2, 3, 0, 1,
+    1, 3, -1000, 1, 2, 3, -1000, 0,
+]
+[[case.plant]]
+why = "walks that revisit a node left out: from the hub at 0, leaf 1 at 3 is a wait of 3"
+at = 17
+value = -1000
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_earliest_arrival_window"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Window [1, 6], waits between 1 and 3, traversal zero: a
+walk starts with a contact at 1 or later, and the wait at the hub, s_l - s_k, lies in [1, 3]. The hub
+reaches leaves 3, 7 at 1, 4 at 2, 1, 5 at 3 (not 2, 6, at 0); leaves 3 and 7 (at 1) reach the hub at 1
+and 4 at 2, 1 and 5 at 3 (not each other: a wait of 0); 4 reaches the hub at 2, 1 and 5 at 3; 1 and 5
+reach only the hub (a wait of 0 to each other); 2 and 6 start too early. Diagonal: the window start 1."""
+value = [
+    1, 3, -1000, 1, 2, 3, -1000, 1,
+    3, 1, -1000, -1000, -1000, -1000, -1000, -1000,
+    -1000, -1000, 1, -1000, -1000, -1000, -1000, -1000,
+    1, 3, -1000, 1, 2, 3, -1000, -1000,
+    2, 3, -1000, -1000, 1, 3, -1000, -1000,
+    3, -1000, -1000, -1000, -1000, 1, -1000, -1000,
+    -1000, -1000, -1000, -1000, -1000, -1000, 1, -1000,
+    1, 3, -1000, -1000, 2, 3, -1000, 1,
+]
+[[case.plant]]
+why = "the minimum wait ignored: leaf 3 reaches 7 at 1"
+at = 31
+value = 1
+[[case.plant]]
+why = "the diagonal written as 0"
+at = 0
+value = 0
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Every walk between two leaves passes the hub, and a walk may go back to the hub along the contact
+it just took (a wait of 0 at the leaf), arriving at the hub again at that contact's start. Under an
+upper bound on waits this resets the wait at the hub, so a walk climbs through the leaves' start
+times: at the hub at time h it can take any leaf contact starting in [h, h + max_wait] and return to
+the hub at that start. max_wait = 1, the reach sets of
+temporal_shortest_max_wait. A leaf has one contact, so every walk from it leaves at its start s_k; the
+hub's latest walk to leaf l is l's own contact, at s_l. Diagonal: the window end, the last start 3."""
+value = [
+    3, 3, 0, 1, 2, 3, 0, 1,
+    3, 3, -1000, -1000, -1000, 3, -1000, -1000,
+    0, 0, 3, 0, 0, 0, 0, 0,
+    1, 1, -1000, 3, 1, 1, -1000, 1,
+    2, 2, -1000, -1000, 3, 2, -1000, -1000,
+    3, 3, -1000, -1000, -1000, 3, -1000, -1000,
+    0, 0, 0, 0, 0, 0, 3, 0,
+    1, 1, -1000, 1, 1, 1, -1000, 3,
+]
+[[case.plant]]
+why = "the latest arrival instead of the departure (leaf 2 to 7: 1)"
+at = 23
+value = 1
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Traversal = duration with strict waits: a contact arrives at its end and the next one must
+start after it. Ends: leaf 1 at 3, 2 at 1, 3 at 1, 4 at 4, 5 at 6, 6 at 0, 7 at 2. Leaf k reaches the hub
+at e_k and leaf l (at e_l) when s_l > e_k: leaf 6 (e 0) reaches 3, 7, 4, 1, 5; leaves 2 and 3 (e 1) reach
+4, 1, 5; leaf 7 (e 2) reaches 1, 5; leaves 1, 4, 5 (e 3, 4, 6) reach only the hub. The hub reaches every
+leaf directly. The window ends at the last end, 6. Latest departure: s_k from leaf k to every
+node it reaches, s_l from the hub to leaf l. Diagonal: the window end 6."""
+value = [
+    6, 3, 0, 1, 2, 3, 0, 1,
+    3, 6, -1000, -1000, -1000, -1000, -1000, -1000,
+    0, 0, 6, -1000, 0, 0, -1000, -1000,
+    1, 1, -1000, 6, 1, 1, -1000, -1000,
+    2, -1000, -1000, -1000, 6, -1000, -1000, -1000,
+    3, -1000, -1000, -1000, -1000, 6, -1000, -1000,
+    0, 0, -1000, 0, 0, 0, 6, 0,
+    1, 1, -1000, -1000, -1000, 1, -1000, 6,
+]
+[[case.plant]]
+why = "the window end of traversal zero (3) on the diagonal"
+at = 0
+value = 3
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_fastest_max_wait"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Waits between 1 and 2 at the hub, traversal zero: leaf k
+reaches leaf l when s_l - s_k is 1 or 2, in that duration; leaf to hub and hub to leaf take 0. From 2
+and 6 (at 0): 3, 7 in 1, 4 in 2; from 3 and 7 (at 1): 4 in 1, 1 and 5 in 2; from 4: 1 and 5 in 1; from 1
+and 5: no leaf (waits of 0 and more than 2)."""
+value = [
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, -1000, -1000, -1000, -1000, -1000, -1000,
+    0, -1000, 0, 1, 2, -1000, -1000, 1,
+    0, 2, -1000, 0, 1, 2, -1000, -1000,
+    0, 1, -1000, -1000, 0, 1, -1000, -1000,
+    0, -1000, -1000, -1000, -1000, 0, -1000, -1000,
+    0, -1000, -1000, 1, 2, -1000, 0, 1,
+    0, 2, -1000, -1000, 1, 2, -1000, 0,
+]
+[[case.plant]]
+why = "a wait of 0 allowed (min_wait ignored): leaf 2 reaches 6 in 0"
+at = 22
+value = 0
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_fastest_duration_strict"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Traversal = duration with strict waits: a contact arrives at its end and the next one must
+start after it. Ends: leaf 1 at 3, 2 at 1, 3 at 1, 4 at 4, 5 at 6, 6 at 0, 7 at 2. Leaf k reaches the hub
+at e_k and leaf l (at e_l) when s_l > e_k: leaf 6 (e 0) reaches 3, 7, 4, 1, 5; leaves 2 and 3 (e 1) reach
+4, 1, 5; leaf 7 (e 2) reaches 1, 5; leaves 1, 4, 5 (e 3, 4, 6) reach only the hub. The hub reaches every
+leaf directly. The window ends at the last end, 6. Duration = arrival - departure: the hub to leaf l
+takes l's duration (0, 1, 0, 2, 3, 0, 1); leaf k to the hub its own; leaf k to leaf l, e_l - s_k: from 2
+(s 0): 1 in 3, 4 in 4, 5 in 6; from 3 (s 1): 1 in 2, 4 in 3, 5 in 5; from 6 (s 0): 3 in 1, 7 in 2, 4 in
+4, 1 in 3, 5 in 6; from 7 (s 1): 1 in 2, 5 in 5."""
+value = [
+    0, 0, 1, 0, 2, 3, 0, 1,
+    0, 0, -1000, -1000, -1000, -1000, -1000, -1000,
+    1, 3, 0, -1000, 4, 6, -1000, -1000,
+    0, 2, -1000, 0, 3, 5, -1000, -1000,
+    2, -1000, -1000, -1000, 0, -1000, -1000, -1000,
+    3, -1000, -1000, -1000, -1000, 0, -1000, -1000,
+    0, 3, -1000, 1, 4, 6, 0, 2,
+    1, 2, -1000, -1000, -1000, 5, -1000, 0,
+]
+[[case.plant]]
+why = "traversal zero kept (duration s_l - s_k): leaf 2 to 4 in 2"
+at = 20
+value = 2
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_average_distance"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Pan and Saramaki's (2011) average temporal distance: the latency of the earliest walk for a start
+time drawn uniformly over the window [0, S], walks repeating periodically. Every reachable pair here has
+one earliest walk for every start time up to its departure d (arriving at a), so for a start x in (0, d]
+the latency is a - x and for x in (d, S] it is a + S - x: the average is (a - d) + S/2, the fastest
+duration plus half the window (walks from the hub that first visit another leaf arrive no earlier than
+the direct contact, which leaves last). Default rule: S = 3 (the last start), durations 0
+from and to the hub and s_l - s_k from leaf k to leaf l (s_l >= s_k), each plus 3/2."""
+value = [
+    0, "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2",
+    "3/2", 0, -1000, -1000, -1000, "3/2", -1000, -1000,
+    "3/2", "9/2", 0, "5/2", "7/2", "9/2", "3/2", "5/2",
+    "3/2", "7/2", -1000, 0, "5/2", "7/2", -1000, "3/2",
+    "3/2", "5/2", -1000, -1000, 0, "5/2", -1000, -1000,
+    "3/2", "3/2", -1000, -1000, -1000, 0, -1000, -1000,
+    "3/2", "9/2", "3/2", "5/2", "7/2", "9/2", 0, "5/2",
+    "3/2", "7/2", -1000, "3/2", "5/2", "7/2", -1000, 0,
+]
+[[case.plant]]
+why = "the fastest duration alone"
+at = 1
+value = 0
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_closeness"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Pan and Saramaki's (2011) average temporal distance: the latency of the earliest walk for a start
+time drawn uniformly over the window [0, S], walks repeating periodically. Every reachable pair here has
+one earliest walk for every start time up to its departure d (arriving at a), so for a start x in (0, d]
+the latency is a - x and for x in (d, S] it is a + S - x: the average is (a - d) + S/2, the fastest
+duration plus half the window (walks from the hub that first visit another leaf arrive no earlier than
+the direct contact, which leaves last). Temporal closeness (Pan and Saramaki 2011, Eq. 2): the sum of 1/tau over the other nodes, divided by
+n - 1 = 7. Default rule, tau = duration + 3/2: the hub, 7 (2/3) / 7 =
+2/3; leaves 1 and 5, (2/3 + 2/3) / 7 = 4/21; leaves 2 and 6, (2/3 + 2/3 + 2/5 + 2/5 + 2/7 + 2/9 + 2/9)
+/ 7 = 902/2205; leaves 3 and 7, (2/3 + 2/3 + 2/5 + 2/7 + 2/7) / 7 = 242/735; leaf 4, (2/3 + 2/5 +
+2/5) / 7 = 22/105."""
+value = ["2/3", "4/21", "902/2205", "242/735", "22/105", "4/21", "902/2205", "242/735"]
+[[case.plant]]
+why = "divided by the number of nodes reached (the hub: 2/3 either way; leaf 1: 2/3)"
+at = 1
+value = "2/3"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Traversal = duration with strict waits: a contact arrives at its end and the next one must
+start after it. Ends: leaf 1 at 3, 2 at 1, 3 at 1, 4 at 4, 5 at 6, 6 at 0, 7 at 2. Leaf k reaches the hub
+at e_k and leaf l (at e_l) when s_l > e_k: leaf 6 (e 0) reaches 3, 7, 4, 1, 5; leaves 2 and 3 (e 1) reach
+4, 1, 5; leaf 7 (e 2) reaches 1, 5; leaves 1, 4, 5 (e 3, 4, 6) reach only the hub. The hub reaches every
+leaf directly. The window ends at the last end, 6. Pan and Saramaki's (2011) average temporal distance: the latency of the earliest walk for a start
+time drawn uniformly over the window [0, S], walks repeating periodically. Every reachable pair here has
+one earliest walk for every start time up to its departure d (arriving at a), so for a start x in (0, d]
+the latency is a - x and for x in (d, S] it is a + S - x: the average is (a - d) + S/2, the fastest
+duration plus half the window (walks from the hub that first visit another leaf arrive no earlier than
+the direct contact, which leaves last). Temporal closeness (Pan and Saramaki 2011, Eq. 2): the sum of 1/tau over the other nodes, divided by
+n - 1 = 7. S = 6, tau = duration + 3 with the durations
+of temporal_fastest_duration_strict: the hub, (1/3 + 1/4 + 1/3 + 1/5 + 1/6 + 1/3 + 1/4) / 7 = 4/15;
+leaf 1, (1/3) / 7 = 1/21; leaf 2, (1/4 + 1/6 + 1/7 + 1/9) / 7 = 169/1764; leaf 3, (1/3 + 1/5 + 1/6 +
+1/8) / 7 = 33/280; leaf 4, (1/5) / 7 = 1/35; leaf 5, (1/6) / 7 = 1/42; leaf 6, (1/3 + 1/4 + 1/5 + 1/7 +
+1/6 + 1/9) / 7 = 1517/8820; leaf 7, (1/4 + 1/5 + 1/8) / 7 = 23/280."""
+value = ["4/15", "1/21", "169/1764", "33/280", "1/35", "1/42", "1517/8820", "23/280"]
+[[case.plant]]
+why = "the default rule's value (the hub: 2/3)"
+at = 0
+value = "2/3"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_closeness_max_wait"
+derivation = """Every walk between two leaves passes the hub, and a walk may go back to the hub along the contact
+it just took (a wait of 0 at the leaf), arriving at the hub again at that contact's start. Under an
+upper bound on waits this resets the wait at the hub, so a walk climbs through the leaves' start
+times: at the hub at time h it can take any leaf contact starting in [h, h + max_wait] and return to
+the hub at that start. Pan and Saramaki's (2011) average temporal distance: the latency of the earliest walk for a start
+time drawn uniformly over the window [0, S], walks repeating periodically. Every reachable pair here has
+one earliest walk for every start time up to its departure d (arriving at a), so for a start x in (0, d]
+the latency is a - x and for x in (d, S] it is a + S - x: the average is (a - d) + S/2, the fastest
+duration plus half the window (walks from the hub that first visit another leaf arrive no earlier than
+the direct contact, which leaves last). Temporal closeness (Pan and Saramaki 2011, Eq. 2): the sum of 1/tau over the other nodes, divided by
+n - 1 = 7. max_wait = 2 (the reach of
+temporal_earliest_arrival_max_wait: every leaf starting no earlier than the origin's contact, in
+s_l - s_k), window [0, 12], S = 12, tau = duration + 6: the hub, 7 (1/6) / 7 = 1/6; leaves 1 and 5,
+(1/6 + 1/6) / 7 = 1/21; leaves 2 and 6, (1/6 + 1/6 + 1/7 + 1/7 + 1/8 + 1/9 + 1/9) / 7 = 487/3528;
+leaves 3 and 7, (1/6 + 1/6 + 1/7 + 1/8 + 1/8) / 7 = 61/588; leaf 4, (1/6 + 1/7 + 1/7) / 7 = 19/294."""
+value = ["1/6", "1/21", "487/3528", "61/588", "19/294", "1/21", "487/3528", "61/588"]
+[[case.plant]]
+why = "the default window [0, 3] (tau = duration + 3/2; the hub: 2/3)"
+at = 0
+value = "2/3"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_aggregate"
+derivation = """One line per pair (from, to, contacts, total duration, first start, last
+end), each edge carrying one contact, read off the contact table."""
+value = [
+    [0, 1, 1, 0, 3, 3],
+    [0, 2, 1, 1, 0, 1],
+    [0, 3, 1, 0, 1, 1],
+    [0, 4, 1, 2, 2, 4],
+    [0, 5, 1, 3, 3, 6],
+    [0, 6, 1, 0, 0, 0],
+    [0, 7, 1, 1, 1, 2],
+]
+[[case.plant]]
+why = "an undirected pair written once per direction (14 lines)"
+value = [
+    [0, 1, 1, 0, 3, 3],
+    [0, 2, 1, 1, 0, 1],
+    [0, 3, 1, 0, 1, 1],
+    [0, 4, 1, 2, 2, 4],
+    [0, 5, 1, 3, 3, 6],
+    [0, 6, 1, 0, 0, 0],
+    [0, 7, 1, 1, 1, 2],
+    [1, 0, 1, 0, 3, 3],
+    [2, 0, 1, 1, 0, 1],
+    [3, 0, 1, 0, 1, 1],
+    [4, 0, 1, 2, 2, 4],
+    [5, 0, 1, 3, 3, 6],
+    [6, 0, 1, 0, 0, 0],
+    [7, 0, 1, 1, 1, 2],
+]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_aggregate_window"
+derivation = """Contacts active in [1, 4) (an interval contact [s, e) when s < 4 and
+e > 1; an instantaneous one when 1 <= s < 4): 0-1 at 3, 0-3 at 1, 0-4 [2, 4), 0-5 [3, 6), 0-7 [1, 2);
+not 0-2 [0, 1) nor 0-6 at 0. Durations clipped to the window: 0, 0, 2, 1, 1."""
+value = [
+    [0, 1, 1, 0, 3, 3],
+    [0, 3, 1, 0, 1, 1],
+    [0, 4, 1, 2, 2, 4],
+    [0, 5, 1, 1, 3, 6],
+    [0, 7, 1, 1, 1, 2],
+]
+[[case.plant]]
+why = "a contact ending at the window's start counted (0-2 [0, 1))"
+value = [
+    0, 1, 1, 0, 3, 3,
+    0, 2, 1, 0, 0, 1,
+    0, 3, 1, 0, 1, 1,
+    0, 4, 1, 2, 2, 4,
+    0, 5, 1, 1, 3, 6,
+    0, 7, 1, 1, 1, 2,
+]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "temporal_earliest_arrival_duration"
+derivation = """Every walk between two leaves passes the hub: leaf k reaches the hub along its own contact
+(the only arc out of k), and from the hub leaf l along l's contact; returning to the hub reaches
+nothing new. Traversal = duration, waits >= 0: leaf k reaches the
+hub at its end e_k and leaf l at e_l when s_l >= e_k; the hub reaches leaf l at e_l. Ends: 1 at 3, 2 at
+1, 3 at 1, 4 at 4, 5 at 6, 6 at 0, 7 at 2. Leaf 6 (e 0) reaches every leaf; 2 and 3 (e 1) every leaf
+starting at 1 or later (3 or 2, 7, 4, 1, 5); 7 (e 2) 4, 1, 5; 1 (e 3) only 5; 4 and 5 none. The window
+ends at the last end 6; the diagonal is the window start 0."""
+value = [
+    0, 3, 1, 1, 4, 6, 0, 2,
+    3, 0, -1000, -1000, -1000, 6, -1000, -1000,
+    1, 3, 0, 1, 4, 6, -1000, 2,
+    1, 3, -1000, 0, 4, 6, -1000, 2,
+    4, -1000, -1000, -1000, 0, -1000, -1000, -1000,
+    6, -1000, -1000, -1000, -1000, 0, -1000, -1000,
+    0, 3, 1, 1, 4, 6, 0, 2,
+    2, 3, -1000, -1000, 4, 6, -1000, 0,
+]
+[[case.plant]]
+why = "strict waits (s_l > e_k): leaf 2 no longer reaches 3"
+at = 19
+value = -1000
+[[case.plant]]
+why = "the traversal-zero arrival (leaf 7 to 4 at 2)"
+at = 60
+value = 2

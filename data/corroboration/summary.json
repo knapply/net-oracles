@@ -4,12 +4,12 @@
  "counts": {
   "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8885
+  "uncorroborated_rows": 8866
  },
  "pin": {
   "uncorroborated_entries": 327,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8885
+  "uncorroborated_rows": 8866
  },
  "entries": {
   "corroborated": 637,
@@ -18,16 +18,16 @@
   "uncorroborated": 327
  },
  "rows": {
-  "corroborated": 19822,
-  "single": 7944,
+  "corroborated": 19841,
+  "single": 7925,
   "split": 941,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58407,
-  "uncorroborated": 9797,
+  "uncorroborated": 9778,
   "uncorroborated_by_oracle": {
-   "definition": 5631,
+   "definition": 5612,
    "networkx": 3500,
    "igraph": 150,
    "sna": 149,
@@ -443,8 +443,8 @@
   },
   {
    "id": "temporal_star",
-   "measure": "earliest arrival and shortest paths with strict waits; burstiness, memory and inter-event times",
-   "cases": 5,
+   "measure": "earliest arrival, latest departure, fastest and shortest paths under strict, bounded-wait, windowed and duration traversal rules; reach; Pan and Saramaki average temporal distance and closeness; aggregation; burstiness, memory and inter-event times",
+   "cases": 24,
    "path": "answers/families/temporal_star.toml",
    "graphs": [
     "star8"
@@ -1323,6 +1323,33 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 51,
+   "of": 51
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 37,
+   "of": 37
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -1341,7 +1368,79 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
    "against": "definition",
    "outcome": "agree",
    "positions": 64,
@@ -1359,7 +1458,79 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_window",
    "against": "definition",
    "outcome": "agree",
    "positions": 64,
@@ -4120,6 +4291,79 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an undirected pair written once per direction (14 lines)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a contact ending at the window's start counted (0-2 [0, 1))"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the fastest duration alone"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "plant": "x2",
@@ -4193,6 +4437,152 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "divided by the number of nodes reached (the hub: 2/3 either way; leaf 1: 2/3)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the default window [0, 3] (tau = duration + 3/2; the hub: 2/3)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the default rule's value (the hub: 2/3)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "strict waits (s_l > e_k): leaf 2 no longer reaches 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the traversal-zero arrival (leaf 7 to 4 at 2)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "walks that revisit a node left out: from the hub at 0, leaf 1 at 3 is a wait of 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_earliest_arrival_strict",
    "against": "definition",
    "plant": "ulp",
@@ -4225,6 +4615,80 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum wait ignored: leaf 3 reaches 7 at 1"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal written as 0"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "traversal zero kept (duration s_l - s_k): leaf 2 to 4 in 2"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a wait of 0 allowed (min_wait ignored): leaf 2 reaches 6 in 0"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
    "plant": "ulp",
@@ -4246,6 +4710,175 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window end of traversal zero (3) on the diagonal"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the latest arrival instead of the departure (leaf 2 to 7: 1)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "non-strict waits (a contact may start at the previous end): leaf 3 also reached from 2, leaf 7 from 2 and 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "walks that revisit a node left out (no return to the hub)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the static distance (every leaf reaches every leaf in 2)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "strict waits (simultaneous contacts not chained): leaf 2 does not reach 6"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the matrix transposed (row = destination)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the wait bound ignored (leaf 2 reaches 1 in 2 contacts)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "walks that revisit a node left out: leaf 2 cannot climb past the leaves at 1, so 1 is unreached"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_shortest_strict",
    "against": "definition",
    "plant": "ulp",
@@ -4263,6 +4896,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "waits of zero allowed: leaf 2 reaches 6 in two contacts at time 0"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window start ignored (the hub reaches leaf 2 by its contact at 0)"
   },
   {
    "family": "map_equation_partitions",
@@ -4583,7 +5237,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "f84bdb5201b49c40121a06f0d19489c5a11710cd760996a177b4da6a4470c0cb",
+   "sha256": "d6b618bc14f89278a4286a607d08d94a1b9fd94ec7978f14404773e053f644b0",
    "lines": 33062
   }
  }
