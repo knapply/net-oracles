@@ -53,6 +53,10 @@ bmatching_greedy_half:
   oracles:
     definition:
       call: "the optimum weight of the integer program; the candidate value is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
+    networkx:
+      call: "the optimum weight: nx.max_weight_matching(gadget) less the total weight, as in bmatching_weight (bmatching_networkx_oracle.py)"
+      size_limit: {nodes: 500}
+      size_reason: "Edmonds' blossom algorithm in Python on a gadget of up to seven edges per edge: the small corpus"
 
 bmatching_greedy_upper:
   params: {fn: bmatching_greedy_weight}
@@ -63,6 +67,10 @@ bmatching_greedy_upper:
   oracles:
     definition:
       call: "the optimum weight of the integer program; no b-matching is heavier, so the greedy weight is at most it"
+    networkx:
+      call: "the optimum weight: nx.max_weight_matching(gadget) less the total weight, as in bmatching_weight (bmatching_networkx_oracle.py)"
+      size_limit: {nodes: 500}
+      size_reason: "Edmonds' blossom algorithm in Python on a gadget of up to seven edges per edge: the small corpus"
 
 bmatching_greedy_bsuitor:
   params: {fn: bmatching_greedy_weight}

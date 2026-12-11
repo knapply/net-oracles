@@ -53,7 +53,8 @@ def cell(variant, spec, fx):
     if fn == "bmatching_cardinality":
         g, edges = gadget(fx, False)
         return [len(nx.max_weight_matching(g, maxcardinality=True)) - len(edges)]
-    if fn == "bmatching_weight":
+    # The greedy bounds compare the candidate with the optimum weight.
+    if fn in ("bmatching_weight", "bmatching_greedy_double", "bmatching_greedy_weight"):
         g, edges = gadget(fx, True)
         matching = nx.max_weight_matching(g)
         return [sum(g[a][b]["weight"] for a, b in matching) - sum(w for _, _, w in edges)]
