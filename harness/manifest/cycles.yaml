@@ -25,6 +25,10 @@ cyc_basis:
         NetworkX's simple graph merges parallel edges and repeated loops,
         whose cycles the candidate lists after NetworkX's basis (the basis of
         the multigraph has m - n + c cycles).
+    definition:
+      call: "Paton's spanning-tree search as nx.cycle_basis documents it, restated without NetworkX (cycles_definition_oracle.py): components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, on the simple graph with loops"
+      differs_when: [multi_edges]
+      reason: as for the networkx oracle (the simple graph merges parallel edges)
 
 cyc_basis_check:
   params: {fn: basis_check, order: input}
@@ -168,6 +172,8 @@ cyc_find_cycle:
   oracles:
     networkx:
       call: "nx.find_cycle(M) as (key, 0) pairs, nothing on NetworkXNoCycle"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), no orientation: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_reverse:
   params: {fn: find_cycle, orientation: reverse}
@@ -176,6 +182,8 @@ cyc_find_cycle_reverse:
   oracles:
     networkx:
       call: "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation reverse: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_ignore:
   params: {fn: find_cycle, orientation: ignore}
@@ -184,3 +192,5 @@ cyc_find_cycle_ignore:
   oracles:
     networkx:
       call: "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation ignore: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
