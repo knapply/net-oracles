@@ -96,11 +96,21 @@ contact_starts <- function(m) {
 # number the end times play no part in the definition (the walk never uses
 # them), so the instantaneous contacts below are the entry's own contacts.
 # NULL for an entry whose rule tsna cannot follow.
+#
+# Strict waits (wait > 0) with traversal zero: contact times are integers, so
+# a wait > 0 is a wait of at least 1, which a traversal of half a unit
+# enforces exactly (the next contact must start at or after s + 1/2, that is
+# after s); the earliest arrival is then tsna's arrival minus 1/2.
 tsna_step <- function(params) {
-  if (!is.null(params$strict) || !is.null(params$min_wait) || !is.null(params$max_wait) ||
+  if (!is.null(params$min_wait) || !is.null(params$max_wait) ||
       !is.null(params$start) || !is.null(params$end)) return(NULL)
   tr <- params$traversal
-  if (is.null(tr) || identical(tr, "zero")) return(0)
+  zero <- is.null(tr) || identical(tr, "zero")
+  if (isTRUE(params$strict)) {
+    if (zero && identical(params$criterion, "earliest_arrival")) return(0.5)
+    return(NULL)
+  }
+  if (zero) return(0)
   if (is.numeric(tr)) return(tr)
   NULL
 }
@@ -226,11 +236,19 @@ write_lines <- function(oracle, fixture, variant, lines) {
   writeLines(c("value", lines), file.path(d, paste0(variant, ".csv")))
 }
 
+# Strict earliest arrival from the half-unit traversal: every reached node
+# other than the origin is reached 1/2 after its last contact's start.
+strict_arrival <- function(a) {
+  off <- row(a) != col(a) & is.finite(a)
+  a[off] <- a[off] - 0.5
+  a
+}
+
 tsna_value <- function(res, params, n) {
   fn <- params$fn
   if (fn == "temporal_paths") {
     mat <- switch(params$criterion,
-      earliest_arrival = res$arrival,
+      earliest_arrival = if (isTRUE(params$strict)) strict_arrival(res$arrival) else res$arrival,
       latest_departure = res$latest,
       fastest = res$fastest,
       NULL)

@@ -83,6 +83,13 @@ temporal_earliest_arrival_strict:
   oracles:
     definition:
       call: "earliest arrival over walks with strictly increasing times"
+    tsna:
+      call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 1/2)$tdist - 1/2 for every v"
+      note: >-
+        Contact times are integers, so a wait > 0 is a wait of at least 1, which a
+        traversal of half a unit enforces exactly: each contact is given as the
+        spell [s, s + 1/2] and every reached node other than the origin is written
+        at tsna's arrival minus 1/2 (oracles/r_temporal.R).
 
 temporal_earliest_arrival_duration:
   params: {fn: temporal_paths, criterion: earliest_arrival, traversal: duration}
