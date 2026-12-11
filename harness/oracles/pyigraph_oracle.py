@@ -216,7 +216,35 @@ def hypercube_q0():
     return D.pack(g.vcount(), D.normalize(g.get_edgelist(), False))
 
 
+def generator_cases(variant):
+    """The fixed cases of derived/generators_ext.py through python-igraph:
+    is_bigraphical (simple), Graph.Full_Citation, and
+    Graph.Realize_Bipartite_Degree_Sequence(method = "largest") for the
+    Gale-Ryser construction (rows longest first, joined to the columns of
+    largest residual degree; columns numbered after the rows)."""
+    from derived import generators_ext as D
+    out = []
+    if variant == "gen_bigraphical":
+        return [(int(ig.is_bigraphical(r, c, multiple=False)),) for r, c in D.BIGRAPHICAL]
+    if variant == "gen_full_citation":
+        for n in (0, 1, 2, 5):
+            for directed in (False, True):
+                g = ig.Graph.Full_Citation(n, directed=directed)
+                out += D.pack(n, D.normalize(g.get_edgelist(), directed))
+        return out
+    if variant == "gen_gale_ryser":
+        for rows, columns in D.realization_cases("gale_ryser"):
+            g = ig.Graph.Realize_Bipartite_Degree_Sequence(
+                rows, columns, allowed_edge_types="simple", method="largest")
+            out += D.pack(len(rows) + len(columns), D.normalize(g.get_edgelist(), False))
+        return out
+    raise ValueError(variant)
+
+
 def compute(variant: str, spec: dict, fx):
+    if variant in ("gen_bigraphical", "gen_full_citation", "gen_gale_ryser"):
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return generator_cases(variant) if fx.name in only else None
     if variant == "implicit_hypercube_q0":
         only = spec["oracles"][ORACLE].get("only_on", [])
         return hypercube_q0() if fx.name in only else None

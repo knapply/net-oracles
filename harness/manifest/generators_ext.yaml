@@ -183,6 +183,10 @@ gen_bigraphical:
       call: "exhaustive search for a simple bipartite graph with the row and column degrees"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "igraph.is_bigraphical(rows, columns, multiple = False)"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_havel_hakimi:
   params: {fn: gen_degree_realization, family: havel_hakimi}
   applies_to: any
@@ -208,6 +212,10 @@ gen_gale_ryser:
   oracles:
     definition:
       call: "an independent implementation of the documented rule (rows longest first, joined to the largest residual columns); degrees and simplicity checked"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Realize_Bipartite_Degree_Sequence(rows, columns, allowed_edge_types = 'simple', method = 'largest'), columns numbered after the rows"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 op_complement:
@@ -295,6 +303,10 @@ gen_full_citation:
   oracles:
     definition:
       call: "every node joined to every earlier node (arcs from the later node when directed)"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Full_Citation(n, directed)"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_windmill:
