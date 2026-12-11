@@ -432,9 +432,9 @@ Done (steps 1 to 7 of the table, and the reasons part of step 8):
   `runner/emit.py`, tests, a `tools` job in `runner.yml`, an R protocol
   step in `oracles.yml`.
 - Every oracle script is a unit: `python3 harness/unit.py list` names 42
-  tools over 154 Python and 31 R scripts. Python: `cell` (150 scripts) or
+  tools over 156 Python and 32 R scripts. Python: `cell` (152 scripts) or
   `batch` (4 drivers that write their own files: JGraphT, Gephi, Boost,
-  BCT). R: 15 scripts with the hook line in their own loop, 16 on
+  BCT). R: 15 scripts with the hook line in their own loop, 17 on
   `unit.R`.
 - Finding R2 of `runner/JUDGE_FINDINGS.md`: the verify lane takes the
   manifest's `undefined_reason` for a declared-undefined row that differs
@@ -468,6 +468,19 @@ lock, so this compares old with new, not with the committed files):
   bodies of main's loops, the traversal of a step is computed once per
   fixture with the same `profiles` choice as main's pass, and a slice
   cell returns text lines that `write_values` hands to `write_lines`.
+- R after the merge of main at 1387d2c07 (new second sources in
+  `r_groups.R`, `r_roles.R`, `r_inference.R`, `r_resilience.R`,
+  `r_spectral.R`, `r_topography.R`, `r_backbone.R`, and the new
+  `r_centrality_extra.R`, converted to a unit here): main's eight scripts
+  against the merged ones on one machine: 1,633 files of main's scripts,
+  the same bytes except the seeded igraph eigenvector entries and nine
+  weighted files on `real_weights_und` (igraph and sna `bonacich_weighted*`,
+  igraph `pagerank_weighted`, sna `flow_betweenness_capacity`,
+  `network_lag_model_weighted`), which is the exact weight. Main's
+  `r_groups.R` and `r_topography.R` stop early on this machine's igraph,
+  so the new stats cells of `r_groups.R` (core-periphery and factions by
+  exhaustive search) were not compared here; the hosted r group is their
+  check. No R script reads `edges.csv` with `read.csv` any more.
 - System tools: JGraphT (two scripts) and the published tables: 541
   files, the same; JGraphT through the protocol (the driver once per
   fixture): the same 517 value files. Not run here: Gephi, Boost (three
@@ -507,8 +520,8 @@ Not done, in order:
 | 5f8c41bb | oracles verify, base, env and r, one thread, exact weights; the R protocol step with the load proof enforced, every protocol file the scripts' bytes (14 R tools) | 48820206016 | success |
 | 4d09d441 | runner | 48822976572 | success |
 | 968c6a14 | runner, replay | 48828365625, 48828365617 | success |
-| 968c6a14 | oracles verify, system and r | 48828363889 | @@SYS@@ |
-| 2d186e33 | oracles verify, r and system (after the merge of main's second sources) | 48837378475 | @@LAST@@ |
+| 968c6a14 | oracles verify, system and r | 48828363889 | system: Boost and BCT ran, see below; r: compared with the committed outputs, then cancelled in the protocol step to free the queue for the next row |
+| 3ef5e0fc | oracles verify, r and system, after the merges of main (1387d2c07) | 48845988130 | @@LAST@@ |
 
 In 48828363889 the system group ran the Boost (three scripts) and BCT
 units: one file within tolerance, the rest identical to the committed
