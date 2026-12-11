@@ -1234,7 +1234,7 @@ rws_nodes,random_walks,N11b,partial,28,19,9,0,definition;networkx,definition;net
 rws_nodes_weighted,random_walks,N11b,partial,7,6,1,0,definition;networkx,definition;networkx,-
 rws_visits,random_walks,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 rws_visits_weighted,random_walks,N11b,corroborated,7,7,0,0,definition;networkx,definition;networkx,-
-saom_sim_density,ergm,N11b,partial,9,6,2,1,definition;rsiena,definition;rsiena,-
+saom_sim_density,ergm,N11b,partial,9,7,1,1,answers:saom_two_actors;definition;rsiena,answers:saom_two_actors;definition;rsiena,saom_two_actors
 saom_sim_reciprocity,ergm,N11b,uncorroborated,6,0,6,0,rsiena,-,-
 sbm_dl_b1,sbm,N11b,corroborated,28,28,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node
 sbm_dl_b2,sbm,N11b,corroborated,28,28,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node

@@ -4,12 +4,12 @@
  "counts": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9026
+  "uncorroborated_rows": 9025
  },
  "pin": {
   "uncorroborated_entries": 353,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9026
+  "uncorroborated_rows": 9025
  },
  "entries": {
   "corroborated": 653,
@@ -18,16 +18,16 @@
   "uncorroborated": 353
  },
  "rows": {
-  "corroborated": 19681,
-  "single": 8137,
+  "corroborated": 19682,
+  "single": 8136,
   "split": 889,
   "unchecked": 4355
  },
  "vectors": {
   "value": 58306,
-  "uncorroborated": 9926,
+  "uncorroborated": 9925,
   "uncorroborated_by_oracle": {
-   "definition": 5806,
+   "definition": 5805,
    "networkx": 3500,
    "sna": 149,
    "igraph": 116,
@@ -458,6 +458,19 @@
    "signed_by": []
   },
   {
+   "id": "saom_two_actors",
+   "measure": "saom_sim_mean: [expected ties at the end of the period, expected number of changed ties]",
+   "cases": 1,
+   "path": "answers/families/saom_two_actors.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand from the chain; compared with the definition oracle's matrix exponential"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "sbm_single_node",
    "measure": "sbm_description_length (total, -ln P(A|e,b), -ln P(b), -ln P(e), -ln P(k|e,b)) and sbm_move_delta",
    "cases": 12,
@@ -718,6 +731,15 @@
    "outcome": "agree",
    "positions": 16,
    "of": 16
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "map_equation_partitions",
@@ -1840,6 +1862,48 @@
    "why": "nodecov counting the tail only (nodeocov, 0)"
   },
   {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every opportunity counted as a change (rate 3 x period 1 x 2 actors = 6 changes)"
+  },
+  {
+   "family": "saom_two_actors",
+   "fixture": "pair",
+   "entry": "saom_sim_density",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the option to change nothing left out (every opportunity toggles the tie: rates 3 both ways)"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "path10",
    "entry": "map_equation",
@@ -2848,7 +2912,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "cc18e627a28d1cecef759d7845ec1bc131c7b22e65b741aed415d59db184834a",
+   "sha256": "8af8ee7d9f70b578a7a25e4c01af90a867d73ea44b3979bb2ac941307586b9c3",
    "lines": 33062
   }
  }
