@@ -1,15 +1,18 @@
 #!/usr/bin/env Rscript
-# R adapter host: serves the adapter protocol for the units of an R oracle script.
+# R adapter host: serves the adapter protocol for the units of R oracle scripts.
 #
-#   Rscript runner/adapters/host.R SCRIPT TOOL
+#   Rscript runner/adapters/host.R SCRIPT [SCRIPT ...] TOOL
 #
-# SCRIPT is an R oracle script of harness/oracles/ whose loop is
+# Each SCRIPT is an R oracle script of harness/oracles/ whose loop is
 # run_oracle(ORACLE, VERSION, compute): its last lines register with this host
-# (unit_register, below) where they would loop on their own. TOOL is the one
-# of the script's tools that is served. The script's own functions do the
-# work: load_fixture reads the graph, compute gives the rows of one cell and
-# write_values formats them, so a golden text answered here is what the
-# script writes when it runs on its own.
+# (unit_register, below) where they would loop on their own. TOOL is the tool
+# that is served; every script must register a unit of it, with one version
+# line. Each script is sourced into its own environment, and its own functions
+# do the work: load_fixture reads the graph, compute gives the rows of one
+# cell and write_values formats them, so a golden text answered here is what
+# the script writes when it runs on its own. An entry is answered by the
+# script whose compute gives a value for it; two values for one cell are an
+# error.
 #
 # Protocol 1, JSON lines on stdin and stdout (stderr is the log):
 #   hello  tool, version (the VERSION line), pid, threads, packages
@@ -29,9 +32,9 @@
 # macOS only (/dev/stdout).
 
 args <- commandArgs(TRUE)
-if (length(args) != 2L) stop("usage: host.R SCRIPT TOOL")
-script <- normalizePath(args[1])
-tool <- args[2]
+if (length(args) < 2L) stop("usage: host.R SCRIPT [SCRIPT ...] TOOL")
+scripts <- normalizePath(args[-length(args)])
+tool <- args[length(args)]
 
 proto <- file("/dev/stdout", open = "wb", raw = TRUE)
 sink(stderr(), type = "output")
@@ -108,16 +111,30 @@ edge_digest <- function(fx) {
   sha256_raw(rawConnectionValue(con))
 }
 
+# units: one per script that registered TOOL; env is the script's own environment (its
+# manifest, load_fixture, applies, write_values and the directories they read)
 units <- list()
+registering <- NULL
 unit_register <- function(oracle, version, compute) {
-  units[[oracle]] <<- list(version = version, compute = compute)
+  if (identical(oracle, tool)) {
+    units[[length(units) + 1L]] <<- list(version = version, compute = compute, env = registering,
+                                         fx = NULL)
+  }
   invisible(NULL)
 }
 
-setwd(dirname(dirname(script)))      # the scripts run from harness/
+setwd(dirname(dirname(scripts[1])))      # the scripts run from harness/
 started <- tryCatch({
-  sys.source(script, envir = globalenv())
-  if (is.null(units[[tool]])) stop(sprintf("%s registers no unit of %s", basename(script), tool))
+  for (script in scripts) {
+    before <- length(units)
+    registering <- new.env(parent = globalenv())
+    sys.source(script, envir = registering)
+    if (length(units) == before) stop(sprintf("%s registers no unit of %s", basename(script), tool))
+  }
+  versions <- unique(vapply(units, function(u) paste(u$version, collapse = "\n"), ""))
+  if (length(versions) != 1L) {
+    stop(sprintf("the scripts of %s give different version lines: %s", tool, paste(versions, collapse = " | ")))
+  }
   NULL
 }, error = function(err) conditionMessage(err))
 
@@ -130,7 +147,6 @@ if (!is.null(started)) {
   quit(status = 0)
 }
 
-fx <- NULL
 held <- list()
 counter <- 0L
 packages <- function() {
@@ -143,15 +159,15 @@ packages <- function() {
   out[order(names(out))]
 }
 
-golden_text <- function(variant, values) {
-  keep <- golden_dir
+golden_text <- function(env, variant, values) {
+  keep <- get("golden_dir", envir = env)
   d <- tempfile()
-  golden_dir <<- d
+  assign("golden_dir", d, envir = env)
   on.exit({
-    golden_dir <<- keep
+    assign("golden_dir", keep, envir = env)
     unlink(d, recursive = TRUE)
   })
-  write_values("o", "f", variant, values)
+  get("write_values", envir = env)("o", "f", variant, values)
   f <- file.path(d, "o", "f", paste0(variant, ".csv"))
   rawToChar(readBin(f, raw(), file.info(f)$size))
 }
@@ -166,47 +182,72 @@ repeat {
   }
   answer <- tryCatch({
     if (req$op == "hello") {
-      list(ok = TRUE, tool = tool, version = units[[tool]]$version, pid = Sys.getpid(), threads = 1L,
+      list(ok = TRUE, tool = tool, version = units[[1L]]$version, pid = Sys.getpid(), threads = 1L,
            packages = packages())
     } else if (req$op == "load") {
       t0 <- proc.time()[["elapsed"]]
       d <- dirname(normalizePath(req$path))
-      fixtures_dir <- dirname(d)
-      fx <- load_fixture(basename(d))
+      proofs <- character(0)
+      for (i in seq_along(units)) {
+        assign("fixtures_dir", dirname(d), envir = units[[i]]$env)
+        units[[i]]$fx <- get("load_fixture", envir = units[[i]]$env)(basename(d))
+        proofs <- c(proofs, paste(units[[i]]$fx$n, length(units[[i]]$fx$from), degree_digest(units[[i]]$fx),
+                                  edge_digest(units[[i]]$fx)))
+      }
+      if (length(unique(proofs)) != 1L) stop("the scripts of ", tool, " read ", basename(d), " differently")
+      fx <- units[[1L]]$fx
       list(ok = TRUE, loaded_n = as.integer(fx$n), loaded_m = length(fx$from),
            degree_digest = degree_digest(fx), edge_digest = edge_digest(fx),
            seconds = proc.time()[["elapsed"]] - t0, proof = "parsed")
     } else if (req$op == "call") {
-      spec <- manifest[[req$entry]]
-      if (is.null(spec) || !(tool %in% names(spec$oracles))) {
+      # the units whose manifest lists TOOL for the entry and whose entry applies to the fixture
+      listed <- FALSE
+      able <- list()
+      for (u in units) {
+        spec <- get("manifest", envir = u$env)[[req$entry]]
+        if (is.null(spec) || !(tool %in% names(spec$oracles))) next
+        listed <- TRUE
+        if (get("applies", envir = u$env)(spec, u$fx)) able[[length(able) + 1L]] <- c(u, list(spec = spec))
+      }
+      if (!listed) {
         list(ok = FALSE, unsupported = sprintf("the manifest does not list %s for %s", tool, req$entry))
-      } else if (!applies(spec, fx)) {
-        list(ok = FALSE, unsupported = sprintf("%s does not apply to %s", req$entry, fx$name))
+      } else if (length(able) == 0L) {
+        list(ok = FALSE, unsupported = sprintf("%s does not apply to %s", req$entry, units[[1L]]$fx$name))
       } else {
         refused <- NULL
         loops <- max(1L, as.integer(if (is.null(req$loops)) 1L else req$loops))
         inner <- numeric(loops)
         v <- NULL
-        for (i in seq_len(loops)) {
-          t0 <- proc.time()[["elapsed"]]
-          v <- tryCatch(suppressWarnings(units[[tool]]$compute(req$entry, spec, fx)), error = function(err) {
-            refused <<- conditionMessage(err)
-            NULL
-          })
-          inner[i] <- proc.time()[["elapsed"]] - t0
+        from <- NULL
+        for (u in able) {
+          got <- NULL
+          for (i in seq_len(loops)) {
+            t0 <- proc.time()[["elapsed"]]
+            got <- tryCatch(suppressWarnings(u$compute(req$entry, u$spec, u$fx)), error = function(err) {
+              refused <<- conditionMessage(err)
+              NULL
+            })
+            if (is.null(from)) inner[i] <- proc.time()[["elapsed"]] - t0
+          }
+          if (!is.null(got)) {
+            if (!is.null(from)) stop("two scripts of ", tool, " give a value for ", req$entry)
+            v <- got
+            from <- u
+            inner_of <- inner
+          }
         }
-        if (!is.null(refused)) {
-          list(ok = FALSE, unsupported = substr(paste("refused:", refused), 1L, 240L))
-        } else if (is.null(v)) {
-          list(ok = FALSE, unsupported = "no value")
-        } else {
+        if (!is.null(v)) {
           counter <- counter + 1L
           token <- sprintf("t%d", counter)
           held <- list()
-          held[[token]] <- golden_text(req$entry, v)
+          held[[token]] <- golden_text(from$env, req$entry, v)
           out <- list(ok = TRUE, token = token, fn = req$entry)
-          out$inner_s <- I(inner)
+          out$inner_s <- I(inner_of)
           out
+        } else if (!is.null(refused)) {
+          list(ok = FALSE, unsupported = substr(paste("refused:", refused), 1L, 240L))
+        } else {
+          list(ok = FALSE, unsupported = "no value")
         }
       }
     } else if (req$op == "fetch") {

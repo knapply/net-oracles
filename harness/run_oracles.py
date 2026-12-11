@@ -61,6 +61,12 @@ ENVS = Path(os.environ.get("NETORACLES_ORACLE_ENVS", Path.home() / "oracle-envs"
 # A script that computes only the manifest entries listing one oracle says
 # so with `# oracle-entries: <oracle>` in its first lines.
 ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
+# Every script runs with its numerical libraries on one thread: a threaded BLAS or a thread pool
+# sums in an order that depends on the thread count, so the last digits of a value would follow
+# the machine's core count. The adapter protocol's children run the same way
+# (runner/config.toml, [children.thread_vars]).
+ONE_THREAD = {name: "1" for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                                     "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")}
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
 
 # Versions of the packages a script uses, read in the interpreter that runs
@@ -130,6 +136,8 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             add(ORACLES / "tool_common.py")
         if "unit.main(" in script.read_text():
             add(HERE / "unit.py")       # a unit's loop is the shared one (unify.md)
+    if script.suffix == ".R":
+        add(HERE / "fixture_edges.R")   # how every R script reads a fixture's weights
     # Driver sources of a system-tool oracle (oracles/system/<tool>/).
     drivers = ORACLES / "system" / script.stem.removesuffix("_oracle")
     for p in sorted(drivers.rglob("*")) if drivers.is_dir() else []:
@@ -197,7 +205,8 @@ def run(script: Path, force: bool) -> tuple[str, str, str]:
         return script.name, "unchanged", ""
     before = versions()
     t0 = time.monotonic()
-    p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True)
+    p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True,
+                       env=dict(os.environ, **ONE_THREAD))
     secs = time.monotonic() - t0
     out = (p.stdout + p.stderr).rstrip()
     if p.returncode < 0:

@@ -25,6 +25,7 @@
 suppressPackageStartupMessages(library(igraph))
 
 root <- normalizePath(".")
+source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "automorphisms.yaml"))
@@ -156,7 +157,7 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
   meta <- read_meta(file.path(d, "meta.json"))
   n <- meta$n
   if (n == 0) next
-  e <- utils::read.csv(file.path(d, "edges.csv"))
+  e <- read_edges(file.path(d, "edges.csv"))
   from <- as.integer(e$from)
   to <- as.integer(e$to)
   for (variant in names(manifest)) {
