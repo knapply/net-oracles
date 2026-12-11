@@ -1362,5 +1362,21 @@
   "references": [
    "moody2003structural"
   ]
+ },
+ {
+  "id": "F097",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "st_kl",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "kl_connected_subgraph ignores the path length bound k it documents",
+  "reproduction": "import networkx as nx\nG = nx.cycle_graph(4)\nsorted(nx.kl_connected_subgraph(G, 2, 2).edges())   # [(0, 1), (0, 3), (1, 2), (2, 3)]\nnx.is_kl_connected(G, 2, 2)   # True",
+  "observed": "Every edge of the 4-cycle is kept with k = 2, l = 2, and is_kl_connected says the 4-cycle is locally (2, 2)-connected",
+  "expected": "An empty subgraph and False: the documentation and Chung and Lu (2004) ask for l edge-disjoint paths of length at most k; the ends of a 4-cycle edge are joined by the edge and by a path of length 3 only",
+  "evidence": "In the default mode each edge is tested by finding shortest paths one after another in a copy of the whole input graph, with no length limit, so k plays no part and edges already removed still carry paths. Re-running that reading reproduces NetworkX's st_kl on all 27 fixtures; the definition (edges removed until each has l - 1 common neighbours left) differs on 17 of them.",
+  "references": [
+   "chung2004small"
+  ]
  }
 ]

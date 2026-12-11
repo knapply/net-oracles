@@ -100,6 +100,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="chudnovsky2006strong"></a>`chudnovsky2006strong` Chudnovsky, M.; Robertson, N.; Seymour, P.; Thomas, R. (2006) The Strong Perfect Graph Theorem. \*Annals of Mathematics\*, 164(1), 51–229. doi:10.4007/annals.2006.164.51
 - <a id="chung1997spectral"></a>`chung1997spectral` Chung, F.R.K. (1997) Spectral Graph Theory. doi:10.1090/cbms/092
 - <a id="chung2002average"></a>`chung2002average` Chung, F.; Lu, L. (2002) The Average Distances in Random Graphs with Given Expected Degrees. \*Proceedings of the National Academy of Sciences\*, 99(25), 15879–15882. doi:10.1073/pnas.252631999
+- <a id="chung2004small"></a>`chung2004small` Chung, F.; Lu, L. (2004) The Small World Phenomenon in Hybrid Power Law Graphs. \*Complex Networks\*, 650, 89–104.
 - <a id="clauset2004finding"></a>`clauset2004finding` Clauset, A.; Newman, M.E.J.; Moore, C. (2004) Finding Community Structure in Very Large Networks. \*Physical Review E\*, 70(6), 066111. doi:10.1103/PhysRevE.70.066111
 - <a id="clauset2009powerlaw"></a>`clauset2009powerlaw` Clauset, A.; Shalizi, C.R.; Newman, M.E.J. (2009) Power-Law Distributions in Empirical Data. \*SIAM Review\*, 51(4), 661–703. doi:10.1137/070710111
 - <a id="colizza2006detecting"></a>`colizza2006detecting` Colizza, V.; Flammini, A.; Serrano, M.A.; Vespignani, A. (2006) Detecting Rich-Club Ordering in Complex Networks. \*Nature Physics\*, 2(2), 110–115. doi:10.1038/nphys209
