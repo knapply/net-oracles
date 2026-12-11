@@ -1,25 +1,8 @@
 {
- "inputs": "fadbcbe3049b5063dac6fa58da97898b9e8dc49d325929b5226e944359f760e6",
+ "inputs": "d751732e06feb627a8793b175640d2f19295546c2d1b8d00997a5cb83a7297ad",
  "oracles": [
-  "bctpy",
-  "blockmodeling",
-  "centiserve",
   "definition",
-  "egor",
-  "homophily",
-  "igraph",
-  "influencer",
-  "manynet",
-  "nauty",
-  "netrankr",
-  "networkit",
   "networkx",
-  "pyigraph",
-  "rsiena",
-  "rustworkx",
-  "scipy",
-  "sna",
-  "tnet",
-  "tsna"
+  "scipy"
  ]
 }

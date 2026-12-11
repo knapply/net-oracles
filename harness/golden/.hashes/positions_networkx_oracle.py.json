@@ -1,11 +1,7 @@
 {
- "inputs": "6ba7fb0e79bb78e80db1d0b84cb3f0b053f666dd02624c6d922f424ba2b143bb",
+ "inputs": "e88023f68f12ebd49b920db874ab97abab485dfd07554b4f3ba9440c411fb6de",
  "oracles": [
   "definition",
-  "nauty",
-  "networkx",
-  "powerlaw",
-  "pyigraph",
-  "sknetwork"
+  "networkx"
  ]
 }

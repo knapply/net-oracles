@@ -1,9 +1,8 @@
 {
- "inputs": "3d5b2846bd99b44689da3e07b45d84902491c7bd795b0c2500d21ef12426d450",
+ "inputs": "fd254bb930f43b810807dcbab25f6c1c39e79d79241756eeaf2469025b5fb810",
  "oracles": [
+  "bct",
   "boost",
-  "definition",
-  "jgrapht",
-  "signnet"
+  "jgrapht"
  ]
 }

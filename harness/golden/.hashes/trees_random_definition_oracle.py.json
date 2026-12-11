@@ -1,7 +1,6 @@
 {
- "inputs": "0a97634bf220d47572884fed77c886507ca5be526eedee3553e453ae8b5f2be4",
+ "inputs": "710e90ff107a3e95c5ea159caa05a27957c3cef9342a9516048e621da374f26c",
  "oracles": [
-  "definition",
-  "nauty"
+  "definition"
  ]
 }

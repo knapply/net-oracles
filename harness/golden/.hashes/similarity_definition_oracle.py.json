@@ -1,11 +1,8 @@
 {
- "inputs": "e71b623690dad9736801796a4c6ae0a1d59af5743176f63fb99399cd052ec30e",
+ "inputs": "2e3ff9441ef7de1260351e0583dad7a956d4f7dd44cde45eeeda5feb4f738704",
  "oracles": [
-  "centiserve",
   "definition",
-  "igraph",
   "networkx",
-  "sna",
-  "tnet"
+  "scipy"
  ]
 }

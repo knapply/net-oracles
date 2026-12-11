@@ -1,9 +1,7 @@
 {
- "inputs": "028cf8cc06c8e859049fbc29665964a5967087c8d4658281bbeddbdda08e15ad",
+ "inputs": "7860dd7aca207bdcc9bdf43f240edb65413a1f7e35e469ffec0aeed963495025",
  "oracles": [
   "definition",
-  "igraph",
-  "networkx",
-  "rustworkx"
+  "networkx"
  ]
 }

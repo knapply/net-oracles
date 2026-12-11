@@ -1,12 +1,7 @@
 {
- "inputs": "5f2624cc8f53bed23557c12fa62981bfee125ca30642933a04671e1cf40641e2",
+ "inputs": "9fd70ba65b30d4f8970a32f4f07ffe4c50c855d9fd7396522d4693e5c8f0dd74",
  "oracles": [
-  "bct",
-  "boost",
   "definition",
-  "jgrapht",
-  "nauty",
-  "published",
-  "signnet"
+  "networkx"
  ]
 }

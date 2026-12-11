@@ -1,7 +1,6 @@
 {
- "inputs": "29cf8e6973c2807d210cfba045a2609e824c312db792bd43c9dca5de2a8d5679",
+ "inputs": "1aa7001a33c0269612ab7bcfca619942256aedbe8df4de3e6af8b03cddec147c",
  "oracles": [
-  "definition",
   "pyigraph"
  ]
 }

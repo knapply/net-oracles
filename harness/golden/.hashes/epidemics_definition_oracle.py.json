@@ -1,10 +1,7 @@
 {
- "inputs": "8e83e4ecedf77c2f79f33bbf79ab9e9f7c8e22df4e4041f1aa370c0dffaaa182",
+ "inputs": "dd3a85e8fd7e7bd0a416af6aea4567a1eaa03a718592e96eefc7bf7c88c1af1d",
  "oracles": [
-  "backbone",
   "definition",
-  "igraph",
-  "networkit",
-  "sknetwork"
+  "networkx"
  ]
 }
