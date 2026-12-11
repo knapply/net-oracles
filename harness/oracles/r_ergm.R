@@ -31,6 +31,7 @@ suppressPackageStartupMessages({
 root <- normalizePath(".")
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
+source(file.path(root, "oracles", "r_lib", "declared.R"))
 
 # Every manifest entry, and the area (manifest file) each comes from.
 manifest <- list()
@@ -152,7 +153,7 @@ run_oracle <- function(oracle, version, compute) {
     fx <- load_fixture(name)
     for (variant in names(manifest)) {
       spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx)) next
+      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name)) next
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
         message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))

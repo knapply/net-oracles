@@ -1145,6 +1145,12 @@ ergm_terms_change_sums_directed:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (directed)
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        real_small_go_slim: the committed golden and verify run 48779367813 agree on every term but
+        hamming(dbin), the 94th, which came out 6672 in one and NaN in the other (measured), as for
+        ergm_terms_stats_directed; the entry holds all terms of the network in one file, so the
+        network is declared undefined for it.
 
 ergm_terms_stats_bipartite:
   params:

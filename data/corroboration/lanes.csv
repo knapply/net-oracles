@@ -178,7 +178,7 @@ N11b,ergm,ergm_sim_undirected,ergm_sim_mean,partial,5,1,definition;ergm,"known-a
 N11b,ergm,ergm_stats_directed,ergm_statistics,partial,16,15,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_stats_undirected,ergm_statistics,partial,21,20,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_change_sums_bipartite,,uncorroborated,3,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_terms_change_sums_directed,,uncorroborated,16,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
+N11b,ergm,ergm_terms_change_sums_directed,,uncorroborated,15,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_change_sums_undirected,,uncorroborated,21,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_operators,,no-reference,0,0,-,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_stats_bipartite,,uncorroborated,3,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
@@ -774,12 +774,12 @@ N11d,groups,n_cliques_2,n_cliques,partial,37,28,definition;networkx,documented: 
 N11d,groups,n_cliques_3_min4,n_cliques,partial,37,12,definition;networkx,documented: ucinet
 N11d,implicit,implicit_hypercube_q0,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,implicit,implicit_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,inference,lr_qap,lr_qap,partial,30,27,definition;sna,documented: ucinet
+N11d,inference,lr_qap,lr_qap,partial,29,27,definition;sna,documented: ucinet
 N11d,inference,lr_qap_exact,lr_qap,uncorroborated,3,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,inference,lr_qap_null,lr_qap,uncorroborated,27,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
-N11d,inference,lr_qap_p,lr_qap,uncorroborated,30,0,sna,documented: ucinet
+N11d,inference,lr_qap_p,lr_qap,uncorroborated,29,0,sna,documented: ucinet
 N11d,inference,lr_qap_y_exact,lr_qap,uncorroborated,3,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
-N11d,inference,lr_qap_y_p,lr_qap,uncorroborated,8,0,sna,documented: ucinet
+N11d,inference,lr_qap_y_p,lr_qap,uncorroborated,7,0,sna,documented: ucinet
 N11d,inference,network_autocorrelation_correlation,network_autocorrelation,partial,37,22,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_covariance,network_autocorrelation,partial,37,22,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_geary,network_autocorrelation,partial,37,22,definition;sna,documented: ucinet

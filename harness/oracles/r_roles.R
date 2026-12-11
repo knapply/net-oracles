@@ -32,6 +32,7 @@ root <- normalizePath(".")
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "roles.yaml"))
+source(file.path(root, "oracles", "r_lib", "declared.R"))
 
 fmt <- function(x) formatC(as.numeric(x), digits = 17, format = "g")
 
@@ -342,6 +343,7 @@ for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE)
     for (oracle in intersect(c("igraph", "sna", "stats", "s2", "sf"), names(spec$oracles))) {
       if (oracle == "sna" && n == 0) next
       if (oracle %in% c("s2", "sf") && !has_geo) next
+      if (declared_skip(spec, oracle, name)) next
       v <- tryCatch(
         switch(oracle,
           igraph = igraph_values(variant, spec, g, meta),

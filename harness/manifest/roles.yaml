@@ -589,15 +589,16 @@ classical_mds_points:
   oracles:
     definition:
       call: "eigenvectors of -1/2 J D^2 J by numpy's eigh, scaled by sqrt(eigenvalue), signs fixed so the first non-negligible coordinate is positive"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, star8]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: "The leading eigenvalues are not distinct (symmetric distance matrices), so the configuration is unique only up to a rotation; eigenvalues and fit are still compared."
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$points with the same sign rule"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, star8]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: >-
         The leading eigenvalues of -1/2 J D^2 J are repeated (measured, numpy eigvalsh:
         complete5_dir, complete6 and empty 0.5 four times; star8 2 four times; cycle7_dir
-        8.3753137451 twice, then 0.4096980661 twice), so the two-dimensional configuration is
+        8.3753137451 twice, then 0.4096980661 twice; state_migration, a complete digraph read as
+        undirected, 0.5 fifty-one times), so the two-dimensional configuration is
         unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
         its version.
       differs_when: [symmetric_nodes, disconnected]
@@ -643,15 +644,17 @@ classical_mds_stress:
   oracles:
     definition:
       call: "Kruskal stress-1 of the two-dimensional configuration against D"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, star8]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: "Stress is compared only where the configuration is unique; with equal eigenvalues the rotation does not change it, but the oracle does not fix one."
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
-      undefined_on: [complete5_dir, complete6, empty, star8]
+      undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
       undefined_reason: >-
         The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (measured,
-        numpy eigvalsh: complete5_dir, complete6 and empty 0.5 four times; star8 2 four times),
-        so which part of the eigenspace is kept, and with it the stress, is not unique.
+        numpy eigvalsh: complete5_dir, complete6 and empty 0.5 four times; star8 2 four times;
+        state_migration 0.5 fifty-one times), so which part of the eigenspace is kept, and with
+        it the stress, is not unique (state_migration: 4.4488 committed, 4.3556 in verify run
+        48779367813).
         cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
         0.4096980661), where the stress is unique and stays checked.
       differs_when: [symmetric_nodes, disconnected]

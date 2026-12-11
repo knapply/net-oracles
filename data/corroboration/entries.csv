@@ -521,7 +521,7 @@ ergm_sim_undirected,ergm,N11b,partial,5,1,4,0,definition;ergm,definition;ergm,-
 ergm_stats_directed,ergm,N11b,partial,16,15,1,0,definition;ergm,definition;ergm,-
 ergm_stats_undirected,ergm,N11b,partial,21,20,1,0,definition;ergm,definition;ergm,-
 ergm_terms_change_sums_bipartite,ergm,N11b,uncorroborated,3,0,3,0,ergm,-,-
-ergm_terms_change_sums_directed,ergm,N11b,uncorroborated,16,0,16,0,ergm,-,-
+ergm_terms_change_sums_directed,ergm,N11b,uncorroborated,15,0,15,0,ergm,-,-
 ergm_terms_change_sums_undirected,ergm,N11b,uncorroborated,21,0,21,0,ergm,-,-
 ergm_terms_operators,ergm,N11b,no-reference,0,0,0,0,-,-,-
 ergm_terms_stats_bipartite,ergm,N11b,uncorroborated,3,0,3,0,ergm,-,-
@@ -867,12 +867,12 @@ lp_wic_all,linkpred,N11d,partial,37,32,4,1,definition;networkx,definition;networ
 lp_wic_all_delta_002,linkpred,N11d,partial,37,32,4,1,definition;networkx,definition;networkx,-
 lp_wic_non_edges,linkpred,N11d,partial,37,28,4,5,definition;networkx,definition;networkx,-
 lp_wic_non_edges_delta_05,linkpred,N11d,partial,37,28,4,5,definition;networkx,definition;networkx,-
-lr_qap,inference,N11d,partial,30,27,3,0,definition;sna,definition;sna,-
+lr_qap,inference,N11d,partial,29,27,2,0,definition;sna,definition;sna,-
 lr_qap_exact,inference,N11d,uncorroborated,3,0,3,0,definition,-,-
 lr_qap_null,inference,N11d,uncorroborated,27,0,27,0,definition,-,-
-lr_qap_p,inference,N11d,uncorroborated,30,0,30,0,sna,-,-
+lr_qap_p,inference,N11d,uncorroborated,29,0,29,0,sna,-,-
 lr_qap_y_exact,inference,N11d,uncorroborated,3,0,3,0,definition,-,-
-lr_qap_y_p,inference,N11d,uncorroborated,8,0,8,0,sna,-,-
+lr_qap_y_p,inference,N11d,uncorroborated,7,0,7,0,sna,-,-
 map_equation,communities,N11b,partial,28,4,24,0,answers:map_equation_partitions;definition,answers:map_equation_partitions;definition,map_equation_partitions
 map_equation_weighted,communities,N11b,uncorroborated,7,0,7,0,definition,-,-
 matching_check_candidate,matching,N11c,corroborated,37,37,0,0,definition;networkx,definition;networkx,-

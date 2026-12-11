@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 378,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 13140
+  "uncorroborated_rows": 13136
  },
  "pin": {
   "uncorroborated_entries": 378,
@@ -19,20 +19,20 @@
  },
  "rows": {
   "corroborated": 24563,
-  "single": 11983,
+  "single": 11979,
   "split": 1157,
-  "unchecked": 6336
+  "unchecked": 6340
  },
  "vectors": {
-  "value": 74971,
-  "uncorroborated": 14439,
+  "value": 74967,
+  "uncorroborated": 14435,
   "uncorroborated_by_oracle": {
    "definition": 7767,
    "networkx": 5118,
-   "sna": 338,
+   "sna": 335,
    "igraph": 299,
    "scipy": 215,
-   "ergm": 132,
+   "ergm": 131,
    "pyigraph": 102,
    "remstats": 67,
    "gephi": 60,
@@ -1017,7 +1017,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e06845b6fe5886b4eb20d9c2e9a94b4e58c7a7abfb139649f911e9c4038c3cbf",
+   "sha256": "a9ec5cb9fee7c1b7dac0c6a524d78dcb89f5c5bfeaeb56d846d18800d0b35efb",
    "lines": 44039
   }
  }
