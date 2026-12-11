@@ -2,36 +2,36 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 348,
+  "uncorroborated_entries": 326,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 8170
+  "uncorroborated_rows": 7898
  },
  "pin": {
-  "uncorroborated_entries": 348,
+  "uncorroborated_entries": 326,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 8170
+  "uncorroborated_rows": 7898
  },
  "entries": {
-  "corroborated": 782,
+  "corroborated": 801,
   "no-reference": 38,
-  "partial": 328,
-  "uncorroborated": 348
+  "partial": 331,
+  "uncorroborated": 326
  },
  "rows": {
-  "corroborated": 20564,
-  "single": 7909,
-  "split": 261,
+  "corroborated": 20836,
+  "single": 7620,
+  "split": 278,
   "unchecked": 4328
  },
  "vectors": {
-  "value": 58604,
-  "uncorroborated": 8298,
+  "value": 58892,
+  "uncorroborated": 8026,
   "uncorroborated_by_oracle": {
-   "definition": 4957,
-   "networkx": 2978,
-   "sna": 118,
+   "definition": 4742,
+   "networkx": 2967,
    "ergm": 106,
    "igraph": 85,
+   "sna": 72,
    "gephi": 19,
    "nauty": 18,
    "rsiena": 6,
@@ -59,9 +59,8 @@
    "corroborated": 16
   },
   "backbone": {
-   "corroborated": 4,
-   "partial": 2,
-   "uncorroborated": 1
+   "corroborated": 5,
+   "partial": 2
   },
   "bipartite_nx": {
    "corroborated": 17,
@@ -78,8 +77,8 @@
   },
   "centrality_extra": {
    "corroborated": 30,
-   "partial": 17,
-   "uncorroborated": 14
+   "partial": 18,
+   "uncorroborated": 13
   },
   "combinatorial": {
    "corroborated": 3,
@@ -122,8 +121,8 @@
    "corroborated": 3
   },
   "cycle_ratio": {
-   "partial": 4,
-   "uncorroborated": 4
+   "corroborated": 6,
+   "uncorroborated": 2
   },
   "cycles": {
    "corroborated": 1,
@@ -163,8 +162,8 @@
    "uncorroborated": 3
   },
   "generators_ext": {
-   "corroborated": 18,
-   "uncorroborated": 10
+   "corroborated": 19,
+   "uncorroborated": 9
   },
   "graph_matrices": {
    "corroborated": 15,
@@ -187,9 +186,9 @@
    "uncorroborated": 2
   },
   "inference": {
-   "corroborated": 2,
+   "corroborated": 7,
    "partial": 8,
-   "uncorroborated": 7
+   "uncorroborated": 2
   },
   "io_formats": {
    "corroborated": 23,
@@ -272,9 +271,9 @@
    "uncorroborated": 3
   },
   "roles": {
-   "corroborated": 27,
-   "partial": 8,
-   "uncorroborated": 6
+   "corroborated": 30,
+   "partial": 9,
+   "uncorroborated": 2
   },
   "sbm": {
    "partial": 12
@@ -291,8 +290,7 @@
   },
   "spectral": {
    "corroborated": 33,
-   "partial": 17,
-   "uncorroborated": 3
+   "partial": 20
   },
   "spectral_matrices": {
    "corroborated": 17,
@@ -300,7 +298,8 @@
   },
   "steiner": {
    "no-reference": 4,
-   "uncorroborated": 4
+   "partial": 2,
+   "uncorroborated": 2
   },
   "structure_nx": {
    "corroborated": 17,
@@ -340,8 +339,7 @@
    "uncorroborated": 6
   },
   "twomode": {
-   "corroborated": 37,
-   "uncorroborated": 3
+   "corroborated": 40
   },
   "walks": {
    "corroborated": 1,
@@ -356,7 +354,7 @@
   "N11a": 91,
   "N11b": 145,
   "N11c": 191,
-  "N11d": 287
+  "N11d": 268
  },
  "families": [
   {
@@ -990,7 +988,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "051e7b54cb7a34fdcd10c8de3d88d6b805b3dd99fca8f6db43187438cc48a58a",
+   "sha256": "1e46b09c3080e93a455b47fb8e8257242a0deac955674742517280bbc2809488",
    "lines": 33062
   }
  }
