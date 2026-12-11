@@ -655,7 +655,7 @@ hits_authorities:
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::authority_score(g, weights = NA)$vector"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
         eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
@@ -665,6 +665,14 @@ hits_authorities:
         rounding). The leading singular vectors then span a space of dimension 2 or more, and
         the vector ARPACK returns depends on its starting vector and on the library version, so
         the reference value is not unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
+        vectors span a space of dimension three and the vector ARPACK returns depends on its starting
+        vector; two hosted runs returned vectors that differ by up to 0.018 in one entry.
+        real_small_senate_month: the network is bipartite, so the leading eigenvalue of A^T A is
+        repeated (measured, numpy eigvalsh: 2771.157469343118 and 2771.157469343117, gap 1.4e-12,
+        rounding); the vector ARPACK returns depends on its starting vector, and two hosted runs
+        returned vectors that differ by up to 0.37 in one entry.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -721,7 +729,7 @@ hits_hubs:
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::hub_score(g, weights = NA)$vector"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
         eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
@@ -731,6 +739,14 @@ hits_hubs:
         rounding). The leading singular vectors then span a space of dimension 2 or more, and
         the vector ARPACK returns depends on its starting vector and on the library version, so
         the reference value is not unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
+        vectors span a space of dimension three and the vector ARPACK returns depends on its starting
+        vector; two hosted runs returned vectors that differ by up to 0.21 in one entry.
+        real_small_senate_month: the network is bipartite, so the leading eigenvalue of A^T A is
+        repeated (measured, numpy eigvalsh: 2771.157469343118 and 2771.157469343117, gap 1.4e-12,
+        rounding); the vector ARPACK returns depends on its starting vector, and two hosted runs
+        returned vectors that differ by up to 1.0 in one entry.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in

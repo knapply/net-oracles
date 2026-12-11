@@ -1123,6 +1123,12 @@ ergm_terms_stats_directed:
   oracles:
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term but hamming(dbin),
+        the 94th, for which one run wrote 6409 and the other NaN (measured); the value of that term is
+        not reproducible, and the entry holds all terms of the network in one file, so the network is
+        declared undefined for it.
 
 ergm_terms_change_sums_directed:
   params:
