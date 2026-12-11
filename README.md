@@ -179,7 +179,9 @@ rows, one more on the first sized row the run passed)
 and holds the plan to the candidate's `expect/rows.toml`, the plan of the pinned
 pack (rewritten when the pin moves). The working tree's plan is held to the
 pinned one by `--tree-plan`: a manifest change may add rows, which join
-`rows.toml` at the next pin bump, but may not drop one. What the gate is held
+`rows.toml` at the next pin bump, but may not drop one. The pin moves at each
+reference pack release; rows added since the pin are judged by the gate only
+after that move, and the gate job's summary lists them per fixture until then. What the gate is held
 to (`pin.toml`, `entries.toml`, `overlay.yaml`, `expect/`) is read from a protected copy,
 `--base BASE` (the merge base's copy of the candidate directory); the gate fails,
 naming each file, when the candidate's own copies differ. A change to them goes

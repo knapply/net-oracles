@@ -162,7 +162,9 @@ jobs:
       # expect/rows.toml binds the plan the gate runs, the pinned pack's; the working tree may add
       # rows to it (they join rows.toml at the next pin bump, with --write-expect on the new pack) but
       # may not drop one: a lost entry, oracle or fixture fails at the change that makes it. The check
-      # is proved live on a planted tree, harness/ with one oracle of degree_all dropped.
+      # is proved live on a planted tree, harness/ with one oracle of degree_all dropped. The pin moves
+      # at each reference pack release; rows the tree adds are judged only after that move, and this
+      # step prints them per fixture into the job summary until then.
       - name: The tree keeps every row of the pinned plan
         env:
           TAG: ${{ steps.pin.outputs.tag }}

@@ -1936,7 +1936,8 @@ def main(argv=None):
             print(f"INFRA verify: {e}")
             return 2
         problems, added = tree_plan_problems(plan_ids(held.spec["rows"]), plan_ids(tree.spec["rows"]))
-        print(f"pinned plan {len(held.spec['rows'])} rows, tree plan {len(tree.spec['rows'])} rows")
+        print(f"pinned plan {len(held.spec['rows'])} rows, tree plan {len(tree.spec['rows'])} rows; "
+              f"the tree adds {sum(added.values())} rows on {len(added)} fixtures, judged only after the pin moves")
         for g, n in added.items():
             print(f"added {g}: {n} rows (they join expect/rows.toml at the next pin bump)")
         for p in problems:
