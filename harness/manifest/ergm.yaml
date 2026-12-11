@@ -1121,6 +1121,15 @@ ergm_terms_stats_directed:
     Oracle-only: the candidate has none of these terms yet; the definition
     oracle arrives with each candidate term.
   oracles:
+    definition:
+      call: "each term counted from its published definition (ergm_definition_oracle.py)"
+      undefined_on: [pair]
+      undefined_reason: >-
+        Three terms of the list need three nodes: sender(nodes = 1:3) and
+        receiver(nodes = 1:3) name a third node, and a directed 3-cycle needs
+        three. On pair ergm returns 0 for the missing node, no statistic for
+        cycle(3), NaN for attrcov and 3 for hamming(dbin), where one ordered
+        pair of the two differs from dbin.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
 
@@ -1135,6 +1144,23 @@ ergm_terms_change_sums_directed:
     Oracle-only, as the statistics entry of this family;
     the sums are the pooled change statistics MPLE regresses on.
   oracles:
+    definition:
+      call: >-
+        sum over ordered pairs of g(x with the tie) - g(x without it), each
+        side counted from the term's definition (ergm_definition_oracle.py)
+      only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      undefined_reason: >-
+        Counted only on the directed fixtures of at most 20 nodes: each
+        ordered pair needs two counts of all 96 terms (about 9 s on 20
+        nodes, growing as n^5 for the triad census).
+      differs_on: [multi_loops_dir]
+      reason: >-
+        Every term agrees except Symmetrize(~triangle, rule = "weak"): ergm
+        gives 332, the definition 382 (toggling i -> j changes the weak
+        symmetrization only when j -> i is absent; summed over the 141 empty
+        pairs twice and the 45 one-tie pairs once, the shared partners give
+        2 x 172 + 38). The fixture has loops and parallel ties, which the
+        network object drops; the cause in ergm is not established.
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
@@ -1204,6 +1230,12 @@ ergm_terms_stats_bipartite:
     Oracle-only: the candidate has none of these terms yet; the definition
     oracle arrives with each candidate term.
   oracles:
+    definition:
+      call: "each term counted from its published definition (ergm_definition_oracle.py)"
+      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        Bipartite terms need the two modes; only the fixtures with a `type`
+        array have them.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (bipartite)"
       only_on: [davis_twomode, twomode_random, twomode_weighted]
@@ -1223,6 +1255,12 @@ ergm_terms_change_sums_bipartite:
     Oracle-only, as the statistics entry of this family;
     the sums are the pooled change statistics MPLE regresses on.
   oracles:
+    definition:
+      call: "sum over first-mode by second-mode pairs of g(x with the tie) - g(x without it), each counted from the term's definition (ergm_definition_oracle.py)"
+      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        Bipartite terms need the two modes; only the fixtures with a `type`
+        array have them.
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");

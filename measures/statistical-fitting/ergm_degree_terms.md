@@ -90,6 +90,10 @@ Measure id: `cat_degcrossprod`. Original family: Graph theory and combinatorics.
 
 - <a id="why-cat_degcrossprod-ergm"></a>**[ergm (statnet)](../../tools/ergm.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. ergm (statnet) 4.12.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (network, ergm and tergm exported functions and help titles; ergm term list from search.ergmTerms()); API names: degcrossprod.
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f092">F092</a></td><td>ergm (statnet)</td><td>convention</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr></tbody></table></div>
+
 **Tools cited:** [hunter2008ergm](../../references.html#hunter2008ergm)
 
 ## Degrange {#cat_degrange}

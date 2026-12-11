@@ -1346,5 +1346,19 @@
   "expected": "0.4: (|S| + sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5, since no other node is reachable",
   "evidence": "The definition oracle and the formula give 0.4; the tool was used as a black box and the cause is unknown.",
   "references": []
+ },
+ {
+  "id": "F092",
+  "tool": "ergm",
+  "version": "4.12.0",
+  "measure": "cat_degcrossprod",
+  "kind": "convention",
+  "status": "observed",
+  "title": "degcrossprod is half the mean over ties of the product of the end degrees",
+  "reproduction": null,
+  "observed": "summary(nw ~ degcrossprod) is 12.5 on the complete graph on six nodes, where every tie joins two nodes of degree 5; 0 on one node with no ties",
+  "expected": "25, the mean over ties of d(i) d(j); undefined (0/0) without ties",
+  "evidence": "Measured on the 18 undirected fixtures with ties: ergm's value equals exactly half the mean over ties of d(i) d(j) on every one (ratio 0.5 within 3e-16), counted directly from the fixture's ties. Whether the half is the documented definition was not checked; the tool was used as a black box.",
+  "references": []
  }
 ]
