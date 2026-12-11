@@ -305,6 +305,8 @@ hierarchy:
   oracles:
     definition:
       call: "Coleman-Theil index of Burt's c_ij = (p_ij + sum_q p_iq p_qj)^2 over contacts, exact before the logarithms; NaN for < 2 contacts"
+    networkx:
+      call: "Coleman-Theil index of nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped); NaN for < 2 contacts"
 hierarchy_weighted:
   params: {fn: hierarchy, weighted: true}
   applies_to: any
@@ -313,6 +315,8 @@ hierarchy_weighted:
   oracles:
     definition:
       call: "as hierarchy with z_ij = a_ij + a_ji from total edge weights"
+    networkx:
+      call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
 
 # ---- Eigenvector centralization ----------------------------------------------
 

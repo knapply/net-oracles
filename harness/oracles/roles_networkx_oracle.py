@@ -17,6 +17,11 @@ proximity prestige, edge betweenness, and information centrality
   by the number of nodes (NetworkX returns Stephenson and Zelen's I_i / n);
   NetworkX refuses disconnected graphs, which are listed as undefined in the
   manifest.
+- Hierarchy takes Burt's dyadic constraint c_ij from `local_constraint()`
+  on the simple graph with total tie weights (loops dropped; NetworkX's
+  mutual weights a_ij + a_ji), and gives the Coleman-Theil index of the
+  c_ij over the contacts j of i, sum_j r_j ln r_j / (N ln N) with
+  r_j = c_ij N / sum_k c_ik; NaN for fewer than 2 contacts.
 
 Undefined values are written as empty lines.
 
@@ -136,8 +141,35 @@ def information_centrality(fx, e):
     return [c[v] * fx.n for v in range(fx.n)]
 
 
+def hierarchy(fx, e):
+    weighted = e.get("weighted", False)
+    g = nx.DiGraph() if fx.directed else nx.Graph()
+    g.add_nodes_from(range(fx.n))
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a == b:
+            continue
+        w = fx.weights[i] if weighted else 1.0
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w
+        else:
+            g.add_edge(a, b, weight=w)
+    out = []
+    for i in range(fx.n):
+        contacts = sorted(set(nx.all_neighbors(g, i)))
+        nn = len(contacts)
+        if nn < 2:
+            out.append(math.nan)
+            continue
+        c = [nx.local_constraint(g, i, j, weight="weight") for j in contacts]
+        total = sum(c)
+        out.append(sum(x * nn / total * math.log(x * nn / total) for x in c) / (nn * math.log(nn)))
+    return out
+
+
 def compute(fx, e):
     fn = e["fn"]
+    if fn == "hierarchy":
+        return hierarchy(fx, e)
     if fn == "reach":
         return reach(fx, e)
     if fn == "closeness":
