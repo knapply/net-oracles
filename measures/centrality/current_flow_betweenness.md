@@ -84,7 +84,7 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f093">F093</a></td><td>NetworkX</td><td>defect</td><td>current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f095">F095</a></td><td>NetworkX</td><td>defect</td><td>current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values</td></tr></tbody></table></div>
 
 **References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
 

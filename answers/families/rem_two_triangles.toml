@@ -1,0 +1,256 @@
+# Known answers: relational event statistics on the event stream of two disjoint triangles,
+# counted by hand event by event.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "rem_two_triangles"
+title = "Relational event statistics on the stream of two triangles"
+area = "rem"
+measure = "closure statistics with the product rule (transitive, cyclic, shared outgoing and incoming partners; transitive with decay) and recency of the reciprocal dyad"
+covers = ["directed events on an undirected graph (some occurrences reversed)", "repeated dyads",
+          "the product rule for two-paths", "decay weights with the factor ln 2 / T",
+          "the current event left out of its own history", "an isolate in the risk set"]
+source = """Definitions: Butts (2008), A relational event framework for social action, Sociological
+Methodology 38 (`butts2008relational`); Brandes, Lerner and Snijders (2009), Networks evolving step
+by step: statistical analysis of dyadic event data (`brandes2009networks`), for the decay weight
+w = exp(-(t - t_e) ln 2 / T) ln 2 / T. The product rule (a two-path counts x(s, h) x(h, r)) and the
+recency 1 / (1 + t - t_last) follow harness/manifest/rem.yaml. No published table gives these
+values for this stream, which is the harness's own (harness/derived/rem.py), so the values are
+counted here by hand."""
+method = """The graph is harness/fixtures/two_triangles_isolate: undirected edges 0-1, 1-2, 2-0 (e = 0, 1, 2)
+and 3-4, 4-5, 5-3 (e = 3, 4, 5), node 6 isolated, n = 7, so the risk set is the 42 ordered pairs
+of distinct actors. harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 = 1 + e mod 3
+times; occurrence j runs from the first endpoint to the second unless (5 e + 3 j) mod 4 = 3, and
+occurrences are ordered by the key ((131 e + 71 j + 17) * 2654435761) mod 2^32:
+
+    (e, j)  key          reversed  event
+    (5, 2)  342159566    yes       3 -> 5   time 1
+    (2, 2)  825958421    no        2 -> 0   time 2
+    (5, 1)  855781559    no        5 -> 3   time 3
+    (4, 1)  1017047844   yes       5 -> 4   time 4
+    (2, 1)  1339580414   no        2 -> 0   time 5
+    (5, 0)  1369403552   no        5 -> 3   time 6
+    (1, 1)  1500846699   no        1 -> 2   time 7
+    (4, 0)  1530669837   no        4 -> 5   time 8
+    (3, 0)  1691936122   yes       4 -> 3   time 9
+    (2, 0)  1853202407   no        2 -> 0   time 10
+    (1, 0)  2014468692   no        1 -> 2   time 11
+    (0, 0)  2175734977   no        0 -> 1   time 12
+
+At the event at time t the history is every event before t (the event itself is not in it);
+x(i, j) is the number of past events i -> j (weighted by decay where stated). Each event writes
+one line: the statistic of its own dyad, the sum of the statistic over the 42 dyads, and the sum
+of its squares. Event 1 has an empty history, so every statistic is 0 there."""
+verified_by = ["counted by hand from the event table; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "rem_transitive_product"
+derivation = """Transitive closure with the product rule: T(s, r) = sum over h of x(s, h) x(h, r).
+Two-paths exist only inside a triangle, through its third node, and of the arcs that ever carry an
+event only five two-paths can form: T(3, 4) = x35 x54, T(5, 3) = x54 x43, T(4, 3) = x45 x53,
+T(4, 5) = x43 x35 and T(1, 0) = x12 x20 (x01 is zero until after the last event). From the event
+table: event 5 (t = 5): x35 = x54 = 1, T(3, 4) = 1: (0, 1, 1); events 6 and 7 likewise (x53 and x20
+grow, but x43 = x45 = x12 = 0); event 8: x12 = 1, x20 = 2, T(1, 0) = 2: sum 1 + 2 = 3, squares 1 + 4
+= 5, own T(4, 5) = 0; event 9 (4 -> 3): x45 = 1, x53 = 2, T(4, 3) = 2: sum 5, squares 9, own 2;
+event 10: x43 = 1, so T(5, 3) = 1 and T(4, 5) = 1: sum 7, squares 1 + 1 + 4 + 1 + 4 = 11; event 11:
+x20 = 3, T(1, 0) = 3: sum 8, squares 16; event 12 (0 -> 1): x12 = 2, T(1, 0) = 6: sum 1 + 1 + 2 + 1
++ 6 = 11, squares 1 + 1 + 4 + 1 + 36 = 43, own T(0, 1) = 0."""
+value = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 1, 1],
+    [0, 1, 1],
+    [0, 1, 1],
+    [0, 3, 5],
+    [2, 5, 9],
+    [0, 7, 11],
+    [0, 8, 16],
+    [0, 11, 43],
+]
+[[case.plant]]
+why = "the minimum rule (rem_transitive): event 12 then has T(1, 0) = min(2, 3) = 2"
+at = 11
+value = [0, 6, 8]
+[[case.plant]]
+why = "the binary rule (rem_transitive_binary): event 9 has T(4, 3) = 1"
+at = 8
+value = [1, 3, 3]
+[[case.plant]]
+why = "the current event counted in its own history (event 9 sees x43 = 1: T(4, 5) = 1 and T(5, 3) = 1 already)"
+at = 8
+value = [2, 7, 11]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "rem_cyclic_product"
+derivation = """Cyclic closure with the product rule: C(s, r) = sum over h of x(r, h) x(h, s) =
+T(r, s), the transitive statistic of the reversed dyad, so the sums and squares over the risk set
+are those of rem_transitive_product and only the own values change: event 9 (4 -> 3) takes
+T(3, 4) = x35 x54 = 1, event 12 (0 -> 1) takes T(1, 0) = x12 x20 = 2 x 3 = 6; every other event's
+reversed dyad has no two-path (T(0, 2), T(3, 5), T(2, 1), T(5, 4) are zero)."""
+value = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 1, 1],
+    [0, 1, 1],
+    [0, 1, 1],
+    [0, 3, 5],
+    [1, 5, 9],
+    [0, 7, 11],
+    [0, 8, 16],
+    [6, 11, 43],
+]
+[[case.plant]]
+why = "the minimum rule (rem_cyclic): event 12 takes min(2, 3) = 2"
+at = 11
+value = [2, 6, 8]
+[[case.plant]]
+why = "the transitive statistic of the event's own dyad (no reversal): event 12 takes T(0, 1) = 0"
+at = 11
+value = [0, 11, 43]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "rem_shared_out_product"
+derivation = """Shared senders' targets (outgoing shared partners) with the product rule: SO(s, r) =
+sum over h of x(s, h) x(r, h). Two actors send to a common target only in the second triangle: 3
+and 4 to 5 (SO(3, 4) = SO(4, 3) = x35 x45), 5 and 4 to 3 (SO(5, 4) = SO(4, 5) = x53 x43); in the
+first triangle every node has one target, a different one. x45 first counts at event 9 and x43 at
+event 10, so events 1 to 8 are zero; event 9 (4 -> 3): x35 = x45 = 1, SO(3, 4) = SO(4, 3) = 1: own 1,
+sum 2, squares 2; events 10 to 12: also x53 = 2, x43 = 1, SO(5, 4) = SO(4, 5) = 2: sum 1 + 1 + 2 + 2 =
+6, squares 1 + 1 + 4 + 4 = 10; their dyads (2, 0), (1, 2), (0, 1) share no target."""
+value = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [1, 2, 2],
+    [0, 6, 10],
+    [0, 6, 10],
+    [0, 6, 10],
+]
+[[case.plant]]
+why = "the minimum rule (rem_shared_out): SO(5, 4) = min(2, 1) = 1, sum 4, squares 4"
+at = 9
+value = [0, 4, 4]
+[[case.plant]]
+why = "shared incoming partners (rem_shared_in_product) given instead: event 9 then reads SI(4, 3) = x53 x54 = 2, sum 4, squares 8"
+at = 8
+value = [2, 4, 8]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "rem_shared_in_product"
+derivation = """Shared incoming partners with the product rule: SI(s, r) = sum over h of x(h, s)
+x(h, r). Only the second triangle has a sender with two targets: 5 sends to 3 and 4 (SI(3, 4) =
+SI(4, 3) = x53 x54), 4 sends to 5 and 3 (SI(5, 3) = SI(3, 5) = x45 x43). Event 5: x53 = x54 = 1: two
+dyads of value 1, sum 2, squares 2; event 6: own (5, 3) has x45 x43 = 0; event 7: x53 = 2, two
+dyads of 2: sum 4, squares 8; event 8 likewise; event 9 (4 -> 3): own SI(4, 3) = 2; events 10 to 12:
+x45 = x43 = 1 adds two dyads of 1: sum 6, squares 10."""
+value = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 2, 2],
+    [0, 2, 2],
+    [0, 4, 8],
+    [0, 4, 8],
+    [2, 4, 8],
+    [0, 6, 10],
+    [0, 6, 10],
+    [0, 6, 10],
+]
+[[case.plant]]
+why = "the minimum rule (rem_shared_in): event 7 has SI(3, 4) = min(2, 1) = 1"
+at = 6
+value = [0, 2, 2]
+[[case.plant]]
+why = "sum of squares taken as the square of the sum"
+at = 6
+value = [0, 4, 16]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "rem_transitive_product_decay"
+derivation = """Transitive closure with the product rule and decay (half-life 5): each past event
+of an arc counts with weight w = L 2^(-(t - t_e)/5), L = ln(2)/5, at the current event's time t, so
+a two-path whose arcs carry events at t1 and t2 counts L^2 2^((t1 + t2 - 2 t)/5). The two-paths are
+those of rem_transitive_product; the arcs' event times: x35 {1}, x54 {4}, x53 {3, 6}, x45 {8},
+x43 {9}, x12 {7, 11}, x20 {2, 5, 10}. So T(3, 4) has t1 + t2 = 5 (from t = 5), T(4, 3) 11 and 14
+(from t = 9), T(5, 3) 13 and T(4, 5) 10 (from t = 10), T(1, 0) 9 and 12 (from t = 8), 17 (from
+t = 11), 13, 16, 21 (at t = 12). Each line: the own dyad's value (only event 9, 4 -> 3, has one:
+T(4, 3)), the sum of every dyad's value, and the sum of their squares, each dyad's value being the
+sum of its two-paths' terms (written with the exponent t1 + t2 - 2 t)."""
+value = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, "(ln(2)/5)**2 * (2**(-5/5))", "(ln(2)/5)**2**2 * ((2**(-5/5))**2)"],
+    [0, "(ln(2)/5)**2 * (2**(-7/5))", "(ln(2)/5)**2**2 * ((2**(-7/5))**2)"],
+    [0, "(ln(2)/5)**2 * (2**(-9/5))", "(ln(2)/5)**2**2 * ((2**(-9/5))**2)"],
+    [0, "(ln(2)/5)**2 * (2**(-11/5) + 2**(-7/5) + 2**(-4/5))", "(ln(2)/5)**2**2 * ((2**(-11/5))**2 + (2**(-7/5) + 2**(-4/5))**2)"],
+    ["(ln(2)/5)**2 * (2**(-7/5) + 2**(-4/5))", "(ln(2)/5)**2 * (2**(-13/5) + 2**(-9/5) + 2**(-6/5) + 2**(-7/5) + 2**(-4/5))", "(ln(2)/5)**2**2 * ((2**(-13/5))**2 + (2**(-9/5) + 2**(-6/5))**2 + (2**(-7/5) + 2**(-4/5))**2)"],
+    [0, "(ln(2)/5)**2 * (2**(-15/5) + 2**(-7/5) + 2**(-9/5) + 2**(-6/5) + 2**(-10/5) + 2**(-11/5) + 2**(-8/5))", "(ln(2)/5)**2**2 * ((2**(-15/5))**2 + (2**(-7/5))**2 + (2**(-9/5) + 2**(-6/5))**2 + (2**(-10/5))**2 + (2**(-11/5) + 2**(-8/5))**2)"],
+    [0, "(ln(2)/5)**2 * (2**(-17/5) + 2**(-9/5) + 2**(-11/5) + 2**(-8/5) + 2**(-12/5) + 2**(-13/5) + 2**(-10/5) + 2**(-5/5))", "(ln(2)/5)**2**2 * ((2**(-17/5))**2 + (2**(-9/5))**2 + (2**(-11/5) + 2**(-8/5))**2 + (2**(-12/5))**2 + (2**(-13/5) + 2**(-10/5) + 2**(-5/5))**2)"],
+    [0, "(ln(2)/5)**2 * (2**(-19/5) + 2**(-11/5) + 2**(-13/5) + 2**(-10/5) + 2**(-14/5) + 2**(-15/5) + 2**(-12/5) + 2**(-7/5) + 2**(-11/5) + 2**(-8/5) + 2**(-3/5))", "(ln(2)/5)**2**2 * ((2**(-19/5))**2 + (2**(-11/5))**2 + (2**(-13/5) + 2**(-10/5))**2 + (2**(-14/5))**2 + (2**(-15/5) + 2**(-12/5) + 2**(-7/5) + 2**(-11/5) + 2**(-8/5) + 2**(-3/5))**2)"],
+]
+[[case.plant]]
+why = "the weights without the factor L = ln(2)/5 (remstats' decay): event 9's own value 2^(-7/5) + 2^(-4/5)"
+at = 8
+value = ["2**(-7/5) + 2**(-4/5)", "(ln(2)/5)**2 * (2**(-13/5) + 2**(-9/5) + 2**(-6/5) + 2**(-7/5) + 2**(-4/5)) / (ln(2)/5)**2", "(ln(2)/5)**2**2 * ((2**(-13/5))**2 + (2**(-9/5) + 2**(-6/5))**2 + (2**(-7/5) + 2**(-4/5))**2) / (ln(2)/5)**2**2"]
+[[case.plant]]
+why = "the minimum rule with decay (rem_transitive_decay) at event 5: min(L 2^(-4/5), L 2^(-1/5)) = L 2^(-4/5)"
+at = 4
+value = [0, "ln(2)/5 * 2**(-4/5)", "(ln(2)/5 * 2**(-4/5))**2"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "rem_recency_reciprocal"
+derivation = """Recency of the reciprocal dyad: R(s, r) = 1 / (1 + t - t_last(r -> s)) when r has
+sent to s before t, else 0. Over the risk set every arc with a past event contributes once
+(as the reciprocal of its reverse dyad), so the sum and squares are over the arcs already used,
+with their last times: x35 1; x20 2, then 5, then 10; x53 3, then 6; x54 4; x12 7, then 11; x45 8;
+x43 9. At event t the arcs used before t give the terms 1 / (1 + t - last), listed in the order
+35, 20, 53, 54, 12, 45, 43. Own values: event 3 (5 -> 3) reads 3 -> 5 at 1: 1/3; event 6 (5 -> 3)
+reads it again: 1/6; event 8 (4 -> 5) reads 5 -> 4 at 4: 1/5; every other event's reverse arc has
+no past event."""
+value = [
+    [0, 0, 0],
+    [0, "1/2", "1/4"],
+    ["1/3", "1/3 + 1/2", "1/9 + 1/4"],
+    [0, "1/4 + 1/3 + 1/2", "1/16 + 1/9 + 1/4"],
+    [0, "1/5 + 1/4 + 1/3 + 1/2", "1/25 + 1/16 + 1/9 + 1/4"],
+    ["1/6", "1/6 + 1/2 + 1/4 + 1/3", "1/36 + 1/4 + 1/16 + 1/9"],
+    [0, "1/7 + 1/3 + 1/2 + 1/4", "1/49 + 1/9 + 1/4 + 1/16"],
+    ["1/5", "1/8 + 1/4 + 1/3 + 1/5 + 1/2", "1/64 + 1/16 + 1/9 + 1/25 + 1/4"],
+    [0, "1/9 + 1/5 + 1/4 + 1/6 + 1/3 + 1/2", "1/81 + 1/25 + 1/16 + 1/36 + 1/9 + 1/4"],
+    [0, "1/10 + 1/6 + 1/5 + 1/7 + 1/4 + 1/3 + 1/2", "1/100 + 1/36 + 1/25 + 1/49 + 1/16 + 1/9 + 1/4"],
+    [0, "1/11 + 1/2 + 1/6 + 1/8 + 1/5 + 1/4 + 1/3", "1/121 + 1/4 + 1/36 + 1/64 + 1/25 + 1/16 + 1/9"],
+    [0, "1/12 + 1/3 + 1/7 + 1/9 + 1/2 + 1/5 + 1/4", "1/144 + 1/9 + 1/49 + 1/81 + 1/4 + 1/25 + 1/16"],
+]
+[[case.plant]]
+why = "the recency of the event's own dyad (rem_recency_dyad): event 6 reads 5 -> 3 at 3, 1/4"
+at = 5
+value = ["1/4", "1/6 + 1/2 + 1/4 + 1/3", "1/36 + 1/4 + 1/16 + 1/9"]
+[[case.plant]]
+why = "recency as 1 / (t - t_last) without the 1: event 2 sums to 1"
+at = 1
+value = [0, 1, 1]

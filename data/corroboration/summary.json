@@ -2,32 +2,32 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 308,
+  "uncorroborated_entries": 259,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7724
+  "uncorroborated_rows": 7029
  },
  "pin": {
-  "uncorroborated_entries": 308,
+  "uncorroborated_entries": 259,
   "no_reference_entries": 38,
-  "uncorroborated_rows": 7724
+  "uncorroborated_rows": 7029
  },
  "entries": {
-  "corroborated": 814,
+  "corroborated": 867,
   "no-reference": 38,
-  "partial": 336,
-  "uncorroborated": 308
+  "partial": 332,
+  "uncorroborated": 259
  },
  "rows": {
-  "corroborated": 21010,
-  "single": 7445,
-  "split": 279,
+  "corroborated": 21705,
+  "single": 6708,
+  "split": 321,
   "unchecked": 4328
  },
  "vectors": {
-  "value": 59066,
-  "uncorroborated": 7852,
+  "value": 59674,
+  "uncorroborated": 7157,
   "uncorroborated_by_oracle": {
-   "definition": 4666,
+   "definition": 3971,
    "networkx": 2869,
    "ergm": 106,
    "igraph": 85,
@@ -257,8 +257,8 @@
    "uncorroborated": 4
   },
   "rem": {
-   "partial": 35,
-   "uncorroborated": 16
+   "corroborated": 37,
+   "partial": 14
   },
   "resilience": {
    "corroborated": 9,
@@ -310,9 +310,8 @@
    "partial": 2
   },
   "temporal": {
-   "corroborated": 2,
-   "partial": 7,
-   "uncorroborated": 33
+   "corroborated": 18,
+   "partial": 24
   },
   "topography": {
    "corroborated": 35,
@@ -350,7 +349,7 @@
   }
  },
  "lanes": {
-  "N11a": 91,
+  "N11a": 38,
   "N11b": 145,
   "N11c": 191,
   "N11d": 255
@@ -387,12 +386,51 @@
    "signed_by": []
   },
   {
+   "id": "rem_single_event",
+   "measure": "every relational event statistic of harness/manifest/rem.yaml (counts, closure under the minimum, binary and product rules, recency, window and decay memory, event types, simultaneous events) at the first event of a stream",
+   "cases": 41,
+   "path": "answers/families/rem_single_event.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "rem_two_triangles",
+   "measure": "closure statistics with the product rule (transitive, cyclic, shared outgoing and incoming partners; transitive with decay) and recency of the reciprocal dyad",
+   "cases": 6,
+   "path": "answers/families/rem_two_triangles.toml",
+   "graphs": [
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "counted by hand from the event table; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "temporal_contacts",
-   "measure": "earliest arrival, latest departure, fastest and shortest time-respecting paths; temporal reach",
-   "cases": 7,
+   "measure": "earliest arrival, latest departure, fastest and shortest time-respecting paths under the default, strict, bounded-wait, windowed and fixed or duration traversal rules; temporal reach; Pan and Saramaki average temporal distance and closeness; active contacts, sliding and tumbling windows, aggregation; burstiness, memory and inter-event times",
+   "cases": 40,
    "path": "answers/families/temporal_contacts.toml",
    "graphs": [
     "cycle7_dir"
+   ],
+   "verified_by": [
+    "worked by hand from the contact table; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "temporal_star",
+   "measure": "earliest arrival, latest departure, fastest and shortest paths under strict, bounded-wait, windowed and duration traversal rules; reach; Pan and Saramaki average temporal distance and closeness; aggregation; burstiness, memory and inter-event times",
+   "cases": 24,
+   "path": "answers/families/temporal_star.toml",
+   "graphs": [
+    "star8"
    ],
    "verified_by": [
     "worked by hand from the contact table; compared with the definition oracle's goldens"
@@ -431,6 +469,105 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_active",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 36,
+   "of": 36
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_active",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 36,
+   "of": 36
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 51,
+   "of": 51
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 37,
+   "of": 37
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival",
    "against": "definition",
    "outcome": "agree",
@@ -440,7 +577,106 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_delay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_delay",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_in",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_instantaneous_traversal1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_instantaneous_traversal1",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_window",
    "against": "definition",
    "outcome": "agree",
    "positions": 49,
@@ -458,6 +694,60 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_fastest",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_in",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_latest_departure",
    "against": "definition",
    "outcome": "agree",
@@ -467,7 +757,115 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_out",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_instantaneous",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_instantaneous",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_reach_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out_max_wait",
    "against": "definition",
    "outcome": "agree",
    "positions": 7,
@@ -485,11 +883,461 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_reachability_ratio",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_shortest",
    "against": "definition",
    "outcome": "agree",
    "positions": 49,
    "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_sliding",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 27,
+   "of": 27
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_sliding",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 27,
+   "of": 27
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_tumbling",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 14,
+   "of": 14
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_tumbling",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 14,
+   "of": 14
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "map_equation_partitions",
@@ -510,6 +1358,231 @@
    "of": 1
   },
   {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 51,
+   "of": 51
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 37,
+   "of": 37
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 34,
+   "of": 34
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "two_triangles_isolate",
    "entry": "map_equation",
@@ -517,6 +1590,60 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
   }
  ],
  "plants": [
@@ -671,6 +1798,330 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_active",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_active",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a contact counted active at its end time (t = 1: c1 [0, 1) also)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_active",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "instantaneous contacts never active (t = 0: c5 [0, 0] left out)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an instantaneous contact given duration 1 (c0)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "durations not clipped (c4 counted for 3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "first start and last end clipped to the window (c4: 3 and 4)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the fastest duration alone (no waiting for the first departure)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the latency from the window start only (start at 0: origin 0 to 1 waits until 3, distance 3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B of a single inter-event time taken as -1 (sigma = 0)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the contacts a node receives counted as well (mode all)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs in node order instead of order of first contact (6 -> 0 first)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "divided by the number of reachable nodes instead of n - 1 (origin 0: 2/3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the reciprocal of the mean distance to the reached nodes times their share, instead of the mean of reciprocals (origin 1: 1/3 * 4/6 = 2/9)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the default window [0, 3] kept instead of the given one (origin 0: 1/9)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the default rule's window and walks (the temporal_closeness value of origin 0)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival",
    "against": "definition",
    "plant": "ulp",
@@ -714,6 +2165,38 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_delay",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_delay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the traversal-zero answer, as a tool that ignores the traversal time gives"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_delay",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "arrival at the contact's end plus 1 (c3 ends at 4: 4 reached at 5 from origin 3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "plant": "ulp",
@@ -731,6 +2214,122 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the traversal-zero answer, as a tool that ignores the traversal option gives"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the matrix transposed (row = destination), as a tool returning in-sweeps by destination gives"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_instantaneous_traversal1",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_instantaneous_traversal1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the traversal-zero answer"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the bound applied strictly (wait < 2): the wait of 2 at node 0 is refused, so 1 is lost from origins 5 and 6"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the origin's own contact time written on the diagonal instead of the window start (origin 1: c1 at 0 is also the window start, so origin 2 is used: 1)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window start ignored for the first contact: origin 1 reaches 2 at 0 by c1"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal written as 0 (the contact sequence's first start) instead of the window start 1"
   },
   {
    "family": "temporal_contacts",
@@ -756,6 +2355,90 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "traversal zero kept (arrival at the start): 2 -> 4 would take 2 - 1 = 1"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arrival time given for the duration (origin 6 to 1: arrival 3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the upper bound applied strictly (wait < 2): 1 lost from origin 6"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the gap measured from an end time to the next start (node 3: c2 ends at 1, so still 1; node 4: c3 ends at 4, after c4's start, -1)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_latest_departure",
    "against": "definition",
    "plant": "ulp",
@@ -777,6 +2460,143 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the non-strict walk kept (c2 joined at c1's end 1): origin 1 reaches 3 and 4, departing at 0"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window end with traversal zero (3, the last start) on the diagonal"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the wait bound ignored: 1 reached from 5 departing at 0"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_out",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the latest arrival instead of the latest departure (origin 1 to 5: arrival 3)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the out-reach (set of influence) given for the in-reach"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "non-strict waits (c2 joined at c1's end): 3 and 4 also reached from 1"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_instantaneous",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_instantaneous",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node counted in its own source set"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_reach_out",
    "against": "definition",
    "plant": "ulp",
@@ -794,6 +2614,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the origin counted in its own reach set"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the wait bound ignored"
   },
   {
    "family": "temporal_contacts",
@@ -857,6 +2698,1568 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the static shortest path, which ignores time (origin 5 to 2: three arcs 5->6->0->1 then 1->2, so 4, where the temporal walk cannot reach 2)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the static shortest path (origin 5 to 2: 5 -> 6 -> 0 -> 1 -> 2, 4 arcs)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the wait bound ignored: 1 reached from 5 in 3 hops"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the origin counted as one hop on the diagonal"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window start ignored: origin 2 reaches 3 in one hop by c2 at 1"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_sliding",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_sliding",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a contact counted when it ends at the window's start ([4, 7): c3 [2, 4) also)"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_sliding",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "windows only while they fit before the last end (no [5, 8), [6, 9))"
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_tumbling",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_windows_tumbling",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "windows closed on the right ([a, a + 2]): c3 starting at 2 also in [0, 2]"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_type1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_inertia_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_in_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_receiver_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_dyad_ties",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_receiver_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_recency_sender_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_ties",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_reciprocity_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the event counted in its own history (0 -> 1 already in the counts)"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_sender_out_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_binary_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_in_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_binary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_ties",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_type1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_single_event",
+   "fixture": "pair",
+   "entry": "rem_transitive_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
   },
   {
    "family": "map_equation_partitions",
@@ -932,6 +4335,636 @@
    "why": "module codebooks without the exit code word: p_i = 9/14, 3/14, 1/7 and the index term q H(Q) alone"
   },
   {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an undirected pair written once per direction (14 lines)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a contact ending at the window's start counted (0-2 [0, 1))"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the fastest duration alone"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B with the sample standard deviation (sum of squared deviations 3/2 over k - 1 = 5: sigma = sqrt(3/10))"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the hub's simultaneous events merged (times 0, 1, 2, 3: gaps 1, 1, 1, B = -1)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs in order of first start instead of first contact (0-2 and 0-6 at 0 first)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "divided by the number of nodes reached (the hub: 2/3 either way; leaf 1: 2/3)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the default window [0, 3] (tau = duration + 3/2; the hub: 2/3)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the default rule's value (the hub: 2/3)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "strict waits (s_l > e_k): leaf 2 no longer reaches 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the traversal-zero arrival (leaf 7 to 4 at 2)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "walks that revisit a node left out: from the hub at 0, leaf 1 at 3 is a wait of 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "waits of zero allowed (the default rule): simultaneous contacts chained, so leaf 2 reaches 6 at 0, 3 reaches 7 at 1, 1 reaches 5 at 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_strict",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the walk allowed to leave the hub before it arrived there (static reachability: leaf 1 reaches 2 at 0)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum wait ignored: leaf 3 reaches 7 at 1"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal written as 0"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "traversal zero kept (duration s_l - s_k): leaf 2 to 4 in 2"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a wait of 0 allowed (min_wait ignored): leaf 2 reaches 6 in 0"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "simultaneous events dropped (gaps 1, 1, 1)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window end of traversal zero (3) on the diagonal"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the latest arrival instead of the departure (leaf 2 to 7: 1)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "non-strict waits (a contact may start at the previous end): leaf 3 also reached from 2, leaf 7 from 2 and 3"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "walks that revisit a node left out (no return to the hub)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the static distance (every leaf reaches every leaf in 2)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "strict waits (simultaneous contacts not chained): leaf 2 does not reach 6"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the matrix transposed (row = destination)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the wait bound ignored (leaf 2 reaches 1 in 2 contacts)"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "walks that revisit a node left out: leaf 2 cannot climb past the leaves at 1, so 1 is unreached"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "waits of zero allowed: leaf 2 reaches 6 in two contacts at time 0"
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window start ignored (the hub reaches leaf 2 by its contact at 0)"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "two_triangles_isolate",
    "entry": "map_equation",
@@ -983,11 +5016,274 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the one-module codelength (the entropy of the visit rates), as if the partition were ignored"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_cyclic): event 12 takes min(2, 3) = 2"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the transitive statistic of the event's own dyad (no reversal): event 12 takes T(0, 1) = 0"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the recency of the event's own dyad (rem_recency_dyad): event 6 reads 5 -> 3 at 3, 1/4"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "recency as 1 / (t - t_last) without the 1: event 2 sums to 1"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_shared_in): event 7 has SI(3, 4) = min(2, 1) = 1"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "sum of squares taken as the square of the sum"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_shared_out): SO(5, 4) = min(2, 1) = 1, sum 4, squares 4"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "shared incoming partners (rem_shared_in_product) given instead: event 9 then reads SI(4, 3) = x53 x54 = 2, sum 4, squares 8"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule (rem_transitive): event 12 then has T(1, 0) = min(2, 3) = 2"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the binary rule (rem_transitive_binary): event 9 has T(4, 3) = 1"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the current event counted in its own history (event 9 sees x43 = 1: T(4, 5) = 1 and T(5, 3) = 1 already)"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the weights without the factor L = ln(2)/5 (remstats' decay): event 9's own value 2^(-7/5) + 2^(-4/5)"
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimum rule with decay (rem_transitive_decay) at event 5: min(L 2^(-4/5), L 2^(-1/5)) = L 2^(-4/5)"
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8524adda6e8a9835739b3386f78a6b55802a7ee7061c8ec7ef9d8721439454b0",
+   "sha256": "cdc60d5a9efd611a689af1795178bb693c57fe37483ed1255ef9e2fd3fee4409",
    "lines": 33062
   }
  }
