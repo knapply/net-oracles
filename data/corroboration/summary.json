@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 355,
+  "uncorroborated_entries": 323,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8702
+  "uncorroborated_rows": 8120
  },
  "pin": {
-  "uncorroborated_entries": 355,
+  "uncorroborated_entries": 323,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 8702
+  "uncorroborated_rows": 8120
  },
  "entries": {
-  "corroborated": 655,
+  "corroborated": 670,
   "no-reference": 39,
-  "partial": 447,
-  "uncorroborated": 355
+  "partial": 464,
+  "uncorroborated": 323
  },
  "rows": {
-  "corroborated": 20007,
-  "single": 7779,
-  "split": 923,
+  "corroborated": 20589,
+  "single": 7133,
+  "split": 987,
   "unchecked": 4353
  },
  "vectors": {
-  "value": 58939,
-  "uncorroborated": 9639,
+  "value": 59600,
+  "uncorroborated": 9121,
   "uncorroborated_by_oracle": {
-   "definition": 5801,
-   "networkx": 3181,
+   "definition": 5865,
+   "networkx": 2599,
    "igraph": 150,
    "sna": 149,
    "ergm": 106,
@@ -135,8 +135,7 @@
   },
   "cycles": {
    "corroborated": 1,
-   "partial": 8,
-   "uncorroborated": 4
+   "partial": 12
   },
   "descriptive": {
    "corroborated": 35,
@@ -243,9 +242,9 @@
    "partial": 2
   },
   "nx_shims": {
-   "corroborated": 21,
-   "partial": 18,
-   "uncorroborated": 21
+   "corroborated": 29,
+   "partial": 29,
+   "uncorroborated": 2
   },
   "orderings": {
    "corroborated": 2,
@@ -344,10 +343,9 @@
    "partial": 13
   },
   "trees": {
-   "corroborated": 10,
+   "corroborated": 17,
    "no-reference": 1,
-   "partial": 10,
-   "uncorroborated": 9
+   "partial": 12
   },
   "trees_random": {
    "no-reference": 1,
@@ -369,7 +367,7 @@
  "lanes": {
   "N11a": 91,
   "N11b": 146,
-  "N11c": 194,
+  "N11c": 179,
   "N11d": 410
  },
  "families": [
@@ -1004,7 +1002,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "3761bb1c4dd236d3ebda9548b23a82b53a3aae47cc04d40cfa89130c485bd30d",
+   "sha256": "65103db08e0f27d4bc23b27511e5bc01cbc0fdbb3a6d635702dd1803a79bb20b",
    "lines": 33062
   }
  }
