@@ -2,39 +2,39 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 376,
+  "uncorroborated_entries": 355,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9338
+  "uncorroborated_rows": 8702
  },
  "pin": {
-  "uncorroborated_entries": 376,
+  "uncorroborated_entries": 355,
   "no_reference_entries": 39,
-  "uncorroborated_rows": 9338
+  "uncorroborated_rows": 8702
  },
  "entries": {
-  "corroborated": 624,
+  "corroborated": 655,
   "no-reference": 39,
-  "partial": 457,
-  "uncorroborated": 376
+  "partial": 447,
+  "uncorroborated": 355
  },
  "rows": {
-  "corroborated": 19369,
-  "single": 8451,
-  "split": 887,
-  "unchecked": 4355
+  "corroborated": 20007,
+  "single": 7779,
+  "split": 923,
+  "unchecked": 4353
  },
  "vectors": {
-  "value": 58017,
-  "uncorroborated": 10238,
+  "value": 58939,
+  "uncorroborated": 9639,
   "uncorroborated_by_oracle": {
-   "definition": 6084,
-   "networkx": 3500,
+   "definition": 5801,
+   "networkx": 3181,
    "igraph": 150,
    "sna": 149,
    "ergm": 106,
    "remstats": 58,
    "scipy": 51,
-   "pyigraph": 27,
+   "pyigraph": 30,
    "rustworkx": 21,
    "gephi": 19,
    "nauty": 18,
@@ -105,9 +105,9 @@
    "uncorroborated": 9
   },
   "connectivity": {
-   "corroborated": 3,
-   "partial": 15,
-   "uncorroborated": 6
+   "corroborated": 13,
+   "partial": 6,
+   "uncorroborated": 5
   },
   "construct": {
    "corroborated": 20,
@@ -169,8 +169,9 @@
    "uncorroborated": 12
   },
   "flow": {
-   "partial": 9,
-   "uncorroborated": 3
+   "corroborated": 9,
+   "partial": 2,
+   "uncorroborated": 1
   },
   "generators_ext": {
    "corroborated": 18,
@@ -242,18 +243,17 @@
    "partial": 2
   },
   "nx_shims": {
-   "corroborated": 10,
-   "partial": 12,
-   "uncorroborated": 38
+   "corroborated": 21,
+   "partial": 18,
+   "uncorroborated": 21
   },
   "orderings": {
    "corroborated": 2,
    "uncorroborated": 3
   },
   "paths": {
-   "corroborated": 31,
-   "partial": 2,
-   "uncorroborated": 1
+   "corroborated": 32,
+   "partial": 2
   },
   "planarity": {
    "corroborated": 7,
@@ -369,7 +369,7 @@
  "lanes": {
   "N11a": 91,
   "N11b": 146,
-  "N11c": 225,
+  "N11c": 194,
   "N11d": 410
  },
  "families": [
@@ -1004,7 +1004,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e227ea86665039eb2db69b339d85b169097043375c20e41735a3d79aceefa165",
+   "sha256": "3761bb1c4dd236d3ebda9548b23a82b53a3aae47cc04d40cfa89130c485bd30d",
    "lines": 33062
   }
  }
