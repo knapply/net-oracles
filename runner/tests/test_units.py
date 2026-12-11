@@ -68,6 +68,26 @@ class Units(unittest.TestCase):
         scripts = [n for n in os.listdir(os.path.join(HARNESS, "oracles")) if n.endswith("_networkx_oracle.py")]
         self.assertEqual(sorted(p.name for p in files), sorted(scripts))
 
+    def test_every_oracle_script_is_a_unit(self):
+        self.assertEqual(_unit().not_units(), [])
+
+    def test_a_script_with_its_own_loop_is_refused(self):
+        """The plant: a copy of oracles/ where one unit ends in a loop of its own (the form of the
+        scripts before units) is reported, and `unit.py check` fails on it."""
+        from pathlib import Path
+        src = Path(HARNESS, "oracles")
+        with tempfile.TemporaryDirectory() as d:
+            for p in list(src.glob("*_oracle.py")) + list(src.glob("*.R")):
+                text = p.read_text()
+                if p.name == "paths_networkx_oracle.py":
+                    text = text.replace("sys.exit(unit.main(__name__))", "main()")
+                Path(d, p.name).write_text(text)
+            self.assertEqual(_unit().not_units(Path(d)), ["paths_networkx_oracle.py"])
+            r = subprocess.run([sys.executable, os.path.join(HARNESS, "unit.py"), "check", d],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("not a unit: paths_networkx_oracle.py", r.stdout)
+
     def test_protocol_writes_what_the_loop_writes(self):
         """The paths unit: its own loop (the script run directly) and the protocol driver write the
         same bytes, and those are the committed goldens (exact distances and counts)."""

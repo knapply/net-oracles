@@ -36,6 +36,7 @@ run_oracles.py, the sized driver and the fuzz lane run) and unit_adapter.py
 and written from like any candidate).
 
     python3 unit.py list               # every unit and its tool
+    python3 unit.py check              # fail when an oracle script is not a unit
     python3 unit.py candidate TOOL DIR # a candidate directory for a tracked tool
 """
 
@@ -165,10 +166,10 @@ def main(name: str) -> int:
 
 # ------------------------------------------------------------ discovery
 
-def unit_files() -> dict[str, list[Path]]:
+def unit_files(oracles_dir: Path = ORACLES_DIR) -> dict[str, list[Path]]:
     """{tool: [unit files]} of oracles/, read from the files' text (nothing is imported)."""
     out: dict[str, list[Path]] = {}
-    for p in sorted(ORACLES_DIR.glob("*_oracle.py")):
+    for p in sorted(oracles_dir.glob("*_oracle.py")):
         text = p.read_text()
         m = ORACLE_RE.search(text)
         if m and UNIT_RE.search(text):
@@ -181,16 +182,25 @@ R_SHARED = 'source(file.path(root, "unit.R"))'      # the shared loop, which has
 R_RUN_RE = re.compile(r"^\s*run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
 
 
-def r_unit_files() -> dict[str, list[Path]]:
+def r_unit_files(oracles_dir: Path = ORACLES_DIR) -> dict[str, list[Path]]:
     """{tool: [R scripts]} whose loop registers with runner/adapters/host.R (the hook line in
     run_oracle) and that call run_oracle("TOOL", ...) at the top level."""
     out: dict[str, list[Path]] = {}
-    for p in sorted(ORACLES_DIR.glob("*.R")):
+    for p in sorted(oracles_dir.glob("*.R")):
         text = p.read_text()
         if R_HOOK in text or R_SHARED in text:
             for tool in R_RUN_RE.findall(text):
                 out.setdefault(tool, []).append(p)
     return out
+
+
+def not_units(oracles_dir: Path = ORACLES_DIR) -> list[str]:
+    """The oracle scripts of oracles/ (`*_oracle.py`, `*.R`) that are not units: a script with a loop
+    of its own is not served over the protocol and escapes what the units are held to."""
+    found = {p.name for files in [*unit_files(oracles_dir).values(), *r_unit_files(oracles_dir).values()]
+             for p in files}
+    return sorted(p.name for pattern in ("*_oracle.py", "*.R") for p in oracles_dir.glob(pattern)
+                  if p.name not in found)
 
 
 def load_unit(path: Path):
@@ -275,6 +285,12 @@ if __name__ == "__main__":
     if args[:1] == ["list"]:
         for tool, files in sorted({**unit_files(), **r_unit_files()}.items()):
             print(tool, " ".join(p.name for p in files))
+    elif args[:1] == ["check"]:
+        bad = not_units(Path(args[1]) if len(args) > 1 else ORACLES_DIR)
+        for name in bad:
+            print(f"not a unit: {name} (it has a loop of its own; see the head of unit.py)")
+        print(f"{len(bad)} oracle scripts are not units")
+        sys.exit(1 if bad else 0)
     elif args[:1] == ["candidate"] and len(args) == 3:
         write_candidate(args[1], Path(args[2]))
     else:
