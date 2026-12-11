@@ -12,6 +12,7 @@ only, whose order they reproduce.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -303,6 +304,54 @@ def biconnected_order(fx):
     return out
 
 
+def label_spreading(fx, e, rel=1e-9):
+    """The published label propagation F <- P F + B from F = 0, run max_iter
+    times; seeds are the nodes v % 4 == 0 with class (v // 4) % 3. Harmonic:
+    P = D^-1 A with the seed rows zeroed and B = 1 at each seed's class, in
+    exact rational arithmetic. Local and global consistency: P = alpha
+    D^-1/2 A D^-1/2 and B = 1 - alpha at each seed's class. A is the summed
+    adjacency (a self-loop once on the diagonal), degrees are its column sums
+    (0 read as 1). Each node takes the class of its largest score, the first
+    class if all are zero, and -1 where another class is within rel of it."""
+    from fractions import Fraction
+    n = fx.n
+    exact = e.get("method") != "consistency"
+    zero = Fraction(0) if exact else 0.0
+    A = [[zero] * n for _ in range(n)]
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        w = fx.weights[i] if e.get("weighted") and fx.weights else 1
+        w = Fraction(w) if exact else float(w)
+        A[a][b] += w
+        if a != b:
+            A[b][a] += w
+    deg = [sum(A[i][j] for i in range(n)) or (Fraction(1) if exact else 1.0) for j in range(n)]
+    seeds = {v: (v // 4) % 3 for v in range(0, n, 4)}
+    classes = sorted(set(seeds.values()))
+    k = len(classes)
+    B = [[zero] * k for _ in range(n)]
+    if exact:
+        P = [[A[i][j] / deg[i] for j in range(n)] for i in range(n)]
+        for v, c in seeds.items():
+            P[v] = [zero] * n
+            B[v][classes.index(c)] = Fraction(1)
+    else:
+        alpha = e.get("alpha", 0.99)
+        P = [[alpha * A[i][j] / math.sqrt(deg[i]) / math.sqrt(deg[j]) for j in range(n)] for i in range(n)]
+        for v, c in seeds.items():
+            B[v][classes.index(c)] = 1 - alpha
+    F = [[zero] * k for _ in range(n)]
+    for _ in range(e.get("max_iter", 30)):
+        F = [[sum(P[i][j] * F[j][c] for j in range(n) if P[i][j]) + B[i][c] for c in range(k)]
+             for i in range(n)]
+    out = []
+    for v in range(n):
+        top = max(F[v])
+        best = F[v].index(top)
+        tied = top > 0 and sum(1 for x in F[v] if abs(x - top) <= rel * top) > 1
+        out.append(-1.0 if tied else float(classes[best]))
+    return out
+
+
 def main() -> None:
     spec = load_area("nx_order")
     count = 0
@@ -326,6 +375,8 @@ def main() -> None:
                 if "multi_edges" in fx.tags:
                     continue  # undefined_when multi_edges, as for NetworkX
                 vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
+            elif e["fn"] == "nxo_label_spreading":
+                vals = label_spreading(fx, e)
             elif e["fn"] == "nxo_prominent":
                 vals = prominent_value(fx, e.get("k", 2))
             else:

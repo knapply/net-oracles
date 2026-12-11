@@ -105,6 +105,8 @@ nxo_harmonic_function:
   oracles:
     networkx:
       call: "nx.node_classification.harmonic_function(G), labels (v // 4) % 3 on nodes v % 4 == 0 (graph without weights)"
+    definition:
+      call: "the published harmonic iteration F <- P F + B, 30 times from F = 0, in exact rational arithmetic: P = D^-1 A with seed rows zeroed, B = 1 at each seed's class (seeds v % 4 == 0, class (v // 4) % 3); the class of each node's largest score, -1 where another class ties within 1e-9 (nx_order_definition_oracle.py, NetworkX not called)"
 
 nxo_local_global_weighted:
   params: {fn: nxo_label_spreading, method: consistency, alpha: 0.9, max_iter: 12, weighted: true}
@@ -114,6 +116,8 @@ nxo_local_global_weighted:
   oracles:
     networkx:
       call: "nx.node_classification.local_and_global_consistency(G, alpha = 0.9, max_iter = 12)"
+    definition:
+      call: "the published iteration F <- P F + B, 12 times from F = 0: P = 0.9 D^-1/2 W D^-1/2 (W summed edge weights), B = 0.1 at each seed's class; the class of each node's largest score, -1 where another class ties within 1e-9 (nx_order_definition_oracle.py, NetworkX not called)"
 
 nxo_directed_clustering:
   params: {fn: nxo_directed_clustering}
