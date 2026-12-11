@@ -158,13 +158,45 @@ def rich_club_normalized(fx, e):
     total = [0.0] * len(rc)
     for _ in range(int(e["n_samples"])):
         h = g.copy()
-        h.rewire(n=int(e["q"]) * g.ecount(), mode="simple")
+        h.rewire(n=int(e["q"]) * g.ecount(), allowed_edge_types="simple")
         for k, x in enumerate(rich_club(h)[:len(rc)]):
             total[k] += x
     mean = [t / int(e["n_samples"]) for t in total]
     if any(x == 0 for x in mean):
         return [-1.0]
     return [a / b for a, b in zip(rc, mean)]
+
+
+def connected_reference(g, niter):
+    """A degree-preserving rewiring (Graph.rewire, 2 niter m trials) that is
+    connected, redrawn up to 100 times."""
+    for _ in range(100):
+        h = g.copy()
+        h.rewire(n=2 * niter * g.ecount(), allowed_edge_types="simple")
+        if h.is_connected():
+            return h
+    raise RuntimeError("no connected rewiring in 100 draws")
+
+
+def small_world_sigma(fx, e):
+    """sigma = (C / C_r) / (L / L_r), C the transitivity and L the mean
+    distance, C_r and L_r means over nrand connected rewirings; the mean of
+    sigma over seeds 0 .. seeds - 1 (random.seed); -1 for a disconnected
+    network, NaN when C_r is 0."""
+    import random
+    g = simple_undirected(fx)
+    if g.vcount() < 2 or not g.is_connected():
+        return [-1.0]
+    c, ell = g.transitivity_undirected(), g.average_path_length()
+    vals = []
+    for seed in range(int(e["seeds"])):
+        random.seed(seed)
+        refs = [connected_reference(g, int(e["niter"])) for _ in range(int(e["nrand"]))]
+        cr = sum(h.transitivity_undirected() for h in refs) / len(refs)
+        lr = sum(h.average_path_length() for h in refs) / len(refs)
+        vals.append(math.nan if cr == 0 else (c / cr) / (ell / lr))
+    r = sum(vals) / len(vals)
+    return [-999.0 if math.isnan(r) else r]
 
 
 def compute(variant: str, spec: dict, fx):
@@ -293,6 +325,7 @@ def compute(variant: str, spec: dict, fx):
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
         "rich_club_normalized": lambda: rich_club_normalized(fx, e),
+        "small_world_sigma": lambda: small_world_sigma(fx, e),
     }
     # Left out, with the R call they would repeat: alpha_centrality and
     # power_centrality (R binding only), assortativity_nominal(normalized =
