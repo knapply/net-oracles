@@ -1365,5 +1365,21 @@
    "brandes2001faster",
    "butts2008sna"
   ]
+ },
+ {
+  "id": "F093",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_current_flow_subset",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values",
+  "reproduction": "import networkx as nx\nG = nx.path_graph(4)\nnx.current_flow_betweenness_centrality_subset(G, [0], [3])\n# {0: -0.4167, 1: -0.3333, 2: -0.3333, 3: -0.4167}\nnx.current_flow_betweenness_centrality_subset(G, [0], [3], normalized=False)\n# {0: -0.25, 1: 0.0, 2: 0.0, 3: -0.25}",
+  "observed": "-1/3 for the inner nodes 1 and 2 of the path 0-1-2-3 with source 0 and target 3 (normalized), and 0 without normalization; the endpoints get -5/12 and -1/4. On the fixture corpus every value equals the subset throughput with each endpoint credited 1/2 per pair, over (n - 1)(n - 2), less 1/(n - 2), to 1e-15",
+  "expected": "1/6 for nodes 1 and 2 (normalized) and 1 without normalization: the whole unit current from 0 to 3 passes through each of them (Brandes and Fleischer 2005, restricted to the given sources and targets, divided by (n - 1)(n - 2) as documented); 0 for the endpoints",
+  "evidence": "The function adds 1/(2 - n) to every node, the endpoint correction of the all-pairs measure, in which every node ends 2(n - 1) of the ordered pairs; with subsets a node ends only the pairs of its own sources and targets, so the correction is wrong and pushes values below 0. The definition oracle reproduces NetworkX's values with this rule on all 15 connected simple undirected fixtures (entry cx_cfb_subset_nx) and computes the documented measure in cx_cfb_subset.",
+  "references": [
+   "brandes2005centrality"
+  ]
  }
 ]

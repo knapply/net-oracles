@@ -372,6 +372,13 @@ cx_cfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+    definition:
+      call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        Compared where NetworkX defines the measure (connected simple
+        graphs), the scope of this NetworkX-convention entry.
 
 cx_ecfb_subset_nx:
   params: {fn: cx_current_flow_subset, networkx: true, output: edges}

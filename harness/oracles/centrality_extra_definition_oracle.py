@@ -472,12 +472,18 @@ def current_flow(fx, e):
                 if s == t:
                     continue
                 tau, cur = throughputs(c, lp, s, t)
-                tau[s] = tau[t] = 0.0
+                # NetworkX's convention credits each endpoint with half the
+                # unit current it sends or receives.
+                tau[s] = tau[t] = 0.5 if e.get("networkx") else 0.0
                 node += tau
                 pair_cur += 0.5 * cur
         scale = 1.0 / ((n - 1) * (n - 2)) if normalized and n > 2 else 1.0
         node *= scale
         pair_cur *= scale
+        if e.get("networkx") and normalized and n > 2:
+            # ... and subtracts the endpoint share of the all-pairs measure,
+            # 1 / (n - 2), from every node whatever the subsets.
+            node -= 1.0 / (n - 2)
     elif fn == "cx_current_flow_approx":
         pairs = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
         if n < 3 or not pairs:
