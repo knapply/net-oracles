@@ -1,0 +1,6 @@
+{
+ "inputs": "64ad52016cc7d42671519832c0288690a6fcff22578c195cc3f381f2d9c7d8a7",
+ "oracles": [
+  "pyigraph"
+ ]
+}
