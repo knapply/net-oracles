@@ -91,6 +91,18 @@ def compute(e, fx):
     if fn == "all_pairs_node":
         return [0.0 if u == v else float(local_node(g, pairs, fx.directed, u, v))
                 for u in range(n) for v in range(n)]
+    if fn == "k_components":
+        # Cohesive blocks (Moody and White): for each k, the blocks of cohesion
+        # at least k with more than k nodes that lie in no larger such block.
+        cb = g.cohesive_blocks()
+        blocks = {(c, frozenset(b)) for b, c in zip(cb, cb.cohesions())}
+        out = []
+        for k in range(1, max((c for c, _ in blocks), default=0) + 1):
+            cand = {b for c, b in blocks if c >= k and len(b) > k}
+            for b in cand:
+                if not any(b < o for o in cand):
+                    out.append(tuple(float(k * 1000 + v) for v in sorted(b)))
+        return out
     if fn == "average_node":
         it = itertools.permutations(range(n), 2) if fx.directed else itertools.combinations(range(n), 2)
         vals = [local_node(g, pairs, fx.directed, u, v) for u, v in it]

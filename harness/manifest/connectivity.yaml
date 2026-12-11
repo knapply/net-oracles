@@ -238,6 +238,10 @@ conn_k_components:
         10 nodes
     networkx:
       call: "nx.k_components(G), each component of k as k * 1000 + node"
+    pyigraph:
+      call: "g.cohesive_blocks() on the simple graph: for each k, the blocks of cohesion at least k with more than k nodes that lie in no larger such block, each as k * 1000 + node"
+      differs_on: [florentine, gnp_und_sparse, karate, les_miserables, weighted_und]
+      reason: "igraph's cohesive blocks are not always maximal (finding F096): on these five fixtures every set igraph gives and NetworkX does not lies strictly inside a NetworkX set of the same k whose induced subgraph has node connectivity at least k, so igraph's set is not a maximal k-connected set; on florentine an exhaustive search over all 2^15 node sets confirms NetworkX's single 2-component {1, ..., 8, 11, 12}, where igraph leaves out node 8. Both agree on the other 14 fixtures, the definition oracle's included."
 
 conn_k_edge_components_2:
   params: {fn: k_edge_components, k: 2}

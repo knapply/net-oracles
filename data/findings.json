@@ -1346,5 +1346,19 @@
   "expected": "0.4: (|S| + sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5, since no other node is reachable",
   "evidence": "The definition oracle and the formula give 0.4; the tool was used as a black box and the cause is unknown.",
   "references": []
+ },
+ {
+  "id": "F096",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "k_components",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "cohesive_blocks returns blocks that are not maximal k-cohesive sets",
+  "reproduction": "import igraph as ig\nE = [(0,1),(1,5),(1,6),(1,7),(1,8),(1,9),(2,3),(2,4),(2,5),(3,4),(3,11),(4,6),(4,11),(6,7),(7,12),(8,12),(8,13),(9,10),(11,12),(12,14)]\ng = ig.Graph(n=15, edges=E)\ncb = g.cohesive_blocks()\nlist(zip(cb, cb.cohesions()))   # [..., ([1, 2, 3, 4, 5, 6, 7, 11, 12], 2)]\ng.induced_subgraph([1, 2, 3, 4, 5, 6, 7, 8, 11, 12]).vertex_connectivity()   # 2",
+  "observed": "On the 15-node fixture florentine the only block of cohesion 2 is {1, 2, 3, 4, 5, 6, 7, 11, 12}",
+  "expected": "{1, 2, 3, 4, 5, 6, 7, 8, 11, 12}: it has vertex connectivity 2 and contains the block, so the block is not maximally 2-cohesive as igraph's documentation defines it; an exhaustive search over all node sets finds it as the only maximal 2-connected set, as NetworkX's k_components does",
+  "evidence": "Seen on florentine, gnp_und_sparse, karate, les_miserables and weighted_und: each block igraph reports at level k and NetworkX does not lies strictly inside a NetworkX k-component whose induced connectivity is at least k. The tool was used as a black box and the cause is unknown.",
+  "references": []
  }
 ]
