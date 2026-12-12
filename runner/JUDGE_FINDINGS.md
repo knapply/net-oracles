@@ -97,8 +97,8 @@ silently) becomes a computed value or an explicit declaration (`undefined_on` wi
 reason), never stays silent; an undeclared disagreement is checked against the reason already
 declared on the older fixtures and declared fixture by fixture, or reported as a finding.
 
-State on 11 December, 9 PM (resume here). The pin `runner/unanswerable_pin.toml` holds 3,031
-rows, measured with `prepare` on b849be45e: no_golden 2,028, no_reference 713, value 274, shape 16,
+State on 11 December, 9 PM (resume here). The pin `runner/unanswerable_pin.toml` holds 3,019
+rows (3,031 on b849be45e, before infomap's outputs): no_golden 2,040, no_reference 689, value 274, shape 16,
 all on the nine real networks. The count rose from 2,544 (the figure above, measured before main
 was merged) and 2,761 (on 1134bde46) because main's N11b, N11d and unify work added entries whose
 outputs on the real networks are not committed yet; it falls as they are. Left, in order:
@@ -107,7 +107,7 @@ outputs on the real networks are not committed yet; it falls as they are. Left, 
    signal, runs 48869920063 and 48884428550, after about 60 and 94 minutes, the second during
    r_css.R or later), `ergm_definition_oracle.py` and `trees_random_networkx_oracle.py` (more than
    30 minutes each on one thread; their outputs from run 48869920063 predate main's changes and
-   were not taken), and env-infomap and env-graph-tool (run 48894464926, dispatched on d11aff75a).
+   were not taken). infomap's outputs from run 48894464926 are taken; graph-tool wrote none there.
    Take only `real_small_*` outputs; older fixtures show environment drift and cpnet's unseeded
    scores, and the .hashes files were left out.
 2. Then `prepare`, lower the pin to the new count, and `python3 scripts/corroboration.py count`.
