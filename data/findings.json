@@ -1488,5 +1488,19 @@
   "expected": "-1: the least total capacity over the cuts {0}|{1,2} (-1), {1}|{0,2} (0) and {2}|{0,1} (1); or a refusal, as NetworkX's stoer_wagner refuses negative weights",
   "evidence": "An exhaustive search over the bipartitions of every connected graph of three and four nodes with capacities in {-1, 1, 2} finds the path below as the smallest case. NetworkX's stoer_wagner refuses the same input ('graph has a negative-weighted edge'). On senate_month (votes against weighted -1) mincut_value gives -450, a value no other source can check; the measure is declared undefined on negative weights. The tool was used as a black box.",
   "references": []
+ },
+ {
+  "id": "F101",
+  "tool": "gephi",
+  "version": "0.11.3",
+  "measure": "pagerank_undirected",
+  "kind": "defect",
+  "status": "observed",
+  "title": "PageRank loses probability mass at parallel edges",
+  "reproduction": "Run PageRank (probability 0.85, epsilon 1e-14, edge weights off) on real_small_go_slim, a network without self-loops whose only parallel arcs are 105>113 and 127>83 (each twice), once directed and once with setDirected(false).",
+  "observed": "Undirected the scores sum to 0.9491, directed to 0.9855. The undirected scores equal, within 3e-16 on every node, the iteration that passes a node's rank to each distinct neighbour once while dividing it by the degree that counts both parallel edges (dangling rank spread uniformly). The directed scores differ most at the same four endpoints; that reading gives a sum of 0.978 there, so the directed rule is not fully identified.",
+  "expected": "scores that sum to 1: a parallel edge is either two transitions or one, and either reading is a stochastic matrix (NetworkX and the candidate count each edge).",
+  "evidence": "Without parallel edges and loops Gephi matches the stationary distribution within the entry's tolerance on every fixture (the small corpus and activsg200, borders_africa, borders_europe, glottolog_chibchan, osm_village); the mass is lost exactly at the doubled edges. See also F017, the same loss at self-loops.",
+  "references": []
  }
 ]

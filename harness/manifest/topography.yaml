@@ -841,8 +841,20 @@ eigenvector:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
-      differs_on: [multi_loops_und]
-      reason: "Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a convergence test, and its result is not the converged eigenvector (about 1e-3 away on most of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02 (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the candidate returns the all-ones vector (any vector is an eigenvector of the zero matrix). Gephi counts an undirected self-loop once in the adjacency matrix; the candidate's default counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und)."
+      differs_on: [multi_loops_und, real_small_activsg200, real_small_borders_africa,
+                   real_small_glottolog_chibchan, real_small_osm_village]
+      reason: >-
+        Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a
+        convergence test, and its result is not the converged eigenvector (about 1e-3 away on most
+        of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02
+        (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the
+        candidate returns the all-ones vector (any vector is an eigenvector of the zero matrix).
+        Gephi counts an undirected self-loop once in the adjacency matrix; the candidate's default
+        counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und). On the real
+        networks listed Gephi's vector is 0.026 (borders_africa) to 0.5 (activsg200) from the
+        converged one that igraph, python-igraph and the definition share to 1e-14 (F014). On the
+        directed three it lies closest (0.003 to 0.15) to the power iterate from all ones after 6 to
+        14 steps, so it is an unconverged iterate; its stopping rule is not identified.
     definition:
       call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py)"
       undefined_on: [two_triangles_isolate]
@@ -983,8 +995,21 @@ eigenvector_undirected:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
-      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir, weighted_dir]
-      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge; the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi, a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The iteration is not converged (see eigenvector), so values are compared to 0.02; on a network without edges Gephi returns 0, the candidate the all-ones vector."
+      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_osm_village, real_weights_dir,
+                   weighted_dir]
+      reason: >-
+        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge;
+        the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi,
+        a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The
+        iteration is not converged (see eigenvector), so values are compared to 0.02; on a network
+        without edges Gephi returns 0, the candidate the all-ones vector. Real networks: on
+        bea_use71 the power iteration on the union graph with each self-loop counted once reproduces
+        Gephi exactly (the candidate counts a loop twice). On borders_africa, borders_europe,
+        glottolog_chibchan (a tree: bipartite, so the plain iteration never settles) and osm_village
+        Gephi lies 0.021 to 0.86 from the union graph's eigenvector, beyond the 0.02 allowance: an
+        unconverged iterate (F014).
     definition:
       call: "dense eigendecomposition of A + A^T"
     igraph:

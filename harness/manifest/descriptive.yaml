@@ -568,6 +568,16 @@ distances_weighted:
       call: "rx.floyd_warshall_numpy(G, weight_fn = float)"
     bctpy:
       call: "bct.distance_wei(L)[0]"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
+        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
+        positive length reproduces BCT exactly on state_migration (254 zero weights).
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
+        (one arc of -156) its distances are not the shortest ones (up to 1000 apart from the
+        definition's Floyd-Warshall), and on senate_month every negative edge is a negative cycle.
     jgrapht:
       call: 'JGraphT 1.5.2: DijkstraShortestPath(g_weighted).getPathWeight(i, j) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
@@ -578,6 +588,11 @@ distances_weighted:
         allowed (measured, recorded in golden/jgrapht/ERRORS.tsv).
     boost:
       call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map) (oracles/system/boost/oracle.cpp)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: every negative edge of an undirected network is a negative cycle, so
+        shortest paths are not defined (as for the definition); BGL's Floyd-Warshall returns
+        values below -1e20 on every pair (most -1.6e21) instead of reporting the cycle.
 
 distances_weighted_strength:
   params: {fn: distances, mode: out, weighted: true, weights_as: strength}
@@ -668,6 +683,16 @@ mean_distance_weighted:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
+        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
+        positive length reproduces BCT exactly on state_migration (254 zero weights).
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
+        (one arc of -156) its distances are not the shortest ones (up to 1000 apart from the
+        definition's Floyd-Warshall), and on senate_month every negative edge is a negative cycle.
 
 diameter:
   params: {fn: diameter, mode: out, unconnected: true}
@@ -823,12 +848,21 @@ diameter_weighted:
         value is compared; see docs/drafts/convention_atlas.md.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
+        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
+        positive length reproduces BCT exactly on state_migration (254 zero weights).
+      undefined_when: [negative_weights]
       undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
       undefined_reason: >-
         bctpy's charpath() keeps unreachable pairs in the eccentricities and
         the diameter (reported as 1e20) even with include_infinite = False,
         which only drops them from the characteristic path length; the candidate
         ignores unreachable pairs.
+        With negative weights BCT's distance_wei (Dijkstra's search) is not defined: on bea_use71
+        its distances are not the shortest ones, and on senate_month every negative edge is a
+        negative cycle.
 
 eccentricity:
   params: {fn: eccentricity, mode: all}

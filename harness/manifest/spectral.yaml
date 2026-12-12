@@ -28,13 +28,14 @@ pagerank:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
+      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim,
                    real_small_state_migration]
       reason: >-
         Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these
         fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops
         it matches. The two real networks with self-loops (64 on bea_use71, 52 on state_migration)
-        show the same defect: scores sum to 0.926 and 0.984.
+        show the same defect: scores sum to 0.926 and 0.984. On go_slim (no loops) Gephi loses mass
+        at its two parallel arcs instead (F101; sum 0.986).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this
@@ -249,6 +250,10 @@ pagerank_weighted:
         matrix the candidate and NetworkX use. Elsewhere the two agree.
     graphblas:
       call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no transition probability (the graphblas
+        oracle writes no value on bea_use71 and senate_month).
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -406,7 +411,9 @@ pagerank_undirected:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setDirected(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
       differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
-                   real_small_state_migration, real_weights_dir, weighted_dir]
+                   real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+                   real_small_osm_village, real_small_state_migration, real_weights_dir,
+                   weighted_dir]
       reason: >-
         Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge
         (PageRank on the union graph reproduces it to 1e-16); the candidate's undirected reading
@@ -414,7 +421,9 @@ pagerank_undirected:
         multi_loops_dir, which also has the loop defect of pagerank. On bea_use71 and
         state_migration the self-loops add the pagerank defect (sums 0.943 and 0.968); on
         state_migration the loop-free undirected PageRank rescaled to Gephi's sum reproduces it
-        exactly.
+        exactly. borders_africa, borders_europe and osm_village are directed with every border both
+        ways: PageRank on the union graph reproduces Gephi within 1.3e-14. On go_slim Gephi loses
+        mass at its two parallel arcs (F101; sum 0.949).
     definition:
       call: "as pagerank on the network with directions ignored"
     igraph:
