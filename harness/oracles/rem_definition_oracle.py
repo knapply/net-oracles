@@ -102,9 +102,16 @@ def _history_loop(ev, t, spec):
 
 
 def closure(a, b, triad, ca, cb):
-    """sum_h f(a[s, h], b[h, r]) for every (s, r)."""
+    """sum_h f(a[s, h], b[h, r]) for every (s, r), over the third actors h (h != s, r)."""
     if triad == "min":
-        return np.minimum(a[:, :, None], b[None, :, :]).sum(axis=1)
+        m = np.minimum(a[:, :, None], b[None, :, :])        # [s, h, r]
+        # h = s and h = r are no third actors: their terms min(a_ss, b_sr) and
+        # min(a_sr, b_rr) vanish for non-negative weights (no self-events) but
+        # not when a weight is negative
+        idx = np.arange(a.shape[0])
+        m[idx, idx, :] = 0
+        m[:, idx, idx] = 0
+        return m.sum(axis=1)
     if triad == "product":
         return a @ b
     return (ca > 0).astype(float) @ (cb > 0).astype(float)
