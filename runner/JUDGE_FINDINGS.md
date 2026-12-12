@@ -114,7 +114,15 @@ outputs on the real networks are not committed yet; it falls as they are. Left, 
    them; take its `real_small_*` outputs from branch oracles/48908430511 (if r is stopped again,
    split r_css.R and what follows into a run of their own).
 2. Then `prepare`, lower the pin to the new count, and `python3 scripts/corroboration.py count`.
-3. The corroboration gate fails on this branch: 222 uncorroborated entries and 9,948 rows against
+3. The replay shards fail on this branch, and have since the real networks were admitted (no
+   green replay run on on-small-real; latest 48908471768 on a0edbfe34): coverage counts failing
+   rows outside the unanswerable list, 51 in shard 0, all on real_small fixtures, nearly all
+   `blocked:unsupported` ("no reference value to replay for <cell>") or `blocked:input_unavailable`
+   (definition 22, tnet 9, networkx 9, igraph 6, others 1 each). `prepare` leaves these cells
+   without a pick yet does not list their rows in unanswerable.json; find which case of
+   `prepare` drops them (a cell with no golden from any oracle, or an input the candidate cannot
+   read) and list them with a kind, so the ceiling counts them. The mutants shards fail with it.
+4. The corroboration gate fails on this branch: 222 uncorroborated entries and 9,948 rows against
    the pin 221 and 6,407. The rows are the real networks' new single-source rows; the entry is
    `gmx_non_backtracking_ones` (definition only, kept from this branch). Raising the pin is a
    change to what the gate is held to and waits for review.
