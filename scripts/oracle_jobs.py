@@ -542,6 +542,15 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
     if scripts is None:
         print(f"unknown group {group!r}; groups: {', '.join(groups())}", file=sys.stderr)
         return 2
+    only = [w.strip() for w in os.environ.get("NETORACLES_ONLY_SCRIPTS", "").split(",") if w.strip()]
+    if only:
+        # an update split in parts (a group longer than a hosted runner keeps a job): the named
+        # scripts of the group only, by file name or stem
+        unknown = [w for w in only if not any(w in (s.name, s.stem) for s in scripts)]
+        if unknown:
+            print(f"not scripts of group {group}: {', '.join(unknown)}", file=sys.stderr)
+            return 2
+        scripts = [s for s in scripts if s.name in only or s.stem in only]
     scripts = sorted(scripts, key=lambda s: -s.stat().st_size)
     import time
     started = time.time() - 1
