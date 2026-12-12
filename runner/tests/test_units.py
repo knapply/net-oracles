@@ -128,6 +128,23 @@ class Units(unittest.TestCase):
             self.assertEqual([(r["fixture"], r["entry"]) for r in rep["refused"]], [("empty", "nxs_euler_circuit")])
             self.assertIn("refused", rep["refused"][0]["reason"])
 
+    def test_a_declared_cell_of_a_real_network_is_not_run(self):
+        """As unit.emit (common.declared_skip): a pair declared undefined on a real small network
+        is refused with its reason, not computed. NetworkX's automorphism group of senate_month is
+        declared (no result within 240 s); were it run, this test would not end."""
+        with tempfile.TemporaryDirectory() as d:
+            report = os.path.join(d, "report.json")
+            rc = emit.main(["--tool", "networkx", "--out", os.path.join(d, "o"),
+                            "--fixtures", "real_small_senate_month",
+                            "--entries", "^automorphism_order$", "--report", report])
+            self.assertEqual(rc, 0)
+            with open(report) as f:
+                rep = json.load(f)
+            self.assertEqual(rep["written"], [])
+            self.assertEqual([(r["fixture"], r["entry"]) for r in rep["refused"]],
+                             [("real_small_senate_month", "automorphism_order")])
+            self.assertIn("declared undefined", rep["refused"][0]["reason"])
+
     def test_a_candidate_that_answers_values_is_a_reference_source(self):
         """The example candidate answers flat values only; emit writes them with the one codec, and
         its degree vector is NetworkX's committed golden."""

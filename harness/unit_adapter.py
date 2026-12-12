@@ -109,6 +109,10 @@ def measure(entry: str, settings: dict, fx):
         raise Unsupported(f"{entry}: the call is not this manifest's params")
     if not common.applies(spec, fx):
         raise Unsupported(f"{entry} does not apply to {fx.name}")
+    if common.declared_skip(spec, TOOL, fx):
+        # as unit.emit: on the real small networks a declared pair is not run (it can fail or not end)
+        raise Unsupported(f"declared undefined on {fx.name}: "
+                          f"{spec['oracles'][TOOL].get('undefined_reason', '')}"[:240])
     area = _area(entry)
     text = None
     for mod in UNITS:
