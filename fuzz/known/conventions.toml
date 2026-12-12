@@ -8,6 +8,7 @@ entry = "bb_disparity"
 tool = "backbone"
 class = "convention"
 group = "C1"
+when = ["zero_weights"]
 what = "backbone and zero weights"
 
 [[key]]
@@ -15,6 +16,7 @@ entry = "bb_disparity_kept"
 tool = "backbone"
 class = "convention"
 group = "C1"
+when = ["zero_weights"]
 what = "backbone and zero weights"
 
 [[key]]
@@ -22,6 +24,7 @@ entry = "bb_lans"
 tool = "backbone"
 class = "convention"
 group = "C1"
+when = ["zero_weights"]
 what = "backbone and zero weights"
 
 [[key]]
@@ -29,6 +32,7 @@ entry = "bb_mlf"
 tool = "backbone"
 class = "convention"
 group = "C1"
+when = ["zero_weights"]
 what = "backbone and zero weights"
 
 [[key]]
@@ -36,6 +40,7 @@ entry = "bb_mlf_directed"
 tool = "backbone"
 class = "convention"
 group = "C1"
+when = ["zero_weights"]
 what = "backbone and zero weights"
 
 [[key]]
@@ -79,13 +84,6 @@ tool = "definition"
 class = "convention"
 group = "C2"
 what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
-entry = "bb_lans_directed"
-tool = "backbone"
-class = "convention"
-group = "C3"
-what = "backbone's directed LANS tests only the source side"
 
 [[key]]
 entry = "blockmodel_criterion_generalized"
@@ -584,3 +582,108 @@ class = "convention"
 group = "C21"
 when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+# Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
+[[key]]
+entry = "bb_disparity"
+tool = "*"
+class = "convention"
+group = "C2"
+when = ["negative_weights"]
+what = "Negative weights: outside the domain of the disparity filter; backbone, NetworKit (-inf for a negative weight) and the definition each do their own thing"
+
+[[key]]
+entry = "cx_cfb_subset_nx"
+tool = "networkx"
+class = "convention"
+group = "C6"
+when = ["loops"]
+what = "A self-loop carries current in NetworkX's current-flow measures"
+
+[[key]]
+entry = "cx_ecfb_subset"
+tool = "networkx"
+class = "convention"
+group = "C6"
+when = ["loops"]
+what = "A self-loop carries current in NetworkX's current-flow measures"
+
+[[key]]
+entry = "cx_ecfb_subset_nx"
+tool = "networkx"
+class = "convention"
+group = "C6"
+when = ["loops"]
+what = "A self-loop carries current in NetworkX's current-flow measures"
+
+[[key]]
+entry = "cx_voterank"
+tool = "networkx"
+class = "convention"
+group = "C9"
+what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way"
+
+[[key]]
+entry = "steiner_mehlhorn_weighted"
+tool = "rustworkx"
+class = "convention"
+group = "C9"
+what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
+
+[[key]]
+entry = "cx_ebc_subset_nx_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "cx_load_weighted_definition"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "flow_betweenness_capacity"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "walks_ppr_push_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "lr_qap_p"
+tool = "sna"
+class = "convention"
+group = "C25"
+against = ["definition"]
+when = ["symmetric_nodes"]
+what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"
+
+[[key]]
+entry = "lr_qap_y_p"
+tool = "sna"
+class = "convention"
+group = "C25"
+against = ["definition"]
+when = ["symmetric_nodes"]
+what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"

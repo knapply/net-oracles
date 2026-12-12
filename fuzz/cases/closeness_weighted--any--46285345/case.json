@@ -1,5 +1,6 @@
 {
  "also": [
+  "cx_load_weighted_definition",
   "edge_betweenness_weighted",
   "paths_count_weighted"
  ],

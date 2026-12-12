@@ -1,0 +1,10 @@
+{
+ "also": [
+  "gm_fiedler_vector_normalized"
+ ],
+ "class": "harness",
+ "entry": "gm_fiedler_vector",
+ "group": "H6",
+ "tool": "networkx",
+ "unstable": "NetworkX's TraceMIN solver stops at a residual of 1e-8 and its iterates follow the BLAS kernel, so how far its vector lies from the exact one (5.6e-5 in run 48888001837, over the side's tolerance of 1e-5) may change from one runner CPU to another"
+}

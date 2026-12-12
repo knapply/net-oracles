@@ -1474,5 +1474,49 @@
   "expected": "150/19 = 7.894736842105263 (3 triangles inside levels over 41 - 3 = 38 connected triples there: 100 t / (two-paths - 2 t)); 100/17 = 5.882352941176471 and 200/17 = 11.764705882352942",
   "evidence": "Counted from the fixture's ties for the 19 undirected fixtures: 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 fixtures and within 4.5e-8 relative on the other five (gnp_und_dense, karate, les_miserables, multi_loops_und, weighted_und), an error of the size of single-precision rounding. The tool was used as a black box and the cause is unknown.",
   "references": []
+ },
+ {
+  "id": "F100",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "betweenness",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more",
+  "reproduction": "import igraph as ig\ng = ig.Graph(3, [(0, 1), (0, 2)])\ng.betweenness(weights=[1, 1e9])   # [1.0, 0.0, 0.0]\ng.betweenness(weights=[1, 1e10])  # [1.5, 0.0, 0.0]\ng.betweenness(weights=[0.5, float('inf')])  # [1.5, 0.0, 0.0], while g.distances(weights=[0.5, float('inf')]) gives inf between 1 and 2",
+  "observed": "1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10 (and for every larger ratio up to 1e300, and for an infinite length); 1.0 for ratios up to 1e9. With weights read as strengths (lengths 1/w) a tie of weight 0 has infinite length, and the fuzz runs see igraph's 1.5 against 0 elsewhere (entry betweenness_weighted_strength, fuzz run 48888001837).",
+  "expected": "1 at node 0 for any positive lengths: the only path between nodes 1 and 2 passes through node 0, and the centre of a three-node path has betweenness 1 (the largest value possible with one pair). With an infinite length, nodes 1 and 2 are not connected (as igraph's own distances say), so 0.",
+  "evidence": "The threshold lies between the ratios 1e9 and 1e10, where 1e10 + 1 and 1e10 differ by 1e-10 relative: consistent with a comparison of path lengths under a relative tolerance near 1e-10, which takes node 1 to lie at the same distance from node 2 as node 0 and credits both directions of the edge 0-1. Reproduced with python-igraph 1.0.0 (the pinned version) and R igraph 1.6.0 locally; the tool was used as a black box and the cause is unknown.",
+  "references": []
+ },
+ {
+  "id": "F101",
+  "tool": "sna",
+  "version": "2.8",
+  "measure": "cx_load",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "loadcent on a digraph with a single arc leaves out its own endpoint credit",
+  "reproduction": "m <- matrix(0, 2, 2); m[1, 2] <- 1\nsna::loadcent(m, gmode = \"digraph\", cmode = \"directed\")  # 1 1\nm <- matrix(0, 3, 3); m[1, 2] <- 1; m[1, 3] <- 1\nsna::loadcent(m, gmode = \"digraph\", cmode = \"directed\")  # 3 2 2",
+  "observed": "1 1 for the single arc 1 -> 2, and 1 1 1 when a third node is isolated; with a second arc sna gives its usual credits (3 2 2 for the out-star of node 1, 3 4 3 1 for the path 1 -> 2 -> 3 and an isolated node, 3 3 for one undirected edge). sna 2.7.2 locally crashes R with a segmentation fault on the single arc of value 3 with ignore.eval = FALSE.",
+  "expected": "2 2 (and 2 2 1): sna's load credits each node once for itself, once for each node it reaches and once for each node that reaches it, as its values on every other network show; the interior load is 0 at both ends.",
+  "evidence": "The oracle script r_centrality_extra.R subtracts that endpoint credit (one per node reached, one per node reaching, one for the node itself), so on the eight fuzz graphs whose digraph has a single arc after zero weights are dropped it reports -1 at both ends where the definition oracle gives 0 (fuzz run 48888001837, entry cx_load_weighted_definition). sna 2.8 in the hosted run and sna 2.7.2 locally give the same values; the tool was used as a black box and the cause is unknown.",
+  "references": [
+   "butts2008sna"
+  ]
+ },
+ {
+  "id": "F102",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_resistance",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative",
+  "reproduction": "import csv, networkx as nx\nG = nx.Graph(); G.add_nodes_from(range(12))\nG.add_edges_from((int(r['from']), int(r['to'])) for r in csv.DictReader(open('fuzz/cases/cx_resistance--networkx--2bd144cf/edges.csv')))\nnx.resistance_distance(G, 0, 1)  # 0.185546875 (numpy 2.5, OpenBLAS 0.3.34)",
+  "observed": "0.185546875 for nodes 0 and 1 of a connected 12-node graph with 57 edges, and every other pair within about 2e-3 of its value but only on multiples of 2^-9 (0.166015625 where the value is 1/6).",
+  "expected": "0.18539540914665847 (the definition oracle, numpy's SVD pseudo-inverse and netrankr agree to 1e-16): R_ij = L+_ii + L+_jj - 2 L+_ij with L+ the Moore-Penrose inverse of the Laplacian, whose null space is the constant vector.",
+  "evidence": "NetworkX 3.7 computes numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). numpy's eigh returns the zero eigenvalue as -1.42e-14, just outside the cutoff, so pinv adds about -6e12 times the all-ones matrix to L+; the sums of R_ij cancel it only to the rounding of 6e12, about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right; the hosted fuzz run 48888001837 and a local run give the same values.",
+  "references": []
  }
 ]

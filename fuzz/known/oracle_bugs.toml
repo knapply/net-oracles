@@ -220,3 +220,28 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O11"
 what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
+
+# Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
+[[key]]
+entry = "cx_ebc_subset_nx_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O7"
+when = ["zero_weights"]
+what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
+
+[[key]]
+entry = "cx_load_weighted_definition"
+tool = "sna"
+class = "oracle_bug"
+group = "O12"
+against = ["definition"]
+what = "sna's valued load centrality: geodist's shortest-path counts are wrong on valued networks (F094), and loadcent on a digraph with a single arc gives each end 1 where its own endpoint credit is 2 (F101)"
+
+[[key]]
+entry = "cx_resistance"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+within = {abs = 0.01}
+what = "NetworkX's resistance distance inverts the Laplacian's zero eigenvalue when eigh returns it above pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph), leaving about three digits: 0.185546875 against 0.18539540914665847 (F102)"

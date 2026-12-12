@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "steiner_mehlhorn_weighted",
+ "group": "C9",
+ "tool": "rustworkx"
+}

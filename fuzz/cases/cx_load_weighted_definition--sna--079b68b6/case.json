@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "cx_load_weighted_definition",
+ "group": "O12",
+ "tool": "sna"
+}
