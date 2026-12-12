@@ -237,18 +237,22 @@ load_fixture <- function(name) {
   # Summed weights with the diagonal (W) and without it (Wd); an undirected
   # edge fills both triangles, a loop the diagonal once.
   W <- matrix(0, n, n)
+  m0 <- matrix(0, n, n)
   for (k in seq_len(nrow(e))) {
     i <- e$from[k] + 1L
     j <- e$to[k] + 1L
     x <- if (meta$weighted) e$weight[k] else 1
     W[i, j] <- W[i, j] + x
     if (!meta$directed && i != j) W[j, i] <- W[j, i] + x
+    m0[i, j] <- 1
+    if (!meta$directed) m0[j, i] <- 1
   }
   Wd <- W
   diag(Wd) <- 0
-  m0 <- (Wd != 0) * 1
-  # sna reads an unweighted matrix: ties only (no weights), no diagonal.
-  m0[Wd == 0] <- 0
+  # sna reads an unweighted matrix: ties only (no weights), no diagonal. A tie is an
+  # edge whatever its weight: one of weight 0, or parallel ones whose weights sum to 0,
+  # is still a tie (the summed weight would drop it).
+  diag(m0) <- 0
   list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
        from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
        meta = meta, g = g, gs = gs, W = W, Wd = Wd, m0 = m0)

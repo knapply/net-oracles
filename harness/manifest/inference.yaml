@@ -188,7 +188,8 @@ network_autocorrelation_moran:
       call: "Moran's I of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode)"
-      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
+      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
+                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -206,7 +207,8 @@ network_autocorrelation_geary:
       call: "Geary's C of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode)"
-      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
+      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
+                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -224,7 +226,8 @@ network_autocorrelation_correlation:
       call: "network autocorrelation of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode)"
-      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
+      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
+                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -242,7 +245,8 @@ network_autocorrelation_covariance:
       call: "network autocovariance of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'covariance', neighborhood.type = 'out', mode = mode)"
-      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, star8, two_triangles_isolate]
+      differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
+                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -260,7 +264,8 @@ network_autocorrelation_moran_in:
       call: "Moran's I of num7 over in-neighbourhoods, lags 0 to 3 (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'in', mode = 'digraph')"
-      differs_on: [complete5_dir, empty, gnp_dir_dense, pair]
+      differs_on: [complete5_dir, empty, gnp_dir_dense, pair, real_small_bea_use71,
+                   real_small_state_migration]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -278,7 +283,8 @@ network_autocorrelation_geary_total:
       call: "Geary's C of num7 over undirected neighbourhoods, lags 0 to 3 (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'total', mode = 'digraph')"
-      differs_on: [complete5_dir, empty, gnp_dir_dense, pair]
+      differs_on: [complete5_dir, empty, gnp_dir_dense, pair, real_small_bea_use71,
+                   real_small_state_migration]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
