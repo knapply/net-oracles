@@ -829,14 +829,14 @@ saom_sim_density:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks (r_siena.R)"
       undefined_on: [empty, pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir]
+      differs_on: [complete5_dir, real_small_state_migration]
       reason: >-
-        From a complete starting network RSiena returns a mean tie count of
-        about 5.0 (the stationary value of the model, 5.4), where the candidate
-        and the exact definition oracle relax from 20 ties to 9.3 within the
-        period. The same network with one tie removed gives 8.9 under RSiena
-        (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
-        all-ones first wave differently; the cause is not identified.
+        From a complete starting network RSiena returns a mean tie count of about 5.0 (the
+        stationary value of the model, 5.4), where the candidate and the exact definition oracle
+        relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9
+        under RSiena (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
+        all-ones first wave differently; the cause is not identified. state_migration also starts
+        complete (all 2,652 arcs): RSiena's mean is 2348 against the exact 2498.
       tolerance: {rel: 0.02, abs: 0.5}
       note: >-
         Both sides are Monte Carlo estimates (4000 and 8000 runs); the standard

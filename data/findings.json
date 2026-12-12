@@ -1586,5 +1586,19 @@
   "expected": "True: the relabelling i -> 5 - i maps every arc of G onto an arc of H",
   "evidence": "Without the self-loops vf2pp finds the isomorphisms on bea_use71; the reduction removed nodes and arcs while the failure persisted.",
   "references": []
+ },
+ {
+  "id": "F108",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "eigenvector_weighted",
+  "kind": "defect",
+  "status": "observed",
+  "title": "eigen_centrality returns 0 for every node of a strongly connected digraph whose leading eigenvalue has a negative twin",
+  "reproduction": "igraph::eigen_centrality(g, directed = TRUE, weights = E(g)$weight)$vector on real_small_osm_village (106 nodes, strongly connected; the weighted matrix has eigenvalues 72.34 and -72.34)",
+  "observed": "0 at all 106 nodes",
+  "expected": "the Perron vector, which is unique for a strongly connected network: python-igraph 1.0.0's eigenvector_centrality and a dense eigendecomposition agree on it to 1e-15",
+  "evidence": "The eigenvalue -72.34 has the same modulus as the Perron root (the network's directed cycles all have even length). On every other strongly connected weighted fixture igraph agrees with the definition within the entry's tolerance (the replay of the goldens); python-igraph, on a newer C core, returns the right vector here.",
+  "references": []
  }
 ]

@@ -943,6 +943,7 @@ eigenvector_weighted:
       call: "dense eigendecomposition of the weighted adjacency matrix"
     igraph:
       call: "igraph::eigen_centrality(g, directed = TRUE, weights = E(g)$weight)$vector"
+      differs_on: [real_small_osm_village]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
         When several components (strong components of a digraph) share the
@@ -950,6 +951,8 @@ eigenvector_weighted:
         split between them depends on the starting vector (all ones here,
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
+        On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph
+        returns 0 at every node (F108); python-igraph gives the Perron vector.
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)"
       differs_when: [disconnected, not_strongly_connected]
