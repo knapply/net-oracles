@@ -110,6 +110,9 @@ outputs on the real networks are not committed yet; it falls as they are. Left, 
    were not taken). infomap's outputs from run 48894464926 are taken; graph-tool wrote none there.
    Take only `real_small_*` outputs; older fixtures show environment drift and cpnet's unseeded
    scores, and the .hashes files were left out.
+   Update run 48908430511 (base-1, base-4, r on b75c28672) was dispatched at 7:50 PM to produce
+   them; take its `real_small_*` outputs from branch oracles/48908430511 (if r is stopped again,
+   split r_css.R and what follows into a run of their own).
 2. Then `prepare`, lower the pin to the new count, and `python3 scripts/corroboration.py count`.
 3. The corroboration gate fails on this branch: 222 uncorroborated entries and 9,948 rows against
    the pin 221 and 6,407. The rows are the real networks' new single-source rows; the entry is
