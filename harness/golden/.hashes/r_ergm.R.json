@@ -1,5 +1,5 @@
 {
- "inputs": "c07c71983157e0e6ee21ce2af9373db2ad4962f2c420b420e1e12b22f64b9630",
+ "inputs": "2add8938990681c3e77927bf2d6bddf6e7599676e46efb865be7a8a8f550a3e1",
  "oracles": [
   "backbone",
   "blockmodeling",
@@ -7,11 +7,13 @@
   "ergm",
   "homophily",
   "igraph",
+  "remstats",
   "rsiena",
   "s2",
   "sf",
   "sna",
   "stats",
-  "tnet"
+  "tnet",
+  "tsna"
  ]
 }
