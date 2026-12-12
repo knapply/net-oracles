@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "classical_mds_points",
+ "group": "H10",
+ "tool": "stats"
+}

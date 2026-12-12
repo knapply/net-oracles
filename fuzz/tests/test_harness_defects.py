@@ -79,6 +79,48 @@ class EulerCircuitOrder(unittest.TestCase):
                          [(0, 2, 1), (2, 1, 1), (1, 2, 0), (2, 0, 0), (0, 1, 1), (1, 0, 0)])
 
 
+class MinimumCycleBasisWeights(unittest.TestCase):
+    """Horton's method in the definition oracle broke ties with one number, w * K + 2^e, which
+    keeps the order of totals only when they differ by 1 or more: near-equal fractional totals
+    came out in the wrong order and the basis was not minimum (fuzz seed 20261209000, a 27-node
+    clique: 1169.465909 against NetworkX's 1169.465907)."""
+
+    def test_k4_with_near_equal_weights(self):
+        import cycles_definition_oracle as cy
+        edges = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+        g = graph(4, edges, False)
+        g.weighted, g.weights = True, [1.02, 1.02, 1.0, 0.99, 1.02, 1.02]
+        # triangles 012 and 123 weigh 3.03, 013 and 023 3.04; any three are a basis
+        got = sorted(cy.horton_weights(g, True))
+        self.assertEqual([round(x, 9) for x in got], [3.03, 3.03, 3.04])
+
+
+class MinCostWithNegativeCycle(unittest.TestCase):
+    """The definition's minimum cost of one unit from 0 to n - 1 ran Bellman-Ford without asking
+    whether a cycle of negative cost exists: with infinite capacities the cost is then unbounded
+    and NetworkX's network simplex raises, but the definition gave a number (fuzz seed
+    20261209000: -10 on a 4-node digraph with a loop of cost -2)."""
+
+    def setUp(self):
+        import common
+        import traversal_b_definition_oracle as tb
+        self.spec, self.tb = common.load_manifest()["gb_mincost"], tb
+
+    def run_on(self, edges, w):
+        g = graph(2, edges, True)
+        g.weighted, g.weights = True, w
+        return self.tb.compute(self.spec, g)
+
+    def test_negative_two_cycle(self):
+        self.assertEqual(self.run_on([(0, 1), (1, 0)], [1.0, -2.0]), [-1.0])
+
+    def test_negative_loop(self):
+        self.assertEqual(self.run_on([(0, 1), (1, 1)], [1.0, -1.0]), [-1.0])
+
+    def test_negative_arc_without_negative_cycle(self):
+        self.assertEqual(self.run_on([(0, 1), (1, 0)], [-2.0, 3.0]), [-2.0])
+
+
 class LeidenCpmQualityLoopsOnly(unittest.TestCase):
     """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
     edge, though the quality is taken on the fixture's edges, loops included: a node

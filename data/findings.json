@@ -1532,5 +1532,19 @@
   "expected": "0: with sources and targets {0} there is no pair (s, t) with s != t, so no shortest path passes over the edge.",
   "evidence": "With a zero-length edge both of its ends are at distance 0 from the source, so the weighted search records each end as a predecessor of the other at a tied distance and the accumulation passes the source's own dependency back over the edge. The same counting at tied distances gives NetworkX's weighted betweenness its values on graphs with zero weights (fuzz.md, O7); fuzz run 48888001837 found it on the subset edge betweenness.",
   "references": []
+ },
+ {
+  "id": "F104",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "observed",
+  "title": "eigen_centrality gives 0 at every node of a weighted directed cycle",
+  "reproduction": "library(igraph)\ng <- make_graph(c(5,6, 6,4, 4,0, 0,1, 1,3, 3,2, 2,5) + 1, n = 7, directed = TRUE)\nw <- c(4.677381, 2.090662, 3.131581, 4.380114, 3.679362, 1.195558, 4.895162)\nsuppressWarnings(eigen_centrality(g, directed = TRUE, weights = w)$vector)  # 0 0 0 0 0 0 0",
+  "observed": "0 at all seven nodes (fuzz run 48649589978, igraph 2.3.4, warnings suppressed by the oracle). igraph 1.6.0 stops with an ARPACK error (maximum number of iterations reached) on the same call.",
+  "expected": "The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999 (the definition oracle's dense eigendecomposition; python-igraph 1.0.0 agrees to 1e-15). The weighted adjacency matrix of a directed cycle is irreducible, so the eigenvector of its positive eigenvalue is unique.",
+  "evidence": "Every eigenvalue of a directed cycle's weighted adjacency matrix is the geometric mean weight times a 7th root of unity, so all seven share the largest modulus and ARPACK's iteration does not converge; the unweighted cycle7_dir fixture agrees because the all-ones starting vector is already the eigenvector. Seen only in the hosted run: the igraph 2.3.4 release could not be installed locally.",
+  "references": []
  }
 ]

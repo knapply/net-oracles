@@ -1,0 +1,13 @@
+{
+  "n": 7,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case eigenvector_weighted--igraph--549ba2ae"
+}

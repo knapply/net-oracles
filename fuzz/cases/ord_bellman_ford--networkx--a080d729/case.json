@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "ord_bellman_ford",
+ "group": "C26",
+ "tool": "networkx"
+}

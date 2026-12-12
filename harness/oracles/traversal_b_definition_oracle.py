@@ -295,6 +295,18 @@ def compute(spec, fx):
     if fn == "gb_mincost":
         if n < 2 or (fx.weighted and any(x != int(x) for x in fx.weights)):
             return NONE
+        # With infinite capacities a cycle of negative cost anywhere (a loop
+        # included) can carry any amount of flow, so the minimum is unbounded
+        # and there is no value (NetworkX raises NetworkXUnbounded).
+        if any(a == b and x < 0 for a, b, x in zip(fx.src, fx.tgt, w)):
+            return NONE
+        pot = [0.0] * n
+        for _ in range(n):
+            for a, b, x in zip(fx.src, fx.tgt, w):
+                if a != b and pot[a] + x < pot[b]:
+                    pot[b] = pot[a] + x
+        if any(a != b and pot[a] + x < pot[b] for a, b, x in zip(fx.src, fx.tgt, w)):
+            return NONE
         dist = [float("inf")] * n
         dist[0] = 0.0
         for _ in range(n):

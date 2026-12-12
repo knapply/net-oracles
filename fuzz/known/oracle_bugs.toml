@@ -254,3 +254,11 @@ class = "oracle_bug"
 group = "O14"
 against = ["definition"]
 what = "NetworkX's kl_connected_subgraph ignores the path length bound k: it counts paths of any length, found in the whole input graph, so a 4-cycle is kept whole at l = 2 (F097)"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "pyigraph"]
+what = "R igraph's weighted eigen_centrality on a weighted directed cycle, whose eigenvalues all share one modulus, gives 0 at every node; the Perron vector is unique and python-igraph finds it (F104)"

@@ -717,3 +717,19 @@ class = "convention"
 group = "C21"
 when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "ord_bellman_ford"
+tool = "networkx"
+class = "convention"
+group = "C26"
+when = ["one_node"]
+what = "NetworkX's Bellman-Ford returns at once on a graph of one node, so a loop of weight 0 does not make the source its own predecessor, as it does on any larger graph"
+
+[[key]]
+entry = "gb_stoer_wagner"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
