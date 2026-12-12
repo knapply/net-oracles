@@ -72,3 +72,13 @@ Counts: fixed 13, partly 12, open 9.
 
 The items that need the sized groups on a hosted run (B3 sized, B6, B7, B11 sized, B14 data, B18)
 wait for the stage at which the sized tiers block again (`sizes/STAGE`).
+
+## Seen while verifying this branch
+
+One row is not stable from run to run: `ergm` / `karate` / `ergm_mcmle_gwesp` (a seeded Monte Carlo
+estimate). In one hosted run the script gave no value there, so the committed file was neither
+rewritten nor compared, while the adapter protocol in the same job wrote the value with a different
+last digit. The `unwritten` check (B3) and the protocol's byte comparison both failed on it; a second
+run of the same commit wrote the value and passed. The cause is not found: the row belongs with B15
+and the Monte Carlo point of B34 (a seeded estimate that sometimes has no value needs its reason
+recorded, or a declared state, before it counts as reproducible).
