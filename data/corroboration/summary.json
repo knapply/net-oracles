@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 49,
+  "uncorroborated_entries": 46,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4034
+  "uncorroborated_rows": 4023
  },
  "pin": {
-  "uncorroborated_entries": 49,
+  "uncorroborated_entries": 46,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4034
+  "uncorroborated_rows": 4023
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 360,
-  "uncorroborated": 49
+  "partial": 363,
+  "uncorroborated": 46
  },
  "rows": {
-  "corroborated": 24747,
-  "single": 3652,
+  "corroborated": 24758,
+  "single": 3641,
   "split": 382,
   "unchecked": 4281
  },
  "vectors": {
   "value": 63180,
-  "uncorroborated": 4144,
+  "uncorroborated": 4133,
   "uncorroborated_by_oracle": {
    "definition": 2726,
-   "networkx": 1245,
+   "networkx": 1234,
    "ergm": 56,
    "igraph": 45,
    "pyigraph": 37,
@@ -92,8 +92,8 @@
   "community_nx": {
    "corroborated": 10,
    "no-reference": 1,
-   "partial": 5,
-   "uncorroborated": 4
+   "partial": 8,
+   "uncorroborated": 1
   },
   "connectivity": {
    "corroborated": 21,
@@ -717,6 +717,25 @@
    ],
    "verified_by": [
     "worked by hand from the stopping rules of the published procedures"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "nx_communities_seeded_forced",
+   "measure": "nx_seeded_labels: per node [asyn_lpa index, fast label propagation index, fluid community index]; nx_leiden_seeded: per node [CPM index, modularity index]; nx_kernighan_lin: the bisection (community_nx.yaml)",
+   "cases": 11,
+   "path": "answers/families/nx_communities_seeded_forced.toml",
+   "graphs": [
+    "complete6",
+    "empty",
+    "pair",
+    "path10",
+    "single_node",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand"
    ],
    "signed_by": []
   },
@@ -1471,6 +1490,15 @@
    "family": "nx_communities_forced",
    "fixture": "complete6",
    "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "complete6",
+   "entry": "nx_kernighan_lin",
    "against": "networkx",
    "outcome": "agree",
    "positions": 6,
@@ -2566,6 +2594,24 @@
    "of": 5
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "empty",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 17,
+   "of": 17
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "empty",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 22,
+   "of": 22
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -2915,6 +2961,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "pair",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
   },
   {
    "family": "prominent_group_undefined",
@@ -3655,6 +3710,15 @@
    "of": 10
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "path10",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
@@ -3988,6 +4052,15 @@
    "of": 3
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "single_node",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "lukes_single_node",
    "fixture": "single_node",
    "entry": "nx_lukes_partitioning",
@@ -3995,6 +4068,15 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "single_node",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "sbm_single_node",
@@ -4499,6 +4581,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "star8",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
   },
   {
    "family": "nx_communities_forced",
@@ -5140,6 +5231,15 @@
    "of": 7
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_label_propagation",
@@ -5149,6 +5249,15 @@
    "of": 7
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_naive_greedy_exact",
@@ -5156,6 +5265,15 @@
    "outcome": "agree",
    "positions": 7,
    "of": 7
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
   },
   {
    "family": "vertex_order_tie_rules",
@@ -6583,6 +6701,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "two triangles"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "complete6",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "complete6",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an unbalanced split"
   },
   {
    "family": "nx_communities_forced",
@@ -9163,6 +9302,48 @@
    "why": "three sets forced"
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "empty",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "empty",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "singletons reported"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "empty",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "empty",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one community"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -10123,6 +10304,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the two nodes split"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "pair",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "pair",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "modularity merged the pair"
   },
   {
    "family": "prominent_group_undefined",
@@ -12506,6 +12708,27 @@
    "why": "the other alternate edges {1-2, 3-4, 5-6, 7-8}, leaving 0 and 9 unmatched"
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "path10",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "path10",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "alternate nodes"
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
@@ -13296,6 +13519,27 @@
    "why": "the node's pair with itself counted (eta = alpha, distance 0), and l after the move reported for its change"
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "single_node",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "single_node",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one community reported"
+  },
+  {
    "family": "lukes_single_node",
    "fixture": "single_node",
    "entry": "nx_lukes_partitioning",
@@ -13326,6 +13570,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the size check failed for want of an edge in the cluster (0, 0)"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "single_node",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "single_node",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "fluid communities refused"
   },
   {
    "family": "sbm_single_node",
@@ -14650,6 +14915,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the side not checked: the centre matched to its first leaf"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "star8",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "star8",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre alone"
   },
   {
    "family": "nx_communities_forced",
@@ -16320,6 +16606,27 @@
    "why": "one triangle split"
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_kernighan_lin",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node moved"
+  },
+  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_label_propagation",
@@ -16352,6 +16659,38 @@
    "why": "one triangle split"
   },
   {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "CPM merged the triangles"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_leiden_seeded",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "modularity left singletons"
+  },
+  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_naive_greedy_exact",
@@ -16382,6 +16721,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one triangle split"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the triangles merged"
+  },
+  {
+   "family": "nx_communities_seeded_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_seeded_labels",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "fluid communities run"
   },
   {
    "family": "vertex_order_tie_rules",
@@ -16775,7 +17146,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "a64b5580a537332a64e2aa40c24e5b317c309e15cc31feece54c5bc862802224",
+   "sha256": "34da2d8a7155e1c50789e48167465873e1bc4d27a3c0f9704de0bd705b354383",
    "lines": 33062
   }
  }

@@ -1,0 +1,223 @@
+# Known answers: NetworkX community procedures (seeded or heuristic) where their rules leave no choice.
+# Format: answers/README.md.
+
+[family]
+id = "nx_communities_seeded_forced"
+title = "Seeded label propagation, fluid, Leiden and Kernighan-Lin communities, forced cases"
+area = "community_nx"
+measure = "nx_seeded_labels: per node [asyn_lpa index, fast label propagation index, fluid community index]; nx_leiden_seeded: per node [CPM index, modularity index]; nx_kernighan_lin: the bisection (community_nx.yaml)"
+covers = ["isolated nodes", "triangles", "a disconnected graph", "one node", "a directed pair", "minimum-cut bisections"]
+source = """Raghavan, Albert and Kumara (2007), Near linear time algorithm to detect community structures in
+large-scale networks, Phys. Rev. E 76 (asynchronous label propagation); Traag and Subelj (2023), Large network
+community detection by fast label propagation, Sci. Rep. 13 (the queue variant); Pares et al. (2017), Fluid
+communities: a competitive, scalable and diverse community detection algorithm (connected graphs only); Traag,
+Waltman and van Eck (2019), From Louvain to Leiden: guaranteeing well-connected communities, Sci. Rep. 9;
+Kernighan and Lin (1970), An efficient heuristic procedure for partitioning graphs, Bell Syst. Tech. J. 49;
+as NetworkX implements them (BSD licensed source)."""
+method = """The stopping state of label propagation is read off the graph where it is unique, and the numbering from
+first appearance in node order; fluid communities are -1 on a disconnected graph and one community on one node.
+For Leiden, every move and merge NetworkX can make is listed with its gain, and the cases are those where
+the strict-gain rules leave one outcome. For Kernighan-Lin the start is fixed and is returned when no
+balanced swap sequence lowers its cut."""
+verified_by = ["worked by hand"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_seeded_labels"
+derivation = """Each row is a node's community index under asyn_lpa_communities, fast_label_propagation_communities and
+asyn_fluidc (k = min(3, n), -1 when the graph is not connected). Both label propagations start from one label
+per node, leave a node without neighbours at its own label, and stop only when every other node holds one
+of the labels most frequent among its neighbours (asyn_lpa by its stopping test; the fast variant re-queues
+a node whenever a neighbour moves to a label other than its own, so the same holds when its queue empties).
+The communities are returned by first appearance in node order (networkx.utils.groups), which numbers them.
+In a triangle that stopping state has one label: with two labels, a node in the smaller group (one node)
+sees two of the other label and must move; with three, each node sees two labels other than its own. Here each
+triangle ends with one label and node 6, isolated, keeps its own: communities {0, 1, 2}, {3, 4, 5}, {6},
+numbered 0, 1, 2. The graph is disconnected, so fluid communities give -1."""
+value = [[0, 0, -1], [0, 0, -1], [0, 0, -1], [1, 1, -1], [1, 1, -1], [1, 1, -1], [2, 2, -1]]
+[[case.plant]]
+why = "the triangles merged"
+value = [[0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1], [1, 1, -1]]
+[[case.plant]]
+why = "fluid communities run"
+value = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1], [2, 2, 2]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_seeded_labels"
+derivation = """Each row is a node's community index under asyn_lpa_communities, fast_label_propagation_communities and
+asyn_fluidc (k = min(3, n), -1 when the graph is not connected). Both label propagations start from one label
+per node, leave a node without neighbours at its own label, and stop only when every other node holds one
+of the labels most frequent among its neighbours (asyn_lpa by its stopping test; the fast variant re-queues
+a node whenever a neighbour moves to a label other than its own, so the same holds when its queue empties).
+The communities are returned by first appearance in node order (networkx.utils.groups), which numbers them.
+In a triangle that stopping state has one label: with two labels, a node in the smaller group (one node)
+sees two of the other label and must move; with three, each node sees two labels other than its own. Here no node has a neighbour, so each keeps its
+own label: five communities numbered in node order. Disconnected: -1 for fluid communities."""
+value = [[0, 0, -1], [1, 1, -1], [2, 2, -1], [3, 3, -1], [4, 4, -1]]
+[[case.plant]]
+why = "one community"
+value = [[0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_seeded_labels"
+derivation = """Each row is a node's community index under asyn_lpa_communities, fast_label_propagation_communities and
+asyn_fluidc (k = min(3, n), -1 when the graph is not connected). Both label propagations start from one label
+per node, leave a node without neighbours at its own label, and stop only when every other node holds one
+of the labels most frequent among its neighbours (asyn_lpa by its stopping test; the fast variant re-queues
+a node whenever a neighbour moves to a label other than its own, so the same holds when its queue empties).
+The communities are returned by first appearance in node order (networkx.utils.groups), which numbers them.
+In a triangle that stopping state has one label: with two labels, a node in the smaller group (one node)
+sees two of the other label and must move; with three, each node sees two labels other than its own. One node: one community under each label propagation, and,
+being connected with k = min(3, 1) = 1, one fluid community: index 0 everywhere."""
+value = [[0, 0, 0]]
+[[case.plant]]
+why = "fluid communities refused"
+value = [[0, 0, -1]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_leiden_seeded"
+derivation = """Each row is a node's community index under NetworkX's leiden_communities (seed random.Random(7)) with
+metric 'cpm' (resolution 1) and 'modularity', on the simple graph; -1 for both when there are no edges. In
+NetworkX's implementation a node moves only when the best gain is strictly larger than its loss (a singleton
+loses 0); the refinement merges a singleton only into a cluster with strictly positive gain, among nodes
+whose gain to the rest of their community is strictly positive; the communities are listed by the index of
+the community they grew in, which starts as node order; and the rounds stop once the quality gains no more
+than 1e-7. CPM: joining a
+neighbour's singleton gains 1 - 1 x 1 x 1 = 0, not more than 0, so no node moves; the refinement sees no node
+with a positive gain to the rest of its singleton; the quality does not change and the singletons 0..6 are
+returned. Modularity (m = 6, every triangle node of degree 2): a split triangle is either three singletons, where
+joining a neighbour gains 1/6 - 2 x 2 / 72 > 0, or a pair and a singleton, where the singleton gains
+2/6 - 2 x 4 / 72 > 0 by joining the pair; the node left out is re-queued whenever a neighbour moves, so the
+queue empties only with each triangle one community. The refinement rebuilds it: the first singleton merges
+with one of the other two (positive gain), and the third merges into that pair (positive gain; the emptied
+singleton has no neighbour). Node 6 has no neighbour and stays alone. The next round has nothing to move
+and the quality stays 1/2, so the rounds stop: communities {0, 1, 2}, {3, 4, 5}, {6}, in the order of the
+indices they grew in (one of 0..2, one of 3..5, then 6)."""
+value = [[0, 0], [1, 0], [2, 0], [3, 1], [4, 1], [5, 1], [6, 2]]
+[[case.plant]]
+why = "CPM merged the triangles"
+value = [[0, 0], [0, 0], [0, 0], [1, 1], [1, 1], [1, 1], [2, 2]]
+[[case.plant]]
+why = "modularity left singletons"
+value = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nx_leiden_seeded"
+derivation = """Each row is a node's community index under NetworkX's leiden_communities (seed random.Random(7)) with
+metric 'cpm' (resolution 1) and 'modularity', on the simple graph; -1 for both when there are no edges. In
+NetworkX's implementation a node moves only when the best gain is strictly larger than its loss (a singleton
+loses 0); the refinement merges a singleton only into a cluster with strictly positive gain, among nodes
+whose gain to the rest of their community is strictly positive; the communities are listed by the index of
+the community they grew in, which starts as node order; and the rounds stop once the quality gains no more
+than 1e-7. The pair is directed, one arc 0 -> 1 (m = 1). CPM for directed graphs
+uses gamma = 2: joining gains at most 1 - 2 < 0. Directed modularity: joining gains at most
+E - (1/m)(in_u out_v + out_u in_v) = 1 - 1 = 0 for node 0 (out 1, in 0) into {1} (out 0, in 1), and at most
+1 - 1 = 0 for node 1 into {0}: never strictly positive. Nothing moves or merges: two singletons under
+both metrics."""
+value = [[0, 0], [1, 1]]
+[[case.plant]]
+why = "modularity merged the pair"
+value = [[0, 0], [1, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_leiden_seeded"
+derivation = """Each row is a node's community index under NetworkX's leiden_communities (seed random.Random(7)) with
+metric 'cpm' (resolution 1) and 'modularity', on the simple graph; -1 for both when there are no edges. In
+NetworkX's implementation a node moves only when the best gain is strictly larger than its loss (a singleton
+loses 0); the refinement merges a singleton only into a cluster with strictly positive gain, among nodes
+whose gain to the rest of their community is strictly positive; the communities are listed by the index of
+the community they grew in, which starts as node order; and the rounds stop once the quality gains no more
+than 1e-7. No edges: -1 for every node."""
+value = [[-1, -1], [-1, -1], [-1, -1], [-1, -1], [-1, -1]]
+[[case.plant]]
+why = "singletons reported"
+value = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_leiden_seeded"
+derivation = """Each row is a node's community index under NetworkX's leiden_communities (seed random.Random(7)) with
+metric 'cpm' (resolution 1) and 'modularity', on the simple graph; -1 for both when there are no edges. In
+NetworkX's implementation a node moves only when the best gain is strictly larger than its loss (a singleton
+loses 0); the refinement merges a singleton only into a cluster with strictly positive gain, among nodes
+whose gain to the rest of their community is strictly positive; the communities are listed by the index of
+the community they grew in, which starts as node order; and the rounds stop once the quality gains no more
+than 1e-7. No edges: -1."""
+value = [[-1, -1]]
+[[case.plant]]
+why = "one community reported"
+value = [[0, 0]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_kernighan_lin"
+derivation = """The oracle starts kernighan_lin_bisection from (first floor(n/2) nodes, the rest), with no random
+draw. Each sweep moves nodes alternately between the sides, so every prefix of it is a sequence of balanced
+swaps, and records the running change in the cut; when no prefix lowers the cut (the smallest running total
+is at least 0) NetworkX stops and returns the sides as they are. So a start whose cut is already the least
+among all bisections of its two sizes is returned unchanged (compared as a partition). Start {0, 1, 2} | {3, 4, 5, 6}: the first
+triangle against the second and the isolated node, cut 0, the least possible."""
+value = [1, 1, 1, 0, 0, 0, 0]
+[[case.plant]]
+why = "the isolated node moved"
+value = [1, 1, 1, 0, 0, 0, 1]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nx_kernighan_lin"
+derivation = """The oracle starts kernighan_lin_bisection from (first floor(n/2) nodes, the rest), with no random
+draw. Each sweep moves nodes alternately between the sides, so every prefix of it is a sequence of balanced
+swaps, and records the running change in the cut; when no prefix lowers the cut (the smallest running total
+is at least 0) NetworkX stops and returns the sides as they are. So a start whose cut is already the least
+among all bisections of its two sizes is returned unchanged (compared as a partition). Start {0, 1, 2} | {3, 4, 5}: every 3 | 3 bisection of K6
+cuts 3 x 3 = 9 edges, so none is lower."""
+value = [1, 1, 1, 0, 0, 0]
+[[case.plant]]
+why = "an unbalanced split"
+value = [1, 1, 0, 0, 0, 0]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nx_kernighan_lin"
+derivation = """The oracle starts kernighan_lin_bisection from (first floor(n/2) nodes, the rest), with no random
+draw. Each sweep moves nodes alternately between the sides, so every prefix of it is a sequence of balanced
+swaps, and records the running change in the cut; when no prefix lowers the cut (the smallest running total
+is at least 0) NetworkX stops and returns the sides as they are. So a start whose cut is already the least
+among all bisections of its two sizes is returned unchanged (compared as a partition). Start {0, 1, 2, 3} | {4, 5, 6, 7}, centre 0: the cut is
+the four edges from 0 to 4..7. In any 4 | 4 bisection the centre shares its side with three leaves and is
+cut from the other four: always 4."""
+value = [1, 1, 1, 1, 0, 0, 0, 0]
+[[case.plant]]
+why = "the centre alone"
+value = [1, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "nx_kernighan_lin"
+derivation = """The oracle starts kernighan_lin_bisection from (first floor(n/2) nodes, the rest), with no random
+draw. Each sweep moves nodes alternately between the sides, so every prefix of it is a sequence of balanced
+swaps, and records the running change in the cut; when no prefix lowers the cut (the smallest running total
+is at least 0) NetworkX stops and returns the sides as they are. So a start whose cut is already the least
+among all bisections of its two sizes is returned unchanged (compared as a partition). Start {0..4} | {5..9}: one edge (4 - 5) is cut,
+and a bisection of a connected graph cuts at least one."""
+value = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "alternate nodes"
+value = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]

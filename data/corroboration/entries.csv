@@ -935,9 +935,9 @@ nx_greedy_modularity,community_nx,N11b,partial,28,3,25,0,answers:nx_communities_
 nx_greedy_modularity_res,community_nx,N11b,partial,28,3,25,0,answers:nx_communities_forced;networkx,answers:nx_communities_forced;networkx,nx_communities_forced
 nx_hk_mates,bipartite_nx,N11c,partial,19,2,17,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces
 nx_k_clique_communities,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-nx_kernighan_lin,community_nx,N11b,uncorroborated,19,0,19,0,networkx,-,-
+nx_kernighan_lin,community_nx,N11b,partial,19,4,15,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced
 nx_label_propagation,community_nx,N11b,partial,28,3,25,0,answers:nx_communities_forced;networkx,answers:nx_communities_forced;networkx,nx_communities_forced
-nx_leiden_seeded,community_nx,N11b,uncorroborated,28,0,28,0,networkx,-,-
+nx_leiden_seeded,community_nx,N11b,partial,28,4,24,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced
 nx_leiden_seeded_valid,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 nx_louvain_seeded,community_nx,N11b,partial,28,2,26,0,answers:nx_communities_forced;networkx,answers:nx_communities_forced;networkx,nx_communities_forced
 nx_louvain_seeded_valid,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
@@ -947,7 +947,7 @@ nx_naive_greedy_exact,community_nx,N11b,partial,28,3,25,0,answers:nx_communities
 nx_naive_greedy_modularity,community_nx,N11b,no-reference,0,0,0,0,-,-,-
 nx_overlapping_modularity,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 nx_partition_counts,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-nx_seeded_labels,community_nx,N11b,uncorroborated,28,0,28,0,networkx,-,-
+nx_seeded_labels,community_nx,N11b,partial,28,3,25,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced
 nx_seeded_labels_valid,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 nxo_biconnected,nx_order,N11c,corroborated,18,18,0,0,definition;networkx,definition;networkx,-
 nxo_directed_clustering,nx_order,N11c,corroborated,9,9,0,0,bct;definition;graphblas;networkx,bct;definition;graphblas;networkx,-

@@ -17,6 +17,7 @@ answers.
 | batch 6 | 54 | 37 | 4077 |
 | batch 7 | 51 | 37 | 4063 |
 | batch 8 | 49 | 37 | 4034 |
+| batch 9 | 46 | 37 | 4023 |
 
 ## Sources added
 
@@ -143,6 +144,14 @@ Batch 8:
   give the three sets). It does not move the pin: the three fixtures are tagged
   `symmetric_nodes`, where NetworkX is declared as differing. `single_node` cannot carry a case,
   since no partition of one node contradicts it.
+
+Batch 9: `nx_communities_seeded_forced` covers `nx_seeded_labels`, `nx_leiden_seeded` and
+`nx_kernighan_lin`. These had been set aside as defined by draws, but on these graphs the
+procedures' own rules leave one outcome, read from NetworkX's BSD source:
+- label propagation stops only when every node holds a most frequent neighbour label;
+- Leiden moves and merges only on strictly positive gains;
+- Kernighan-Lin is started from a fixed bisection and returns it unless a balanced swap
+  sequence lowers its cut.
 
 ## Findings
 
