@@ -11,8 +11,8 @@ ap_node_connectivity_any,approximation,N11d,partial,28,6,22,0,answers:approximat
 ap_node_connectivity_any_networkx,approximation,N11d,partial,28,5,23,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_nx_anneal,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
 ap_nx_anneal_valid,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
-ap_nx_ramsey,approximation,N11d,uncorroborated,28,0,28,0,networkx,-,-
-ap_nx_ramsey_valid,approximation,N11d,uncorroborated,28,0,28,0,networkx,-,-
+ap_nx_ramsey,approximation,N11d,partial,28,2,26,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
+ap_nx_ramsey_valid,approximation,N11d,partial,28,2,26,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_nx_random,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
 ap_nx_random_valid,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
 ap_treewidth,approximation,N11d,partial,28,8,20,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
@@ -179,8 +179,8 @@ compare_split_join,communities,N11b,corroborated,28,28,0,0,definition;igraph,def
 compare_vi,communities,N11b,corroborated,28,28,0,0,cdlib;definition;igraph,cdlib;definition;igraph,-
 components_strong,topography,N11d,corroborated,28,28,0,0,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,-
 components_weak,topography,N11d,corroborated,28,28,0,0,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,-
-concor,positions,N11d,uncorroborated,28,0,28,0,definition,-,-
-concor_depth2,positions,N11d,uncorroborated,26,0,26,0,definition,-,-
+concor,positions,N11d,partial,28,1,27,0,answers:concor_star;definition,answers:concor_star;definition,concor_star
+concor_depth2,positions,N11d,partial,26,1,25,0,answers:concor_star;definition,answers:concor_star;definition,concor_star
 conn_all_pairs_node,connectivity,N11c,corroborated,28,28,0,0,definition;igraph;networkx,definition;igraph;networkx,-
 conn_attracting,connectivity,N11c,corroborated,9,9,0,0,definition;networkx,definition;networkx,-
 conn_attracting_flags,connectivity,N11c,corroborated,9,9,0,0,definition;networkx,definition;networkx,-
@@ -1255,9 +1255,9 @@ sbm_move_delta_b1,sbm,N11b,corroborated,28,28,0,0,answers:sbm_single_node;defini
 sbm_move_delta_b3,sbm,N11b,corroborated,28,28,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node
 sbm_move_delta_dc_b1,sbm,N11b,corroborated,28,28,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node
 sbm_move_delta_dc_b3,sbm,N11b,corroborated,28,28,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node
-sbm_posterior,models_fit,N11b,uncorroborated,6,0,6,0,definition,-,-
-sbm_posterior_dc,models_fit,N11b,uncorroborated,6,0,6,0,definition,-,-
-sbm_posterior_tempered,models_fit,N11b,uncorroborated,6,0,6,0,definition,-,-
+sbm_posterior,models_fit,N11b,partial,6,1,5,0,answers:sbm_posterior_pair;definition,answers:sbm_posterior_pair;definition,sbm_posterior_pair
+sbm_posterior_dc,models_fit,N11b,partial,6,1,5,0,answers:sbm_posterior_pair;definition,answers:sbm_posterior_pair;definition,sbm_posterior_pair
+sbm_posterior_tempered,models_fit,N11b,partial,6,1,5,0,answers:sbm_posterior_pair;definition,answers:sbm_posterior_pair;definition,sbm_posterior_pair
 sbm_sample_check,models_fit,N11b,uncorroborated,28,0,28,0,definition,-,-
 sbm_sample_dc_check,models_fit,N11b,uncorroborated,28,0,28,0,definition,-,-
 simmelian_ties,descriptive_more,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-

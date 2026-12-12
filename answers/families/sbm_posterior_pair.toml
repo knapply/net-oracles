@@ -1,0 +1,65 @@
+# Known answers: the exact posterior over the partitions of the directed pair under the microcanonical SBM.
+# Format: answers/README.md.
+
+[family]
+id = "sbm_posterior_pair"
+title = "Exact SBM partition posterior on the directed pair"
+area = "models_fit"
+measure = "sbm_posterior, sbm_posterior_dc, sbm_posterior_tempered (beta 1/2): [P(0 and 1 share a block), P(1 block), P(2 blocks)] (models_fit.yaml)"
+covers = ["directed", "degree corrected and not", "a tempered posterior"]
+source = """Peixoto (2017), Nonparametric Bayesian inference of the microcanonical stochastic block model,
+Phys. Rev. E 95, 012317: Sigma = -ln P(A|e,b) - ln P(b) - ln P(e) (- ln P(k|e,b) when degree corrected),
+with the terms as harness/oracles/sbm_definition_oracle.py writes them; the posterior over partitions is
+proportional to exp(-beta Sigma). No published example covers the pair; the values are worked here."""
+method = """The pair: N = 2, one arc 0 -> 1, E = 1. For a partition with B non-empty blocks of sizes n_r, block
+edge counts e_rs, out- and in-degree totals e_r: -ln P(A|e,b) = -sum_rs ln e_rs! + sum_ij ln A_ij! + sum_r (e_r^out + e_r^in) ln n_r (not degree corrected), or
+-sum_rs ln e_rs! + sum_ij ln A_ij! + sum_r (ln e_r^out! + ln e_r^in!) - sum_i (ln k_i^out! + ln k_i^in!) (degree corrected);
+-ln P(b) = ln C(N-1, B-1) + ln N! - sum_r ln n_r! + ln N; -ln P(e) = ln multiset(B^2, E) for a directed
+network; -ln P(k|e,b) = sum_r (ln multiset(n_r, e_r^out) + ln multiset(n_r, e_r^in)). multiset(n, k) = C(n + k - 1, k)."""
+verified_by = ["worked by hand from the formulas"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "sbm_posterior"
+derivation = """The two partitions of the pair are b1 = {0, 1} (one block) and b2 = {0}, {1}. Description lengths (terms of
+the method): b1: adjacency 2 ln 2 (non-degree-corrected: (e_out + e_in) ln n_1 = 2 ln 2) or 0 (degree
+corrected), partition ln 2, edge counts 0, degrees 0 (non-corrected) or 2 ln 2 (corrected): 3 ln 2 either
+way. b2: adjacency 0, partition 2 ln 2, edge counts ln C(4, 1) = 2 ln 2, degrees 0: 4 ln 2 either way. So
+the posterior weights exp(-beta Sigma) are in the ratio 1 : 2^(-beta). With beta = 1: P(b1) = 1 / (1 + 2^(-beta)) = 2/3, which is both the
+probability that 0 and 1 share a block and that there is one block; P(two blocks) = 1/3."""
+value = ["2/3", "2/3", "1/3"]
+[[case.plant]]
+why = "a uniform prior over the two partitions"
+value = ["1/2", "1/2", "1/2"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "sbm_posterior_dc"
+derivation = """The two partitions of the pair are b1 = {0, 1} (one block) and b2 = {0}, {1}. Description lengths (terms of
+the method): b1: adjacency 2 ln 2 (non-degree-corrected: (e_out + e_in) ln n_1 = 2 ln 2) or 0 (degree
+corrected), partition ln 2, edge counts 0, degrees 0 (non-corrected) or 2 ln 2 (corrected): 3 ln 2 either
+way. b2: adjacency 0, partition 2 ln 2, edge counts ln C(4, 1) = 2 ln 2, degrees 0: 4 ln 2 either way. So
+the posterior weights exp(-beta Sigma) are in the ratio 1 : 2^(-beta). With beta = 1: P(b1) = 1 / (1 + 2^(-beta)) = 2/3, which is both the
+probability that 0 and 1 share a block and that there is one block; P(two blocks) = 1/3."""
+value = ["2/3", "2/3", "1/3"]
+[[case.plant]]
+why = "the two description lengths swapped"
+value = ["1/3", "1/3", "2/3"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "sbm_posterior_tempered"
+derivation = """The two partitions of the pair are b1 = {0, 1} (one block) and b2 = {0}, {1}. Description lengths (terms of
+the method): b1: adjacency 2 ln 2 (non-degree-corrected: (e_out + e_in) ln n_1 = 2 ln 2) or 0 (degree
+corrected), partition ln 2, edge counts 0, degrees 0 (non-corrected) or 2 ln 2 (corrected): 3 ln 2 either
+way. b2: adjacency 0, partition 2 ln 2, edge counts ln C(4, 1) = 2 ln 2, degrees 0: 4 ln 2 either way. So
+the posterior weights exp(-beta Sigma) are in the ratio 1 : 2^(-beta). With beta = 1/2: P(b1) = 1 / (1 + 2^(-beta)) = 2 - sqrt(2), which is both the
+probability that 0 and 1 share a block and that there is one block; P(two blocks) = sqrt(2) - 1."""
+value = ["2 - sqrt(2)", "2 - sqrt(2)", "sqrt(2) - 1"]
+[[case.plant]]
+why = "beta = 1 used for 1/2"
+value = ["2/3", "2/3", "1/3"]

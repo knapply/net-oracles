@@ -6,14 +6,16 @@
 id = "approximation_small_graphs"
 title = "Approximate node connectivity, dominating set, vertex cover, treewidth and densest subgraph on small graphs"
 area = "approximation"
-measure = "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_densest (approximation.yaml)"
+measure = "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_nx_ramsey, ap_nx_ramsey_valid, ap_densest (approximation.yaml)"
 covers = ["undirected", "directed read as given (ap_node_connectivity_any*)", "disconnected graphs and isolated nodes", "graphs with one or no edge", "node weights with zero weights", "ties broken by node order"]
 source = """White and Newman (2001), Fast approximation algorithms for finding node-independent paths in
 networks (the approximate node connectivity and its local searches); the greedy set-cover rule for the
 weighted dominating set (Vazirani 2001, Approximation Algorithms, ch. 2); Bar-Yehuda and Even (1985), A
 local-ratio theorem for approximating the weighted vertex cover problem; Bodlaender and Koster (2010),
 Treewidth computations I. Upper bounds (the minimum degree and minimum fill-in elimination heuristics);
-Boob et al. (2020), Flowless: extracting densest subgraphs without flow computations (Greedy++). Each as
+Boob et al. (2020), Flowless: extracting densest subgraphs without flow computations (Greedy++); Boppana
+and Halldorsson (1992), Approximating maximum independent sets by excluding subgraphs, BIT 32 (ramsey_R2,
+clique_removal, max_clique, maximum_independent_set). Each as
 NetworkX publishes it (networkx.algorithms.approximation, BSD licensed source). No published example
 uses these graphs; the values are worked here."""
 method = """Every entry but ap_node_connectivity_any* reads the simple undirected graph of the fixture (loops
@@ -700,6 +702,59 @@ value = [1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
 value = [1, 1, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_nx_ramsey"
+derivation = """ramsey_R2 on K6 takes the first node 0, recurses on its neighbours {1..5} (and on the empty set of its
+non-neighbours), down to {5}, which returns clique {5} and independent set {5}. Going up, each level adds
+its node to the clique and keeps the first of two independent sets of equal size, so: clique {0..5},
+independent set {5}. clique_removal: that first pair, then the graph is empty: independent set {5}, one
+clique {0..5}. max_clique runs clique_removal on the complement (six isolated nodes), whose first
+independent set is all six nodes and is never beaten: {0..5}. maximum_independent_set is clique_removal's
+set {5}. large_clique_size: 6. Each set written as its size then its sorted members."""
+value = [6, 0, 1, 2, 3, 4, 5, 1, 5, 1, 5, 1, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 1, 5, 6]
+[[case.plant]]
+why = "the independent set {0} of the first node"
+value = [6, 0, 1, 2, 3, 4, 5, 1, 0, 1, 0, 1, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 1, 0, 6]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_nx_ramsey"
+derivation = """The edge 0-1. ramsey_R2 takes node 0; its neighbour set {1} returns ({1}, {1}); its empty non-neighbour set
+returns empty sets, to which 0 is added: independent sets {1} and {0} tie and the first, {1}, is kept;
+clique {0, 1}. clique_removal: independent set {1}, one clique {0, 1}. max_clique on the complement (two
+isolated nodes): {0, 1}. maximum_independent_set {1}; large_clique_size 2."""
+value = [2, 0, 1, 1, 1, 1, 1, 1, 2, 0, 1, 2, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "the independent set {0}"
+value = [2, 0, 1, 1, 0, 1, 0, 1, 2, 0, 1, 2, 0, 1, 1, 0, 2]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_nx_ramsey_valid"
+derivation = """The sets traced under ap_nx_ramsey: the ramsey clique is the whole
+graph (a clique), its independent set one node, clique_removal's single clique covers every node and its
+set is one node, max_clique is the whole graph and maximum_independent_set one node: every check holds."""
+value = [1, 1, 1, 1, 1, 1]
+[[case.plant]]
+why = "the cover check failed"
+value = [1, 1, 0, 1, 1, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_nx_ramsey_valid"
+derivation = """The sets traced under ap_nx_ramsey: the ramsey clique is the whole
+graph (a clique), its independent set one node, clique_removal's single clique covers every node and its
+set is one node, max_clique is the whole graph and maximum_independent_set one node: every check holds."""
+value = [1, 1, 1, 1, 1, 1]
+[[case.plant]]
+why = "the cover check failed"
+value = [1, 1, 0, 1, 1, 1]
 
 [[case]]
 graph = "path10"

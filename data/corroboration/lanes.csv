@@ -128,9 +128,9 @@ N11b,models_fit,sbm_fit_dc_check,sbm_fit,uncorroborated,28,0,definition,run: gra
 N11b,models_fit,sbm_fit_dc_vs_graphtool,sbm_fit,no-reference,0,0,-,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,models_fit,sbm_fit_merge_split_check,sbm_fit,uncorroborated,28,0,definition,run: graphtool (already an oracle of this measure on other entries)
 N11b,models_fit,sbm_fit_vs_graphtool,sbm_fit,no-reference,0,0,-,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
-N11b,models_fit,sbm_posterior,,uncorroborated,6,0,definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
-N11b,models_fit,sbm_posterior_dc,,uncorroborated,6,0,definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
-N11b,models_fit,sbm_posterior_tempered,,uncorroborated,6,0,definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
+N11b,models_fit,sbm_posterior,,partial,6,1,answers:sbm_posterior_pair;definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
+N11b,models_fit,sbm_posterior_dc,,partial,6,1,answers:sbm_posterior_pair;definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
+N11b,models_fit,sbm_posterior_tempered,,partial,6,1,answers:sbm_posterior_pair;definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,models_fit,sbm_sample_check,,uncorroborated,28,0,definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,models_fit,sbm_sample_dc_check,,uncorroborated,28,0,definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,random_walks,rw_end,random_walk,partial,28,19,definition;networkx,documented: igraph pyigraph rustworkx
@@ -233,8 +233,8 @@ N11d,approximation,ap_node_connectivity_any,,partial,28,6,answers:approximation_
 N11d,approximation,ap_node_connectivity_any_networkx,,partial,28,5,answers:approximation_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_nx_anneal,ap_nx_anneal,uncorroborated,19,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_nx_anneal_valid,ap_nx_anneal,uncorroborated,19,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,approximation,ap_nx_ramsey,ap_nx_ramsey,uncorroborated,28,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,approximation,ap_nx_ramsey_valid,ap_nx_ramsey,uncorroborated,28,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,approximation,ap_nx_ramsey,ap_nx_ramsey,partial,28,2,answers:approximation_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,approximation,ap_nx_ramsey_valid,ap_nx_ramsey,partial,28,2,answers:approximation_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_nx_random,ap_nx_random,uncorroborated,19,0,networkx,documented: graphtool
 N11d,approximation,ap_nx_random_valid,ap_nx_random,uncorroborated,19,0,networkx,documented: graphtool
 N11d,approximation,ap_treewidth,ap_treewidth,partial,28,8,answers:approximation_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -366,8 +366,8 @@ N11d,layout,layout_stress_properties,,uncorroborated,28,0,definition,"known-answ
 N11d,layout,layout_stress_properties_weighted,,uncorroborated,7,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai_weighted,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,positions,concor,concor,uncorroborated,28,0,definition,documented: ucinet
-N11d,positions,concor_depth2,concor,uncorroborated,26,0,definition,documented: ucinet
+N11d,positions,concor,concor,partial,28,1,answers:concor_star;definition,documented: ucinet
+N11d,positions,concor_depth2,concor,partial,26,1,answers:concor_star;definition,documented: ucinet
 N11d,positions,effective_size,effective_size,partial,28,26,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,efficiency,efficiency,partial,28,26,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,structural_equivalence_correlation,structural_equivalence,partial,28,27,definition;sna,run: blockmodeling (already an oracle of this measure on other entries); documented: ucinet

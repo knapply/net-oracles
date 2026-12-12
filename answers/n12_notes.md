@@ -12,6 +12,7 @@ answers.
 | batch 1 | 95 | 37 | 4236 |
 | batch 2 | 84 | 37 | 4209 |
 | batch 3 | 72 | 37 | 4157 |
+| batch 4 | 65 | 37 | 4148 |
 
 ## Sources added
 
@@ -58,6 +59,14 @@ Batch 3:
   `leiden_quality`, `leiden_modularity`, `leiden_cpm`, `leiden_connected`,
   `leiden_connected_cpm`), `steiner_kou_small_graphs` (`steiner_kou`),
   `group_closeness_greedy_traces` (`grpcl_greedy`).
+
+Batch 4 (known-answer families):
+
+- `approximation_small_graphs` gains `ap_nx_ramsey` and `ap_nx_ramsey_valid` (NetworkX's
+  `ramsey_R2`, `clique_removal`, `max_clique`, `maximum_independent_set` traced on `complete6`
+  and `pair`).
+- `sbm_posterior_pair` (`sbm_posterior`, `sbm_posterior_dc`, `sbm_posterior_tempered`),
+  `concor_star` (`concor`, `concor_depth2`).
 
 ## Findings
 

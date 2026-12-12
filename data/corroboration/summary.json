@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 72,
+  "uncorroborated_entries": 65,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4157
+  "uncorroborated_rows": 4148
  },
  "pin": {
-  "uncorroborated_entries": 72,
+  "uncorroborated_entries": 65,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4157
+  "uncorroborated_rows": 4148
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 337,
-  "uncorroborated": 72
+  "partial": 344,
+  "uncorroborated": 65
  },
  "rows": {
-  "corroborated": 24622,
-  "single": 3821,
+  "corroborated": 24631,
+  "single": 3812,
   "split": 336,
   "unchecked": 4283
  },
  "vectors": {
   "value": 63086,
-  "uncorroborated": 4276,
+  "uncorroborated": 4265,
   "uncorroborated_by_oracle": {
-   "definition": 2842,
-   "networkx": 1261,
+   "definition": 2835,
+   "networkx": 1257,
    "ergm": 56,
    "igraph": 45,
    "pyigraph": 37,
@@ -47,8 +47,8 @@
   },
   "approximation": {
    "no-reference": 2,
-   "partial": 10,
-   "uncorroborated": 7
+   "partial": 12,
+   "uncorroborated": 5
   },
   "assortativity": {
    "corroborated": 18,
@@ -209,7 +209,8 @@
   "models_fit": {
    "corroborated": 2,
    "no-reference": 2,
-   "uncorroborated": 14
+   "partial": 3,
+   "uncorroborated": 11
   },
   "motifs_directed4": {
    "corroborated": 1
@@ -240,8 +241,7 @@
   },
   "positions": {
    "corroborated": 5,
-   "partial": 5,
-   "uncorroborated": 2
+   "partial": 7
   },
   "random_walks": {
    "corroborated": 2,
@@ -343,8 +343,8 @@
  "families": [
   {
    "id": "approximation_small_graphs",
-   "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_densest (approximation.yaml)",
-   "cases": 64,
+   "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_nx_ramsey, ap_nx_ramsey_valid, ap_densest (approximation.yaml)",
+   "cases": 68,
    "path": "answers/families/approximation_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -373,6 +373,19 @@
    ],
    "verified_by": [
     "worked by hand from the stopping rules and the quality functions"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "concor_star",
+   "measure": "concor, concor_depth2 (positions.yaml), compared as partitions",
+   "cases": 2,
+   "path": "answers/families/concor_star.toml",
+   "graphs": [
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the definition"
    ],
    "signed_by": []
   },
@@ -743,6 +756,19 @@
    "signed_by": []
   },
   {
+   "id": "sbm_posterior_pair",
+   "measure": "sbm_posterior, sbm_posterior_dc, sbm_posterior_tempered (beta 1/2): [P(0 and 1 share a block), P(1 block), P(2 blocks)] (models_fit.yaml)",
+   "cases": 3,
+   "path": "answers/families/sbm_posterior_pair.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand from the formulas"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "sbm_single_node",
    "measure": "sbm_description_length (total, -ln P(A|e,b), -ln P(b), -ln P(e), -ln P(k|e,b)) and sbm_move_delta",
    "cases": 12,
@@ -1034,6 +1060,33 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "approximation_small_graphs",
@@ -2370,6 +2423,33 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "pair",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 17,
+   "of": 17
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
    "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
@@ -2933,6 +3013,33 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_dc",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_tempered",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "structure_nx_small_graphs",
@@ -3694,6 +3801,24 @@
    "family": "greedy_colour_orders",
    "fixture": "star8",
    "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor_depth2",
    "against": "definition",
    "outcome": "agree",
    "positions": 8,
@@ -5093,6 +5218,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "n"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the independent set {0} of the first node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cover check failed"
   },
   {
    "family": "approximation_small_graphs",
@@ -8271,6 +8438,48 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "pair",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the independent set {0}"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_nx_ramsey_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cover check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
    "entry": "ap_treewidth",
    "against": "networkx",
    "plant": "ulp",
@@ -10290,6 +10499,99 @@
    "why": "the option to change nothing left out (every opportunity toggles the tie: rates 3 both ways)"
   },
   {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a uniform prior over the two partitions"
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_dc",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_dc",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_dc",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two description lengths swapped"
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_tempered",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_tempered",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_tempered",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "beta = 1 used for 1/2"
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "pair",
    "entry": "st_embedding",
@@ -12272,6 +12574,59 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the centre coloured first"
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no split"
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a leaf split off"
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_star",
+   "fixture": "star8",
+   "entry": "concor_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the leaves halved"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -14887,7 +15242,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e271f7e54ee4af6b47711b1b931ed1891717f6f5f37bac0abc07c91c6107acba",
+   "sha256": "38b404e47cc47a8220e1eb28cca1589ce9de5b2487eca57a89ea74e8f131411e",
    "lines": 33062
   }
  }
