@@ -68,6 +68,40 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
+    def test_a_run_that_names_every_group_is_a_full_run(self):
+        every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]
+        small = ["system", "r", "env-x", "base-2", "base-1"]
+        self.assertEqual(ga.left_out(small, every), [])
+        self.assertEqual(ga.left_out(every, every), [])
+        self.assertEqual(ga.left_out(["base-1", "r"], every), ["base-2", "env-x", "system"])
+
+    def test_a_dispatch_listing_every_group_is_audited(self):
+        """The plant: a verify dispatched with the list of every small-corpus group (how a branch is
+        verified) was not audited at all, because the job ran only for an empty list. With every
+        group named and nothing written, the audit must run and fail; with a group left out it says
+        so and judges nothing."""
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        oj, entries, _ = ga._live()
+        if not entries:
+            self.skipTest("no PyYAML")
+        small = [g for g in oj.groups() if not g.startswith("sized-")]
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as f:
+            run = lambda groups: subprocess.run(  # noqa: E731
+                [sys.executable, str(ga.ROOT / "scripts" / "golden_audit.py"), "unwritten", "--groups",
+                 json.dumps(groups), f.name], capture_output=True, text=True)
+            full = run(small)
+            self.assertEqual(full.returncode, 1, full.stdout[-300:])
+            self.assertIn("0 files written", full.stdout)
+            part = run(small[1:])
+            self.assertEqual(part.returncode, 0)
+            self.assertIn(f"not a full run (left out: {small[0]})", part.stdout)
+        wf = (ga.ROOT / ".github" / "workflows" / "oracles.yml").read_text()
+        self.assertIn("golden_audit.py unwritten --groups", wf)
+        self.assertNotIn("github.event.inputs.groups == ''", wf)
+
     def test_the_repository_has_no_unlisted_orphan(self):
         oj, entries, fixtures = ga._live()
         if not entries:

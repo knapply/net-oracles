@@ -3,7 +3,8 @@
 
     python3 scripts/golden_audit.py orphans            # fail on a golden no manifest row reads, unless allowed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
-    python3 scripts/golden_audit.py unwritten FILE...  # after a full run: fail on a read golden no script wrote
+    python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
+                                                       # after a full run: fail on a read golden no script wrote
 
 An orphan is a file harness/golden/ORACLE/FIXTURE/KEY.ext of an (oracle, measure) the manifest does
 not list (the measure is gone or renamed, or the oracle left it), or of a fixture that no longer
@@ -15,7 +16,10 @@ delete them. A new orphan, and a line of the list that is no longer an orphan, f
 and fails on every committed reference output that a manifest row reads, that no script wrote and
 that no recorded reason covers (kept with the candidates, declined on purpose, or no longer asked for
 by the manifest: scripts/reproduce.py). Without it a script that stops writing a file leaves the old
-bytes to pass for the reference.
+bytes to pass for the reference. `--groups` is the JSON list of the groups the run was asked for: a
+run that names every group of the small corpus (scripts/oracle_jobs.py matrix without the sized ones)
+is a full run however it was started and is audited; one that leaves a group out wrote only part of
+the tree, which is said and not audited.
 """
 from __future__ import annotations
 
@@ -104,6 +108,12 @@ def unwritten(root: Path, entries: dict, fixtures: set[str], written: set[str],
             if p not in orph and p not in written and not excused(p)]
 
 
+def left_out(asked: list[str], every: list[str]) -> list[str]:
+    """The groups of the small corpus (`every` without the sized ones) that a run asked for `asked`
+    did not run: empty for a full run, which is the one the audit can judge."""
+    return sorted(g for g in every if not g.startswith("sized-") and g not in asked)
+
+
 def _live():
     sys.path.insert(0, str(ROOT / "scripts"))
     import oracle_jobs
@@ -133,8 +143,17 @@ def main(argv: list[str]) -> int:
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))
+        import json
         import reproduce
-        written = {x.strip() for f in argv[1:] for x in Path(f).read_text().splitlines() if x.strip()}
+        files = argv[1:]
+        if files[:1] == ["--groups"]:
+            out = left_out(json.loads(files[1] or "[]") or list(oj.groups()), list(oj.groups()))
+            if out:
+                print(f"not a full run (left out: {', '.join(out)}): reference outputs no script wrote "
+                      "are not audited")
+                return 0
+            files = files[2:]
+        written = {x.strip() for f in files for x in Path(f).read_text().splitlines() if x.strip()}
         areas = oj.entry_areas()
 
         def excused(path: str) -> str:

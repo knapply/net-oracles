@@ -258,9 +258,11 @@ jobs:
   unwritten:
     # A script that stops writing a file leaves the old bytes in the tree, where compare sees "no change".
     # After a full verify run, every committed reference output that a manifest row reads must have been
-    # written by some script (scripts/golden_audit.py).
+    # written by some script (scripts/golden_audit.py). A full run is one that ran every group of the
+    # small corpus, whether the list was left empty or names them all (the audit decides, and says so
+    # when a group was left out).
     needs: [plan, run]
-    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || (github.event.inputs.mode == 'verify' && github.event.inputs.groups == '')) }}
+    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || github.event.inputs.mode == 'verify') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -283,7 +285,7 @@ jobs:
             [ -f "artifacts/oracles-$g/written-$g.txt" ] || { echo "::error::group $g wrote no list of its outputs"; exit 1; }
           done
           cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
-          python scripts/golden_audit.py unwritten written.txt
+          python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
   reproduce:
     needs: run
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'reproduce' && needs.run.result != 'cancelled' }}
