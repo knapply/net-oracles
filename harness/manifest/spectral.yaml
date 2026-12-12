@@ -997,16 +997,27 @@ assortativity_degree:
       - multi_loops_dir
       - multi_loops_und
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
+      - real_small_osm_village
+      - real_small_state_migration
       - real_weights_dir
       - single_node
       - two_triangles_isolate
       - weighted_dir
-      reason: BCT returns NaN where the degree variance is zero (regular networks, a single node);
-        the candidate returns no value there, so both are undefined. On directed networks BCT's assortativity_bin(A,
-        1) is close to but not equal to the Pearson correlation of out-degree at the source and
-        in-degree at the target over the arcs (differences of 0.1% to 14% on the four directed
-        random/weighted fixtures; cause not identified), and it cannot count loops or parallel
-        edges.
+      reason: >-
+        BCT returns NaN where the degree variance is zero (regular networks, a single node); the
+        candidate returns no value there, so both are undefined. On directed networks BCT's
+        assortativity_bin(A, 1) is close to but not equal to the Pearson correlation of out-degree
+        at the source and in-degree at the target over the arcs (differences of 0.1% to 14% on the
+        four directed random/weighted fixtures), and it cannot count loops or
+        parallel edges. On the real networks listed the same holds (state_migration is a complete
+        digraph, every degree equal: NaN). The directed values equal Newman's undirected formula
+        applied to the arcs with the source's out-degree and the target's in-degree pooled into one
+        mean and variance, exactly, on every directed fixture (F058).
 
 assortativity_degree_networkx:
   params: {fn: assortativity_degree, directed: true, loops: once}

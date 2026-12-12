@@ -854,9 +854,9 @@
   "status": "observed",
   "title": "Degree assortativity is NaN for regular networks; the directed variant differs from the Pearson correlation of out-degree at the source and in-degree at the target",
   "reproduction": null,
-  "observed": "differences of 0.1% to 14% on 4 directed fixtures",
+  "observed": "differences of 0.1% to 14% on the 4 directed fixtures and up to 137% on the real networks (bea_use71: -0.360 against the Pearson correlation -0.152; glottolog_chibchan, a tree whose every target has in-degree 1: -0.670 where the correlation is undefined)",
   "expected": "Pearson correlation",
-  "evidence": "Cause not identified.",
+  "evidence": "The directed value equals, to the last digit on all nine directed fixtures with arcs between distinct nodes (gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir and five real networks), Newman's undirected formula applied to the arcs with j = out-degree of the source and k = in-degree of the target: (sum jk / M - (sum (j + k) / 2M)^2) / (sum (j^2 + k^2) / 2M - (sum (j + k) / 2M)^2), which pools the two degree sequences into one mean and variance; the Pearson correlation keeps them apart. They first differ on four nodes: arcs 0->1, 0->2, 0->3, 1->2 give -2/3 by that formula and -1/sqrt(3) as a correlation. The tool was run as a black box; the formula is a hypothesis its outputs fit exactly.",
   "references": [
    "newman2002assortative"
   ]

@@ -71,9 +71,12 @@ degree_all_noloops:
       differs_on:
       - multi_loops_dir
       - multi_loops_und
-      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
-        every edge.'
+      - real_small_go_slim
+      reason: >-
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
+        driver keeps one arc per ordered pair and drops loops, while the candidate counts every
+        edge. Measured on go_slim (parallel arcs): one arc per ordered pair gives BCT's values
+        exactly.
 
 degree_out:
   params: {fn: degree, mode: out, loops: true}
@@ -101,9 +104,14 @@ degree_out:
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       differs_on:
       - multi_loops_dir
-      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
-        every edge.'
+      - real_small_bea_use71
+      - real_small_go_slim
+      - real_small_state_migration
+      reason: >-
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
+        driver keeps one arc per ordered pair and drops loops, while the candidate counts every
+        edge. Measured on the real networks listed (loops of bea_use71 and state_migration, parallel
+        arcs of go_slim): one arc per ordered pair without loops gives BCT's values exactly.
 
 degree_in:
   params: {fn: degree, mode: in, loops: true}
@@ -131,9 +139,14 @@ degree_in:
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       differs_on:
       - multi_loops_dir
-      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
-        every edge.'
+      - real_small_bea_use71
+      - real_small_go_slim
+      - real_small_state_migration
+      reason: >-
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
+        driver keeps one arc per ordered pair and drops loops, while the candidate counts every
+        edge. Measured on the real networks listed (loops of bea_use71 and state_migration, parallel
+        arcs of go_slim): one arc per ordered pair without loops gives BCT's values exactly.
 
 strength_all:
   params: {fn: strength, mode: all, loops: true}
@@ -295,12 +308,20 @@ betweenness_normalized:
       - gnp_dir_sparse
       - multi_loops_dir
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
+      - real_small_osm_village
       - real_weights_dir
       - single_node
       - weighted_dir
-      reason: relative_betweenness_centrality gives exactly twice the candidate's normalized value
-        on every directed network (checked on all six directed networks with at least three nodes),
-        and 0/0 = NaN where n < 3 (pair, single_node); undirected networks agree.
+      reason: >-
+        relative_betweenness_centrality gives exactly twice the candidate's normalized value on
+        every directed network (checked on all six directed networks with at least three nodes), and
+        0/0 = NaN where n < 3 (pair, single_node); undirected networks agree. Measured on the real
+        networks listed: exactly twice Gephi's value, which is the candidate's, on every node.
 
 betweenness_weighted:
   params: {fn: betweenness, weighted: true, normalized: false}

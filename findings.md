@@ -758,11 +758,11 @@ Tool: [BCT (Octave)](tools/bct.html) 2019-03-03. Kind: convention. Status: obser
 
 **Entry:** [Assortativity degree](measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Differs by convention (defaults, direction, multi-edges, self-loops, ties and weights): BCT returns NaN where the degree variance is zero (regular networks, a single node). [Full reason](measures/mixing-and-assortativity/assortativity_coefficient.html#why-assortativity_degree-bct).
 
-**Observed:** differences of 0.1% to 14% on 4 directed fixtures
+**Observed:** differences of 0.1% to 14% on the 4 directed fixtures and up to 137% on the real networks (bea\_use71: -0.360 against the Pearson correlation -0.152; glottolog\_chibchan, a tree whose every target has in-degree 1: -0.670 where the correlation is undefined)
 
 **Expected:** Pearson correlation
 
-**Notes:** Cause not identified.
+**Notes:** The directed value equals, to the last digit on all nine directed fixtures with arcs between distinct nodes (gnp\_dir\_dense, gnp\_dir\_sparse, real\_weights\_dir, weighted\_dir and five real networks), Newman's undirected formula applied to the arcs with j = out-degree of the source and k = in-degree of the target: (sum jk / M - (sum (j + k) / 2M)^2) / (sum (j^2 + k^2) / 2M - (sum (j + k) / 2M)^2), which pools the two degree sequences into one mean and variance; the Pearson correlation keeps them apart. They first differ on four nodes: arcs 0-&gt;1, 0-&gt;2, 0-&gt;3, 1-&gt;2 give -2/3 by that formula and -1/sqrt(3) as a correlation. The tool was run as a black box; the formula is a hypothesis its outputs fit exactly.
 
 References: [newman2002assortative](references.html#newman2002assortative)
 
