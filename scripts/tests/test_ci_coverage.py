@@ -22,7 +22,7 @@ def commands(workflows: Path) -> str:
     return "\n".join(p.read_text() for p in sorted(workflows.glob("*.yml")))
 
 
-def test_files(root: Path) -> list[str]:
+def tracked_test_files(root: Path) -> list[str]:
     out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout
     return sorted(p for p in out.splitlines() if re.search(r"(^|/)test_[^/]*\.py$", p))
 
@@ -43,7 +43,7 @@ def unrun(files: list[str], text: str) -> list[str]:
 
 class Coverage(unittest.TestCase):
     def test_every_test_file_is_run_by_a_workflow(self):
-        self.assertEqual(unrun(test_files(ROOT), commands(WORKFLOWS)), [])
+        self.assertEqual(unrun(tracked_test_files(ROOT), commands(WORKFLOWS)), [])
 
     def test_every_script_check_is_called_by_a_workflow(self):
         text = commands(WORKFLOWS)

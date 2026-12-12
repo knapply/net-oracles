@@ -45,6 +45,20 @@ def run(cmd, **kw) -> subprocess.CompletedProcess:
     return r
 
 
+def pinned(*names: str) -> list[str]:
+    """The cached paths of pinned downloads (tools/locks/downloads.txt), each checked against its
+    sha256 on this use and fetched only when not cached (tools/pinned_fetch.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pinned_fetch", ROOT / "tools" / "pinned_fetch.py")
+    pf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pf)
+    return [str(pf.fetch(n)) for n in names]
+
+
+def classpath(*parts: str) -> str:
+    return os.pathsep.join(parts)
+
+
 def java_version(java: str) -> str:
     """The version line of `java -version` (notes the JVM prints about its environment, such as
     "Picked up JAVA_TOOL_OPTIONS", are not the version)."""
