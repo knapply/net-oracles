@@ -242,6 +242,14 @@ within_limit <- function(label, expr) {
 }
 spec_name <- function(spec) paste(unlist(spec$params$terms), collapse = "+")
 
+# The reproducibility rule of ergm's Monte Carlo fits: with the seed fixed the
+# chains are the same, but the fit's last binary digits are not (on 12
+# December 2026 the protocol's run of ergm_mcmle_gwesp on karate differed from
+# the script's run of the same job in the 17th significant digit), so its
+# estimates are written to 12 significant digits. Their Monte Carlo error
+# (about 1e-2) is ten orders of magnitude larger.
+mc_digits <- function(v) signif(v, 12)
+
 # The exact maximum likelihood estimate of an ERGM on a network small enough
 # to enumerate (five directed or seven undirected nodes at most). ergm.allstats
 # tallies the statistics of every network on the dyads, as ergm computes them;
@@ -250,7 +258,8 @@ spec_name <- function(spec) paste(unlist(spec$params$terms), collapse = "+")
 # Gile 2010):
 #   l(theta) = log sum_c exp(theta . s_c) - log sum_g w_g exp(theta . s_g).
 # BFGS from zero, then Newton steps while they ascend, until the score is
-# below 1e-10: the estimate does not depend on the search's path.
+# below 1e-10: the estimate does not depend on the search's path (10
+# significant digits are written).
 exact_fit <- function(nw, terms, missing) {
   nw0 <- nw
   full <- ergm::ergm.allstats(model_formula(nw0, terms), zeroobs = FALSE,
@@ -306,7 +315,9 @@ exact_mle <- function(S, lw, Sc) {
   }
   g <- gr(theta)
   if (max(abs(g)) > 1e-8) stop(sprintf("no maximum found (score %.3g)", max(abs(g))))
-  theta
+  # Written to 10 significant digits: a score below 1e-10 fixes no more, and
+  # the last binary digits of the sums may differ between runs.
+  signif(theta, 10)
 }
 
 # Model fits and simulations: only on the fixtures the manifest lists for
@@ -356,12 +367,12 @@ model_value <- function(spec, fx, nw) {
       v <- as.numeric(stats::coef(fit))
       if (isTRUE(e$loglik))
         v <- c(v, as.numeric(stats::logLik(fit)), as.numeric(ergm::logLikNull(fit)))
-      v
+      if (identical(e$method, "mple")) v else mc_digits(v)
     }),
     ergm_mcmle = {
       ctl <- if (length(e$terms) > 1 && any(grepl("^gw", unlist(e$terms))))
         ergm::control.ergm(seed = 1, MCMC.samplesize = 4096) else ergm::control.ergm(seed = 1)
-      as.numeric(stats::coef(ergm::ergm(f, control = ctl)))
+      mc_digits(as.numeric(stats::coef(ergm::ergm(f, control = ctl))))
     },
     NULL)
 }

@@ -320,7 +320,7 @@ cx_laplacian_weighted,centrality_extra,N11d,corroborated,5,5,0,0,definition;netw
 cx_load,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
 cx_load_cutoff,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
 cx_load_normalized,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
-cx_load_weighted,centrality_extra,N11d,uncorroborated,7,0,7,0,networkx,-,-,-
+cx_load_weighted,centrality_extra,N11d,partial,7,3,4,0,definition;networkx,definition;networkx,-,-
 cx_load_weighted_definition,centrality_extra,N11d,partial,7,5,0,2,definition;sna,definition;sna,-,-
 cx_percolation,centrality_extra,N11d,partial,28,27,1,0,definition;networkx,definition;networkx,-,-
 cx_percolation_weighted,centrality_extra,N11d,corroborated,7,7,0,0,definition;networkx,definition;networkx,-,-

@@ -278,7 +278,7 @@ N11d,centrality_extra,cx_ecfb_subset,cx_current_flow_subset,partial,19,15,defini
 N11d,centrality_extra,cx_edge_load,cx_edge_load,partial,28,7,answers:edge_load_traces;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_edge_load_cutoff,cx_edge_load,partial,28,4,answers:edge_load_traces;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_kemeny,cx_kemeny,partial,19,16,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,centrality_extra,cx_load_weighted,cx_load,uncorroborated,7,0,networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
+N11d,centrality_extra,cx_load_weighted,cx_load,partial,7,3,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_weighted_definition,cx_load,partial,7,5,definition;sna,run: networkx (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_percolation,cx_percolation,partial,28,27,definition;networkx,documented: graphtool
 N11d,centrality_extra,cx_reaching_global_weighted,cx_reaching,partial,3,1,answers:reaching_uniform_weights;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"

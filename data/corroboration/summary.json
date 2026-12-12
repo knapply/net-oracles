@@ -2,35 +2,35 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 43,
+  "uncorroborated_entries": 42,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4020,
-  "unexplained_entries": 30
+  "uncorroborated_rows": 4017,
+  "unexplained_entries": 29
  },
  "pin": {
-  "uncorroborated_entries": 43,
+  "uncorroborated_entries": 42,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4020,
-  "unexplained_entries": 30
+  "uncorroborated_rows": 4017,
+  "unexplained_entries": 29
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 366,
-  "uncorroborated": 43
+  "partial": 367,
+  "uncorroborated": 42
  },
  "rows": {
-  "corroborated": 24761,
-  "single": 3639,
+  "corroborated": 24764,
+  "single": 3636,
   "split": 381,
   "unchecked": 4281
  },
  "vectors": {
-  "value": 63180,
-  "uncorroborated": 4130,
+  "value": 63183,
+  "uncorroborated": 4127,
   "uncorroborated_by_oracle": {
    "definition": 2725,
-   "networkx": 1232,
+   "networkx": 1229,
    "ergm": 56,
    "igraph": 45,
    "pyigraph": 37,
@@ -78,8 +78,8 @@
   },
   "centrality_extra": {
    "corroborated": 34,
-   "partial": 25,
-   "uncorroborated": 2
+   "partial": 26,
+   "uncorroborated": 1
   },
   "combinatorial": {
    "corroborated": 3,
@@ -556,7 +556,6 @@
    "core_periphery_weighted",
    "css_consensus_romney_batchelder",
    "cx_cfb_approx",
-   "cx_load_weighted",
    "ergm_fit_exact5_dir_gwesp",
    "ergm_fit_exact5_dir_ttriple",
    "ergm_fit_mcmle_gwesp",
@@ -17546,7 +17545,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "b579591269a2c717f5c28688b77a02cbf25e4418b4f8756a419de0571fb5d70b",
+   "sha256": "24f6728bc10da06b3fb8b7149cd3849e199bcf7d1639f4216ed8a01a3d81a672",
    "lines": 33062
   }
  }
