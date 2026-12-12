@@ -88,3 +88,13 @@ class Compare(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrecisionRule(unittest.TestCase):
+    def test_a_rerun_of_an_exact_side_is_held_to_its_precision(self):
+        tol, _mode, _dw, _u = oracle_jobs.entry_rules("harness/golden/definition/karate/rst_edge_freq.csv")
+        # the floor of the rerun rule (TOL, 1e-9), far below the old pinv's 5e-5 on karate's first edge
+        self.assertEqual(tol[0], oracle_jobs.TOL)
+        self.assertLess(tol[0], 0.193115234375 - 0.19306451722866702)
+        tol, _mode, _dw, _u = oracle_jobs.entry_rules("harness/golden/networkx/complete6/rst_edge_freq_nx.csv")
+        self.assertGreaterEqual(tol[0], 0.05)  # a sampled side keeps its sampling tolerance

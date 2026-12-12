@@ -270,7 +270,19 @@ def state_of_side(row: dict, v) -> str:
     return "notrun" if v is None else "values"
 
 
-def pair_tol(a: dict, b: dict) -> dict:
+def precision(spec: dict, oracle: str) -> dict | None:
+    """The oracle's own `precision: {abs, rel}` in the manifest: the precision of a value it computes
+    exactly. It holds oracle against oracle (pair_tol) and a rerun against the committed value
+    (oracle_jobs.entry_rules), never a candidate, whose tolerance may be a sampling one."""
+    p = ((spec.get("oracles") or {}).get(oracle) or {}).get("precision")
+    return {"abs": float(p.get("abs", 0)), "rel": float(p.get("rel", 0))} if isinstance(p, dict) else None
+
+
+def pair_tol(a: dict, b: dict, pa: dict | None = None, pb: dict | None = None) -> dict:
+    """Twice the looser of the two sides' tolerances; twice the looser precision when both sides
+    declare one (two exact values are held to what they are exact to, not to a sampling tolerance)."""
+    if pa is not None and pb is not None:
+        a, b = pa, pb
     return {"abs": 2 * max(a["abs"], b["abs"]), "rel": 2 * max(a["rel"], b["rel"])}
 
 
@@ -337,7 +349,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 A, B = sd[a], sd[b]
                 if A["lib"] == B["lib"]:
                     continue
-                tol = pair_tol(A["row"], B["row"])
+                tol = pair_tol(A["row"], B["row"], precision(spec, a), precision(spec, b))
                 p = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"],
                      "known": "", "detail": ""}
                 if A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS:

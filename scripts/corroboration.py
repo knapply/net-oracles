@@ -243,12 +243,12 @@ def case_lines(value) -> list:
     return [tuple(_num(y) for y in v) if isinstance(v, list) else _num(v) for v in value]
 
 
-_FUNCS = {"log2": math.log2, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt}
+_FUNCS = {"log2": math.log2, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt, "sin": math.sin}
 
 
 def closed_form(expr: str) -> float:
     """The float of a closed form written with numbers, + - * / **, parentheses and log2, ln, exp,
-    sqrt: integers and fractions are kept exact until a function is applied."""
+    sqrt, sin (radians): integers and fractions are kept exact until a function is applied."""
     def ev(n):
         if isinstance(n, ast.Expression):
             return ev(n.body)
@@ -444,7 +444,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
                 if A["lin"] == B["lin"]:
                     continue
                 oc, _d = agr.compare_values(A["values"], B["values"], A["partial"], B["partial"],
-                                            agr.pair_tol(A["row"], B["row"]))
+                                            agr.pair_tol(A["row"], B["row"], agr.precision(spec, a),
+                                                         agr.precision(spec, b)))
                 # two empty vectors (the agreement lane's `vacuous`) are the same answer: sides of
                 # class value that both write no entry (no cut point, no bridge, an empty center)
                 if oc in ("agree", "vacuous"):

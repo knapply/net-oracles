@@ -4,12 +4,12 @@
  "counts": {
   "uncorroborated_entries": 112,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4356
+  "uncorroborated_rows": 4346
  },
  "pin": {
   "uncorroborated_entries": 112,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4356
+  "uncorroborated_rows": 4346
  },
  "entries": {
   "corroborated": 1046,
@@ -18,16 +18,16 @@
   "uncorroborated": 112
  },
  "rows": {
-  "corroborated": 24423,
-  "single": 4026,
+  "corroborated": 24433,
+  "single": 4016,
   "split": 330,
   "unchecked": 4283
  },
  "vectors": {
   "value": 63049,
-  "uncorroborated": 4484,
+  "uncorroborated": 4474,
   "uncorroborated_by_oracle": {
-   "definition": 2947,
+   "definition": 2937,
    "networkx": 1358,
    "ergm": 56,
    "igraph": 51,
@@ -393,6 +393,32 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "latent_empty",
+   "measure": "latent_loglik ([l, dl/dalpha, dl/dz]) and latent_move_delta ([change of l, dl/dz after the move])",
+   "cases": 5,
+   "path": "answers/families/latent_empty.toml",
+   "graphs": [
+    "empty"
+   ],
+   "verified_by": [
+    "worked from the definition; compared with the definition oracle (latentnet does not run without ties)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "latent_pair",
+   "measure": "latent_loglik ([l, dl/dalpha, dl/dz]) and latent_move_delta ([change of l, dl/dz after the move])",
+   "cases": 5,
+   "path": "answers/families/latent_pair.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked from the definition; compared with the definition oracle (latentnet needs three nodes)"
    ],
    "signed_by": []
   },
@@ -1425,6 +1451,51 @@
    "of": 26
   },
   {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 17,
+   "of": 17
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -1495,6 +1566,51 @@
    "outcome": "agree",
    "positions": 16,
    "of": 16
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "prominent_group_undefined",
@@ -4626,6 +4742,161 @@
    "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
   },
   {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each pair of nodes counted once, as for an undirected network"
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_empty",
+   "fixture": "empty",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "l after the move reported for its change"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -4834,6 +5105,161 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "nodecov counting the tail only (nodeocov, 0)"
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_case_control_all",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the network read as undirected: one pair, l = eta - ln(1 + exp(eta)), dl/dalpha = 1 - p"
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d1",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the network read as undirected: one pair, l = eta - ln(1 + exp(eta)), dl/dalpha = 1 - p"
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the network read as undirected: one pair, l = eta - ln(1 + exp(eta)), dl/dalpha = 1 - p"
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_loglik_d3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the network read as undirected: one pair, l = eta - ln(1 + exp(eta)), dl/dalpha = 1 - p"
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "latent_pair",
+   "fixture": "pair",
+   "entry": "latent_move_delta_d2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "l after the move reported for its change"
   },
   {
    "family": "prominent_group_undefined",
@@ -9001,7 +9427,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "64b382e2dbe304084f8b0ba3e1f1951c6372d1167ef745d0334bc302a94d5257",
+   "sha256": "7eda4ee0fdd889949a81826c12fc07abb35e0c530a76cb9f39d7e703d16e1115",
    "lines": 33062
   }
  }

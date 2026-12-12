@@ -2,6 +2,7 @@
 lineage rule, the row statuses, known-answer cases and their plants, the import review and the
 pin gate."""
 import hashlib
+import math
 import shutil
 import sys
 import tempfile
@@ -236,6 +237,7 @@ class ClosedForm(unittest.TestCase):
     def test_values(self):
         self.assertEqual(co.closed_form("2/3 + log2(3)"), 2 / 3 + 1.584962500721156)
         self.assertEqual(co.closed_form("(1/3)**2"), 1 / 9)
+        self.assertEqual(co.closed_form("3/2*sin(73/100*2)"), 1.5 * math.sin(0.73 * 2))
         self.assertEqual(co._num("7/21"), 1 / 3)
 
     def test_refuses_anything_else(self):

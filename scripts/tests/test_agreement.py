@@ -157,3 +157,33 @@ class Trace(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Precision(unittest.TestCase):
+    """An exact oracle side declares its own precision: two such sides are held to it, not to the
+    entry's sampling tolerance (runner/JUDGE_FINDINGS.md R4)."""
+    # karate's first edges: the exact spanning tree probabilities and the old pinv's (12 bits)
+    EXACT = [0.19306451722866702, 0.20762570348259959, 0.25009855380753421]
+    OLD_PINV = [0.193115234375, 0.207763671875, 0.250244140625]
+
+    def setUp(self):
+        import yaml
+        with open(ROOT / "harness" / "manifest" / "trees_random.yaml") as f:
+            self.spec = yaml.safe_load(f)["rst_edge_freq"]
+        self.row = {"abs": 0.025, "rel": 0.0}
+
+    def test_the_old_pinv_passes_the_sampling_tolerance(self):
+        tol = ag.pair_tol(self.row, self.row)
+        self.assertEqual(ag.compare_values(self.EXACT, self.OLD_PINV, False, False, tol)[0], "agree")
+
+    def test_the_old_pinv_fails_the_declared_precision(self):
+        pd, pn = ag.precision(self.spec, "definition"), ag.precision(self.spec, "networkx")
+        self.assertIsNotNone(pd)
+        tol = ag.pair_tol(self.row, self.row, pd, pn)
+        self.assertEqual(ag.compare_values(self.EXACT, self.OLD_PINV, False, False, tol)[0], "differs")
+        self.assertEqual(ag.compare_values(self.EXACT, [x * (1 + 1e-13) for x in self.EXACT], False, False,
+                                           tol)[0], "agree")
+
+    def test_a_sampled_side_keeps_the_entry_tolerance(self):
+        tol = ag.pair_tol(self.row, self.row, ag.precision(self.spec, "definition"), None)
+        self.assertEqual(tol, {"abs": 0.05, "rel": 0.0})
