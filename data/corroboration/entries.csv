@@ -1478,7 +1478,7 @@ walks_ppr_push_weighted,walks,N11d,corroborated,7,7,0,0,igraph;networkx,igraph;n
 walktrap,communities,N11b,partial,19,15,1,3,definition;igraph,definition;igraph,-
 walktrap_cut2,communities,N11b,partial,19,10,4,5,definition;igraph,definition;igraph,-
 walktrap_membership,communities,N11b,partial,19,14,1,4,definition;igraph,definition;igraph,-
-walktrap_merges,communities,N11b,partial,19,6,3,10,definition;igraph,definition;igraph,-
+walktrap_merges,communities,N11b,partial,19,6,4,9,definition;igraph,definition;igraph,-
 walktrap_steps2,communities,N11b,partial,19,15,1,3,definition;igraph,definition;igraph,-
 walktrap_weighted,communities,N11b,corroborated,5,5,0,0,definition;igraph,definition;igraph,-
 wl_hash,similarity,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-

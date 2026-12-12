@@ -5,7 +5,7 @@ matrix formats) and the TSPLIB importer, run as a black box through a small Java
 driver (system/io_formats_jgrapht/IoOracle.java) on the case texts of
 io_formats_cases.py. The driver prints each graph's vertices in its own order and
 its edges; positions are that order. Needs the private tool prefix
-(tools/oracle_env.sh: OpenJDK) and downloads the pinned jars from Maven Central.
+(tools/oracle_env.sh: OpenJDK) and the jars pinned by sha256 in tools/locks/downloads.txt.
 Without them the script is skipped and the committed goldens stay. Hard limits:
 120 seconds per Java call and 600 seconds for the script.
 
@@ -30,7 +30,8 @@ ORACLE = "jgrapht"
 AREA = "io_formats"
 JGRAPHT = "1.5.2"
 ORACLE_INPUTS = ["oracles/system/io_formats_jgrapht", "oracles/system_run.py",
-                 "oracles/io_formats_jgrapht_oracle.py", "oracles/io_formats_cases.py"]
+                 "oracles/io_formats_jgrapht_oracle.py", "oracles/io_formats_cases.py",
+                 "tools/locks/downloads.txt"]
 CASES = {}   # entry -> [(kind, text, directed, weights, ids)], filled by cases()
 
 
@@ -71,7 +72,8 @@ def results():
     if not (java and javac):
         sr.skip("java not found (run tools/oracle_env.sh)")
     src = sr.ROOT / "oracles" / "system" / "io_formats_jgrapht"
-    cp = sr.run(["bash", str(src / "fetch_jars.sh")], timeout=600).stdout.strip()
+    cp = sr.classpath(*sr.pinned("jgrapht-core-1.5.2.jar", "jgrapht-io-1.5.2.jar", "jheaps-0.14.jar",
+                                 "apfloat-1.10.1.jar", "antlr4-runtime-4.12.0.jar"))
     every = cases()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -86,7 +88,7 @@ def results():
         classes = tmp / "classes"
         classes.mkdir()
         sr.run([javac, "-d", str(classes), "-cp", cp, str(src / "IoOracle.java")], timeout=120)
-        sr.run([java, "-cp", f"{cp}:{classes}", "IoOracle", str(tmp), str(tmp / "out.txt")], timeout=120)
+        sr.run([java, "-cp", sr.classpath(cp, str(classes)), "IoOracle", str(tmp), str(tmp / "out.txt")], timeout=120)
         graphs = parse(tmp / "out.txt")
     assert len(graphs) == len(order), (len(graphs), len(order))
     by_entry = {}
