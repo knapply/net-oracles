@@ -19,8 +19,8 @@
  },
  "rows": {
   "corroborated": 24761,
-  "single": 3638,
-  "split": 382,
+  "single": 3639,
+  "split": 381,
   "unchecked": 4281
  },
  "vectors": {
@@ -17303,7 +17303,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "b9fe2ea1b89ad4cfe6d4a1cda4e4dba7b0b07d2b1c60ba2f8171c5403867e52a",
+   "sha256": "b579591269a2c717f5c28688b77a02cbf25e4418b4f8756a419de0571fb5d70b",
    "lines": 33062
   }
  }
