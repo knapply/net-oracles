@@ -222,15 +222,72 @@ class Pin(unittest.TestCase):
         try:
             res = h.build()
             pin = h.dir / "pin.toml"
+            none = h.dir / "no_reasons.toml"
             # m_lone, m_split uncorroborated; m_one_lineage too; m_none no-reference; 3 rows
-            pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n")
-            self.assertEqual(co.outputs(res, pin)[3], [])
-            pin.write_text("uncorroborated_entries = 2\nno_reference_entries = 1\nuncorroborated_rows = 3\n")
-            self.assertTrue(any("rose to 3" in p for p in co.outputs(res, pin)[3]))
-            pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 3\n")
-            self.assertTrue(any("fell to 3" in p for p in co.outputs(res, pin)[3]))
+            pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+                           "unexplained_entries = 4\n")
+            self.assertEqual(co.outputs(res, pin, none)[3], [])
+            pin.write_text("uncorroborated_entries = 2\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+                           "unexplained_entries = 4\n")
+            self.assertTrue(any("rose to 3" in p for p in co.outputs(res, pin, none)[3]))
+            pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+                           "unexplained_entries = 4\n")
+            self.assertTrue(any("fell to 3" in p for p in co.outputs(res, pin, none)[3]))
         finally:
             h.close()
+
+
+REASON = "a check of the candidate's own output, one by construction, which no other tool computes at all"
+
+
+def reasons_text(*entries, kind="contract", reason=REASON):
+    return "".join(f'[[entry]]\nentry = "{e}"\nkind = "{kind}"\nreason = "{reason}"\n\n' for e in entries)
+
+
+class NamedReasons(unittest.TestCase):
+    """agreement/no_second_source.toml: an entry without its reason is counted, a reason on an
+    entry with a second source fails, and so do a bad kind, a short reason and a false bound."""
+
+    def setUp(self):
+        self.h = Harness()
+        self.res = self.h.build()
+        self.pin = self.h.dir / "pin.toml"
+        self.reasons = self.h.dir / "reasons.toml"
+
+    def tearDown(self):
+        self.h.close()
+
+    def problems(self, text, unexplained):
+        self.reasons.write_text(text)
+        self.pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+                            f"unexplained_entries = {unexplained}\n")
+        return co.outputs(self.res, self.pin, self.reasons)[3]
+
+    def test_every_entry_named_passes(self):
+        self.assertEqual(self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none"), 0), [])
+        summary = co.outputs(self.res, self.pin, self.reasons)[2]
+        self.assertEqual(summary["no_second_source"]["unexplained"], [])
+        self.assertEqual(summary["counts"]["unexplained_entries"], 0)
+
+    def test_planted_missing_reason_is_caught(self):
+        # the pin is zero; one reason dropped: the count rises above it
+        probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage"), 0)
+        self.assertTrue(any(p.startswith("unexplained_entries rose to 1") for p in probs), probs)
+
+    def test_reason_on_corroborated_entry_fails(self):
+        probs = self.problems(reasons_text("m_two", "m_lone", "m_split", "m_one_lineage", "m_none"), 0)
+        self.assertTrue(any("m_two is corroborated: remove its reason" in p for p in probs), probs)
+
+    def test_bad_kind_short_reason_and_false_bound_fail(self):
+        probs = self.problems(reasons_text("m_lone", kind="unknown") + reasons_text("m_split", reason="too short")
+                              + reasons_text("m_none", kind="bound") + reasons_text("m_one_lineage"), 0)
+        self.assertTrue(any("kind 'unknown'" in p for p in probs), probs)
+        self.assertTrue(any("at least" in p for p in probs), probs)
+        self.assertTrue(any("m_none is named a bound" in p for p in probs), probs)
+
+    def test_unknown_entry_fails(self):
+        probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none", "nowhere"), 0)
+        self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
 
 
 class ClosedForm(unittest.TestCase):

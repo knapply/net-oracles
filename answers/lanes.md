@@ -24,16 +24,10 @@ Areas: communities, community_nx, epidemics, ergm, latent_space, models_fit, ran
 
 | entry | area | status | rows | sources now | suggested second source |
 |---|---|---|---|---|---|
-| `infomap_native` | communities | no-reference | 0 | - | run: igraph (already an oracle of this measure on other entries); documented: pyigraph |
-| `infomap_native_weighted` | communities | no-reference | 0 | - | run: igraph (already an oracle of this measure on other entries); documented: pyigraph |
-| `infomap_partition` | communities | no-reference | 0 | - | run: igraph (already an oracle of this measure on other entries); documented: pyigraph |
-| `infomap_partition_weighted` | communities | no-reference | 0 | - | run: igraph (already an oracle of this measure on other entries); documented: pyigraph |
-| `infomap_quality` | communities | no-reference | 0 | - | run: infomap (already an oracle of this measure on other entries) |
 | `spinglass_quality` | communities | uncorroborated | 15 | igraph | known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml) |
 | `voronoi_weighted` | communities | uncorroborated | 7 | definition | run: igraph pyigraph (already an oracle of this measure on other entries) |
 | `nx_edge_current_flow_partition` | community_nx | uncorroborated | 13 | networkx | known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml) |
 | `nx_naive_greedy_modularity` | community_nx | no-reference | 0 | - | known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml) |
-| `epi_valid` | epidemics | uncorroborated | 28 | definition | known-answer family (deterministic limits (rate 1, single seed) on paths and stars, worked step by step) |
 | `ergm_fit_exact5_dir_gwesp` | ergm | uncorroborated | 2 | definition | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_fit_exact5_dir_ttriple` | ergm | uncorroborated | 2 | definition | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_fit_mcmle_gwesp` | ergm | uncorroborated | 2 | ergm | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
@@ -45,20 +39,8 @@ Areas: communities, community_nx, epidemics, ergm, latent_space, models_fit, ran
 | `ergm_terms_tergm_undefined` | ergm | no-reference | 0 | - | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_terms_valued_only` | ergm | no-reference | 0 | - | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `saom_sim_reciprocity` | ergm | uncorroborated | 6 | rsiena | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
-| `latent_fit_d1_check` | models_fit | uncorroborated | 28 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `latent_fit_d2_check` | models_fit | uncorroborated | 28 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `latent_fit_d3_check` | models_fit | uncorroborated | 28 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
 | `latent_posterior_d1` | models_fit | uncorroborated | 1 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
 | `latent_posterior_d2` | models_fit | uncorroborated | 1 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `latent_sample_check` | models_fit | uncorroborated | 28 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `sbm_fit_check` | models_fit | uncorroborated | 28 | definition | run: graphtool (already an oracle of this measure on other entries) |
-| `sbm_fit_dc_check` | models_fit | uncorroborated | 28 | definition | run: graphtool (already an oracle of this measure on other entries) |
-| `sbm_fit_dc_vs_graphtool` | models_fit | no-reference | 0 | - | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `sbm_fit_merge_split_check` | models_fit | uncorroborated | 28 | definition | run: graphtool (already an oracle of this measure on other entries) |
-| `sbm_fit_vs_graphtool` | models_fit | no-reference | 0 | - | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `sbm_sample_check` | models_fit | uncorroborated | 28 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `sbm_sample_dc_check` | models_fit | uncorroborated | 28 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
-| `rst_chi_square` | trees_random | no-reference | 0 | - | run: networkx (already an oracle of this measure on other entries); documented: boost graphtool igraph |
 
 ## N11c
 
@@ -66,10 +48,6 @@ Areas: bipartite_nx, combinatorial, connectivity, cycles, flow, graph_matrices, 
 
 | entry | area | status | rows | sources now | suggested second source |
 |---|---|---|---|---|---|
-| `gt_match_half_bound` | graph_theory | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `gt_match_upper_bound` | graph_theory | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `gt_tsp_christofides_ratio` | graph_theory | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `gt_tsp_heuristics_bound` | graph_theory | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `nxo_prominent_group_options` | nx_order | uncorroborated | 7 | networkx | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 
 ## N11d
@@ -78,43 +56,76 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 
 | entry | area | status | rows | sources now | suggested second source |
 |---|---|---|---|---|---|
-| `bcapprox_mean` | approx_centrality | no-reference | 0 | - | run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht networkit |
-| `bcapprox_threads` | approx_centrality | uncorroborated | 28 | definition | run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht networkit |
-| `clapprox_mean` | approx_centrality | no-reference | 0 | - | run: networkx (already an oracle of this measure on other entries); documented: networkit |
 | `ap_clique_removal` | approximation | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `ap_large_clique_size` | approximation | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `ap_nx_random` | approximation | uncorroborated | 19 | networkx | documented: graphtool |
-| `blockmodel_search_generalized_k3` | blockmodels | no-reference | 0 | - | documented: ucinet |
-| `blockmodel_search_regular` | blockmodels | no-reference | 0 | - | documented: ucinet |
-| `blockmodel_search_structural` | blockmodels | no-reference | 0 | - | documented: ucinet |
-| `blockmodel_search_structural_k3` | blockmodels | no-reference | 0 | - | documented: ucinet |
-| `bmatching_greedy_half` | bmatching | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `bmatching_greedy_upper` | bmatching | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `cx_cfb_approx` | centrality_extra | uncorroborated | 19 | networkx | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `cx_load_weighted` | centrality_extra | uncorroborated | 7 | networkx | run: sna (already an oracle of this measure on other entries); documented: pyigraph |
 | `css_consensus_romney_batchelder` | css | uncorroborated | 27 | sna | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `gen_dgm` | generators_ext | uncorroborated | 1 | networkx | documented: rustworkx |
-| `gen_invalid` | generators_ext | uncorroborated | 1 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `gen_triangular_lattice` | generators_ext | uncorroborated | 1 | networkx | documented: pyigraph |
-| `core_periphery_minres_vs_cpnet` | groups | no-reference | 0 | - | documented: ucinet |
-| `core_periphery_ones_vs_cpnet` | groups | no-reference | 0 | - | run: stats (already an oracle of this measure on other entries); documented: bct ucinet |
-| `core_periphery_vs_cpnet` | groups | no-reference | 0 | - | run: stats (already an oracle of this measure on other entries); documented: bct ucinet |
 | `core_periphery_weighted` | groups | uncorroborated | 1 | definition | run: cpnet stats (already an oracle of this measure on other entries); documented: bct ucinet |
-| `core_periphery_weighted_vs_cpnet` | groups | no-reference | 0 | - | run: stats (already an oracle of this measure on other entries); documented: bct ucinet |
-| `core_periphery_zeros_vs_cpnet` | groups | no-reference | 0 | - | run: stats (already an oracle of this measure on other entries); documented: bct ucinet |
-| `implicit_invalid` | implicit | uncorroborated | 1 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `io_invalid` | io_formats | uncorroborated | 1 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_fr_barnes_hut_properties` | layout | uncorroborated | 28 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_fr_properties` | layout | uncorroborated | 28 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_fr_properties_weighted` | layout | uncorroborated | 7 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_stress_properties` | layout | uncorroborated | 28 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_stress_properties_weighted` | layout | uncorroborated | 7 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_stress_vs_kamada_kawai` | layout | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `layout_stress_vs_kamada_kawai_weighted` | layout | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `small_world_omega` | rewiring | uncorroborated | 6 | networkx | run: pyigraph (already an oracle of this measure on other entries) |
-| `steiner_bounds_kou` | steiner | no-reference | 0 | - | run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht |
-| `steiner_bounds_kou_weighted` | steiner | no-reference | 0 | - | run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht |
-| `steiner_bounds_mehlhorn` | steiner | no-reference | 0 | - | run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht |
-| `steiner_bounds_mehlhorn_weighted` | steiner | no-reference | 0 | - | run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht |
 | `steiner_kou_weighted` | steiner | uncorroborated | 5 | networkx | run: rustworkx (already an oracle of this measure on other entries); documented: jgrapht |
 | `worlds_closeness_summary` | worlds | uncorroborated | 28 | definition | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
+
+## No second source by design
+
+50 entries name why no second source can exist (agreement/no_second_source.toml); 30 uncorroborated or no-reference entries name none yet. Kinds:
+
+- `bound`: every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate.
+- `contract`: the value is a check of the candidate's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it.
+- `refusal`: the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate.
+
+| entry | kind | reason |
+|---|---|---|
+| `bcapprox_mean` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `bcapprox_threads` | contract | The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4 threads for one seed and differs for another seed. The property is of the candidate's own seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say nothing about it. |
+| `blockmodel_search_generalized_k3` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `blockmodel_search_regular` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `blockmodel_search_structural` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `blockmodel_search_structural_k3` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `bmatching_greedy_half` | bound | Every side is a bound on the candidate's value, not an answer: definition (ge), networkx (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `bmatching_greedy_upper` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `clapprox_mean` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `core_periphery_minres_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `core_periphery_ones_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `core_periphery_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `core_periphery_weighted_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `core_periphery_zeros_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `epi_valid` | contract | Four checks of the candidate's own simulated SIRS trajectories (counts add up to n, steps + 1 rows per discrete run, increasing event times, 1 and 4 threads agree), each 1 by construction. Another simulator's trajectories are other random draws, so it cannot check these. |
+| `gen_invalid` | refusal | One line per parameter set the candidate's generators must refuse: inputs outside the documented domain mixed with the candidate's own caps (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row. |
+| `gt_match_half_bound` | bound | Every side is a bound on the candidate's value, not an answer: networkx (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `gt_match_upper_bound` | bound | Every side is a bound on the candidate's value, not an answer: networkx (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `gt_tsp_christofides_ratio` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `gt_tsp_heuristics_bound` | bound | Every side is a bound on the candidate's value, not an answer: definition (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `implicit_invalid` | refusal | One line per parameter set the candidate's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and the candidate's own size limit. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row. |
+| `infomap_native` | bound | Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `infomap_native_weighted` | bound | Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `infomap_partition` | bound | Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `infomap_partition_weighted` | bound | Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `infomap_quality` | bound | Every side is a bound on the candidate's value, not an answer: igraph (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `io_invalid` | refusal | One line per malformed text the candidate's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no common answer. |
+| `latent_fit_d1_check` | contract | Checks of the candidate's own one-dimensional latent space fit, each 1 by construction: its reported log-likelihood equals the definition's at its returned positions, positions centred, a repeated fit identical, a small gradient where it reports convergence, no gain from L-BFGS-B started at it. The fit is a local optimum of a non-convex likelihood, so no other tool's fit is the same object; the value of the likelihood is corroborated in latent_loglik_d1 (latentnet). |
+| `latent_fit_d2_check` | contract | As latent_fit_d1_check in two dimensions, with the check that the fit is not below the one-dimensional fit: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d2 (latentnet). |
+| `latent_fit_d3_check` | contract | As latent_fit_d2_check in three dimensions: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d3 (latentnet). |
+| `latent_sample_check` | contract | Checks of the candidate's own latent space MCMC chain, each 1 by construction: the trace's last log-likelihood equals the definition's at the returned state, the last alpha is the returned alpha, the same seed gives the same chain, an acceptance rate in (0, 1), everything finite. Another sampler's chain is other draws; the posterior itself is checked in latent_posterior_d1 and latent_posterior_d2. |
+| `layout_fr_barnes_hut_properties` | contract | Four properties of the candidate's own Barnes-Hut Fruchterman-Reingold layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these properties of its own output, so there is no common value. |
+| `layout_fr_properties` | contract | Four properties of the candidate's own Fruchterman-Reingold layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these properties of its own output, so there is no common value. |
+| `layout_fr_properties_weighted` | contract | As layout_fr_properties on the weighted fixtures: four properties of the candidate's own weighted Fruchterman-Reingold layout, each 1 by construction; layouts are not unique and no reference tool promises these properties of its own output. |
+| `layout_stress_properties` | contract | Four properties of the candidate's own stress-majorization layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Stress minima are not unique (the stress itself is compared with NetworkX's Kamada-Kawai as a bound elsewhere), so these properties have no common value. |
+| `layout_stress_properties_weighted` | contract | As layout_stress_properties on the weighted fixtures: four properties of the candidate's own weighted stress layout, each 1 by construction; stress minima are not unique and no reference tool promises these properties of its own output. |
+| `layout_stress_vs_kamada_kawai` | bound | Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `layout_stress_vs_kamada_kawai_weighted` | bound | Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `rst_chi_square` | bound | Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `sbm_fit_check` | contract | Checks of the candidate's own stochastic block model fit, each 1 by construction: its reported description length equals the definition's for its partition, the parts sum to the total, labels canonical, no worse than one block, reproducible for a seed and across threads. The fit is a heuristic's partition, not unique, so no other tool's fit is the same object; the description length is compared with graph-tool's as a bound in sbm_fit_vs_graphtool. |
+| `sbm_fit_dc_check` | contract | As sbm_fit_check for the degree-corrected model: checks of the candidate's own heuristic partition, each 1 by construction; the description length is compared with graph-tool's as a bound in sbm_fit_dc_vs_graphtool. |
+| `sbm_fit_dc_vs_graphtool` | bound | Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `sbm_fit_merge_split_check` | contract | As sbm_fit_check with merge-split moves: checks of the candidate's own heuristic partition (description length, parts, labels, reproducibility), each 1 by construction; no other tool's fit is the same object. |
+| `sbm_fit_vs_graphtool` | bound | Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `sbm_sample_check` | contract | Checks of the candidate's own block model MCMC chain, each 1 by construction: the last trace entry equals the definition's description length of the returned partition, labels canonical, the same seed gives the same chain. Another sampler's chain is other draws; the posterior itself is checked in sbm_posterior. |
+| `sbm_sample_dc_check` | contract | As sbm_sample_check for the degree-corrected model: checks of the candidate's own chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc. |
+| `steiner_bounds_kou` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `steiner_bounds_kou_weighted` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `steiner_bounds_mehlhorn` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `steiner_bounds_mehlhorn_weighted` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
