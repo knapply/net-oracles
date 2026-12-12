@@ -1,6 +1,9 @@
 {
- "inputs": "06d6e2525e42e0df8a71340acd772b4b7ca7b1c70f86ae8cd893e72ed8694e29",
+ "inputs": "8521792c774e796db39d3dd4228627e3d9db90a03fa0ce100dc00430a091e77b",
  "oracles": [
-  "egor"
+  "egor",
+  "igraph",
+  "netrankr",
+  "sna"
  ]
 }
