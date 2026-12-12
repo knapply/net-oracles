@@ -32,6 +32,8 @@ conn_local_node:
         at most 20 nodes
     networkx:
       call: "nx.connectivity.local_node_connectivity(G, 0, n - 1)"
+    pyigraph:
+      call: "g.vertex_connectivity(source = 0, target = n - 1) on the simple graph, the arc 0 -> n - 1 (if any) removed first and counted as one path"
 
 conn_local_edge:
   params: {fn: local_connectivity, kind: edge}
@@ -44,6 +46,8 @@ conn_local_edge:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.connectivity.local_edge_connectivity(G, 0, n - 1)"
+    pyigraph:
+      call: "g.edge_connectivity(source = 0, target = n - 1) on the simple graph"
 
 conn_node:
   params: {fn: connectivity, kind: node}
@@ -56,6 +60,8 @@ conn_node:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.node_connectivity(G)"
+    pyigraph:
+      call: "g.vertex_connectivity(checks = True) on the simple graph"
 
 conn_edge:
   params: {fn: connectivity, kind: edge}
@@ -68,6 +74,8 @@ conn_edge:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.edge_connectivity(G)"
+    pyigraph:
+      call: "g.edge_connectivity(checks = True) on the simple graph"
 
 conn_all_pairs_node:
   params: {fn: all_pairs_node}
@@ -86,6 +94,8 @@ conn_all_pairs_node:
         most 12 nodes
     networkx:
       call: "nx.all_pairs_node_connectivity(G), with 0 on the diagonal"
+    pyigraph:
+      call: "local node connectivity of every ordered pair as for conn_local_node, 0 on the diagonal"
 
 conn_average_node:
   params: {fn: average_node}
@@ -102,6 +112,8 @@ conn_average_node:
       undefined_reason: as for conn_all_pairs_node
     networkx:
       call: "nx.average_node_connectivity(G)"
+    pyigraph:
+      call: "mean local node connectivity (as for conn_local_node) over ordered pairs (unordered when undirected)"
 
 conn_st_edge_cut:
   params: {fn: st_edge_cut}
@@ -111,6 +123,8 @@ conn_st_edge_cut:
   oracles:
     networkx:
       call: "nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)"
+    pyigraph:
+      call: "g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads"
 
 conn_st_node_cut_networkx:
   params: {fn: st_node_cut, convention: networkx}
@@ -119,6 +133,8 @@ conn_st_node_cut_networkx:
   oracles:
     networkx:
       call: "sorted(nx.connectivity.minimum_st_node_cut(G, 0, n - 1))"
+    pyigraph:
+      call: "g.maxflow(0B, (n - 1)A) with unit capacities on NetworkX's documented auxiliary digraph (each node v split into the arc vA -> vB, each edge u -> v as uB -> vA, both ways when undirected); the nodes touched by the arcs leaving the largest source side of a minimum cut, other than 0 and n - 1, sorted; empty if 0 -> n - 1 is an edge"
 
 conn_st_node_cut:
   params: {fn: st_node_cut_check, convention: engine}
@@ -131,6 +147,8 @@ conn_st_node_cut:
       undefined_reason: as for conn_local_node
     networkx:
       call: "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; -1 if G.has_edge(0, n - 1)"
+    pyigraph:
+      call: "[g.vertex_connectivity(source = 0, target = n - 1), 1] on the simple graph; -1 if 0 -> n - 1 is an arc"
 
 conn_node_cut:
   params: {fn: node_cut_check, convention: engine}
@@ -147,6 +165,8 @@ conn_node_cut:
       undefined_reason: >-
         NetworkX raises an error for a network that is not connected; the
         candidate returns the empty cut.
+    pyigraph:
+      call: "[g.vertex_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
 
 conn_node_cut_networkx:
   params: {fn: node_cut_check, convention: networkx}
@@ -155,6 +175,10 @@ conn_node_cut_networkx:
   oracles:
     networkx:
       call: "[len(nx.minimum_node_cut(G)), 1]"
+      undefined_when: [disconnected]
+      undefined_reason: as for conn_node_cut
+    pyigraph:
+      call: "[g.vertex_connectivity(checks = True), 1] on the simple graph"
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
 
@@ -171,6 +195,8 @@ conn_edge_cut:
       call: "[len(nx.minimum_edge_cut(G)), 1]"
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
+    pyigraph:
+      call: "[g.edge_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
 
 conn_node_disjoint_paths:
   params: {fn: disjoint_paths_check, kind: node}
@@ -183,6 +209,8 @@ conn_node_disjoint_paths:
       undefined_reason: as for conn_local_node
     networkx:
       call: "[len(list(nx.node_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
+    pyigraph:
+      call: "[local node connectivity of 0 and n - 1 as for conn_local_node, 1]"
 
 conn_edge_disjoint_paths:
   params: {fn: disjoint_paths_check, kind: edge}
@@ -195,6 +223,8 @@ conn_edge_disjoint_paths:
       undefined_reason: as for conn_local_node
     networkx:
       call: "[len(list(nx.edge_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
+    pyigraph:
+      call: "[g.edge_connectivity(source = 0, target = n - 1), 1]"
 
 conn_k_components:
   params: {fn: k_components}
@@ -212,6 +242,10 @@ conn_k_components:
         10 nodes
     networkx:
       call: "nx.k_components(G), each component of k as k * 1000 + node"
+    pyigraph:
+      call: "g.cohesive_blocks() on the simple graph: for each k, the blocks of cohesion at least k with more than k nodes that lie in no larger such block, each as k * 1000 + node"
+      differs_on: [florentine, gnp_und_sparse, karate, les_miserables, weighted_und]
+      reason: "igraph's cohesive blocks are not always maximal (finding F096): on these five fixtures every set igraph gives and NetworkX does not lies strictly inside a NetworkX set of the same k whose induced subgraph has node connectivity at least k, so igraph's set is not a maximal k-connected set; on florentine an exhaustive search over all 2^15 node sets confirms NetworkX's single 2-component {1, ..., 8, 11, 12}, where igraph leaves out node 8. Both agree on the other 14 fixtures, the definition oracle's included."
 
 conn_k_edge_components_2:
   params: {fn: k_edge_components, k: 2}
@@ -225,6 +259,8 @@ conn_k_edge_components_2:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.k_edge_components(G, k = 2)"
+    pyigraph:
+      call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 2 over all pairs, on the simple graph"
 
 conn_k_edge_components_3:
   params: {fn: k_edge_components, k: 3}
@@ -238,6 +274,8 @@ conn_k_edge_components_3:
       undefined_reason: as for conn_local_node
     networkx:
       call: "nx.k_edge_components(G, k = 3)"
+    pyigraph:
+      call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 3 over all pairs, on the simple graph"
 
 conn_local_bridges:
   params: {fn: local_bridges}
@@ -256,6 +294,8 @@ conn_condensation_input:
   oracles:
     networkx:
       call: "nx.condensation(G).graph['mapping']"
+    definition:
+      call: "components by mutual reachability, numbered by the rank of the time a depth-first search (roots 0..n-1, successors where their first arc appears) finishes each component's first-discovered node, the order in which NetworkX's strongly_connected_components emits them (connectivity_definition_oracle.py, NetworkX not called)"
 
 conn_condensation_sorted:
   params: {fn: condensation, order: sorted}
@@ -264,6 +304,8 @@ conn_condensation_sorted:
   oracles:
     networkx:
       call: "nx.condensation(H).graph['mapping'], H built from the edges in increasing order"
+    definition:
+      call: "the same numbering with successors in increasing order (connectivity_definition_oracle.py, NetworkX not called)"
 
 conn_strong_partition:
   params: {fn: strong_partition}
@@ -286,6 +328,8 @@ conn_attracting:
   oracles:
     networkx:
       call: "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], -1 elsewhere"
+    definition:
+      call: "the same numbering (successors where their first arc appears) on components that reach no other node, -1 elsewhere (connectivity_definition_oracle.py, NetworkX not called)"
 
 conn_attracting_flags:
   params: {fn: attracting_flags}

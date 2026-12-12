@@ -25,6 +25,10 @@ cyc_basis:
         NetworkX's simple graph merges parallel edges and repeated loops,
         whose cycles the candidate lists after NetworkX's basis (the basis of
         the multigraph has m - n + c cycles).
+    definition:
+      call: "Paton's spanning-tree search as nx.cycle_basis documents it, restated without NetworkX (cycles_definition_oracle.py): components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, on the simple graph with loops"
+      differs_when: [multi_edges]
+      reason: as for the networkx oracle (the simple graph merges parallel edges)
 
 cyc_basis_check:
   params: {fn: basis_check, order: input}
@@ -105,6 +109,10 @@ cyc_simple:
       undefined_reason: >-
         these fixtures have more than 200 000 simple cycles, which neither
         side enumerates here; cyc_simple_bound4 covers them
+    pyigraph:
+      call: "g.simple_cycles(output = 'vpath') on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: as for NetworkX, these fixtures have more than 200 000 simple cycles
 
 cyc_simple_bound4:
   params: {fn: simple_cycles, length_bound: 4}
@@ -113,11 +121,11 @@ cyc_simple_bound4:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "every cycle of at most 4 nodes by depth-first search (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "every cycle of at most 4 nodes by depth-first search bounded at 4 nodes (every fixture)"
     networkx:
       call: "nx.simple_cycles(M, length_bound = 4)"
+    pyigraph:
+      call: "g.simple_cycles(output = 'vpath', max = 4) on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
 
 cyc_chordless:
   params: {fn: chordless_cycles}
@@ -139,9 +147,7 @@ cyc_chordless_bound5:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "chordless cycles of at most 5 nodes (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "chordless cycles of at most 5 nodes (a depth-first search bounded at 5 nodes, every fixture)"
     networkx:
       call: "nx.chordless_cycles(M, length_bound = 5)"
 
@@ -160,6 +166,16 @@ cyc_girth:
       reason: >-
         Parallel edges form a cycle of length 2 in the candidate's multigraph;
         NetworkX's simple graph merges them.
+    pyigraph:
+      call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
+      undefined_when: [directed]
+      undefined_reason: igraph's girth reads every graph as undirected
+      differs_when: [loops]
+      reason: >-
+        igraph's girth ignores self-loops and parallel edges (as its
+        documentation says), so it is the length of a shortest cycle of at
+        least three nodes; the candidate and NetworkX count a self-loop as a
+        cycle of length 1.
 
 cyc_find_cycle:
   params: {fn: find_cycle, orientation: original}
@@ -168,6 +184,8 @@ cyc_find_cycle:
   oracles:
     networkx:
       call: "nx.find_cycle(M) as (key, 0) pairs, nothing on NetworkXNoCycle"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), no orientation: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_reverse:
   params: {fn: find_cycle, orientation: reverse}
@@ -176,6 +194,8 @@ cyc_find_cycle_reverse:
   oracles:
     networkx:
       call: "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation reverse: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_ignore:
   params: {fn: find_cycle, orientation: ignore}
@@ -184,3 +204,5 @@ cyc_find_cycle_ignore:
   oracles:
     networkx:
       call: "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs"
+    definition:
+      call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation ignore: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"

@@ -113,6 +113,8 @@ gb_antichain_width:
         nodes.
     networkx:
       call: "nx.algorithms.dag.antichain_width(M)"
+    pyigraph:
+      call: "-1 unless g.is_dag(); else n minus the size of g.maximum_bipartite_matching() of the bipartite graph of pairs u -> v with v in g.subcomponent(u, mode = 'out') (Dilworth) (traversal_b_pyigraph_oracle.py)"
 
 gb_is_eulerian:
   params: {fn: gb_is_eulerian}
@@ -153,12 +155,7 @@ gb_branching_weight:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "heaviest edge subset with in-degrees at most 1 and no cycle, by enumeration"
-      undefined_on: &bigedges [complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
-                               real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        Enumerating edge subsets is not run on fixtures of more than 16
-        edges.
+      call: "heaviest edge subset with in-degrees at most 1 and no cycle, by enumeration up to 16 edges, by Chu-Liu/Edmonds beyond (traversal_b_definition_oracle.py)"
     networkx:
       call: "nx.maximum_branching(M, preserve_attrs=True)"
 
@@ -179,6 +176,8 @@ gb_maxflow:
         nodes.
     networkx:
       call: "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight"
+    pyigraph:
+      call: "g.maxflow_value(0, n - 1, capacity = weight) on the simple digraph (parallel edges keep the last weight, an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
 
 gb_mincost:
   params: {fn: gb_mincost}
@@ -217,6 +216,10 @@ gb_mcb_weight:
       call: "total weight of nx.minimum_cycle_basis(G, weight)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX's minimum_cycle_basis rejects multigraphs.
+    pyigraph:
+      call: "total length of g.minimum_cycle_basis() on the multigraph (traversal_b_pyigraph_oracle.py)"
+      undefined_when: [weighted, multi_edges]
+      undefined_reason: igraph's minimum cycle basis counts edges and ignores weights; NetworkX refuses parallel edges
 
 gb_edge_disjoint:
   params: {fn: gb_disjoint_paths, nodes: false}
@@ -231,6 +234,8 @@ gb_edge_disjoint:
         nodes.
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
+    pyigraph:
+      call: "g.maxflow_value(0, n - 1) with unit capacities on the simple graph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
 
 gb_node_disjoint:
   params: {fn: gb_disjoint_paths, nodes: true}
@@ -245,6 +250,8 @@ gb_node_disjoint:
         nodes.
     networkx:
       call: "len(list(nx.node_disjoint_paths(M, 0, n - 1)))"
+    pyigraph:
+      call: "g.maxflow_value(0B, (n - 1)A) with unit capacities on the node-split digraph (vA -> vB per node, uB -> vA per edge, both ways when undirected), so an edge between 0 and n - 1 is one path (traversal_b_pyigraph_oracle.py)"
 
 gb_stoer_wagner:
   params: {fn: gb_stoer_wagner}
@@ -259,6 +266,8 @@ gb_stoer_wagner:
         nodes.
     networkx:
       call: "nx.stoer_wagner(nx.Graph(M))"
+    pyigraph:
+      call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); -1 if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
 
 gb_d_separated:
   params: {fn: gb_d_separated}
@@ -392,3 +401,7 @@ gb_k_edge_subgraphs:
       call: "nx.k_edge_subgraphs(G, 2)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX's k_edge_subgraphs rejects multigraphs.
+    pyigraph:
+      call: "for k = 2: the components of the graph without self-loops after g.bridges() are deleted (traversal_b_pyigraph_oracle.py)"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX, which refuses multigraphs here

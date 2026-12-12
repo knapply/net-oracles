@@ -1,0 +1,69 @@
+# Known answers: Christofides' tour on the 10-path traced by hand, and the encodings of tours on a
+# disconnected graph. Format: answers/README.md.
+
+[family]
+id = "tsp_heuristic_tours"
+title = "Christofides' tour of the 10-path's distance closure, and tours of a disconnected graph"
+area = "graph_theory"
+measure = "travelling salesman heuristics (gt_tsp_christofides_tour, gt_tsp_heuristics_valid)"
+covers = ["undirected", "metric closure of path distances", "disconnected encoded -1", "tour direction"]
+source = """Christofides (1976), Worst-case analysis of a new heuristic for the travelling salesman
+problem, report 388, Carnegie-Mellon University: a minimum spanning tree, a minimum weight perfect
+matching of its odd nodes, an Eulerian circuit, shortcut. The direction of the circuit and its start
+follow NetworkX's published procedure (christofides and eulerian_circuit, BSD licensed source), traced
+here by hand. No published example uses these graphs."""
+method = """The complete graph of shortest-path distances, nodes 0..n - 1 in order (graph_theory.yaml);
+the tour is rotated to start at node 0 and given as its length, then its nodes. -1 if the graph is
+disconnected or has fewer than three nodes. gt_tsp_heuristics_valid gives 1 per heuristic whose tour
+visits every node once and has the length the closure gives it."""
+verified_by = ["worked by hand from Christofides' algorithm and NetworkX's published procedure"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "gt_tsp_christofides_tour"
+derivation = """Distances |i - j|. The minimum spanning tree is the path (the only edges of length 1); its
+odd nodes are 0 and 9, matched by 0-9 (length 9). The multigraph (tree edges first) has at node 0 the
+edges to 1, then to 9. NetworkX's Eulerian circuit starts at the first node, 0, follows the first
+remaining edge each time (0 1 2 ... 9 0) and emits the edges as its stack unwinds: 0-9, 9-8, ..., 1-0.
+Shortcut: 0 9 8 7 6 5 4 3 2 1 0, already starting at 0. Length 9 + 8 + 1 = 18 (an optimal tour: every
+tour of points on a line has length at least twice the span, 18)."""
+value = [18, 0, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+[[case.plant]]
+why = "the same tour walked the other way"
+value = [18, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "gt_tsp_christofides_tour"
+derivation = """Disconnected (two triangles and an isolated node): no closure, -1."""
+value = -1
+[[case.plant]]
+why = "a tour of the first triangle"
+value = [3, 0, 1, 2, 0]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "gt_tsp_heuristics_valid"
+derivation = """Each of the five heuristics (greedy edge, 2-opt, annealing, nearest neighbour,
+Christofides) returns a closed tour of the complete closure graph; a tour of a complete graph is a
+Hamiltonian cycle of it, and its length is the sum of the closure distances by definition: 1 five
+times."""
+value = [1, 1, 1, 1, 1]
+[[case.plant]]
+why = "one heuristic's tour counted as invalid"
+at = 4
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "gt_tsp_heuristics_valid"
+derivation = """Disconnected: -1."""
+value = -1
+[[case.plant]]
+why = "validity reported for a graph with no tour"
+value = [1, 1, 1, 1, 1]

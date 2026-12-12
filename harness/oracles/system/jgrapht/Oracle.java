@@ -15,6 +15,15 @@ import org.jgrapht.alg.spanning.KruskalMinimumSpanningTree;
 import org.jgrapht.alg.shortestpath.GraphMeasurer;
 import org.jgrapht.alg.interfaces.VertexScoringAlgorithm;
 import org.jgrapht.graph.*;
+import org.jgrapht.alg.connectivity.ConnectivityInspector;
+import org.jgrapht.alg.interfaces.MatchingAlgorithm;
+import org.jgrapht.alg.matching.GreedyWeightedMatching;
+import org.jgrapht.alg.matching.PathGrowingWeightedMatching;
+import org.jgrapht.alg.matching.SparseEdmondsMaximumCardinalityMatching;
+import org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatching;
+import org.jgrapht.alg.matching.blossom.v5.ObjectiveSense;
+import org.jgrapht.alg.shortestpath.FloydWarshallShortestPaths;
+import org.jgrapht.alg.tour.HeldKarpTSP;
 
 public class Oracle {
     static final double NAN = -999.0, INF = -1000.0;
@@ -174,8 +183,165 @@ public class Oracle {
                     put(f, "conn_strong_partition", r);
                 });
             }
+            matchingAndTours(f);
         }
         errors.close();
+    }
+
+    // Weighted matchings of the input edges (loops and weights of zero or less
+    // left out, parallel edges kept so each match names its input position) and
+    // the exact tour of the shortest-path closure.
+    static void matchingAndTours(Fx f) {
+        Graph<Integer, DefaultWeightedEdge> pg = new WeightedPseudograph<>(DefaultWeightedEdge.class);
+        for (int v = 0; v < f.n; v++) pg.addVertex(v);
+        Map<DefaultWeightedEdge, Integer> pos = new HashMap<>();
+        for (int i = 0; i < f.m; i++) {
+            if (f.src[i] == f.tgt[i] || !(f.w[i] > 0)) continue;
+            DefaultWeightedEdge e = pg.addEdge(f.src[i], f.tgt[i]);
+            pg.setEdgeWeight(e, f.w[i]);
+            pos.put(e, i);
+        }
+        tryRun(f, "gt_match_greedy", () -> {
+            List<Double> r = new ArrayList<>();
+            for (DefaultWeightedEdge e : new GreedyWeightedMatching<>(pg, false).getMatching().getEdges())
+                r.add((double) pos.get(e));
+            Collections.sort(r);
+            put(f, "gt_match_greedy", r);
+        });
+        tryRun(f, "gt_match_valid", () -> {
+            Set<DefaultWeightedEdge> greedy = new GreedyWeightedMatching<>(pg, false).getMatching().getEdges();
+            Set<DefaultWeightedEdge> growing = new PathGrowingWeightedMatching<>(pg, false).getMatching().getEdges();
+            Set<Integer> ends = new HashSet<>();
+            boolean maximal = true;
+            for (DefaultWeightedEdge e : greedy) { ends.add(pg.getEdgeSource(e)); ends.add(pg.getEdgeTarget(e)); }
+            for (DefaultWeightedEdge e : pg.edgeSet())
+                if (!ends.contains(pg.getEdgeSource(e)) && !ends.contains(pg.getEdgeTarget(e))) maximal = false;
+            put(f, "gt_match_valid", List.of(disjoint(pg, greedy) ? 1.0 : 0.0, maximal ? 1.0 : 0.0,
+                disjoint(pg, growing) ? 1.0 : 0.0));
+        });
+        // The weight of a heaviest matching of the simple graph, directions ignored
+        // and parallel edges keeping their largest weight: the reference of the
+        // approximate matchings' bounds (once per method, two methods).
+        for (String v : new String[] {"gt_match_half_bound", "gt_match_upper_bound"})
+            tryRun(f, v, () -> {
+                Graph<Integer, DefaultWeightedEdge> g = merged(f, true);
+                double total = 0;
+                for (DefaultWeightedEdge e : new KolmogorovWeightedMatching<>(g, ObjectiveSense.MAXIMIZE).getMatching().getEdges())
+                    total += g.getEdgeWeight(e);
+                put(f, v, List.of(total, total));
+            });
+        if (!f.directed) optimalMatchings(f);
+        if (f.directed || f.n > 18) return;   // the exact search stops at 18 nodes, as for the definition
+        Graph<Integer, DefaultWeightedEdge> sw = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
+        for (int v = 0; v < f.n; v++) sw.addVertex(v);
+        for (int i = 0; i < f.m; i++)
+            if (f.src[i] != f.tgt[i] && !sw.containsEdge(f.src[i], f.tgt[i]))
+                sw.setEdgeWeight(sw.addEdge(f.src[i], f.tgt[i]), f.w[i]);
+        if (f.n < 3 || !new ConnectivityInspector<>(sw).isConnected()) {
+            tryRun(f, "gt_tsp_exact_length", () -> put(f, "gt_tsp_exact_length", List.of(-1.0)));
+            tryRun(f, "gt_tsp_exact_valid", () -> put(f, "gt_tsp_exact_valid", List.of(-1.0)));
+            tryRun(f, "gt_tsp_heuristics_bound", () -> put(f, "gt_tsp_heuristics_bound", List.of(-1.0)));
+            tryRun(f, "gt_tsp_christofides_ratio", () -> put(f, "gt_tsp_christofides_ratio", List.of(-1.0)));
+            return;
+        }
+        tryRun(f, "gt_tsp_exact_length", () -> {
+            FloydWarshallShortestPaths<Integer, DefaultWeightedEdge> fw = new FloydWarshallShortestPaths<>(sw);
+            Graph<Integer, DefaultWeightedEdge> cg = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
+            for (int v = 0; v < f.n; v++) cg.addVertex(v);
+            for (int u = 0; u < f.n; u++)
+                for (int v = u + 1; v < f.n; v++) cg.setEdgeWeight(cg.addEdge(u, v), fw.getPathWeight(u, v));
+            GraphPath<Integer, DefaultWeightedEdge> tour = new HeldKarpTSP<Integer, DefaultWeightedEdge>().getTour(cg);
+            put(f, "gt_tsp_exact_length", List.of(tour.getWeight()));
+            // the optimum as the reference of the heuristics' bounds: no tour is
+            // shorter (five heuristics), and Christofides' is at most 3/2 of it
+            double opt = tour.getWeight();
+            put(f, "gt_tsp_heuristics_bound", List.of(opt, opt, opt, opt, opt));
+            put(f, "gt_tsp_christofides_ratio", List.of(1.5 * opt));
+            List<Integer> vs = tour.getVertexList();
+            double sum = 0;
+            for (int i = 0; i + 1 < vs.size(); i++) sum += cg.getEdgeWeight(cg.getEdge(vs.get(i), vs.get(i + 1)));
+            boolean ok = vs.size() == f.n + 1 && vs.get(0) == 0 && vs.get(f.n) == 0
+                && new HashSet<>(vs).size() == f.n && Math.abs(sum - tour.getWeight()) <= 1e-9 * Math.max(1, sum);
+            put(f, "gt_tsp_exact_valid", List.of(ok ? 1.0 : 0.0));
+        });
+    }
+
+    // Maximum matchings of the simple undirected graph without loops; parallel
+    // edges keep their largest weight (their smallest for the minimum).
+    static Graph<Integer, DefaultWeightedEdge> merged(Fx f, boolean keepMax) {
+        Graph<Integer, DefaultWeightedEdge> g = suppliedGraph(f.n);
+        for (int v = 0; v < f.n; v++) g.addVertex(v);
+        for (int i = 0; i < f.m; i++) {
+            if (f.src[i] == f.tgt[i]) continue;
+            DefaultWeightedEdge e = g.getEdge(f.src[i], f.tgt[i]);
+            if (e == null) g.setEdgeWeight(g.addEdge(f.src[i], f.tgt[i]), f.w[i]);
+            else g.setEdgeWeight(e, keepMax ? Math.max(g.getEdgeWeight(e), f.w[i]) : Math.min(g.getEdgeWeight(e), f.w[i]));
+        }
+        return g;
+    }
+
+    // Kolmogorov's matching adds vertices of its own: they are numbered from n.
+    static Graph<Integer, DefaultWeightedEdge> suppliedGraph(int n) {
+        return new SimpleWeightedGraph<>(org.jgrapht.util.SupplierUtil.createIntegerSupplier(n),
+            org.jgrapht.util.SupplierUtil.createDefaultWeightedEdgeSupplier());
+    }
+
+    // The matching's weight under g and 1 if no two of its edges share an end.
+    static double[] summary(Graph<Integer, DefaultWeightedEdge> g, Set<DefaultWeightedEdge> m, double size) {
+        double total = 0;
+        for (DefaultWeightedEdge e : m) total += g.getEdgeWeight(e);
+        return new double[] {size, total, disjoint(g, m) ? 1 : 0};
+    }
+
+    // A copy of g whose weights are base + sign * w: with base above the total
+    // weight, a heaviest matching of the copy is a largest matching of g that is
+    // the heaviest (sign 1) or the lightest (sign -1) among the largest.
+    static Graph<Integer, DefaultWeightedEdge> shifted(Graph<Integer, DefaultWeightedEdge> g, double sign,
+                                                     Map<DefaultWeightedEdge, DefaultWeightedEdge> back) {
+        double total = 0;
+        for (DefaultWeightedEdge e : g.edgeSet()) total += Math.abs(g.getEdgeWeight(e));
+        Graph<Integer, DefaultWeightedEdge> h = suppliedGraph(g.vertexSet().size());
+        for (int v : g.vertexSet()) h.addVertex(v);
+        for (DefaultWeightedEdge e : g.edgeSet()) {
+            DefaultWeightedEdge c = h.addEdge(g.getEdgeSource(e), g.getEdgeTarget(e));
+            h.setEdgeWeight(c, total + 1 + sign * g.getEdgeWeight(e));
+            back.put(c, e);
+        }
+        return h;
+    }
+
+    static void optimalMatchings(Fx f) {
+        Graph<Integer, DefaultWeightedEdge> gmax = merged(f, true);
+        tryRun(f, "matching_max", () -> {
+            Set<DefaultWeightedEdge> m = new SparseEdmondsMaximumCardinalityMatching<>(gmax).getMatching().getEdges();
+            put(f, "matching_max", List.of(new double[] {m.size(), m.size(), disjoint(gmax, m) ? 1 : 0}));
+        });
+        if (!f.weighted) return;
+        tryRun(f, "matching_max_weight", () -> {
+            Set<DefaultWeightedEdge> m = new KolmogorovWeightedMatching<>(gmax, ObjectiveSense.MAXIMIZE).getMatching().getEdges();
+            put(f, "matching_max_weight", List.of(summary(gmax, m, -1)));
+        });
+        for (String v : new String[] {"matching_max_weight_card", "matching_min_weight"}) {
+            boolean heavy = v.equals("matching_max_weight_card");
+            Graph<Integer, DefaultWeightedEdge> g = heavy ? gmax : merged(f, false);
+            tryRun(f, v, () -> {
+                Map<DefaultWeightedEdge, DefaultWeightedEdge> back = new HashMap<>();
+                Graph<Integer, DefaultWeightedEdge> h = shifted(g, heavy ? 1 : -1, back);
+                Set<DefaultWeightedEdge> m = new HashSet<>();
+                for (DefaultWeightedEdge e : new KolmogorovWeightedMatching<>(h, ObjectiveSense.MAXIMIZE).getMatching().getEdges())
+                    m.add(back.get(e));
+                put(f, v, List.of(summary(g, m, m.size())));
+            });
+        }
+    }
+
+    static boolean disjoint(Graph<Integer, DefaultWeightedEdge> g, Set<DefaultWeightedEdge> m) {
+        Set<Integer> seen = new HashSet<>();
+        for (DefaultWeightedEdge e : m) {
+            int a = g.getEdgeSource(e), b = g.getEdgeTarget(e);
+            if (a == b || !seen.add(a) || !seen.add(b)) return false;
+        }
+        return true;
     }
 
     static List<double[]> matrix(DijkstraShortestPath<Integer, DefaultWeightedEdge> sp, int n) {

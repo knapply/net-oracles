@@ -71,6 +71,8 @@ tree_mst_edges_kruskal:
   oracles:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the candidate is given the edges in M.edges() order"
+    definition:
+      call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight, as nx.minimum_spanning_edges documents it (trees_definition_oracle.py, NetworkX not called)"
 
 tree_mst_edges_prim:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: prim}
@@ -80,6 +82,8 @@ tree_mst_edges_prim:
   oracles:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm of the candidate returns Kruskal's forest"
+    definition:
+      call: "as tree_mst_edges_kruskal (every algorithm of the candidate returns Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
 
 tree_mst_edges_boruvka:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: boruvka}
@@ -89,6 +93,8 @@ tree_mst_edges_boruvka:
   oracles:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True)"
+    definition:
+      call: "as tree_mst_edges_kruskal (every algorithm of the candidate returns Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
 
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}
@@ -98,6 +104,8 @@ tree_maxst_edges_kruskal:
   oracles:
     networkx:
       call: "nx.maximum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight)"
+    definition:
+      call: "as tree_mst_edges_kruskal, sorted stably by decreasing weight (trees_definition_oracle.py, NetworkX not called)"
 
 tree_max_branching:
   params: {fn: branching, kind: max_branching, weighted: true}
@@ -105,12 +113,7 @@ tree_max_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice of at most one incoming arc per node without a cycle, over every choice"
-      undefined_on: &bigdir [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir,
-                             weighted_dir]
-      undefined_reason: >-
-        trying every choice of incoming arcs is limited to networks with at
-        most 300 000 choices
+      call: "best choice of at most one incoming arc per node without a cycle, over every choice; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.maximum_branching(M, attr = 'weight').size(weight = 'weight')"
 
@@ -120,9 +123,7 @@ tree_min_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least-weight choice of at most one incoming arc per node without a cycle"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "least-weight choice of at most one incoming arc per node without a cycle; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.minimum_branching(M, attr = 'weight').size(weight = 'weight')"
 
@@ -132,9 +133,7 @@ tree_minimal_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice under the weights (2 max - min + 1) - w, reported in the original weights"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "best choice under the weights (2 max - min + 1) - w, reported in the original weights; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.algorithms.tree.branchings.minimal_branching(M, attr = 'weight').size(weight = 'weight')"
 
@@ -144,9 +143,7 @@ tree_max_arborescence:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice of one incoming arc for all nodes but one root, without a cycle; -1 if none"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "best choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
 
@@ -156,9 +153,7 @@ tree_min_arborescence:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; -1 if none"
-      undefined_on: *bigdir
-      undefined_reason: as for tree_max_branching
+      call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
 
@@ -169,6 +164,8 @@ dag_topological_sort:
   oracles:
     networkx:
       call: "list(nx.topological_sort(D))"
+    definition:
+      call: "Kahn generation by generation as nx.topological_sort documents it: the parentless nodes in node order, then each generation the children whose last parent arc is consumed, in that order (children in insertion order) (trees_definition_oracle.py, NetworkX not called)"
 
 dag_generations:
   params: {fn: generations}
@@ -187,6 +184,8 @@ dag_lexicographic:
   oracles:
     networkx:
       call: "list(nx.lexicographical_topological_sort(D))"
+    rustworkx:
+      call: "rx.lexicographical_topological_sort(D, key = the node number padded to ten digits) on the arcs a -> b with a < b"
 
 dag_all_topological:
   params: {fn: all_topological, order: input}
@@ -195,6 +194,8 @@ dag_all_topological:
   oracles:
     networkx:
       call: "the first 50 orders of nx.all_topological_sorts(D), in its sequence"
+    definition:
+      call: "the first 50 orders of the Knuth-Szwarcfiter enumeration with NetworkX's deque: free nodes at the start in node order, freed nodes appended in arc order, the last free node taken first (trees_definition_oracle.py, NetworkX not called)"
 
 dag_is_dag:
   params: {fn: is_dag}
@@ -262,6 +263,8 @@ dag_longest_path:
   oracles:
     networkx:
       call: "nx.dag_longest_path(D)"
+    definition:
+      call: "nodes in that topological order, each taking the first parent in insertion order of greatest length, a negative best starting afresh; the path ends at the first node of greatest length and is read back through the parents (trees_definition_oracle.py, NetworkX not called)"
 
 dag_longest_path_weighted:
   params: {fn: longest_path, weighted: true}
@@ -271,6 +274,8 @@ dag_longest_path_weighted:
   oracles:
     networkx:
       call: "nx.dag_longest_path(D, weight = 'weight') on the multigraph D"
+    definition:
+      call: "as dag_longest_path, a parent's length plus its heaviest parallel arc (trees_definition_oracle.py, NetworkX not called)"
 
 dag_longest_length:
   params: {fn: longest_length}
@@ -286,6 +291,8 @@ dag_longest_length:
       undefined_reason: enumerating every path is limited to fixtures of at most 20 nodes
     networkx:
       call: "nx.dag_longest_path_length(D)"
+    rustworkx:
+      call: "rx.dag_weighted_longest_path_length(D, weight_fn = 1 per arc) on the multigraph of the arcs a -> b with a < b"
 
 dag_longest_length_weighted:
   params: {fn: longest_length, weighted: true}
@@ -299,6 +306,8 @@ dag_longest_length_weighted:
       undefined_reason: as for dag_longest_length
     networkx:
       call: "nx.dag_longest_path_length(D, weight = 'weight') on the multigraph D"
+    rustworkx:
+      call: "rx.dag_weighted_longest_path_length(D, weight_fn = the arc's weight) on the multigraph of the arcs a -> b with a < b"
 
 dag_immediate_dominators:
   params: {fn: idom}
@@ -328,6 +337,13 @@ dag_lca:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "per pair u <= v, the common ancestor (a node is its own) none of whose proper descendants is one, from the ancestor sets of the arcs a -> b, a < b; -1 if none"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        on these fixtures some pair has two or more lowest common ancestors
+        (the definition finds them all), so no single answer is defined; on
+        the other ten every pair has at most one
     networkx:
       call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, -1 if absent"
       reason: >-
@@ -336,8 +352,9 @@ dag_lca:
         candidate from the one of smallest index, so they can return different,
         equally valid ancestors (checked pair by pair on the corpus: every
         differing answer of both is a lowest common ancestor). dag_lca_check
-        confirms every candidate answer.
-      differs_when: [directed, undirected]
+        confirms every candidate answer. The fixtures listed are those where
+        some pair has several lowest common ancestors (found by the definition).
+      differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
 
 dag_lca_check:
   params: {fn: dag_lca_check}

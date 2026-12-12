@@ -437,6 +437,24 @@ def _tsp_exact_valid(fx, e):
     return [-1] if tsp_closure(fx) is None else [1]
 
 
+@measure("gt_tsp_nn_tour")
+def _tsp_nn_tour(fx, e):
+    """NetworkX's greedy_tsp from node 0 restated: the nearest unvisited node
+    of the closure next, equally near nodes to the smallest id (the order in
+    which it scans its set of integer nodes)."""
+    d = tsp_closure(fx)
+    if d is None:
+        return [-1]
+    tour, left = [0], set(range(1, len(d)))
+    while left:
+        u = tour[-1]
+        v = min(left, key=lambda x: (d[u][x], x))
+        tour.append(v)
+        left.remove(v)
+    tour.append(0)
+    return [sum(d[a][b] for a, b in zip(tour, tour[1:]))] + tour
+
+
 @measure("gt_tsp_heuristics_valid")
 def _tsp_heuristics_valid(fx, e):
     return [-1] if tsp_closure(fx) is None else [1] * 5

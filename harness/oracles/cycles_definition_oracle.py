@@ -8,7 +8,8 @@ Independent of the candidate: the size of a cycle basis is m - n + c
 some node to its ends, sorted by weight, kept greedily while independent
 modulo 2), with every edge of the multigraph counted; simple cycles are
 enumerated by depth-first search over paths whose first node is the
-cycle's lowest (small fixtures only), and chordless cycles are those among
+cycle's lowest (unbounded: small fixtures only; bounded in length: every
+fixture), and chordless cycles are those among
 them whose nodes induce exactly as many edges as the cycle is long; the
 girth is the least, over all edges u-v, of one plus the distance from v
 back to u without that edge. Encodings follow
@@ -189,18 +190,200 @@ def girth(fx):
     return -2.0 if best == float("inf") else float(best)
 
 
+
+# ------------------------------------------------- NetworkX's documented search order
+#
+# cyc_find_cycle* report the cycle NetworkX's find_cycle finds, in its order. The
+# procedure is restated here from its documentation, without calling NetworkX: a graph
+# built by adding nodes 0..n - 1 and then the edges in file order keeps each node's
+# neighbours in first-insertion order (parallel edges of a multigraph keyed in file
+# order under that neighbour); edge_dfs walks edges depth first from each start node in
+# node order, taking each edge once (an undirected edge is one edge whichever end it is
+# seen from), the out-edges of a node before its in-edges when orientation is ignored;
+# find_cycle keeps the path of the current walk, drops edges on backtracking, stops at
+# the first edge whose head is on the path, and returns the edges from that head on.
+
+FORWARD, REVERSE = "forward", "reverse"
+
+
+class InsertionGraph:
+    """Adjacency of a graph built by adding nodes 0..n - 1, then edges in order."""
+
+    def __init__(self, n, edges, directed, keys=None):
+        self.n, self.directed, self.multi = n, directed, keys is not None
+        self.succ = [dict() for _ in range(n)]
+        self.pred = [dict() for _ in range(n)] if directed else self.succ
+        for i, (a, b) in enumerate(edges):
+            k = keys[i] if keys is not None else None
+            self.succ[a].setdefault(b, []).append(k)
+            if directed:
+                self.pred[b].setdefault(a, []).append(k)
+            elif a != b:
+                self.succ[b].setdefault(a, []).append(k)
+
+    def _out(self, node, table, rev):
+        for nbr, ks in table[node].items():
+            for k in (ks if self.multi else ks[:1]):
+                a, b = (nbr, node) if rev else (node, nbr)
+                yield (a, b, k) if self.multi else (a, b)
+
+    def out_edges(self, node):
+        return self._out(node, self.succ, False)
+
+    def in_edges(self, node):
+        return self._out(node, self.pred, True)
+
+
+def edge_dfs_order(g, sources, orientation):
+    """Edges in edge_dfs order; orientation None or 'original', 'reverse', 'ignore'."""
+    def edges_from(node):
+        if orientation is None:
+            yield from g.out_edges(node)
+        elif not g.directed or orientation == "original":
+            for e in g.out_edges(node):
+                yield e + (FORWARD,)
+        elif orientation == "reverse":
+            for e in g.in_edges(node):
+                yield e + (REVERSE,)
+        else:
+            for e in g.out_edges(node):
+                yield e + (FORWARD,)
+            for e in g.in_edges(node):
+                yield e + (REVERSE,)
+
+    def ident(e):
+        if g.directed:
+            return e[:-1] if orientation is not None else e
+        return (frozenset(e[:2]),) + e[2:]
+    check_reverse = g.directed and orientation in ("reverse", "ignore")
+    seen_edges, seen_nodes, iters = set(), set(), {}
+    for start in sources:
+        stack = [start]
+        while stack:
+            cur = stack[-1]
+            if cur not in seen_nodes:
+                iters[cur] = edges_from(cur)
+                seen_nodes.add(cur)
+            e = next(iters[cur], None)
+            if e is None:
+                stack.pop()
+                continue
+            if ident(e) in seen_edges:
+                continue
+            seen_edges.add(ident(e))
+            stack.append(e[0] if check_reverse and e[-1] == REVERSE else e[1])
+            yield e
+
+
+def find_cycle_edges(g, source, orientation):
+    """The edges find_cycle returns, or None when it finds no cycle."""
+    def tail_head(e):
+        if g.directed and orientation == "reverse":
+            return e[1], e[0]
+        if g.directed and orientation == "ignore" and e[-1] == REVERSE:
+            return e[1], e[0]
+        return e[0], e[1]
+    explored = set()
+    starts = range(g.n) if source is None else [source]
+    for start in starts:
+        if start in explored:
+            continue
+        path, seen, active, prev = [], {start}, {start}, None
+        for e in edge_dfs_order(g, [start], orientation):
+            tail, head = tail_head(e)
+            if head in explored:
+                continue
+            if prev is not None and tail != prev:
+                # backtracking: drop edges until the path ends at this tail
+                while True:
+                    if not path:
+                        active = {tail}
+                        break
+                    active.remove(tail_head(path.pop())[1])
+                    if path and tail_head(path[-1])[1] == tail:
+                        break
+            path.append(e)
+            if head in active:
+                i = next((i for i, x in enumerate(path) if tail_head(x)[0] == head), len(path) - 1)
+                return path[i:]
+            seen.add(head)
+            active.add(head)
+            prev = head
+        explored |= seen
+    return None
+
+
+def nx_cycle_basis(g):
+    """The cycles nx.cycle_basis reports, restated from its documentation (Paton 1969):
+    components are rooted at the last node not yet reached (the node set is consumed from
+    its end); a depth-first walk over the spanning tree takes the latest node first and its
+    neighbours in insertion order; a neighbour already in the tree closes the cycle through
+    the tree path, a self-loop is a cycle of one node."""
+    remaining = list(range(g.n))
+    cycles = []
+    while remaining:
+        root = remaining[-1]
+        stack, pred, used = [root], {root: root}, {root: set()}
+        while stack:
+            z = stack.pop()
+            for nbr in g.succ[z]:
+                if nbr not in used:
+                    pred[nbr] = z
+                    stack.append(nbr)
+                    used[nbr] = {z}
+                elif nbr == z:
+                    cycles.append([z])
+                elif nbr not in used[z]:
+                    pn = used[nbr]
+                    cycle = [nbr, z]
+                    p = pred[z]
+                    while p not in pn:
+                        cycle.append(p)
+                        p = pred[p]
+                    cycle.append(p)
+                    cycles.append(cycle)
+                    used[nbr].add(z)
+        reached = set(pred)
+        remaining = [v for v in remaining if v not in reached]
+    return cycles
+
+
+def find_cycle(fx, orientation):
+    """The cycle nx.find_cycle reports on the multigraph keyed by edge position: (key, 1 if
+    travelled against its direction) per edge; nothing when there is none."""
+    g = InsertionGraph(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, keys=list(range(len(fx.src))))
+    found = find_cycle_edges(g, None, {"original": None, "reverse": "reverse", "ignore": "ignore"}[orientation])
+    if found is None:
+        return []
+    return [(float(e[2]), 1.0 if len(e) > 3 and e[3] == REVERSE else 0.0) for e in found]
+
+
+def cycle_basis(fx):
+    """nx.cycle_basis on the simple graph with loops (parallel edges once), in its order."""
+    seen, edges = set(), []
+    for a, b in zip(fx.src, fx.tgt):
+        if (min(a, b), max(a, b)) not in seen:
+            seen.add((min(a, b), max(a, b)))
+            edges.append((a, b))
+    return [tuple(float(v) for v in c) for c in nx_cycle_basis(InsertionGraph(fx.n, edges, False))]
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
+    if fn == "find_cycle":
+        return find_cycle(fx, e.get("orientation", "original"))
+    if fn == "cycle_basis":
+        return cycle_basis(fx)
     if fn in ("basis_check", "min_basis_check"):
         return [float(len(fx.src) - fx.n + components(fx)), 1.0]
     if fn == "min_basis_weights":
         return horton_weights(fx, e.get("weighted", False))
     if fn == "girth":
         return [girth(fx)]
-    if fx.n > ENUM_MAX_NODES:
-        return None
     bound = e.get("length_bound")
+    if fx.n > ENUM_MAX_NODES and bound is None:
+        return None  # unbounded enumeration on small fixtures only
     cycles = all_cycles(fx, bound)
     if fn == "chordless_cycles":
         cycles = [c for c in cycles if chordless(fx, c)]

@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f074">F074</a></td><td>limitation</td><td>assortativity_nominal(normalized=False) raises SystemError; eigenvector_centrality(directed=False) on a directed graph raises Invalid mode</td></tr><tr><td><a href="../findings.html#f075">F075</a></td><td>limitation</td><td>Alpha and power centrality exist only in the R binding</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f074">F074</a></td><td>limitation</td><td>assortativity_nominal(normalized=False) raises SystemError; eigenvector_centrality(directed=False) on a directed graph raises Invalid mode</td></tr><tr><td><a href="../findings.html#f075">F075</a></td><td>limitation</td><td>Alpha and power centrality exist only in the R binding</td></tr><tr><td><a href="../findings.html#f096">F096</a></td><td>defect</td><td>cohesive_blocks returns blocks that are not maximal k-cohesive sets</td></tr></tbody></table></div>
 {% endraw %}

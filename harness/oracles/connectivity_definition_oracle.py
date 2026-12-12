@@ -134,6 +134,57 @@ def k_components(adj, n):
     return out
 
 
+def stored_successors(fx, order):
+    """Successor lists as NetworkX stores them: a neighbour appears where its
+    first arc appears (input order), or in increasing order (sorted)."""
+    arcs = list(zip(fx.src, fx.tgt))
+    if order == "sorted":
+        arcs = sorted(arcs)
+    succ = [[] for _ in range(fx.n)]
+    for a, b in arcs:
+        if b not in succ[a]:
+            succ[a].append(b)
+    return succ
+
+
+def condensation_labels(fx, order):
+    """Strong components numbered as NetworkX's condensation numbers them: a
+    component's number is the rank, among all components, of the time at which
+    a depth-first search (roots 0..n-1, successors in stored order) finishes
+    the component's first-discovered node. Components come from mutual
+    reachability, not from the search."""
+    n = fx.n
+    succ = stored_successors(fx, order)
+    found, finish, t = {}, {}, 0
+    for root in range(n):
+        if root in found:
+            continue
+        found[root] = len(found)
+        stack = [(root, iter(succ[root]))]
+        while stack:
+            v, it = stack[-1]
+            for w in it:
+                if w not in found:
+                    found[w] = len(found)
+                    stack.append((w, iter(succ[w])))
+                    break
+            else:
+                stack.pop()
+                finish[v] = t
+                t += 1
+    adj = [set(r) for r in succ]
+    r = [reach(adj, v) for v in range(n)]
+    comps = {}
+    for v in range(n):
+        comps.setdefault(frozenset(w for w in r[v] if v in r[w]), []).append(v)
+    ranked = sorted(comps.values(), key=lambda c: finish[min(c, key=found.get)])
+    label = [0] * n
+    for i, c in enumerate(ranked):
+        for v in c:
+            label[v] = i
+    return label, r
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -169,6 +220,11 @@ def compute(spec, fx):
         r = [reach(adj, v) for v in range(n)]
         ok = all(v in r[u] or u in r[v] for u in range(n) for v in range(n))
         return [1.0 if ok else 0.0]
+    if fn == "condensation":
+        return condensation_labels(fx, e["order"])[0]
+    if fn == "attracting":
+        label, r = condensation_labels(fx, e["order"])
+        return [float(label[v]) if all(v in r[w] for w in r[v]) else MISSING for v in range(n)]
     if fn == "attracting_flags":
         r = [reach(adj, v) for v in range(n)]
         return [1.0 if all(v in r[w] for w in r[v]) else 0.0 for v in range(n)]

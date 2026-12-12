@@ -28,6 +28,8 @@ matching_max:
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
       call: "nx.max_weight_matching(G) on unit weights: (size, size, 1 if nx.is_matching)"
+    jgrapht:
+      call: "JGraphT 1.5.2: SparseEdmondsMaximumCardinalityMatching on the simple graph without loops, parallel edges keeping their largest weight: (size, size, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
 
 matching_max_weight:
   params: {fn: max_weight_matching, weighted: true}
@@ -42,6 +44,8 @@ matching_max_weight:
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
       call: "nx.max_weight_matching(G, weight = 'weight')"
+    jgrapht:
+      call: "JGraphT 1.5.2: KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, parallel edges keeping their largest weight: (-1, weight, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
 
 matching_max_weight_card:
   params: {fn: max_weight_matching, weighted: true, max_cardinality: true}
@@ -56,6 +60,8 @@ matching_max_weight_card:
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
       call: "nx.max_weight_matching(G, maxcardinality = True, weight = 'weight')"
+    jgrapht:
+      call: "JGraphT 1.5.2: KolmogorovWeightedMatching(h, MAXIMIZE) on h = the simple graph without loops, parallel edges keeping their largest weight, each weight w read as W + 1 + w with W the total weight (so a heaviest matching of h is a largest matching, heaviest among the largest): (size, weight under w, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
 
 matching_min_weight:
   params: {fn: min_weight_matching, weighted: true}
@@ -70,6 +76,8 @@ matching_min_weight:
       undefined_reason: exhaustive search over vertex subsets runs on networks of at most 16 nodes
     networkx:
       call: "nx.min_weight_matching(G, weight = 'weight')"
+    jgrapht:
+      call: "JGraphT 1.5.2: KolmogorovWeightedMatching(h, MAXIMIZE) on the simple graph without loops, parallel edges keeping their smallest weight, each weight w read as W + 1 - w with W the total weight (a largest matching, lightest among the largest): (size, weight under w, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
 
 matching_maximal:
   params: {fn: maximal_matching}
@@ -129,6 +137,11 @@ color_smallest_last:
   oracles:
     definition:
       call: "the smallest_last order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      note: >-
+        NetworkX's greedy_color(strategy = 'smallest_last') breaks ties in
+        its own bucket order and colours differently on 14 of 19 fixtures,
+        so it is no source for this tie rule; color_smallest_last_valid
+        checks NetworkX's colouring for properness and the degeneracy bound.
 
 color_independent_set:
   params: {fn: greedy_color, strategy: independent_set}
@@ -137,6 +150,11 @@ color_independent_set:
   oracles:
     definition:
       call: "the independent_set order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      note: >-
+        NetworkX's greedy_color(strategy = 'independent_set') picks among
+        equally small degrees in its own order and colours differently on 7
+        of 19 fixtures, so it is no source for this tie rule;
+        color_independent_set_valid checks NetworkX's colouring.
 
 color_connected_sequential_bfs:
   params: {fn: greedy_color, strategy: connected_sequential_bfs}
