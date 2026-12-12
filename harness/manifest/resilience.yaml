@@ -172,8 +172,11 @@ kpp_fragmentation_optimum_k2:
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     sna:
       call: "the largest 1 - (sum of sna::reachability(m[-S, -S]) off the diagonal) / (n'(n' - 1)) over every pair S"
-      undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
-                     real_weights_dir, real_weights_und]
+      undefined_on: [gnp_dir_sparse, gnp_und_sparse, les_miserables, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration, real_weights_dir,
+                     real_weights_und, weighted_dir, weighted_und]
       undefined_reason: Run where the definition oracle runs (networks of at most 40 nodes).
 
 kpp_distance_fragmentation_optimum_k2:

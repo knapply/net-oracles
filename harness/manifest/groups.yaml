@@ -183,7 +183,13 @@ factions_errors_k2:
         as -1 by the runner, but the oracle writes nothing)
     stats:
       call: "fewest mismatches over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the exhaustive search runs where the definition oracle's does
 
 
@@ -210,7 +216,13 @@ factions_errors_k3:
         single_node have no partition into 3 groups
     stats:
       call: "fewest mismatches over every partition into 3 non-empty groups, every labelling enumerated in R (r_groups.R)"
-      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, pair, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, pair,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the exhaustive search runs where the definition oracle's does
 
 
@@ -235,7 +247,13 @@ factions_correlation_k2:
         has no partition into 2 groups
     stats:
       call: "largest stats::cor with the ideal pattern over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, single_node, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, single_node, southern_women,
+                     twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the exhaustive search runs where the definition oracle's does
 
 
@@ -513,7 +531,13 @@ core_periphery:
         validated on the smaller fixtures, whose optimum is known exactly)
     stats:
       call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's
 
 
@@ -537,7 +561,13 @@ core_periphery_ones:
         validated on the smaller fixtures, whose optimum is known exactly)
     stats:
       call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs ideal 1 (r_groups.R)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's
 
 
@@ -561,7 +591,13 @@ core_periphery_zeros:
         validated on the smaller fixtures, whose optimum is known exactly)
     stats:
       call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs ideal 0 (r_groups.R)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's
 
 
