@@ -648,7 +648,14 @@ REASON_KINDS = {
                "caps; other tools' domains and caps differ, so there is no common answer to corroborate",
     "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is "
              "not an answer of its own, so there is no value to corroborate",
+    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every "
+                 "fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
+    "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
+                 "every fixture and the definition has no value of its own; the candidate's output is checked "
+                 "by its property entries instead",
 }
+# Kinds that only an entry without any value-checked row can carry.
+NO_ROW_KINDS = {"undefined", "heuristic"}
 MIN_REASON_WORDS = 12
 
 
@@ -686,6 +693,9 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
             continue
         if ent[e]["status"] not in ("uncorroborated", "no-reference"):
             problems.append(f"no_second_source.toml: {e} is {ent[e]['status']}: remove its reason")
+        if r["kind"] in NO_ROW_KINDS and ent[e]["rows"]:
+            problems.append(f"no_second_source.toml: {e} is named {r['kind']} but has {ent[e]['rows']} "
+                            f"value-checked rows")
         if r["kind"] == "bound":
             spec = manifest[e]
             modes = {(o or {}).get("compare", spec.get("compare", "values")) for o in (spec.get("oracles") or {}).values()}

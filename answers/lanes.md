@@ -27,17 +27,13 @@ Areas: communities, community_nx, epidemics, ergm, latent_space, models_fit, ran
 | `spinglass_quality` | communities | uncorroborated | 15 | igraph | known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml) |
 | `voronoi_weighted` | communities | uncorroborated | 7 | definition | run: igraph pyigraph (already an oracle of this measure on other entries) |
 | `nx_edge_current_flow_partition` | community_nx | uncorroborated | 13 | networkx | known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml) |
-| `nx_naive_greedy_modularity` | community_nx | no-reference | 0 | - | known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml) |
 | `ergm_fit_exact5_dir_gwesp` | ergm | uncorroborated | 2 | definition | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_fit_exact5_dir_ttriple` | ergm | uncorroborated | 2 | definition | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_fit_mcmle_gwesp` | ergm | uncorroborated | 2 | ergm | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_fit_mcmle_gwesp_directed` | ergm | uncorroborated | 2 | ergm | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_mcmle_gwesp` | ergm | uncorroborated | 2 | ergm | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_terms_change_sums_undirected` | ergm | uncorroborated | 19 | ergm | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
-| `ergm_terms_operators` | ergm | no-reference | 0 | - | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `ergm_terms_stats_undirected` | ergm | uncorroborated | 19 | ergm | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
-| `ergm_terms_tergm_undefined` | ergm | no-reference | 0 | - | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
-| `ergm_terms_valued_only` | ergm | no-reference | 0 | - | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `saom_sim_reciprocity` | ergm | uncorroborated | 6 | rsiena | known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml) |
 | `latent_posterior_d1` | models_fit | uncorroborated | 1 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
 | `latent_posterior_d2` | models_fit | uncorroborated | 1 | definition | known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models)) |
@@ -56,8 +52,6 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 
 | entry | area | status | rows | sources now | suggested second source |
 |---|---|---|---|---|---|
-| `ap_clique_removal` | approximation | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
-| `ap_large_clique_size` | approximation | no-reference | 0 | - | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `ap_nx_random` | approximation | uncorroborated | 19 | networkx | documented: graphtool |
 | `cx_cfb_approx` | centrality_extra | uncorroborated | 19 | networkx | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
 | `css_consensus_romney_batchelder` | css | uncorroborated | 27 | sna | known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them) |
@@ -70,14 +64,18 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 
 ## No second source by design
 
-50 entries name why no second source can exist (agreement/no_second_source.toml); 29 uncorroborated or no-reference entries name none yet. Kinds:
+56 entries name why no second source can exist (agreement/no_second_source.toml); 23 uncorroborated or no-reference entries name none yet. Kinds:
 
 - `bound`: every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate.
 - `contract`: the value is a check of the candidate's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it.
+- `heuristic`: the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead.
 - `refusal`: the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate.
+- `undefined`: no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate.
 
 | entry | kind | reason |
 |---|---|---|
+| `ap_clique_removal` | heuristic | NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; the candidate takes the first node in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks the candidate's sets (with known answers in approximation_small_graphs). |
+| `ap_large_clique_size` | heuristic | NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the candidate's first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself. |
 | `bcapprox_mean` | bound | Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
 | `bcapprox_threads` | contract | The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4 threads for one seed and differs for another seed. The property is of the candidate's own seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say nothing about it. |
 | `blockmodel_search_generalized_k3` | bound | Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
@@ -93,6 +91,9 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 | `core_periphery_weighted_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
 | `core_periphery_zeros_vs_cpnet` | bound | Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
 | `epi_valid` | contract | Four checks of the candidate's own simulated SIRS trajectories (counts add up to n, steps + 1 rows per discrete run, increasing event times, 1 and 4 threads agree), each 1 by construction. Another simulator's trajectories are other random draws, so it cannot check these. |
+| `ergm_terms_operators` | undefined | ergm's operator terms (Curve, Exp, F, For, I, Log, NodematchFilter, Offset, Prod, Project, S, Sum) take inner terms, a second formula, a derived network or a sequence of arguments; no default argument set runs on the fixtures without inventing a model, so ergm, the only tool with these terms, declares every fixture undefined and there is no value to corroborate. |
+| `ergm_terms_tergm_undefined` | undefined | tergm's operators need a lagged or changing network and its edge-age terms need edge timestamps; the fixtures are static, so every fixture is declared undefined and there is no value to corroborate. |
+| `ergm_terms_valued_only` | undefined | These ergm pages are valued-only (B wraps binary terms for valued models): they need a valued network with a response, and every ergm network here is binary, so every fixture is declared undefined and there is no value to corroborate. |
 | `gen_invalid` | refusal | One line per parameter set the candidate's generators must refuse: inputs outside the documented domain mixed with the candidate's own caps (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row. |
 | `gt_match_half_bound` | bound | Every side is a bound on the candidate's value, not an answer: networkx (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
 | `gt_match_upper_bound` | bound | Every side is a bound on the candidate's value, not an answer: networkx (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
@@ -116,6 +117,7 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 | `layout_stress_properties_weighted` | contract | As layout_stress_properties on the weighted fixtures: four properties of the candidate's own weighted stress layout, each 1 by construction; stress minima are not unique and no reference tool promises these properties of its own output. |
 | `layout_stress_vs_kamada_kawai` | bound | Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
 | `layout_stress_vs_kamada_kawai_weighted` | bound | Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
+| `nx_naive_greedy_modularity` | heuristic | Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced). |
 | `rst_chi_square` | bound | Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on. |
 | `sbm_fit_check` | contract | Checks of the candidate's own stochastic block model fit, each 1 by construction: its reported description length equals the definition's for its partition, the parts sum to the total, labels canonical, no worse than one block, reproducible for a seed and across threads. The fit is a heuristic's partition, not unique, so no other tool's fit is the same object; the description length is compared with graph-tool's as a bound in sbm_fit_vs_graphtool. |
 | `sbm_fit_dc_check` | contract | As sbm_fit_check for the degree-corrected model: checks of the candidate's own heuristic partition, each 1 by construction; the description length is compared with graph-tool's as a bound in sbm_fit_dc_vs_graphtool. |

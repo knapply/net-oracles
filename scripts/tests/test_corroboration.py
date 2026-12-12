@@ -285,6 +285,12 @@ class NamedReasons(unittest.TestCase):
         self.assertTrue(any("at least" in p for p in probs), probs)
         self.assertTrue(any("m_none is named a bound" in p for p in probs), probs)
 
+    def test_no_row_kind_on_an_entry_with_rows_fails(self):
+        probs = self.problems(reasons_text("m_lone", kind="undefined") + reasons_text("m_split", "m_one_lineage")
+                              + reasons_text("m_none", kind="undefined"), 0)
+        self.assertTrue(any("m_lone is named undefined but has 1 value-checked rows" in p for p in probs), probs)
+        self.assertFalse(any("m_none is named" in p for p in probs), probs)
+
     def test_unknown_entry_fails(self):
         probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none", "nowhere"), 0)
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
