@@ -4,8 +4,8 @@
 black box through a small Java driver (system/gephi/Oracle.java) that reads the
 fixture files and writes golden files. The toolkit is GPL-3 / CDDL: only its
 published jar and public API are used, never its source. Needs the private
-tool prefix (tools/oracle_env.sh: OpenJDK) and downloads the pinned jar from
-Maven Central. Without them the script is skipped and the committed goldens
+tool prefix (tools/oracle_env.sh: OpenJDK) and the jar pinned by sha256 in
+tools/locks/downloads.txt (from Maven Central, cached). Without them the script is skipped and the committed goldens
 stay.
 
     python3 oracles/gephi_oracle.py
@@ -24,7 +24,7 @@ import unit  # noqa: E402
 ORACLE = "gephi"
 GEPHI = "0.11.3"
 ORACLE_INPUTS = ["fixtures", "oracles/system/gephi",
-                 "oracles/system_run.py", "oracles/gephi_oracle.py"]
+                 "oracles/system_run.py", "oracles/gephi_oracle.py", "tools/locks/downloads.txt"]
 
 
 def _java():
@@ -42,10 +42,10 @@ def version() -> str:
 def batch(fixtures: Path, out: Path) -> None:
     java, javac = _java()
     src = sr.ROOT / "oracles" / "system" / "gephi"
-    jar = sr.run(["bash", str(src / "fetch_jar.sh")]).stdout.strip()
+    jar, = sr.pinned(f"gephi-toolkit-{GEPHI}-all.jar")
     with tempfile.TemporaryDirectory() as tmp:
         sr.run([javac, "-d", tmp, "-cp", jar, str(src / "Oracle.java"), str(src / "Louvain20.java")])
-        sr.run([java, "-Djava.awt.headless=true", "-cp", f"{jar}:{tmp}", "Oracle", str(fixtures), str(out)])
+        sr.run([java, "-Djava.awt.headless=true", "-cp", sr.classpath(jar, tmp), "Oracle", str(fixtures), str(out)])
 
 
 if __name__ == "__main__":

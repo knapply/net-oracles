@@ -533,10 +533,15 @@ def real_problems(d, name, fm, lock):
                        f"{pin['graph_sha256']}")
         if os.path.isfile(edges):
             with open(edges, "rb") as fh:
-                have = graph_digest(pin.get("n"), pin.get("directed"), pin.get("weighted"), fh.read())
+                body = fh.read()
+            have = graph_digest(pin.get("n"), pin.get("directed"), pin.get("weighted"), body)
             if have != pin["graph_sha256"]:
+                # the digest is of the bytes the harness writes (LF line ends on every platform): a
+                # copy rewritten as text on Windows (CRLF) is another file, named as such
+                why = ("its lines end in CRLF: a copy rewritten as text, not the file the harness wrote"
+                       if b"\r\n" in body else "another reading of the same source file")
                 out.append(f"{name}: edges.csv makes the graph {have}, not the pin's graph_sha256 "
-                           f"{pin['graph_sha256']} (another reading of the same source file)")
+                           f"{pin['graph_sha256']} ({why})")
     gdir = os.path.join(d, GOLDEN)
     for oracle in sorted(os.listdir(gdir)):
         pack = os.path.join(gdir, oracle, name + ".json.gz")

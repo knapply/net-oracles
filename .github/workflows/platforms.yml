@@ -187,13 +187,16 @@ jobs:
           done
           (
             set -e
-            curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/$a" -o "$mm"
+            curl -fsSL --retry 6 --retry-max-time 900 \
+              "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/$a" -o "$mm"
+            want=$(awk -v k="sha256-$a" '$1 == k {print $2}' harness/tools/locks/micromamba.txt)
+            got=$( (sha256sum "$mm" 2>/dev/null || shasum -a 256 "$mm") | cut -c1-64)
+            if [ -z "$want" ] || [ "$got" != "$want" ]; then
+              echo "::error title=micromamba::$a sha256 $got, locked ${want:-nothing}: refused"; exit 1
+            fi
             chmod +x "$mm"
-            echo "micromamba $("$mm" --version) $a"
+            echo "micromamba $("$mm" --version) $a, sha256 as locked"
             if [ "$RUNNER_OS" = Linux ]; then
-              want=$(awk '$1 == "sha256" {print $2}' harness/tools/locks/micromamba.txt)
-              got=$(sha256sum "$mm" | cut -d' ' -f1)
-              [ "$got" = "$want" ] || echo "::warning title=micromamba::sha256 $got, locked $want"
               "$mm" create -y -q -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -f harness/tools/locks/graph-tool.conda.lock
             else
               # the explicit lock is of linux-64 packages: here the locked graph-tool and Python versions
@@ -240,6 +243,29 @@ jobs:
           [ -z "$skip" ] || echo "no conda-forge package on $OS, left out:$skip" >> out/install-system.log
           printf 'system\t%s\tinstall-system.log\n' "$s" >> out/install.tsv
           echo "system: $s"; tail -n 5 out/install-system.log
+
+      # The files the native tools download, pinned by sha256 (harness/tools/locks/downloads.txt)
+      # and cached as in the oracle workflow; a file that cannot be fetched fails its scripts, which
+      # are recorded.
+      - name: Pinned downloads (restore the cache)
+        id: dlcache
+        if: ${{ matrix.set == 'system' }}
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/net-oracles/downloads
+          key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
+          restore-keys: pinned-downloads-${{ runner.os }}-
+      - name: Pinned downloads (fetch what the cache lacks, check every file against its pin)
+        id: pinned
+        if: ${{ matrix.set == 'system' }}
+        continue-on-error: true
+        run: python harness/tools/pinned_fetch.py --all
+      - name: Pinned downloads (save the cache)
+        if: ${{ matrix.set == 'system' && steps.dlcache.outputs.cache-hit != 'true' && steps.pinned.outcome == 'success' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/net-oracles/downloads
+          key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
 
       - name: Install (R from the lock)
         id: rinstall

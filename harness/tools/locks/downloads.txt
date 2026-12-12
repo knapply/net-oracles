@@ -1,0 +1,18 @@
+# Files the oracle scripts download at run time, each pinned by exact version and sha256
+# (harness/tools/pinned_fetch.py verifies the hash every time a file is used, cached or not).
+# One file per line: name, sha256, size in bytes (- when not recorded), then one or more URLs
+# tried in order on a cold fetch. Any URL may serve the file: only the pinned hash is trusted.
+#
+# Maven Central jars: the sha256 of each jar was checked, when pinned, against the SHA-1 Maven
+# Central publishes next to it (and against its published SHA-256 where there is one: gephi-toolkit).
+# The second URL is Maven Central's own mirror on Google Cloud Storage.
+# BCT: the archive the bct oracle has used since it was added; its sha256 is the one the oracle
+# workflow logged (system job, run 48908321782). The archive carries no redistributable licence,
+# so it is fetched from its author's page and cached, never committed or mirrored.
+jgrapht-core-1.5.2.jar  dfa596e9f0d0838f1b5e81dd0cd60e3a76c2c290ac25a0a029ffde58cf5e4c14  1267450  https://repo1.maven.org/maven2/org/jgrapht/jgrapht-core/1.5.2/jgrapht-core-1.5.2.jar  https://maven-central.storage-download.googleapis.com/maven2/org/jgrapht/jgrapht-core/1.5.2/jgrapht-core-1.5.2.jar
+jgrapht-io-1.5.2.jar  d2bb4f98ef7888112e80bd791fef5d970c91a3372cf3b248a7fff6f0c966069b  366365  https://repo1.maven.org/maven2/org/jgrapht/jgrapht-io/1.5.2/jgrapht-io-1.5.2.jar  https://maven-central.storage-download.googleapis.com/maven2/org/jgrapht/jgrapht-io/1.5.2/jgrapht-io-1.5.2.jar
+jheaps-0.14.jar  49a9898da3758659388f1333c53ccadb6fbd142a7d18aa7b1a33577090684279  153258  https://repo1.maven.org/maven2/org/jheaps/jheaps/0.14/jheaps-0.14.jar  https://maven-central.storage-download.googleapis.com/maven2/org/jheaps/jheaps/0.14/jheaps-0.14.jar
+apfloat-1.10.1.jar  a1480f560f37355f6c0458c523bda46658da4cd3e23cc64e309fedcd7b0782ba  556428  https://repo1.maven.org/maven2/org/apfloat/apfloat/1.10.1/apfloat-1.10.1.jar  https://maven-central.storage-download.googleapis.com/maven2/org/apfloat/apfloat/1.10.1/apfloat-1.10.1.jar
+antlr4-runtime-4.12.0.jar  db353b34927d6e10cd790905cea3c8e17283db464daf572e3eadbb9ee569da34  326308  https://repo1.maven.org/maven2/org/antlr/antlr4-runtime/4.12.0/antlr4-runtime-4.12.0.jar  https://maven-central.storage-download.googleapis.com/maven2/org/antlr/antlr4-runtime/4.12.0/antlr4-runtime-4.12.0.jar
+gephi-toolkit-0.11.3-all.jar  3201e7c7a8353963d9dc6c180916f2fee882b72ce3f053d51464ac76863a545b  88085623  https://repo1.maven.org/maven2/org/gephi/gephi-toolkit/0.11.3/gephi-toolkit-0.11.3-all.jar  https://maven-central.storage-download.googleapis.com/maven2/org/gephi/gephi-toolkit/0.11.3/gephi-toolkit-0.11.3-all.jar
+BCT_2019_03_03.zip  c6468c8cdc1e477064ec94cd62db5af5cfe5b03ea6311be236834eebb936a6ce  -  https://drive.usercontent.google.com/download?id=1DmMvRnferBfGe057O-sZwB5jL4j8w1Hu&export=download&confirm=t

@@ -229,8 +229,9 @@ class RealNetworks(unittest.TestCase):
             f.write("classes: {}\n")
         with open(os.path.join(d, "sizes", "sources.lock.json"), "w") as f:
             json.dump({self.NAME: self.pin} if lock is None else lock, f)
-        with open(os.path.join(fx, "edges.csv"), "w") as f:
-            f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in (self.rows if rows is None else rows)))
+        # bytes, as the harness writes them (LF on every platform): text mode on Windows writes CRLF
+        with open(os.path.join(fx, "edges.csv"), "wb") as f:
+            f.write(self.edges_csv(self.rows if rows is None else rows))
         with open(os.path.join(fx, "meta.json"), "w") as f:
             json.dump(self.meta if meta is None else meta, f)
         if raw is not None:
@@ -316,6 +317,16 @@ class RealNetworks(unittest.TestCase):
         # the same source file and counts, the nodes numbered the other way round: a reader change
         self.build(rows=[(5 - a, 5 - b) for a, b in self.rows[::-1]])
         self.refused("graph_sha256")
+
+    def test_edges_rewritten_with_crlf_are_refused_and_named(self):
+        self.build()
+        p = os.path.join(self.d, "fixtures-sized", self.NAME, "edges.csv")
+        with open(p, "rb") as f:
+            body = f.read()
+        with open(p, "wb") as f:
+            f.write(body.replace(b"\n", b"\r\n"))
+        self.seal()
+        self.refused("edges.csv makes the graph", "CRLF")
 
     def test_edge_order_is_part_of_the_graph(self):
         self.build(rows=self.rows[::-1])

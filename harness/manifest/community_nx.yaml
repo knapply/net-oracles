@@ -173,6 +173,13 @@ nx_edge_current_flow_partition:
       reason: >-
         Edges whose current-flow betweenness ties in exact arithmetic (symmetric positions) differ in the last digits; NetworkX removes the one its rounding and dict order rank first, the candidate the first in edge order.
       differs_when: [symmetric_nodes]
+      undefined_on: [cycle7_dir]
+      undefined_reason: >-
+        on cycle7_dir the partition is not unique: as a simple undirected graph it is the 7-cycle,
+        whose 7 edges tie exactly in current-flow betweenness, and the path left after the first
+        removal has two middle edges that tie exactly again; the computed values differ only in the
+        last bits (a spread of 1.1e-16 on Linux), so which edge is removed follows the platform's
+        linear algebra rounding (macOS removes another edge than Linux with the same NetworkX)
 
 nx_seeded_labels:
   params: {fn: cnx_seeded_labels}

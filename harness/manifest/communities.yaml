@@ -93,10 +93,14 @@ walktrap_merges:
         Walktrap entries), an igraph exception listed by name; the same on
         the mid-size random networks listed by name (finding F-SIZES-1)
       undefined_when: [loops, multi_edges, disconnected]
+      undefined_on: [les_miserables]
       undefined_reason: >-
         loops and parallel edges as for walktrap; on disconnected networks igraph completes the
         dendrogram by joining components, which the candidate (like the
-        paper) does not
+        paper) does not; on les_miserables the merge sequence is not unique: in exact arithmetic
+        24 of its 76 merges have several pairs at the smallest delta sigma (twin vertices, delta
+        sigma 0), so igraph's floating-point rounding picks the pair, and the rounding differs
+        between platforms (macOS merges another order than Linux with the same igraph)
 
 walktrap_steps2:
   params: {fn: walktrap, steps: 2}

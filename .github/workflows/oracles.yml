@@ -9,7 +9,9 @@ name: oracles
 # tool is installed from a lock in harness/tools/locks/: pinned Python
 # packages, an explicit conda lock for graph-tool, and R packages from one
 # dated CRAN snapshot (tools/r_install.R fails on a version the lock does not
-# name).
+# name). The files the native tools download (jars, the BCT archive) are
+# pinned by sha256 (downloads.txt), checked on every use and kept in
+# actions/cache, so a host's rate limit cannot fail a run once they are cached.
 #
 # verify (schedule, push, default for dispatch): rerun every script and
 #   report; fails when a reference output differs beyond 1e-9 or a script
@@ -87,9 +89,12 @@ jobs:
             harness/fixtures-extra
             harness/golden
             harness/golden_orphans.tsv
+            harness/tools
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Pinned downloads refuse other bytes (planted faults of harness/tools/pinned_fetch.py)
+        run: python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
       - name: Check the manifest
         working-directory: harness
         run: |
@@ -149,15 +154,42 @@ jobs:
           v=$(awk '$1 == "version" {print $2}' harness/tools/locks/micromamba.txt)
           want=$(awk '$1 == "sha256" {print $2}' harness/tools/locks/micromamba.txt)
           mm="$RUNNER_TEMP/micromamba"
-          curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/micromamba-linux-64" -o "$mm"
-          chmod +x "$mm"
+          curl -fsSL --retry 6 --retry-max-time 900 \
+            "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/micromamba-linux-64" -o "$mm"
           got=$(sha256sum "$mm" | cut -d' ' -f1)
-          echo "micromamba $("$mm" --version) sha256 $got (locked $want)"
-          [ "$got" = "$want" ] || echo "::warning title=micromamba::sha256 $got, locked $want"
+          [ "$got" = "$want" ] || { echo "::error title=micromamba::sha256 $got, locked $want: refused"; exit 1; }
+          chmod +x "$mm"
+          echo "micromamba $("$mm" --version) sha256 $got (locked)"
           "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
           mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
           ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
           "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -c 'import graph_tool; print("graph-tool", graph_tool.__version__)'
+
+      # Files the system tools download (jars, the BCT archive), each pinned by sha256 in
+      # harness/tools/locks/downloads.txt and checked on every use: served from this cache, keyed by
+      # the lock, so a run does not depend on the hosts' rate limits. Only a cold cache fetches
+      # (harness/tools/pinned_fetch.py: retries honour Retry-After); a partial cache of an older
+      # lock is restored and only what it lacks is fetched. Saved only when every file was fetched
+      # and checked.
+      - name: Pinned downloads (restore the cache)
+        id: dlcache
+        if: ${{ steps.needs.outputs.kind == 'system' }}
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/net-oracles/downloads
+          key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
+          restore-keys: pinned-downloads-${{ runner.os }}-
+      - name: Pinned downloads (fetch what the cache lacks, check every file against its pin)
+        id: pinned
+        if: ${{ steps.needs.outputs.kind == 'system' }}
+        continue-on-error: true     # the scripts that need no download still run; Result fails the job
+        run: python harness/tools/pinned_fetch.py --all
+      - name: Pinned downloads (save the cache)
+        if: ${{ steps.needs.outputs.kind == 'system' && steps.dlcache.outputs.cache-hit != 'true' && steps.pinned.outcome == 'success' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/net-oracles/downloads
+          key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
 
       # R and its packages from the lock (shared with the fuzz workflow).
       - name: Install (R from the lock)
@@ -250,9 +282,9 @@ jobs:
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Result
-        if: ${{ steps.run.outcome != 'success' || (steps.compare.outcome != 'success' && steps.compare.outcome != 'skipped') || steps.rinstall.outcome == 'failure' || steps.protocol.outcome == 'failure' }}
+        if: ${{ steps.run.outcome != 'success' || (steps.compare.outcome != 'success' && steps.compare.outcome != 'skipped') || steps.rinstall.outcome == 'failure' || steps.protocol.outcome == 'failure' || steps.pinned.outcome == 'failure' }}
         run: |
-          echo "::error title=${{ matrix.group }}::run ${{ steps.run.outcome }}, compare ${{ steps.compare.outcome }}, R install ${{ steps.rinstall.outcome }}, protocol ${{ steps.protocol.outcome }}"
+          echo "::error title=${{ matrix.group }}::run ${{ steps.run.outcome }}, compare ${{ steps.compare.outcome }}, R install ${{ steps.rinstall.outcome }}, protocol ${{ steps.protocol.outcome }}, pinned downloads ${{ steps.pinned.outcome }}"
           exit 1
 
   unwritten:
