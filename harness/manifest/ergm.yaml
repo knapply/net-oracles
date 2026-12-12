@@ -1007,6 +1007,13 @@ ergm_terms_change_sums_undirected:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
+      undefined_on: [real_small_activsg200]
+      undefined_reason: >-
+        activsg200 (200 nodes, 19,900 dyads): r_ergm.R counts a term that takes more than 20 s
+        on one fixture as rejected (NaN), and one term here runs close to that limit: in update
+        run 48990996335 the script wrote NaN for it while the adapter protocol, run on the same
+        machine, wrote a value (the byte comparison failed on that line). The row depends on
+        the machine's speed, so no value is recorded until the term is timed apart.
 
 ergm_terms_stats_directed:
   params:
