@@ -180,4 +180,61 @@ None yet.
 
 ## Remaining, in the order to work them
 
-See the end of this file once the last batch is in.
+43 uncorroborated entries at batch 10. Each is listed with the reason it has no second source
+here; the most promising come first.
+
+1. Needs a tool this machine cannot run, but CI's R environment can (11):
+   - `ergm_fit_exact5_dir_gwesp`, `ergm_fit_exact5_dir_ttriple`: ergm's exact enumeration
+     (`ergm.allstats` on the 5-node subgraph) maximized with `optim` would be an independent exact
+     MLE. ergm 4.12.0 needs a newer R than 4.3.3 here, so write it as an `r_ergm.R` addition and
+     let CI produce the goldens.
+   - `latent_posterior_d1`, `latent_posterior_d2`: latentnet (needs ergm), with the priors matched.
+   - `ergm_fit_mcmle_gwesp`, `ergm_fit_mcmle_gwesp_directed`, `ergm_mcmle_gwesp`,
+     `ergm_terms_change_sums_undirected`, `ergm_terms_stats_undirected`: ergm is the only source.
+     A second needs another ERGM implementation; the undirected term rows are under F098/F099.
+   - `saom_sim_reciprocity`: RSiena is the only SAOM implementation.
+   - `css_consensus_romney_batchelder`: sna is the only implementation found.
+2. `nx_edge_current_flow_partition`: `current_flow_partition_forced` gives hand answers on three
+   fixtures. They do not count, because NetworkX is declared to differ on every `symmetric_nodes`
+   fixture. Narrowing that declaration to the fixtures where it really differs (from the
+   agreement tables of the refpack) would corroborate them.
+3. Weighted rows only on the mid-size weighted fixtures, with no second tool and no hand
+   derivation (5):
+   - `cx_load_weighted`, `steiner_kou_weighted`, `nxo_prominent_group_options` (NetworkX only);
+   - `core_periphery_weighted` (one 15-node fixture, exhaustive);
+   - `voronoi_weighted` (python-igraph differs on all seven: its radius search, random ties,
+     directed lengths).
+4. Large generated outputs (2): `gen_dgm` (370 lines) and `gen_triangular_lattice`
+   (python-igraph's `Triangular_Lattice` numbers nodes differently, and the row is a numbered
+   edge list).
+5. One lineage only (1): `spinglass_quality` (R igraph; python-igraph is the same lineage). A
+   non-igraph spinglass is needed.
+6. Defined by random draws, with no forced case (4): `ap_nx_random` (even on one node the
+   randomized partition is a draw), `cx_cfb_approx` (sampled pairs), `small_world_omega`,
+   `worlds_closeness_summary`.
+7. The candidate's API limits, not values (3): `gen_invalid`, `implicit_invalid`, `io_invalid`.
+   The rows mix inputs outside the domain with the candidate's own caps (17 DGM generations,
+   binomial tree order 40, a node limit), so no tool or hand answer reproduces the whole row.
+8. Contract checks of the candidate's own output, all ones by construction, with no second source
+   possible by design; each needs a named reason at the lock (16):
+   - `bcapprox_threads`, `epi_valid`;
+   - `layout_fr_barnes_hut_properties`, `layout_fr_properties`, `layout_fr_properties_weighted`,
+     `layout_stress_properties`, `layout_stress_properties_weighted` (repeatability, threads,
+     component gaps; the manifest notes that no reference tool promises them);
+   - `latent_fit_d1_check`, `latent_fit_d2_check`, `latent_fit_d3_check`, `latent_sample_check`;
+   - `sbm_fit_check`, `sbm_fit_dc_check`, `sbm_fit_merge_split_check`, `sbm_sample_check`,
+     `sbm_sample_dc_check`.
+
+Rows: most of the 4020 uncorroborated rows sit in partial entries whose second source covers one
+or two small fixtures (the temporal, rem, structure_nx and planarity entries hold 26 each). Only
+a tool covering every fixture lowers them in bulk; the tie-rule notes (JGraphT on the orderings
+and on path-growing matching) show why several have none.
+
+## CI notes
+
+- The verify at c4c36635c (48990635312) failed in two groups, for reasons outside this branch:
+  - `system`: HTTP 429 when fetching the Gephi and JGraphT jars.
+  - `r`: the protocol step's second emit of `ergm_mcmle_gwesp` on karate differed in bytes from
+    the script's run (MCMC). The same kind of failure (`backbone` on a real fixture) hit
+    another branch's verify the same morning.
+- Every other group passed, the pyigraph and infomap groups among them.
