@@ -87,6 +87,7 @@ jobs:
             harness/fixtures-extra
             harness/golden
             harness/golden_orphans.tsv
+            harness/golden_missing.tsv
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -97,6 +98,10 @@ jobs:
           python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         run: python scripts/golden_audit.py orphans
+      # verify only: an update run is how a new measure's reference outputs come to exist
+      - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
+        if: ${{ env.MODE == 'verify' }}
+        run: python scripts/golden_audit.py missing
       - id: m
         env:
           WANT: ${{ github.event.inputs.groups }}

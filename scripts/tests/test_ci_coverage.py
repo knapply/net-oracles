@@ -14,7 +14,7 @@ DISCOVER = re.compile(r"unittest discover -s (\S+)(?: -t \S+)?(?: -p '([^']+)')?
 MODULE = re.compile(r"unittest ((?:[A-Za-z_]\w*\.)+test_\w+)")
 # checks that are scripts of their own: the command a workflow must hold
 SCRIPT_CHECKS = ("check_manifest.py", "sizes/catalogue/schema.py", "sizes/catalogue/views.py --check",
-                 "sizes/selftest.py", "golden_audit.py orphans", "golden_audit.py unwritten",
+                 "sizes/selftest.py", "golden_audit.py orphans", "golden_audit.py missing", "golden_audit.py unwritten",
                  "-m runner selftest", "runner.known check", "corroboration.py check")
 
 

@@ -68,6 +68,43 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
+    METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
+             "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
+
+    def test_a_planned_row_without_a_reference_output_is_reported(self):
+        """The plant: a script declines (or fails on) one input and nobody declares it: the row is
+        planned, no file exists, and every check was green."""
+        entries = {"degree_all": {"oracles": {"networkx": {}, "igraph": {"undefined_on": ["path5"]}}},
+                   "strength": {"requires_weights": True, "applies_to": "directed",
+                                "oracles": {"networkx": {"undefined_when": ["loops"]}, "igraph": {},
+                                            "sna": {"pending_on": ["path5"]}, "tnet": {"only_on": ["karate"]},
+                                            "definition/degree_all": {}}}}
+        for o, f, n in (("networkx", "karate", "degree_all.csv"), ("networkx", "path5", "degree_all.csv"),
+                        ("igraph", "karate", "degree_all.csv"), ("igraph", "path5", "strength.csv")):
+            self.put(o, f, n)
+        self.assertEqual(ga.missing(self.root, entries, self.METAS), [])
+        (self.root / "harness/golden/networkx/path5/degree_all.csv").unlink()
+        gone = ("networkx", "path5", "degree_all")
+        self.assertEqual(ga.missing(self.root, entries, self.METAS), [gone])
+        bad = ga.check_missing(self.root, entries, self.METAS, {})
+        self.assertEqual(len(bad), 1)
+        self.assertIn("degree_all: networkx has no reference output on path5", bad[0])
+        self.assertEqual(ga.check_missing(self.root, entries, self.METAS, {gone: "a reason"}), [])
+        self.assertIn("has no reason", ga.check_missing(self.root, entries, self.METAS, {gone: " "})[0])
+        stale = ga.check_missing(self.root, entries, self.METAS, {gone: "r", ("igraph", "karate", "degree_all"): "r"})
+        self.assertEqual(len(stale), 1)
+        self.assertIn("remove the line", stale[0])
+
+    def test_the_repository_has_no_unlisted_missing_row(self):
+        oj, entries, _ = ga._live()
+        if not entries:
+            self.skipTest("no PyYAML")
+        metas = ga.small_metas(ga.ROOT)
+        self.assertGreaterEqual(len(metas), 28)
+        self.assertEqual(ga.check_missing(ga.ROOT, entries, metas, ga.load_missing(ga.ROOT / ga.MISSING)), [])
+        wf = (ga.ROOT / ".github" / "workflows" / "oracles.yml").read_text()
+        self.assertIn("golden_audit.py missing", wf)
+
     def test_a_run_that_names_every_group_is_a_full_run(self):
         every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]
         small = ["system", "r", "env-x", "base-2", "base-1"]
