@@ -4,7 +4,8 @@ name: checks
 # under scripts/tests (the compare rules, the audit of reference outputs no script writes, the guard
 # on sized packs, the sized hold, the manifest checker, the packs, the artifact rule, agreement and
 # corroboration), the catalogue's tests, schema and generated views, the self-test of the sized
-# summaries, and the tags of every small fixture recomputed from its edges. A planted fault proves
+# summaries, the tags of every small fixture recomputed from its edges, every planned row against
+# its reference output or declaration, and the fuzz lane's known oracle bugs against the manifest. A planted fault proves
 # an alarm only where it runs: scripts/tests/test_ci_coverage.py fails when a test file exists that
 # no workflow runs.
 on:
@@ -18,6 +19,9 @@ on:
       - "harness/sizes/**"
       - "harness/fixtures/**/meta.json"
       - "harness/golden_orphans.tsv"
+      - "harness/golden_missing.tsv"
+      - "harness/one_sided_open.tsv"
+      - "fuzz/known/**"
       - "runner/**"
       - "agreement/**"
       - "answers/**"
@@ -43,6 +47,8 @@ jobs:
       - name: Tests and planted faults of scripts/
         run: python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
         shell: bash -eo pipefail {0}
+      - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
+        run: python scripts/known_bugs.py check
       - name: Catalogue tests (readers, schema, tags, graph, boundary)
         working-directory: harness
         run: python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40

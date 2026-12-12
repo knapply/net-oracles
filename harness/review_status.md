@@ -17,7 +17,7 @@ fires; **partly** = part of the path is closed, or it is closed without a plant 
 code is in place and the committed data predates it; **open**; **n/a**. A fix whose plant no
 workflow ran counted as partly: that was the state of B1 and B2 until the `checks` workflow.
 
-Counts: fixed 13, partly 10, open 11.
+Counts: fixed 13, partly 11, open 10.
 
 | id | finding | class | state | evidence | what remains |
 |---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Counts: fixed 13, partly 10, open 11.
 | B27 | Property entries have a constant reference; the candidate evaluates the property itself | weakens | open | 58 entries (1,982 files) hold one constant on every fixture; their rows are classed `match` and counted as value-checked | class such rows apart and keep them out of the value-checked count; where the predicate can be evaluated by the runner, have the candidate return the object |
 | B28 | One reference in seven had no second source | weakens | partly (another lane) | counted on the committed tree at every push (`scripts/corroboration.py`, pin `agreement/corroboration_pin.toml`): 112 uncorroborated entries, 37 without a reference, 4,346 rows; plants in the `corroboration` workflow | the pin reaches zero at the lock; worked by the second-source lanes |
 | B29 | Cross-tool agreement is judged on a pinned pack, not on what is committed or released | weakens | partly (another lane) | corroboration is counted on the committed harness and starts on a push to `harness/golden` or the manifest; the agreement lane still judges the pack of `agreement/pin.toml` (2026.12.4) | the sized packs are compared between tools by no workflow; a release does not wait for the agreement lane |
-| B30 | Known oracle bugs live only in the fuzz lane; the manifest does not carry them | weakens | open | `fuzz/known/oracle_bugs.toml`: 29 keys, nothing ties a key to a manifest declaration; the nightly fuzz is red on main and stops nothing | each `oracle_bug` key gets its `differs_when` / `undefined_when` (checked), or the script is fixed; keys need `when` or `against` |
+| B30 | Known oracle bugs live only in the fuzz lane; the manifest does not carry them | weakens | partly | `scripts/known_bugs.py check` (workflow `checks`): an `oracle_bug` key whose tool is an oracle of the measure needs a declaration in that oracle's manifest block, and a key needs `when` or `against`; the gaps of today are listed in `fuzz/known/undeclared_in_manifest.tsv`, which may only shrink. Plants: `scripts/tests/test_known_bugs.py` | 20 of the 29 keys are not declared in the manifest and 13 excuse every disagreement of their tool on the measure: each needs its declaration or a fixed script; the nightly fuzz is red on main and stops neither updates nor packs |
 | B31 | Runner checks that read the reference outputs did not run when those change; one was red on main (live) | weakens | fixed | `runner.yml` and `replay.yml` start on `harness/**`; d271d23c7 fixed the test of the largest sized vector; the replay candidate answers every entry from the committed outputs (e6bb3d924) and the tree's plan is held to the pinned one (3137d2265). `runner` and `replay` are green on main 58c6d9b20 | the example candidate's gate judges the pinned pack by design; rows added since join at the next pin |
 | B32 | The load proof did not see direction, weights or which edges | weakens | fixed | d781c8008: an order-independent digest of the weighted edge list; adapters without a proof are refused. Plants P5e, P5w, P5s and V5e, V5w, V5s of `runner selftest` (77 of 77 flagged, run by `runner.yml`) | none |
 | B33 | More in-band markers, and three encodings of "no value" | hygiene | open | `NONE = [-1.0]` in the three `traversal_b` scripts; `unflatten` still guesses groups | as B26; tag grouped vectors |
@@ -66,7 +66,7 @@ Counts: fixed 13, partly 10, open 11.
 4. B27: 58 entries whose reference is a constant count as value-checked.
 5. B13: 43 one-sided rows accept any finite value on their open side.
 6. B15: reruns of deterministic oracles are held to twice a sampling tolerance.
-7. B30: known oracle bugs are not in the manifest.
+7. B30: 20 known oracle bugs are not declared in the manifest (listed; the list may only shrink).
 8. B11 (sized versions), B9 (output bytes), B10 (R writers, update job), B17 (default).
 9. Hygiene: B20, B21, B23, B26, B33, B34.
 
