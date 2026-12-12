@@ -185,7 +185,14 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    small-world sigma 623 s (declared undefined there with that reason), SimRank converged 374 s,
    SimRank pairwise 82 s, hierarchy 109 s, effective size 109 s; earlier, the naive greedy
    modularity (over 600 s on activsg200) and the spanning tree check (55 draws at 60 s) were
-   declared size skips. No limit is raised.
+   declared size skips. No limit is raised. The job then ran into its 60 min job limit (run
+   49020290952): the adapter (harness/unit_adapter.py) computed pairs the manifest declares
+   undefined, which the unit loop skips on the real small networks (NetworkX's automorphism group
+   of activsg200, go_slim and senate_month did not end). The adapter now refuses them with their
+   reason (test in runner/tests/test_units.py). Measured locally after the fix, one fixture per
+   child, four at once: senate_month 1372 s, osm_village 548 s, activsg200 512 s, go_slim 367 s;
+   every written file equals the committed golden (layout stress within its declared 2e-2). The
+   55 goldens of such declared pairs, which no script writes again, are removed.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 
