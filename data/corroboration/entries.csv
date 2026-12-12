@@ -733,7 +733,7 @@ implicit_path,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;
 implicit_path_dir,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;networkx,-
 implicit_star,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;networkx,-
 implicit_wheel,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;networkx,-
-infomap_codelength,communities,N11b,partial,28,22,0,6,definition;infomap,definition;infomap,-
+infomap_codelength,communities,N11b,partial,37,22,9,6,definition;infomap,definition;infomap,-
 infomap_native,communities,N11b,no-reference,0,0,0,0,-,-,-
 infomap_native_weighted,communities,N11b,no-reference,0,0,0,0,-,-,-
 infomap_partition,communities,N11b,no-reference,0,0,0,0,-,-,-

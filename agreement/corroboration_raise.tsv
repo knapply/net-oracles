@@ -217,6 +217,7 @@ row	real_small_activsg200	harmonic_all_undirected
 row	real_small_activsg200	harmonic_weighted_strength
 row	real_small_activsg200	hierarchy
 row	real_small_activsg200	hierarchy_weighted
+row	real_small_activsg200	infomap_codelength
 row	real_small_activsg200	k_plexes_2
 row	real_small_activsg200	katz_alpha_010
 row	real_small_activsg200	katz_alpha_080_weighted
@@ -522,6 +523,7 @@ row	real_small_bea_use71	gt_match_path_growing
 row	real_small_bea_use71	gt_voronoi_cells
 row	real_small_bea_use71	gt_voronoi_distance
 row	real_small_bea_use71	hierarchy_weighted
+row	real_small_bea_use71	infomap_codelength
 row	real_small_bea_use71	katz_weighted
 row	real_small_bea_use71	kpp_distance_fragmentation_optimum_k2
 row	real_small_bea_use71	kpp_distance_reach_single_weighted
@@ -719,6 +721,7 @@ row	real_small_borders_africa	gb_aperiodic
 row	real_small_borders_africa	gmx_non_backtracking_ones
 row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
+row	real_small_borders_africa	infomap_codelength
 row	real_small_borders_africa	information_centrality
 row	real_small_borders_africa	k_plexes_2
 row	real_small_borders_africa	k_plexes_3_min5
@@ -856,6 +859,7 @@ row	real_small_borders_europe	gb_aperiodic
 row	real_small_borders_europe	gmx_non_backtracking_ones
 row	real_small_borders_europe	grpcl_greedy
 row	real_small_borders_europe	gt_match_path_growing
+row	real_small_borders_europe	infomap_codelength
 row	real_small_borders_europe	k_plexes_2
 row	real_small_borders_europe	k_plexes_3_min5
 row	real_small_borders_europe	kpp_distance_fragmentation_optimum_k2
@@ -991,6 +995,7 @@ row	real_small_glottolog_chibchan	gmx_non_backtracking_ones
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
 row	real_small_glottolog_chibchan	gt_plfit_alpha_continuous
+row	real_small_glottolog_chibchan	infomap_codelength
 row	real_small_glottolog_chibchan	k_plexes_2
 row	real_small_glottolog_chibchan	k_plexes_3_min5
 row	real_small_glottolog_chibchan	kpp_distance_fragmentation_optimum_k2
@@ -1229,6 +1234,7 @@ row	real_small_go_slim	grpcl_greedy
 row	real_small_go_slim	gt_match_path_growing
 row	real_small_go_slim	gt_plfit_alpha_continuous
 row	real_small_go_slim	hierarchy
+row	real_small_go_slim	infomap_codelength
 row	real_small_go_slim	k_plexes_2
 row	real_small_go_slim	katz_alpha_010
 row	real_small_go_slim	katz_exogenous
@@ -1607,6 +1613,7 @@ row	real_small_osm_village	gt_plfit_xmin
 row	real_small_osm_village	harmonic_weighted_strength
 row	real_small_osm_village	hierarchy
 row	real_small_osm_village	hierarchy_weighted
+row	real_small_osm_village	infomap_codelength
 row	real_small_osm_village	information_centrality_weighted
 row	real_small_osm_village	k_plexes_2
 row	real_small_osm_village	k_plexes_3_min5
@@ -2003,6 +2010,7 @@ row	real_small_senate_month	gt_tsp_heuristics_valid
 row	real_small_senate_month	gt_tsp_nn_tour
 row	real_small_senate_month	harmonic_all_undirected
 row	real_small_senate_month	hierarchy
+row	real_small_senate_month	infomap_codelength
 row	real_small_senate_month	katz_alpha_010
 row	real_small_senate_month	katz_exogenous
 row	real_small_senate_month	katz_weighted
@@ -2304,6 +2312,7 @@ row	real_small_state_migration	group_shares
 row	real_small_state_migration	grpcl_greedy
 row	real_small_state_migration	gt_match_path_growing
 row	real_small_state_migration	hierarchy_weighted
+row	real_small_state_migration	infomap_codelength
 row	real_small_state_migration	kpp_distance_fragmentation_optimum_k2
 row	real_small_state_migration	kpp_distance_reach_single_weighted
 row	real_small_state_migration	latent_fit_d1_check

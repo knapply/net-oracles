@@ -42,7 +42,7 @@ N11b,communities,compare_adjusted_rand,compare_partitions,partial,37,36,cdlib;de
 N11b,communities,compare_ami,compare_partitions,partial,37,28,cdlib;definition,run: igraph (already an oracle of this measure on other entries); documented: networkit pyigraph
 N11b,communities,compare_split_join,compare_partitions,partial,37,28,definition;igraph,run: cdlib (already an oracle of this measure on other entries); documented: networkit
 N11b,communities,fluid_groups,fluid_communities,partial,21,19,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
-N11b,communities,infomap_codelength,infomap,partial,28,22,definition;infomap,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
+N11b,communities,infomap_codelength,infomap,partial,37,22,definition;infomap,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_native,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_native_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_partition,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
