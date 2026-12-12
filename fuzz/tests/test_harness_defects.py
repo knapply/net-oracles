@@ -65,7 +65,6 @@ class IharaBass(unittest.TestCase):
         self.assertEqual(sm.ihara(graph(1, [(0, 0)], False)), [])
 
 
-@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
 class EulerCircuitOrder(unittest.TestCase):
     """The definition restated nx.eulerian_circuit on the multigraph in edge insertion
     order, but NetworkX walks G.copy(), whose edges are re-added node by node, so the
@@ -97,6 +96,7 @@ class LeidenCpmQualityLoopsOnly(unittest.TestCase):
         self.assertAlmostEqual(co.compute(spec, g)[0], 0.9875, places=12)
 
 
+@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
 class GroupSharesFromMixing(unittest.TestCase):
     """r_spectral.R wrote a share with a zero denominator as NaN, which its matrix writer
     turned into an empty field: the row lost a column and was compared out of step with
