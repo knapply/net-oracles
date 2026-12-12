@@ -1502,5 +1502,19 @@
   "expected": "scores that sum to 1: a parallel edge is either two transitions or one, and either reading is a stochastic matrix (NetworkX and the candidate count each edge).",
   "evidence": "Without parallel edges and loops Gephi matches the stationary distribution within the entry's tolerance on every fixture (the small corpus and activsg200, borders_africa, borders_europe, glottolog_chibchan, osm_village); the mass is lost exactly at the doubled edges. See also F017, the same loss at self-loops.",
   "references": []
+ },
+ {
+  "id": "F102",
+  "tool": "graphblas",
+  "version": "2023.10.0",
+  "measure": "nxo_directed_clustering",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Directed clustering counts self-loops as triangle sides and exceeds 1",
+  "reproduction": "G = nx.DiGraph([(0, 1), (1, 0), (1, 2), (2, 1), (0, 2), (2, 0), (0, 0)]); nx.clustering(G, backend = 'graphblas')",
+  "observed": "{0: 1.5, 1: 1.125, 2: 1.125}; with arcs 0>1, 1>2, 2>0 and the loop 0>0: {0: 0.5, 1: 1.0, 2: 0.5}",
+  "expected": "{0: 1.0, 1: 1.0, 2: 1.0} and {0: 0.5, 1: 0.5, 2: 0.5}, as NetworkX gives: a complete digraph has clustering 1 and a self-loop is no side of a triangle",
+  "evidence": "Two of its three triangle products take the transpose with its diagonal while the third and the degrees leave self-loops out. That reading reproduces the backend on real_small_bea_use71 and real_small_state_migration to 1e-17, unweighted and weighted (state_migration, a complete digraph with a loop at every node, gives 203/200 at every node). Without loops it agrees with NetworkX.",
+  "references": []
  }
 ]

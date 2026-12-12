@@ -140,10 +140,13 @@ nxo_directed_clustering:
       call: "nx.clustering(nx.DiGraph(G))"
     graphblas:
       call: "nx.clustering(DiGraph, backend = 'graphblas')"
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
+        With self-loops two of its three triangle products keep the diagonal, so a
+        loop counts as a triangle side and values exceed 1 (F102; the reading
+        reproduces bea_use71 and state_migration to 1e-17).
     bctpy:
       call: "bct.clustering_coef_bd(A binary, no diagonal)"
 
@@ -168,12 +171,24 @@ nxo_directed_clustering_weighted:
         weight); the candidate keeps the first.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
+        With self-loops two of its three triangle products keep the diagonal, so a
+        loop counts as a triangle side and values exceed 1 (F102; the reading
+        reproduces bea_use71 and state_migration to 1e-17).
     bctpy:
       call: "bct.clustering_coef_wd(W / max(W))"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        BCT reads a weight matrix in which 0 means no arc, so the arcs of weight 0 (254 on
+        state_migration) leave the degrees and the triangles; Fagiolo's formula on the arcs of
+        non-zero summed weight reproduces BCT to 1e-17.
+      undefined_on: [real_small_bea_use71]
+      undefined_reason: >-
+        As for the definition: the cube root of a negative weight (bea_use71's -156) is not
+        part of Fagiolo's coefficient; BCT takes the real root and returns numbers.
 
 nxo_successor_transitivity:
   params: {fn: nxo_successor_transitivity}
