@@ -115,6 +115,11 @@ conn_average_node:
       call: "nx.average_node_connectivity(G)"
     pyigraph:
       call: "mean local node connectivity (as for conn_local_node) over ordered pairs (unordered when undirected)"
+      undefined_on: [single_node]
+      undefined_reason: >-
+        single_node has no pair of nodes, so the mean over pairs is a mean over the empty set; the
+        pyigraph script writes nothing there, while NetworkX and the definition report 0 (NetworkX's
+        convention for a graph without pairs).
 
 conn_st_edge_cut:
   params: {fn: st_edge_cut}
