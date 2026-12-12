@@ -162,10 +162,11 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
    the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin (after
    n12-sources): 43 entries, 37 without reference, 4020 rows; outside the scope the entries stay
-   at 43 and the rows fall to 4004. Now 44, 37, 6434: 2430 rows of the nine networks and of the
-   entry gmx_non_backtracking_ones (nine of them Infomap's codelength, one source so far).
-5. Figures now: `prepare` lists 1924 rows (pin lowered from 3019, then 2077): no_golden 1757,
-   no_reference 167, value 0, shape 0. Every value and shape row is explained, fixture by
+   at 43 and the rows fall to 4004. Now 44, 37, 6456: 2452 rows of the nine networks and of the
+   entry gmx_non_backtracking_ones (nine of them Infomap's codelength and 22 python-igraph's
+   communities and Voronoi cells, one source so far; those 22 had no reference before).
+5. Figures now: `prepare` lists 1902 rows (pin lowered from 3019, then 2077, then 1924): no_golden
+   1779, no_reference 123, value 0, shape 0. Every value and shape row is explained, fixture by
    fixture, as a convention (a `differs_on` reason reproduced on the network by a rule stated in
    the manifest), a tool's defect (findings F100 to F108, each with a minimal case) or a value
    not uniquely defined (`undefined_on` or `undefined_when`, mostly negative weights: senate_month
@@ -179,9 +180,9 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    undirected graph in the order of NetworkX's copy (multi_loops_und, senate_month). Open: the
    no_golden rows (definition scripts above their node caps, mostly) and the no_reference rows
    (main's community sources on the nine networks: Infomap's codelength is taken from update run
-   49025553491, partitions within tolerance kept; python-igraph's communities need an update run
-   of env-pyigraph with only_scripts communities_pyigraph_oracle on branch on-small-real-py, one
-   group per run, since only one run per ref may wait).
+   49025553491, partitions within tolerance kept; python-igraph's communities on the nine networks are
+   taken from update run 49034062208, 23 goldens; their 22 rows with no other oracle's golden
+   moved from no_reference to no_golden).
 6. The runner workflow's tools job (`runner emit --tool networkx`, the protocol's 600 s cell
    limit) failed on this branch since the real networks came in. Measured alone on senate_month:
    small-world sigma 623 s (declared undefined there with that reason), SimRank converged 374 s,
