@@ -1,0 +1,203 @@
+# Known answers: NetworkX's community heuristics on small graphs where every run of the procedure must end
+# in the same partition. Format: answers/README.md.
+
+[family]
+id = "nx_communities_forced"
+title = "Greedy modularity, naive greedy, label propagation and Louvain partitions forced on small graphs"
+area = "community_nx"
+measure = "nx_greedy_modularity, nx_greedy_modularity_res (resolution 0.6), nx_naive_greedy_exact, nx_label_propagation (compared as partitions), nx_louvain_seeded (community index per node) (community_nx.yaml)"
+covers = ["undirected", "disconnected graphs and isolated nodes", "a resolution below 1", "ties in the merge order that cannot change the result"]
+source = """Clauset, Newman and Moore (2004), Finding community structure in very large networks, PRE 70
+(greedy merging of adjacent communities while the best merge does not lower modularity, as NetworkX
+publishes greedy_modularity_communities); the naive greedy merging of any two communities while modularity
+increases (naive_greedy_modularity_communities); Cordasco and Gargano (2010), semi-synchronous label
+propagation (label_propagation_communities); Blondel et al. (2008), Fast unfolding of communities in large
+networks (louvain_communities). Newman and Girvan (2004) modularity with resolution g (Reichardt and
+Bornholdt 2006). No published example uses these graphs; the partitions are worked here."""
+method = """On these graphs every order of the procedure's tied choices ends in the same partition, shown from
+the procedure's stopping rule, so NetworkX's tie rules do not matter. Modularity: Q = sum over communities
+of (internal edges / m - g (degree sum / 2m)^2); the change of merging A and B is 2 (e_AB - g a_A a_B), with
+e_AB the fraction of the 2m edge ends joining A and B and a_C the fraction of edge ends in C. Partitions
+compare as partitions (labels do not matter) except nx_louvain_seeded, where one community is index 0."""
+verified_by = ["worked by hand from the stopping rules of the published procedures"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_greedy_modularity"
+derivation = """Only communities joined by an edge are merged. Inside a triangle every merge has a positive gain
+(two singletons: 2 (1/2m - g k_i k_j / (2m)^2) = 2 (1/12 - 4g/144) > 0; a pair and the third node: 2 (2/12 -
+8g/144) > 0 for g <= 1), and nothing joins the triangles or the isolated node 6. Whatever the order of tied
+merges, the merging ends with the two triangles and {6}."""
+value = [0, 0, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "the isolated node merged into a triangle"
+value = [0, 0, 0, 1, 1, 1, 0]
+[[case.plant]]
+why = "one triangle split"
+value = [0, 0, 3, 1, 1, 1, 2]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nx_greedy_modularity"
+derivation = """Every community holding the centre and j < 7 leaves gains 2 (1/14 - g (7 + j)/196) > 0 by taking a
+further leaf (2m = 14), a leaf can only join the centre's community, so merging goes on until one
+community remains."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the centre with one leaf"
+value = [0, 0, 1, 2, 3, 4, 5, 6]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nx_greedy_modularity"
+derivation = """In K_n two communities of sizes a and b gain 2 ab/(2m) (1 - g (n - 1)/n) > 0 by merging (2m = n (n - 1)),
+and every pair of communities is joined by edges, so merging ends with one community."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "two triangles"
+value = [0, 0, 0, 1, 1, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_greedy_modularity_res"
+derivation = """Only communities joined by an edge are merged. Inside a triangle every merge has a positive gain
+(two singletons: 2 (1/2m - g k_i k_j / (2m)^2) = 2 (1/12 - 4g/144) > 0; a pair and the third node: 2 (2/12 -
+8g/144) > 0 for g <= 1), and nothing joins the triangles or the isolated node 6. Whatever the order of tied
+merges, the merging ends with the two triangles and {6}."""
+value = [0, 0, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "the isolated node merged into a triangle"
+value = [0, 0, 0, 1, 1, 1, 0]
+[[case.plant]]
+why = "one triangle split"
+value = [0, 0, 3, 1, 1, 1, 2]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nx_greedy_modularity_res"
+derivation = """Every community holding the centre and j < 7 leaves gains 2 (1/14 - g (7 + j)/196) > 0 by taking a
+further leaf (2m = 14), a leaf can only join the centre's community, so merging goes on until one
+community remains."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the centre with one leaf"
+value = [0, 0, 1, 2, 3, 4, 5, 6]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nx_greedy_modularity_res"
+derivation = """In K_n two communities of sizes a and b gain 2 ab/(2m) (1 - g (n - 1)/n) > 0 by merging (2m = n (n - 1)),
+and every pair of communities is joined by edges, so merging ends with one community."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "two triangles"
+value = [0, 0, 0, 1, 1, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_naive_greedy_exact"
+derivation = """Merging two communities changes modularity by 2 (e_AB - a_A a_B). Inside a triangle the gain is
+positive as for the CNM rule; merging the triangles, or anything with node 6, gives -2 a_A a_B <= 0 (no
+edge between them; node 6 has degree 0, gain 0), which does not increase modularity, so the procedure
+stops at the two triangles and {6}."""
+value = [0, 0, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "the isolated node merged into a triangle"
+value = [0, 0, 0, 1, 1, 1, 0]
+[[case.plant]]
+why = "one triangle split"
+value = [0, 0, 3, 1, 1, 1, 2]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nx_naive_greedy_exact"
+derivation = """As for CNM: each further leaf added to the centre's community raises modularity, and merging two
+communities without the centre gives a negative change, so the only increasing merges lead to one
+community."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the centre with one leaf"
+value = [0, 0, 1, 2, 3, 4, 5, 6]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nx_naive_greedy_exact"
+derivation = """In K_n every merge of two communities raises modularity by 2 ab/(2m) (1 - (n - 1)/n) > 0, so the
+procedure ends with one community."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "two triangles"
+value = [0, 0, 0, 1, 1, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_label_propagation"
+derivation = """NetworkX's semi-synchronous label propagation stops when every node's label is among the most
+frequent labels of its neighbours. In a triangle, a node whose two neighbours share a label must hold it,
+and if all three labels differed no node would hold a neighbour's label: the only stopping states give
+each triangle one label; node 6 has no neighbours and keeps its own."""
+value = [0, 0, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "the isolated node merged into a triangle"
+value = [0, 0, 0, 1, 1, 1, 0]
+[[case.plant]]
+why = "one triangle split"
+value = [0, 0, 3, 1, 1, 1, 2]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nx_label_propagation"
+derivation = """A leaf's one neighbour is the centre, so at the stop every leaf holds the centre's label: one
+community."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the centre with one leaf"
+value = [0, 0, 1, 2, 3, 4, 5, 6]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nx_label_propagation"
+derivation = """At the stop a node in a group of s nodes has s - 1 neighbours of its own label and t of any other
+group of t; two groups would need s - 1 >= t and t - 1 >= s at once: one community."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "two triangles"
+value = [0, 0, 0, 1, 1, 1]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nx_louvain_seeded"
+derivation = """Louvain moves single nodes while a move raises modularity, then
+aggregates. In K6, with groups of sizes a and b, Q = f(a) + f(b) + ..., f(a) = a^2/180 - a/30 (2m = 30), a
+convex function, so from any split some node gains by joining a larger group, and every node keeps moving
+until one community remains; aggregation leaves one node. Community index 0 for every node."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "singletons"
+value = [0, 1, 2, 3, 4, 5]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nx_louvain_seeded"
+derivation = """A leaf alone gains by joining the centre's community (its one
+neighbour) whatever the centre's community holds, and leaves apart from the centre gain nothing together,
+so the single-node moves stop only with one community; index 0 for every node."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the centre alone"
+value = [0, 1, 1, 1, 1, 1, 1, 1]

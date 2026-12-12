@@ -6,7 +6,7 @@
 id = "approximation_small_graphs"
 title = "Approximate node connectivity, dominating set, vertex cover, treewidth and densest subgraph on small graphs"
 area = "approximation"
-measure = "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_densest (approximation.yaml)"
+measure = "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_densest (approximation.yaml)"
 covers = ["undirected", "directed read as given (ap_node_connectivity_any*)", "disconnected graphs and isolated nodes", "graphs with one or no edge", "node weights with zero weights", "ties broken by node order"]
 source = """White and Newman (2001), Fast approximation algorithms for finding node-independent paths in
 networks (the approximate node connectivity and its local searches); the greedy set-cover rule for the
@@ -616,6 +616,90 @@ value = [2, [3, 4, 5], [2], [1, 2], [0, 1, 2], [6], [-1, 0, 1], [-1, 0, 4], [-1,
 [[case.plant]]
 why = "the isolated bag joined to {2}"
 value = [2, [3, 4, 5], [2], [1, 2], [0, 1, 2], [6], [-1, 0, 1], [-1, 1, 2], [-1, 1, 4], [-1, 2, 3]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_tw_min_degree_valid"
+derivation = """NetworkX's minimum degree decomposition, traced under
+ap_tw_min_degree above, is one bag of all six nodes. (1) Every node and every edge lies in a bag. (2) The bags holding any
+one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
+neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
+bag's size less one. All three hold: [1, 1, 1]."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the width check failed"
+value = [1, 1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_tw_min_degree_valid"
+derivation = """NetworkX's minimum degree decomposition, traced under
+ap_tw_min_degree above, is one bag {0, 1}. (1) Every node and every edge lies in a bag. (2) The bags holding any
+one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
+neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
+bag's size less one. All three hold: [1, 1, 1]."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the width check failed"
+value = [1, 1, 0]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_tw_min_degree_valid"
+derivation = """NetworkX's minimum degree decomposition, traced under
+ap_tw_min_degree above, is the bags {0, k} joined to {0, 7}. (1) Every node and every edge lies in a bag. (2) The bags holding any
+one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
+neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
+bag's size less one. All three hold: [1, 1, 1]."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the width check failed"
+value = [1, 1, 0]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_tw_min_degree_valid"
+derivation = """NetworkX's minimum degree decomposition, traced under
+ap_tw_min_degree above, is the bags {v, v+1} joined in a path. (1) Every node and every edge lies in a bag. (2) The bags holding any
+one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
+neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
+bag's size less one. All three hold: [1, 1, 1]."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the width check failed"
+value = [1, 1, 0]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_tw_min_degree_valid"
+derivation = """NetworkX's minimum degree decomposition, traced under
+ap_tw_min_degree above, is the chain {4,5,6} - {3,4,6} - {2,3,6} - {1,2,6} - {0,1,6}. (1) Every node and every edge lies in a bag. (2) The bags holding any
+one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
+neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
+bag's size less one. All three hold: [1, 1, 1]."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the width check failed"
+value = [1, 1, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_tw_min_degree_valid"
+derivation = """NetworkX's minimum degree decomposition, traced under
+ap_tw_min_degree above, is {3,4,5} joined to {2} and {6}, {2} - {1,2} - {0,1,2}. (1) Every node and every edge lies in a bag. (2) The bags holding any
+one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
+neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
+bag's size less one. All three hold: [1, 1, 1]."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the width check failed"
+value = [1, 1, 0]
 
 [[case]]
 graph = "path10"

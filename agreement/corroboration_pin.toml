@@ -1,6 +1,6 @@
 # The corroboration gate (scripts/corroboration.py check): these counts may not rise, and a
 # change that lowers one lowers it here too. They reach zero at the lock, or each remaining
 # case names why no second source exists anywhere.
-uncorroborated_entries = 95
+uncorroborated_entries = 84
 no_reference_entries = 37
-uncorroborated_rows = 4236
+uncorroborated_rows = 4209

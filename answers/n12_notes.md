@@ -10,6 +10,7 @@ answers.
 |---|---|---|---|
 | start (58c6d9b20) | 112 | 37 | 4346 |
 | batch 1 | 95 | 37 | 4236 |
+| batch 2 | 84 | 37 | 4209 |
 
 ## Sources added
 
@@ -28,6 +29,19 @@ Batch 1:
     `core_periphery_correlation`.
   - `dichotomize_small_graphs`: `dichotomize_lt`, `dichotomize_ne`.
   - `edge_load_traces`: `cx_edge_load`, `cx_edge_load_cutoff`.
+
+Batch 2 (known-answer families):
+
+- `approximation_small_graphs` gains `ap_tw_min_degree_valid` (the three checks on the traced
+  decompositions).
+- `degree_realization_traces`: `gen_havel_hakimi`, `gen_kleitman_wang` (every sequence traced;
+  NetworkX's Havel-Hakimi realizes two of the fifteen sequences differently, a tie rule, kept as
+  a plant).
+- `io_text_readings`: `io_dimacs`, `io_tsplib_explicit`.
+- `nx_communities_forced`: `nx_greedy_modularity`, `nx_greedy_modularity_res`,
+  `nx_naive_greedy_exact`, `nx_label_propagation`, `nx_louvain_seeded` on graphs where the stopping
+  rule forces one partition.
+- `current_flow_subset_small_graphs`: `cx_cfb_subset`.
 
 ## Findings
 
