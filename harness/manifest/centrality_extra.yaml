@@ -617,6 +617,12 @@ cx_cbc:
       call: "scipy.linalg.expm of the adjacency with and without each node's edges"
     networkx:
       call: "nx.communicability_betweenness_centrality(G)"
+      differs_on: [real_small_senate_month]
+      reason: >-
+        NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on
+        senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126
+        from the definition's extended-precision series, which centiserve matches to 1e-10
+        (F105; the definition oracle stops at 80 nodes, so it was run by hand).
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-

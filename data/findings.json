@@ -1544,5 +1544,19 @@
   "expected": "the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm_village, as the definition finds; at each fixed cut-off igraph's distance equals the definition's",
   "evidence": "The rule the search follows instead is not identified: neither the first local minimum nor dropping the last cut-off reproduces it on random degree lists.",
   "references": []
+ },
+ {
+  "id": "F105",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_cbc",
+  "kind": "limitation",
+  "status": "observed",
+  "title": "Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks",
+  "reproduction": "nx.communicability_betweenness_centrality(G) on real_small_senate_month (130 nodes, 2,791 edges, largest eigenvalue 52.6), in the oracle run of the update workflow and on another machine with the same locked NetworkX and SciPy",
+  "observed": "The oracle run's scores are up to 0.126 (55 percent) from the extended-precision series of the definition oracle; the same call on another machine agrees with it to 3e-13. Each score is a sum of (e^A - e^B)_pq / (e^A)_pq with entries near e^52.6 = 7e22, so the result depends on the rounding of the two exponentials.",
+  "expected": "the values of the definition oracle's series of non-negative terms in extended precision, which centiserve (an independent lineage) matches to 1e-10",
+  "evidence": "On activsg200, the other undirected real network (largest eigenvalue 3.9), NetworkX and centiserve agree within the entry's tolerance.",
+  "references": []
  }
 ]
