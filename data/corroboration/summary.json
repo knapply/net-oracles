@@ -4,62 +4,70 @@
  "counts": {
   "uncorroborated_entries": 113,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7883
+  "uncorroborated_rows": 6774
  },
  "pin": {
-  "uncorroborated_entries": 112,
+  "uncorroborated_entries": 113,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4346
+  "uncorroborated_rows": 6774
+ },
+ "raise": {
+  "rows": 2444,
+  "entries": 1,
+  "scope": [
+   "gmx_non_backtracking_ones",
+   "real_small_"
+  ]
  },
  "entries": {
-  "corroborated": 594,
+  "corroborated": 728,
   "no-reference": 37,
-  "partial": 756,
+  "partial": 622,
   "uncorroborated": 113
  },
  "rows": {
-  "corroborated": 30003,
-  "single": 7371,
-  "split": 512,
-  "unchecked": 6153
+  "corroborated": 31152,
+  "single": 6227,
+  "split": 547,
+  "unchecked": 6113
  },
  "vectors": {
-  "value": 80437,
-  "uncorroborated": 8318,
+  "value": 81669,
+  "uncorroborated": 7242,
   "uncorroborated_by_oracle": {
-   "definition": 4346,
-   "networkx": 2889,
+   "definition": 3908,
+   "networkx": 2179,
+   "sna": 208,
    "igraph": 190,
-   "sna": 181,
-   "pyigraph": 173,
+   "pyigraph": 185,
    "scipy": 164,
-   "ergm": 66,
-   "gephi": 42,
+   "ergm": 65,
+   "gephi": 40,
+   "remstats": 33,
    "bct": 31,
+   "homophily": 28,
    "bctpy": 26,
    "sknetwork": 22,
    "blockmodeling": 19,
    "jgrapht": 19,
-   "homophily": 18,
    "s2": 16,
    "sf": 16,
    "rsiena": 14,
    "infomap": 12,
-   "backbone": 9,
+   "stats": 12,
    "cdlib": 9,
    "graphblas": 9,
-   "remstats": 9,
-   "stats": 8,
+   "backbone": 8,
    "boost": 7,
    "keyplayer": 4,
    "signnet": 4,
    "nauty": 3,
    "powerlaw": 3,
    "egor": 2,
-   "netrankr": 2,
    "rustworkx": 2,
    "centiserve": 1,
    "graspologic": 1,
+   "netrankr": 1,
    "networkit": 1
   }
  },
@@ -119,8 +127,8 @@
    "uncorroborated": 9
   },
   "connectivity": {
-   "corroborated": 4,
-   "partial": 20
+   "corroborated": 21,
+   "partial": 3
   },
   "construct": {
    "corroborated": 22
@@ -145,8 +153,8 @@
    "uncorroborated": 2
   },
   "cycles": {
-   "corroborated": 1,
-   "partial": 15
+   "corroborated": 12,
+   "partial": 4
   },
   "descriptive": {
    "corroborated": 22,
@@ -177,7 +185,8 @@
    "uncorroborated": 8
   },
   "flow": {
-   "partial": 12
+   "corroborated": 7,
+   "partial": 5
   },
   "generators_ext": {
    "corroborated": 23,
@@ -188,9 +197,9 @@
    "partial": 5
   },
   "graph_theory": {
-   "corroborated": 17,
+   "corroborated": 24,
    "no-reference": 4,
-   "partial": 18
+   "partial": 11
   },
   "groups": {
    "corroborated": 16,
@@ -227,8 +236,8 @@
    "partial": 22
   },
   "matching": {
-   "corroborated": 9,
-   "partial": 9
+   "corroborated": 13,
+   "partial": 5
   },
   "models_fit": {
    "corroborated": 2,
@@ -239,8 +248,8 @@
    "corroborated": 1
   },
   "nx_order": {
-   "corroborated": 6,
-   "partial": 9,
+   "corroborated": 11,
+   "partial": 4,
    "uncorroborated": 1
   },
   "nx_power": {
@@ -248,15 +257,16 @@
    "partial": 2
   },
   "nx_shims": {
-   "corroborated": 18,
-   "partial": 42
+   "corroborated": 53,
+   "partial": 7
   },
   "orderings": {
    "corroborated": 2,
    "partial": 3
   },
   "paths": {
-   "partial": 34
+   "corroborated": 2,
+   "partial": 32
   },
   "planarity": {
    "corroborated": 7,
@@ -272,12 +282,12 @@
    "partial": 7
   },
   "rem": {
-   "corroborated": 29,
-   "partial": 22
+   "corroborated": 34,
+   "partial": 17
   },
   "resilience": {
-   "corroborated": 11,
-   "partial": 16
+   "corroborated": 13,
+   "partial": 14
   },
   "rewiring": {
    "corroborated": 3,
@@ -325,8 +335,8 @@
    "partial": 7
   },
   "temporal": {
-   "corroborated": 2,
-   "partial": 40
+   "corroborated": 18,
+   "partial": 24
   },
   "topography": {
    "corroborated": 16,
@@ -337,17 +347,16 @@
    "partial": 5
   },
   "traversal_b": {
-   "corroborated": 17,
-   "partial": 11
+   "corroborated": 22,
+   "partial": 6
   },
   "trees": {
-   "corroborated": 13,
-   "partial": 17
+   "corroborated": 30
   },
   "trees_random": {
-   "corroborated": 2,
+   "corroborated": 3,
    "no-reference": 1,
-   "partial": 6
+   "partial": 5
   },
   "twomode": {
    "corroborated": 18,
@@ -362,10 +371,10 @@
   }
  },
  "lanes": {
-  "N11a": 62,
-  "N11b": 121,
-  "N11c": 235,
-  "N11d": 488
+  "N11a": 41,
+  "N11b": 120,
+  "N11c": 125,
+  "N11d": 486
  },
  "families": [
   {
@@ -9455,7 +9464,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "72b777a16b896f1a73269a1bfb082d1ffc9d928cf017a3dad38c037cf2b175bc",
+   "sha256": "f9443e9f058418308250ea89623e0f3828817e3f9c1c44bed8e7b89732155f14",
    "lines": 44039
   }
  }
