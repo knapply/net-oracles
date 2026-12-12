@@ -1,0 +1,79 @@
+# Known answers: the cycle-ratio validity check on graphs with no choice of cycle. Format: answers/README.md.
+
+[family]
+id = "cycle_ratio_forced_cycles"
+title = "Cycle-ratio checks on acyclic and single-cycle digraphs"
+area = "cycle_ratio"
+measure = "cr_cycle_valid, cr_cycle_valid_karp (cycle_ratio.yaml)"
+covers = ["directed", "acyclic", "a single cycle"]
+source = """Dantzig, Blattner and Rao (1967), Finding a cycle in a graph with minimum cost to time ratio with
+application to a ship routing problem; Karp (1978), A characterization of the minimum cycle mean in a
+digraph, Discrete Math. 23. The check is the manifest's; the forced cycles are read off the graphs."""
+method = """On an acyclic digraph there is no cycle to return; on a digraph whose arcs form one directed cycle, that
+cycle is the only candidate for either extreme, so the check's value follows from the graph alone."""
+verified_by = ["worked by hand"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cr_cycle_valid"
+derivation = """The check: 1 when the returned cycle for the minimum cost-to-time ratio cycle (times from the pattern) is a simple closed walk whose cost over time is the returned ratio, or the network is acyclic and the cycle empty. Five nodes and no arcs: acyclic, so the returned cycle must be empty, which the check accepts."""
+value = [1]
+[[case.plant]]
+why = "the check failed"
+value = [0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "cr_cycle_valid"
+derivation = """The check: 1 when the returned cycle for the minimum cost-to-time ratio cycle (times from the pattern) is a simple closed walk whose cost over time is the returned ratio, or the network is acyclic and the cycle empty. One arc 0 -> 1: acyclic, so the returned cycle must be empty, which the check accepts."""
+value = [1]
+[[case.plant]]
+why = "the check failed"
+value = [0]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cr_cycle_valid"
+derivation = """The check: 1 when the returned cycle for the minimum cost-to-time ratio cycle (times from the pattern) is a simple closed walk whose cost over time is the returned ratio, or the network is acyclic and the cycle empty. The arcs i -> i+1 (mod 7) form the only directed cycle, so the extreme cycle is that cycle
+whatever the costs and times: a simple closed walk through all seven nodes, whose total cost over total
+time is the ratio; the check holds."""
+value = [1]
+[[case.plant]]
+why = "the check failed"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cr_cycle_valid_karp"
+derivation = """The check: 1 when the returned cycle for Karp's maximum mean cycle (unit times) is a simple closed walk whose cost over time is the returned ratio, or the network is acyclic and the cycle empty. Five nodes and no arcs: acyclic, so the returned cycle must be empty, which the check accepts."""
+value = [1]
+[[case.plant]]
+why = "the check failed"
+value = [0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "cr_cycle_valid_karp"
+derivation = """The check: 1 when the returned cycle for Karp's maximum mean cycle (unit times) is a simple closed walk whose cost over time is the returned ratio, or the network is acyclic and the cycle empty. One arc 0 -> 1: acyclic, so the returned cycle must be empty, which the check accepts."""
+value = [1]
+[[case.plant]]
+why = "the check failed"
+value = [0]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cr_cycle_valid_karp"
+derivation = """The check: 1 when the returned cycle for Karp's maximum mean cycle (unit times) is a simple closed walk whose cost over time is the returned ratio, or the network is acyclic and the cycle empty. The arcs i -> i+1 (mod 7) form the only directed cycle, so the extreme cycle is that cycle
+whatever the costs and times: a simple closed walk through all seven nodes, whose total cost over total
+time is the ratio; the check holds."""
+value = [1]
+[[case.plant]]
+why = "the check failed"
+value = [0]

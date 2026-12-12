@@ -17,6 +17,12 @@ Two uses, one per kind of variant:
   must again be no larger. This isolates the search from flow conventions
   that differ between the tools for directed networks.
 
+- `infomap_codelength`: Infomap's codelength for its own best two-level
+  partition, with the flow the candidate's codelength uses: undirected as
+  `infomap_native*` (self-links left out), directed with teleportation 0.15 to
+  nodes, recorded in the codelength, self-links kept (as `map_equation*`). A
+  second search, so the value is compared exactly where both searches end at
+  the same codelength; the manifest names the fixtures where they do not.
 - `map_equation*`: the codelength Infomap computes for the fixed partition
   floor(3 v / n) without searching (no_infomap, the partition given as the
   initial partition): Infomap's own map equation, a second source for the
@@ -60,6 +66,18 @@ def infomap_run(fx, weighted, directed):
     return im.codelength, [modules.get(v, -1 - v) for v in range(fx.n)]
 
 
+def directed_search(fx, weighted):
+    im = Infomap(two_level=True, directed=True, silent=True, num_trials=10, seed=1,
+                 recorded_teleportation=True, teleportation_probability=0.15, to_nodes=True)
+    for v in range(fx.n):
+        im.add_node(v)
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        im.add_link(a, b, fx.weights[i] if weighted else 1.0)
+    im.run()
+    modules = im.get_modules()
+    return im.codelength, [modules.get(v, -1 - v) for v in range(fx.n)]
+
+
 def fixed_partition_length(fx, weighted):
     flow = dict(recorded_teleportation=True, teleportation_probability=0.15, to_nodes=True) \
         if fx.directed else {}
@@ -80,7 +98,13 @@ def compute(variant: str, spec: dict, fx):
     if e["fn"] == "map_equation":
         return [fixed_partition_length(fx, weighted)]
     has_links = any(a != b for a, b in zip(fx.src, fx.tgt))
-    if "_native" in variant:
+    if variant == "infomap_codelength" and fx.directed:
+        length, membership = directed_search(fx, weighted)
+        exact = defn.map_equation(fx, membership, weighted)
+        if exact is None or abs(exact - length) > 1e-9 * max(1.0, abs(exact)):
+            raise ValueError(f"Infomap reports {length!r} for a partition whose map equation is {exact!r}")
+        return [length]
+    if "_native" in variant or variant == "infomap_codelength":
         if fx.directed:
             return None
         if not has_links:

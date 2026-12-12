@@ -1,0 +1,43 @@
+# Known answers: CONCOR on the star, where structural equivalence forces the split. Format: answers/README.md.
+
+[family]
+id = "concor_star"
+title = "CONCOR blocks of the 8-node star at depths 1 and 2"
+area = "positions"
+measure = "concor, concor_depth2 (positions.yaml), compared as partitions"
+covers = ["undirected", "structurally equivalent nodes", "a split that cannot go further"]
+source = """Breiger, Boorman and Arabie (1975), An algorithm for clustering relational data with applications
+to social network analysis and comparison with multidimensional scaling, Journal of Mathematical
+Psychology 12: repeated correlation of the profiles until the entries are +1 or -1, then a split by sign.
+No published example uses the star; the partition is worked here."""
+method = """Nodes with equal profiles have equal rows of every correlation matrix, so no round of CONCOR
+separates them. Two binary vectors that sum to the all-ones vector have correlation -1."""
+verified_by = ["worked by hand from the definition"]
+signed_by = []
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "concor"
+derivation = """Every leaf's row and column of the adjacency matrix is the same (a tie to the centre
+only), so the leaves' profiles are equal and CONCOR, which only ever compares profiles, never separates
+them. The centre's profile is the complement of a leaf's (0 where a leaf has 1 and 1 elsewhere), so their
+correlation is -1 already at the first step: the split is the centre against the leaves."""
+value = [1, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "no split"
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "a leaf split off"
+value = [1, 0, 0, 0, 0, 0, 0, 2]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "concor_depth2"
+derivation = """As concor on star8: the first split is the centre against the leaves; the second
+round can split neither the centre (one node) nor the leaves (equal profiles), so the partition stays."""
+value = [1, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the leaves halved"
+value = [1, 0, 0, 0, 2, 2, 2, 2]

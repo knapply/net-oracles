@@ -1,0 +1,61 @@
+# Known answers: current-flow betweenness between a source set and a target set on small graphs.
+# Format: answers/README.md.
+
+[family]
+id = "current_flow_subset_small_graphs"
+title = "Subset current-flow betweenness on a path, a star and K6"
+area = "centrality_extra"
+measure = "cx_cfb_subset: throughput over ordered pairs s in the even nodes, t in the nodes divisible by 3, s != t, endpoints excluded, divided by (n - 1)(n - 2) (centrality_extra.yaml)"
+covers = ["undirected", "trees (unique paths)", "a complete graph (split current)", "source and target sets that overlap"]
+source = """Brandes and Fleischer (2005), Centrality measures based on current flow, STACS, LNCS 3404, and
+Newman (2005), A measure of betweenness centrality based on random walks, Social Networks 27: a node's
+throughput is half the absolute current on its edges. No published example uses these sets; the values
+are worked here."""
+method = """Unit current from s to t with every edge of resistance 1. On a tree the whole current takes the
+one path. In K_n, by symmetry every node other than s and t sits at the mean of the two end potentials, so
+with x the current through each two-edge path, (n - 2) x + 2 x = 1 and x = 1/n."""
+verified_by = ["worked by hand from the definition"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "cx_cfb_subset"
+derivation = """On a tree the unit current from s to t follows the one path, so a node's
+throughput for the pair is 1 when it lies strictly inside the path and 0 otherwise. Ordered pairs: s in {0,
+2, 4, 6, 8}, t in {0, 3, 6, 9}, s != t. Node v counts the pairs with min(s, t) < v < max(s, t); dividing by
+(n - 1)(n - 2) = 72: 0, 7, 6, 7, 8, 10, 5, 7, 4, 0 over 72 (for node 1: (0, 3), (0, 6), (0, 9) and (2, 0),
+(4, 0), (6, 0), (8, 0))."""
+value = ["0/72", "7/72", "6/72", "7/72", "8/72", "10/72", "5/72", "7/72", "4/72", "0/72"]
+[[case.plant]]
+why = "the endpoints credited"
+value = ["8/72", "7/72", "6/72", "7/72", "8/72", "10/72", "5/72", "7/72", "4/72", "0/72"]
+[[case.plant]]
+why = "divided by n (n - 1)"
+value = ["0/90", "7/90", "6/90", "7/90", "8/90", "10/90", "5/90", "7/90", "4/90", "0/90"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "cx_cfb_subset"
+derivation = """Sources {0, 2, 4, 6}, targets {0, 3, 6}. The current
+between two leaves passes the centre; a leaf is never inside a path. Pairs of two leaves: s in {2, 4, 6}, t
+in {3, 6}, s != t: 5. Centre 5 / (7 x 6) = 5/42; leaves 0."""
+value = ["5/42", 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "pairs counted once each way"
+value = ["5/84", 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "cx_cfb_subset"
+derivation = """In K_n a unit current from s to t sends 2/n along the edge s-t and 1/n
+through each other node (potentials: the other nodes all midway, n x = 1), so each pair gives every other
+node throughput 1/6. Pairs: s in {0, 2, 4}, t in {0, 3}, s != t: (0, 3), (2, 0), (2, 3), (4, 0), (4, 3). Node v
+counts the pairs it is not an end of, times 1/6, over (n - 1)(n - 2) = 20: nodes 0..5 get 2, 5, 3, 2, 3, 5
+pairs: 2/120, 5/120, 3/120, 2/120, 3/120, 5/120."""
+value = ["2/120", "5/120", "3/120", "2/120", "3/120", "5/120"]
+[[case.plant]]
+why = "the current through each other node read as 2/n"
+value = ["2/60", "5/60", "3/60", "2/60", "3/60", "5/60"]
