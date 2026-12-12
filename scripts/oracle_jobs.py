@@ -158,7 +158,9 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
     carried; they leave `new["skipped"]`. Nothing is carried from a pack computed on
     another source file than the new one (sized.stale): its committed values stay out of
     the new pack, and a value of a kept-with-candidates area is recorded as skipped with
-    that reason instead of the script's bare "declined"."""
+    that reason instead of the script's bare "declined". A carried value is marked in the pack
+    (`carried`: entry -> why no run recomputes it), so that a reader can tell a value this run
+    computed, under the pack's `version`, from one it only kept."""
     if not old:
         return []
     if old.get("source_sha256") != new.get("source_sha256"):
@@ -183,6 +185,9 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
         if kept or slow:
             new["entries"][key] = rec
             del new["skipped"][key]
+            new.setdefault("carried", {})[key] = (
+                "kept from the committed pack, not recomputed: "
+                + ("its script stays with the candidates" if kept else "slow on hosted runners (longer limit)"))
             carried.append(key)
     return sorted(carried)
 

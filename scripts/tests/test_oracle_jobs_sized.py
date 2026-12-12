@@ -39,17 +39,22 @@ class CarryOver(unittest.TestCase):
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), ["clique_number"])
         self.assertEqual(new["entries"], {"clique_number": REC})
         self.assertEqual(new["skipped"], {"betweenness": DECLINED})   # another area: not kept
+        # the pack says which of its values no run recomputed (they are not of its `version`)
+        self.assertEqual(list(new["carried"]), ["clique_number"])
+        self.assertIn("not recomputed: its script stays with the candidates", new["carried"]["clique_number"])
 
     def test_a_value_the_script_computed_is_not_replaced(self):
         old = pack("networkx", "mid_x", {"clique_number": REC}, {})
         new = pack("networkx", "mid_x", {"clique_number": {"full": [2.0]}}, {})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
         self.assertEqual(new["entries"]["clique_number"], {"full": [2.0]})
+        self.assertNotIn("carried", new)
 
     def test_hosted_timeout_only_for_the_listed_values(self):
         old = pack("sna", "mid_plc_dir_4000", {"triad_census": REC}, {})
         new = pack("sna", "mid_plc_dir_4000", {}, {"triad_census": SLOW})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), ["triad_census"])
+        self.assertIn("slow on hosted runners", new["carried"]["triad_census"])
         old = pack("sna", "mid_other", {"triad_census": REC}, {})
         new = pack("sna", "mid_other", {}, {"triad_census": SLOW})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])

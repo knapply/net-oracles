@@ -7,7 +7,11 @@ pack per (oracle, fixture): golden-sized/<oracle>/<fixture>.json.gz,
 
     {"oracle": ..., "fixture": ..., "version": "networkx 3.x",
      "entries": {<entry>: <value record>, ...},
-     "skipped": {<entry>: <reason>, ...}}
+     "skipped": {<entry>: <reason>, ...},
+     "carried": {<entry>: <why no run recomputes it>, ...}}
+
+`carried` is present only where an update kept committed values that its run could not
+write (scripts/oracle_jobs.py carry_over): those values are not of the pack's `version`.
 
 A value record is, for a vector of at most FULL_MAX values, the vector
 itself (`{"full": [...]}`; a value is a number, a list of numbers for a
