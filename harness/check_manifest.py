@@ -27,7 +27,7 @@ APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
-               "size_limit", "size_reason", "lines"}
+               "size_limit", "size_reason", "lines", "exact_on"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note"}
@@ -176,7 +176,16 @@ def check() -> list[str]:
                     problems.append(f"{q}: pending_on needs a pending_reason naming the finding")
                 if "pending_reason" in ospec and "pending_on" not in ospec:
                     problems.append(f"{q}: pending_reason without pending_on")
-                for k in ("differs_on", "undefined_on", "only_on", "pending_on"):
+                # exact_on: fixtures where the tool's value comes from an exact method of the
+                # tool in place of the one `call` names (ergm's enumeration for an MCMC fit); the
+                # call says which, and the fixtures are ones the side runs on.
+                if "exact_on" in ospec:
+                    bad = set(ospec["exact_on"] or []) & set(ospec.get("undefined_on") or [])
+                    if bad or ("only_on" in ospec and set(ospec["exact_on"] or []) - set(ospec["only_on"])):
+                        problems.append(f"{q}: exact_on names a fixture the side does not run on")
+                    if "exact" not in str(ospec.get("call", "")):
+                        problems.append(f"{q}: exact_on needs a call that says what the exact method is")
+                for k in ("differs_on", "undefined_on", "only_on", "pending_on", "exact_on"):
                     for name in ospec.get(k) or []:
                         if name not in fixtures:
                             problems.append(f"{q}: unknown fixture {name!r} in {k}")
