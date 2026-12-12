@@ -724,7 +724,7 @@ nxs_euler_circuit:
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
       undefined_reason: NetworkX refuses a graph that is not connected (or has no node)
     definition:
-      call: "Hierholzer's walk restated: the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "Hierholzer's walk restated on the copy NetworkX walks (edges re-added node by node): the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
       undefined_reason: the doubled graph is not connected (or has no node), so no circuit from node 0 uses every edge
 

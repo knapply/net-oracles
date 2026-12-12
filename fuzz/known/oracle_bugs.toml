@@ -245,3 +245,11 @@ class = "oracle_bug"
 group = "O13"
 within = {abs = 0.01}
 what = "NetworkX's resistance distance inverts the Laplacian's zero eigenvalue when eigh returns it above pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph), leaving about three digits: 0.185546875 against 0.18539540914665847 (F102)"
+
+[[key]]
+entry = "st_kl"
+tool = "networkx"
+class = "oracle_bug"
+group = "O14"
+against = ["definition"]
+what = "NetworkX's kl_connected_subgraph ignores the path length bound k: it counts paths of any length, found in the whole input graph, so a 4-cycle is kept whole at l = 2 (F097)"

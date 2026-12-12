@@ -104,3 +104,11 @@ class = "harness"
 group = "H8"
 when = ["symmetric_nodes"]
 what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
+
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "rustworkx"
+class = "harness"
+group = "H9"
+within = {abs = 1.0e-12}
+what = "rustworkx's power iteration stops at tol = 1e-13 and leaves residue of about 1e-13 on authorities that are exactly zero (1.14e-13 on a 5-node directed path), just over the pair tolerance of 1e-13; NetworkX's entry carries 1e-12 for the same residue"

@@ -687,3 +687,33 @@ group = "C25"
 against = ["definition"]
 when = ["symmetric_nodes"]
 what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"
+
+[[key]]
+entry = "girvan_newman_cut3"
+tool = "networkx"
+class = "convention"
+group = "C24"
+what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
+
+[[key]]
+entry = "steiner_mehlhorn"
+tool = "rustworkx"
+class = "convention"
+group = "C9"
+what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
+
+[[key]]
+entry = "rst_edge_freq_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "rst_pair_freq_weighted"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"

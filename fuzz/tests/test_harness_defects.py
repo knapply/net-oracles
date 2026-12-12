@@ -66,6 +66,37 @@ class IharaBass(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+class EulerCircuitOrder(unittest.TestCase):
+    """The definition restated nx.eulerian_circuit on the multigraph in edge insertion
+    order, but NetworkX walks G.copy(), whose edges are re-added node by node, so the
+    first remaining neighbour differed (fuzz seed 20261212000, 25 graphs)."""
+
+    def test_triangle_listed_out_of_order(self):
+        import nx_shims_definition_oracle as nd
+        g = graph(3, [(1, 2), (0, 1), (2, 0)], False)
+        g.name = "triangle"
+        # nx.eulerian_circuit(M, source = 0, keys = True), networkx 3.7, on every edge doubled
+        self.assertEqual(nd.euler_circuit_order(g),
+                         [(0, 2, 1), (2, 1, 1), (1, 2, 0), (2, 0, 0), (0, 1, 1), (1, 0, 0)])
+
+
+class LeidenCpmQualityLoopsOnly(unittest.TestCase):
+    """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
+    edge, though the quality is taken on the fixture's edges, loops included: a node
+    with four loops scores (8 - 0.1) / 8 in igraph (fuzz seed 20261212000, s027)."""
+
+    def test_one_node_four_loops(self):
+        try:
+            import networkx  # noqa: F401
+        except ImportError:
+            self.skipTest("networkx not installed")
+        import common
+        import communities_networkx_oracle as co
+        spec = common.load_manifest()["leiden_cpm_quality"]
+        g = graph(1, [(0, 0)] * 4, False)
+        self.assertAlmostEqual(co.compute(spec, g)[0], 0.9875, places=12)
+
+
 class GroupSharesFromMixing(unittest.TestCase):
     """r_spectral.R wrote a share with a zero denominator as NaN, which its matrix writer
     turned into an empty field: the row lost a column and was compared out of step with
