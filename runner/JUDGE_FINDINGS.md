@@ -162,7 +162,7 @@ merged. The figures below are filled in as the update runs land.
    `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
    the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin: 112
    entries, 37 without reference, 4346 rows; outside the scope the rows fell to 4330. Raised to
-   113, 37, 6774: 2416 rows of the nine networks, 28 rows and the entry gmx_non_backtracking_ones.
+   113, 37, 6775: 2417 rows of the nine networks, 28 rows and the entry gmx_non_backtracking_ones.
 5. Figures now: `prepare` lists 2241 rows (pin lowered from 3019): no_golden 1757, value 305,
    no_reference 162, shape 17. Open, in this order: the value and shape rows are undeclared
    disagreements to explain one by one. Among the newest, from main's python-igraph oracles:
@@ -171,6 +171,14 @@ merged. The figures below are filled in as the update runs land.
    sides once measured); st_kl of NetworkX on five networks looks like F097 (check the re-run
    reading on them before adding them to differs_on); igraph's weak and strong symmetrization
    and sna's dichotomization differ in length on the weighted directed networks.
+6. The runner workflow's tools job (`runner emit --tool networkx`, the protocol's 600 s cell
+   limit) has failed on this branch since the real networks came in: NetworkX's naive greedy
+   modularity took more than 600 s on activsg200 (361 s on senate_month) and the spanning tree
+   check draws 55 trees of senate_month at 60 s each; both are declared size skips. Probed
+   locally at 250 s under load, senate_month still has cells near or over the limit (SimRank
+   pairwise and converged, hierarchy, effective size, small-world sigma); measure each alone
+   and declare the ones over the limit, or give emit a limit of its own, before the job can
+   pass.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

@@ -29,8 +29,12 @@ rst_valid:
     networkx:
       call: "[1, 1] when each of 50 draws of nx.random_spanning_tree(G, weight = None, seed = k) is a spanning tree of G and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py): the exact properties on another lineage's sampler"
       undefined_when: [disconnected]
-      undefined_on: [single_node]
-      undefined_reason: a disconnected network has no spanning tree (the definition oracle writes no value); on one node NetworkX's sampler has no edge to draw and the tree is the empty one
+      undefined_on: [single_node, real_small_senate_month]
+      undefined_reason: >-
+        a disconnected network has no spanning tree (the definition oracle writes no value); on one
+        node NetworkX's sampler has no edge to draw and the tree is the empty one; senate_month is a
+        size skip: NetworkX's sampler draws one of its trees in 60 s (2,791 edges, measured), and
+        the check draws 55, far beyond the protocol's 600 s cell limit
 
 rst_valid_weighted:
   params: {fn: random_spanning_tree, stat: valid, draws: 2000, weighted: true}

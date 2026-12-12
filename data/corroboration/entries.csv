@@ -1228,7 +1228,7 @@ rst_edge_freq_nx_weighted,trees_random,N11b,partial,6,1,5,0,definition;networkx,
 rst_edge_freq_weighted,trees_random,N11b,corroborated,6,6,0,0,definition;networkx,definition;networkx,-
 rst_pair_freq,trees_random,N11b,partial,21,17,4,0,definition;networkx,definition;networkx,-
 rst_pair_freq_weighted,trees_random,N11b,corroborated,6,6,0,0,definition;networkx,definition;networkx,-
-rst_valid,trees_random,N11b,partial,21,17,4,0,definition;networkx,definition;networkx,-
+rst_valid,trees_random,N11b,partial,21,16,5,0,definition;networkx,definition;networkx,-
 rst_valid_weighted,trees_random,N11b,corroborated,6,6,0,0,definition;networkx,definition;networkx,-
 rw_end,random_walks,N11b,partial,37,23,14,0,definition;networkx,definition;networkx,-
 rw_end_weighted,random_walks,N11b,partial,12,8,4,0,definition;networkx,definition;networkx,-

@@ -4,15 +4,15 @@
  "counts": {
   "uncorroborated_entries": 113,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6774
+  "uncorroborated_rows": 6775
  },
  "pin": {
   "uncorroborated_entries": 113,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6774
+  "uncorroborated_rows": 6775
  },
  "raise": {
-  "rows": 2444,
+  "rows": 2445,
   "entries": 1,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,16 +26,16 @@
   "uncorroborated": 113
  },
  "rows": {
-  "corroborated": 31152,
-  "single": 6227,
+  "corroborated": 31151,
+  "single": 6228,
   "split": 547,
   "unchecked": 6113
  },
  "vectors": {
-  "value": 81669,
-  "uncorroborated": 7242,
+  "value": 81668,
+  "uncorroborated": 7243,
   "uncorroborated_by_oracle": {
-   "definition": 3908,
+   "definition": 3909,
    "networkx": 2179,
    "sna": 208,
    "igraph": 190,
@@ -9464,7 +9464,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "f9443e9f058418308250ea89623e0f3828817e3f9c1c44bed8e7b89732155f14",
+   "sha256": "fa7becf44a554e48f467eac9e56e101760ceb4686b37a7139abf16fa639d6646",
    "lines": 44039
   }
  }
