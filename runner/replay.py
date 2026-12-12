@@ -162,6 +162,11 @@ def choose(b):
             flat = b.flats[rk]
             fails = []
             for r, m in rows:
+                if not m["has_golden"] and m["decl"] != "undefined":
+                    # no golden to judge against: verify blocks the row (input_unavailable) whatever
+                    # is answered, even where an empty answer would equal the empty reference
+                    fails.append((r, m))
+                    continue
                 needs = m["decl"] is None or (m["decl"] == "undefined" and m["has_golden"])
                 ref = b.flats.get(m["ref"].get("cell"), [])
                 if needs and not _ok(m, flat, ref, r["tol"]):
@@ -170,13 +175,13 @@ def choose(b):
             if best is None or score < best[0]:
                 best = (score, rk, fails)
         if best is None:
-            if all(m["decl"] == "undefined" for _r, m in rows):
-                picks[ck] = {"nan": True}
-                answers[ck] = [math.nan]
-            else:
-                for r, _m in rows:
+            # no golden of any oracle: the refusal, which every row declared undefined accepts; the
+            # other rows have no reference at all
+            picks[ck] = {"nan": True}
+            answers[ck] = [math.nan]
+            for r, m in rows:
+                if m["decl"] != "undefined":
                     bad.append({"id": r["id"], "kind": "no_reference", "reason": "no golden of any oracle on this cell"})
-                answers[ck] = []
         else:
             _s, rk, fails = best
             rec = b.refs[rk]
@@ -342,6 +347,9 @@ def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
     if fault in ("OUT", "IN"):
         k = 1.25 if fault == "OUT" else 0.5
         down = {"ge": True, "le": False}.get(special)
+        if fault == "IN" and pinned and verify.pin_is_long(ours):
+            # a long pin holds the exact encoding (verify.pin_digest): any change is drift, by design
+            expected = "fail"
         for i in pos:
             x = moved(base[i], tol, k, down)
             if x is not None:
@@ -425,6 +433,11 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
         picks = json.load(f)
     with open(os.path.join(cand_dir, "rowinfo.json")) as f:
         info = json.load(f)
+    # a row no single answer can satisfy fails clean, so a fault planted there proves nothing
+    unanswerable = set()
+    if os.path.exists(os.path.join(cand_dir, "unanswerable.json")):
+        with open(os.path.join(cand_dir, "unanswerable.json")) as f:
+            unanswerable = {x["id"] for x in json.load(f)}
     cfg = config.load()
     if jobs:
         cfg["pool"]["jobs"] = jobs
@@ -435,6 +448,8 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
         b = verify.build(cand, refs_dir, refs.label(refs_dir), dict(ex.host, calib=None), run, emit=lambda s: None)
         by_group = {}
         for r in b.spec["rows"]:
+            if r["id"] in unanswerable:
+                continue
             k, t = info[r["id"]]
             by_group.setdefault((k, t), []).append(r)
         keys = sorted(by_group)
