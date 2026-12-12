@@ -358,8 +358,18 @@ map_equation_weighted:
   oracles:
     definition:
       call: "weighted two-level map equation of the partition floor(3 v / n)"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        a negative link weight is no transition rate: the random walk of the map equation is not
+        defined (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)"
+        on senate_month, -156 on bea_use71)
     infomap:
       call: "as map_equation with link weights (infomap_oracle.py)"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        a negative link weight is no transition rate: the random walk of the map equation is not
+        defined (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)"
+        on senate_month, -156 on bea_use71)
 
 infomap_codelength:
   params: {fn: infomap, trials: 10, seed: 1}
@@ -426,8 +436,12 @@ infomap_native_weighted:
   oracles:
     infomap:
       call: "as infomap_native with link weights"
-      undefined_when: [loops]
-      undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
+      undefined_when: [loops, negative_weights]
+      undefined_reason: >-
+        Infomap leaves self-links out unless asked; the candidate's flow counts them. A negative
+        link weight is no transition rate: the random walk of the map equation is not defined
+        (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)"
+        on senate_month)
 
 infomap_partition:
   params: {fn: infomap, trials: 10, seed: 1}
@@ -447,6 +461,11 @@ infomap_partition_weighted:
   oracles:
     infomap:
       call: "as infomap_partition with link weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        a negative link weight is no transition rate: the random walk of the map equation is not
+        defined (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)"
+        on senate_month, -156 on bea_use71)
 
 infomap_quality:
   params: {fn: infomap, trials: 10, output: quality, seeds: 5, as_directed: true}
@@ -505,6 +524,11 @@ leiden_modularity_weighted:
       call: "exact weighted modularity of the candidate's Leiden partition (seed 1)"
     pyigraph:
       call: "as for leiden_modularity, with weights = the edge weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        igraph's modularity takes no negative weight ("Negative weight in weight vector", measured
+        on senate_month, whose votes against are -1): the null model's expected weights are not
+        defined
       differs_on: [uniform_weights, weighted_und]
       reason: >-
         As for leiden_modularity: uniform_weights
@@ -771,12 +795,12 @@ voronoi_membership:
         clustering coefficient of an arc differs from the candidate's
         (that of the underlying undirected edge), so the lengths differ, as
         declared for voronoi_radius1.
-      undefined_on: [cycle7_dir]
+      undefined_on: [cycle7_dir, real_small_senate_month]
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
         igraph's Voronoi communities require a simple graph and stop with an
-        error, and on cycle7_dir its radius search stops with "Optimizer did
-        not converge while maximizing modularity"
+        error, and on cycle7_dir and senate_month (measured) its radius search
+        stops with "Optimizer did not converge while maximizing modularity"
 
 voronoi_modularity:
   params: {fn: voronoi, mode: out, output: modularity}
@@ -816,7 +840,8 @@ voronoi_membership_all:
         rotations give partitions of equal modularity; igraph's and the
         candidate's are different three-community partitions with the same
         modularity, 0.22449.
-      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa,
+                     real_small_borders_europe, real_small_osm_village, real_weights_dir, weighted_dir]
       undefined_when: [loops, multi_edges]
       undefined_reason: &voronoi_all_simple >-
         igraph's Voronoi communities require a simple graph; with
@@ -873,7 +898,8 @@ voronoi_all_radius1:
       call: "Voronoi partition for the fixed radius 1, directions ignored for distances"
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'all', radius = the largest double below 1) (python-igraph), as for voronoi_radius1"
-      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa,
+                     real_small_borders_europe, real_small_osm_village, real_weights_dir, weighted_dir]
       undefined_when: [loops, multi_edges]
       undefined_reason: *voronoi_all_simple
 
