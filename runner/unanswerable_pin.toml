@@ -1,0 +1,5 @@
+# The replay ceiling (python3 -m runner.replay ceiling --candidate cand, after prepare): the
+# number of rows in cand/unanswerable.json may not rise above this, and a change that lowers
+# it lowers it here too. It may only fall; it reaches zero when every row of the nine real
+# small networks has an answer or a declared reason.
+unanswerable_rows = 3031
