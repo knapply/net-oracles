@@ -97,6 +97,9 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `nx_communities_forced` | greedy modularity (CNM, resolution 1 and 0.6), naive greedy, semi-synchronous label propagation and Louvain partitions that every run must reach | `two_triangles_isolate`, `star8`, `complete6` | 14 | the isolated node merged; a triangle split; the centre with one leaf; two triangles of K6; singletons |
 | `degree_realization_traces` | Havel-Hakimi and Kleitman-Wang realizations of the fixed degree sequences | the cases on `pair` | 2 | NetworkX's tie order; ties broken by index only |
 | `io_text_readings` | DIMACS problem files and every TSPLIB explicit weight format | the cases on `pair` | 2 | LOWER_ROW read as UPPER_ROW; the ATSP matrix transposed; the min-cost arc read with its capacity |
+| `community_quality_forced` | label propagation and Leiden partitions, their modularity, CPM quality and connected pieces, where every stopping state is one partition | `star8`, `complete6`, `two_triangles_isolate` | 30 | the singletons; the two triangles as one community; pairs i = i left out of CPM; one piece per node |
+| `steiner_kou_small_graphs` | Kou, Markowsky and Berman's Steiner tree for the terminals 0, 3, 6 | `path10`, `star8`, `complete6`, `kite` | 4 | the whole path; a leaf's edge added; a two-edge path; a longer path used |
+| `group_closeness_greedy_traces` | greedy group closeness, k = 3 | `path10`, `star8`, `complete6` | 3 | the group sorted; ties to the larger id; leaves before the centre |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

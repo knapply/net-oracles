@@ -8,7 +8,7 @@ area = "descriptive_more"
 measure = "dichotomize_lt (pairs of weight below 2), dichotomize_ne (pairs of weight other than 1) (descriptive_more.yaml)"
 covers = ["undirected", "directed: ordered pairs", "unsorted edge lists", "no edge", "a test no pair passes"]
 source = """The dichotomization of a valued network at a cutoff (Wasserman and Faust 1994, Social Network
-Analysis, section 4.9: a tie is kept when its value passes the test). No published example uses these
+Analysis: a tie is kept when its value passes the test). No published example uses these
 graphs; the values are worked here."""
 method = """The weight of a distinct pair is the sum of the weights of its edges, 1 per edge in an unweighted
 fixture; an undirected pair is written smaller node first, a directed pair as (from, to); the kept pairs

@@ -2,35 +2,35 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 84,
+  "uncorroborated_entries": 72,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4209
+  "uncorroborated_rows": 4157
  },
  "pin": {
-  "uncorroborated_entries": 84,
+  "uncorroborated_entries": 72,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4209
+  "uncorroborated_rows": 4157
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 325,
-  "uncorroborated": 84
+  "partial": 337,
+  "uncorroborated": 72
  },
  "rows": {
-  "corroborated": 24570,
-  "single": 3879,
-  "split": 330,
+  "corroborated": 24622,
+  "single": 3821,
+  "split": 336,
   "unchecked": 4283
  },
  "vectors": {
-  "value": 63067,
-  "uncorroborated": 4328,
+  "value": 63086,
+  "uncorroborated": 4276,
   "uncorroborated_by_oracle": {
-   "definition": 2877,
-   "networkx": 1272,
+   "definition": 2842,
+   "networkx": 1261,
    "ergm": 56,
-   "igraph": 51,
+   "igraph": 45,
    "pyigraph": 37,
    "sna": 27,
    "rsiena": 6,
@@ -42,8 +42,8 @@
   "approx_centrality": {
    "corroborated": 5,
    "no-reference": 2,
-   "partial": 1,
-   "uncorroborated": 2
+   "partial": 2,
+   "uncorroborated": 1
   },
   "approximation": {
    "no-reference": 2,
@@ -86,8 +86,8 @@
   "communities": {
    "corroborated": 16,
    "no-reference": 5,
-   "partial": 11,
-   "uncorroborated": 19
+   "partial": 21,
+   "uncorroborated": 9
   },
   "community_nx": {
    "corroborated": 10,
@@ -288,8 +288,8 @@
   },
   "steiner": {
    "no-reference": 4,
-   "partial": 2,
-   "uncorroborated": 2
+   "partial": 3,
+   "uncorroborated": 1
   },
   "structure_nx": {
    "corroborated": 17,
@@ -358,6 +358,21 @@
    ],
    "verified_by": [
     "worked by hand from the definitions and NetworkX's published procedures, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "community_quality_forced",
+   "measure": "label_prop_quality, label_prop_quality_fast, label_prop_quality_retention, leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; connected pieces of the groups) (communities.yaml)",
+   "cases": 27,
+   "path": "answers/families/community_quality_forced.toml",
+   "graphs": [
+    "complete6",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the stopping rules and the quality functions"
    ],
    "signed_by": []
   },
@@ -479,6 +494,21 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "group_closeness_greedy_traces",
+   "measure": "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)",
+   "cases": 3,
+   "path": "answers/families/group_closeness_greedy_traces.toml",
+   "graphs": [
+    "complete6",
+    "path10",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the stated rule"
    ],
    "signed_by": []
   },
@@ -722,6 +752,22 @@
    ],
    "verified_by": [
     "worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "steiner_kou_small_graphs",
+   "measure": "steiner_kou: the edge positions of the tree for the terminals 0, 3 and 6 (steiner.yaml)",
+   "cases": 4,
+   "path": "answers/families/steiner_kou_small_graphs.toml",
+   "graphs": [
+    "complete6",
+    "kite",
+    "path10",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the definition"
    ],
    "signed_by": []
   },
@@ -1071,6 +1117,15 @@
    "of": 47
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "complete6",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "complete6",
    "entry": "k_plexes_2",
@@ -1087,6 +1142,87 @@
    "outcome": "agree",
    "positions": 9,
    "of": 9
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "matching_and_clique_traces",
@@ -1195,6 +1331,15 @@
    "outcome": "agree",
    "positions": 10,
    "of": 10
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "complete6",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -2169,6 +2314,15 @@
    "of": 1
   },
   {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "kite",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_densest",
@@ -2961,6 +3115,15 @@
    "of": 0
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "path10",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "path10",
    "entry": "gt_match_path_growing",
@@ -3103,6 +3266,15 @@
    "outcome": "agree",
    "positions": 51,
    "of": 51
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "path10",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -3573,6 +3745,15 @@
    "of": 23
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "star8",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -3589,6 +3770,87 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "map_equation_partitions",
@@ -3711,6 +3973,15 @@
    "family": "structure_nx_small_graphs",
    "fixture": "star8",
    "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "star8",
+   "entry": "steiner_kou",
    "against": "networkx",
    "outcome": "agree",
    "positions": 2,
@@ -4084,6 +4355,87 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "map_equation_partitions",
@@ -4951,6 +5303,27 @@
    "why": "only the endpoints counted"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "complete6",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "complete6",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the last ids"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "complete6",
    "entry": "k_plexes_2",
@@ -4991,6 +5364,255 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the size limit read as at most 5"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -6 (5/30)^2"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -6 (5/30)^2"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -6 (5/30)^2"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every node its own community"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one piece per node"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one piece per node"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs i = i left out"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -6 (5/30)^2"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -6 (5/30)^2"
   },
   {
    "family": "matching_and_clique_traces",
@@ -5243,6 +5865,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the clique split into two overlapping cliques"
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "complete6",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "complete6",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a two-edge path"
   },
   {
    "family": "approximation_small_graphs",
@@ -7488,6 +8131,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the size of the largest clique met (count + 1) instead of the count"
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "kite",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "kite",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0-5-6 used for d(0,6)"
   },
   {
    "family": "approximation_small_graphs",
@@ -10100,6 +10764,38 @@
    "why": "the test read as weight == 1"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "path10",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "path10",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the group sorted"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "path10",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the larger id"
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "path10",
    "entry": "gt_match_path_growing",
@@ -10434,6 +11130,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the open walk started at node 0 (the removed step's other end)"
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "path10",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "path10",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole path"
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -11724,6 +12441,27 @@
    "why": "the test applied as weight > 2"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "star8",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "star8",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "leaves before the centre"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -11754,6 +12492,255 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the centre with four leaves"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every node its own community"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one piece per node"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one piece per node"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs i = i left out"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
   },
   {
    "family": "map_equation_partitions",
@@ -12048,6 +13035,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a maximum matching offered as a 1-factor"
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "star8",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "star8",
+   "entry": "steiner_kou",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a leaf's edge added"
   },
   {
    "family": "temporal_star",
@@ -13037,6 +14045,255 @@
    "why": "both triangles with one node dropped"
   },
   {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two triangles as one community: 0"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_fast",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two triangles as one community: 0"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_quality_retention",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two triangles as one community: 0"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every node its own community"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one piece per node"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one piece per node"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs i = i left out"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two triangles as one community: 0"
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two triangles as one community: 0"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "two_triangles_isolate",
    "entry": "map_equation",
@@ -13630,7 +14887,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "7776e8d5301530df3d822d136e37fc8ec722fb8d85213a95196291f4fbf529ac",
+   "sha256": "e271f7e54ee4af6b47711b1b931ed1891717f6f5f37bac0abc07c91c6107acba",
    "lines": 33062
   }
  }

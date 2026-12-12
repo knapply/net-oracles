@@ -719,6 +719,27 @@ voronoi_radius1:
   oracles:
     definition:
       call: "Voronoi partition for the fixed radius 1"
+    pyigraph:
+      call: "random.seed(1); g.community_voronoi(mode = 'out', radius = the largest double below 1) (python-igraph; lengths 1 / ECC)"
+      note: >-
+        igraph excludes from the generator search the nodes within distance
+        <= r of a generator, the candidate those within distance < r (at
+        radius 1 on path10, igraph makes 4 communities and the candidate 8);
+        with r the largest double below 1 the two tests agree on every
+        double distance, so igraph computes the candidate's quantity.
+      differs_on: [complete5_dir, karate, les_miserables, gnp_dir_sparse, gnp_und_sparse, kite, real_weights_und]
+      reason: >-
+        Two conventions. Equidistant nodes: igraph assigns a node at equal
+        distance from two generators at random (on karate its partition
+        changes with the seed, 181 different partitions in 200 seeds, all
+        with the candidate's 18 communities), the candidate by its fixed
+        tie rule; the partition is then not uniquely defined by the
+        measure. Directed networks: on complete5_dir igraph's edge
+        clustering coefficient of each arc is 1 (length 1: its partition
+        changes between radius 0.99 and 1.01), the candidate's is that of
+        the underlying undirected K5, 4/3 (length 3/4, one community).
+      undefined_when: [loops, multi_edges]
+      undefined_reason: igraph's Voronoi communities require a simple graph and stop with an error
 
 voronoi_all_radius1:
   params: {fn: voronoi, mode: all, radius: 1.0, output: membership}

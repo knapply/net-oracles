@@ -1,0 +1,51 @@
+# Known answers: the greedy group closeness maximizer on small graphs, traced by hand. Format:
+# answers/README.md.
+
+[family]
+id = "group_closeness_greedy_traces"
+title = "Greedy group closeness (k = 3) on path10, star8 and K6"
+area = "approx_centrality"
+measure = "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)"
+covers = ["undirected", "ties to the smallest id"]
+source = """Everett and Borgatti (1999), The centrality of groups and classes, Journal of Mathematical Sociology
+23 (group closeness), maximized greedily as the manifest states it: k times add the node that minimizes the sum over all nodes
+of the distance to the group, ties to the smallest id. No published example uses these graphs."""
+method = """Distance to a group is the least distance to a member; the sum runs over all nodes, members at 0."""
+verified_by = ["worked by hand from the stated rule"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "grpcl_greedy"
+derivation = """First the node of least distance sum: 4 and 5 tie at 25, the smaller is 4. Then the node
+minimizing the sum of distances to {4, v}: v = 7 and v = 8 both give 15 (6 gives 17, 1 gives 18), so 7.
+Then with {4, 7, w}: w = 1 gives 8 (distances 1 0 1 1 0 1 1 0 1 2), w = 0 or 2 give 9, w = 9 gives 13: 1."""
+value = [4, 7, 1]
+[[case.plant]]
+why = "the group sorted"
+value = [1, 4, 7]
+[[case.plant]]
+why = "ties to the larger id"
+value = [5, 8, 1]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "grpcl_greedy"
+derivation = """The centre has distance sum 7, any leaf 13: 0. Then every leaf lowers the sum by 1:
+ties to 1, then 2."""
+value = [0, 1, 2]
+[[case.plant]]
+why = "leaves before the centre"
+value = [1, 2, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "grpcl_greedy"
+derivation = """Every node ties at each step: 0, 1, 2 by smallest id."""
+value = [0, 1, 2]
+[[case.plant]]
+why = "the last ids"
+value = [5, 4, 3]

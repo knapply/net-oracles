@@ -1,0 +1,314 @@
+# Known answers: label propagation and Leiden partitions, and their modularity and CPM quality, on small
+# graphs where every stopping state of the procedure is the same partition. Format: answers/README.md.
+
+[family]
+id = "community_quality_forced"
+title = "Label propagation and Leiden on a star, K6 and two triangles: partitions, modularity and CPM quality"
+area = "communities"
+measure = "label_prop_quality, label_prop_quality_fast, label_prop_quality_retention, leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; connected pieces of the groups) (communities.yaml)"
+covers = ["undirected", "isolated nodes", "every seed alike", "modularity and CPM objectives"]
+source = """Raghavan, Albert and Kumara (2007), label propagation (a run stops when every node holds a label
+most frequent among its neighbours); Cordasco and Gargano (2010), semi-synchronous label propagation;
+Traag, Waltman and van Eck (2019), From Louvain to Leiden, Scientific Reports 9 (node moves while the
+quality rises, refinement into connected groups); Newman and Girvan (2004) modularity; Traag, Van Dooren
+and Nesterov (2011) CPM. No published example uses these graphs; the values are worked here."""
+method = """On each graph the derivation shows that every state at which the procedure stops is the same
+partition, so the seed and the tie rules do not matter. Modularity: sum over groups of (internal edges / m -
+(degree sum / 2m)^2). CPM: (1/2m) sum over ordered pairs (i, j), i = j included, in one group of (A_ij -
+g)."""
+verified_by = ["worked by hand from the stopping rules and the quality functions"]
+signed_by = []
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "label_prop_quality"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). So every seed of igraph's dominance label propagation gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+value = "-2/7"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "label_prop_quality_fast"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). So every seed of NetworkX's fast label propagation gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+value = "-2/7"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "label_prop_quality_retention"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). So every seed of NetworkX's asynchronous label propagation gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+value = "-2/7"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "leiden_quality"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). So every seed of Leiden with the modularity objective gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+value = "-2/7"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "leiden_modularity"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). The candidate's Leiden partition is therefore that partition, of modularity 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
+value = "-2/7"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "leiden_cpm"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). CPM quality (1/2m) sum over ordered pairs, i = j included, of (A_ij - 1/10) within
+groups: (14 - 64/10)/14."""
+value = "(14 - 64/10)/14"
+[[case.plant]]
+why = "pairs i = i left out"
+value = "(14 - 56/10)/14"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "leiden_connected"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). Its groups are connected (node 6 alone, or with a triangle, is a piece of its own):
+1 connected pieces."""
+value = 1
+[[case.plant]]
+why = "one piece per node"
+value = 8
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "leiden_connected_cpm"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). Its groups are connected (node 6 alone, or with a triangle, is a piece of its own):
+1 connected pieces."""
+value = 1
+[[case.plant]]
+why = "one piece per node"
+value = 8
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "label_prop_semisync"
+derivation = """On star8 every stopping state of these procedures is one community: a leaf's only neighbour is the centre (label propagation: it must hold the centre's label; modularity or CPM moves: a leaf alone gains by joining the centre's community and gains nothing elsewhere). NetworkX's semi-synchronous label propagation stops only in such a
+state."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "every node its own community"
+value = [0, 1, 2, 3, 4, 5, 6, 7]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "label_prop_quality"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). So every seed of igraph's dominance label propagation gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -6 (5/30)^2"
+value = "-1/6"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "label_prop_quality_fast"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). So every seed of NetworkX's fast label propagation gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -6 (5/30)^2"
+value = "-1/6"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "label_prop_quality_retention"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). So every seed of NetworkX's asynchronous label propagation gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -6 (5/30)^2"
+value = "-1/6"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "leiden_quality"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). So every seed of Leiden with the modularity objective gives the same partition, and the mean modularity is its
+modularity: 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -6 (5/30)^2"
+value = "-1/6"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "leiden_modularity"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). The candidate's Leiden partition is therefore that partition, of modularity 0."""
+value = 0
+[[case.plant]]
+why = "the singletons: -6 (5/30)^2"
+value = "-1/6"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "leiden_cpm"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). CPM quality (1/2m) sum over ordered pairs, i = j included, of (A_ij - 1/10) within
+groups: (30 - 36/10)/30."""
+value = "(30 - 36/10)/30"
+[[case.plant]]
+why = "pairs i = i left out"
+value = "(30 - 30/10)/30"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "leiden_connected"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). Its groups are connected (node 6 alone, or with a triangle, is a piece of its own):
+1 connected pieces."""
+value = 1
+[[case.plant]]
+why = "one piece per node"
+value = 6
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "leiden_connected_cpm"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). Its groups are connected (node 6 alone, or with a triangle, is a piece of its own):
+1 connected pieces."""
+value = 1
+[[case.plant]]
+why = "one piece per node"
+value = 6
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "label_prop_semisync"
+derivation = """On K6 every stopping state is one community: a node in a group of s with another group of t has s - 1 neighbours of its label against t (label propagation), and any split of K_n is improved by moving a node to the larger group (modularity is convex in the group sizes; CPM gains n_C (1 - g) > 0 per join). NetworkX's semi-synchronous label propagation stops only in such a
+state."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "every node its own community"
+value = [0, 1, 2, 3, 4, 5]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "label_prop_quality"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). So every seed of igraph's dominance label propagation gives the same partition, and the mean modularity is its
+modularity: 1/2."""
+value = "1/2"
+[[case.plant]]
+why = "the two triangles as one community: 0"
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "label_prop_quality_fast"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). So every seed of NetworkX's fast label propagation gives the same partition, and the mean modularity is its
+modularity: 1/2."""
+value = "1/2"
+[[case.plant]]
+why = "the two triangles as one community: 0"
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "label_prop_quality_retention"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). So every seed of NetworkX's asynchronous label propagation gives the same partition, and the mean modularity is its
+modularity: 1/2."""
+value = "1/2"
+[[case.plant]]
+why = "the two triangles as one community: 0"
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "leiden_quality"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). So every seed of Leiden with the modularity objective gives the same partition, and the mean modularity is its
+modularity: 1/2."""
+value = "1/2"
+[[case.plant]]
+why = "the two triangles as one community: 0"
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "leiden_modularity"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). The candidate's Leiden partition is therefore that partition, of modularity 1/2."""
+value = "1/2"
+[[case.plant]]
+why = "the two triangles as one community: 0"
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "leiden_cpm"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). CPM quality (1/2m) sum over ordered pairs, i = j included, of (A_ij - 1/10) within
+groups: (12 - (9 + 9 + 1)/10)/12."""
+value = "(12 - (9 + 9 + 1)/10)/12"
+[[case.plant]]
+why = "pairs i = i left out"
+value = "(12 - 12/10)/12"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "leiden_connected"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). Its groups are connected (node 6 alone, or with a triangle, is a piece of its own):
+3 connected pieces."""
+value = 3
+[[case.plant]]
+why = "one piece per node"
+value = 7
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "leiden_connected_cpm"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). Its groups are connected (node 6 alone, or with a triangle, is a piece of its own):
+3 connected pieces."""
+value = 3
+[[case.plant]]
+why = "one piece per node"
+value = 7
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "label_prop_semisync"
+derivation = """On two_triangles_isolate every stopping state has each triangle as one community and node 6 apart: inside a triangle every join gains, between the triangles every join loses (no edge), and node 6 has no neighbours (a join of node 6 changes modularity by 0 and leaves the triangles and the count of connected pieces as they are). NetworkX's semi-synchronous label propagation stops only in such a
+state."""
+value = [0, 0, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "every node its own community"
+value = [0, 1, 2, 3, 4, 5, 6]

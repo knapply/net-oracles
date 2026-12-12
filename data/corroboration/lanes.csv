@@ -44,16 +44,16 @@ N11b,communities,infomap_native_weighted,infomap,no-reference,0,0,-,run: igraph 
 N11b,communities,infomap_partition,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_partition_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_quality,infomap,no-reference,0,0,-,run: infomap (already an oracle of this measure on other entries)
-N11b,communities,label_prop_quality,label_propagation,uncorroborated,18,0,igraph,run: networkx (already an oracle of this measure on other entries); documented: jgrapht networkit sknetwork ucinet
-N11b,communities,label_prop_quality_fast,label_propagation,uncorroborated,16,0,networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
-N11b,communities,label_prop_quality_retention,label_propagation,uncorroborated,16,0,networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
-N11b,communities,label_prop_semisync,label_propagation,uncorroborated,18,0,networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
-N11b,communities,leiden_connected,leiden,uncorroborated,19,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
-N11b,communities,leiden_connected_cpm,leiden,uncorroborated,19,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
-N11b,communities,leiden_cpm,leiden,uncorroborated,19,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
-N11b,communities,leiden_modularity,leiden,uncorroborated,19,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
+N11b,communities,label_prop_quality,label_propagation,partial,18,3,answers:community_quality_forced;igraph,run: networkx (already an oracle of this measure on other entries); documented: jgrapht networkit sknetwork ucinet
+N11b,communities,label_prop_quality_fast,label_propagation,partial,16,2,answers:community_quality_forced;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
+N11b,communities,label_prop_quality_retention,label_propagation,partial,16,2,answers:community_quality_forced;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
+N11b,communities,label_prop_semisync,label_propagation,partial,18,3,answers:community_quality_forced;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
+N11b,communities,leiden_connected,leiden,partial,19,3,answers:community_quality_forced;definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
+N11b,communities,leiden_connected_cpm,leiden,partial,19,3,answers:community_quality_forced;definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
+N11b,communities,leiden_cpm,leiden,partial,19,3,answers:community_quality_forced;definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
+N11b,communities,leiden_modularity,leiden,partial,19,3,answers:community_quality_forced;definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
 N11b,communities,leiden_modularity_weighted,leiden,uncorroborated,5,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit pyigraph sknetwork ucinet
-N11b,communities,leiden_quality,leiden,uncorroborated,18,0,igraph,documented: networkit sknetwork ucinet
+N11b,communities,leiden_quality,leiden,partial,18,3,answers:community_quality_forced;igraph,documented: networkit sknetwork ucinet
 N11b,communities,map_equation,,partial,28,26,answers:map_equation_partitions;definition;infomap,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,optimal_modularity,optimal_modularity,partial,28,18,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,optimal_modularity_resolution,optimal_modularity,partial,28,18,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
@@ -61,12 +61,12 @@ N11b,communities,optimal_modularity_weighted,optimal_modularity,partial,7,1,defi
 N11b,communities,spinglass_energy,spinglass,uncorroborated,18,0,definition,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,spinglass_energy_simple,spinglass,uncorroborated,18,0,definition,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,spinglass_quality,spinglass,uncorroborated,15,0,igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,communities,voronoi_all_radius1,voronoi,uncorroborated,9,0,definition,run: igraph (already an oracle of this measure on other entries)
-N11b,communities,voronoi_membership,voronoi,uncorroborated,28,0,definition,run: igraph (already an oracle of this measure on other entries)
-N11b,communities,voronoi_membership_all,voronoi,uncorroborated,9,0,definition,run: igraph (already an oracle of this measure on other entries)
+N11b,communities,voronoi_all_radius1,voronoi,uncorroborated,9,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
+N11b,communities,voronoi_membership,voronoi,uncorroborated,28,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
+N11b,communities,voronoi_membership_all,voronoi,uncorroborated,9,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
 N11b,communities,voronoi_modularity,voronoi,partial,28,11,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,communities,voronoi_radius1,voronoi,uncorroborated,28,0,definition,run: igraph (already an oracle of this measure on other entries)
-N11b,communities,voronoi_weighted,voronoi,uncorroborated,7,0,definition,run: igraph (already an oracle of this measure on other entries)
+N11b,communities,voronoi_radius1,voronoi,partial,28,20,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
+N11b,communities,voronoi_weighted,voronoi,uncorroborated,7,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
 N11b,communities,walktrap,walktrap,partial,19,15,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_cut2,walktrap,partial,19,10,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_membership,walktrap,partial,19,14,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
@@ -221,7 +221,7 @@ N11d,approx_centrality,bcapprox_all,betweenness_approx,partial,28,26,definition;
 N11d,approx_centrality,bcapprox_mean,betweenness_approx,no-reference,0,0,-,run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht networkit
 N11d,approx_centrality,bcapprox_threads,betweenness_approx,uncorroborated,28,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht networkit
 N11d,approx_centrality,clapprox_mean,closeness_approx,no-reference,0,0,-,run: networkx (already an oracle of this measure on other entries); documented: networkit
-N11d,approx_centrality,grpcl_greedy,,uncorroborated,28,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,approx_centrality,grpcl_greedy,,partial,28,3,answers:group_closeness_greedy_traces;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_clique_removal,ap_clique_removal,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_clique_removal_valid,ap_clique_removal,uncorroborated,28,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_densest,ap_densest,partial,28,8,answers:approximation_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -430,7 +430,7 @@ N11d,steiner,steiner_bounds_kou,steiner_tree,no-reference,0,0,-,run: networkx ru
 N11d,steiner,steiner_bounds_kou_weighted,steiner_tree,no-reference,0,0,-,run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,steiner,steiner_bounds_mehlhorn,steiner_tree,no-reference,0,0,-,run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,steiner,steiner_bounds_mehlhorn_weighted,steiner_tree,no-reference,0,0,-,run: networkx rustworkx (already an oracle of this measure on other entries); documented: jgrapht
-N11d,steiner,steiner_kou,steiner_tree,uncorroborated,19,0,networkx,run: rustworkx (already an oracle of this measure on other entries); documented: jgrapht
+N11d,steiner,steiner_kou,steiner_tree,partial,19,4,answers:steiner_kou_small_graphs;networkx,run: rustworkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,steiner,steiner_kou_weighted,steiner_tree,uncorroborated,5,0,networkx,run: rustworkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,steiner,steiner_mehlhorn,steiner_tree,partial,19,9,networkx;rustworkx,documented: jgrapht
 N11d,steiner,steiner_mehlhorn_weighted,steiner_tree,partial,5,2,networkx;rustworkx,documented: jgrapht

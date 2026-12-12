@@ -1,0 +1,63 @@
+# Known answers: Kou, Markowsky and Berman's Steiner tree on small graphs where it is forced. Format:
+# answers/README.md.
+
+[family]
+id = "steiner_kou_small_graphs"
+title = "Kou's Steiner tree for the terminals 0, 3, 6 on trees, K6 and the kite"
+area = "steiner"
+measure = "steiner_kou: the edge positions of the tree for the terminals 0, 3 and 6 (steiner.yaml)"
+covers = ["undirected", "trees", "a terminal missing from the graph", "unique shortest paths"]
+source = """Kou, Markowsky and Berman (1981), A fast algorithm for Steiner trees, Acta Informatica 15 (kou1981fast):
+the minimum spanning tree of the terminals' metric closure, its paths expanded, a minimum spanning tree of
+that subgraph, and non-terminal leaves pruned. No published example uses these graphs."""
+method = """Where the metric closure has one minimum spanning tree whose distances are single shortest paths,
+or the graph is a tree, every step is forced and the tree is the one subtree joining the terminals. Edges
+are given by their positions in the fixture's edge list."""
+verified_by = ["worked by hand from the definition"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "steiner_kou"
+derivation = """Terminals 0, 3, 6. In a tree the only subtree joining the terminals with
+no non-terminal leaf is the path 0..6, and Kou's tree (its shortest paths, spanning tree and pruning of
+non-terminal leaves) is such a subtree: edges 0-1 .. 5-6, positions 0 to 5."""
+value = [0, 1, 2, 3, 4, 5]
+[[case.plant]]
+why = "the whole path"
+value = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "steiner_kou"
+derivation = """Terminals 0, 3, 6: the centre 0 is a terminal, and the tree is 0-3 and 0-6,
+positions 2 and 5."""
+value = [2, 5]
+[[case.plant]]
+why = "a leaf's edge added"
+value = [0, 2, 5]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "steiner_kou"
+derivation = """Terminals 0 and 3 (node 6 does not exist): the unique shortest path is the edge
+0-3, position 2."""
+value = [2]
+[[case.plant]]
+why = "a two-edge path"
+value = [0, 7]
+
+[[case]]
+graph = "kite"
+graph_sha256 = "0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e"
+entry = "steiner_kou"
+derivation = """Terminals 0, 3, 6 of the kite. The metric closure has d(0,3) = d(3,6) = 1 and d(0,6)
+= 2, so its one minimum spanning tree is 0-3, 3-6, each the single edge (positions 2 and 11); nothing to
+prune."""
+value = [2, 11]
+[[case.plant]]
+why = "0-5-6 used for d(0,6)"
+value = [2, 3, 13]

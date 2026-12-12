@@ -11,6 +11,7 @@ answers.
 | start (58c6d9b20) | 112 | 37 | 4346 |
 | batch 1 | 95 | 37 | 4236 |
 | batch 2 | 84 | 37 | 4209 |
+| batch 3 | 72 | 37 | 4157 |
 
 ## Sources added
 
@@ -43,17 +44,31 @@ Batch 2 (known-answer families):
   rule forces one partition.
 - `current_flow_subset_small_graphs`: `cx_cfb_subset`.
 
+Batch 3:
+
+- python-igraph Voronoi communities at a fixed radius (`voronoi_radius1`, same unit). Two
+  conventions found and declared (`differs_on`, with the evidence): igraph leaves out of the
+  generator search the nodes within distance <= r, the candidate those within distance < r
+  (igraph is given the largest double below 1, which makes the tests agree on double
+  distances); igraph assigns equidistant nodes at random (karate: 181 partitions in 200 seeds)
+  and computes the edge clustering coefficient of the complete digraph as 1 where the candidate
+  uses the undirected K5's 4/3. It agrees on 19 of the 26 simple fixtures.
+- Known-answer families: `community_quality_forced` (`label_prop_quality`,
+  `label_prop_quality_fast`, `label_prop_quality_retention`, `label_prop_semisync`,
+  `leiden_quality`, `leiden_modularity`, `leiden_cpm`, `leiden_connected`,
+  `leiden_connected_cpm`), `steiner_kou_small_graphs` (`steiner_kou`),
+  `group_closeness_greedy_traces` (`grpcl_greedy`).
+
 ## Findings
 
 None yet.
 
 ## Leads checked and set aside
 
-- Voronoi communities with a fixed radius (`voronoi_radius1`, `voronoi_all_radius1`):
-  python-igraph's `community_voronoi(radius=1)` agrees on only 8 of 28 fixtures (path10:
-  definition 0 0 1 2 3 4 5 6 7 7, igraph 0 0 1 1 2 2 2 3 3 3) and refuses multigraphs. The cause
-  (the edge clustering coefficient in the lengths, the radius scale, or the generator rule) is not
-  yet known. To classify before it is used.
+- `voronoi_all_radius1`: igraph refuses every directed fixture but three in mode `all` (it needs
+  a simple graph, and reciprocal arcs read in both directions are parallel edges there).
+- `voronoi_membership` (radius chosen by modularity): igraph picks the radius by Brent's method,
+  the candidate tries every distance; already declared for `voronoi_modularity`.
 
 ## Remaining, in the order to work them
 
