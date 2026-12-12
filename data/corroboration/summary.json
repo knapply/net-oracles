@@ -4,15 +4,15 @@
  "counts": {
   "uncorroborated_entries": 44,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6449
+  "uncorroborated_rows": 6443
  },
  "pin": {
   "uncorroborated_entries": 44,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6449
+  "uncorroborated_rows": 6443
  },
  "raise": {
-  "rows": 2445,
+  "rows": 2439,
   "entries": 1,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -20,36 +20,33 @@
   ]
  },
  "entries": {
-  "corroborated": 732,
+  "corroborated": 738,
   "no-reference": 37,
-  "partial": 687,
+  "partial": 681,
   "uncorroborated": 44
  },
  "rows": {
-  "corroborated": 31479,
-  "single": 5851,
-  "split": 598,
-  "unchecked": 6111
+  "corroborated": 31466,
+  "single": 5862,
+  "split": 581,
+  "unchecked": 6130
  },
  "vectors": {
-  "value": 81799,
-  "uncorroborated": 6899,
+  "value": 81579,
+  "uncorroborated": 6782,
   "uncorroborated_by_oracle": {
    "definition": 3697,
-   "networkx": 2053,
-   "sna": 208,
-   "pyigraph": 185,
-   "igraph": 184,
+   "networkx": 2042,
+   "sna": 205,
+   "igraph": 183,
+   "pyigraph": 179,
    "scipy": 164,
    "ergm": 65,
-   "gephi": 40,
-   "remstats": 33,
-   "bct": 31,
+   "gephi": 28,
    "homophily": 28,
-   "bctpy": 26,
    "sknetwork": 22,
+   "bctpy": 21,
    "blockmodeling": 19,
-   "jgrapht": 19,
    "s2": 16,
    "sf": 16,
    "rsiena": 14,
@@ -58,13 +55,16 @@
    "cdlib": 9,
    "graphblas": 9,
    "backbone": 8,
-   "boost": 7,
+   "remstats": 6,
    "keyplayer": 4,
    "signnet": 4,
    "nauty": 3,
    "powerlaw": 3,
+   "bct": 2,
    "egor": 2,
+   "jgrapht": 2,
    "rustworkx": 2,
+   "boost": 1,
    "centiserve": 1,
    "graspologic": 1,
    "netrankr": 1,
@@ -185,8 +185,8 @@
    "uncorroborated": 8
   },
   "flow": {
-   "corroborated": 7,
-   "partial": 5
+   "corroborated": 11,
+   "partial": 1
   },
   "generators_ext": {
    "corroborated": 25,
@@ -346,8 +346,8 @@
    "partial": 5
   },
   "traversal_b": {
-   "corroborated": 22,
-   "partial": 6
+   "corroborated": 24,
+   "partial": 4
   },
   "trees": {
    "corroborated": 30
@@ -372,7 +372,7 @@
  "lanes": {
   "N11a": 41,
   "N11b": 120,
-  "N11c": 125,
+  "N11c": 119,
   "N11d": 482
  },
  "families": [
@@ -17339,7 +17339,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "1f3d5e3545fa8d0c474bc3bce5f17d7f69b99bd95261b690050fd47778871c55",
+   "sha256": "fb9264d588766172e0f8da4a4b178ea1c64f9e7d6df5ac646d1b93b2625a440b",
    "lines": 44039
   }
  }
