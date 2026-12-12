@@ -2,32 +2,32 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 54,
+  "uncorroborated_entries": 51,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4077
+  "uncorroborated_rows": 4063
  },
  "pin": {
-  "uncorroborated_entries": 54,
+  "uncorroborated_entries": 51,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4077
+  "uncorroborated_rows": 4063
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 355,
-  "uncorroborated": 54
+  "partial": 358,
+  "uncorroborated": 51
  },
  "rows": {
-  "corroborated": 24702,
-  "single": 3719,
-  "split": 358,
+  "corroborated": 24716,
+  "single": 3688,
+  "split": 375,
   "unchecked": 4283
  },
  "vectors": {
-  "value": 63135,
-  "uncorroborated": 4187,
+  "value": 63149,
+  "uncorroborated": 4173,
   "uncorroborated_by_oracle": {
-   "definition": 2769,
+   "definition": 2755,
    "networkx": 1245,
    "ergm": 56,
    "igraph": 45,
@@ -86,8 +86,8 @@
   "communities": {
    "corroborated": 16,
    "no-reference": 5,
-   "partial": 23,
-   "uncorroborated": 7
+   "partial": 26,
+   "uncorroborated": 4
   },
   "community_nx": {
    "corroborated": 10,
@@ -16670,7 +16670,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "82ebed3c7e81d1e513453cc3b620844f1ad3234b576fc13c8519eedc58557486",
+   "sha256": "77f1fb8b777fa917f5e912a4aa0db606817d2f63abfec44c7569ab7810f40fd1",
    "lines": 33062
   }
  }

@@ -16,7 +16,10 @@ the edges in file order, unweighted).
   distance <= r of a generator, the candidate those within distance < r;
   igraph is therefore given the largest double below the entry's radius,
   for which the two tests agree on every double distance. igraph breaks
-  ties at random (Python's generator): the seed is fixed at 1.
+  ties at random (Python's generator): the seed is fixed at 1. Without a
+  radius in the entry, igraph chooses the radius of highest modularity
+  itself (Brent's method, a local search), where the candidate tries every
+  distance; the manifest lists where the two choices part.
 - Leiden with the modularity or the CPM objective (Traag, Waltman and van
   Eck 2019):
   igraph's community_leiden run to convergence (n_iterations=-1) on the
@@ -67,6 +70,10 @@ def compute(e, fx):
         cl = g.community_voronoi(mode=e.get("mode", "out"),
                                  radius=math.nextafter(float(e["radius"]), 0.0))
         return canonical(cl.membership)
+    if e["fn"] == "voronoi" and e.get("output") == "membership" and not e.get("weighted"):
+        g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
+        random.seed(1)
+        return canonical(g.community_voronoi(mode=e.get("mode", "out")).membership)
     if e["fn"] == "leiden" and e.get("objective") in ("modularity", "cpm") and "output" not in e:
         if fx.directed:
             return None

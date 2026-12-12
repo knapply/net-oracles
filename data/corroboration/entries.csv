@@ -1466,9 +1466,9 @@ vf2pp_mono_path3,isomorphism,N11c,corroborated,28,28,0,0,definition;networkx,def
 vf2pp_mono_star3,isomorphism,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 vf2pp_mono_star3_labels,isomorphism,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 vf2pp_mono_triangle,isomorphism,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-voronoi_all_radius1,communities,N11b,uncorroborated,9,0,9,0,definition,-,-
-voronoi_membership,communities,N11b,uncorroborated,28,0,28,0,definition,-,-
-voronoi_membership_all,communities,N11b,uncorroborated,9,0,9,0,definition,-,-
+voronoi_all_radius1,communities,N11b,partial,9,3,6,0,definition;igraph,definition;igraph,-
+voronoi_membership,communities,N11b,partial,28,9,3,16,definition;igraph,definition;igraph,-
+voronoi_membership_all,communities,N11b,partial,9,2,6,1,definition;igraph,definition;igraph,-
 voronoi_modularity,communities,N11b,partial,28,11,3,14,definition;igraph,definition;igraph,-
 voronoi_radius1,communities,N11b,partial,28,20,2,6,definition;igraph,definition;igraph,-
 voronoi_weighted,communities,N11b,uncorroborated,7,0,7,0,definition,-,-

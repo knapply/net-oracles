@@ -61,9 +61,9 @@ N11b,communities,optimal_modularity_weighted,optimal_modularity,partial,7,1,defi
 N11b,communities,spinglass_energy,spinglass,uncorroborated,18,0,definition,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,spinglass_energy_simple,spinglass,uncorroborated,18,0,definition,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,spinglass_quality,spinglass,uncorroborated,15,0,igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,communities,voronoi_all_radius1,voronoi,uncorroborated,9,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
-N11b,communities,voronoi_membership,voronoi,uncorroborated,28,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
-N11b,communities,voronoi_membership_all,voronoi,uncorroborated,9,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
+N11b,communities,voronoi_all_radius1,voronoi,partial,9,3,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
+N11b,communities,voronoi_membership,voronoi,partial,28,9,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
+N11b,communities,voronoi_membership_all,voronoi,partial,9,2,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_modularity,voronoi,partial,28,11,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_radius1,voronoi,partial,28,20,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_weighted,voronoi,uncorroborated,7,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)

@@ -720,6 +720,32 @@ voronoi_membership:
   oracles:
     definition:
       call: "exact distances (Floyd-Warshall on lengths 1 / ECC), every candidate radius, the candidate's tie rules"
+    pyigraph:
+      call: "random.seed(1); g.community_voronoi(mode = 'out') (python-igraph; lengths 1 / ECC, radius of highest modularity chosen by igraph)"
+      differs_on: [davis_twomode, southern_women, gnp_und_dense, gnp_und_sparse, kite, les_miserables, path10, real_weights_und, twomode_random, twomode_weighted, uniform_weights, weighted_und, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      reason: >-
+        Three causes, each a convention or a value the measure leaves open.
+        The radius: igraph maximizes modularity over the radius with
+        Brent's method, a local search, the candidate over every distance;
+        on gnp_und_dense, gnp_und_sparse, kite, les_miserables, path10,
+        real_weights_und, twomode_random, twomode_weighted and weighted_und
+        the candidate's partition has the higher modularity (path10 0.43827
+        against 0.42593, les_miserables 0.50497 against 0.47218). Ties: igraph
+        assigns a node equidistant from two generators at random (as for
+        voronoi_radius1); on davis_twomode, southern_women and
+        uniform_weights its partitions at one radius and one generator set
+        vary with the seed (72 partitions in 100 seeds) and some have a
+        higher modularity than the candidate's tie rule gives, so the best
+        partition is not uniquely defined. Directed networks: igraph's edge
+        clustering coefficient of an arc differs from the candidate's
+        (that of the underlying undirected edge), so the lengths differ, as
+        declared for voronoi_radius1.
+      undefined_on: [cycle7_dir]
+      undefined_when: [loops, multi_edges]
+      undefined_reason: >-
+        igraph's Voronoi communities require a simple graph and stop with an
+        error, and on cycle7_dir its radius search stops with "Optimizer did
+        not converge while maximizing modularity"
 
 voronoi_modularity:
   params: {fn: voronoi, mode: out, output: modularity}
@@ -751,6 +777,20 @@ voronoi_membership_all:
   oracles:
     definition:
       call: "as voronoi_membership with directions ignored for distances"
+    pyigraph:
+      call: "random.seed(1); g.community_voronoi(mode = 'all') (python-igraph)"
+      differs_on: [cycle7_dir]
+      reason: >-
+        Not unique: with directions ignored cycle7_dir is a 7-cycle, whose
+        rotations give partitions of equal modularity; igraph's and the
+        candidate's are different three-community partitions with the same
+        modularity, 0.22449.
+      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      undefined_when: [loops, multi_edges]
+      undefined_reason: &voronoi_all_simple >-
+        igraph's Voronoi communities require a simple graph; with
+        directions ignored, reciprocal arcs are parallel edges, and igraph
+        stops with "The graph must be simple for Voronoi communities"
 
 voronoi_weighted:
   params: {fn: voronoi, mode: out, weighted: true, lengths: inverse, output: membership}
@@ -800,6 +840,11 @@ voronoi_all_radius1:
   oracles:
     definition:
       call: "Voronoi partition for the fixed radius 1, directions ignored for distances"
+    pyigraph:
+      call: "random.seed(1); g.community_voronoi(mode = 'all', radius = the largest double below 1) (python-igraph), as for voronoi_radius1"
+      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      undefined_when: [loops, multi_edges]
+      undefined_reason: *voronoi_all_simple
 
 # ---- Partition comparison ------------------------------------------------------------------
 # The two fixed partitions floor(3 v / n) and (7 v) mod 4 of each fixture's

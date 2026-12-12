@@ -15,6 +15,7 @@ answers.
 | batch 4 | 65 | 37 | 4148 |
 | batch 5 | 55 | 37 | 4098 |
 | batch 6 | 54 | 37 | 4077 |
+| batch 7 | 51 | 37 | 4063 |
 
 ## Sources added
 
@@ -109,16 +110,32 @@ Batch 6:
     0.35330, and the same holds with the loops left out or the parallel edges merged. If the
     engine is ever tuned for Leiden quality, this is the case to start from.
 
+Batch 7: python-igraph Voronoi communities with the radius igraph chooses itself
+(`voronoi_membership`, `voronoi_membership_all`) and at radius 1 with directions ignored
+(`voronoi_all_radius1`).
+
+- `voronoi_membership` agrees on 9 fixtures (`florentine` and `karate` among them). The other
+  16 are declared, each explained:
+  - Brent's local radius search: the candidate's modularity is the higher on 9 of them.
+  - Random tie assignment: on `davis_twomode`, `southern_women` and `uniform_weights` one
+    radius and one generator set give 72 partitions in 100 seeds.
+  - The directed edge clustering coefficient, as for `voronoi_radius1`. On `real_weights_dir`
+    both of igraph's partitions at its radius beat the candidate's modularity, which the lengths
+    convention explains. This was checked by a radius sweep, not taken on trust.
+- With directions ignored, igraph accepts only the three directed fixtures without reciprocal
+  arcs, and agrees on all three at radius 1. With its own radius it agrees on `empty` and
+  `pair`; on `cycle7_dir` it returns a different partition of equal modularity.
+
 ## Findings
 
 None yet.
 
 ## Leads checked and set aside
 
-- `voronoi_all_radius1`: igraph refuses every directed fixture but three in mode `all` (it needs
-  a simple graph, and reciprocal arcs read in both directions are parallel edges there).
-- `voronoi_membership` (radius chosen by modularity): igraph picks the radius by Brent's method,
-  the candidate tries every distance; already declared for `voronoi_modularity`.
+- (Taken up in batch 7) `voronoi_all_radius1` and `voronoi_membership`, first set aside because
+  igraph refuses most directed fixtures in mode `all` and picks its radius by Brent's method.
+- `cx_cfb_approx`: every small graph's value depends on NetworkX's sampled pairs (k = ceil(4 ln n)
+  draws), so no case is forced.
 
 ## Remaining, in the order to work them
 
