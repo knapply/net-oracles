@@ -17,7 +17,7 @@ fires; **partly** = part of the path is closed, or it is closed without a plant 
 code is in place and the committed data predates it; **open**; **n/a**. A fix whose plant no
 workflow ran counted as partly: that was the state of B1 and B2 until the `checks` workflow.
 
-Counts: fixed 12, partly 11, open 11.
+Counts: fixed 13, partly 10, open 11.
 
 | id | finding | class | state | evidence | what remains |
 |---|---|---|---|---|---|
@@ -45,7 +45,7 @@ Counts: fixed 12, partly 11, open 11.
 | B22 | The manifest checker did not check an oracle's own tolerance | hygiene | fixed | f6704ef4c: the shape `{rel, abs}`, both at least 0; plant: `ab` for `abs` | no ceiling above which a note is required; `lines` is unchecked |
 | B23 | Three readers of a reference file differ in small ways | hygiene | open | `common.read_values`, `sizes/sized.read_csv`, `runner/references.parse_golden` remain; the writer's codec is one (runner tests) | one parser for all three |
 | B24 | 110 orphan reference outputs | hygiene | fixed | 919ab00df removed them; f5f147e43: `golden_audit.py orphans` fails on a new one (plan job of `oracles`; plants in `test_golden_audit.py`); 0 orphans today | none |
-| B25 | Any exception in an oracle script counts as "rejected by the tool" and the run is green (live) | weakens | partly | 57e46ad01: the shared loop reports each refusal as declared or undeclared, and the hosted jobs fail a script on an undeclared one. Plant: `runner/tests/test_units.py` (one undeclared refusal among declared ones). A refused cell with a committed output is caught by B2's audit | the R loop (`unit.R`) counts every error as a rejection without asking the manifest (run 48908321782: 42 such inputs across sna, RSiena, centiserve and netrankr); a declared refusal that now succeeds is not reported; a cell without a value (`None`) is only counted |
+| B25 | Any exception in an oracle script counts as "rejected by the tool" and the run is green (live) | weakens | fixed | 4a400d118: `golden_audit.py missing` (plan job of `oracles` in verify mode, and `checks`) fails on a row the manifest plans that has no reference output and no declaration, whatever the tool or the loop: of 65,331 planned rows of the small corpus one has none (pyigraph, single_node, conn_average_node; listed in `harness/golden_missing.tsv`, which may only shrink). Plant: a planned row whose file is gone (`test_golden_audit.py`). A rejected cell that has a committed output is caught by B2's audit. 57e46ad01: the shared Python loop reports each refusal as declared or undeclared, and the hosted jobs fail a script on an undeclared one (plant in `runner/tests/test_units.py`) | the one listed row; the R loops count every error as a rejection without asking the manifest (run 48908321782: 42 such inputs, each on a row some oracle of the entry declares); a declared-undefined cell that a tool now answers is not reported |
 | B26 | NaN and infinity are written as in-band numbers (-999, -1, -1000) | hygiene | open | `tool_common.ENCODING` unchanged | write `NA` / `inf` and drop the markers |
 | B27 | Property entries have a constant reference; the candidate evaluates the property itself | weakens | open | 58 entries (1,982 files) hold one constant on every fixture; their rows are classed `match` and counted as value-checked | class such rows apart and keep them out of the value-checked count; where the predicate can be evaluated by the runner, have the candidate return the object |
 | B28 | One reference in seven had no second source | weakens | partly (another lane) | counted on the committed tree at every push (`scripts/corroboration.py`, pin `agreement/corroboration_pin.toml`): 112 uncorroborated entries, 37 without a reference, 4,346 rows; plants in the `corroboration` workflow | the pin reaches zero at the lock; worked by the second-source lanes |
@@ -66,7 +66,7 @@ Counts: fixed 12, partly 11, open 11.
 4. B27: 58 entries whose reference is a constant count as value-checked.
 5. B13: 43 one-sided rows accept any finite value on their open side.
 6. B15: reruns of deterministic oracles are held to twice a sampling tolerance.
-7. B25 (R loop) and B30: undeclared rejections in R scripts; known oracle bugs not in the manifest.
+7. B30: known oracle bugs are not in the manifest.
 8. B11 (sized versions), B9 (output bytes), B10 (R writers, update job), B17 (default).
 9. Hygiene: B20, B21, B23, B26, B33, B34.
 
