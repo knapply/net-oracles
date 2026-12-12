@@ -210,10 +210,13 @@ bb_mlf_directed:
         here.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
+      undefined_on: [real_small_bea_use71]
       undefined_when: [fractional_weights]
       undefined_reason: >-
         the marginal likelihood filter is a binomial model of whole-number
         weights; the candidate refuses other weights.
+        bea_use71 has an arc of weight -156, which is no count of a binomial (backbone writes
+        no value).
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges

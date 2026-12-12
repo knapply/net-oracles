@@ -679,8 +679,18 @@ mean_distance_weighted:
         negative edges (on an undirected network each is a negative cycle)).
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: every negative edge of an undirected network is a negative cycle, so
+        shortest distances are not defined (as for the definition); igraph refuses ('Weight
+        vector must be non-negative, got -1').
     pyigraph:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: every negative edge of an undirected network is a negative cycle, so
+        shortest distances are not defined (as for the definition); igraph refuses ('Weight
+        vector must be non-negative, got -1').
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
       differs_on: [real_small_state_migration]
@@ -836,16 +846,29 @@ diameter_weighted:
         negative edges (on an undirected network each is a negative cycle)).
     igraph:
       call: "igraph::diameter(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: every negative edge of an undirected network is a negative cycle, so
+        shortest distances are not defined (as for the definition); igraph refuses ('Weight
+        vector must be non-negative, got -1').
     pyigraph:
       call: "python-igraph: [g.diameter(directed=True, unconn=True, weights=w)]"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: every negative edge of an undirected network is a negative cycle, so
+        shortest distances are not defined (as for the definition); igraph refuses ('Weight
+        vector must be non-negative, got -1').
     networkit:
       call: "nk.distance.Diameter(G_weighted simple (shortest parallel edge), algo = DiameterAlgo.EXACT)"
-      undefined_on: [les_miserables, real_weights_dir, real_weights_und, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [les_miserables, real_small_senate_month, real_weights_dir, real_weights_und,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md.
+        senate_month: every negative edge of an undirected network is a negative cycle, so the
+        diameter of shortest distances is not defined (as for the definition); the oracle writes no
+        value.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
       differs_on: [real_small_state_migration]
