@@ -105,6 +105,22 @@ class Audit(unittest.TestCase):
         wf = (ga.ROOT / ".github" / "workflows" / "oracles.yml").read_text()
         self.assertIn("golden_audit.py missing", wf)
 
+    def test_a_measure_whose_reference_is_one_constant_is_reported(self):
+        """The plant: a `*_valid` measure whose reference is 1 on every fixture and from every oracle."""
+        for o, f in (("networkx", "karate"), ("networkx", "path5"), ("igraph", "karate")):
+            (self.root / self.put(o, f, "match_valid.csv")).write_text("value\n1\n1\n")
+            (self.root / self.put(o, f, "degree_all.csv")).write_text(f"value\n{len(o + f)}\n")
+        (self.root / self.put("networkx", "karate", "rare.csv")).write_text("value\n1\n")   # too few files to judge
+        self.assertEqual(ga.constant(self.root), {"match_valid": ("1;1", 3)})
+        bad = ga.check_constant(self.root, {})
+        self.assertEqual(len(bad), 1)
+        self.assertIn("match_valid: every one of its 3 reference outputs is `1;1`", bad[0])
+        self.assertEqual(ga.check_constant(self.root, {"match_valid": "a property the candidate evaluates"}), [])
+        self.assertIn("remove the line", ga.check_constant(self.root, {"match_valid": "r", "degree_all": "r"})[0])
+
+    def test_the_repository_lists_every_constant_reference(self):
+        self.assertEqual(ga.check_constant(ga.ROOT, ga.load_constant(ga.ROOT / ga.CONSTANT)), [])
+
     def test_a_run_that_names_every_group_is_a_full_run(self):
         every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]
         small = ["system", "r", "env-x", "base-2", "base-1"]

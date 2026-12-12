@@ -3,6 +3,7 @@
 
     python3 scripts/golden_audit.py orphans            # fail on a golden no manifest row reads, unless allowed
     python3 scripts/golden_audit.py missing            # fail on a planned row without its golden, unless listed
+    python3 scripts/golden_audit.py constant           # fail on a measure whose every golden is one constant, unless listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
     python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
                                                        # after a full run: fail on a read golden no script wrote
@@ -22,6 +23,13 @@ exactly like it. Such rows are listed, each with its reason, in harness/golden_m
 (oracle, fixture, measure, reason), which may only shrink; a new one, and a line that no longer
 applies, fail `missing`. No tool is run: the check reads the manifest, the fixtures' meta.json and
 the names of the committed files.
+
+`constant` finds the measures whose reference holds no information about the input: every
+reference output of the measure, on every fixture and from every oracle, is the same bytes (a
+vector of ones for "the property holds", a fixed count). A row of such a measure is matched by a
+candidate that returns the constant without computing anything, and still counts as value-checked.
+They are listed in harness/constant_references.tsv (measure, the value, why), which may only
+shrink; a new one, and a line that no longer applies, fail `constant`.
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -181,6 +189,49 @@ def small_metas(root: Path) -> dict[str, dict]:
             for p in sorted((root / "harness" / "fixtures").glob("*/meta.json"))}
 
 
+CONSTANT = "harness/constant_references.tsv"
+CONSTANT_HEADER = "measure\tvalue\twhy"      # value: the rows of the one body, joined by ;
+CONSTANT_MIN = 3        # a measure with fewer reference outputs is not judged constant
+
+
+def constant(root: Path) -> dict[str, tuple[str, int]]:
+    """{measure: (the one body, files)} of the measures whose reference outputs are all the same
+    bytes after the header line, over at least CONSTANT_MIN files."""
+    bodies: dict[str, set[bytes]] = {}
+    files: dict[str, int] = {}
+    for path, _oracle, _fixture, name in golden_files(root):
+        if not path.endswith(".csv"):
+            continue
+        data = (root / path).read_bytes().replace(b"\r\n", b"\n")
+        seen = bodies.setdefault(name, set())
+        if len(seen) < 2:
+            seen.add(data.split(b"\n", 1)[-1].strip())
+        files[name] = files.get(name, 0) + 1
+    return {k: (next(iter(v)).decode(errors="replace").replace("\n", ";"), files[k])
+            for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
+
+
+def load_constant(path: Path) -> dict[str, str]:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#") and line != CONSTANT_HEADER:
+                k, _value, why = (line.split("\t") + ["", ""])[:3]
+                out[k] = why
+    return out
+
+
+def check_constant(root: Path, allow: dict[str, str]) -> list[str]:
+    found = constant(root)
+    problems = [f"{k}: every one of its {n} reference outputs is `{v[:40]}`: the row cannot tell a candidate "
+                f"that computes the measure from one that returns the constant; not in {CONSTANT}"
+                for k, (v, n) in found.items() if k not in allow]
+    problems += [f"{CONSTANT}: {k} no longer has one constant reference; remove the line"
+                 for k in sorted(allow) if k not in found]
+    problems += [f"{CONSTANT}: {k} has no reason" for k, why in sorted(allow.items()) if not why.strip()]
+    return problems
+
+
 def left_out(asked: list[str], every: list[str]) -> list[str]:
     """The groups of the small corpus (`every` without the sized ones) that a run asked for `asked`
     did not run: empty for a full run, which is the one the audit can judge."""
@@ -220,6 +271,18 @@ def main(argv: list[str]) -> int:
         for b in bad:
             print(b)
         print(f"{len(allow)} listed planned rows without a reference output, {len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "constant":
+        if argv[1:2] == ["--list"]:
+            print(CONSTANT_HEADER)
+            for k, (v, n) in constant(ROOT).items():
+                print(f"{k}\t{v[:40]}\tnot reviewed: the same on all {n} reference outputs")
+            return 0
+        allow = load_constant(ROOT / CONSTANT)
+        bad = check_constant(ROOT, allow)
+        for b in bad:
+            print(b)
+        print(f"{len(allow)} listed measures with a constant reference, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

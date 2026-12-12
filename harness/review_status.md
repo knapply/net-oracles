@@ -17,7 +17,7 @@ fires; **partly** = part of the path is closed, or it is closed without a plant 
 code is in place and the committed data predates it; **open**; **n/a**. A fix whose plant no
 workflow ran counted as partly: that was the state of B1 and B2 until the `checks` workflow.
 
-Counts: fixed 13, partly 11, open 10.
+Counts: fixed 13, partly 12, open 9.
 
 | id | finding | class | state | evidence | what remains |
 |---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Counts: fixed 13, partly 11, open 10.
 | B24 | 110 orphan reference outputs | hygiene | fixed | 919ab00df removed them; f5f147e43: `golden_audit.py orphans` fails on a new one (plan job of `oracles`; plants in `test_golden_audit.py`); 0 orphans today | none |
 | B25 | Any exception in an oracle script counts as "rejected by the tool" and the run is green (live) | weakens | fixed | 4a400d118: `golden_audit.py missing` (plan job of `oracles` in verify mode, and `checks`) fails on a row the manifest plans that has no reference output and no declaration, whatever the tool or the loop: of 65,331 planned rows of the small corpus one has none (pyigraph, single_node, conn_average_node; listed in `harness/golden_missing.tsv`, which may only shrink). Plant: a planned row whose file is gone (`test_golden_audit.py`). A rejected cell that has a committed output is caught by B2's audit. 57e46ad01: the shared Python loop reports each refusal as declared or undeclared, and the hosted jobs fail a script on an undeclared one (plant in `runner/tests/test_units.py`) | the one listed row; the R loops count every error as a rejection without asking the manifest (run 48908321782: 42 such inputs, each on a row some oracle of the entry declares); a declared-undefined cell that a tool now answers is not reported |
 | B26 | NaN and infinity are written as in-band numbers (-999, -1, -1000) | hygiene | open | `tool_common.ENCODING` unchanged | write `NA` / `inf` and drop the markers |
-| B27 | Property entries have a constant reference; the candidate evaluates the property itself | weakens | open | 58 entries (1,982 files) hold one constant on every fixture; their rows are classed `match` and counted as value-checked | class such rows apart and keep them out of the value-checked count; where the predicate can be evaluated by the runner, have the candidate return the object |
+| B27 | Property entries have a constant reference; the candidate evaluates the property itself | weakens | partly | `golden_audit.py constant` (workflow `checks`): the 58 measures (1,982 files) whose every reference output is the same bytes are listed in `harness/constant_references.tsv`, which may only shrink; a new one fails. Plant: `test_golden_audit.py` (a `*_valid` measure that is 1 everywhere) | the rows of the 58 are still classed `match` and counted as value-checked: class them apart in the judge and keep them out of that count; where the runner can evaluate the predicate, have the candidate return the object |
 | B28 | One reference in seven had no second source | weakens | partly (another lane) | counted on the committed tree at every push (`scripts/corroboration.py`, pin `agreement/corroboration_pin.toml`): 112 uncorroborated entries, 37 without a reference, 4,346 rows; plants in the `corroboration` workflow | the pin reaches zero at the lock; worked by the second-source lanes |
 | B29 | Cross-tool agreement is judged on a pinned pack, not on what is committed or released | weakens | partly (another lane) | corroboration is counted on the committed harness and starts on a push to `harness/golden` or the manifest; the agreement lane still judges the pack of `agreement/pin.toml` (2026.12.4) | the sized packs are compared between tools by no workflow; a release does not wait for the agreement lane |
 | B30 | Known oracle bugs live only in the fuzz lane; the manifest does not carry them | weakens | partly | `scripts/known_bugs.py check` (workflow `checks`): an `oracle_bug` key whose tool is an oracle of the measure needs a declaration in that oracle's manifest block, and a key needs `when` or `against`; the gaps of today are listed in `fuzz/known/undeclared_in_manifest.tsv`, which may only shrink. Plants: `scripts/tests/test_known_bugs.py` | 20 of the 29 keys are not declared in the manifest and 13 excuse every disagreement of their tool on the measure: each needs its declaration or a fixed script; the nightly fuzz is red on main and stops neither updates nor packs |
@@ -63,7 +63,7 @@ Counts: fixed 13, partly 11, open 10.
 2. B7 and B18: a script error in the sized tier is a recorded skip; 400 igraph values on the large
    tier are missing for an unrecorded reason.
 3. B3 (sized) and B6: a sized group that writes nothing passes; generated fixtures are bound by name.
-4. B27: 58 entries whose reference is a constant count as value-checked.
+4. B27: 58 measures whose reference is a constant count as value-checked (listed; the list may only shrink).
 5. B13: 43 one-sided rows accept any finite value on their open side.
 6. B15: reruns of deterministic oracles are held to twice a sampling tolerance.
 7. B30: 20 known oracle bugs are not declared in the manifest (listed; the list may only shrink).

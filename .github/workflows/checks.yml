@@ -21,6 +21,8 @@ on:
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
       - "harness/one_sided_open.tsv"
+      - "harness/constant_references.tsv"
+      - "harness/golden/**"
       - "fuzz/known/**"
       - "runner/**"
       - "agreement/**"
@@ -49,6 +51,8 @@ jobs:
         shell: bash -eo pipefail {0}
       - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
         run: python scripts/known_bugs.py check
+      - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
+        run: python scripts/golden_audit.py constant
       - name: Catalogue tests (readers, schema, tags, graph, boundary)
         working-directory: harness
         run: python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40
