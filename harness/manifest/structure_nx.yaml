@@ -48,13 +48,21 @@ st_kl:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic or NetworkX-specific procedure)"
-      undefined_when: [directed, undirected]
-      undefined_reason: the result is defined by NetworkX's procedure, not by a formula that can be evaluated independently
+      call: "per edge of the simple graph, sorted: kept in the maximum locally (2, l)-connected subgraph (every edge's ends joined by l edge-disjoint paths of length at most 2, Chung and Lu 2004), l = 2, 3; edges removed until none fails"
     networkx:
       call: "per edge: 1 if kept by nx.kl_connected_subgraph(G_sorted, 2, l), l = 2, 3"
       undefined_on: [gnp_dir_dense]
       undefined_reason: NetworkX deep-copies the graph once per edge; the 784-arc fixture is skipped for time
+      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        F097: kl_connected_subgraph documents paths of length at most k but
+        counts paths of any length, found one after another in the whole
+        input graph rather than in the subgraph being built, so it keeps
+        edges whose ends have no common neighbour (a 4-cycle is kept whole).
+        Re-running that reading (has the edge's ends another path in the
+        graph, and a third after removing a shortest one) reproduces
+        NetworkX on all 27 fixtures; the fixtures listed are those where
+        it differs from the definition.
 
 st_tournament:
   params: {fn: st_tournament}

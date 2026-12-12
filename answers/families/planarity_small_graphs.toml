@@ -1,0 +1,82 @@
+# Known answers: planar embeddings and Kuratowski subgraphs forced by the definition on small graphs.
+# Format: answers/README.md.
+
+[family]
+id = "planarity_small_graphs"
+title = "Planar embeddings of graphs of degree at most two, and the Kuratowski subgraph of K5"
+area = "planarity"
+measure = "planar embeddings and Kuratowski subgraphs (pl_embedding, pl_embedding_smallest, pl_kuratowski_nx)"
+covers = ["directed read as undirected", "rotation of degree-one and degree-two nodes", "non-planar encoded -1"]
+source = """Kuratowski (1930), Sur le probleme des courbes gauches en topologie, Fundamenta Mathematicae
+15: K5 and K3,3 are not planar, and every proper subgraph of K5 is planar. A combinatorial embedding
+lists each node's neighbours in clockwise order (a rotation system; Mohar and Thomassen, Graphs on
+Surfaces, 2001). A node of degree one or two has a single cyclic order; started at its smallest
+neighbour it is fixed. No published example uses these graphs, so the values are worked here."""
+method = """The simple undirected graph of the fixture. An embedding is, per node, its number of
+neighbours then the neighbours in rotation order (pl_embedding_smallest: started at the smallest
+neighbour); -1 if not planar. A Kuratowski subgraph is its sorted edges, flat; -1 if planar."""
+verified_by = ["worked by hand from the definitions"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "pl_embedding"
+derivation = """One edge: node 0 has the single neighbour 1, node 1 the single neighbour 0."""
+value = [1, 1, 1, 0]
+[[case.plant]]
+why = "the arc kept one way only (node 1 with no neighbour)"
+value = [1, 1, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "pl_embedding"
+derivation = """K6 contains K5: not planar, -1."""
+value = -1
+[[case.plant]]
+why = "an embedding reported for a non-planar graph (node 0 first)"
+value = [5, 1, 2, 3, 4, 5]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "pl_embedding_smallest"
+derivation = """Read as undirected, the 7-cycle: node i has neighbours i - 1 and i + 1 (mod 7); started at
+the smaller: 0: 1 6; 1: 0 2; 2: 1 3; 3: 2 4; 4: 3 5; 5: 4 6; 6: 0 5."""
+value = [2, 1, 6, 2, 0, 2, 2, 1, 3, 2, 2, 4, 2, 3, 5, 2, 4, 6, 2, 0, 5]
+[[case.plant]]
+why = "node 6's rotation started at its larger neighbour"
+value = [2, 1, 6, 2, 0, 2, 2, 1, 3, 2, 2, 4, 2, 3, 5, 2, 4, 6, 2, 5, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "pl_embedding_smallest"
+derivation = """Each triangle node has its two triangle neighbours, smaller first: 0: 1 2; 1: 0 2; 2: 0 1;
+3: 4 5; 4: 3 5; 5: 3 4; node 6 has none: 0."""
+value = [2, 1, 2, 2, 0, 2, 2, 0, 1, 2, 4, 5, 2, 3, 5, 2, 3, 4, 0]
+[[case.plant]]
+why = "the isolated node left out"
+value = [2, 1, 2, 2, 0, 2, 2, 0, 1, 2, 4, 5, 2, 3, 5, 2, 3, 4]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "pl_kuratowski_nx"
+derivation = """Read as undirected the graph is K5, not planar, and K5 less any edge is planar; so the
+Kuratowski subgraph is K5 itself: its ten edges, sorted."""
+value = [0, 1, 0, 2, 0, 3, 0, 4, 1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4]
+[[case.plant]]
+why = "one edge dropped"
+value = [0, 2, 0, 3, 0, 4, 1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "pl_kuratowski_nx"
+derivation = """A path is planar: -1."""
+value = -1
+[[case.plant]]
+why = "an edge returned for a planar graph"
+value = [0, 1]

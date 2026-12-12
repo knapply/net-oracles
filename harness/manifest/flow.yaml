@@ -41,6 +41,8 @@ flow_max_value:
         nodes
     networkx:
       call: "nx.maximum_flow_value(G, 0, n - 1, capacity = 'capacity')"
+    pyigraph:
+      call: "g.maxflow_value(0, n - 1, capacity) on the network without self-loops (parallel capacities add)"
 
 flow_max_value_multi:
   params: {fn: max_flow, multi: true}
@@ -53,6 +55,8 @@ flow_max_value_multi:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.maximum_flow_value(H, 'S', 'T'), H = G plus arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T without a capacity (infinite)"
+    pyigraph:
+      call: "g.maxflow_value(S, T, capacity) with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
 
 flow_max_flow_valid:
   params: {fn: max_flow_check}
@@ -61,6 +65,8 @@ flow_max_flow_valid:
   oracles:
     networkx:
       call: "[nx.maximum_flow_value(G, 0, n - 1), 1]: the candidate's edge flows must respect capacities, conserve flow, and carry the maximum value"
+    pyigraph:
+      call: "[g.maxflow_value(0, n - 1, capacity), 1] on the network without self-loops (parallel capacities add)"
 
 flow_max_flow_valid_multi:
   params: {fn: max_flow_check, multi: true}
@@ -69,6 +75,8 @@ flow_max_flow_valid_multi:
   oracles:
     networkx:
       call: "[nx.maximum_flow_value(H, 'S', 'T'), 1] with H as for flow_max_value_multi"
+    pyigraph:
+      call: "[g.maxflow_value(S, T, capacity), 1] with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
 
 flow_min_cut_largest:
   params: {fn: min_cut, side: largest}
@@ -81,6 +89,8 @@ flow_min_cut_largest:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.minimum_cut(G, 0, n - 1)[1][0] as 1/0 flags"
+    pyigraph:
+      call: "nodes that cannot reach n - 1 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
 
 flow_min_cut_smallest:
   params: {fn: min_cut, side: smallest}
@@ -93,6 +103,8 @@ flow_min_cut_smallest:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nodes reachable from 0 over arcs with flow < capacity in nx.flow.edmonds_karp(G, 0, n - 1)"
+    pyigraph:
+      call: "nodes reachable from 0 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
 
 flow_min_cut_largest_multi:
   params: {fn: min_cut, side: largest, multi: true}
@@ -105,6 +117,8 @@ flow_min_cut_largest_multi:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.minimum_cut(H, 'S', 'T')[1][0] without S, as 1/0 flags"
+    pyigraph:
+      call: "as flow_min_cut_largest from the super-source S to the super-sink T (arcs of the total capacity plus one), S left out"
 
 flow_min_node_cut:
   params: {fn: min_node_cut}
@@ -117,6 +131,8 @@ flow_min_node_cut:
       undefined_reason: as for flow_max_value
     networkx:
       call: "len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple graph; -1 if G.has_edge(0, n - 1)"
+    pyigraph:
+      call: "g.maxflow_value(0B, (n-1)A) on the split digraph of the simple graph (vA -> vB of capacity 1, uB -> vA per arc u -> v of a capacity no cut reaches); -1 if 0 -> n - 1 is an edge"
 
 flow_min_node_cut_weighted:
   params: {fn: min_node_cut, weighted: true}
@@ -129,6 +145,8 @@ flow_min_node_cut_weighted:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.minimum_cut_value(H, '0B', '(n-1)A') on the split digraph H: arcs vA -> vB of capacity (v mod 3) + 1 and uB -> vA for each arc u -> v without a capacity (infinite)"
+    pyigraph:
+      call: "as flow_min_node_cut with node capacities (v mod 3) + 1"
 
 flow_max_flow_min_cost:
   params: {fn: max_flow_min_cost}
@@ -162,6 +180,13 @@ flow_gomory_hu_tree:
   oracles:
     networkx:
       call: "nx.gomory_hu_tree(G, capacity = 'capacity').edges(data = 'weight'), as (u, v, weight) with u < v"
+    pyigraph:
+      call: "g.gomory_hu_tree(capacity = weight or 1) on the graph without self-loops: its edges (u, v, flow) with u < v"
+      note: >-
+        A Gomory-Hu tree is not unique; igraph and NetworkX both build it by
+        Gusfield's procedure over the nodes in order and give the same tree
+        on every fixture, which the cut values (flow_gomory_hu_values) do not
+        depend on.
 
 flow_gomory_hu_values:
   params: {fn: gomory_hu_values}
@@ -177,3 +202,5 @@ flow_gomory_hu_values:
       undefined_when: [null_graph]
     networkx:
       call: "nx.minimum_cut_value(G, u, v) for every pair u < v"
+    pyigraph:
+      call: "for every pair u < v, the lightest edge on the path between them in g.gomory_hu_tree(capacity)"

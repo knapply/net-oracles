@@ -1,0 +1,62 @@
+# Known answers: the edge list handed to node contraction, worked by hand. Format: answers/README.md.
+
+[family]
+id = "nx_shims_contraction_input"
+title = "Edges after contracting the last node into node 0, on the directed 7-cycle, the star and K6"
+area = "nx_shims"
+measure = "contracted edge lists (nxs_contracted_loops_input, nxs_contracted_noloops_input)"
+covers = ["directed", "undirected", "self-loop made by the contraction", "parallel pairs merged"]
+source = """Contraction of node v into node u (u keeps its id; every edge of v is moved to u), as
+documented for networkx.contracted_nodes and in any graph theory text (e.g. Bondy and Murty, Graph
+Theory, 2008, section 2.2). The order of the list is the convention the manifest entry states; no
+published example uses these graphs, so the values are worked here."""
+method = """Contract node n - 1 into node 0. The list is: the edges not touching n - 1 in file order;
+then the edges of n - 1 in file order (in-edges before out-edges when directed), with n - 1 renamed 0;
+a pair already listed is not listed again (unordered when undirected). With self_loops false, the edges
+between 0 and n - 1 are dropped."""
+verified_by = ["worked by hand from the edge files"]
+signed_by = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxs_contracted_loops_input"
+derivation = """Arcs 0>1 1>2 2>3 3>4 4>5 5>6 6>0; n - 1 = 6. Not touching 6: 0>1 1>2 2>3 3>4 4>5.
+In-arc of 6: 5>6, renamed 5>0. Out-arc: 6>0, renamed 0>0 (a loop)."""
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 0]]
+[[case.plant]]
+why = "out-arcs before in-arcs"
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 0], [5, 0]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxs_contracted_noloops_input"
+derivation = """As above with the arc 6>0 between 0 and 6 dropped."""
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]]
+[[case.plant]]
+why = "the loop kept"
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 0]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nxs_contracted_loops_input"
+derivation = """K6, edges in file order 01 02 03 04 05 12 13 14 15 23 24 25 34 35 45; n - 1 = 5. Not
+touching 5: 01 02 03 04 12 13 14 23 24 34. Edges of 5: 05 becomes 00 (new: a loop); 15, 25, 35, 45
+become 10, 20, 30, 40, already listed as 01, 02, 03, 04, so not listed again."""
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4], [0, 0]]
+[[case.plant]]
+why = "the merged pairs listed again"
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nxs_contracted_noloops_input"
+derivation = """Edges 01..07; n - 1 = 7. Not touching 7: 01 02 03 04 05 06. The edge 07 is between 0
+and 7 and is dropped."""
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6]]
+[[case.plant]]
+why = "the edge 0 7 kept as a loop"
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 0]]

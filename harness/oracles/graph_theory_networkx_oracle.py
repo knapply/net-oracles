@@ -51,6 +51,17 @@ def _threshold_types(fx, e):
     return [-1] if cs is None else [1 if c == "d" else 0 for c in cs]
 
 
+@measure("gt_threshold_valid")
+def _threshold_valid(fx, e):
+    g = simple_undirected(fx)
+    cs = nx_threshold.creation_sequence(dict(g.degree()), with_labels=True)
+    if cs is None:
+        return [-1]
+    h = nx_threshold.threshold_graph(cs)
+    same = set(h.nodes) == set(g.nodes) and {frozenset(x) for x in h.edges} == {frozenset(x) for x in g.edges}
+    return [1] if same else [-1]
+
+
 @measure("gt_match_half_bound", "gt_match_upper_bound")
 def _match_bound(fx, e):
     first = {}
@@ -138,6 +149,29 @@ def _voronoi_distance(fx, e):
         d = nx.single_source_dijkstra_path_length(g, center, weight="weight")
         for v in members:
             out[v] = d[v]
+    return out
+
+
+@measure("gt_voronoi_cells")
+def _voronoi_cells(fx, e):
+    g = nx.MultiDiGraph() if fx.directed else nx.MultiGraph()
+    g.add_nodes_from(range(fx.n))
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
+    centers = [0, fx.n // 2] if fx.n >= 2 else [0]
+    dist = [nx.single_source_dijkstra_path_length(g, c, weight="weight") for c in centers]
+    cells = nx.voronoi_cells(g, centers, weight="weight")
+    out = [-1] * fx.n
+    for center, members in cells.items():
+        for v in members:
+            if center == "unreachable":
+                continue
+            best = min((d[v], i) for i, d in enumerate(dist) if v in d)
+            # networkx's own cell must hold a nearest center; equally near
+            # centers are then resolved by the stated (distance, index) rule
+            if dist[centers.index(center)][v] != best[0]:
+                raise ValueError(f"voronoi_cells put {v} in a farther cell")
+            out[v] = best[1]
     return out
 
 

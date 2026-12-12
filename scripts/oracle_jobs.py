@@ -243,7 +243,8 @@ def entry_rules(path: str) -> tuple[tuple[float, float], str, set[str], set[str]
     e = entries().get(key) or {}
     oe = (e.get("oracles") or {}).get(oracle) or {}
     oe = oe if isinstance(oe, dict) else {}
-    t = oe.get("tolerance") or e.get("tolerance") or {}
+    # an oracle's own precision (an exact value) holds its rerun, not the candidate's tolerance
+    t = oe.get("precision") or oe.get("tolerance") or e.get("tolerance") or {}
     tol = (max(2 * float(t.get("abs", 0)), TOL), max(2 * float(t.get("rel", 0)), TOL))
     mode = str(oe.get("compare") or e.get("compare") or "")
     undefined = {f for o in (e.get("oracles") or {}).values() if isinstance(o, dict)

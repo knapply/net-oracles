@@ -50,7 +50,7 @@ def fit(fx, xmin, discrete):
 
 
 ATTRIBUTE = {"gt_plfit_alpha": "alpha", "gt_plfit_alpha_continuous": "alpha",
-             "gt_plfit_distance": "D", "gt_plfit_xmin_bounded": "xmin"}
+             "gt_plfit_distance": "D", "gt_plfit_xmin_bounded": "xmin", "gt_plfit_loglik": "loglik"}
 
 
 def version() -> str:
@@ -73,7 +73,12 @@ def cell(variant, v, fx):
             return None
         # Fitted parameters live on the power_law distribution; xmin
         # (and, in older releases, alpha) on the fit itself.
-        if attribute == "D" or hasattr(result.power_law, attribute):
+        if attribute == "loglik":
+            # The log-likelihood of the tail at the fitted exponent: the sum of
+            # the package's per-observation log-likelihoods over its own data.
+            pl = result.power_law
+            value = float(np.sum(pl.loglikelihoods(pl.data)))
+        elif attribute == "D" or hasattr(result.power_law, attribute):
             value = getattr(result.power_law, attribute)
         else:
             value = getattr(result, attribute)

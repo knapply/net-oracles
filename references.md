@@ -100,6 +100,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="chudnovsky2006strong"></a>`chudnovsky2006strong` Chudnovsky, M.; Robertson, N.; Seymour, P.; Thomas, R. (2006) The Strong Perfect Graph Theorem. \*Annals of Mathematics\*, 164(1), 51–229. doi:10.4007/annals.2006.164.51
 - <a id="chung1997spectral"></a>`chung1997spectral` Chung, F.R.K. (1997) Spectral Graph Theory. doi:10.1090/cbms/092
 - <a id="chung2002average"></a>`chung2002average` Chung, F.; Lu, L. (2002) The Average Distances in Random Graphs with Given Expected Degrees. \*Proceedings of the National Academy of Sciences\*, 99(25), 15879–15882. doi:10.1073/pnas.252631999
+- <a id="chung2004small"></a>`chung2004small` Chung, F.; Lu, L. (2004) The Small World Phenomenon in Hybrid Power Law Graphs. \*Complex Networks\*, 650, 89–104.
 - <a id="clauset2004finding"></a>`clauset2004finding` Clauset, A.; Newman, M.E.J.; Moore, C. (2004) Finding Community Structure in Very Large Networks. \*Physical Review E\*, 70(6), 066111. doi:10.1103/PhysRevE.70.066111
 - <a id="clauset2009powerlaw"></a>`clauset2009powerlaw` Clauset, A.; Shalizi, C.R.; Newman, M.E.J. (2009) Power-Law Distributions in Empirical Data. \*SIAM Review\*, 51(4), 661–703. doi:10.1137/070710111
 - <a id="colizza2006detecting"></a>`colizza2006detecting` Colizza, V.; Flammini, A.; Serrano, M.A.; Vespignani, A. (2006) Detecting Rich-Club Ordering in Complex Networks. \*Nature Physics\*, 2(2), 110–115. doi:10.1038/nphys209
@@ -322,6 +323,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="mokken1979cliques"></a>`mokken1979cliques` Mokken, R.J. (1979) Cliques, Clubs and Clans. \*Quality and Quantity\*, 13(2), 161–173. doi:10.1007/BF00139635
 - <a id="molloy1995critical"></a>`molloy1995critical` Molloy, M.; Reed, B. (1995) A Critical Point for Random Graphs with a Given Degree Sequence. \*Random Structures & Algorithms\*, 6(2–3), 161–180. doi:10.1002/rsa.3240060204
 - <a id="mones2012hierarchy"></a>`mones2012hierarchy` Mones, E.; Vicsek, L.; Vicsek, T. (2012) Hierarchy Measure for Complex Networks. \*PLoS ONE\*, 7(3), e33799. doi:10.1371/journal.pone.0033799
+- <a id="moody2003structural"></a>`moody2003structural` Moody, J.; White, D.R. (2003) Structural Cohesion and Embeddedness: A Hierarchical Concept of Social Groups. \*American Sociological Review\*, 68(1), 103–127. doi:10.2307/3088904
 - <a id="moon1968topics"></a>`moon1968topics` Moon, J.W. (1968) Topics on Tournaments.
 - <a id="moore1959shortest"></a>`moore1959shortest` Moore, E.F. (1959) The Shortest Path Through a Maze. \*Proceedings of the International Symposium on the Theory of Switching\*, 285–292.
 - <a id="morris2008specification"></a>`morris2008specification` Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. \*Journal of Statistical Software\*, 24(4), 1–24. doi:10.18637/jss.v024.i04

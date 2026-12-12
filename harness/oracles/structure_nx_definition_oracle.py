@@ -8,7 +8,9 @@ complement (n <= 16), AT-freeness from the definition of an asteroidal
 triple, and chordality by repeatedly removing simplicial nodes (Fulkerson
 and Gross 1965), the treewidth from the largest clique by enumeration,
 planarity by the path-addition algorithm of Demoucron, Malgrange and
-Pertuiset (1964) on each biconnected block.
+Pertuiset (1964) on each biconnected block, and the maximum locally
+(2, l)-connected subgraph from Chung and Lu's definition by removing
+failing edges until none fails.
 Shares no code with the candidate. Inputs and encodings:
 the candidate's adapter.
 
@@ -61,6 +63,40 @@ def _dom(fx, e):
         return all(v in s or any(v in succ[u] for u in s) for v in range(fx.n))
 
     return [int(dominates({v for v in range(fx.n) if v % 2 == 0})), int(dominates({0}))]
+
+
+@measure("st_kl")
+def _kl(fx, e):
+    """Per edge of the simple graph (sorted), [kept with l = 2, kept with l = 3]
+    in the maximum locally (2, l)-connected subgraph (Chung and Lu 2004): the
+    largest edge set in which every edge's ends are joined by at least l
+    edge-disjoint paths of length at most 2. Those paths are the edge itself
+    and one path u - w - v per common neighbour w (two such paths share no
+    edge), so an edge needs l - 1 common neighbours within the set; edges are
+    removed until none fails (the subgraph is unique: the union of two
+    locally (2, l)-connected edge sets is one)."""
+    d = fx.directed
+    edges = sorted({(a, b) if d else (min(a, b), max(a, b))
+                    for a, b in zip(fx.src, fx.tgt) if a != b})
+
+    def keep(need):
+        h = set(edges)
+        while True:
+            succ = {v: set() for v in range(fx.n)}
+            pred = {v: set() for v in range(fx.n)}
+            for a, b in h:
+                succ[a].add(b)
+                pred[b].add(a)
+                if not d:
+                    succ[b].add(a)
+                    pred[a].add(b)
+            drop = {(a, b) for a, b in h if len((succ[a] & pred[b]) - {a, b}) < need - 1}
+            if not drop:
+                return h
+            h -= drop
+
+    two, three = keep(2), keep(3)
+    return [(int(x in two), int(x in three)) for x in edges]
 
 
 @measure("st_regular")

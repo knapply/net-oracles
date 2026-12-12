@@ -26,7 +26,7 @@ entry = "MANIFEST_ENTRY"
 # differs = ["tool"]                        # optional: sides that differ by a documented convention
 derivation = """The steps from the graph to the value, each one checkable with pencil and paper."""
 # A value: an integer, a fraction "p/q", "inf", "nan", a closed form ("2/3 + log2(3)": numbers,
-# + - * / **, parentheses, log2, ln, exp, sqrt), or a list of these in the golden file's order.
+# + - * / **, parentheses, log2, ln, exp, sqrt, sin), or a list of these in the golden file's order.
 value = 0
 [[case.plant]]                              # at least one per case: a plausible wrong value
 why = "the convention or mistake that gives it"

@@ -54,8 +54,8 @@ through 11ef8ef0 (N11a). Pin after the merge: 300 uncorroborated entries,
 
 - EoN for continuous SIS.
 - graph-tool SEIR with exposed=True.
-- latent_space pair cases need sin in closed_form (allowed: log2, ln, exp,
-  sqrt).
+- latent_space pair cases: done (answers/families/latent_pair.toml, 5 rows corroborated;
+  sin added to closed_form).
 
 ## Runs
 

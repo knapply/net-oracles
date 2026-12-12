@@ -1,0 +1,279 @@
+# Known answers: NetworkX structural results on small graphs where the definition forces the answer,
+# or where NetworkX's documented procedure is traced by hand. Format: answers/README.md.
+
+[family]
+id = "structure_nx_small_graphs"
+title = "Asteroidal triples, dominating sets, cliques, colourings, Kuratowski subgraphs, embeddings, fill, factors, junction trees and walks on small graphs"
+area = "structure_nx"
+measure = "NetworkX structural measures (st_asteroidal, st_cds, st_chordal_order, st_coloring, st_counterexample, st_embedding, st_fill, st_hampath, st_junction, st_kfactor_edges, st_tsp)"
+covers = ["undirected", "directed read as undirected", "no answer encoded -1", "non-planar", "chordal", "disconnected"]
+source = """Asteroidal triple: Lekkerkerker and Boland (1962), Representation of a finite graph by a set of
+intervals on the real line, Fundamenta Mathematicae 51. Kuratowski (1930) and Wagner: K5 is not planar,
+and every proper subgraph of K5 is planar. Chordal graphs and their maximal cliques: Fulkerson and Gross
+(1965). Junction trees: Lauritzen and Spiegelhalter (1988). k-factors: Tutte (1952). Christofides (1976)
+for the tours. Where the answer is fixed by the definition the value is worked from it; where it
+depends on NetworkX's procedure (the order a dominating set is grown in, a tour's direction) the
+procedure is the one NetworkX documents and publishes in its source (BSD licensed), traced by hand
+step by step as printed. No published example uses these graphs."""
+method = """The simple undirected graph of the fixture (edges sorted, loops dropped), as the manifest entries
+build it; the encodings are those of structure_nx.yaml: -1 for no answer; an embedding is, per node, its
+number of neighbours then the neighbours in rotation order; a walk is its number of nodes then the
+nodes; a junction tree is, per node, (0 clique / 1 separator, members) then (-1, i, j) per edge.
+
+Graphs: path10 is the path 0-1-...-9; star8 has centre 0 and leaves 1..7; complete6 is K6 on 0..5;
+complete5_dir, read as undirected, is K5 on 0..4; two_triangles_isolate has triangles 0 1 2 and
+3 4 5 and the isolated node 6; pair (directed) is the single arc 0 -> 1."""
+verified_by = ["worked by hand from the definitions and, where stated, NetworkX's published procedure"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "st_asteroidal"
+derivation = """An asteroidal triple is three nodes such that each two are joined by a path avoiding the
+closed neighbourhood of the third. For any three nodes a < b < c of a path, every a-c path passes through
+b, which is in b's closed neighbourhood. So there is none: -1."""
+value = -1
+[[case.plant]]
+why = "the three nodes 0, 4, 9 taken as a triple (they are pairwise far apart, but 4 lies between)"
+value = [0, 4, 9]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "st_asteroidal"
+derivation = """Any path between two nodes of the star other than a single edge passes through the centre 0,
+which is in the closed neighbourhood of every node. A triple of leaves needs a leaf-leaf path avoiding
+the centre; a triple with the centre needs a path to it avoiding a leaf's closed neighbourhood, which
+holds the centre. None: -1."""
+value = -1
+[[case.plant]]
+why = "three leaves taken as a triple"
+value = [1, 2, 3]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "st_cds"
+derivation = """NetworkX's connected_dominating_set (Guha and Khuller's greedy, as published in its source)
+starts from the node of largest degree, the centre 0 (degree 7), marks its neighbours seen, and adds it;
+every node is then seen, so the set is {0}. ({0} is also the only connected dominating set of one node.)"""
+value = 0
+[[case.plant]]
+why = "a leaf added with the centre"
+value = [0, 1]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "st_cds"
+derivation = """The greedy starts from the first node of largest degree, 1 (degree 2): it sees 0 and 2 and
+puts them on a max-heap keyed by their number of unseen neighbours (0 then has none, 2 has one, 3), and
+adds 1. It then pops 2 (key 1 beats 0), sees 3, adds 2; pops 3, sees 4, adds 3; and so on until it pops
+8, sees 9, adds 8: every node is seen. The set is 1..8 (also the smallest connected dominating set:
+it must contain every inner node)."""
+value = [1, 2, 3, 4, 5, 6, 7, 8]
+[[case.plant]]
+why = "a dominating set that is not connected (1 4 7 and 8)"
+value = [1, 4, 7, 8]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "st_chordal_order"
+derivation = """K6 is chordal (it has no cycle of four or more nodes without a chord) and needs no fill;
+its only maximal clique is all six nodes, sorted."""
+value = [[0, 1, 2, 3, 4, 5]]
+[[case.plant]]
+why = "the cliques of K5 taken (one node dropped)"
+value = [[0, 1, 2, 3, 4]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "st_coloring"
+derivation = """Every proper colouring of K6 gives the six nodes six different colours; which node gets
+which follows the order of colouring. largest_first sorts by degree, all 5, keeping the node order
+0..5, and gives each the smallest free colour: 0..5. With interchange the same order meets no
+interchange (all nodes are adjacent): 0..5. DSATUR starts at the first node of largest degree, 0, then
+each time the uncoloured node of largest saturation, then degree, the first in node order on ties: 1,
+2, 3, 4, 5, each with a new colour: 0..5. equitable_color(G, 6) starts from colour i % 6 for node i,
+already proper, and changes nothing: 0..5; with 8 colours it pads two isolated nodes and starts from
+i % 8: 0..5 again. The five colourings, flat: 0..5 five times."""
+value = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]
+[[case.plant]]
+why = "two adjacent nodes given one colour"
+at = 1
+value = 0
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "st_counterexample"
+derivation = """Read as undirected the graph is K5, which is not planar, while K5 less any edge is planar.
+So the only non-planar subgraph left after removing edges while the rest stays non-planar is K5 itself:
+its ten edges, sorted."""
+value = [0, 1, 0, 2, 0, 3, 0, 4, 1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4]
+[[case.plant]]
+why = "one edge dropped (K5 less an edge is planar)"
+value = [0, 1, 0, 2, 0, 3, 0, 4, 1, 2, 1, 3, 1, 4, 2, 3, 2, 4]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "st_counterexample"
+derivation = """A path is planar: no Kuratowski subgraph, -1."""
+value = -1
+[[case.plant]]
+why = "the whole graph returned"
+value = [0, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "st_embedding"
+derivation = """One edge 0-1 read as undirected: planar; each node has one neighbour, so the rotation is
+forced: node 0: 1 neighbour, 1; node 1: 1 neighbour, 0."""
+value = [1, 1, 1, 0]
+[[case.plant]]
+why = "not planar reported"
+value = -1
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "st_embedding"
+derivation = """K6 contains K5 and is not planar: -1."""
+value = -1
+[[case.plant]]
+why = "an embedding reported for a non-planar graph (node 0 first)"
+value = [5, 1, 2, 3, 4, 5]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "st_fill"
+derivation = """Two triangles and an isolated node: chordal (no cycle longer than three), so no fill edge is
+added: 0. NetworkX's complete_to_chordal_graph returns the elimination numbers alpha as 0 for every node
+when the graph is already chordal (its published code returns before numbering): seven 0s."""
+value = [0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "one fill edge counted"
+at = 0
+value = 1
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "st_fill"
+derivation = """A path (a tree) is chordal: no fill edge, and alpha 0 for every node: eleven 0s."""
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "elimination numbers given although no fill is needed (node 9 numbered 10)"
+at = 10
+value = 10
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "st_hampath"
+derivation = """The single arc 0 -> 1: the only path through both nodes is 0, 1."""
+value = [0, 1]
+[[case.plant]]
+why = "the arc walked backwards"
+value = [1, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "st_junction"
+derivation = """K6 is chordal with one maximal clique, so the junction tree is that clique alone: one node
+(0 for a clique, then members 0..5) and no edge."""
+value = [[0, 0, 1, 2, 3, 4, 5]]
+[[case.plant]]
+why = "the clique split into two overlapping cliques"
+value = [[0, 0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "st_kfactor_edges"
+derivation = """One edge 0-1. A 1-factor (perfect matching) is that edge: count 1, then 0 1. A 2-factor needs
+every node of degree 2, impossible with degree 1: -1."""
+value = [1, 0, 1, -1]
+[[case.plant]]
+why = "the edge offered as a 2-factor too"
+value = [1, 0, 1, 1, 0, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "st_kfactor_edges"
+derivation = """Node 6 has degree 0, so no spanning subgraph gives it degree 1 or 2: -1 and -1. (The
+triangles alone would be a 2-factor of the six other nodes.)"""
+value = [-1, -1]
+[[case.plant]]
+why = "the two triangles offered as a 2-factor, the isolated node ignored"
+value = [-1, 6, 0, 1, 0, 2, 1, 2, 3, 4, 3, 5, 4, 5]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "st_kfactor_edges"
+derivation = """A 1-factor would match each leaf to the centre, but the centre can take one: none, -1. A
+2-factor needs each leaf of degree 2: none, -1."""
+value = [-1, -1]
+[[case.plant]]
+why = "a maximum matching offered as a 1-factor"
+value = [1, 0, 1, -1]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "st_tsp"
+derivation = """traveling_salesman_problem builds the complete graph GG of path distances |i - j| (nodes
+0..9 in order) and, by default, runs Christofides on it. The minimum spanning tree is the path (the only
+edges of length 1); its odd nodes are 0 and 9, matched by the edge 0-9. The multigraph, edges added
+tree first, has at node 0 the edges to 1 then to 9. NetworkX's Eulerian circuit (Hierholzer's stack,
+as published) starts at the first node, 0, walks 0 1 2 ... 9 0 and emits the edges in reverse:
+0-9, 9-8, ..., 1-0; shortcutting keeps 0 9 8 7 6 5 4 3 2 1 0. Each step is replaced by the shortest
+path in the graph: 0 1 ... 9 (for 0-9), then 8, 7, ..., 1, 0: 19 nodes.
+With method greedy_tsp: from node 0 always the nearest unvisited node: 0 1 2 ... 9, back to 0; as a
+walk 0 1 ... 9 8 ... 1 0, again 19 nodes.
+With cycle False: from the Christofides tour the longest step, 0-9 (length 9), is removed, leaving
+9 8 7 ... 1 0, which is a walk of 10 nodes as it stands."""
+value = [19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+         19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+         10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+[[case.plant]]
+why = "the open walk started at node 0 (the removed step's other end)"
+value = [19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+         19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+         10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "st_tsp"
+derivation = """The graph is disconnected: no walk visits every node, -1."""
+value = -1
+[[case.plant]]
+why = "a tour of one component"
+value = [4, 0, 1, 2, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "st_mwm_pairs"
+derivation = """One edge 0-1 (read as undirected), so every optimal matching, with or without maximum
+cardinality and for the minimum weight too, is that edge. Its orientation follows NetworkX's
+published max_weight_matching (Edmonds' blossom algorithm after Van Rantwijk): both free nodes are
+labelled and queued 0, 1; the queue is popped from the end, so node 1 is scanned first; the edge to
+0 has zero slack and 0 is also free, so the path 1-0 is augmented with mate[1] = 0 set before mate[0] = 1,
+and the dictionary is turned into pairs in its order, keeping (1, 0). min_weight_matching runs the same
+algorithm on weights 2 - w (here 1) with maximum cardinality: again (1, 0). Each list: its length 1,
+then 1 0."""
+value = [1, 1, 0, 1, 1, 0, 1, 1, 0]
+[[case.plant]]
+why = "the pair oriented from the smaller node"
+value = [1, 0, 1, 1, 0, 1, 1, 0, 1]

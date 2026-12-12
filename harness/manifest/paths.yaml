@@ -615,6 +615,8 @@ paths_k_shortest_unweighted:
         at most 10 nodes; larger ones have too many simple paths.
     networkx:
       call: "lengths of the first 10 paths of nx.shortest_simple_paths(H, 0, n - 1), H the simple graph"
+    pyigraph:
+      call: "the lengths of g.get_k_shortest_paths(0, n - 1, k = 10) on the simple graph, one per edge; [0] on a single node"
 
 paths_k_shortest_weighted:
   params: {fn: paths_k_shortest, lengths: weights, k: 10}
@@ -643,3 +645,5 @@ paths_k_shortest_weighted:
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
+    pyigraph:
+      call: "the lengths of g.get_k_shortest_paths(0, n - 1, k = 10, weights = len) on the simple graph keeping the lightest parallel edge"

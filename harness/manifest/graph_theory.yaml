@@ -97,6 +97,8 @@ gt_threshold_valid:
   oracles:
     definition:
       call: "1 for a threshold graph (the candidate replays its creation order and compares with the simple graph), -1 otherwise"
+    networkx:
+      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, -1 otherwise or if it returns None"
 
 gt_fas_size:
   params: {fn: gt_fas_size}
@@ -130,6 +132,10 @@ gt_fas_valid:
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+    pyigraph:
+      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of the candidate, checked on igraph's set"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: as for the definition oracle
 
 gt_fas_eades_valid:
   params: {fn: gt_fas_eades_valid}
@@ -138,6 +144,8 @@ gt_fas_eades_valid:
   oracles:
     definition:
       call: "1 when removing the Eades-Lin-Smyth set leaves no cycle (Kahn's algorithm; union-find when undirected)"
+    pyigraph:
+      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of the candidate, checked on igraph's set"
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
@@ -146,6 +154,14 @@ gt_fas_eades_bound:
   oracles:
     definition:
       call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993); the runner checks it on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
+      note: >-
+        The bound is stated for connected digraphs. On the edgeless digraph
+        (empty: five nodes, no arc) m / 2 - n / 6 = -5/6, below every set's
+        size, so the literal inequality fails while nothing needs removing;
+        the 1 there stands for the empty set, which the check accepts (the
+        igraph side, checked literally first, reported 0 there).
+    pyigraph:
+      call: "1 when g.feedback_arc_set(method = 'eades') on the simple digraph keeping one arc of each antiparallel pair (the one from the smaller node) has at most m / 2 - n / 6 arcs or none: the bound checked on igraph's set"
 
 gt_fvs_size:
   params: {fn: gt_fvs_size}
@@ -162,6 +178,10 @@ gt_fvs_size:
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the candidate's exact search is limited to 22 nodes
+    pyigraph:
+      call: "len(g.feedback_vertex_set()) (exact)"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: as for the definition oracle
 
 gt_fvs_valid:
   params: {fn: gt_fvs_valid}
@@ -178,6 +198,10 @@ gt_fvs_valid:
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the candidate's exact search is limited to 22 nodes
+    pyigraph:
+      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of the candidate, checked on igraph's set"
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: as for the definition oracle
 
 gt_match_greedy:
   params: {fn: gt_match_greedy}
@@ -188,6 +212,8 @@ gt_match_greedy:
     definition:
       call: "edges by decreasing weight (ties by input position), each kept when both ends are free; loops and weights of zero or less skipped; the matched input positions"
       note: no tool defines the tie rule, so the stated rule is the definition
+    jgrapht:
+      call: "JGraphT 1.5.2: new GreedyWeightedMatching<>(g, false).getMatching() on a pseudograph of the non-loop edges of positive weight, each edge mapped back to its input position (oracles/system/jgrapht/Oracle.java)"
 
 gt_match_path_growing:
   params: {fn: gt_match_path_growing}
@@ -197,7 +223,12 @@ gt_match_path_growing:
   oracles:
     definition:
       call: "path growing from the lowest-numbered unused node taking the heaviest free edge (ties by input position), edges alternating between two matchings, the heavier kept (Drake and Hougardy)"
-      note: no tool implements the algorithm, so the stated procedure is the definition
+      note: >-
+        JGraphT's PathGrowingWeightedMatching (no heuristics) implements the
+        algorithm but grows its paths from other nodes and keeps the other
+        matching when the two weigh the same: run on the fixtures it differs
+        on 19 of 28, distinct weights included, so the procedure does not fix
+        one result and the stated procedure is the definition.
 
 gt_match_valid:
   params: {fn: gt_match_valid}
@@ -206,6 +237,8 @@ gt_match_valid:
   oracles:
     definition:
       call: "[greedy matching valid, greedy maximal among positive-weight edges, path-growing matching valid] = [1, 1, 1]"
+    jgrapht:
+      call: "JGraphT 1.5.2: [GreedyWeightedMatching shares no endpoint, it leaves no positive-weight non-loop edge with both ends free, PathGrowingWeightedMatching (no heuristics) shares no endpoint] (oracles/system/jgrapht/Oracle.java)"
 
 gt_match_half_bound:
   params: {fn: gt_match_half_bound}
@@ -215,6 +248,8 @@ gt_match_half_bound:
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
+    jgrapht:
+      call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
 gt_match_upper_bound:
   params: {fn: gt_match_upper_bound}
@@ -224,6 +259,8 @@ gt_match_upper_bound:
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph, once per method: no matching is heavier than the maximum"
+    jgrapht:
+      call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
 gt_diversity:
   params: {fn: gt_diversity}
@@ -285,6 +322,8 @@ gt_voronoi_cells:
     definition:
       call: "index in [0, n // 2] of the center with the smallest (distance, index); -1 if unreachable"
       note: networkx.voronoi_cells assigns equally near nodes by queue order, so ties follow this stated rule
+    networkx:
+      call: "networkx.voronoi_cells(G, [0, n // 2], weight) (each node's cell checked to hold a nearest center), with equally near centers resolved by the smallest (distance, index) from single_source_dijkstra_path_length"
 
 gt_tsp_exact_length:
   params: {fn: gt_tsp_exact_length}
@@ -301,6 +340,10 @@ gt_tsp_exact_length:
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
+    jgrapht:
+      call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_reason: run up to 18 nodes, as for the definition oracle
 
 gt_tsp_exact_valid:
   params: {fn: gt_tsp_exact_valid}
@@ -317,6 +360,10 @@ gt_tsp_exact_valid:
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
+    jgrapht:
+      call: "JGraphT 1.5.2: 1 when the HeldKarpTSP tour of the same closure visits every node once from node 0 back to node 0 and its weight is the sum of its closure distances; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_reason: run up to 18 nodes, as for the definition oracle
 
 gt_tsp_nn_tour:
   params: {fn: gt_tsp_nn_tour}
@@ -332,6 +379,9 @@ gt_tsp_nn_tour:
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)).
+    definition:
+      call: "NetworkX's greedy_tsp restated on the Floyd-Warshall closure of the simple weighted graph: from node 0 the nearest unvisited node next, equally near nodes to the smallest id; its length, then the tour; [-1] if disconnected or under three nodes (graph_theory_definition_oracle.py, NetworkX not called)"
+      note: JGraphT's NearestNeighborHeuristicTSP breaks equal distances differently (it agrees where the closure distances from each node are distinct, as on real_weights_und), so it is not a source for this tie rule
 
 gt_tsp_christofides_tour:
   params: {fn: gt_tsp_christofides_tour}
@@ -372,6 +422,10 @@ gt_tsp_heuristics_bound:
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
+    jgrapht:
+      call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_reason: run up to 18 nodes, as for the definition oracle
 
 gt_tsp_christofides_ratio:
   params: {fn: gt_tsp_christofides_ratio}
@@ -389,6 +443,10 @@ gt_tsp_christofides_ratio:
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
       undefined_reason: the candidate's exact search is limited to 18 nodes
+    jgrapht:
+      call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_reason: run up to 18 nodes, as for the definition oracle
 
 gt_plfit_alpha:
   params: {fn: gt_plfit_alpha, xmin: 2.0}
@@ -418,6 +476,8 @@ gt_plfit_loglik:
   oracles:
     definition:
       call: "the discrete power-law log-likelihood of the tail at the maximizing exponent"
+    powerlaw:
+      call: "sum of F.power_law.loglikelihoods(F.power_law.data) for F = powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False)"
 
 gt_plfit_loglik_small:
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}
