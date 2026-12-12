@@ -1,0 +1,58 @@
+name: checks
+
+# The checks and planted faults of the reference apparatus that need no tool installed: every test
+# under scripts/tests (the compare rules, the audit of reference outputs no script writes, the guard
+# on sized packs, the sized hold, the manifest checker, the packs, the artifact rule, agreement and
+# corroboration), the catalogue's tests, schema and generated views, the self-test of the sized
+# summaries, and the tags of every small fixture recomputed from its edges. A planted fault proves
+# an alarm only where it runs: scripts/tests/test_ci_coverage.py fails when a test file exists that
+# no workflow runs.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/**"
+      - "harness/*.py"
+      - "harness/*.R"
+      - "harness/manifest/**"
+      - "harness/sizes/**"
+      - "harness/fixtures/**/meta.json"
+      - "harness/golden_orphans.tsv"
+      - "runner/**"
+      - "agreement/**"
+      - "answers/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r packs/requirements.txt -r runner/requirements.txt
+      - name: Tests and planted faults of scripts/
+        run: python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
+        shell: bash -eo pipefail {0}
+      - name: Catalogue tests (readers, schema, tags, graph, boundary)
+        working-directory: harness
+        run: python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40
+        shell: bash -eo pipefail {0}
+      - name: Catalogue schema
+        working-directory: harness
+        run: python sizes/catalogue/schema.py
+      - name: Generated views follow from the catalogue entries
+        working-directory: harness
+        run: python sizes/catalogue/views.py --check
+      - name: Self-test of the sized summaries
+        working-directory: harness
+        run: python sizes/selftest.py
