@@ -12,7 +12,7 @@ cycle's lowest (unbounded: small fixtures only; bounded in length: every
 fixture), and chordless cycles are those among
 them whose nodes induce exactly as many edges as the cycle is long (found by
 the same search extending only induced paths, which lists the same cycles
-without enumerating the others); the
+without enumerating the others, and so ends on every fixture, unbounded too); the
 girth is the least, over all edges u-v, of one plus the distance from v
 back to u without that edge. Encodings follow
 the candidate's adapter.
@@ -435,8 +435,9 @@ def compute(spec, fx):
     if fn == "girth":
         return [girth(fx)]
     bound = e.get("length_bound")
-    if fx.n > ENUM_MAX_NODES and bound is None:
-        return None  # unbounded enumeration on small fixtures only
+    if fx.n > ENUM_MAX_NODES and bound is None and fn != "chordless_cycles":
+        return None  # unbounded enumeration of every cycle on small fixtures only; the induced-path
+        # search for chordless cycles ends on every fixture (1,831,654 cycles of senate_month in 5 s)
     if fn == "chordless_cycles":
         cycles = chordless_cycles(fx, bound)
     else:

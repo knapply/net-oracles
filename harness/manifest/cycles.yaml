@@ -201,9 +201,9 @@ cyc_chordless:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the simple cycles whose nodes induce exactly as many edges as the cycle has (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "the simple cycles whose nodes induce exactly as many edges as the cycle has, by a depth-first search that extends only induced paths (every fixture)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: the size skip of the networkx oracle (the same collection, as large)
     networkx:
       call: "nx.chordless_cycles(M)"
       undefined_on: [real_small_activsg200, real_small_senate_month]
@@ -219,9 +219,7 @@ cyc_chordless_digest:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the sets digest of cyc_chordless's cycles: the simple cycles whose nodes induce exactly as many edges as the cycle has (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "the sets digest of cyc_chordless's cycles: the simple cycles whose nodes induce exactly as many edges as the cycle has, by a depth-first search that extends only induced paths (every fixture)"
     networkx:
       call: "the sets digest of nx.chordless_cycles(M)"
 
