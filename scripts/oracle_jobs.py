@@ -48,7 +48,9 @@ interpreter only), `env NAME` (an isolated environment), `system`, or `r`.
 `python3 run_oracles.py` would do for those scripts. A script whose interpreter, environment
 or tool is missing is `skipped`: it writes nothing, so its committed outputs would pass as
 unchanged. On a machine that may lack tools that is reported; with `--no-skips` (the hosted
-jobs, which install what the group needs) a skipped script fails the group like a failed one. `compare` reads
+jobs, which install what the group needs) a skipped script fails the group like a failed one,
+and so does a unit that refuses an input the manifest does not declare undefined for its tool
+(harness/unit.py; the scripts run with NETORACLES_UNDECLARED=fail). `compare` reads
 `git status` after a run and classifies every changed reference output
 against the committed file: `identical` (byte for byte), `within tolerance`
 (every number within the manifest tolerance of its entry, the oracle's own
@@ -509,6 +511,8 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
         print(f"unknown group {group!r}; groups: {', '.join(groups())}", file=sys.stderr)
         return 2
     scripts = sorted(scripts, key=lambda s: -s.stat().st_size)
+    if no_skips:
+        os.environ["NETORACLES_UNDECLARED"] = "fail"     # read by harness/unit.py in every script
     import time
     started = time.time() - 1
     results = []

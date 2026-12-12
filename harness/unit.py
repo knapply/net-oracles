@@ -15,7 +15,13 @@ the manifest files it reads and defines the value of one (entry, fixture):
         sys.exit(unit.main(__name__))
 
 `cell` may raise unit.Refused(reason) for an input the tool rejects: nothing is
-written and the refusal is reported. Any other exception is an error and ends
+written and the refusal is reported, as `declared` where the manifest says the
+tool has no answer on that input (undefined_on, undefined_when, only_on) and as
+`undeclared` otherwise. An undeclared refusal is either a fact about the tool
+that the manifest does not record yet or an error of the script that looks like
+one (a wrong parameter name, a changed signature); with NETORACLES_UNDECLARED=fail
+in the environment (the hosted oracle jobs: scripts/oracle_jobs.py run --no-skips)
+it fails the run after every cell was tried. Any other exception is an error and ends
 the run. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
 unit names one, is a hard limit on the whole loop.
 
@@ -138,6 +144,12 @@ def emit(mod) -> int:
         print(f"  refused ({how}): {variant} on {name}: {why}")
     if hasattr(mod, "finish"):
         mod.finish()
+    undeclared = sum(1 for r in refused if r[2] == "undeclared")
+    if undeclared and os.environ.get("NETORACLES_UNDECLARED") == "fail":
+        print(f"{oracle}: {undeclared} refusal(s) the manifest does not declare (undefined_on, undefined_when "
+              "or only_on of the tool's block): declare each with its reason, or fix the script",
+              file=sys.stderr)
+        return 1
     return 0
 
 

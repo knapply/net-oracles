@@ -4,6 +4,7 @@ pass as reproduced. The hosted jobs install what a group needs and run with --no
 skipped script fails the group; an R script without its package exits with status 3 (skipped), not 0
 (ran)."""
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -38,6 +39,7 @@ class Skips(unittest.TestCase):
                     rc = oracle_jobs.cmd_run("plant", True, 1, None, None, no_skips)
             finally:
                 oracle_jobs.groups = saved
+                self.undeclared = os.environ.pop("NETORACLES_UNDECLARED", None)
         return rc, out.getvalue(), err.getvalue()
 
     def test_a_skipped_script_fails_a_hosted_group(self):
@@ -45,11 +47,13 @@ class Skips(unittest.TestCase):
         self.assertIn("plant_oracle.py: skipped", out)
         self.assertEqual(rc, 1)
         self.assertIn("1 script(s) did not run (--no-skips): plant_oracle.py", err)
+        self.assertEqual(self.undeclared, "fail")      # the scripts are told to fail on an undeclared refusal
 
     def test_a_skipped_script_is_reported_elsewhere(self):
         rc, out, _ = self.run_group(False)
         self.assertIn("plant_oracle.py: skipped", out)
         self.assertEqual(rc, 0)
+        self.assertIsNone(self.undeclared)
 
     def test_the_hosted_jobs_run_with_no_skips(self):
         wf = (ROOT / ".github" / "workflows" / "oracles.yml").read_text()

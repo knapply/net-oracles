@@ -128,6 +128,52 @@ class Units(unittest.TestCase):
             self.assertEqual([(r["fixture"], r["entry"]) for r in rep["refused"]], [("empty", "nxs_euler_circuit")])
             self.assertIn("refused", rep["refused"][0]["reason"])
 
+    def loop_of_refusals(self, undeclared, strict):
+        """The shared loop over a unit that refuses: every cell the manifest declares undefined for
+        networkx, and (the plant) one that it does not declare."""
+        import contextlib
+        import io
+        import types
+        u = _unit()
+        seen = []
+
+        def cell(variant, spec, fx):
+            if u.declared_undefined(spec["oracles"]["networkx"], fx):
+                raise u.Refused("no answer here, as declared")
+            if undeclared and not seen:
+                seen.append((variant, fx.name))
+                raise u.Refused("KeyError: 'a_parameter_the_script_misspelt'")
+            return None
+        mod = types.SimpleNamespace(ORACLE="networkx", AREA="paths", cell=cell, version=lambda: "plant 0")
+        keep_dir, keep_env = u.common.GOLDEN, os.environ.pop("NETORACLES_UNDECLARED", None)
+        if strict:
+            os.environ["NETORACLES_UNDECLARED"] = "fail"
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                u.common.GOLDEN = __import__("pathlib").Path(d)
+                rc = u.emit(mod)
+        finally:
+            u.common.GOLDEN = keep_dir
+            os.environ.pop("NETORACLES_UNDECLARED", None)
+            if keep_env is not None:
+                os.environ["NETORACLES_UNDECLARED"] = keep_env
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_an_undeclared_refusal_fails_a_hosted_run(self):
+        """A script error that looks like a refusal (the manifest declares nothing there) fails the
+        run where every refusal must be declared; refusals the manifest declares never do."""
+        rc, out, err = self.loop_of_refusals(undeclared=True, strict=True)
+        self.assertEqual(rc, 1)
+        self.assertIn("refused (undeclared)", out)
+        self.assertIn("1 refusal(s) the manifest does not declare", err)
+        rc, out, err = self.loop_of_refusals(undeclared=False, strict=True)
+        self.assertEqual((rc, err), (0, ""))
+        self.assertNotIn("refused (undeclared)", out)
+        rc, out, err = self.loop_of_refusals(undeclared=True, strict=False)
+        self.assertEqual(rc, 0)
+        self.assertIn("refused (undeclared)", out)
+
     def test_a_candidate_that_answers_values_is_a_reference_source(self):
         """The example candidate answers flat values only; emit writes them with the one codec, and
         its degree vector is NetworkX's committed golden."""
