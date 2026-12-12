@@ -29,14 +29,19 @@ value the triage found at fault (or out of step by a convention), or `*`
 for every side (an input outside the measure's domain, where no side is
 right), its `class`, the group of the triage page (fuzz.md) and,
 optionally, `against`: the oracles it is known to disagree with (default
-any), and `when`: graph tags of which the graph must carry at least one
-(default any graph). Classes: `oracle_bug` (a tool, or the oracle script
+any), `when`: graph tags of which the graph must carry at least one
+(default any graph), and `within`: {rel, abs}, the size of the
+disagreement the key explains (default any size): a key bound by `within`
+explains the pair only where the two sides differ by at most abs + rel *
+max(|a|, |b|) element by element, so a disagreement that grows past the
+size recorded is no longer known. Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
 (the comparison itself: a tolerance, an undefined value one side does not
 declare, an input the two scripts build differently). A disagreement is
 `known` when one of its sides is the `tool` of a known key of the entry
-whose `against` admits the other side and whose `when` the graph meets; it
+whose `against` admits the other side, whose `when` the graph meets and
+whose `within` the two values meet; it
 is `changed` when every such key is contradicted on that graph: the key
 blames a tool other than the definition oracle, and the definition oracle
 answered there and agrees with the blamed tool. Anything else is
@@ -98,6 +103,10 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
             if not isinstance(r.get("when", []), list):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `when` is not a list")
+            w = r.get("within")
+            if w is not None and not (isinstance(w, dict) and set(w) <= {"rel", "abs"} and w
+                                      and all(isinstance(x, (int, float)) and x >= 0 for x in w.values())):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` is not {{rel, abs}}")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -181,7 +190,10 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
                        "status": "-", "class": "-", "group": "-"}
                 if oc == "differs":
-                    status, recs = resolve(known, entry, a, b, outcomes, st, tags)
+                    oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
+                    size = within_fn(st[a], st[b], spec.get("compare", "values"),
+                                     bool(oa.get("partial")), bool(ob.get("partial")))
+                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
@@ -204,13 +216,27 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
 
 
-def resolve(known, entry, a, b, outcomes, st, tags=frozenset()) -> tuple[str, list[dict]]:
-    """(status, the known keys that explain the pair) for a disagreement."""
+def within_fn(va, vb, mode, pa=False, pb=False):
+    """fits(key): whether the two values differ by no more than the key's `within`."""
+    def fits(r: dict) -> bool:
+        w = r.get("within")
+        if w is None:
+            return True
+        return compare(va, vb, mode, float(w.get("rel", 0)), float(w.get("abs", 0)), pa, pb)[0]
+    return fits
+
+
+def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tuple[str, list[dict]]:
+    """(status, the known keys that explain the pair) for a disagreement. `fits(key)` says
+    whether the pair's values lie within the key's `within` (a key with `within` explains
+    nothing when it is not given)."""
     recs = []
     for side, other in ((a, b), (b, a), (ANY, None)):
         for r in known.get((entry, side), []):
             against = r.get("against")
             if r in recs or "when" in r and not set(r["when"]) & set(tags):
+                continue
+            if "within" in r and not (fits is not None and fits(r)):
                 continue
             if against is None or other in against:
                 recs.append(r)
