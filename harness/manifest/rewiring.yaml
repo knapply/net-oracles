@@ -46,6 +46,13 @@ swap_directed:
       call: "the contract: in- and out-degrees kept, simple, as many arcs"
     networkx:
       call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result"
+      differs_on: [real_small_bea_use71, real_small_borders_africa]
+      reason: >-
+        A budgeted random search: NetworkX gives up after 500 tries without 5 valid swaps
+        (NetworkXAlgorithmError; the oracle writes -1) where the definition finds that a swap
+        exists. Measured: on bea_use71 (3,817 of the 4,970 possible arcs) under every seed 0 to
+        7, on borders_africa under seed 7 and 2 of the 7 others; whether the budget suffices is
+        a property of the draw, not of the network.
 
 reference_random:
   params: {fn: swap_contract, procedure: random}
@@ -141,9 +148,14 @@ rich_club_normalized:
         differs from the candidate's by sampling error (up to 0.4 on the coefficient at one degree)
       call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7); -1 where it raises"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
-        real_weights_und, southern_women, star8, twomode_random, twomode_weighted, uniform_weights,
-        weighted_und]
-      undefined_reason: as for small_world_sigma (the normalization averages 200 rewired graphs)
+        real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,
+        twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        as for small_world_sigma (the normalization averages 200 rewired graphs). senate_month
+        has 2,791 of the 2,856 possible ties between its 102 and 28 nodes, so few
+        degree-preserving swaps exist: NetworkX's double_edge_swap does not reach its Q m =
+        55,820 swaps within its 558,200 tries and raises (measured), while python-igraph's
+        rewiring leaves the network nearly as it is (ratios 1 within 3e-15).
     pyigraph:
       call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py); -1 where a mean is 0"
       size_limit: {nodes: 500}

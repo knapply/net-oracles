@@ -390,6 +390,7 @@ cx_cfb_raw:
         or forms a random walk without steps.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
+      tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
