@@ -39,7 +39,7 @@
 if (!requireNamespace("tsna", quietly = TRUE) ||
     !requireNamespace("networkDynamic", quietly = TRUE)) {
   cat("tsna is not installed; no tsna golden files written (temporal).\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 suppressPackageStartupMessages({
   library(network)

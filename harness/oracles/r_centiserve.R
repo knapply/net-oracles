@@ -5,7 +5,7 @@
 #
 #   Rscript oracles/r_centiserve.R
 #
-# Requires centiserve, igraph, and yaml; exits quietly without centiserve.
+# Requires centiserve, igraph, and yaml; exits with status 3 without centiserve.
 # Fixtures are passed as igraph graphs with parallel edges and loops kept;
 # the manifest records where centiserve reads them differently.
 
@@ -24,7 +24,7 @@ if (!requireNamespace("expm", quietly = TRUE)) {
 
 if (!requireNamespace("centiserve", quietly = TRUE)) {
   cat("centiserve is not installed; no centiserve golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # communibet() checks for expm with requireNamespace("expm", quietly = TRUE,

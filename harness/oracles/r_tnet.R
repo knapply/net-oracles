@@ -11,11 +11,11 @@
 # and repeated pairs, and wants undirected ties listed in both directions,
 # so loops are dropped and parallel edges summed into one tie; the
 # manifest records where that changes the answer. Requires tnet and yaml;
-# exits quietly without tnet.
+# exits with status 3 without tnet.
 
 if (!requireNamespace("tnet", quietly = TRUE)) {
   cat("tnet is not installed; no tnet golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

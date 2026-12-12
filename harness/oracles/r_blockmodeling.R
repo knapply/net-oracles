@@ -11,11 +11,11 @@
 #
 # The matrix has parallel edges collapsed (or weights summed for weighted
 # measures) and an empty diagonal unless the measure keeps loops. Requires
-# blockmodeling and yaml; exits quietly without blockmodeling.
+# blockmodeling and yaml; exits with status 3 without blockmodeling.
 
 if (!requireNamespace("blockmodeling", quietly = TRUE)) {
   cat("blockmodeling is not installed; no blockmodeling golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

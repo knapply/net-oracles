@@ -8,7 +8,7 @@
 #
 #   Rscript oracles/r_latentnet.R
 #
-# Requires latentnet, network, and yaml; exits quietly without latentnet. The
+# Requires latentnet, network, and yaml; exits with status 3 without latentnet. The
 # model object comes from a minimal fit (latentnet builds it with ergmm()); the
 # fit's own estimates are replaced by the intercept and positions of
 # derived/models.py before the log-likelihood (ergmm.lpY) and its
@@ -17,7 +17,7 @@
 
 if (!requireNamespace("latentnet", quietly = TRUE)) {
   cat("latentnet is not installed; no latentnet golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 suppressPackageStartupMessages({
   library(network)

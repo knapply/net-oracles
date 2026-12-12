@@ -11,11 +11,11 @@
 #
 # Each fit has a time limit of 300 seconds; glm inside netlogit keeps its
 # default of at most 25 iterations (under the cap of 30). Requires sna,
-# yaml; exits quietly without sna.
+# yaml; exits with status 3 without sna.
 
 if (!requireNamespace("sna", quietly = TRUE)) {
   cat("sna is not installed; no sna golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

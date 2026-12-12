@@ -8,13 +8,13 @@
 # Function names changed across manynet versions (node_effsize ->
 # node_by_effsize, ...), so each measure takes the first name the
 # installed manynet (or migraph) exports. Requires manynet (or migraph),
-# igraph, and yaml; exits quietly without either.
+# igraph, and yaml; exits with status 3 without either.
 
 pkg <- if (requireNamespace("manynet", quietly = TRUE)) "manynet" else
   if (requireNamespace("migraph", quietly = TRUE)) "migraph" else NULL
 if (is.null(pkg)) {
   cat("manynet is not installed; no manynet golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

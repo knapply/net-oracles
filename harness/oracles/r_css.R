@@ -7,11 +7,11 @@
 #   Rscript oracles/r_css.R
 #
 # Each call has a time limit of 300 seconds and iterative methods at most
-# 30 iterations. Requires sna, yaml; exits quietly without sna.
+# 30 iterations. Requires sna, yaml; exits with status 3 without sna.
 
 if (!requireNamespace("sna", quietly = TRUE)) {
   cat("sna is not installed; no sna golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

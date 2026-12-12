@@ -187,7 +187,7 @@ jobs:
           all=--all
           if [ "$MODE" = update ] && [ "${{ github.event.inputs.all }}" != "true" ]; then all=; fi
           mkdir -p out
-          python scripts/oracle_jobs.py run "$GROUP" $all --jobs 4 --report "report-$GROUP.json" --written "out/written-$GROUP.txt"
+          python scripts/oracle_jobs.py run "$GROUP" $all --jobs 4 --report "report-$GROUP.json" --written "out/written-$GROUP.txt" --no-skips
 
       - name: Compare with the committed outputs
         id: compare

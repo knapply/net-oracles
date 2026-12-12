@@ -6,7 +6,7 @@
 #   Rscript oracles/r_signed.R
 #
 # signnet is not in the runner image: it is installed for this run into a
-# private library; without it the script exits quietly. The graph handed to
+# private library; without it the script exits with status 3. The graph handed to
 # signnet is the signed simple graph of manifest/signed.yaml
 # (pair sign = sign of the summed edge signs, loops dropped), with the
 # signs in E(g)$sign. Each call has a time limit of 300 seconds.
@@ -22,7 +22,7 @@ if (!requireNamespace("signnet", quietly = TRUE)) {
 }
 if (!requireNamespace("signnet", quietly = TRUE)) {
   cat("signnet is not installed; no signnet golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

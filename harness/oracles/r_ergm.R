@@ -18,7 +18,7 @@
 
 if (!requireNamespace("ergm", quietly = TRUE)) {
   cat("ergm is not installed; no ergm golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 suppressPackageStartupMessages({
   library(network)

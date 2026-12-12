@@ -8,7 +8,7 @@
 #   Rscript oracles/r_backbone.R
 #
 # backbone may be missing from the runner image: it is installed for this
-# run into a private library; without it the script exits quietly. Each
+# run into a private library; without it the script exits with status 3. Each
 # call has a time limit of 300 seconds.
 
 if (!requireNamespace("backbone", quietly = TRUE)) {
@@ -22,7 +22,7 @@ if (!requireNamespace("backbone", quietly = TRUE)) {
 }
 if (!requireNamespace("backbone", quietly = TRUE)) {
   cat("backbone is not installed; no backbone golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay
