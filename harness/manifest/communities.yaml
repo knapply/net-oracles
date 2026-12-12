@@ -364,6 +364,20 @@ infomap_codelength:
   oracles:
     definition:
       call: "map equation of the candidate's Infomap partition (10 trials, seed 1); -1 for an undirected network without edges, which has no random walk"
+    infomap:
+      call: "Infomap's codelength for its own best two-level partition (10 trials, seed 1): undirected flow as infomap_native (no teleportation, self-links left out); directed with teleportation 0.15 to nodes, recorded, self-links kept; -1 for an undirected network without edges"
+      differs_on: [gnp_dir_sparse, gnp_und_sparse, real_weights_und, uniform_weights, weighted_und, multi_loops_und]
+      reason: >-
+        The value is the codelength of the partition a heuristic search ends
+        at, so it is unique only where both searches reach the same partition
+        length: on the first five fixtures the candidate's partition is the
+        shorter (4.9379 against 4.9396 bits, 4.8792 against 4.8987, 5.1804
+        against 5.1862, 5.0640 against 5.0668, 5.4633 against 5.4758; the
+        definition scores the candidate's partition exactly, and
+        infomap_native and infomap_partition check that it is never longer).
+        On multi_loops_und the flows differ: Infomap counts an undirected
+        self-link once in its node's flow, the candidate's map equation counts
+        a loop twice (its degree), as noted for map_equation.
 
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation) that the

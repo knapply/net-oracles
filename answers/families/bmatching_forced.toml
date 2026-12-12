@@ -1,0 +1,52 @@
+# Known answers: the b-matching validity checks on graphs whose b-matchings are forced. Format: answers/README.md.
+
+[family]
+id = "bmatching_forced"
+title = "b-matching validity on graphs with forced matchings"
+area = "bmatching"
+measure = "bmatching_valid (bmatching.yaml)"
+covers = ["no edges", "one edge", "capacities above one"]
+source = """Schrijver (2003), Combinatorial Optimization: Polyhedra and Efficiency, Part III (b-matchings: a multiset of edges using node v
+at most b(v) times). No published example covers these graphs; the checks are read off them."""
+method = """On a graph with no edges the only b-matching is empty; with one edge whose ends both have capacity at least
+one, the largest and the greedy b-matchings both take it. The checks then follow by inspection."""
+verified_by = ["worked by hand"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "bmatching_valid"
+derivation = """The check, for each of the exact maximum-cardinality, exact maximum-weight and greedy b-matchings: the
+edge ids are distinct, no self-loop is used, no edge of weight zero or less (when weighted), and no node
+is used more than its capacity b(v) = 1 + v % 3 times. Five nodes and no edges: every b-matching is empty, and the empty set passes every check."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the greedy check failed"
+value = [1, 1, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "bmatching_valid"
+derivation = """The check, for each of the exact maximum-cardinality, exact maximum-weight and greedy b-matchings: the
+edge ids are distinct, no self-loop is used, no edge of weight zero or less (when weighted), and no node
+is used more than its capacity b(v) = 1 + v % 3 times. One node and no edges: every b-matching is empty and passes."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the weight check failed"
+value = [1, 0, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "bmatching_valid"
+derivation = """The check, for each of the exact maximum-cardinality, exact maximum-weight and greedy b-matchings: the
+edge ids are distinct, no self-loop is used, no edge of weight zero or less (when weighted), and no node
+is used more than its capacity b(v) = 1 + v % 3 times. One edge 0 - 1 (direction ignored), capacities b(0) = 1 and
+b(1) = 2: every procedure takes that edge (the largest matching has it, and the greedy one takes it while both
+ends have room); one distinct edge, no loop, each end used once, within capacity. All three pass."""
+value = [1, 1, 1]
+[[case.plant]]
+why = "the cardinality check failed"
+value = [0, 1, 1]

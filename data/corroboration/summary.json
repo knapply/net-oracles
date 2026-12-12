@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 65,
+  "uncorroborated_entries": 55,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4148
+  "uncorroborated_rows": 4098
  },
  "pin": {
-  "uncorroborated_entries": 65,
+  "uncorroborated_entries": 55,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4148
+  "uncorroborated_rows": 4098
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 344,
-  "uncorroborated": 65
+  "partial": 354,
+  "uncorroborated": 55
  },
  "rows": {
-  "corroborated": 24631,
-  "single": 3812,
-  "split": 336,
+  "corroborated": 24681,
+  "single": 3756,
+  "split": 342,
   "unchecked": 4283
  },
  "vectors": {
-  "value": 63086,
-  "uncorroborated": 4265,
+  "value": 63108,
+  "uncorroborated": 4208,
   "uncorroborated_by_oracle": {
-   "definition": 2835,
-   "networkx": 1257,
+   "definition": 2790,
+   "networkx": 1245,
    "ergm": 56,
    "igraph": 45,
    "pyigraph": 37,
@@ -47,8 +47,8 @@
   },
   "approximation": {
    "no-reference": 2,
-   "partial": 12,
-   "uncorroborated": 5
+   "partial": 16,
+   "uncorroborated": 1
   },
   "assortativity": {
    "corroborated": 18,
@@ -72,7 +72,7 @@
   "bmatching": {
    "corroborated": 3,
    "no-reference": 2,
-   "uncorroborated": 1
+   "partial": 1
   },
   "centrality_extra": {
    "corroborated": 34,
@@ -86,8 +86,8 @@
   "communities": {
    "corroborated": 16,
    "no-reference": 5,
-   "partial": 21,
-   "uncorroborated": 9
+   "partial": 22,
+   "uncorroborated": 8
   },
   "community_nx": {
    "corroborated": 10,
@@ -119,7 +119,7 @@
   },
   "cycle_ratio": {
    "corroborated": 6,
-   "uncorroborated": 2
+   "partial": 2
   },
   "cycles": {
    "corroborated": 8,
@@ -172,8 +172,8 @@
   "groups": {
    "corroborated": 18,
    "no-reference": 5,
-   "partial": 10,
-   "uncorroborated": 3
+   "partial": 12,
+   "uncorroborated": 1
   },
   "implicit": {
    "corroborated": 12,
@@ -343,8 +343,8 @@
  "families": [
   {
    "id": "approximation_small_graphs",
-   "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_nx_ramsey, ap_nx_ramsey_valid, ap_densest (approximation.yaml)",
-   "cases": 68,
+   "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_nx_ramsey, ap_nx_ramsey_valid, ap_clique_removal_valid, ap_nx_random_valid, ap_nx_anneal, ap_nx_anneal_valid, ap_densest (approximation.yaml)",
+   "cases": 85,
    "path": "answers/families/approximation_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -353,11 +353,27 @@
     "empty",
     "pair",
     "path10",
+    "single_node",
     "star8",
     "two_triangles_isolate"
    ],
    "verified_by": [
     "worked by hand from the definitions and NetworkX's published procedures, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "bmatching_forced",
+   "measure": "bmatching_valid (bmatching.yaml)",
+   "cases": 3,
+   "path": "answers/families/bmatching_forced.toml",
+   "graphs": [
+    "empty",
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand"
    ],
    "signed_by": []
   },
@@ -390,6 +406,24 @@
    "signed_by": []
   },
   {
+   "id": "core_periphery_minres_small_graphs",
+   "measure": "core_periphery_minres (the least residual), core_periphery_minres_coreness (unit-norm coreness) (groups.yaml)",
+   "cases": 10,
+   "path": "answers/families/core_periphery_minres_small_graphs.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "empty",
+    "pair",
+    "single_node",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "current_flow_subset_small_graphs",
    "measure": "cx_cfb_subset: throughput over ordered pairs s in the even nodes, t in the nodes divisible by 3, s != t, endpoints excluded, divided by (n - 1)(n - 2) (centrality_extra.yaml)",
    "cases": 3,
@@ -401,6 +435,21 @@
    ],
    "verified_by": [
     "worked by hand from the definition"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "cycle_ratio_forced_cycles",
+   "measure": "cr_cycle_valid, cr_cycle_valid_karp (cycle_ratio.yaml)",
+   "cases": 6,
+   "path": "answers/families/cycle_ratio_forced_cycles.toml",
+   "graphs": [
+    "cycle7_dir",
+    "empty",
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand"
    ],
    "signed_by": []
   },
@@ -927,6 +976,24 @@
    "of": 4
   },
   {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "complete5_dir",
    "entry": "cx_edge_load",
@@ -1010,6 +1077,15 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "complete6",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
    "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
@@ -1064,6 +1140,33 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "complete6",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 32,
+   "of": 32
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_anneal_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
    "entry": "ap_nx_ramsey",
    "against": "networkx",
    "outcome": "agree",
@@ -1087,6 +1190,24 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_random_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_random_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "approximation_small_graphs",
@@ -1141,6 +1262,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "current_flow_subset_small_graphs",
@@ -1501,6 +1640,24 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "edge_load_traces",
@@ -2117,6 +2274,15 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "empty",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
    "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
@@ -2149,6 +2315,51 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "empty",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -2378,6 +2589,15 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "pair",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
    "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
@@ -2484,9 +2704,45 @@
    "of": 3
   },
   {
+   "family": "bmatching_forced",
+   "fixture": "pair",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "pair",
    "entry": "core_periphery_correlation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid_karp",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -3134,6 +3390,33 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "path10",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 48,
+   "of": 48
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_nx_anneal_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
    "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
@@ -3382,6 +3665,87 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_random_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_random_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "single_node",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -3692,6 +4056,15 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "star8",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
    "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
@@ -3742,6 +4115,33 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 40,
+   "of": 40
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -4385,6 +4785,33 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal_valid",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
    "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
@@ -4426,6 +4853,15 @@
    "outcome": "agree",
    "positions": 4,
    "of": 4
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "edge_load_traces",
@@ -4872,6 +5308,68 @@
    "why": "node 3 for node 4"
   },
   {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a residual of 0 reported"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a unit coreness reported"
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "complete5_dir",
    "entry": "cx_edge_load",
@@ -5096,6 +5594,27 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "complete6",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cover check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
    "entry": "ap_densest",
    "against": "networkx",
    "plant": "x2",
@@ -5222,6 +5741,48 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "complete6",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the second tour reversed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the third tour not a tour"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
    "entry": "ap_nx_ramsey",
    "against": "networkx",
    "plant": "ulp",
@@ -5260,6 +5821,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the cover check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_random_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_nx_random_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the closed-pairs check failed"
   },
   {
    "family": "approximation_small_graphs",
@@ -5375,6 +5957,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a perfect fit claimed"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a residual of 0 reported"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a unit coreness reported"
   },
   {
    "family": "current_flow_subset_small_graphs",
@@ -6273,6 +6917,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the edges in cycle order with 6-0 last"
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the check failed"
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "cycle7_dir",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the check failed"
   },
   {
    "family": "edge_load_traces",
@@ -7591,6 +8297,27 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "empty",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cover check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
    "entry": "ap_densest",
    "against": "networkx",
    "plant": "x2",
@@ -7681,6 +8408,151 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one bag of all nodes"
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "empty",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "empty",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the greedy check failed"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a residual of 0 reported"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a unit coreness reported"
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the check failed"
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "empty",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the check failed"
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -8323,6 +9195,27 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "pair",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cover check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
    "entry": "ap_densest",
    "against": "networkx",
    "plant": "x2",
@@ -8541,6 +9434,27 @@
    "why": "the width check failed"
   },
   {
+   "family": "bmatching_forced",
+   "fixture": "pair",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "pair",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cardinality check failed"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "pair",
    "entry": "core_periphery_correlation",
@@ -8570,6 +9484,110 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the pair read as undirected, a single pair"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one unordered term, (1 - p)^2, whose least value is 0"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "p = 1, residual 1"
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the check failed"
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "cycle_ratio_forced_cycles",
+   "fixture": "pair",
+   "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the check failed"
   },
   {
    "family": "edge_load_traces",
@@ -10826,6 +11844,48 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "path10",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the last tour from the other end"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the third tour not a tour"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
    "entry": "ap_treewidth",
    "against": "networkx",
    "plant": "ulp",
@@ -11453,6 +12513,173 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the whole path"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the set check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a tour reported"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "four tours checked"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_random_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_random_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diameter check failed"
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "single_node",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "bmatching_forced",
+   "fixture": "single_node",
+   "entry": "bmatching_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the weight check failed"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a residual of 0 reported"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a unit coreness reported"
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -12337,6 +13564,27 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "star8",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_clique_removal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the set check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
    "entry": "ap_densest",
    "against": "networkx",
    "plant": "x2",
@@ -12448,6 +13696,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the centre's degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "two leaves swapped in the first tour"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the third tour not a tour"
   },
   {
    "family": "approximation_small_graphs",
@@ -14171,6 +15461,48 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a tour reported"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "four tours checked"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
    "entry": "ap_treewidth",
    "against": "networkx",
    "plant": "ulp",
@@ -14251,6 +15583,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "node 3 taken on 3-4"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the equal-coreness value"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "both triangles left over"
   },
   {
    "family": "edge_load_traces",
@@ -15242,7 +16616,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "38b404e47cc47a8220e1eb28cca1589ce9de5b2487eca57a89ea74e8f131411e",
+   "sha256": "8bc703675bc99c409a415cf10211e002aaae3ff4e452676147e5b51f3c2f9880",
    "lines": 33062
   }
  }

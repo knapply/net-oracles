@@ -13,6 +13,7 @@ answers.
 | batch 2 | 84 | 37 | 4209 |
 | batch 3 | 72 | 37 | 4157 |
 | batch 4 | 65 | 37 | 4148 |
+| batch 5 | 55 | 37 | 4098 |
 
 ## Sources added
 
@@ -67,6 +68,28 @@ Batch 4 (known-answer families):
   and `pair`).
 - `sbm_posterior_pair` (`sbm_posterior`, `sbm_posterior_dc`, `sbm_posterior_tempered`),
   `concor_star` (`concor`, `concor_depth2`).
+
+Batch 5:
+
+- Infomap (`harness/oracles/infomap_oracle.py`, lineage infomap, pinned 2.16.0):
+  `infomap_codelength`, Infomap's own codelength for its own search with the candidate's flow
+  (undirected as `infomap_native`; directed with teleportation 0.15 to nodes, recorded, self-links
+  kept). It agrees on 22 of 28 fixtures. Declared: five fixtures where the candidate's search
+  ends shorter (a heuristic's value, not unique) and `multi_loops_und` (Infomap counts an
+  undirected self-link once, the candidate twice). Running the unit here also rewrote five
+  `infomap_partition*` goldens of directed fixtures in the last two digits. Those are not
+  committed: they are a platform difference, not part of this change.
+- Known-answer families:
+  - `approximation_small_graphs` gains `ap_clique_removal_valid`, `ap_nx_anneal` and
+    `ap_nx_anneal_valid`. The greedy start is already an optimal tour on `complete6`, `path10`
+    and `star8`, and the annealers replace a tour only on a strict improvement, so the result
+    is forced.
+  - `approximation_small_graphs` also gains `ap_nx_random_valid` (checks that hold whatever the
+    draws).
+  - `core_periphery_minres_small_graphs`: `core_periphery_minres` with a proved minimum on
+    `pair` and `two_triangles_isolate`; `core_periphery_minres_coreness` on the -1 encodings.
+  - `cycle_ratio_forced_cycles`: `cr_cycle_valid` and `cr_cycle_valid_karp`.
+  - `bmatching_forced`: `bmatching_valid`.
 
 ## Findings
 

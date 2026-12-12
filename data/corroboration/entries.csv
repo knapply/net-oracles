@@ -1,7 +1,7 @@
 entry,area,lane,status,rows,corroborated_rows,single_rows,split_rows,lineages,agreeing_lineages,answers
 all_cliques,combinatorial,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-
 ap_clique_removal,approximation,N11d,no-reference,0,0,0,0,-,-,-
-ap_clique_removal_valid,approximation,N11d,uncorroborated,28,0,28,0,networkx,-,-
+ap_clique_removal_valid,approximation,N11d,partial,28,5,23,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_densest,approximation,N11d,partial,28,8,20,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_dominating_set,approximation,N11d,partial,28,6,22,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_large_clique_size,approximation,N11d,no-reference,0,0,0,0,-,-,-
@@ -9,12 +9,12 @@ ap_local_connectivity,approximation,N11d,partial,28,5,23,0,answers:approximation
 ap_node_connectivity,approximation,N11d,partial,28,8,20,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_node_connectivity_any,approximation,N11d,partial,28,6,22,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_node_connectivity_any_networkx,approximation,N11d,partial,28,5,23,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
-ap_nx_anneal,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
-ap_nx_anneal_valid,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
+ap_nx_anneal,approximation,N11d,partial,19,5,14,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
+ap_nx_anneal_valid,approximation,N11d,partial,19,5,14,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_nx_ramsey,approximation,N11d,partial,28,2,26,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_nx_ramsey_valid,approximation,N11d,partial,28,2,26,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_nx_random,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
-ap_nx_random_valid,approximation,N11d,uncorroborated,19,0,19,0,networkx,-,-
+ap_nx_random_valid,approximation,N11d,partial,19,2,17,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_treewidth,approximation,N11d,partial,28,8,20,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_tw_min_degree,approximation,N11d,partial,28,6,22,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
 ap_tw_min_degree_valid,approximation,N11d,partial,28,6,22,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs
@@ -104,7 +104,7 @@ bmatching_cardinality,bmatching,N11d,corroborated,28,28,0,0,definition;networkx,
 bmatching_greedy_bsuitor,bmatching,N11d,corroborated,2,2,0,0,definition;networkit,definition;networkit,-
 bmatching_greedy_half,bmatching,N11d,no-reference,0,0,0,0,-,-,-
 bmatching_greedy_upper,bmatching,N11d,no-reference,0,0,0,0,-,-,-
-bmatching_valid,bmatching,N11d,uncorroborated,28,0,28,0,definition,-,-
+bmatching_valid,bmatching,N11d,partial,28,3,25,0,answers:bmatching_forced;definition,answers:bmatching_forced;definition,bmatching_forced
 bmatching_weight,bmatching,N11d,corroborated,7,7,0,0,definition;networkx,definition;networkx,-
 bonacich,spectral,N11d,corroborated,26,26,0,0,definition;igraph,definition;igraph,-
 bonacich_negative,spectral,N11d,corroborated,26,26,0,0,definition;igraph,definition;igraph,-
@@ -235,8 +235,8 @@ core_crust_k1,cores,N11d,corroborated,28,28,0,0,definition;networkx,definition;n
 core_k2,cores,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 core_periphery,groups,N11d,corroborated,12,12,0,0,definition;r-stats,definition;r-stats,-
 core_periphery_correlation,groups,N11d,partial,28,3,25,0,answers:kplex_and_coreness_small_graphs;definition,answers:kplex_and_coreness_small_graphs;definition,kplex_and_coreness_small_graphs
-core_periphery_minres,groups,N11d,uncorroborated,13,0,13,0,definition,-,-
-core_periphery_minres_coreness,groups,N11d,uncorroborated,13,0,13,0,definition,-,-
+core_periphery_minres,groups,N11d,partial,13,1,12,0,answers:core_periphery_minres_small_graphs;definition,answers:core_periphery_minres_small_graphs;definition,core_periphery_minres_small_graphs
+core_periphery_minres_coreness,groups,N11d,partial,13,1,12,0,answers:core_periphery_minres_small_graphs;definition,answers:core_periphery_minres_small_graphs;definition,core_periphery_minres_small_graphs
 core_periphery_minres_vs_cpnet,groups,N11d,no-reference,0,0,0,0,-,-,-
 core_periphery_ones,groups,N11d,corroborated,12,12,0,0,definition;r-stats,definition;r-stats,-
 core_periphery_ones_vs_cpnet,groups,N11d,no-reference,0,0,0,0,-,-,-
@@ -257,8 +257,8 @@ could_be_iso_dt_rev,isomorphism,N11c,corroborated,19,19,0,0,definition;networkx,
 could_be_iso_dtc_perturbed,isomorphism,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-
 could_be_iso_dtc_rev,isomorphism,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-
 coupling,descriptive_more,N11d,corroborated,28,28,0,0,definition;igraph;networkx,definition;igraph;networkx,-
-cr_cycle_valid,cycle_ratio,N11d,uncorroborated,9,0,9,0,definition,-,-
-cr_cycle_valid_karp,cycle_ratio,N11d,uncorroborated,9,0,9,0,definition,-,-
+cr_cycle_valid,cycle_ratio,N11d,partial,9,3,6,0,answers:cycle_ratio_forced_cycles;definition,answers:cycle_ratio_forced_cycles;definition,cycle_ratio_forced_cycles
+cr_cycle_valid_karp,cycle_ratio,N11d,partial,9,3,6,0,answers:cycle_ratio_forced_cycles;definition,answers:cycle_ratio_forced_cycles;definition,cycle_ratio_forced_cycles
 cr_mean_max,cycle_ratio,N11d,corroborated,9,9,0,0,boost;definition;networkx,boost;definition;networkx,-
 cr_mean_min,cycle_ratio,N11d,corroborated,9,9,0,0,boost;definition;networkx,boost;definition;networkx,-
 cr_mean_weighted_max,cycle_ratio,N11d,corroborated,2,2,0,0,boost;definition,boost;definition,-
@@ -729,7 +729,7 @@ implicit_path,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;
 implicit_path_dir,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;networkx,-
 implicit_star,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;networkx,-
 implicit_wheel,implicit,N11d,corroborated,1,1,0,0,definition;networkx,definition;networkx,-
-infomap_codelength,communities,N11b,uncorroborated,28,0,28,0,definition,-,-
+infomap_codelength,communities,N11b,partial,28,22,0,6,definition;infomap,definition;infomap,-
 infomap_native,communities,N11b,no-reference,0,0,0,0,-,-,-
 infomap_native_weighted,communities,N11b,no-reference,0,0,0,0,-,-,-
 infomap_partition,communities,N11b,no-reference,0,0,0,0,-,-,-

@@ -1,0 +1,150 @@
+# Known answers: the MINRES core-periphery residual where its least value can be proved by hand.
+# Format: answers/README.md.
+
+[family]
+id = "core_periphery_minres_small_graphs"
+title = "MINRES core-periphery residual on small graphs"
+area = "groups"
+measure = "core_periphery_minres (the least residual), core_periphery_minres_coreness (unit-norm coreness) (groups.yaml)"
+covers = ["directed", "undirected", "a proved minimum", "flat patterns reported as -1"]
+source = """Borgatti and Everett (2000), Models of core/periphery structures, Social Networks 21 (the
+continuous model a_ij ~ c_i c_j), and Boyd, Fitzgerald and Beck (2006), Computing core/periphery structures
+and permutation tests for social relations data, Social Networks 28 (MINRES: least squares off the
+diagonal). No published example covers these graphs; the minima are proved here."""
+method = """Residual sum over pairs i != j of (a_ij - c_i c_j)^2 with c >= 0: ordered pairs for a directed graph, unordered
+pairs for an undirected one; the entry is its least value. The minimum is found by a lower bound that a
+feasible c attains."""
+verified_by = ["worked by hand"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "core_periphery_minres"
+derivation = """The pair is directed with one arc 0 -> 1, so the residual has the two ordered terms
+(a_01 - c_0 c_1)^2 + (a_10 - c_1 c_0)^2 = (1 - p)^2 + p^2 with p = c_0 c_1 >= 0. Its derivative
+-2(1 - p) + 2p vanishes at p = 1/2, where it is 1/4 + 1/4 = 1/2 (p = 1/2 is reached, e.g. c = (1, 1/2))."""
+value = ["1/2"]
+[[case.plant]]
+why = "one unordered term, (1 - p)^2, whose least value is 0"
+value = [0]
+[[case.plant]]
+why = "p = 1, residual 1"
+value = [1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "core_periphery_minres"
+derivation = """Undirected: one term per unordered pair. Triangles A = {0, 1, 2} and
+B = {3, 4, 5}, isolate 6. Write a and b for the coreness on A and B, P and Q for the sums of the three
+products a_i a_j and b_i b_j. Lower bound: the terms of node 6 are squares, at least 0; the three edges of A
+give sum (1 - a_i a_j)^2 >= (3 - P)^2 / 3 (Cauchy-Schwarz), the same for B; the nine pairs between A and B
+give sum a_i^2 b_j^2 = (sum a_i^2)(sum b_j^2) >= P Q, since x^2 + y^2 + z^2 >= xy + yz + zx. So the residual
+is at least [(3 - P)^2 + (3 - Q)^2] / 3 + P Q, and 3 times that minus 9 is P^2 + Q^2 + 3PQ - 6(P + Q) + 9
+>= (P + Q)^2 - 6(P + Q) + 9 = (P + Q - 3)^2 >= 0: the residual is at least 3. It is reached by c = 1 on A
+and 0 elsewhere (the three edges of B left over): 3. (Equal coreness t on both triangles gives at best
+3.6, at t^2 = 2/5.)"""
+value = [3]
+[[case.plant]]
+why = "the equal-coreness value"
+value = ["18/5"]
+[[case.plant]]
+why = "both triangles left over"
+value = [6]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "core_periphery_minres"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. Five nodes with no arcs: every ordered pair is 0."""
+value = [-1]
+[[case.plant]]
+why = "a residual of 0 reported"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "core_periphery_minres_coreness"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. Five nodes with no arcs: every ordered pair is 0: -1 for each of the 5 node(s)."""
+value = [-1, -1, -1, -1, -1]
+[[case.plant]]
+why = "a unit coreness reported"
+value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "core_periphery_minres"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. One node: no pairs."""
+value = [-1]
+[[case.plant]]
+why = "a residual of 0 reported"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "core_periphery_minres_coreness"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. One node: no pairs: -1 for each of the 1 node(s)."""
+value = [-1]
+[[case.plant]]
+why = "a unit coreness reported"
+value = [1]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "core_periphery_minres"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. Every unordered pair is 1."""
+value = [-1]
+[[case.plant]]
+why = "a residual of 0 reported"
+value = [0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "core_periphery_minres_coreness"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. Every unordered pair is 1: -1 for each of the 6 node(s)."""
+value = [-1, -1, -1, -1, -1, -1]
+[[case.plant]]
+why = "a unit coreness reported"
+value = ["1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "core_periphery_minres"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. Every ordered pair is 1."""
+value = [-1]
+[[case.plant]]
+why = "a residual of 0 reported"
+value = [0]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "core_periphery_minres_coreness"
+derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
+ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
+entry reports -1, as the manifest's encoding declares. Every ordered pair is 1: -1 for each of the 5 node(s)."""
+value = [-1, -1, -1, -1, -1]
+[[case.plant]]
+why = "a unit coreness reported"
+value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]
