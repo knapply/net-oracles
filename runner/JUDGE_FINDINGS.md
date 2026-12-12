@@ -97,8 +97,8 @@ silently) becomes a computed value or an explicit declaration (`undefined_on` wi
 reason), never stays silent; an undeclared disagreement is checked against the reason already
 declared on the older fixtures and declared fixture by fixture, or reported as a finding.
 
-State on 12 December (resume here; supersedes the state of 11 December). Main (58c6d9b20) is
-merged. The figures below are filled in as the update runs land.
+State on 12 December, evening (resume here; supersedes the state of 11 December). Main
+(72cca8db2, with n12-sources and ci-green) is merged.
 
 1. The replay shards' failing rows outside the unanswerable list (171 over the four shards of run
    48908471768, 51 in shard 0) came from two defects of `replay.choose` and none of the rows'
@@ -162,24 +162,30 @@ merged. The figures below are filled in as the update runs land.
    `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
    the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin (after
    n12-sources): 43 entries, 37 without reference, 4020 rows; outside the scope the entries stay
-   at 43 and the rows fall to 4004. Raised to 44, 37, 6449: 2417 rows of the nine networks, 28
-   rows and the entry gmx_non_backtracking_ones.
-5. Figures now: `prepare` lists 2241 rows (pin lowered from 3019): no_golden 1757, value 305,
-   no_reference 162, shape 17. Open, in this order: the value and shape rows are undeclared
-   disagreements to explain one by one. Among the newest, from main's python-igraph oracles:
-   maximum flow, Gomory-Hu and Stoer-Wagner on senate_month differ from NetworkX, whose
-   capacities there include -1 (a value not defined on negative capacities; to declare on both
-   sides once measured); st_kl of NetworkX on five networks looks like F097 (check the re-run
-   reading on them before adding them to differs_on); igraph's weak and strong symmetrization
-   and sna's dichotomization differ in length on the weighted directed networks.
+   at 43 and the rows fall to 4004. Now 44, 37, 6425: 2421 rows of the nine networks and of the
+   entry gmx_non_backtracking_ones.
+5. Figures now: `prepare` lists 1933 rows (pin lowered from 3019, then 2077): no_golden 1749,
+   no_reference 184, value 0, shape 0. Every value and shape row is explained, fixture by
+   fixture, as a convention (a `differs_on` reason reproduced on the network by a rule stated in
+   the manifest), a tool's defect (findings F100 to F108, each with a minimal case) or a value
+   not uniquely defined (`undefined_on` or `undefined_when`, mostly negative weights: senate_month
+   codes votes against as -1). Three oracle corrections came out of it, each equal to the tool
+   after the fix: the sna tie matrix in r_descriptive_more.R is built from edge presence, not from
+   summed weight (dyad census, Krackhardt dimensions and motif censuses on bea_use71, senate_month
+   and state_migration; goldens regenerated locally with sna 2.7.2, the counts are deterministic
+   and the verify run checks them against the pinned 2.8); the REM definition's min-triad closure
+   leaves out third actors equal to the sender or receiver (rem_transitive_weighted and
+   rem_shared_out_weighted_decay, now equal to remstats); the Euler circuit definition walks an
+   undirected graph in the order of NetworkX's copy (multi_loops_und, senate_month). Open: the
+   no_golden rows (definition scripts above their node caps, mostly) and the no_reference rows
+   (main's community sources on the nine networks: the update run on branch on-small-real-py,
+   one per group, supplies them).
 6. The runner workflow's tools job (`runner emit --tool networkx`, the protocol's 600 s cell
-   limit) has failed on this branch since the real networks came in: NetworkX's naive greedy
-   modularity took more than 600 s on activsg200 (361 s on senate_month) and the spanning tree
-   check draws 55 trees of senate_month at 60 s each; both are declared size skips. Probed
-   locally at 250 s under load, senate_month still has cells near or over the limit (SimRank
-   pairwise and converged, hierarchy, effective size, small-world sigma); measure each alone
-   and declare the ones over the limit, or give emit a limit of its own, before the job can
-   pass.
+   limit) failed on this branch since the real networks came in. Measured alone on senate_month:
+   small-world sigma 623 s (declared undefined there with that reason), SimRank converged 374 s,
+   SimRank pairwise 82 s, hierarchy 109 s, effective size 109 s; earlier, the naive greedy
+   modularity (over 600 s on activsg200) and the spanning tree check (55 draws at 60 s) were
+   declared size skips. No limit is raised.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

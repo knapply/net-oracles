@@ -104,7 +104,6 @@ row	real_small_activsg200	cx_bc_subset_nx_normalized
 row	real_small_activsg200	cx_bc_subset_nx_weighted
 row	real_small_activsg200	cx_cfb
 row	real_small_activsg200	cx_cfb_approx
-row	real_small_activsg200	cx_cfb_raw
 row	real_small_activsg200	cx_cfb_subset_nx
 row	real_small_activsg200	cx_cfb_weighted
 row	real_small_activsg200	cx_cfc_weighted
@@ -452,7 +451,6 @@ row	real_small_activsg200	temporal_shortest_max_wait
 row	real_small_activsg200	temporal_shortest_strict
 row	real_small_activsg200	temporal_shortest_window
 row	real_small_activsg200	triad_census
-row	real_small_activsg200	walks_ppr_exact
 row	real_small_activsg200	worlds_closeness_summary
 row	real_small_bea_use71	ap_clique_removal_valid
 row	real_small_bea_use71	ap_densest
@@ -468,8 +466,6 @@ row	real_small_bea_use71	ap_tw_min_degree
 row	real_small_bea_use71	ap_tw_min_degree_valid
 row	real_small_bea_use71	ap_vertex_cover
 row	real_small_bea_use71	balanced_triads
-row	real_small_bea_use71	bb_disparity_directed
-row	real_small_bea_use71	bb_lans_directed
 row	real_small_bea_use71	bcapprox_threads
 row	real_small_bea_use71	blockmodel_criterion_regular
 row	real_small_bea_use71	blockmodel_criterion_structural
@@ -576,7 +572,6 @@ row	real_small_bea_use71	ord_dijkstra_preds
 row	real_small_bea_use71	ord_dijkstra_weighted
 row	real_small_bea_use71	ord_mcs_order
 row	real_small_bea_use71	ord_mcs_width
-row	real_small_bea_use71	pagerank_weighted
 row	real_small_bea_use71	paths_all_pairs_weighted
 row	real_small_bea_use71	paths_all_shortest_weighted
 row	real_small_bea_use71	paths_astar_half
@@ -617,10 +612,8 @@ row	real_small_bea_use71	rem_recency_reciprocal
 row	real_small_bea_use71	rem_shared_in_binary_decay
 row	real_small_bea_use71	rem_shared_in_product
 row	real_small_bea_use71	rem_shared_out_product
-row	real_small_bea_use71	rem_shared_out_weighted_decay
 row	real_small_bea_use71	rem_transitive_product
 row	real_small_bea_use71	rem_transitive_product_decay
-row	real_small_bea_use71	rem_transitive_weighted
 row	real_small_bea_use71	rw_end
 row	real_small_bea_use71	rw_end_weighted
 row	real_small_bea_use71	rw_valid
@@ -1868,9 +1861,6 @@ row	real_small_senate_month	assortativity_modularity
 row	real_small_senate_month	assortativity_nominal
 row	real_small_senate_month	assortativity_nominal_networkx
 row	real_small_senate_month	assortativity_values_networkx
-row	real_small_senate_month	bb_disparity
-row	real_small_senate_month	bb_disparity_kept
-row	real_small_senate_month	bb_lans
 row	real_small_senate_month	bb_mlf
 row	real_small_senate_month	bcapprox_threads
 row	real_small_senate_month	block_density_loops
@@ -1905,7 +1895,6 @@ row	real_small_senate_month	compactness_weighted
 row	real_small_senate_month	compare_ami
 row	real_small_senate_month	compare_split_join
 row	real_small_senate_month	conn_k_components
-row	real_small_senate_month	constraint_weighted
 row	real_small_senate_month	core_periphery_correlation
 row	real_small_senate_month	css_accuracy_central
 row	real_small_senate_month	css_accuracy_las_intersection
@@ -1955,7 +1944,6 @@ row	real_small_senate_month	cyc_min_basis_check
 row	real_small_senate_month	degree_sna
 row	real_small_senate_month	density_loops
 row	real_small_senate_month	diameter_connected
-row	real_small_senate_month	diameter_weighted
 row	real_small_senate_month	dichotomize_density
 row	real_small_senate_month	dichotomize_lt
 row	real_small_senate_month	dichotomize_ne
@@ -2002,7 +1990,6 @@ row	real_small_senate_month	flow_betweenness_normalized
 row	real_small_senate_month	fluid_groups
 row	real_small_senate_month	fragmentation
 row	real_small_senate_month	gm_fiedler_vector_normalized
-row	real_small_senate_month	gm_normalized_laplacian_weighted
 row	real_small_senate_month	gmx_non_backtracking_ones
 row	real_small_senate_month	gmx_normalized_laplacian_weighted
 row	real_small_senate_month	group_geometry_lonlat
@@ -2077,7 +2064,6 @@ row	real_small_senate_month	map_equation
 row	real_small_senate_month	max_weight_clique_nodes
 row	real_small_senate_month	maximal_extendability
 row	real_small_senate_month	mean_distance_connected
-row	real_small_senate_month	mean_distance_weighted
 row	real_small_senate_month	mixing_matrix
 row	real_small_senate_month	network_autocorrelation_correlation
 row	real_small_senate_month	network_autocorrelation_covariance
@@ -2101,14 +2087,12 @@ row	real_small_senate_month	nxo_prominent_group
 row	real_small_senate_month	nxo_prominent_value
 row	real_small_senate_month	nxs_contracted_loops_input
 row	real_small_senate_month	nxs_contracted_noloops_input
-row	real_small_senate_month	nxs_euler_circuit
 row	real_small_senate_month	ord_degeneracy_order
 row	real_small_senate_month	ord_mcs_order
 row	real_small_senate_month	ord_mcs_width
 row	real_small_senate_month	pagerank_networkx_damping_050
 row	real_small_senate_month	pagerank_networkx_damping_095
 row	real_small_senate_month	pagerank_personalized_networkx_damping_030
-row	real_small_senate_month	pagerank_weighted
 row	real_small_senate_month	paths_all_pairs_unweighted
 row	real_small_senate_month	paths_all_shortest_unweighted
 row	real_small_senate_month	paths_astar_exact
@@ -2155,10 +2139,8 @@ row	real_small_senate_month	rem_recency_reciprocal
 row	real_small_senate_month	rem_shared_in_binary_decay
 row	real_small_senate_month	rem_shared_in_product
 row	real_small_senate_month	rem_shared_out_product
-row	real_small_senate_month	rem_shared_out_weighted_decay
 row	real_small_senate_month	rem_transitive_product
 row	real_small_senate_month	rem_transitive_product_decay
-row	real_small_senate_month	rem_transitive_weighted
 row	real_small_senate_month	rich_club_normalized
 row	real_small_senate_month	rst_edge_freq_nx
 row	real_small_senate_month	rst_valid
@@ -2172,6 +2154,7 @@ row	real_small_senate_month	sbm_fit_merge_split_check
 row	real_small_senate_month	sbm_sample_check
 row	real_small_senate_month	sbm_sample_dc_check
 row	real_small_senate_month	small_world_omega
+row	real_small_senate_month	small_world_sigma
 row	real_small_senate_month	spatial_edge_lengths_c1
 row	real_small_senate_month	spatial_edge_lengths_c2_p1
 row	real_small_senate_month	spatial_edge_lengths_c2_p1_5
@@ -2263,7 +2246,6 @@ row	real_small_senate_month	twomode_degree_raw
 row	real_small_senate_month	twomode_density
 row	real_small_senate_month	twomode_eigenvector
 row	real_small_senate_month	vf2pp_iso_labels
-row	real_small_senate_month	walks_ppr_push_weighted
 row	real_small_senate_month	worlds_closeness_summary
 row	real_small_state_migration	ap_clique_removal_valid
 row	real_small_state_migration	ap_densest

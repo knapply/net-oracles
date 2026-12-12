@@ -26,5 +26,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f086">F086</a></td><td>defect</td><td>Katz loses beta at nodes without in-links</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f086">F086</a></td><td>defect</td><td>Katz loses beta at nodes without in-links</td></tr><tr><td><a href="../findings.html#f102">F102</a></td><td>defect</td><td>Directed clustering counts self-loops as triangle sides and exceeds 1</td></tr></tbody></table></div>
 {% endraw %}
