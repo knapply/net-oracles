@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 112,
+  "uncorroborated_entries": 95,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4346
+  "uncorroborated_rows": 4236
  },
  "pin": {
-  "uncorroborated_entries": 112,
+  "uncorroborated_entries": 95,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4346
+  "uncorroborated_rows": 4236
  },
  "entries": {
   "corroborated": 1046,
   "no-reference": 37,
-  "partial": 301,
-  "uncorroborated": 112
+  "partial": 318,
+  "uncorroborated": 95
  },
  "rows": {
-  "corroborated": 24433,
-  "single": 4016,
+  "corroborated": 24543,
+  "single": 3906,
   "split": 330,
   "unchecked": 4283
  },
  "vectors": {
-  "value": 63049,
-  "uncorroborated": 4474,
+  "value": 63067,
+  "uncorroborated": 4361,
   "uncorroborated_by_oracle": {
-   "definition": 2937,
-   "networkx": 1358,
+   "definition": 2890,
+   "networkx": 1292,
    "ergm": 56,
    "igraph": 51,
    "pyigraph": 37,
@@ -47,7 +47,8 @@
   },
   "approximation": {
    "no-reference": 2,
-   "uncorroborated": 17
+   "partial": 9,
+   "uncorroborated": 8
   },
   "assortativity": {
    "corroborated": 18,
@@ -75,8 +76,8 @@
   },
   "centrality_extra": {
    "corroborated": 34,
-   "partial": 20,
-   "uncorroborated": 7
+   "partial": 22,
+   "uncorroborated": 5
   },
   "combinatorial": {
    "corroborated": 3,
@@ -85,8 +86,8 @@
   "communities": {
    "corroborated": 16,
    "no-reference": 5,
-   "partial": 10,
-   "uncorroborated": 20
+   "partial": 11,
+   "uncorroborated": 19
   },
   "community_nx": {
    "corroborated": 10,
@@ -129,8 +130,7 @@
   },
   "descriptive_more": {
    "corroborated": 22,
-   "partial": 6,
-   "uncorroborated": 2
+   "partial": 8
   },
   "distance_measures": {
    "corroborated": 21,
@@ -171,8 +171,8 @@
   "groups": {
    "corroborated": 18,
    "no-reference": 5,
-   "partial": 7,
-   "uncorroborated": 6
+   "partial": 10,
+   "uncorroborated": 3
   },
   "implicit": {
    "corroborated": 12,
@@ -341,6 +341,63 @@
  },
  "families": [
   {
+   "id": "approximation_small_graphs",
+   "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_densest (approximation.yaml)",
+   "cases": 58,
+   "path": "answers/families/approximation_small_graphs.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "cycle7_dir",
+    "empty",
+    "pair",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions and NetworkX's published procedures, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "dichotomize_small_graphs",
+   "measure": "dichotomize_lt (pairs of weight below 2), dichotomize_ne (pairs of weight other than 1) (descriptive_more.yaml)",
+   "cases": 9,
+   "path": "answers/families/dichotomize_small_graphs.toml",
+   "graphs": [
+    "complete5_dir",
+    "cycle7_dir",
+    "pair",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the edge lists"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "edge_load_traces",
+   "measure": "cx_edge_load, cx_edge_load_cutoff (cutoff 2): the values for (u, v) and (v, u) of every edge, in edge-list order (centrality_extra.yaml)",
+   "cases": 11,
+   "path": "answers/families/edge_load_traces.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "cycle7_dir",
+    "pair",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from NetworkX's published procedure, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "epidemic_isolated_nodes",
    "measure": "epidemic_simulate: the curve statistic (discrete steps) and the times statistic (continuous time)",
    "cases": 16,
@@ -393,6 +450,25 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "kplex_and_coreness_small_graphs",
+   "measure": "k_plexes_2 (maximal 2-plexes of at least 3 nodes), k_plexes_3_min5 (maximal 3-plexes of at least 5 nodes), core_periphery_correlation (groups.yaml)",
+   "cases": 14,
+   "path": "answers/families/kplex_and_coreness_small_graphs.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "cycle7_dir",
+    "pair",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions"
    ],
    "signed_by": []
   },
@@ -668,6 +744,87 @@
  ],
  "checks": [
   {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete5_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 62,
+   "of": 62
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 62,
+   "of": 62
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_ne",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
@@ -686,6 +843,24 @@
    "of": 176
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
@@ -702,6 +877,132 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity_any",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 47,
+   "of": 47
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 47,
+   "of": 47
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
   },
   {
    "family": "matching_and_clique_traces",
@@ -767,6 +1068,132 @@
    "of": 10
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 40,
+   "of": 40
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_ne",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
@@ -783,6 +1210,15 @@
    "outcome": "agree_in_part",
    "positions": 49,
    "of": 184
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
   },
   {
    "family": "map_equation_partitions",
@@ -1334,6 +1770,42 @@
    "of": 14
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
    "entry": "epi_seir_discrete",
@@ -1548,6 +2020,96 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "pair",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "pair",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "ergm_tiny_networks",
@@ -2054,6 +2616,123 @@
    "of": 9
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity_any",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 63,
+   "of": 63
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_ne",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "path10",
    "entry": "gt_match_path_growing",
@@ -2079,6 +2758,24 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "path10",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 34,
+   "of": 34
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "path10",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "map_equation_partitions",
@@ -2486,6 +3183,87 @@
    "of": 1
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "star8",
    "entry": "color_independent_set",
@@ -2502,6 +3280,60 @@
    "outcome": "agree",
    "positions": 8,
    "of": 8
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "star8",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 86,
+   "of": 86
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "map_equation_partitions",
@@ -2810,6 +3642,96 @@
    "of": 64
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 35,
+   "of": 35
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
    "family": "tsp_heuristic_tours",
    "fixture": "two_triangles_isolate",
    "entry": "gt_tsp_christofides_tour",
@@ -2826,6 +3748,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "map_equation_partitions",
@@ -2965,6 +3905,216 @@
  ],
  "plants": [
   {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the 20 arcs counted"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "out- plus in-degree 8 of the directed graph"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "NetworkX's start, out- plus in-degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node connectivity n - 1"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width n"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 3 for node 4"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete5_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete5_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete5_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "both arcs of a pair merged"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight <= 1 with pairs left out at 1"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test applied as weight > 2"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_ne",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight == 1"
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
@@ -3029,6 +4179,48 @@
    "why": "mutual(by mod3) counting a dyad inside a level once instead of at both ends (level 0: 7)"
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ordered pairs counted twice"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no set of five"
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
@@ -3069,6 +4261,330 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one edge dropped (K5 less an edge is planar)"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "average degree 5"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the heaviest node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cutoff ignored"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the direct edge not counted"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "n instead of n - 1"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "n"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width n"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width n"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 5 for node 4"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a perfect fit claimed"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "only the edge's own two endpoints counted"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "only the endpoints counted"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every 5-subset listed"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the size limit read as at most 5"
   },
   {
    "family": "matching_and_clique_traces",
@@ -3218,6 +4734,310 @@
    "why": "the clique split into two overlapping cliques"
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arcs counted twice"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 4 taken for 5"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the directed cycle read as directed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the directed cycle's connectivity, 1"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the undirected cycle's 2"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the least degree, 2"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width 1 of a cycle read as a path"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width 1"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the edges in cycle order with 6-0 last"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cycle read as undirected"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cutoff ignored"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight <= 1 with pairs left out at 1"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test applied as weight > 2"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_ne",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight == 1"
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "cycle7_dir",
    "entry": "ergm_terms_stats_directed",
@@ -3269,6 +5089,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "gwidegree(0.5) without the factor e^a (the other scaling in the literature): 7 e^-0.5"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the wrap-around runs left out"
   },
   {
    "family": "map_equation_partitions",
@@ -4406,6 +6247,100 @@
    "why": "windows closed on the right ([a, a + 2]): c3 starting at 2 also in [0, 2]"
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "all nodes kept"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "only the weight-0 nodes"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 per node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes"
+  },
+  {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
    "entry": "epi_seir_discrete",
@@ -5021,6 +6956,257 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the size of the largest clique met (count + 1) instead of the count"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the one edge counted"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0, the directed pair's connectivity"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "NetworkX's start, out- plus in-degree 1"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0, the node connectivity of a digraph that is not strongly connected"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a bag per node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width 0"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the pair read as undirected, a single pair"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "pair",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "pair",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "pair",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the unreachable source left out"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "pair",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "pair",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight <= 1 with pairs left out at 1"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "pair",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test applied as weight > 2"
   },
   {
    "family": "ergm_tiny_networks",
@@ -6876,6 +9062,333 @@
    "why": "the pair oriented from the smaller node"
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the densest edge, 1/2"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "m/(n - 1)"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a minimum dominating set by size, {1, 4, 7, 8}"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "unweighted greedy, {1, 4, 7, 9}"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the inner degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the least degree of a node inside the path"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: the path read as disconnected"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the inner degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a bag per node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the leaves eliminated from one end only"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a minimum cover {1, 3, 5, 7, 9}"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the larger cost taken on 3-4"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "load halved (unordered pairs)"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cutoff ignored"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight <= 1 with pairs left out at 1"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test applied as weight > 2"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_ne",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight == 1"
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "path10",
    "entry": "gt_match_path_growing",
@@ -6947,6 +9460,49 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one heuristic's tour counted as invalid"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "path10",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "path10",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "runs of two counted"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "path10",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the 2-plex read as a 2-clique (distance 2)"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "path10",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the runs of five"
   },
   {
    "family": "map_equation_partitions",
@@ -8049,6 +10605,184 @@
    "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "2m/n"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the leaves"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre's degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre's degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre's degree"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a bag per node"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "each bag joined to the previous one"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the leaves"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "star8",
    "entry": "color_independent_set",
@@ -8089,6 +10823,174 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the centre coloured first"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the core read as the centre alone, a discrete fit"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_correlation",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs i, i counted with a_ii = 0"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the shortest-path count 2 x 1 x 7"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load_cutoff",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the leaves beyond 0 dropped"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "star8",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "star8",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight <= 1 with pairs left out at 1"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "star8",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test applied as weight > 2"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole star as one set"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre with four leaves"
   },
   {
    "family": "map_equation_partitions",
@@ -8910,6 +11812,258 @@
    "why": "the window start ignored (the hub reaches leaf 2 by its contact at 0)"
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first triangle only"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_densest",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole graph"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node left out"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "-1 for disconnected endpoints"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the connectivity of one triangle"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a triangle's 2"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_treewidth",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "identical bags not merged differently: six"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_tw_min_degree",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated bag joined to {2}"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 3 taken on 3-4"
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_edge_load",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "sources outside the edge's component left out"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test read as weight <= 1 with pairs left out at 1"
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "dichotomize_lt",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the test applied as weight > 2"
+  },
+  {
    "family": "tsp_heuristic_tours",
    "fixture": "two_triangles_isolate",
    "entry": "gt_tsp_christofides_tour",
@@ -8960,6 +12114,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "validity reported for a graph with no tour"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node's sets"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "both triangles with one node dropped"
   },
   {
    "family": "map_equation_partitions",
@@ -9427,7 +12613,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "7eda4ee0fdd889949a81826c12fc07abb35e0c530a76cb9f39d7e703d16e1115",
+   "sha256": "a27a3b802bb7ae5017b176dab8046f85240cc804cac083a9841f629c7cd44df4",
    "lines": 33062
   }
  }

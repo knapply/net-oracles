@@ -1,0 +1,711 @@
+# Known answers: NetworkX's approximation heuristics on small graphs, where the value is forced by the
+# definition (a lower bound that meets an upper bound, a unique optimum) or traced by hand through
+# NetworkX's published procedure. Format: answers/README.md.
+
+[family]
+id = "approximation_small_graphs"
+title = "Approximate node connectivity, dominating set, vertex cover, treewidth and densest subgraph on small graphs"
+area = "approximation"
+measure = "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_densest (approximation.yaml)"
+covers = ["undirected", "directed read as given (ap_node_connectivity_any*)", "disconnected graphs and isolated nodes", "graphs with one or no edge", "node weights with zero weights", "ties broken by node order"]
+source = """White and Newman (2001), Fast approximation algorithms for finding node-independent paths in
+networks (the approximate node connectivity and its local searches); the greedy set-cover rule for the
+weighted dominating set (Vazirani 2001, Approximation Algorithms, ch. 2); Bar-Yehuda and Even (1985), A
+local-ratio theorem for approximating the weighted vertex cover problem; Bodlaender and Koster (2010),
+Treewidth computations I. Upper bounds (the minimum degree and minimum fill-in elimination heuristics);
+Boob et al. (2020), Flowless: extracting densest subgraphs without flow computations (Greedy++). Each as
+NetworkX publishes it (networkx.algorithms.approximation, BSD licensed source). No published example
+uses these graphs; the values are worked here."""
+method = """Every entry but ap_node_connectivity_any* reads the simple undirected graph of the fixture (loops
+dropped, parallel and reciprocal edges merged) with nodes 0..n-1 and edges inserted in sorted order, so
+NetworkX's adjacency lists are in increasing order and Python's min() keeps the first of equal keys in
+node order. Node connectivity: NetworkX returns 0 for a graph that is not (weakly) connected; otherwise it
+starts from K = the least degree and lowers K by local searches; a local search finds paths by
+breadth-first search, each found path's nodes (endpoints included) excluded from the next search, at most
+min(deg s, deg t, cutoff) paths. Any found path count is a lower bound of the local connectivity, so where
+the least degree is also reached by a search, the value is forced. Dominating set: repeatedly the node of
+least weight / (number of still uncovered nodes in its closed neighbourhood), weight v mod 3. Vertex
+cover: one pass over the edges in NetworkX's order; an edge with neither end in the cover puts in the end
+of smaller remaining cost (the first on a tie) and lowers the other end's cost by it; weight v mod 4 + 1.
+Treewidth: eliminate nodes while the least degree is below (nodes left - 1), the remaining nodes form the
+first bag, each eliminated node with its neighbours at elimination forms a bag, attached to the first bag
+(in insertion order) that holds its neighbours; identical bags are one node of the decomposition.
+Densest subgraph: Greedy++ peels nodes of least load + degree and returns the first subgraph of greatest
+density m/n met; where one subgraph is the unique densest and is met first, the value is forced."""
+verified_by = ["worked by hand from the definitions and NetworkX's published procedures, step by step as printed"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_node_connectivity"
+derivation = """Connected, least degree 1 (node 0), so K starts at 1. Every local
+search between two nodes of a connected graph finds at least one path, so no search lowers K below 1: 1."""
+value = 1
+[[case.plant]]
+why = "the least degree of a node inside the path"
+value = 2
+[[case.plant]]
+why = "0: the path read as disconnected"
+value = 0
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_node_connectivity"
+derivation = """Connected, least degree 1 (leaf 1), so K = 1; the searches in a
+connected graph find at least one path each: 1."""
+value = 1
+[[case.plant]]
+why = "the centre's degree"
+value = 7
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_node_connectivity"
+derivation = """Connected, every degree 5, K = 5 from node 0. Node 0 is adjacent
+to every other node, so there are no non-neighbours to search, and every pair of its neighbours is adjacent,
+so no search is made: 5 = n - 1."""
+value = 5
+[[case.plant]]
+why = "n instead of n - 1"
+value = 6
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_node_connectivity"
+derivation = """The simple undirected graph is the 7-cycle: connected, every
+degree 2, K = 2 from node 0. The non-neighbours 2, 3, 4, 5 of node 0 and the non-adjacent neighbours 1, 6
+are each joined to the other node by the two arcs of the cycle, which the first search and then the
+search without the first path's nodes find: each local value is 2 and K stays 2."""
+value = 2
+[[case.plant]]
+why = "the directed cycle's connectivity, 1"
+value = 1
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ap_node_connectivity"
+derivation = """The simple undirected graph is K5 (reciprocal arcs merged):
+connected, every degree 4, no non-neighbour and no non-adjacent pair of neighbours: 4."""
+value = 4
+[[case.plant]]
+why = "out- plus in-degree 8 of the directed graph"
+value = 8
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_node_connectivity"
+derivation = """Node 6 is isolated, so the graph is not connected
+and NetworkX returns 0."""
+value = 0
+[[case.plant]]
+why = "the connectivity of one triangle"
+value = 2
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_node_connectivity"
+derivation = """The edge 0-1: connected, least degree 1 at node 0, its one neighbour
+is node 1 (no non-neighbour, no pair of neighbours): 1."""
+value = 1
+[[case.plant]]
+why = "0, the directed pair's connectivity"
+value = 0
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_node_connectivity"
+derivation = """Five isolated nodes: not connected, 0."""
+value = 0
+[[case.plant]]
+why = "1 per node"
+value = 1
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_node_connectivity_any"
+derivation = """As ap_node_connectivity on path10 (undirected, no loops: both
+starts are the least degree, 1): 1."""
+value = 1
+[[case.plant]]
+why = "the inner degree"
+value = 2
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_node_connectivity_any"
+derivation = """As ap_node_connectivity on complete6: 5."""
+value = 5
+[[case.plant]]
+why = "n"
+value = 6
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_node_connectivity_any"
+derivation = """As ap_node_connectivity on star8: 1."""
+value = 1
+[[case.plant]]
+why = "the centre's degree"
+value = 7
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ap_node_connectivity_any"
+differs = ["networkx"]
+derivation = """The complete digraph on 5 nodes, weakly connected.
+The start is the least of out- and in-degree, 4. Every ordered pair is an arc, so no node is a
+non-neighbour and every pair of neighbours is adjacent: no search, 4 (the node connectivity of the
+complete digraph, n - 1)."""
+value = 4
+[[case.plant]]
+why = "NetworkX's start, out- plus in-degree"
+value = 8
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_node_connectivity_any"
+derivation = """The directed 7-cycle, weakly connected; every out- and
+in-degree is 1, so the start is K = 1; a search from 0 to any node follows the one directed path, so no
+search gives 0: 1."""
+value = 1
+[[case.plant]]
+why = "the undirected cycle's 2"
+value = 2
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_node_connectivity_any"
+differs = ["networkx"]
+derivation = """The arc 0 -> 1: weakly connected; node 0 has in-degree 0, so the
+start, the least of out- and in-degree over the nodes, is 0, and no search can raise it: 0."""
+value = 0
+[[case.plant]]
+why = "NetworkX's start, out- plus in-degree 1"
+value = 1
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """NetworkX on the complete digraph: weakly
+connected; its least degree is out- plus in-degree, 8, at node 0. Its neighbours (predecessors then
+successors: 1 2 3 4 1 2 3 4) leave no non-neighbour, and every ordered pair of them is either one node or
+an arc, so no search lowers K: 8, above the node connectivity 4 (a convention of NetworkX's start,
+declared in the manifest)."""
+value = 8
+[[case.plant]]
+why = "the node connectivity n - 1"
+value = 4
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """NetworkX on the directed 7-cycle: degree 2 (one
+in, one out) everywhere, K = 2 from node 0. Its non-neighbour 2 is searched with cutoff 2: possible paths
+min(out-degree of 0, in-degree of 2) = 1, and the search finds 0 -> 1 -> 2: local value 1, K = 1."""
+value = 1
+[[case.plant]]
+why = "the least degree, 2"
+value = 2
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """NetworkX on the arc 0 -> 1: weakly connected, degrees
+1 and 1, K = 1 from node 0; its only neighbour is 1, so no non-neighbour and no pair of neighbours: 1."""
+value = 1
+[[case.plant]]
+why = "0, the node connectivity of a digraph that is not strongly connected"
+value = 0
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """As ap_node_connectivity on star8: 1."""
+value = 1
+[[case.plant]]
+why = "the centre's degree"
+value = 7
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """Not connected (node 6 isolated): 0."""
+value = 0
+[[case.plant]]
+why = "a triangle's 2"
+value = 2
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_local_connectivity"
+derivation = """local(0, 5): at most min(deg 0, deg 5) = 5 paths. The first
+search meets 5 next to 0: path 0-5, then 0 and 5 are excluded; each later search goes 0 - k - 5 through
+the least unused middle node: 0-1-5, 0-2-5, 0-3-5, 0-4-5. Five paths: 5. local(5, 1, cutoff 2): at most
+min(5, 5, 2) = 2 searches, both succeed (5-1, then 5-0-1... a middle node): 2."""
+value = [5, 2]
+[[case.plant]]
+why = "the cutoff ignored"
+value = [5, 5]
+[[case.plant]]
+why = "the direct edge not counted"
+value = [4, 2]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_local_connectivity"
+derivation = """The undirected 7-cycle. local(0, 6): at most 2 paths;
+the edge 0-6, then 0-1-2-3-4-5-6: 2. local(6, 1, cutoff 2): 6-0-1, then 6-5-4-3-2-1: 2."""
+value = [2, 2]
+[[case.plant]]
+why = "the directed cycle read as directed"
+value = [1, 1]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_local_connectivity"
+derivation = """Node 0 and node 9 have degree 1, so each local value is at
+most 1, and the path joins them: [1, 1]."""
+value = [1, 1]
+[[case.plant]]
+why = "the inner degree"
+value = [2, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_local_connectivity"
+derivation = """n - 1 = 6 is the isolated node: degree 0, so
+at most 0 paths in both calls: [0, 0]."""
+value = [0, 0]
+[[case.plant]]
+why = "-1 for disconnected endpoints"
+value = [-1, -1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_local_connectivity"
+derivation = """Fewer than three nodes: the entry's encoding -1, -1."""
+value = [-1, -1]
+[[case.plant]]
+why = "the one edge counted"
+value = [1, 1]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_dominating_set"
+derivation = """Weights 0 1 2 0 1 2 0 1 2 0. Node 0 costs 0 / 2 = 0, the
+first least cost: take it, covering 0, 1. Uncovered 2..9: node 3 costs 0 (1 and 2 cost 1/1 and 2/2):
+take it, covering 2, 3, 4. Uncovered 5..9: node 6 costs 0: covering 5, 6, 7. Uncovered 8, 9: node 9
+costs 0: done. {0, 3, 6, 9}."""
+value = [0, 3, 6, 9]
+[[case.plant]]
+why = "a minimum dominating set by size, {1, 4, 7, 8}"
+value = [1, 4, 7, 8]
+[[case.plant]]
+why = "unweighted greedy, {1, 4, 7, 9}"
+value = [1, 4, 7, 9]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_dominating_set"
+derivation = """Node 0 has weight 0 and covers every node: {0}."""
+value = [0]
+[[case.plant]]
+why = "the leaves"
+value = [1, 2, 3, 4, 5, 6, 7]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_dominating_set"
+derivation = """Node 0 has weight 0 and covers every node: {0}."""
+value = [0]
+[[case.plant]]
+why = "the heaviest node"
+value = [2]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_dominating_set"
+derivation = """The undirected 7-cycle, weights 0 1 2 0 1 2 0. Node 0
+(cost 0) covers 6, 0, 1. Uncovered 2..5: node 3 costs 0 (1: 1/1, 2: 2/2): covers 2, 3, 4. Uncovered 5:
+node 6 costs 0 / 1 = 0 (4: 1/1, 5: 2/1): take it. {0, 3, 6}."""
+value = [0, 3, 6]
+[[case.plant]]
+why = "node 4 taken for 5"
+value = [0, 3, 4]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_dominating_set"
+derivation = """Node 0 (weight 0) covers its triangle 0, 1, 2;
+node 3 (weight 0) covers 3, 4, 5; node 6 (weight 0) is isolated and covers itself: {0, 3, 6}."""
+value = [0, 3, 6]
+[[case.plant]]
+why = "the isolated node left out"
+value = [0, 3]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_dominating_set"
+derivation = """Five isolated nodes: each covers only itself, so every
+node is taken: {0, 1, 2, 3, 4}."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "only the weight-0 nodes"
+value = [0, 3]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1 2 3 4 1 2, edges 0-1 .. 8-9 in
+order. 0-1: 1 <= 2, take 0, cost(1) = 1. 1-2: 1 <= 3, take 1, cost(2) = 2. 2-3: 2 <= 4, take 2, cost(3) =
+2. 3-4: 2 > 1, take 4, cost(3) = 1. 4-5: covered. 5-6: 2 <= 3, take 5, cost(6) = 1. 6-7: 1 <= 4, take 6,
+cost(7) = 3. 7-8: 3 > 1, take 8. 8-9: covered. {0, 1, 2, 4, 5, 6, 8}."""
+value = [0, 1, 2, 4, 5, 6, 8]
+[[case.plant]]
+why = "a minimum cover {1, 3, 5, 7, 9}"
+value = [1, 3, 5, 7, 9]
+[[case.plant]]
+why = "the larger cost taken on 3-4"
+value = [0, 1, 2, 3, 5, 6, 8]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_vertex_cover"
+derivation = """Edge 0-1: cost 1 <= 2, take 0; every other edge holds 0: {0}."""
+value = [0]
+[[case.plant]]
+why = "the leaves"
+value = [1, 2, 3, 4, 5, 6, 7]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1 2. Edges of 0 first: 0-1 takes 0 (cost(1)
+= 1); 0-2..0-5 covered. 1-2: 1 <= 3, take 1 (cost(2) = 2). 2-3: 2 <= 4, take 2 (cost(3) = 2). 3-4: 2 > 1,
+take 4 (cost(3) = 1). 3-5: 1 <= 2, take 3. 4-5 covered. {0, 1, 2, 3, 4}."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "node 5 for node 4"
+value = [0, 1, 2, 3, 5]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_vertex_cover"
+derivation = """The undirected 7-cycle, costs 1 2 3 4 1 2 3; edges in
+NetworkX's order 0-1, 0-6, 1-2, 2-3, 3-4, 4-5, 5-6. 0-1 takes 0 (cost(1) = 1); 0-6 covered; 1-2: 1 <= 3,
+take 1 (cost(2) = 2); 2-3: 2 <= 4, take 2 (cost(3) = 2); 3-4: 2 > 1, take 4; 4-5 covered; 5-6: 2 <= 3,
+take 5. {0, 1, 2, 4, 5}."""
+value = [0, 1, 2, 4, 5]
+[[case.plant]]
+why = "the edges in cycle order with 6-0 last"
+value = [0, 1, 2, 4, 5, 6]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1 2 3; edges 0-1, 0-2, 1-2, 3-4,
+3-5, 4-5. 0-1 takes 0 (cost(1) = 1); 0-2 covered; 1-2: 1 <= 3, take 1; 3-4: 4 > 1, take 4 (cost(3) = 3);
+3-5: 3 > 2, take 5; 4-5 covered. {0, 1, 4, 5}."""
+value = [0, 1, 4, 5]
+[[case.plant]]
+why = "node 3 taken on 3-4"
+value = [0, 1, 3, 4]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ap_vertex_cover"
+derivation = """K5, costs 1 2 3 4 1. 0-1 takes 0 (cost(1) = 1); 1-2: 1 <=
+3, take 1 (cost(2) = 2); 2-3: 2 <= 4, take 2 (cost(3) = 2); 3-4: 2 > 1, take 4. {0, 1, 2, 4}."""
+value = [0, 1, 2, 4]
+[[case.plant]]
+why = "node 3 for node 4"
+value = [0, 1, 2, 3]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_treewidth"
+derivation = """The least degree 5 equals n - 1 at once: no elimination, one bag of
+all six nodes, width 5."""
+value = [[5, 1]]
+[[case.plant]]
+why = "width n"
+value = [[6, 1]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ap_treewidth"
+derivation = """K5: the least degree 4 equals n - 1: one bag, width 4."""
+value = [[4, 1]]
+[[case.plant]]
+why = "width n"
+value = [[5, 1]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_treewidth"
+derivation = """The edge 0-1: least degree 1 = n - 1: one bag {0, 1}, width 1."""
+value = [[1, 1]]
+[[case.plant]]
+why = "a bag per node"
+value = [[0, 2]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_treewidth"
+derivation = """A leaf has fill-in 0 and is taken (0 first, then the new leaf 1, ...,
+7) until two nodes {8, 9} remain, the first bag. Each eliminated node v with its one neighbour v + 1 is a
+bag {v, v + 1}: nine bags of two nodes, width 1."""
+value = [[1, 9]]
+[[case.plant]]
+why = "a bag per node"
+value = [[1, 10]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_treewidth"
+derivation = """Leaves 1..6 have fill-in 0 and are eliminated in node order until {0,
+7} remains (least degree 1 = n - 1). Bags {0, 7}, {0, 6}, ..., {0, 1}: seven, width 1."""
+value = [[1, 7]]
+[[case.plant]]
+why = "a bag per node"
+value = [[1, 8]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_treewidth"
+derivation = """The undirected 7-cycle: every node has fill-in 1, node 0 is
+taken first (adding 1-6), then 1 (adding 2-6), 2, 3, leaving the triangle {4, 5, 6} (degree 2 = n - 1).
+Bags {4,5,6}, {3,4,6}, {2,3,6}, {1,2,6}, {0,1,6}: five, width 2."""
+value = [[2, 5]]
+[[case.plant]]
+why = "width 1 of a cycle read as a path"
+value = [[1, 6]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_treewidth"
+derivation = """The isolated node 6 (fill-in 0) goes first, then node
+0 (its neighbours 1, 2 are adjacent: fill-in 0), then 1 (one neighbour), then 2 (none), leaving the triangle
+{3, 4, 5}. Bags {3,4,5}, {2}, {1,2}, {0,1,2}, {6}: five, width 2."""
+value = [[2, 5]]
+[[case.plant]]
+why = "identical bags not merged differently: six"
+value = [[2, 6]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_treewidth"
+derivation = """Five isolated nodes: each has fill-in 0 and is eliminated until one
+remains; every bag is one node: five bags, width 0."""
+value = [[0, 5]]
+[[case.plant]]
+why = "one bag of all nodes"
+value = [[4, 1]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_tw_min_degree"
+derivation = """The least degree 5 = n - 1: no elimination, one
+bag of all nodes, no edge: width 5."""
+value = [5, [0, 1, 2, 3, 4, 5]]
+[[case.plant]]
+why = "width n"
+value = [6, [0, 1, 2, 3, 4, 5]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_tw_min_degree"
+derivation = """Least degree 1 = n - 1: one bag {0, 1}, width 1."""
+value = [1, [0, 1]]
+[[case.plant]]
+why = "width 0"
+value = [0, [0, 1]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_tw_min_degree"
+derivation = """The heap of (degree, insertion count, node) pops the leaves 1..6 in node order (degree 1, below n - 1);
+with {0, 7} left, 7 has degree 1 = n - 1: stop, first bag {0, 7}. Unwinding, 6 with neighbour {0}
+attaches to the first bag holding {0}, which is {0, 7}; so do 5, ..., 1. Bags {0,7}, {0,6}, ..., {0,1},
+each joined to bag 0."""
+value = [1, [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [-1, 0, 1], [-1, 0, 2], [-1, 0, 3], [-1, 0, 4], [-1, 0, 5], [-1, 0, 6]]
+[[case.plant]]
+why = "each bag joined to the previous one"
+value = [1, [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [-1, 0, 1], [-1, 1, 2], [-1, 2, 3], [-1, 3, 4], [-1, 4, 5], [-1, 5, 6]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_tw_min_degree"
+derivation = """Heap pops (1, 0, 0) then (1, 9, 9); each elimination pushes the new leaf with a later count, so the order
+is 0, 9, 1, 8, 2, 7, 3, 6, leaving {4, 5} (degree 1 = n - 1). Unwinding: 6 {5} joins {4,5}; 3 {4} joins
+{4,5}; 7 {6} joins {5,6}; 2 {3} joins {3,4}; 8 {7} joins {6,7}; 1 {2} joins {2,3}; 9 {8} joins {7,8}; 0
+{1} joins {1,2}. Bags in that order, edges by bag index."""
+value = [1, [4, 5], [5, 6], [3, 4], [6, 7], [2, 3], [7, 8], [1, 2], [8, 9], [0, 1], [-1, 0, 1], [-1, 0, 2], [-1, 1, 3], [-1, 2, 4], [-1, 3, 5], [-1, 4, 6], [-1, 5, 7], [-1, 6, 8]]
+[[case.plant]]
+why = "the leaves eliminated from one end only"
+value = [1, [8, 9], [7, 8], [6, 7], [5, 6], [4, 5], [3, 4], [2, 3], [1, 2], [0, 1], [-1, 0, 1], [-1, 1, 2], [-1, 2, 3], [-1, 3, 4], [-1, 4, 5], [-1, 5, 6], [-1, 6, 7], [-1, 7, 8]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_tw_min_degree"
+derivation = """The undirected 7-cycle, all degree 2: pop 0 (adds 1-6), then 1 (adds 2-6), 2 (adds 3-6), 3 (adds 4-6),
+leaving the triangle {4, 5, 6}. Unwinding: 3 {4,6} joins {4,5,6}; 2 {3,6} joins {3,4,6}; 1 {2,6} joins
+{2,3,6}; 0 {1,6} joins {1,2,6}: a chain."""
+value = [2, [4, 5, 6], [3, 4, 6], [2, 3, 6], [1, 2, 6], [0, 1, 6], [-1, 0, 1], [-1, 1, 2], [-1, 2, 3], [-1, 3, 4]]
+[[case.plant]]
+why = "width 1"
+value = [1, [4, 5, 6], [3, 4, 6], [2, 3, 6], [1, 2, 6], [0, 1, 6], [-1, 0, 1], [-1, 1, 2], [-1, 2, 3], [-1, 3, 4]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_tw_min_degree"
+derivation = """Pop 6 (degree 0), then 0 (degree 2 < 5), then 1 (degree 1, pushed after 0's elimination), then 2
+(degree 0), leaving {3, 4, 5}. Unwinding: 2 {} joins the first bag {3,4,5}; 1 {2} joins {2}; 0 {1,2} joins
+{1,2}; 6 {} joins {3,4,5}. Edges listed by the first bag's neighbours, then the next bags'."""
+value = [2, [3, 4, 5], [2], [1, 2], [0, 1, 2], [6], [-1, 0, 1], [-1, 0, 4], [-1, 1, 2], [-1, 2, 3]]
+[[case.plant]]
+why = "the isolated bag joined to {2}"
+value = [2, [3, 4, 5], [2], [1, 2], [0, 1, 2], [6], [-1, 0, 1], [-1, 1, 2], [-1, 1, 4], [-1, 2, 3]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ap_densest"
+derivation = """A subgraph of a forest on k nodes has at most k - 1 edges, so its
+density is at most (k - 1)/k <= 9/10, reached only by the whole path. Greedy++ meets the whole graph
+first: (9/10, 10)."""
+value = [["9/10", 10]]
+[[case.plant]]
+why = "the densest edge, 1/2"
+value = [["1/2", 2]]
+[[case.plant]]
+why = "m/(n - 1)"
+value = [[1, 10]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ap_densest"
+derivation = """A forest again: density at most (k - 1)/k, the whole star: (7/8,
+8)."""
+value = [["7/8", 8]]
+[[case.plant]]
+why = "2m/n"
+value = [["7/4", 8]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ap_densest"
+derivation = """K_k has density (k - 1)/2, greatest for the whole K6: (15/6,
+6)."""
+value = [["5/2", 6]]
+[[case.plant]]
+why = "average degree 5"
+value = [[5, 6]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ap_densest"
+derivation = """K5 (reciprocal arcs merged): 10 edges over 5 nodes: (2, 5)."""
+value = [[2, 5]]
+[[case.plant]]
+why = "the 20 arcs counted"
+value = [[4, 5]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ap_densest"
+derivation = """The undirected 7-cycle: density 1; every proper subgraph is a union
+of paths with density below 1: (1, 7)."""
+value = [[1, 7]]
+[[case.plant]]
+why = "the arcs counted twice"
+value = [[2, 7]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ap_densest"
+derivation = """The whole graph has 6/7. Peeling first removes the
+isolated node (load + degree 0), giving {0..5} with density 6/6 = 1, which no subgraph exceeds (each
+component's density is at most 1); later sets of density 1 are not strictly better: (1, 6)."""
+value = [[1, 6]]
+[[case.plant]]
+why = "the first triangle only"
+value = [[1, 3]]
+[[case.plant]]
+why = "the whole graph"
+value = [["6/7", 7]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_densest"
+derivation = """The edge 0-1: 1 edge over 2 nodes: (1/2, 2)."""
+value = [["1/2", 2]]
+[[case.plant]]
+why = "one node"
+value = [[0, 1]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_densest"
+derivation = """No edges: NetworkX returns density 0 and the empty set: (0, 0)."""
+value = [[0, 0]]
+[[case.plant]]
+why = "all nodes kept"
+value = [[0, 5]]

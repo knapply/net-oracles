@@ -1,0 +1,46 @@
+# N12: second sources for the uncorroborated entries
+
+Branch `n12-sources`, cut from main at 58c6d9b20. Goal: lower the corroboration pin
+(`agreement/corroboration_pin.toml`) toward zero with independent tools or hand-worked known
+answers.
+
+## State
+
+| | uncorroborated entries | no-reference entries | uncorroborated rows |
+|---|---|---|---|
+| start (58c6d9b20) | 112 | 37 | 4346 |
+| batch 1 | 95 | 37 | 4236 |
+
+## Sources added
+
+Batch 1:
+
+- python-igraph (`harness/oracles/communities_pyigraph_oracle.py`, lineage igraph):
+  `optimal_modularity_resolution`, igraph's GLPK integer program with `resolution=0.5`. It agrees
+  with the definition on all 18 fixtures where the exact search runs (10 larger fixtures are
+  skipped by both, as for `optimal_modularity`).
+- Known-answer families:
+  - `approximation_small_graphs`: NetworkX's approximation heuristics, forced or traced by hand
+    (`ap_node_connectivity`, `ap_node_connectivity_any`, `ap_node_connectivity_any_networkx`,
+    `ap_local_connectivity`, `ap_dominating_set`, `ap_vertex_cover`, `ap_treewidth`,
+    `ap_tw_min_degree`, `ap_densest`).
+  - `kplex_and_coreness_small_graphs`: `k_plexes_2`, `k_plexes_3_min5`,
+    `core_periphery_correlation`.
+  - `dichotomize_small_graphs`: `dichotomize_lt`, `dichotomize_ne`.
+  - `edge_load_traces`: `cx_edge_load`, `cx_edge_load_cutoff`.
+
+## Findings
+
+None yet.
+
+## Leads checked and set aside
+
+- Voronoi communities with a fixed radius (`voronoi_radius1`, `voronoi_all_radius1`):
+  python-igraph's `community_voronoi(radius=1)` agrees on only 8 of 28 fixtures (path10:
+  definition 0 0 1 2 3 4 5 6 7 7, igraph 0 0 1 1 2 2 2 3 3 3) and refuses multigraphs. The cause
+  (the edge clustering coefficient in the lengths, the radius scale, or the generator rule) is not
+  yet known. To classify before it is used.
+
+## Remaining, in the order to work them
+
+See the end of this file once the last batch is in.

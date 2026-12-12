@@ -1,0 +1,126 @@
+# Known answers: dichotomizing a network by a cutoff on the tie weight, on small unweighted graphs.
+# Format: answers/README.md.
+
+[family]
+id = "dichotomize_small_graphs"
+title = "Dichotomizing by the tests weight < 2 and weight != 1 on small unweighted graphs"
+area = "descriptive_more"
+measure = "dichotomize_lt (pairs of weight below 2), dichotomize_ne (pairs of weight other than 1) (descriptive_more.yaml)"
+covers = ["undirected", "directed: ordered pairs", "unsorted edge lists", "no edge", "a test no pair passes"]
+source = """The dichotomization of a valued network at a cutoff (Wasserman and Faust 1994, Social Network
+Analysis, section 4.9: a tie is kept when its value passes the test). No published example uses these
+graphs; the values are worked here."""
+method = """The weight of a distinct pair is the sum of the weights of its edges, 1 per edge in an unweighted
+fixture; an undirected pair is written smaller node first, a directed pair as (from, to); the kept pairs
+are listed in sorted order. In these fixtures every pair occurs once, so every weight is 1: every pair
+passes weight < 2, and none passes weight != 1."""
+verified_by = ["worked by hand from the edge lists"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "dichotomize_lt"
+derivation = """The nine edges i-(i+1), each once: every weight is 1 < 2, so every pair is kept."""
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]]
+[[case.plant]]
+why = "the test read as weight <= 1 with pairs left out at 1"
+value = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]]
+[[case.plant]]
+why = "the test applied as weight > 2"
+value = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "dichotomize_ne"
+derivation = """The nine edges i-(i+1), each once: every weight is 1, so no pair passes weight != 1."""
+value = []
+[[case.plant]]
+why = "the test read as weight == 1"
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "dichotomize_lt"
+derivation = """The seven edges 0-i, each once: every weight is 1 < 2, so every pair is kept."""
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7]]
+[[case.plant]]
+why = "the test read as weight <= 1 with pairs left out at 1"
+value = [[0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7]]
+[[case.plant]]
+why = "the test applied as weight > 2"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "dichotomize_lt"
+derivation = """The seven arcs i -> i+1 and 6 -> 0, each once (directed: (6, 0) sorts last): every weight is 1 < 2, so every pair is kept."""
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]
+[[case.plant]]
+why = "the test read as weight <= 1 with pairs left out at 1"
+value = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]
+[[case.plant]]
+why = "the test applied as weight > 2"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "dichotomize_ne"
+derivation = """The seven arcs i -> i+1 and 6 -> 0, each once (directed: (6, 0) sorts last): every weight is 1, so no pair passes weight != 1."""
+value = []
+[[case.plant]]
+why = "the test read as weight == 1"
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "dichotomize_lt"
+derivation = """The six edges, the listed 2,0 and 5,3 written 0-2 and 3-5, each once: every weight is 1 < 2, so every pair is kept."""
+value = [[0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5]]
+[[case.plant]]
+why = "the test read as weight <= 1 with pairs left out at 1"
+value = [[0, 2], [1, 2], [3, 4], [3, 5], [4, 5]]
+[[case.plant]]
+why = "the test applied as weight > 2"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "dichotomize_lt"
+derivation = """The twenty arcs a -> b, a != b, each once: every weight is 1 < 2, so every pair is kept."""
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 3], [2, 4], [3, 0], [3, 1], [3, 2], [3, 4], [4, 0], [4, 1], [4, 2], [4, 3]]
+[[case.plant]]
+why = "the test read as weight <= 1 with pairs left out at 1"
+value = [[0, 2], [0, 3], [0, 4], [1, 0], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 3], [2, 4], [3, 0], [3, 1], [3, 2], [3, 4], [4, 0], [4, 1], [4, 2], [4, 3]]
+[[case.plant]]
+why = "the test applied as weight > 2"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "dichotomize_ne"
+derivation = """The twenty arcs a -> b, a != b, each once: every weight is 1, so no pair passes weight != 1."""
+value = []
+[[case.plant]]
+why = "the test read as weight == 1"
+value = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 3], [2, 4], [3, 0], [3, 1], [3, 2], [3, 4], [4, 0], [4, 1], [4, 2], [4, 3]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "dichotomize_lt"
+derivation = """The one arc 0 -> 1: every weight is 1 < 2, so every pair is kept."""
+value = [[0, 1]]
+[[case.plant]]
+why = "the test read as weight <= 1 with pairs left out at 1"
+value = []
+[[case.plant]]
+why = "the test applied as weight > 2"
+value = []

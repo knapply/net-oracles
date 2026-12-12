@@ -620,6 +620,12 @@ optimal_modularity_resolution:
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
+    pyigraph:
+      call: "g.modularity(g.community_optimal_modularity(resolution=0.5).membership, resolution=0.5) (python-igraph's GLPK integer program)"
+      undefined_on: *optimal_skip
+      undefined_reason: >-
+        the exact search is not run on these larger fixtures (see the
+        note above), and GLPK would take too long on several of them
 
 # ---- Fluid communities --------------------------------------------------------------
 
