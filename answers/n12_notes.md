@@ -16,6 +16,7 @@ answers.
 | batch 5 | 55 | 37 | 4098 |
 | batch 6 | 54 | 37 | 4077 |
 | batch 7 | 51 | 37 | 4063 |
+| batch 8 | 49 | 37 | 4034 |
 
 ## Sources added
 
@@ -126,6 +127,23 @@ Batch 7: python-igraph Voronoi communities with the radius igraph chooses itself
   arcs, and agrees on all three at radius 1. With its own radius it agrees on `empty` and
   `pair`; on `cycle7_dir` it returns a different partition of equal modularity.
 
+Batch 8:
+
+- python-igraph spinglass (`spinglass_energy`, `spinglass_energy_simple`). The value written is
+  the Hamiltonian of the outcome most of seeds 0..49 reach.
+  - Configuration model: H = -(m Q + sum k^2 / 4m) from igraph's modularity.
+  - Simple model: the edges and pairs inside igraph's communities.
+  - Agreement: 11 of 15 connected fixtures (configuration) and 12 of 15 (simple).
+  - Declared not unique: annealing outcomes where igraph's runs all end lower and never at the
+    candidate's value. This is quality, not correctness: the candidate's annealing stops higher
+    on `gnp_und_dense`, `real_weights_und`, `uniform_weights` and `weighted_und`
+    (configuration), and on `les_miserables`, `real_weights_und` and `weighted_und` (simple).
+  - The unit's run takes about 4 minutes, almost all of it spinglass.
+- `current_flow_partition_forced` (`nx_edge_current_flow_partition` where the components already
+  give the three sets). It does not move the pin: the three fixtures are tagged
+  `symmetric_nodes`, where NetworkX is declared as differing. `single_node` cannot carry a case,
+  since no partition of one node contradicts it.
+
 ## Findings
 
 None yet.
@@ -134,6 +152,14 @@ None yet.
 
 - (Taken up in batch 7) `voronoi_all_radius1` and `voronoi_membership`, first set aside because
   igraph refuses most directed fixtures in mode `all` and picks its radius by Brent's method.
+- `regular_equivalence_weighted` through sna's categorical REGE (`redist(method =
+  "catrege")` on total weights): sna needs integer categories (non-integer weights stop it) and
+  on `les_miserables` puts every node in one class against the definition's 63. Its valued
+  reading is a different model, so it is not a second source.
+- `ergm_fit_exact5_dir_gwesp` and `ergm_fit_exact5_dir_ttriple`: ergm's MCMLE fails on these
+  subgraphs (manifest). Its exact enumeration (`ergm.allstats`) maximized with `optim` would be
+  a second source, but CRAN's current ergm needs a newer R than this machine's 4.3.3. Worth doing
+  in the CI R environment (ergm 4.12.0).
 - `cx_cfb_approx`: every small graph's value depends on NetworkX's sampled pairs (k = ceil(4 ln n)
   draws), so no case is forced.
 

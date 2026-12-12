@@ -105,6 +105,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `core_periphery_minres_small_graphs` | MINRES core-periphery residual (a proved minimum) and the -1 encoding of flat patterns | `pair`, `two_triangles_isolate`, `empty`, `single_node`, `complete6`, `complete5_dir` | 10 | ordered pairs when directed, unordered when undirected; -1 with no pattern to fit |
 | `cycle_ratio_forced_cycles` | cycle-ratio validity checks, minimum ratio and Karp's maximum mean | `empty`, `pair`, `cycle7_dir` | 6 | an acyclic digraph returns no cycle |
 | `bmatching_forced` | b-matching validity checks (exact cardinality, exact weight, greedy) | `empty`, `single_node`, `pair` | 3 | capacities b(v) = 1 + v % 3; direction ignored |
+| `current_flow_partition_forced` | the current-flow divisive partition into three sets where the components decide it | `two_triangles_isolate`, `empty`, `pair` | 3 | components first; -1 when k exceeds n |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

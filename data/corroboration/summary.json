@@ -2,32 +2,32 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 51,
+  "uncorroborated_entries": 49,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4063
+  "uncorroborated_rows": 4034
  },
  "pin": {
-  "uncorroborated_entries": 51,
+  "uncorroborated_entries": 49,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4063
+  "uncorroborated_rows": 4034
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 358,
-  "uncorroborated": 51
+  "partial": 360,
+  "uncorroborated": 49
  },
  "rows": {
-  "corroborated": 24716,
-  "single": 3688,
-  "split": 375,
-  "unchecked": 4283
+  "corroborated": 24747,
+  "single": 3652,
+  "split": 382,
+  "unchecked": 4281
  },
  "vectors": {
-  "value": 63149,
-  "uncorroborated": 4173,
+  "value": 63180,
+  "uncorroborated": 4144,
   "uncorroborated_by_oracle": {
-   "definition": 2755,
+   "definition": 2726,
    "networkx": 1245,
    "ergm": 56,
    "igraph": 45,
@@ -86,8 +86,8 @@
   "communities": {
    "corroborated": 16,
    "no-reference": 5,
-   "partial": 26,
-   "uncorroborated": 4
+   "partial": 28,
+   "uncorroborated": 2
   },
   "community_nx": {
    "corroborated": 10,
@@ -416,6 +416,21 @@
     "empty",
     "pair",
     "single_node",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "current_flow_partition_forced",
+   "measure": "nx_edge_current_flow_partition (community_nx.yaml), compared as partitions",
+   "cases": 3,
+   "path": "answers/families/current_flow_partition_forced.toml",
+   "graphs": [
+    "empty",
+    "pair",
     "two_triangles_isolate"
    ],
    "verified_by": [
@@ -2542,6 +2557,15 @@
    "of": 11
   },
   {
+   "family": "current_flow_partition_forced",
+   "fixture": "empty",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -2882,6 +2906,15 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "prominent_group_undefined",
@@ -5078,6 +5111,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "nx_communities_forced",
@@ -9100,6 +9142,27 @@
    "why": "l after the move reported for its change"
   },
   {
+   "family": "current_flow_partition_forced",
+   "fixture": "empty",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "empty",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "three sets forced"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -10039,6 +10102,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "l after the move reported for its change"
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two nodes split"
   },
   {
    "family": "prominent_group_undefined",
@@ -16151,6 +16235,27 @@
    "why": "the clique sorted instead of in the order added"
   },
   {
+   "family": "current_flow_partition_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a triangle split"
+  },
+  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_greedy_modularity",
@@ -16670,7 +16775,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "77f1fb8b777fa917f5e912a4aa0db606817d2f63abfec44c7569ab7810f40fd1",
+   "sha256": "a64b5580a537332a64e2aa40c24e5b317c309e15cc31feece54c5bc862802224",
    "lines": 33062
   }
  }

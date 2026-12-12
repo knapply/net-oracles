@@ -598,6 +598,18 @@ spinglass_energy:
         spinglass, which takes a simple graph); the definition oracle sums
         them into the adjacency matrix (two parallel edges on two nodes: -0.5
         against -1).
+    pyigraph:
+      call: "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity; -1 for disconnected networks"
+      differs_on: [gnp_und_dense, real_weights_und, uniform_weights, weighted_und]
+      reason: >-
+        Not unique: spinglass is simulated annealing, and the value is that
+        of one run (the definition scores the candidate's partition
+        exactly). On these fixtures igraph's 50 runs end at many energies,
+        all lower than the candidate's seed-1 value, which none reaches
+        (igraph's most frequent against the candidate's: gnp_und_dense
+        -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5
+        against -43.043; uniform_weights -37.341 in 17 against -36.995;
+        weighted_und -50.289 in 10 against -48.647).
 
 spinglass_energy_simple:
   params: {fn: spinglass, null_model: simple, gamma: 0.5, seed: 1}
@@ -612,6 +624,15 @@ spinglass_energy_simple:
         spinglass, which takes a simple graph); the definition oracle sums
         them into the adjacency matrix (two parallel edges on two nodes: -0.5
         against -1).
+    pyigraph:
+      call: "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach; -1 for disconnected networks"
+      differs_on: [les_miserables, real_weights_und, weighted_und]
+      reason: >-
+        Not unique, as for spinglass_energy: igraph's runs end lower than
+        the candidate's seed-1 value, which none of the 50 reaches
+        (les_miserables -188.831 in 24 against -181.039; real_weights_und
+        -57.790 in 34 against -56.776; weighted_und -75.031 in 17 against
+        -74.814).
 
 spinglass_quality:
   params: {fn: spinglass, output: quality, seeds: 10}

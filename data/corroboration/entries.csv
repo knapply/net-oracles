@@ -927,7 +927,7 @@ node_clique_number,combinatorial,N11c,corroborated,19,19,0,0,definition;networkx
 node_redundancy,bipartite_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
 nx_cliques_order,combinatorial,N11c,partial,19,1,18,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces
 nx_edge_betweenness_partition,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-nx_edge_current_flow_partition,community_nx,N11b,uncorroborated,13,0,13,0,networkx,-,-
+nx_edge_current_flow_partition,community_nx,N11b,uncorroborated,13,0,13,0,networkx,-,current_flow_partition_forced
 nx_eppstein,bipartite_nx,N11c,partial,19,2,17,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces
 nx_eppstein_size,bipartite_nx,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-
 nx_girvan_newman,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
@@ -1311,8 +1311,8 @@ spatial_within_ll3_surface,spatial,N11d,corroborated,28,28,0,0,definition;scipy,
 spatial_within_ll3_surface_tie,spatial,N11d,corroborated,28,28,0,0,definition;scipy,definition;scipy,-
 spatial_within_pl3,spatial,N11d,corroborated,28,28,0,0,definition;scipy,definition;scipy,-
 spectral_bipartivity,bipartite_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-spinglass_energy,communities,N11b,uncorroborated,18,0,18,0,definition,-,-
-spinglass_energy_simple,communities,N11b,uncorroborated,18,0,18,0,definition,-,-
+spinglass_energy,communities,N11b,partial,19,15,0,4,definition;igraph,definition;igraph,-
+spinglass_energy_simple,communities,N11b,partial,19,16,0,3,definition;igraph,definition;igraph,-
 spinglass_quality,communities,N11b,uncorroborated,15,0,15,0,igraph,-,-
 square_clustering,matching,N11c,partial,28,19,9,0,definition;graphblas;networkx,definition;graphblas;networkx,-
 st_asteroidal,structure_nx,N11c,partial,19,2,17,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs
