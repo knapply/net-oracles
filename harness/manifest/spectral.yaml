@@ -170,6 +170,12 @@ pagerank_weighted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(true)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        With edge weights Gephi leaves self-loops out of the walk (the definition keeps a loop
+        as a step back to the node): PageRank on the weights without the 52 loops of
+        state_migration reproduces Gephi to 1e-16. Unlike the unweighted PageRank (F017), no
+        rank is lost.
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability. Measured on
@@ -920,6 +926,7 @@ hits_authorities_networkx:
         not reproducible and the committed value was not the eigenvector.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
+      tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -995,6 +1002,7 @@ hits_hubs_networkx:
         starting vector; two hosted runs returned vectors that differ by up to 0.094 in one entry.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
+      tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-

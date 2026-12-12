@@ -1558,5 +1558,19 @@
   "expected": "the values of the definition oracle's series of non-negative terms in extended precision, which centiserve (an independent lineage) matches to 1e-10",
   "evidence": "On activsg200, the other undirected real network (largest eigenvalue 3.9), NetworkX and centiserve agree within the entry's tolerance.",
   "references": []
+ },
+ {
+  "id": "F106",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "leading_eigen_weighted",
+  "kind": "defect",
+  "status": "observed",
+  "title": "Leading-eigenvector division leaves a two-node community undivided although its leading eigenvalue is positive",
+  "reproduction": "cluster_leading_eigen(g, weights = E(g)$weight) on real_small_activsg200 (python-igraph 1.0.0's community_leading_eigenvector gives the same partition)",
+  "observed": "Nodes 3 and 188, which share no edge, form one community of the 20; its generalized modularity matrix has eigenvalues 0 and 1.0e-6 (eigenvector (1, -1)/sqrt 2), and dividing it raises the modularity from 0.8243233898 to 0.8243234091. Multiplying every weight by 10, 100 or 1000 leaves the partition unchanged, so no absolute threshold on the eigenvalue explains it.",
+  "expected": "Newman's (2006) method divides a community while the leading eigenvalue of its generalized modularity matrix is positive, as the definition oracle does (21 communities)",
+  "evidence": "The other 19 communities are identical in both partitions.",
+  "references": []
  }
 ]
