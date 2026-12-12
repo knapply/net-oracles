@@ -1,0 +1,104 @@
+"""Oracle defects the fuzz triage found, each pinned by the smallest graph that
+showed it (fuzz.md, "Harness defects fixed"): the test fails on the oracle as it
+was and passes on the fixed one.
+
+    python3 -m unittest discover -s fuzz/tests -v
+"""
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "harness"))
+sys.path.insert(0, str(ROOT / "harness" / "oracles"))
+
+
+def graph(n, edges, directed):
+    return SimpleNamespace(n=n, src=[a for a, _ in edges], tgt=[b for _, b in edges], directed=directed,
+                           weighted=False, weights=None)
+
+
+class AutomorphicEquivalence(unittest.TestCase):
+    """The definition oracle read the arcs as a set, so parallel edges and repeated
+    loops did not count (fuzz run 48888001837, against python-igraph's bliss orbits)."""
+
+    def setUp(self):
+        import roles_definition_oracle as ro
+        self.orbits = ro.automorphic_equivalence
+
+    def test_doubled_edge_of_a_4_cycle(self):
+        # 0-1 doubled: only the swap (0 1)(2 3) keeps it, so the orbits are {0, 1} and {2, 3}
+        g = graph(4, [(2, 3), (2, 0), (0, 1), (0, 1), (1, 3)], False)
+        self.assertEqual(self.orbits(g), [0.0, 0.0, 1.0, 1.0])
+
+    def test_doubled_arc_of_a_directed_4_cycle(self):
+        g = graph(4, [(3, 2), (0, 1), (2, 0), (3, 2), (1, 3)], True)
+        self.assertEqual(self.orbits(g), [0.0, 1.0, 2.0, 3.0])
+
+    def test_simple_networks_unchanged(self):
+        self.assertEqual(self.orbits(graph(4, [(0, 1), (1, 2), (2, 3), (3, 0)], False)), [0.0] * 4)
+        self.assertEqual(self.orbits(graph(5, [(2, 4), (4, 0), (2, 1), (1, 3)], True)),
+                         [0.0, 1.0, 2.0, 0.0, 1.0])
+
+    def test_loops_count(self):
+        # two loops at 0 and one at 1 on the edge 0-1: 0 and 1 are not equivalent
+        self.assertEqual(self.orbits(graph(2, [(0, 1), (0, 0), (0, 0), (1, 1)], False)), [0.0, 1.0])
+        self.assertEqual(self.orbits(graph(2, [(0, 1), (0, 0), (1, 1)], False)), [0.0, 0.0])
+
+
+class IharaBass(unittest.TestCase):
+    """The definition oracle wrote no values on the null graph, whose determinants
+    are the empty product 1 (log 0), as NetworkX's side gives."""
+
+    def test_null_graph(self):
+        import spectral_matrices_definition_oracle as sm
+        self.assertEqual(sm.ihara(graph(0, [], False)), [1.0, 0.0, 1.0, 0.0])
+
+    def test_not_simple_is_declined(self):
+        import spectral_matrices_definition_oracle as sm
+        self.assertEqual(sm.ihara(graph(2, [(0, 1), (0, 1)], False)), [])
+        self.assertEqual(sm.ihara(graph(1, [(0, 0)], False)), [])
+
+
+@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+class GroupSharesFromMixing(unittest.TestCase):
+    """r_spectral.R wrote a share with a zero denominator as NaN, which its matrix writer
+    turned into an empty field: the row lost a column and was compared out of step with
+    the definition oracle's -1 (fuzz run 48888001837, 30 graphs)."""
+
+    def test_row_keeps_its_columns(self):
+        code = textwrap.dedent(r"""
+            exprs <- parse(file.path(Sys.getenv("SRC"), "harness", "oracles", "r_spectral.R"))
+            for (e in exprs) {
+              if (is.call(e) && identical(e[[1]], as.name("<-")) &&
+                  as.character(e[[2]]) %in% c("fmt", "write_values", "shares_from_mixing")) eval(e)
+            }
+            golden_dir <- Sys.getenv("OUT")
+            m <- matrix(c(2, 0, 0, 0, 0, 0, 0, 0, 0), 3, 3)
+            write_values("x", "g", "group_shares", shares_from_mixing(m, list(n = 4, directed = FALSE)))
+            write_values("x", "one", "group_shares", shares_from_mixing(matrix(0, 1, 1), list(n = 1, directed = TRUE)))
+            write_values("x", "nan", "m", matrix(c(1, NaN, 3), 1, 3))
+        """)
+        with tempfile.TemporaryDirectory() as out:
+            r = subprocess.run(["Rscript", "-e", code], env={"SRC": str(ROOT), "OUT": out, "PATH": "/usr/bin:/bin"},
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            sys.path.insert(0, str(ROOT / "fuzz"))
+            from compare import read_values
+            rows = read_values(Path(out) / "x" / "g" / "group_shares.csv")
+            self.assertEqual([len(x) for x in rows], [5, 5, 5])
+            self.assertEqual(rows[0][3:], (1.0, 1 / 3))
+            self.assertEqual(rows[1][3:], (-1.0, 0.0))
+            self.assertEqual(read_values(Path(out) / "x" / "one" / "group_shares.csv"), [(1.0, 0.0, 0.0, -1.0, -1.0)])
+            nan = read_values(Path(out) / "x" / "nan" / "m.csv")[0]
+            self.assertEqual(len(nan), 3)
+            self.assertTrue(nan[1] != nan[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

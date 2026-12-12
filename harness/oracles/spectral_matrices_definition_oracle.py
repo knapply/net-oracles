@@ -45,7 +45,9 @@ CAPI = {"adjacency": ("gm_adjacency", {}), "laplacian": ("gm_laplacian", {}),
 
 
 def simple_undirected(fx):
-    if fx.directed or fx.n == 0:
+    """Undirected, without loops or parallel edges; the null graph is simple (its
+    Ihara-Bass determinants are the empty product 1)."""
+    if fx.directed:
         return False
     pairs = [frozenset((a, b)) for a, b in zip(fx.src, fx.tgt)]
     return all(len(p) == 2 for p in pairs) and len(set(pairs)) == len(pairs)
