@@ -109,11 +109,7 @@ conn_average_node:
   oracles:
     definition:
       call: "mean of the brute-force local node connectivities over pairs (n <= 12)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                     real_weights_und, southern_women, twomode_random,
-                     uniform_weights, weighted_dir, weighted_und, florentine,
-                     multi_loops_dir, multi_loops_und, twomode_weighted]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: as for conn_all_pairs_node
     networkx:
       call: "nx.average_node_connectivity(G)"

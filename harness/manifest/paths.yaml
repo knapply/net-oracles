@@ -647,3 +647,8 @@ paths_k_shortest_weighted:
         negative edges (on an undirected network each is a negative cycle)).
     pyigraph:
       call: "the lengths of g.get_k_shortest_paths(0, n - 1, k = 10, weights = len) on the simple graph keeping the lightest parallel edge"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. igraph's k shortest paths
+        run Dijkstra's algorithm and refuse them (measured: 'Edge weights must not be negative when
+        using Dijkstra's algorithm, got -156' on bea_use71, '-1' on senate_month).

@@ -556,6 +556,11 @@ nxs_fw_tree_dist:
         the oracle computes numbers from them.
     networkx:
       call: "nx.floyd_warshall_tree(G): finite distances, sorted"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
+        undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
+        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected').
 
 nxs_fw_tree_pred:
   params: {fn: nxs_fw_tree, part: pred, negative: false}
@@ -564,8 +569,18 @@ nxs_fw_tree_pred:
   oracles:
     networkx:
       call: "nx.floyd_warshall_tree(G): predecessor entries, sorted"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
+        undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
+        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected').
     definition:
       call: "the tree form of Floyd-Warshall (Brodnik, Grgurovic and Pozar 2018) restated in NetworkX's orders: intermediate nodes in node order, each one's shortest-path tree walked depth first, a subtree skipped when the intermediate node does not shorten its root; strict improvements take its predecessor (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
+        undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
+        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected').
 
 nxs_fw_tree_valid:
   params: {fn: nxs_fw_tree_valid, negative: false}
@@ -721,8 +736,10 @@ nxs_euler_circuit:
   oracles:
     networkx:
       call: "list(nx.eulerian_circuit(G, source = 0, keys = True))"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
-      undefined_reason: NetworkX refuses a graph that is not connected (or has no node)
+      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
+      undefined_reason: >-
+        NetworkX refuses a graph that is not connected (or has no node) (borders_africa and go_slim
+        have isolated nodes and more than one component; measured: 'G is not Eulerian').
     definition:
       call: "Hierholzer's walk restated: the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
@@ -735,11 +752,11 @@ nxs_euler_valid:
   oracles:
     definition:
       call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0]"
-      undefined_on: [two_triangles_isolate]
+      undefined_on: [real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         edges in a second component are never reached from node 0, so no
         circuit from node 0 covers all edges
     networkx:
       call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0] for nx.eulerian_circuit(M, source = 0, keys = True) on the multigraph of the edges (nodes without edges left out): the definition's checks applied to NetworkX's circuit"
-      undefined_on: [two_triangles_isolate]
+      undefined_on: [real_small_go_slim, two_triangles_isolate]
       undefined_reason: edges outside the component of node 0 are never reached (NetworkX refuses the graph)

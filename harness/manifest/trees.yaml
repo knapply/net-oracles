@@ -344,7 +344,7 @@ dag_lca:
   oracles:
     definition:
       call: "per pair u <= v, the common ancestor (a node is its own) none of whose proper descendants is one, from the ancestor sets of the arcs a -> b, a < b; -1 if none"
-      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         on these fixtures some pair has two or more lowest common ancestors
         (the definition finds them all), so no single answer is defined; on
@@ -359,7 +359,7 @@ dag_lca:
         differing answer of both is a lowest common ancestor). dag_lca_check
         confirms every candidate answer. The fixtures listed are those where
         some pair has several lowest common ancestors (found by the definition).
-      differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
 
 dag_lca_check:
   params: {fn: dag_lca_check}

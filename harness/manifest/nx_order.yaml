@@ -116,8 +116,18 @@ nxo_local_global_weighted:
   oracles:
     networkx:
       call: "nx.node_classification.local_and_global_consistency(G, alpha = 0.9, max_iter = 12)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 33 of its 130 nodes have a negative strength (836 of its edges have negative
+        weight), so D^-1/2 is not real: the definition's square root fails (measured: math domain
+        error) and NetworkX's normalisation yields values that are not the published iteration.
     definition:
       call: "the published iteration F <- P F + B, 12 times from F = 0: P = 0.9 D^-1/2 W D^-1/2 (W summed edge weights), B = 0.1 at each seed's class; the class of each node's largest score, -1 where another class ties within 1e-9 (nx_order_definition_oracle.py, NetworkX not called)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 33 of its 130 nodes have a negative strength (836 of its edges have negative
+        weight), so D^-1/2 is not real: the definition's square root fails (measured: math domain
+        error) and NetworkX's normalisation yields values that are not the published iteration.
 
 nxo_directed_clustering:
   params: {fn: nxo_directed_clustering}
