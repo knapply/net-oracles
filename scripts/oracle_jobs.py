@@ -68,8 +68,11 @@ tolerance: that tolerance bounds each run's distance from the reference
 value, so two runs of an iterative or sampled oracle can be twice as far from
 each other (both within it of the reference). A file harness/golden/ORACLE/FIXTURE/
 ENTRY.csv takes the tolerance of manifest entry ENTRY. A changed VERSION file is a
-tool version that moved. Exit 1 when anything differs, so a scheduled run
-that cannot reproduce the committed outputs shows up as a failure.
+tool version that moved: the committed outputs then name a version that the locks no
+longer install (or the run installed another one), whatever the values did, so it fails
+like a difference; a lock change comes with the update that rewrites VERSION. Exit 1 when
+anything differs, so a scheduled run that cannot reproduce the committed outputs shows up
+as a failure.
 
 Standard library only, plus PyYAML for the tolerances (without it every
 file is compared at 1e-9).
@@ -648,7 +651,8 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     lines = ["| Outcome | Files |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())] or ["| no change | 0 |"]
     if versions:
-        lines += ["", "Tool versions that moved:", ""]
+        lines += ["", f"Tool versions that moved ({len(versions)}; the committed outputs name another version "
+                  "than this run installed):", ""]
         for v in versions:
             old = subprocess.run(["git", "show", f"HEAD:{v}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
             new = (ROOT / v).read_text().strip() if (ROOT / v).exists() else ""
@@ -667,7 +671,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     if report:
         report.write_text(json.dumps({"counts": counts, "versions": versions,
                                       "files": [{"path": p, "outcome": c} for p, c in rows]}, indent=1))
-    return 1 if bad else 0
+    return 1 if bad or versions else 0
 
 
 def main(argv: list[str]) -> int:

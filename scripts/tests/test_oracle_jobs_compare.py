@@ -85,6 +85,31 @@ class Compare(unittest.TestCase):
         self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,nan\n1,5\n2,9\n"), "differs")
         self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,x\n1,5\n2,9\n"), "differs")
 
+    def compare(self):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = oracle_jobs.cmd_compare(None, None)
+        return rc, out.getvalue()
+
+    def test_a_tool_version_that_moved_fails(self):
+        """The plant: the rerun writes every value as committed, with another tool version (the lock
+        moved, or the run installed something else): the committed outputs would keep naming a
+        version that no run confirms."""
+        v = self.root / "harness/golden/networkx/VERSION"
+        f = self.root / "harness/golden/networkx/fx_plain/degree_all.csv"
+        f.parent.mkdir(parents=True)
+        v.write_text("networkx 3.6\n")
+        f.write_text(OLD)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        self.assertEqual(self.compare()[0], 0)
+        v.write_text("networkx 3.7\n")
+        rc, out = self.compare()
+        self.assertEqual(rc, 1)
+        self.assertIn("`harness/golden/networkx/VERSION`: networkx 3.6 -> networkx 3.7", out)
+
 
 if __name__ == "__main__":
     unittest.main()
