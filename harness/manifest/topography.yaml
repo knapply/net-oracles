@@ -969,6 +969,7 @@ eigenvector_weighted_networkx:
       call: "dense eigendecomposition of the weighted adjacency matrix, unit norm"
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
+      tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19
       undefined_on: [weighted_dir]
       undefined_reason: >-
         NetworkX's power iteration does not converge on this network.
