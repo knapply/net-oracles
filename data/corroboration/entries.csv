@@ -927,7 +927,7 @@ node_clique_number,combinatorial,N11c,corroborated,19,19,0,0,definition;networkx
 node_redundancy,bipartite_nx,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
 nx_cliques_order,combinatorial,N11c,partial,19,1,18,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces,-
 nx_edge_betweenness_partition,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
-nx_edge_current_flow_partition,community_nx,N11b,uncorroborated,13,0,13,0,networkx,-,current_flow_partition_forced,-
+nx_edge_current_flow_partition,community_nx,N11b,partial,16,3,13,0,answers:current_flow_partition_forced;networkx,answers:current_flow_partition_forced;networkx,current_flow_partition_forced,-
 nx_eppstein,bipartite_nx,N11c,partial,19,2,17,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces,-
 nx_eppstein_size,bipartite_nx,N11c,corroborated,19,19,0,0,definition;networkx,definition;networkx,-,-
 nx_girvan_newman,community_nx,N11b,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-

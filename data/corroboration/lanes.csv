@@ -72,7 +72,7 @@ N11b,communities,walktrap_cut2,walktrap,partial,19,10,definition;igraph,known-an
 N11b,communities,walktrap_membership,walktrap,partial,19,14,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_merges,walktrap,partial,19,6,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_steps2,walktrap,partial,19,15,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,community_nx,nx_edge_current_flow_partition,cnx_current_flow,uncorroborated,13,0,networkx,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
+N11b,community_nx,nx_edge_current_flow_partition,cnx_current_flow,partial,16,3,answers:current_flow_partition_forced;networkx,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,community_nx,nx_greedy_modularity,cnx_greedy_modularity,partial,28,3,answers:nx_communities_forced;networkx,documented: jgrapht
 N11b,community_nx,nx_greedy_modularity_res,cnx_greedy_modularity,partial,28,3,answers:nx_communities_forced;networkx,documented: jgrapht
 N11b,community_nx,nx_kernighan_lin,cnx_kernighan_lin,partial,19,4,answers:nx_communities_seeded_forced;networkx,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)

@@ -2,31 +2,31 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 42,
+  "uncorroborated_entries": 41,
   "no_reference_entries": 37,
   "uncorroborated_rows": 4017,
-  "unexplained_entries": 23
+  "unexplained_entries": 22
  },
  "pin": {
-  "uncorroborated_entries": 42,
+  "uncorroborated_entries": 41,
   "no_reference_entries": 37,
   "uncorroborated_rows": 4017,
-  "unexplained_entries": 23
+  "unexplained_entries": 22
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 367,
-  "uncorroborated": 42
+  "partial": 368,
+  "uncorroborated": 41
  },
  "rows": {
-  "corroborated": 24764,
+  "corroborated": 24767,
   "single": 3636,
   "split": 381,
-  "unchecked": 4281
+  "unchecked": 4278
  },
  "vectors": {
-  "value": 63183,
+  "value": 63186,
   "uncorroborated": 4127,
   "uncorroborated_by_oracle": {
    "definition": 2725,
@@ -94,8 +94,7 @@
   "community_nx": {
    "corroborated": 10,
    "no-reference": 1,
-   "partial": 8,
-   "uncorroborated": 1
+   "partial": 9
   },
   "connectivity": {
    "corroborated": 21,
@@ -591,7 +590,6 @@
    "gen_triangular_lattice",
    "latent_posterior_d1",
    "latent_posterior_d2",
-   "nx_edge_current_flow_partition",
    "nxo_prominent_group_options",
    "saom_sim_reciprocity",
    "small_world_omega",
@@ -17565,7 +17563,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "24f6728bc10da06b3fb8b7149cd3849e199bcf7d1639f4216ed8a01a3d81a672",
+   "sha256": "f85384d04277bbfe86128408827da2177a2782d5b848939b4b0f121b0de9ef96",
    "lines": 33062
   }
  }
