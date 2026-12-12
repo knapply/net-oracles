@@ -1,0 +1,88 @@
+"""reproduce.py: what may explain a cell outside the tolerance. A tool version that moved and a
+lock entry that records an old repin explained differences of any size; neither does now."""
+import contextlib
+import gzip
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import reproduce  # noqa: E402
+
+REPINNED = "real_large_clickstream_ukwiki"      # its lock entry records a repin (previous_sha256)
+
+
+def small(root: Path, values: str, version: str) -> None:
+    d = root / "golden" / "networkx"
+    (d / "karate").mkdir(parents=True)
+    (d / "karate" / "degree_all.csv").write_text("value\n" + values)
+    (d / "VERSION").write_text(version + "\n")
+
+
+def sized(root: Path, value: float, source: str) -> None:
+    d = root / "golden-sized" / "networkx"
+    d.mkdir(parents=True)
+    pack = {"oracle": "networkx", "fixture": REPINNED, "version": "networkx 3.7", "source_sha256": source,
+            "entries": {"density": {"full": [value]}}, "skipped": {}}
+    (d / f"{REPINNED}.json.gz").write_bytes(gzip.compress(json.dumps(pack).encode(), mtime=0))
+
+
+def run(ref: Path, new: Path, tier: str):
+    out = io.StringIO()
+    report = new / "report.json"
+    with contextlib.redirect_stdout(out):
+        rc = reproduce.main(["--reference", str(ref), "--candidate", str(new), "--tier", tier,
+                             "--report", str(report)])
+    return rc, json.loads(report.read_text())
+
+
+class Causes(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ref, self.new = Path(self.tmp.name, "ref"), Path(self.tmp.name, "new")
+        self.ref.mkdir()
+        self.new.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_equal_values_reproduce_whatever_the_version(self):
+        small(self.ref, "16\n9\n", "networkx 3.6")
+        small(self.new, "16\n9\n", "networkx 3.7")
+        rc, rep = run(self.ref, self.new, "small")
+        self.assertEqual((rc, rep["unexplained_cells"]), (0, 0))
+        self.assertEqual(rep["versions_moved"], {"networkx": ["networkx 3.6", "networkx 3.7"]})
+
+    def test_a_moved_version_explains_no_difference(self):
+        """The plant: a degree that changed from 16 to 1234 between two packs whose VERSION differs."""
+        small(self.ref, "16\n9\n", "networkx 3.6")
+        small(self.new, "1234\n9\n", "networkx 3.7")
+        rc, rep = run(self.ref, self.new, "small")
+        self.assertEqual(rc, 1)
+        self.assertEqual(rep["unexplained_cells"], 1)
+        self.assertEqual(rep["outside"]["by_cause"], {"unexplained": {"files": 1, "cells": 1}})
+
+    def test_a_recorded_repin_excuses_nothing_on_the_same_file(self):
+        """The plant: both packs computed on the pinned file of a network the lock records as
+        repinned; the value differs."""
+        self.assertIn(REPINNED, reproduce.republished())
+        sized(self.ref, 0.25, "a" * 64)
+        sized(self.new, 0.5, "a" * 64)
+        rc, rep = run(self.ref, self.new, "sized")
+        self.assertEqual(rc, 1)
+        self.assertEqual(rep["failing"][0]["what"], "1 cells, unexplained")
+
+    def test_packs_computed_on_different_files_are_a_changed_input(self):
+        sized(self.ref, 0.25, "a" * 64)
+        sized(self.new, 0.5, "b" * 64)
+        rc, rep = run(self.ref, self.new, "sized")
+        self.assertEqual(rc, 0)
+        self.assertIn("input changed", rep["outside_files"][0]["cause"])
+
+
+if __name__ == "__main__":
+    unittest.main()

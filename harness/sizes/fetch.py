@@ -43,7 +43,10 @@ the public domain or under an open licence is used (see sources.yaml for
 each); SNAP data sets state no licence and Netzschleuder states none for
 its data sets ("made available with the belief that this is permitted"), so
 neither is used. A network that cannot be fetched (no network access) is
-reported and left out; its goldens are then not compared.
+reported and left out; its goldens are then not compared. A file that was
+fetched and is not the pinned one, or that the reader turns into another graph
+than the pinned one, is not that case: it is the event the pin exists to catch,
+and it stops the build (PinBroken) instead of leaving the network out quietly.
 """
 
 from __future__ import annotations
@@ -63,6 +66,10 @@ import sized  # noqa: E402  (graph_digest)
 import catalogue  # noqa: E402  (provenance, pins, parsers, download, verification: no oracle code)
 from catalogue import (LOCK, PARSERS, get, licences_text, load_lock, mirror_name,  # noqa: E402,F401
                        parse_clickstream, sources, verify_bytes)
+
+
+class PinBroken(RuntimeError):
+    """The file at hand is not the pinned one, or it no longer reads as the pinned graph."""
 
 
 def real_meta(s: dict, sha: str) -> dict:
@@ -92,8 +99,8 @@ def write_real(s: dict, data: bytes, sha: str, out: Path, gen, pinned: dict | No
     want = (pinned or {}).get("graph_sha256")
     if pinned is not None and want and meta["graph_sha256"] != want:
         shutil.rmtree(d, ignore_errors=True)
-        raise RuntimeError(f"{s['name']}: the reader makes the graph {meta['graph_sha256']}, the lock's "
-                           f"graph_sha256 is {want} (the reader or the source file changed the graph)")
+        raise PinBroken(f"{s['name']}: the reader makes the graph {meta['graph_sha256']}, the lock's "
+                        f"graph_sha256 is {want} (the reader or the source file changed the graph)")
     (d / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", newline="")
     return meta, n, edges, weights, directed
 
@@ -120,8 +127,8 @@ def fetch_one(s: dict, lock: dict, cache: Path, out: Path, gen) -> bool:
     data = catalogue.download(s, cache, pinned)
     sha = hashlib.sha256(data).hexdigest()
     if pinned and pinned["sha256"] != sha:
-        raise RuntimeError(f"hash {sha} differs from sources.lock.json ({pinned['sha256']}): "
-                           "the source changed")
+        raise PinBroken(f"{name}: hash {sha} differs from sources.lock.json ({pinned['sha256']}): the "
+                        f"source changed, or the copy in {cache} is damaged (delete it to fetch again)")
     meta, n, edges, weights, directed = write_real(s, data, sha, out, gen, pinned)
     entry = dict(pinned or {})     # keeps a repin's record (previous_sha256, repinned, reason)
     entry.update({"sha256": sha, "bytes": len(data), "n": n, "m": len(edges),
@@ -181,6 +188,8 @@ def ensure(want: list[str], out: Path, only: list[str] | None, verbose: bool) ->
         try:
             if fetch_one(s, lock, out / "_cache", out, gen):
                 names.append(name)
+        except PinBroken:
+            raise       # not "no network access": the pinned file or its graph changed
         except Exception as exc:  # noqa: BLE001
             print(f"  {name}: not available here ({type(exc).__name__}: {exc})")
     return names

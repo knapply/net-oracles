@@ -14,11 +14,11 @@
 # 'depend_curflow' summed over a node count both orderings of an
 # unordered pair (twice the usual betweenness), and 'dist_resist' with
 # 'invsum' is information centrality divided by n (as in NetworkX).
-# Requires netrankr, igraph, and yaml; exits quietly without netrankr.
+# Requires netrankr, igraph, and yaml; exits with status 3 without netrankr.
 
 if (!requireNamespace("netrankr", quietly = TRUE)) {
   cat("netrankr is not installed; no netrankr golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

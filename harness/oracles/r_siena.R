@@ -13,7 +13,7 @@
 #
 #   Rscript oracles/r_siena.R
 #
-# Requires RSiena and yaml; exits quietly without them. Run from the
+# Requires RSiena and yaml; exits with status 3 without them. Run from the
 # repository root. Every run starts from the fixture (loops dropped,
 # repeated pairs once) with the same network at both waves, so only the
 # first wave matters in simulation; the rate is the basic rate of the single
@@ -21,7 +21,7 @@
 
 if (!requireNamespace("RSiena", quietly = TRUE) || !requireNamespace("yaml", quietly = TRUE)) {
   cat("RSiena is not installed; no rsiena golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 suppressPackageStartupMessages(library(RSiena))
 

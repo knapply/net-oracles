@@ -1,0 +1,64 @@
+"""harness/run_oracles.py input_hash: what decides that a script is unchanged (an incremental update
+skips it and keeps its committed outputs). A helper module the script imports and the lock that
+installs its tools are inputs; they were not, so a change to either left every record "unchanged"."""
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "harness"))
+import run_oracles as ro  # noqa: E402
+
+# (script, a helper it imports): the three the review changed without the hash moving
+HELPERS = [("io_formats_definition_oracle.py", "io_formats_cases.py"),
+           ("automorphisms_definition_oracle.py", "aut_reduce.py"),
+           ("io_formats_networkx_oracle.py", "io_formats_common.py"),
+           ("infomap_oracle.py", "map_equation.py")]
+
+
+class InputHash(unittest.TestCase):
+    def setUp(self):
+        self.keep = (ro.source_bytes, ro.tool_versions)
+        ro.tool_versions = lambda script, cmd: "fixed\n"      # no interpreter is asked
+
+    def tearDown(self):
+        ro.source_bytes, ro.tool_versions = self.keep
+
+    def digest(self, script, touched=None):
+        real = self.keep[0]
+        ro.source_bytes = lambda p: real(p) + (b"\n# a change\n" if p == touched else b"")
+        return ro.input_hash(ro.ORACLES / script, ["python"])
+
+    def test_helpers_are_found(self):
+        for script, helper in HELPERS:
+            self.assertIn(ro.ORACLES / helper, ro.local_modules(ro.ORACLES / script), script)
+        self.assertNotIn(ro.ORACLES / "aut_reduce.py", ro.local_modules(ro.ORACLES / "paths_networkx_oracle.py"))
+
+    def test_a_changed_helper_changes_the_hash_of_the_scripts_that_import_it(self):
+        """The plant: a line appended to a helper module."""
+        for script, helper in HELPERS:
+            self.assertNotEqual(self.digest(script), self.digest(script, ro.ORACLES / helper), script)
+        other = "paths_networkx_oracle.py"
+        self.assertEqual(self.digest(other), self.digest(other, ro.ORACLES / "aut_reduce.py"))
+
+    def test_every_script_has_a_lock(self):
+        scripts = sorted(ro.ORACLES.glob("*_oracle.py")) + sorted(ro.ORACLES.glob("*.R"))
+        self.assertEqual([s.name for s in scripts if ro.lock_of(s) is None], [])
+        self.assertEqual(ro.lock_of(ro.ORACLES / "paths_networkx_oracle.py").name, "main.txt")
+        self.assertEqual(ro.lock_of(ro.ORACLES / "infomap_oracle.py").name, "infomap.txt")
+        self.assertEqual(ro.lock_of(ro.ORACLES / "graphtool_oracle.py").name, "graph-tool.conda.lock")
+        self.assertEqual(ro.lock_of(ro.ORACLES / "r_tnet.R").name, "r.txt")
+
+    def test_a_changed_lock_changes_the_hash_of_the_scripts_it_installs_for(self):
+        """The plant: a line appended to a lock (an indirect dependency moved)."""
+        locks = ROOT / "harness" / "tools" / "locks"
+        self.assertNotEqual(self.digest("paths_networkx_oracle.py"),
+                            self.digest("paths_networkx_oracle.py", locks / "main.txt"))
+        self.assertNotEqual(self.digest("r_tnet.R"), self.digest("r_tnet.R", locks / "r.txt"))
+        env = ROOT / "harness" / "oracles" / "envs" / "infomap.txt"
+        self.assertNotEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", env))
+        self.assertEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", locks / "main.txt"))
+
+
+if __name__ == "__main__":
+    unittest.main()

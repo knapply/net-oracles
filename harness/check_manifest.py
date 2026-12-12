@@ -9,6 +9,14 @@ needs a `reason`; one that declares fixtures without an answer
 tags and names must exist (the sized tier's fixtures included), `compare`
 must be a known mode, a key may appear in only one file and only once in a
 mapping, and sizes/limits.yaml must name only functions some entry calls.
+An oracle's own `tolerance` has the entry's shape ({rel, abs}, both at least
+0): a misspelt key would otherwise read as an exact comparison or pass
+unseen. A one-sided row (`compare: ge` or `le`) bounds one side only; the
+judge reads `other_side: {abs, rel}` (entry or oracle) as the bound of the
+open side, and a one-sided row without it accepts any finite value there.
+The rows without it are listed in one_sided_open.tsv (entry, oracle), which
+may only shrink: a new one-sided row states its `other_side`, and a listed
+row that gained one (or is gone) leaves the list.
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -27,10 +35,48 @@ APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
-               "size_limit", "size_reason", "lines"}
+               "size_limit", "size_reason", "lines", "other_side"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
-              "oracles", "note"}
+              "oracles", "note", "other_side"}
+OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
+OPEN_HEADER = "entry\toracle"
+
+
+def bound_problem(value, keys: set[str], exact: bool) -> str:
+    """Why `value` is not a mapping of non-negative numbers under `keys` (all of them when
+    `exact`, at least one otherwise), or ""."""
+    if not isinstance(value, dict) or not value or set(value) - keys or (exact and set(value) != keys):
+        return "must be {" + ", ".join(f"{k}: ..." for k in sorted(keys)) + "}"
+    for k, v in value.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v < 0:
+            return f"{k} must be a number, at least 0"
+    return ""
+
+
+def load_open_sides(path: Path = OPEN_SIDES) -> set[tuple[str, str]]:
+    out = set()
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#") and line != OPEN_HEADER:
+                entry, oracle = (line.split("\t") + [""])[:2]
+                out.add((entry, oracle))
+    return out
+
+
+def open_sides(every: dict) -> set[tuple[str, str]]:
+    """(entry, oracle) of every one-sided row whose open side has no bound."""
+    out = set()
+    for key, spec in every.items():
+        if not isinstance(spec, dict):
+            continue
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            if not isinstance(ospec, dict):
+                continue
+            mode = ospec.get("compare") or spec.get("compare") or "values"
+            if mode in ("ge", "le") and "other_side" not in ospec and "other_side" not in spec:
+                out.add((key, oracle))
+    return out
 
 
 def sized_names() -> set[str]:
@@ -78,7 +124,7 @@ def duplicate_keys() -> list[str]:
     return found
 
 
-def check() -> list[str]:
+def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems = duplicate_keys()
     fixtures = set(fixture_names()) | sized_names()
     try:
@@ -117,6 +163,10 @@ def check() -> list[str]:
                         problems.append(f"{p}: tolerance.{k} is not a number")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
+            if "other_side" in spec:
+                why = bound_problem(spec["other_side"], {"rel", "abs"}, False)
+                if why:
+                    problems.append(f"{p}: other_side {why}")
             oracles = spec.get("oracles")
             if not isinstance(oracles, dict) or not oracles:
                 problems.append(f"{p}: needs at least one oracle")
@@ -131,6 +181,17 @@ def check() -> list[str]:
                     if (not isinstance(pr, dict) or set(pr) != {"rel", "abs"}
                             or not all(isinstance(pr[k], (int, float)) and pr[k] >= 0 for k in pr)):
                         problems.append(f"{q}: precision must be {{rel: ..., abs: ...}}, both at least 0")
+                if "tolerance" in ospec:
+                    why = bound_problem(ospec["tolerance"], {"rel", "abs"}, True)
+                    if why:
+                        problems.append(f"{q}: tolerance {why}")
+                if "other_side" in ospec:
+                    why = bound_problem(ospec["other_side"], {"rel", "abs"}, False)
+                    mode = ospec.get("compare") or spec.get("compare") or "values"
+                    if why:
+                        problems.append(f"{q}: other_side {why}")
+                    elif mode not in ("ge", "le"):
+                        problems.append(f"{q}: other_side on a row that is not one-sided (compare: {mode})")
                 source, gvariant = golden_source(oracle, key)
                 if source != oracle:
                     # A convention check reads another entry's golden files:
@@ -180,6 +241,19 @@ def check() -> list[str]:
                     for name in ospec.get(k) or []:
                         if name not in fixtures:
                             problems.append(f"{q}: unknown fixture {name!r} in {k}")
+    for key, spec in every.items():
+        if isinstance(spec, dict) and "other_side" in spec and not any(
+                (o.get("compare") or spec.get("compare")) in ("ge", "le")
+                for o in (spec.get("oracles") or {}).values() if isinstance(o, dict)):
+            problems.append(f"{key}: other_side on an entry with no one-sided row")
+    allowed = load_open_sides() if allowed_open is None else allowed_open
+    found = open_sides(every)
+    for key, oracle in sorted(found - allowed):
+        problems.append(f"{key}: oracle {oracle}: a one-sided row needs other_side: {{abs: ..., rel: ...}}, "
+                        f"the bound of its open side (it is not in {OPEN_SIDES.name})")
+    for key, oracle in sorted(allowed - found):
+        problems.append(f"{OPEN_SIDES.name}: {key} / {oracle} is not a one-sided row without other_side "
+                        "any more; remove the line")
     problems += check_sizes(every)
     return problems
 

@@ -8,11 +8,11 @@
 #   Rscript oracles/r_egor.R
 #
 # egor's data model has one tie per alter pair, so parallel edges and loops
-# do not enter. Requires egor and yaml; exits quietly without egor.
+# do not enter. Requires egor and yaml; exits with status 3 without egor.
 
 if (!requireNamespace("egor", quietly = TRUE)) {
   cat("egor is not installed; no egor golden files written.\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 # ---- shared plumbing (the same in every r_<tool>.R; R scripts stay

@@ -10,7 +10,11 @@ golden file it can.
 Incremental by default: a script runs only when its inputs changed since
 the golden files were last written. Its inputs are the script itself,
 common.py (Python; and unit.py for a unit, whose loop is the shared one),
-the fixtures and derived data, its area's
+every helper module of harness/ and harness/oracles/ it imports (directly or through
+another helper), the lock its tools are installed from (tools/locks/main.txt, its
+environment's oracles/envs/NAME.txt or the conda lock, tools/locks/r.txt, or
+tools/oracle_env.sh for the native tools: a lock also moves what no script imports
+directly, such as NumPy under NetworkX), the fixtures and derived data, its area's
 manifest file (or every manifest file for a script not named after an
 area), and the installed versions of the packages the script imports
 (read in the interpreter that runs it), so an upgraded tool reruns too. The hash of those inputs and the oracles the
@@ -122,12 +126,53 @@ def area_of(script: Path, areas: list[str]) -> str | None:
     return None
 
 
+def local_modules(script: Path) -> list[Path]:
+    """The helper modules of harness/oracles/ and harness/ that a Python script imports, directly
+    or through another helper (the script itself left out), sorted."""
+    found: dict[Path, None] = {}
+    todo = [script]
+    while todo:
+        text = todo.pop().read_text()
+        for name in sorted(set(PY_IMPORT_RE.findall(text))):
+            for d in (ORACLES, HERE):
+                p = d / f"{name}.py"
+                if p.is_file() and p != script and p not in found:
+                    found[p] = None
+                    todo.append(p)
+                    break
+    return sorted(found)
+
+
+def lock_of(script: Path) -> Path | None:
+    """The lock that installs what the script runs with, or None when there is none to read."""
+    if script.suffix == ".R":
+        lock = HERE / "tools" / "locks" / "r.txt"
+    else:
+        text = script.read_text()
+        m = ENV_RE.search("\n".join(text.splitlines()[:10]))
+        if m:
+            lock = ORACLES / "envs" / f"{m.group(1)}.txt"
+            if not lock.is_file():
+                lock = HERE / "tools" / "locks" / f"{m.group(1)}.conda.lock"
+        elif "system_run" in text:
+            lock = HERE / "tools" / "oracle_env.sh"
+        else:
+            lock = HERE / "tools" / "locks" / "main.txt"
+    return lock if lock.is_file() else None
+
+
+def source_bytes(path: Path) -> bytes:
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
 def input_hash(script: Path, cmd: list[str]) -> str:
     h = hashlib.sha256()
+    added = set()
 
     def add(path: Path) -> None:
+        added.add(path)
         h.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
-        h.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+        h.update(source_bytes(path) + b"\0")
 
     add(script)
     if script.suffix == ".py":
@@ -147,6 +192,13 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             add(p)
     if script.suffix == ".py" and "system_run" in script.read_text():
         add(ORACLES / "system_run.py")
+    if script.suffix == ".py":
+        for p in local_modules(script):
+            if p not in added:
+                add(p)
+    lock = lock_of(script)
+    if lock is not None:
+        add(lock)
     for d in (HERE / "fixtures", HERE / "derived"):
         for p in sorted(d.rglob("*")):
             # Bytecode caches are written when a script or check imports
