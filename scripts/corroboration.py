@@ -49,7 +49,11 @@ has no value-checked row. The gate (agreement/corroboration_pin.toml) pins the
 numbers of uncorroborated entries, of uncorroborated value-checked rows and of
 no-reference entries: `check` fails when any is above the pin, and also when
 it is below (lower the pin in the same change, so the pin is always the
-count).
+count). A raise of the pin is audited: agreement/corroboration_raise.tsv lists
+every uncorroborated row and entry the raise holds and the scope it may hold
+(fixtures and entries a change admitted); `check` fails when a listed row or
+entry gains a second source (it leaves the list and the pin falls) or when an
+uncorroborated row of the scope is not listed.
 
 Lanes. Every entry that is not corroborated is listed in
 data/corroboration/lanes.csv with its second-source lane (N11a to N11d, by
@@ -630,6 +634,55 @@ def load_pin(path: Path = PIN) -> dict:
     return tomllib.loads(path.read_text()) if path.exists() else {}
 
 
+def load_raise(path: Path) -> dict | None:
+    """The one audited raise of the pin, beside it (corroboration_raise.tsv), or None. Tab-separated
+    lines: `scope fixture <prefix>` and `scope entry <entry>` name what the raise may hold (the
+    fixtures and entries a change admitted); `row <fixture> <entry>` lists each uncorroborated row
+    it holds and `entry - <entry>` each uncorroborated entry. `#` starts a comment."""
+    if not path.exists():
+        return None
+    out = {"fixture": set(), "scope_entry": set(), "rows": set(), "entries": set()}
+    for n, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        kind, a, b = line.split("\t")
+        if kind == "scope" and a == "fixture":
+            out["fixture"].add(b)
+        elif kind == "scope" and a == "entry":
+            out["scope_entry"].add(b)
+        elif kind == "row":
+            out["rows"].add((a, b))
+        elif kind == "entry" and a == "-":
+            out["entries"].add(b)
+        else:
+            raise ValueError(f"{path}:{n}: not a raise line: {line!r}")
+    return out
+
+
+def raise_problems(raised: dict, table: list[dict], ent: dict, where: str) -> list[str]:
+    """The raise holds exactly the uncorroborated rows and entries in its scope: one that gained a
+    second source leaves the list (and the pin falls with it), and a new one in the scope is a rise
+    to explain, not to list after the fact; anything outside the scope is held by the pin alone."""
+    def in_scope(fx, entry):
+        return entry in raised["scope_entry"] or any(fx.startswith(p) for p in raised["fixture"])
+    unc = {(t["fixture"], t["entry"]) for t in table if t["status"] in ("single", "split")}
+    unc_e = {e for e, d in ent.items() if d["status"] == "uncorroborated"}
+    out = []
+    for fx, e in sorted(raised["rows"] - unc):
+        out.append(f"{where}: row {fx}/{e} is no longer uncorroborated: remove it and lower the pin")
+    for fx, e in sorted(r for r in raised["rows"] if not in_scope(*r)):
+        out.append(f"{where}: row {fx}/{e} is outside the raise's scope")
+    for e in sorted(raised["entries"] - unc_e):
+        out.append(f"{where}: entry {e} is no longer uncorroborated: remove it and lower the pin")
+    for e in sorted(e for e in raised["entries"] if e not in raised["scope_entry"]):
+        out.append(f"{where}: entry {e} is outside the raise's scope")
+    for e in sorted((unc_e & raised["scope_entry"]) - raised["entries"]):
+        out.append(f"{where}: uncorroborated entry {e} is in the raise's scope but not listed")
+    for fx, e in sorted(r for r in unc - raised["rows"] if in_scope(*r)):
+        out.append(f"{where}: uncorroborated row {fx}/{e} is in the raise's scope but not listed")
+    return out
+
+
 def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str]]:
     ent = res["entries"]
     table = res["table"]
@@ -643,6 +696,10 @@ def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str
     counts = {"uncorroborated_entries": est["uncorroborated"], "no_reference_entries": est["no-reference"],
               "uncorroborated_rows": rst["single"] + rst["split"]}
     pin = load_pin(pin_path)
+    raise_path = pin_path.with_name("corroboration_raise.tsv")
+    raised = load_raise(raise_path)
+    if raised is not None:
+        problems += raise_problems(raised, table, ent, raise_path.name)
     for k, v in counts.items():
         if k not in pin:
             problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")
@@ -672,6 +729,8 @@ def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str
         "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
         "counts": counts,
         "pin": {k: pin.get(k) for k in counts},
+        "raise": None if raised is None else {"rows": len(raised["rows"]), "entries": len(raised["entries"]),
+                                              "scope": sorted(raised["fixture"] | raised["scope_entry"])},
         "entries": dict(sorted(est.items())),
         "rows": dict(sorted(rst.items())),
         "vectors": {"value": sum(res["vec_count"].values()), "uncorroborated": sum(res["vec_lone"].values()),

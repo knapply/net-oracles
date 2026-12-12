@@ -248,3 +248,25 @@ class ClosedForm(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Raise(unittest.TestCase):
+    def test_raise_list_holds_exactly_its_scope(self):
+        table = [{"fixture": "new_a", "entry": "e1", "status": "single"},
+                 {"fixture": "new_a", "entry": "e2", "status": "corroborated"},
+                 {"fixture": "old", "entry": "e1", "status": "single"},
+                 {"fixture": "old", "entry": "compact", "status": "single"}]
+        ent = {"compact": {"status": "uncorroborated"}, "e1": {"status": "partial"}}
+        base = {"fixture": {"new_"}, "scope_entry": {"compact"}}
+        ok = dict(base, rows={("new_a", "e1"), ("old", "compact")}, entries={"compact"})
+        self.assertEqual(co.raise_problems(ok, table, ent, "r"), [])
+        fell = dict(ok, rows=ok["rows"] | {("new_a", "e2")})
+        self.assertTrue(any("new_a/e2 is no longer uncorroborated" in p for p in co.raise_problems(fell, table, ent, "r")))
+        unlisted = dict(ok, rows={("old", "compact")})
+        self.assertTrue(any("new_a/e1 is in the raise's scope but not listed" in p
+                            for p in co.raise_problems(unlisted, table, ent, "r")))
+        outside = dict(ok, rows=ok["rows"] | {("old", "e1")})
+        self.assertTrue(any("old/e1 is outside" in p for p in co.raise_problems(outside, table, ent, "r")))
+        no_entry = dict(ok, entries=set())
+        self.assertTrue(any("entry compact is in the raise's scope" in p
+                            for p in co.raise_problems(no_entry, table, ent, "r")))

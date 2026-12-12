@@ -20,6 +20,7 @@ on:
       - "answers/**"
       - "agreement/lineage.toml"
       - "agreement/corroboration_pin.toml"
+      - "agreement/corroboration_raise.tsv"
       - "agreement/map.toml"
       - "data/corroboration/**"
       - "data/tools.json"
