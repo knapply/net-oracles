@@ -1,0 +1,59 @@
+# Known answers: the current-flow divisive partition where the components already decide it.
+# Format: answers/README.md.
+
+[family]
+id = "current_flow_partition_forced"
+title = "Current-flow divisive partition into three sets, forced cases"
+area = "community_nx"
+measure = "nx_edge_current_flow_partition (community_nx.yaml), compared as partitions"
+covers = ["components at least k", "fewer nodes than k"]
+source = """Girvan and Newman (2002), Community structure in social and biological networks, PNAS 99 (the
+divisive scheme); Brandes and Erlebach (2005), Network Analysis: Methodological Foundations, LNCS 3418
+(current-flow betweenness of edges). No published example covers these graphs; the partitions are read
+off the components."""
+method = """Edges are removed only while the number of components is below k, so a graph with k or more components
+is returned as its components, and a graph with fewer than k nodes has no such partition."""
+verified_by = ["worked by hand"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nx_edge_current_flow_partition"
+derivation = """The procedure (Girvan and Newman's divisive scheme with current-flow betweenness, Brandes and Erlebach
+2005) splits the simple undirected graph into k = 3 sets: it starts from the connected components and
+removes the edge of highest current-flow betweenness, one at a time, only while there are fewer than k
+components; the oracle writes -1 for each node when k exceeds the number of nodes. The graph already has three components, the
+triangles {0, 1, 2} and {3, 4, 5} and the isolated node 6, so no edge is removed: those are the three sets."""
+value = [0, 0, 0, 1, 1, 1, 2]
+[[case.plant]]
+why = "a triangle split"
+value = [0, 0, 1, 2, 2, 2, 2]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_edge_current_flow_partition"
+derivation = """The procedure (Girvan and Newman's divisive scheme with current-flow betweenness, Brandes and Erlebach
+2005) splits the simple undirected graph into k = 3 sets: it starts from the connected components and
+removes the edge of highest current-flow betweenness, one at a time, only while there are fewer than k
+components; the oracle writes -1 for each node when k exceeds the number of nodes. Five nodes and no edges: five components already, at least k, so the
+sets are the five single nodes."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "three sets forced"
+value = [0, 0, 1, 1, 2]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nx_edge_current_flow_partition"
+derivation = """The procedure (Girvan and Newman's divisive scheme with current-flow betweenness, Brandes and Erlebach
+2005) splits the simple undirected graph into k = 3 sets: it starts from the connected components and
+removes the edge of highest current-flow betweenness, one at a time, only while there are fewer than k
+components; the oracle writes -1 for each node when k exceeds the number of nodes. Two nodes, fewer than k = 3: -1 for each (compared as a partition, both
+nodes in one class)."""
+value = [-1, -1]
+[[case.plant]]
+why = "the two nodes split"
+value = [0, 1]

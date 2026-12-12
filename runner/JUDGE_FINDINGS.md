@@ -160,9 +160,10 @@ merged. The figures below are filled in as the update runs land.
 4. The corroboration pin is raised once, audited: agreement/corroboration_raise.tsv lists every
    uncorroborated row of the nine networks and of the compact entries this branch added, and
    `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
-   the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin: 112
-   entries, 37 without reference, 4346 rows; outside the scope the rows fell to 4330. Raised to
-   113, 37, 6775: 2417 rows of the nine networks, 28 rows and the entry gmx_non_backtracking_ones.
+   the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin (after
+   n12-sources): 43 entries, 37 without reference, 4020 rows; outside the scope the entries stay
+   at 43 and the rows fall to 4004. Raised to 44, 37, 6449: 2417 rows of the nine networks, 28
+   rows and the entry gmx_non_backtracking_ones.
 5. Figures now: `prepare` lists 2241 rows (pin lowered from 3019): no_golden 1757, value 305,
    no_reference 162, shape 17. Open, in this order: the value and shape rows are undeclared
    disagreements to explain one by one. Among the newest, from main's python-igraph oracles:

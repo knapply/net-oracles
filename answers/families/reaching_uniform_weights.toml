@@ -1,0 +1,48 @@
+# Known answers: weighted reaching centrality on a connected network whose weights are all equal.
+# Format: answers/README.md.
+
+[family]
+id = "reaching_uniform_weights"
+title = "Weighted reaching centrality with equal weights"
+area = "centrality_extra"
+measure = "cx_reaching_local_weighted (per node), cx_reaching_global_weighted (centrality_extra.yaml)"
+covers = ["weighted", "equal weights", "connected"]
+source = """Mones, Vicsek and Vicsek (2012), Hierarchy measure for complex networks, PLoS ONE 7, e33799 (local and
+global reaching centrality, the weighted form with mean edge weights along shortest paths); NetworkX's
+local_reaching_centrality and global_reaching_centrality (normalized; BSD licensed source)."""
+method = """With every weight equal, each shortest path's mean edge weight is that weight, whichever path the search
+finds, so the sum over paths depends only on how many nodes are reached: all of them on a connected graph."""
+verified_by = ["worked by hand"]
+signed_by = []
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "cx_reaching_local_weighted"
+derivation = """uniform_weights is connected and undirected, 40 nodes and 91 edges, every weight 2.5. The weighted local
+reaching centrality of v (Mones, Vicsek and Vicsek 2012; NetworkX's normalized form) is the sum, over the
+shortest paths from v to every node, of the mean edge weight along the path (0 for the path from v to
+itself), divided by the mean edge weight of the graph and by n - 1. Whatever path is shortest, every edge
+on it weighs 2.5, so each of the 39 other nodes adds 2.5: (39 x 2.5 / 2.5) / 39 = 1 for every node."""
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[[case.plant]]
+why = "the mean edge weight not divided out"
+value = ["5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2", "5/2"]
+[[case.plant]]
+why = "the self path counted as one"
+value = ["40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39", "40/39"]
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "cx_reaching_global_weighted"
+derivation = """uniform_weights is connected and undirected, 40 nodes and 91 edges, every weight 2.5. The weighted local
+reaching centrality of v (Mones, Vicsek and Vicsek 2012; NetworkX's normalized form) is the sum, over the
+shortest paths from v to every node, of the mean edge weight along the path (0 for the path from v to
+itself), divided by the mean edge weight of the graph and by n - 1. Whatever path is shortest, every edge
+on it weighs 2.5, so each of the 39 other nodes adds 2.5: (39 x 2.5 / 2.5) / 39 = 1 for every node. The global reaching centrality is the sum over
+nodes of (largest local value - the node's value) / (n - 1) = 0, every local value being 1."""
+value = [0]
+[[case.plant]]
+why = "a spread of 1/39"
+value = ["1/39"]

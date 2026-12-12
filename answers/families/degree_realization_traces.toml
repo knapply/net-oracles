@@ -1,0 +1,59 @@
+# Known answers: Havel-Hakimi and Kleitman-Wang realizations of fixed degree sequences, traced by hand
+# under the documented tie rules. Format: answers/README.md.
+
+[family]
+id = "degree_realization_traces"
+title = "Havel-Hakimi and Kleitman-Wang realizations of the fixed degree sequences"
+area = "generators_ext"
+measure = "gen_havel_hakimi, gen_kleitman_wang (generators_ext.yaml): every case's (n, m) line then its sorted edges or arcs"
+covers = ["undirected", "directed", "empty and one-node sequences", "ties in residual degree"]
+source = """Havel (1955), A remark on the existence of finite graphs, Casopis pro pestovani matematiky 80;
+Hakimi (1962), On realizability of a set of integers as degrees of the vertices of a linear graph, SIAM
+Journal 10; Kleitman and Wang (1973), Algorithms for constructing graphs and digraphs with given
+valences and factors, Discrete Mathematics 6. The tie rules are those the manifest entries state. No
+published example uses these sequences; the realizations are traced here."""
+method = """The cases are the sequences of harness/derived/generators_ext.py (realization_cases), in order.
+Each realization is traced by its rule as the derivation states, step by step."""
+verified_by = ["traced by hand from the stated rules"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "gen_havel_hakimi"
+derivation = """The fifteen graphical sequences in order, each realized by the rule: the
+pivot is the node of largest residual degree (smallest index on a tie); it is joined to the next d nodes
+in the order (residual degree descending, index ascending) and its residual set to 0; repeat until the
+pivot's residual is 0; the edges are written (smaller, larger) and sorted, after the line (n, m).
+[], [0], [0, 0]: no edge. [1, 1]: 0-1. [2, 2, 2], [3, 3, 3, 3], [4]*5, [5]*6, [7]*8: each pivot in turn joins
+every later node: the complete graph. [4, 1, 1, 1, 1]: 0 joins 1..4. [3, 2, 2, 2, 1]: 0 joins 1, 2, 3
+(residuals 0 1 1 1 1); 1 joins 2; 3 joins 4. [6, 3, 3, 3, 3, 3, 3]: 0 joins all (residuals 0 2 2 2 2 2 2); 1
+joins 2, 3 (0 0 1 1 2 2 2); 4 joins 5, 6; 2 joins 3; 5 joins 6. [2]*6: 0 joins 1, 2; 3 joins 4, 5; 1 joins
+2; 4 joins 5. [5, 5, 4, 3, 2, 2, 2, 1]: 0 joins 1, 2, 3, 4, 5 (0 4 3 2 1 1 2 1); 1 joins 2, 3, 6, 4 (order 2
+(3), 3 (2), 6 (2), 4 (1)) leaving 0 0 2 1 0 1 1 1; 2 joins 3, 5; 6 joins 7. [3, 3, 2, 2, 2]: 0 joins 1, 2,
+3 (0 2 1 1 2); 1 joins 4, 2; 3 joins 4."""
+value = [[0, 0], [1, 0], [2, 0], [2, 1], [0, 1], [3, 3], [0, 1], [0, 2], [1, 2], [4, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [5, 5], [0, 1], [0, 2], [0, 3], [1, 2], [3, 4], [5, 4], [0, 1], [0, 2], [0, 3], [0, 4], [5, 10], [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4], [6, 15], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5], [7, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 2], [1, 3], [2, 3], [4, 5], [4, 6], [5, 6], [6, 6], [0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5], [8, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 6], [2, 3], [2, 5], [6, 7], [5, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 4], [3, 4], [8, 28], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [3, 6], [3, 7], [4, 5], [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
+[[case.plant]]
+why = "NetworkX's realization of [5, 5, 4, 3, 2, 2, 2, 1] (ties taken from the other end)"
+value = [[0, 0], [1, 0], [2, 0], [2, 1], [0, 1], [3, 3], [0, 1], [0, 2], [1, 2], [4, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [5, 5], [0, 1], [0, 2], [0, 3], [1, 2], [3, 4], [5, 4], [0, 1], [0, 2], [0, 3], [0, 4], [5, 10], [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4], [6, 15], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5], [7, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 2], [1, 3], [2, 3], [4, 5], [4, 6], [5, 6], [6, 6], [0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5], [8, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 5], [1, 6], [2, 3], [2, 4], [6, 7], [5, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 4], [3, 4], [8, 28], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [3, 6], [3, 7], [4, 5], [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "gen_kleitman_wang"
+derivation = """The twelve digraphical (in, out) sequences in order, each realized by the
+rule: the pivot is the node of largest residual out-degree (smallest index on a tie); it sends its arcs to
+the other nodes of positive residual in-degree in the order (in-degree descending, out-degree descending,
+index ascending); repeat while a node has out-degree left; arcs (from, to) sorted after the line (n, m).
+[1,1]/[1,1]: 0 -> 1, then 1 -> 0. in [1,2,1,0] out [2,0,1,1]: 0 -> 1, 2 (1 has in 2; 2 has in 1); then 2 (out
+1) -> 0 (in 1, out 0, before 1 by index); then 3 -> 1. [1,1,1]/[1,1,1]: 0 -> 1 (1 before 2 by index); 1 ->
+2 (2 has out 1, 0 has out 0); 2 -> 0. [2,2,2]/[2,2,2]: every arc. in [3,0,0,0] out [0,1,1,1]: 1, 2, 3 ->
+0. in [0,1,1,1] out [3,0,0,0]: 0 -> 1, 2, 3. in [2,1,1,0] out [1,1,1,1]: 0 -> 1 (in 1, out 1, before 2);
+1 -> 0 (in 2); 2 -> 0; 3 -> 2. in [1,1,1,1] out [2,2,0,0]: 0 -> 1, 2 (1 has out 2); 1 -> 0, 3. in [1,0,1]
+out [0,1,1]: 1 -> 2 (out 1 before 0's out 0); 2 -> 0. in [2,2,1,1] out [1,2,2,1]: 1 (out 2, before 2) -> 0
+(in 2), 2 (in 1, out 2); then 2 -> 1 (in 2), 0 (in 1, out 1, before 3); then 0 -> 3 (3 has in 1 and
+out 1, 1 has in 1 and out 0); then 3 -> 1."""
+value = [[0, 0], [1, 0], [2, 2], [0, 1], [1, 0], [4, 4], [0, 1], [0, 2], [2, 0], [3, 1], [3, 3], [0, 1], [1, 2], [2, 0], [3, 6], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [4, 3], [1, 0], [2, 0], [3, 0], [4, 3], [0, 1], [0, 2], [0, 3], [4, 4], [0, 1], [1, 0], [2, 0], [3, 2], [4, 4], [0, 1], [0, 2], [1, 0], [1, 3], [3, 2], [1, 2], [2, 0], [4, 6], [0, 3], [1, 0], [1, 2], [2, 0], [2, 1], [3, 1]]
+[[case.plant]]
+why = "ties broken by index only: [1,1,1] realized as 0 -> 2, 1 -> 0, 2 -> 1"
+value = [[0, 0], [1, 0], [2, 2], [0, 1], [1, 0], [4, 4], [0, 1], [0, 2], [2, 0], [3, 1], [3, 3], [0, 2], [1, 0], [2, 1], [3, 6], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [4, 3], [1, 0], [2, 0], [3, 0], [4, 3], [0, 1], [0, 2], [0, 3], [4, 4], [0, 1], [1, 0], [2, 0], [3, 2], [4, 4], [0, 1], [0, 2], [1, 0], [1, 3], [3, 2], [1, 2], [2, 0], [4, 6], [0, 3], [1, 0], [1, 2], [2, 0], [2, 1], [3, 1]]

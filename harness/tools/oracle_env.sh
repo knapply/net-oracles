@@ -8,7 +8,8 @@
 #
 # Default packages: openjdk, libboost-devel, nauty, octave, cmake, make, gxx
 # (the system's C++ compiler package of conda-forge off Linux). The micromamba
-# binary is the one of this system (Linux, macOS or Windows under Git Bash).
+# binary is the one of this system (Linux, macOS or Windows under Git Bash), at the version and
+# sha256 pinned in locks/micromamba.txt.
 set -euo pipefail
 ORACLE_ENV="${ORACLE_ENV:-$HOME/.cache/oracle-env}"
 MM="${MM:-$HOME/.cache/micromamba}"
@@ -34,11 +35,26 @@ mkdir -p "$HOME/.cache"
 (
   # macOS and Git Bash have no flock: there the caller bootstraps once before scripts run in parallel
   if command -v flock >/dev/null; then flock 9; fi
+  # the pinned release (locks/micromamba.txt), its sha256 checked on every use, cached or not
+  LOCK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/locks/micromamba.txt"
+  MM_VERSION=$(awk '$1 == "version" {print $2}' "$LOCK")
+  MM_SHA=$(awk -v k="sha256-$MM_ASSET" '$1 == k {print $2}' "$LOCK")
+  [ -n "$MM_SHA" ] || { echo "oracle_env.sh: no pinned sha256 for $MM_ASSET in $LOCK" >&2; exit 1; }
+  sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -c1-64; }
   if [ ! -x "$MM" ]; then
     mkdir -p "$(dirname "$MM")"
-    curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/latest/download/$MM_ASSET" -o "$MM"
-    chmod +x "$MM"
+    # curl retries 429 and 5xx, waiting what Retry-After asks
+    curl -fsSL --retry 6 --retry-max-time 900 \
+      "https://github.com/mamba-org/micromamba-releases/releases/download/$MM_VERSION-0/$MM_ASSET" -o "$MM.part"
+    got=$(sha256 "$MM.part")
+    if [ "$got" != "$MM_SHA" ]; then
+      rm -f "$MM.part"
+      echo "oracle_env.sh: $MM_ASSET $MM_VERSION has sha256 $got, the pin is $MM_SHA; refused" >&2; exit 1
+    fi
+    chmod +x "$MM.part" && mv "$MM.part" "$MM"
   fi
+  got=$(sha256 "$MM")
+  [ "$got" = "$MM_SHA" ] || { echo "oracle_env.sh: $MM has sha256 $got, the pin is $MM_SHA ($MM_ASSET $MM_VERSION); refused, delete it to fetch the pinned one" >&2; exit 1; }
   if [ ! -d "$ORACLE_ENV/conda-meta" ]; then
     # quiet on Linux; elsewhere what failed to resolve is worth its log lines
     QUIET=-q

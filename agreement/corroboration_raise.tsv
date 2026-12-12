@@ -4,7 +4,7 @@
 # second agreeing source today (one source, or two that differ). A row that gains a second source
 # leaves this list and the pin falls with it; an uncorroborated row of the scope that is not
 # listed fails the check (a rise to explain).
-# Rows outside the scope at the raise: 4330 (main's pin before the raise: 4346).
+# Rows outside the scope at the raise: 4004 (main's pin before the raise: 4020).
 scope	fixture	real_small_
 scope	entry	gmx_non_backtracking_ones
 entry	-	gmx_non_backtracking_ones

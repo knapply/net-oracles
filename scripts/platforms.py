@@ -123,6 +123,12 @@ def measure(path: str, old: bytes, new: bytes) -> tuple[float | None, float | No
     notes = []
     if len(a) != len(b):
         notes.append(f"rows {len(a)} -> {len(b)}")
+        # what the added or dropped rows say (an error log, such as gephi's ERRORS.tsv, is read here)
+        seen_a, seen_b = {tuple(r) for r in a}, {tuple(r) for r in b}
+        for word, rows, other in (("added", b, seen_a), ("dropped", a, seen_b)):
+            odd = [" ".join(r) for r in rows if tuple(r) not in other][:3]
+            if odd:
+                notes.append(f"{word}: " + " | ".join(x[:160] for x in odd))
     if any(len(ra) != len(rb) for ra, rb in zip(a, b)):
         notes.append("row lengths differ")
     mabs = mrel = 0.0
