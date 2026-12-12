@@ -1,0 +1,47 @@
+# One-sided rows (compare: ge or le) whose open side has no bound (check_manifest.py): the judge
+# accepts any finite value on that side. The list may only shrink: give a row its
+# other_side: {abs: ..., rel: ...} in the manifest and remove its line.
+entry	oracle
+ap_large_clique_size	definition
+bcapprox_mean	definition
+blockmodel_search_generalized_k3	blockmodeling
+blockmodel_search_generalized_k3	definition
+blockmodel_search_regular	blockmodeling
+blockmodel_search_regular	definition
+blockmodel_search_structural	blockmodeling
+blockmodel_search_structural	definition
+blockmodel_search_structural_k3	blockmodeling
+blockmodel_search_structural_k3	definition
+bmatching_greedy_half	definition
+bmatching_greedy_half	networkx
+bmatching_greedy_upper	definition
+bmatching_greedy_upper	networkx
+clapprox_mean	definition
+core_periphery_minres_vs_cpnet	cpnet
+core_periphery_ones_vs_cpnet	cpnet
+core_periphery_vs_cpnet	cpnet
+core_periphery_weighted_vs_cpnet	cpnet
+core_periphery_zeros_vs_cpnet	cpnet
+gt_match_half_bound	jgrapht
+gt_match_half_bound	networkx
+gt_match_upper_bound	jgrapht
+gt_match_upper_bound	networkx
+gt_tsp_christofides_ratio	definition
+gt_tsp_christofides_ratio	jgrapht
+gt_tsp_heuristics_bound	definition
+gt_tsp_heuristics_bound	jgrapht
+infomap_native	infomap
+infomap_native_weighted	infomap
+infomap_partition	infomap
+infomap_partition_weighted	infomap
+infomap_quality	igraph
+layout_stress_vs_kamada_kawai	networkx
+layout_stress_vs_kamada_kawai_weighted	networkx
+leiden_quality	networkx
+rst_chi_square	definition
+sbm_fit_dc_vs_graphtool	graphtool
+sbm_fit_vs_graphtool	graphtool
+steiner_bounds_kou	definition
+steiner_bounds_kou_weighted	definition
+steiner_bounds_mehlhorn	definition
+steiner_bounds_mehlhorn_weighted	definition
