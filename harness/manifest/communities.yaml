@@ -472,6 +472,24 @@ leiden_modularity:
   oracles:
     definition:
       call: "exact modularity of the candidate's Leiden partition (seed 1)"
+    pyigraph:
+      call: "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach; -1 without edges"
+      differs_on: [davis_twomode, southern_women, gnp_und_dense, gnp_und_sparse, uniform_weights, weighted_und, multi_loops_und]
+      reason: >-
+        Not unique: Leiden's result depends on the random order in which
+        nodes are visited, and the value is that of one seed's run (the
+        definition scores the candidate's partition exactly). On these
+        fixtures the 200 igraph runs end at many values and the candidate's
+        seed-1 value is not the most frequent one (igraph's most frequent
+        outcome, reached in N of 200 seeds, against the candidate's value,
+        reached in M: davis_twomode and southern_women 0.33601 in 74
+        against 0.33184 in 10; gnp_und_dense 0.08641 in 10 against 0.08459
+        in 7; gnp_und_sparse 0.57365 in 13 against 0.55592 in 0;
+        uniform_weights 0.37055 in 17 against 0.37139 in 0; weighted_und
+        0.35313 in 19 against 0.33950 in 0; multi_loops_und 0.35735 in 185
+        against 0.35330 in 0, the same with the self-loops left out or the
+        parallel edges merged, so the difference lies in the search, not in
+        how modularity counts them).
 
 leiden_modularity_weighted:
   params: {fn: leiden, objective: modularity, weighted: true, seed: 1}
@@ -481,6 +499,13 @@ leiden_modularity_weighted:
   oracles:
     definition:
       call: "exact weighted modularity of the candidate's Leiden partition (seed 1)"
+    pyigraph:
+      call: "as for leiden_modularity, with weights = the edge weights"
+      differs_on: [uniform_weights, weighted_und]
+      reason: >-
+        As for leiden_modularity: uniform_weights
+        0.37073 in 18 of 200 seeds against the candidate's 0.37139 in 0;
+        weighted_und 0.42504 in 80 against 0.42562 in 15.
 
 leiden_cpm:
   params: {fn: leiden, objective: cpm, resolution: 0.1, seed: 1}
@@ -489,6 +514,18 @@ leiden_cpm:
   oracles:
     definition:
       call: "exact CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of the candidate's partition (seed 1)"
+    pyigraph:
+      call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach; -1 without edges"
+      differs_on: [davis_twomode, southern_women, florentine, gnp_und_sparse, path10, real_weights_und, weighted_und]
+      reason: >-
+        Not unique, as for leiden_modularity: the candidate's seed-1 value is
+        one of the outcomes igraph's runs reach, but not the most frequent
+        (igraph's most frequent in N of 200 seeds against the candidate's in
+        M: davis_twomode and southern_women 0.54719 in 130 against 0.53371 in
+        62; florentine 0.5475 in 140 against 0.5675 in 45; gnp_und_sparse
+        0.42435 in 18 against 0.42870 in 7; path10 0.61111 in 168 against
+        0.58889 in 32; real_weights_und 0.40721 in 57 against 0.37452 in 2;
+        weighted_und 0.39699 in 25 against 0.38346 in 6).
 
 leiden_connected:
   params: {fn: leiden, objective: modularity, output: groups, seed: 1}

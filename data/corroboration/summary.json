@@ -2,32 +2,32 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 55,
+  "uncorroborated_entries": 54,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4098
+  "uncorroborated_rows": 4077
  },
  "pin": {
-  "uncorroborated_entries": 55,
+  "uncorroborated_entries": 54,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4098
+  "uncorroborated_rows": 4077
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 354,
-  "uncorroborated": 55
+  "partial": 355,
+  "uncorroborated": 54
  },
  "rows": {
-  "corroborated": 24681,
-  "single": 3756,
-  "split": 342,
+  "corroborated": 24702,
+  "single": 3719,
+  "split": 358,
   "unchecked": 4283
  },
  "vectors": {
-  "value": 63108,
-  "uncorroborated": 4208,
+  "value": 63135,
+  "uncorroborated": 4187,
   "uncorroborated_by_oracle": {
-   "definition": 2790,
+   "definition": 2769,
    "networkx": 1245,
    "ergm": 56,
    "igraph": 45,
@@ -86,8 +86,8 @@
   "communities": {
    "corroborated": 16,
    "no-reference": 5,
-   "partial": 22,
-   "uncorroborated": 8
+   "partial": 23,
+   "uncorroborated": 7
   },
   "community_nx": {
    "corroborated": 10,
@@ -1401,8 +1401,26 @@
   {
    "family": "community_quality_forced",
    "fixture": "complete6",
+   "entry": "leiden_cpm",
+   "against": "pyigraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
    "entry": "leiden_modularity",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -4362,8 +4380,26 @@
   {
    "family": "community_quality_forced",
    "fixture": "star8",
+   "entry": "leiden_cpm",
+   "against": "pyigraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
    "entry": "leiden_modularity",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -4983,8 +5019,26 @@
   {
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
+   "entry": "leiden_cpm",
+   "against": "pyigraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
    "entry": "leiden_modularity",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -16616,7 +16670,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8bc703675bc99c409a415cf10211e002aaae3ff4e452676147e5b51f3c2f9880",
+   "sha256": "82ebed3c7e81d1e513453cc3b620844f1ad3234b576fc13c8519eedc58557486",
    "lines": 33062
   }
  }

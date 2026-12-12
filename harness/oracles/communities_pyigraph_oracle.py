@@ -17,6 +17,17 @@ the edges in file order, unweighted).
   igraph is therefore given the largest double below the entry's radius,
   for which the two tests agree on every double distance. igraph breaks
   ties at random (Python's generator): the seed is fixed at 1.
+- Leiden with the modularity or the CPM objective (Traag, Waltman and van
+  Eck 2019):
+  igraph's community_leiden run to convergence (n_iterations=-1) on the
+  multigraph, with the edge weights when the entry is weighted, once for
+  each of Python's seeds 0..199; the value written is igraph's modularity
+  (for CPM, the quality igraph reports, (1/2m) sum_ij (A_ij - gamma) delta)
+  of the outcome most seeds reach (the larger on a tie in counts, values
+  within 1e-11 counted as one). A single seed's result is a draw from these
+  outcomes; the most frequent one is igraph's stable answer, and the
+  manifest declares the fixtures where the outcomes spread. A network
+  without edges is written as -1.
 
     ~/oracle-envs/pyigraph/bin/python oracles/communities_pyigraph_oracle.py
 """
@@ -25,6 +36,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections import Counter
 import sys
 from pathlib import Path
 
@@ -55,6 +67,29 @@ def compute(e, fx):
         cl = g.community_voronoi(mode=e.get("mode", "out"),
                                  radius=math.nextafter(float(e["radius"]), 0.0))
         return canonical(cl.membership)
+    if e["fn"] == "leiden" and e.get("objective") in ("modularity", "cpm") and "output" not in e:
+        if fx.directed:
+            return None
+        if not fx.src:
+            return [-1.0]
+        g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+        w = list(fx.weights) if e.get("weighted") else None
+        counts: Counter = Counter()
+        first: dict = {}
+        for seed in range(200):
+            random.seed(seed)
+            if e["objective"] == "cpm":
+                cl = g.community_leiden(objective_function="CPM", weights=w, n_iterations=-1,
+                                        resolution=float(e["resolution"]))
+                q = cl.quality
+            else:
+                cl = g.community_leiden(objective_function="modularity", weights=w, n_iterations=-1)
+                q = g.modularity(cl.membership, weights=w)
+            key = round(q, 11)
+            counts[key] += 1
+            first.setdefault(key, q)
+        top = max(counts.values())
+        return [float(first[max(k for k, c in counts.items() if c == top)])]
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
         return None
     res = float(e.get("resolution", 1.0))

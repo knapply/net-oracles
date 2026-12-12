@@ -830,10 +830,10 @@ leading_eigen_membership,groups,N11d,partial,17,14,2,1,definition;igraph,definit
 leading_eigen_weighted,groups,N11d,partial,5,4,0,1,definition;igraph,definition;igraph,-
 leiden_connected,communities,N11b,partial,19,3,16,0,answers:community_quality_forced;definition,answers:community_quality_forced;definition,community_quality_forced
 leiden_connected_cpm,communities,N11b,partial,19,3,16,0,answers:community_quality_forced;definition,answers:community_quality_forced;definition,community_quality_forced
-leiden_cpm,communities,N11b,partial,19,3,16,0,answers:community_quality_forced;definition,answers:community_quality_forced;definition,community_quality_forced
+leiden_cpm,communities,N11b,partial,19,12,0,7,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced
 leiden_cpm_quality,communities,N11b,corroborated,19,19,0,0,igraph;networkx,igraph;networkx,-
-leiden_modularity,communities,N11b,partial,19,3,16,0,answers:community_quality_forced;definition,answers:community_quality_forced;definition,community_quality_forced
-leiden_modularity_weighted,communities,N11b,uncorroborated,5,0,5,0,definition,-,-
+leiden_modularity,communities,N11b,partial,19,12,0,7,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced
+leiden_modularity_weighted,communities,N11b,partial,5,3,0,2,definition;igraph,definition;igraph,-
 leiden_quality,communities,N11b,partial,18,3,15,0,answers:community_quality_forced;igraph,answers:community_quality_forced;igraph,community_quality_forced
 louvain_modularity,subgroups,N11d,partial,19,18,0,1,definition;networkx,definition;networkx,-
 louvain_modularity_resolution,subgroups,N11d,partial,19,18,0,1,definition;networkx,definition;networkx,-

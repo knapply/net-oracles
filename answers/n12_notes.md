@@ -14,6 +14,7 @@ answers.
 | batch 3 | 72 | 37 | 4157 |
 | batch 4 | 65 | 37 | 4148 |
 | batch 5 | 55 | 37 | 4098 |
+| batch 6 | 54 | 37 | 4077 |
 
 ## Sources added
 
@@ -90,6 +91,23 @@ Batch 5:
     `pair` and `two_triangles_isolate`; `core_periphery_minres_coreness` on the -1 encodings.
   - `cycle_ratio_forced_cycles`: `cr_cycle_valid` and `cr_cycle_valid_karp`.
   - `bmatching_forced`: `bmatching_valid`.
+
+Batch 6:
+
+- python-igraph Leiden (`communities_pyigraph_oracle.py`) for `leiden_modularity`,
+  `leiden_modularity_weighted` and `leiden_cpm`. It is run to convergence for each of Python's
+  seeds 0..199, and the value written is that of the outcome most seeds reach (the candidate's
+  value is one seed's run, so it is unique only where igraph's runs agree).
+  - Agreement: 12 of 19 fixtures (modularity), 3 of 5 (weighted), 12 of 19 (CPM).
+  - The rest are declared not unique, with the counts as evidence. On all seven CPM fixtures
+    that differ, the candidate's value is one of igraph's outcomes.
+  - Observation for the owner, quality rather than correctness: with the modularity objective
+    the candidate's seed-1 run ends at a value igraph never reaches in 200 seeds on
+    `gnp_und_sparse`, `uniform_weights`, `weighted_und` and `multi_loops_und`. It ends below
+    igraph's most frequent value on all four but `uniform_weights`.
+  - On `multi_loops_und` igraph's runs end at 0.35735 in 185 of 200 seeds, the candidate at
+    0.35330, and the same holds with the loops left out or the parallel edges merged. If the
+    engine is ever tuned for Leiden quality, this is the case to start from.
 
 ## Findings
 
