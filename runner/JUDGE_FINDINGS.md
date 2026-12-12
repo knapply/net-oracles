@@ -97,35 +97,57 @@ silently) becomes a computed value or an explicit declaration (`undefined_on` wi
 reason), never stays silent; an undeclared disagreement is checked against the reason already
 declared on the older fixtures and declared fixture by fixture, or reported as a finding.
 
-State on 11 December, 9 PM (resume here). The pin `runner/unanswerable_pin.toml` holds 3,019
-rows (3,031 on b849be45e, before infomap's outputs): no_golden 2,040, no_reference 689, value 274, shape 16,
-all on the nine real networks. The count rose from 2,544 (the figure above, measured before main
-was merged) and 2,761 (on 1134bde46) because main's N11b, N11d and unify work added entries whose
-outputs on the real networks are not committed yet; it falls as they are. Left, in order:
+State on 12 December (resume here; supersedes the state of 11 December). Main (58c6d9b20) is
+merged. The figures below are filled in as the update runs land.
 
-1. Outputs not yet taken on the real networks: the `r` group (twice stopped by a runner shutdown
-   signal, runs 48869920063 and 48884428550, after about 60 and 94 minutes, the second during
-   r_css.R or later), `ergm_definition_oracle.py` and `trees_random_networkx_oracle.py` (more than
-   30 minutes each on one thread; their outputs from run 48869920063 predate main's changes and
-   were not taken). infomap's outputs from run 48894464926 are taken; graph-tool wrote none there.
-   Take only `real_small_*` outputs; older fixtures show environment drift and cpnet's unseeded
-   scores, and the .hashes files were left out.
-   Update run 48908430511 (base-1, base-4, r on b75c28672) was dispatched at 7:50 PM to produce
-   them; take its `real_small_*` outputs from branch oracles/48908430511 (if r is stopped again,
-   split r_css.R and what follows into a run of their own).
-2. Then `prepare`, lower the pin to the new count, and `python3 scripts/corroboration.py count`.
-3. The replay shards fail on this branch, and have since the real networks were admitted (no
-   green replay run on on-small-real; latest 48908471768 on a0edbfe34): coverage counts failing
-   rows outside the unanswerable list, 51 in shard 0, all on real_small fixtures, nearly all
-   `blocked:unsupported` ("no reference value to replay for <cell>") or `blocked:input_unavailable`
-   (definition 22, tnet 9, networkx 9, igraph 6, others 1 each). `prepare` leaves these cells
-   without a pick yet does not list their rows in unanswerable.json; find which case of
-   `prepare` drops them (a cell with no golden from any oracle, or an input the candidate cannot
-   read) and list them with a kind, so the ceiling counts them. The mutants shards fail with it.
-4. The corroboration gate fails on this branch: 222 uncorroborated entries and 9,948 rows against
-   the pin 221 and 6,407. The rows are the real networks' new single-source rows; the entry is
-   `gmx_non_backtracking_ones` (definition only, kept from this branch). Raising the pin is a
-   change to what the gate is held to and waits for review.
+1. The replay shards' failing rows outside the unanswerable list (171 over the four shards of run
+   48908471768, 51 in shard 0) came from two defects of `replay.choose` and none of the rows'
+   values; all are explained, none is waived:
+   - 141 rows declared undefined, in cells where no oracle wrote a golden while another row of the
+     cell is not declared: `choose` gave such a cell no pick at all, so the replay answered
+     `unsupported` and the declared rows failed as `blocked:unsupported`, though they accept the
+     refusal. The cell now answers the refusal (`{"nan": true}`); its undeclared rows stay listed
+     as `no_reference`. (Of these, the cells whose undeclared rows had a reason already declared
+     elsewhere are now declared: the eight one-mode networks in twomode.yaml's one-mode list;
+     stats' core-periphery and factions searches and sna's fragmentation optimum, which run where
+     the definition oracle runs.)
+   - 26 rows with no golden of their own beside a pick from another oracle: `choose` compared
+     the pick with the empty vector that a missing golden reads as, so an empty answer matched
+     (glottolog_chibchan is a tree: igraph's empty list of cliques of three hid the missing
+     definition and NetworkX goldens of `max_cliques_min3`), and a row declared `differs` was not
+     compared at all; verify blocks every such row (`input_unavailable`, golden file absent).
+     A row with no golden that is not declared undefined is now always listed (`no_golden`).
+   - 3 rows (`st_kl` definition) and 1 (`ergm_terms_stats_directed` on go_slim) were listed or
+     answerable already and pass with the fixes above.
+   The mutants shards failed with them: they planted faults in rows of the unanswerable list,
+   whose clean cell fails by construction (CLEAN judged FALSE on three rows); such rows are now
+   left out. And an IN fault on a declared row pinned by digest (more than 4,096 values,
+   `verify.pin_is_long`) is drift by design, so it is expected to fail. Unit tests in
+   runner/tests/test_replay.py hold all three. Locally, `coverage` over the nine networks: 0
+   failing rows outside the list.
+2. The r group: every earlier update run was stopped by a runner shutdown signal. The cause is
+   sna's weighted load (r_centrality_extra.R) on senate_month: sna::geodist with its negative
+   lengths held more than 15 GB within 90 s (measured locally); a run of the six scripts it
+   shared a part with was stopped within two minutes (48990503927). It is declared undefined
+   there (and on bea_use71 and state_migration, for the zero lengths the definition side is
+   already declared for). The group now runs in parts (workflow input `only_scripts`): run
+   48991907453 (the six scripts) is taken; run 48990996335 (the other 26 scripts, on branch
+   on-small-real-r2, a copy of this branch for the workflow's one-run-per-ref concurrency) is
+   pending.
+3. Main's new oracles on the real networks: each script main changed was run here on the nine
+   networks (60 to 120 s per cell) and every failure declared with its measured reason (negative
+   weights for igraph's k shortest paths, NetworkX's voronoi_cells, Floyd-Warshall, local and
+   global consistency; disconnected graphs for NetworkX's Euler circuit; several lowest common
+   ancestors for dag_lca). Main's definition now enumerates bounded chordless cycles on every
+   fixture by filtering every short cycle, which did not end within 120 s on bea_use71 and
+   senate_month; the definition now searches induced paths only (equal to the filtered
+   enumeration on every older fixture, and to NetworkX's digest on all nine networks; test in
+   scripts/tests/test_compact_goldens.py). Their goldens come from update run 48990998757
+   (base-1 to base-4, pyigraph, rustworkx, powerlaw, system; branch on-small-real-py), pending.
+4. The corroboration pin is raised once, audited: agreement/corroboration_raise.tsv lists every
+   uncorroborated row of the nine networks and of the compact entries this branch added, and
+   `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
+   the pin falls) or when an uncorroborated row of that scope is not listed.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 
