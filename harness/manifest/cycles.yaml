@@ -232,7 +232,7 @@ cyc_chordless_bound5:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "chordless cycles of at most 5 nodes (a depth-first search bounded at 5 nodes, every fixture)"
+      call: "chordless cycles of at most 5 nodes: the cycles whose nodes induce exactly as many edges as the cycle has, by a depth-first search bounded at 5 nodes that extends only induced paths (every fixture)"
       undefined_on: [real_small_senate_month]
       undefined_reason: the size skip of the networkx oracle (the same collection, as large)
     networkx:
@@ -250,7 +250,7 @@ cyc_chordless_bound5_digest:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the sets digest of cyc_chordless_bound5's cycles: chordless cycles of at most 5 nodes (a depth-first search bounded at 5 nodes, every fixture)"
+      call: "the sets digest of cyc_chordless_bound5's cycles: chordless cycles of at most 5 nodes, by a depth-first search bounded at 5 nodes that extends only induced paths (every fixture)"
     networkx:
       call: "the sets digest of nx.chordless_cycles(M, length_bound = 5)"
 

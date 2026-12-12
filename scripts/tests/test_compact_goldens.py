@@ -98,3 +98,26 @@ class CommittedGoldens(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChordlessSearch(unittest.TestCase):
+    """The definition's pruned chordless search (cycles_definition_oracle.chordless_cycles) lists
+    exactly the cycles that filtering every cycle (all_cycles, then chordless) keeps, on every
+    fixture of at most 15 nodes unbounded and on every older fixture at the bounds 3 to 5. The
+    real small networks are left to the goldens: there the filtered enumeration does not end in
+    minutes, and the pruned one equals NetworkX's chordless_cycles digest on all nine."""
+
+    def test_pruned_equals_filtered(self):
+        sys.path.insert(0, str(ROOT / "harness" / "oracles"))
+        import common
+        import cycles_definition_oracle as C
+        for name in common.fixture_names():
+            if name.startswith("real_small_"):
+                continue
+            fx = common.load_fixture(name)
+            for bound in ([None, 5, 4, 3] if fx.n <= C.ENUM_MAX_NODES else [5, 4, 3]):
+                with self.subTest(fixture=name, bound=bound):
+                    fast = sorted(C.canonical(c, fx.directed) for c in C.chordless_cycles(fx, bound))
+                    slow = sorted(C.canonical(c, fx.directed) for c in C.all_cycles(fx, bound)
+                                  if C.chordless(fx, c))
+                    self.assertEqual(fast, slow)
