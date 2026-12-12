@@ -10,6 +10,10 @@
   base address of the verified copies is written, is kept as it is.
 - ../sources.lock.json: the pin of each of those networks (sha256 and bytes of its mirror
   unit, n, m, directed, weighted, url, licence, and a repin's record), as the judge reads it.
+  One key of it is not an entry's: `graph_sha256`, the digest of the graph the sized reader makes of
+  the pinned file, which ../fetch.py records at the first build. It is kept for as long as the
+  pinned file is the same (a view written without it would unbind every real network from its
+  graph), and dropped with a repin, after which the next build records the new one.
 - catalogue.lock.json: every pinned entry, id@variant -> mirror unit, source files and
   fixture_sha256 (what the sized-sources mirror publishes and verifies).
 - CATALOGUE.md: the adopted list, tier by tier, with status, licence and what each is for.
@@ -107,7 +111,11 @@ def sources_yaml(es: list[dict]) -> str:
 REPIN = ("previous_sha256", "repin_reason", "repinned")
 
 
-def lock_json(es: list[dict]) -> str:
+def lock_json(es: list[dict], have: dict | None = None) -> str:
+    """The lock; `have` is the lock as committed, whose graph_sha256 (recorded by ../fetch.py, not
+    by an entry) stays with every network whose pinned file is still the same."""
+    if have is None:
+        have = json.loads(LOCK.read_text()) if LOCK.exists() else {}
     lock = {}
     for e in sized(es):
         u = source_unit(e)
@@ -119,6 +127,9 @@ def lock_json(es: list[dict]) -> str:
         for k in REPIN:
             if f0.get(k):
                 entry[k] = f0[k]
+        old = have.get(e["id"]) or {}
+        if old.get("graph_sha256") and old.get("sha256") == entry["sha256"]:
+            entry["graph_sha256"] = old["graph_sha256"]
         lock[e["id"]] = entry
     return json.dumps(lock, indent=1, sort_keys=True) + "\n"
 
