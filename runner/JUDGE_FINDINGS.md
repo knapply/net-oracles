@@ -133,7 +133,12 @@ merged. The figures below are filled in as the update runs land.
    already declared for). The group now runs in parts (workflow input `only_scripts`): run
    48991907453 (the six scripts) is taken; run 48990996335 (the other 26 scripts, on branch
    on-small-real-r2, a copy of this branch for the workflow's one-run-per-ref concurrency) is
-   pending.
+   taken: 460 goldens, six of them changed beyond tolerance from run 48728709441, which predates
+   main's corrections (directed LANS on the network and its transpose; the R inference script
+   reading method y as Y-permutation); sna's Y-permutation p-values now agree with the
+   definition's on bea_use71 within 0.03. ergm's undirected change statistics on activsg200 are
+   declared undefined: one term reaches r_ergm.R's 20 s limit, so the script wrote NaN where the
+   protocol, timed otherwise, wrote a value in the same run.
 3. Main's new oracles on the real networks: each script main changed was run here on the nine
    networks (60 to 120 s per cell) and every failure declared with its measured reason (negative
    weights for igraph's k shortest paths, NetworkX's voronoi_cells, Floyd-Warshall, local and
@@ -143,11 +148,29 @@ merged. The figures below are filled in as the update runs land.
    senate_month; the definition now searches induced paths only (equal to the filtered
    enumeration on every older fixture, and to NetworkX's digest on all nine networks; test in
    scripts/tests/test_compact_goldens.py). Their goldens come from update run 48990998757
-   (base-1 to base-4, pyigraph, rustworkx, powerlaw, system; branch on-small-real-py), pending.
+   (base-1 to base-4, pyigraph, rustworkx, powerlaw, system; branch on-small-real-py), taken for
+   the real networks only (the older fixtures' changes in that run are last-digit drift of
+   main's goldens). The unbounded chordless cycles of the definition now run on every fixture
+   as well (the search ends everywhere), equal to NetworkX's as sets on all 145 files.
+   trees_random_networkx_oracle.py ran into the 9000 s script limit in that run (8847 s in the
+   run before): NetworkX draws one spanning tree of senate_month in 60 s, and the weighted draws
+   there use the votes against (-1) as conductances, which define no distribution (the exact
+   "probabilities" fell outside [0, 1]); the four weighted entries are declared undefined on
+   negative weights, on both sides.
 4. The corroboration pin is raised once, audited: agreement/corroboration_raise.tsv lists every
    uncorroborated row of the nine networks and of the compact entries this branch added, and
    `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
-   the pin falls) or when an uncorroborated row of that scope is not listed.
+   the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin: 112
+   entries, 37 without reference, 4346 rows; outside the scope the rows fell to 4330. Raised to
+   113, 37, 6774: 2416 rows of the nine networks, 28 rows and the entry gmx_non_backtracking_ones.
+5. Figures now: `prepare` lists 2241 rows (pin lowered from 3019): no_golden 1757, value 305,
+   no_reference 162, shape 17. Open, in this order: the value and shape rows are undeclared
+   disagreements to explain one by one. Among the newest, from main's python-igraph oracles:
+   maximum flow, Gomory-Hu and Stoer-Wagner on senate_month differ from NetworkX, whose
+   capacities there include -1 (a value not defined on negative capacities; to declare on both
+   sides once measured); st_kl of NetworkX on five networks looks like F097 (check the re-run
+   reading on them before adding them to differs_on); igraph's weak and strong symmetrization
+   and sna's dichotomization differ in length on the weighted directed networks.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 
