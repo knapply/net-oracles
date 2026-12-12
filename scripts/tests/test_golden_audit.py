@@ -68,6 +68,93 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
+    METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
+             "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
+
+    def test_a_planned_row_without_a_reference_output_is_reported(self):
+        """The plant: a script declines (or fails on) one input and nobody declares it: the row is
+        planned, no file exists, and every check was green."""
+        entries = {"degree_all": {"oracles": {"networkx": {}, "igraph": {"undefined_on": ["path5"]}}},
+                   "strength": {"requires_weights": True, "applies_to": "directed",
+                                "oracles": {"networkx": {"undefined_when": ["loops"]}, "igraph": {},
+                                            "sna": {"pending_on": ["path5"]}, "tnet": {"only_on": ["karate"]},
+                                            "definition/degree_all": {}}}}
+        for o, f, n in (("networkx", "karate", "degree_all.csv"), ("networkx", "path5", "degree_all.csv"),
+                        ("igraph", "karate", "degree_all.csv"), ("igraph", "path5", "strength.csv")):
+            self.put(o, f, n)
+        self.assertEqual(ga.missing(self.root, entries, self.METAS), [])
+        (self.root / "harness/golden/networkx/path5/degree_all.csv").unlink()
+        gone = ("networkx", "path5", "degree_all")
+        self.assertEqual(ga.missing(self.root, entries, self.METAS), [gone])
+        bad = ga.check_missing(self.root, entries, self.METAS, {})
+        self.assertEqual(len(bad), 1)
+        self.assertIn("degree_all: networkx has no reference output on path5", bad[0])
+        self.assertEqual(ga.check_missing(self.root, entries, self.METAS, {gone: "a reason"}), [])
+        self.assertIn("has no reason", ga.check_missing(self.root, entries, self.METAS, {gone: " "})[0])
+        stale = ga.check_missing(self.root, entries, self.METAS, {gone: "r", ("igraph", "karate", "degree_all"): "r"})
+        self.assertEqual(len(stale), 1)
+        self.assertIn("remove the line", stale[0])
+
+    def test_the_repository_has_no_unlisted_missing_row(self):
+        oj, entries, _ = ga._live()
+        if not entries:
+            self.skipTest("no PyYAML")
+        metas = ga.small_metas(ga.ROOT)
+        self.assertGreaterEqual(len(metas), 28)
+        self.assertEqual(ga.check_missing(ga.ROOT, entries, metas, ga.load_missing(ga.ROOT / ga.MISSING)), [])
+        wf = (ga.ROOT / ".github" / "workflows" / "oracles.yml").read_text()
+        self.assertIn("golden_audit.py missing", wf)
+
+    def test_a_measure_whose_reference_is_one_constant_is_reported(self):
+        """The plant: a `*_valid` measure whose reference is 1 on every fixture and from every oracle."""
+        for o, f in (("networkx", "karate"), ("networkx", "path5"), ("igraph", "karate")):
+            (self.root / self.put(o, f, "match_valid.csv")).write_text("value\n1\n1\n")
+            (self.root / self.put(o, f, "degree_all.csv")).write_text(f"value\n{len(o + f)}\n")
+        (self.root / self.put("networkx", "karate", "rare.csv")).write_text("value\n1\n")   # too few files to judge
+        self.assertEqual(ga.constant(self.root), {"match_valid": ("1;1", 3)})
+        bad = ga.check_constant(self.root, {})
+        self.assertEqual(len(bad), 1)
+        self.assertIn("match_valid: every one of its 3 reference outputs is `1;1`", bad[0])
+        self.assertEqual(ga.check_constant(self.root, {"match_valid": "a property the candidate evaluates"}), [])
+        self.assertIn("remove the line", ga.check_constant(self.root, {"match_valid": "r", "degree_all": "r"})[0])
+
+    def test_the_repository_lists_every_constant_reference(self):
+        self.assertEqual(ga.check_constant(ga.ROOT, ga.load_constant(ga.ROOT / ga.CONSTANT)), [])
+
+    def test_a_run_that_names_every_group_is_a_full_run(self):
+        every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]
+        small = ["system", "r", "env-x", "base-2", "base-1"]
+        self.assertEqual(ga.left_out(small, every), [])
+        self.assertEqual(ga.left_out(every, every), [])
+        self.assertEqual(ga.left_out(["base-1", "r"], every), ["base-2", "env-x", "system"])
+
+    def test_a_dispatch_listing_every_group_is_audited(self):
+        """The plant: a verify dispatched with the list of every small-corpus group (how a branch is
+        verified) was not audited at all, because the job ran only for an empty list. With every
+        group named and nothing written, the audit must run and fail; with a group left out it says
+        so and judges nothing."""
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        oj, entries, _ = ga._live()
+        if not entries:
+            self.skipTest("no PyYAML")
+        small = [g for g in oj.groups() if not g.startswith("sized-")]
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as f:
+            run = lambda groups: subprocess.run(  # noqa: E731
+                [sys.executable, str(ga.ROOT / "scripts" / "golden_audit.py"), "unwritten", "--groups",
+                 json.dumps(groups), f.name], capture_output=True, text=True)
+            full = run(small)
+            self.assertEqual(full.returncode, 1, full.stdout[-300:])
+            self.assertIn("0 files written", full.stdout)
+            part = run(small[1:])
+            self.assertEqual(part.returncode, 0)
+            self.assertIn(f"not a full run (left out: {small[0]})", part.stdout)
+        wf = (ga.ROOT / ".github" / "workflows" / "oracles.yml").read_text()
+        self.assertIn("golden_audit.py unwritten --groups", wf)
+        self.assertNotIn("github.event.inputs.groups == ''", wf)
+
     def test_the_repository_has_no_unlisted_orphan(self):
         oj, entries, fixtures = ga._live()
         if not entries:

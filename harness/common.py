@@ -317,16 +317,27 @@ def applies(variant: dict, fx: Fixture) -> bool:
 
 def write_values(oracle: str, fixture: str, variant: str, values) -> None:
     """Writes one value per line. A value may be a number or a sequence of
-    numbers (written space-separated, e.g. one clique per line)."""
+    numbers (written space-separated, e.g. one clique per line). The file is
+    written whole or not at all: every line is formed first (`values` may be a
+    generator that fails part way), written beside the file and renamed over
+    it, so a run that fails or is killed never leaves the first rows of a
+    vector, which would read as a valid shorter one."""
     d = GOLDEN / oracle / fixture
     d.mkdir(parents=True, exist_ok=True)
-    with open(d / f"{variant}.csv", "w", newline="") as fh:
-        fh.write("value\n")
-        for v in values:
-            if isinstance(v, (list, tuple)):
-                fh.write(" ".join(f"{float(x):.17g}" for x in v) + "\n")
-            else:
-                fh.write(f"{float(v):.17g}\n")
+    lines = ["value\n"]
+    for v in values:
+        if isinstance(v, (list, tuple)):
+            lines.append(" ".join(f"{float(x):.17g}" for x in v) + "\n")
+        else:
+            lines.append(f"{float(v):.17g}\n")
+    tmp = d / f".{variant}.csv.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", newline="") as fh:
+            fh.writelines(lines)
+        os.replace(tmp, d / f"{variant}.csv")
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def write_version(oracle: str, version: str) -> None:

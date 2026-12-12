@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Reference outputs that no script writes any more.
+"""Reference outputs that no script writes any more, and planned rows that have none.
 
     python3 scripts/golden_audit.py orphans            # fail on a golden no manifest row reads, unless allowed
+    python3 scripts/golden_audit.py missing            # fail on a planned row without its golden, unless listed
+    python3 scripts/golden_audit.py constant           # fail on a measure whose every golden is one constant, unless listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
-    python3 scripts/golden_audit.py unwritten FILE...  # after a full run: fail on a read golden no script wrote
+    python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
+                                                       # after a full run: fail on a read golden no script wrote
 
 An orphan is a file harness/golden/ORACLE/FIXTURE/KEY.ext of an (oracle, measure) the manifest does
 not list (the measure is gone or renamed, or the oracle left it), or of a fixture that no longer
@@ -11,11 +14,31 @@ exists. Nothing is packed for judging from it, yet it ships in the pack. Existin
 recorded, one line each with its reason, in harness/golden_orphans.tsv; the owner decides whether to
 delete them. A new orphan, and a line of the list that is no longer an orphan, fail `orphans`.
 
+`missing` is the other direction. The manifest plans a row for every measure, oracle and small
+fixture the measure applies to (`applies_to`, `requires_weights`), unless the oracle's block
+declares that it has no answer there (`undefined_on`, `undefined_when`, `only_on`) or that the
+answer waits for a finding (`pending_on`). A planned row without a reference output is a cell the
+tool refused, or the script declined or failed on, that nobody declared: an error in a script looks
+exactly like it. Such rows are listed, each with its reason, in harness/golden_missing.tsv
+(oracle, fixture, measure, reason), which may only shrink; a new one, and a line that no longer
+applies, fail `missing`. No tool is run: the check reads the manifest, the fixtures' meta.json and
+the names of the committed files.
+
+`constant` finds the measures whose reference holds no information about the input: every
+reference output of the measure, on every fixture and from every oracle, is the same bytes (a
+vector of ones for "the property holds", a fixed count). A row of such a measure is matched by a
+candidate that returns the constant without computing anything, and still counts as value-checked.
+They are listed in harness/constant_references.tsv (measure, the value, why), which may only
+shrink; a new one, and a line that no longer applies, fail `constant`.
+
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
 that no recorded reason covers (kept with the candidates, declined on purpose, or no longer asked for
 by the manifest: scripts/reproduce.py). Without it a script that stops writing a file leaves the old
-bytes to pass for the reference.
+bytes to pass for the reference. `--groups` is the JSON list of the groups the run was asked for: a
+run that names every group of the small corpus (scripts/oracle_jobs.py matrix without the sized ones)
+is a full run however it was started and is audited; one that leaves a group out wrote only part of
+the tree, which is said and not audited.
 """
 from __future__ import annotations
 
@@ -104,6 +127,117 @@ def unwritten(root: Path, entries: dict, fixtures: set[str], written: set[str],
             if p not in orph and p not in written and not excused(p)]
 
 
+MISSING = "harness/golden_missing.tsv"
+MISSING_HEADER = "oracle\tfixture\tmeasure\treason"
+
+
+def planned(spec: dict, ospec: dict, fixture: str, meta: dict) -> bool:
+    """Whether the manifest asks the oracle for a value of the measure on this small fixture."""
+    kind = spec.get("applies_to", "any")
+    if (kind == "directed" and not meta.get("directed")) or (kind == "undirected" and meta.get("directed")):
+        return False
+    if spec.get("requires_weights") and not meta.get("weighted"):
+        return False
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    if fixture in (ospec.get("undefined_on") or []) or tags & set(ospec.get("undefined_when") or []):
+        return False
+    if "only_on" in ospec and fixture not in ospec["only_on"]:
+        return False
+    return fixture not in (ospec.get("pending_on") or [])
+
+
+def missing(root: Path, entries: dict, metas: dict[str, dict]) -> list[tuple[str, str, str]]:
+    """[(oracle, fixture, measure)] of the planned rows that have no reference output."""
+    have = {(oracle, fixture, name) for _, oracle, fixture, name in golden_files(root)}
+    out = []
+    for key, spec in entries.items():
+        for oracle, ospec in ((spec or {}).get("oracles") or {}).items():
+            if "/" in oracle or not isinstance(ospec, dict):
+                continue    # `a/b` reads the files of entry b, which is checked as its own row
+            for fixture, meta in metas.items():
+                if planned(spec, ospec, fixture, meta) and (oracle, fixture, key) not in have:
+                    out.append((oracle, fixture, key))
+    return sorted(out)
+
+
+def load_missing(path: Path) -> dict[tuple[str, str, str], str]:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#") and line != MISSING_HEADER:
+                o, f, k, reason = (line.split("\t") + ["", "", ""])[:4]
+                out[(o, f, k)] = reason
+    return out
+
+
+def check_missing(root: Path, entries: dict, metas: dict[str, dict], allow: dict) -> list[str]:
+    found = set(missing(root, entries, metas))
+    problems = [f"{k}: {o} has no reference output on {f}, and its manifest block declares nothing there "
+                f"(undefined_on, undefined_when, only_on, pending_on); not in {MISSING}"
+                for o, f, k in sorted(found) if (o, f, k) not in allow]
+    problems += [f"{MISSING}: {o} / {f} / {k} is not a planned row without a reference output any more; "
+                 "remove the line" for o, f, k in sorted(allow) if (o, f, k) not in found]
+    problems += [f"{MISSING}: {o} / {f} / {k} has no reason" for (o, f, k), r in sorted(allow.items())
+                 if not r.strip()]
+    return problems
+
+
+def small_metas(root: Path) -> dict[str, dict]:
+    """meta.json of every fixture of the small corpus (harness/fixtures)."""
+    import json
+    return {p.parent.name: json.loads(p.read_text())
+            for p in sorted((root / "harness" / "fixtures").glob("*/meta.json"))}
+
+
+CONSTANT = "harness/constant_references.tsv"
+CONSTANT_HEADER = "measure\tvalue\twhy"      # value: the rows of the one body, joined by ;
+CONSTANT_MIN = 3        # a measure with fewer reference outputs is not judged constant
+
+
+def constant(root: Path) -> dict[str, tuple[str, int]]:
+    """{measure: (the one body, files)} of the measures whose reference outputs are all the same
+    bytes after the header line, over at least CONSTANT_MIN files."""
+    bodies: dict[str, set[bytes]] = {}
+    files: dict[str, int] = {}
+    for path, _oracle, _fixture, name in golden_files(root):
+        if not path.endswith(".csv"):
+            continue
+        data = (root / path).read_bytes().replace(b"\r\n", b"\n")
+        seen = bodies.setdefault(name, set())
+        if len(seen) < 2:
+            seen.add(data.split(b"\n", 1)[-1].strip())
+        files[name] = files.get(name, 0) + 1
+    return {k: (next(iter(v)).decode(errors="replace").replace("\n", ";"), files[k])
+            for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
+
+
+def load_constant(path: Path) -> dict[str, str]:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#") and line != CONSTANT_HEADER:
+                k, _value, why = (line.split("\t") + ["", ""])[:3]
+                out[k] = why
+    return out
+
+
+def check_constant(root: Path, allow: dict[str, str]) -> list[str]:
+    found = constant(root)
+    problems = [f"{k}: every one of its {n} reference outputs is `{v[:40]}`: the row cannot tell a candidate "
+                f"that computes the measure from one that returns the constant; not in {CONSTANT}"
+                for k, (v, n) in found.items() if k not in allow]
+    problems += [f"{CONSTANT}: {k} no longer has one constant reference; remove the line"
+                 for k in sorted(allow) if k not in found]
+    problems += [f"{CONSTANT}: {k} has no reason" for k, why in sorted(allow.items()) if not why.strip()]
+    return problems
+
+
+def left_out(asked: list[str], every: list[str]) -> list[str]:
+    """The groups of the small corpus (`every` without the sized ones) that a run asked for `asked`
+    did not run: empty for a full run, which is the one the audit can judge."""
+    return sorted(g for g in every if not g.startswith("sized-") and g not in asked)
+
+
 def _live():
     sys.path.insert(0, str(ROOT / "scripts"))
     import oracle_jobs
@@ -131,10 +265,38 @@ def main(argv: list[str]) -> int:
             print(b)
         print(f"{len(load_allow(ROOT / ALLOW))} allowed orphans, {len(bad)} problems")
         return 1 if bad else 0
+    if cmd == "missing":
+        allow = load_missing(ROOT / MISSING)
+        bad = check_missing(ROOT, entries, small_metas(ROOT), allow)
+        for b in bad:
+            print(b)
+        print(f"{len(allow)} listed planned rows without a reference output, {len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "constant":
+        if argv[1:2] == ["--list"]:
+            print(CONSTANT_HEADER)
+            for k, (v, n) in constant(ROOT).items():
+                print(f"{k}\t{v[:40]}\tnot reviewed: the same on all {n} reference outputs")
+            return 0
+        allow = load_constant(ROOT / CONSTANT)
+        bad = check_constant(ROOT, allow)
+        for b in bad:
+            print(b)
+        print(f"{len(allow)} listed measures with a constant reference, {len(bad)} problems")
+        return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))
+        import json
         import reproduce
-        written = {x.strip() for f in argv[1:] for x in Path(f).read_text().splitlines() if x.strip()}
+        files = argv[1:]
+        if files[:1] == ["--groups"]:
+            out = left_out(json.loads(files[1] or "[]") or list(oj.groups()), list(oj.groups()))
+            if out:
+                print(f"not a full run (left out: {', '.join(out)}): reference outputs no script wrote "
+                      "are not audited")
+                return 0
+            files = files[2:]
+        written = {x.strip() for f in files for x in Path(f).read_text().splitlines() if x.strip()}
         areas = oj.entry_areas()
 
         def excused(path: str) -> str:

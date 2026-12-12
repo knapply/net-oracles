@@ -1,0 +1,6 @@
+# Planned rows without a reference output (scripts/golden_audit.py missing): the manifest asks the
+# oracle for the measure on the fixture and declares nothing there, and no file is committed.
+# The list may only shrink: declare the row in the manifest with its reason, or make the script
+# write it, and remove the line.
+oracle	fixture	measure	reason
+pyigraph	single_node	conn_average_node	the script gives no value on a graph without a pair of nodes (NetworkX and the definition give 0); the manifest does not declare it

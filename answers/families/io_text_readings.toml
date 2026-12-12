@@ -1,0 +1,57 @@
+# Known answers: DIMACS texts and TSPLIB explicit weight matrices read by hand under the published format
+# rules. Format: answers/README.md.
+
+[family]
+id = "io_text_readings"
+title = "DIMACS problem files and TSPLIB explicit matrices read by hand"
+area = "io_formats"
+measure = "io_dimacs, io_tsplib_explicit (io_formats.yaml)"
+covers = ["undirected and directed", "loops", "parallel arcs", "every TSPLIB EDGE_WEIGHT_FORMAT", "CRLF line ends", "no edges", "no nodes"]
+source = """DIMACS Implementation Challenges: the graph colouring (p edge, p col), shortest path (p sp),
+maximum flow (p max) and minimum cost flow (p min) file formats as published for the first, second and
+ninth challenges; Reinelt (1991), TSPLIB, A traveling salesman problem library, ORSA Journal on Computing
+3, and its format description TSPLIB 95, section 1.3. The texts are those of harness/derived/io_formats.py
+(DIMACS) and harness/oracles/io_formats_cases.py (TSPLIB_EXPLICIT)."""
+method = """Each text is read line by line by the published rules, as the derivation states, and packed as the
+area's encoding: (directed, nodes, edges), then (from, to, has value, value) per edge, sorted."""
+verified_by = ["read by hand from the texts"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "io_tsplib_explicit"
+derivation = """Each symmetric file (DIMENSION 4) gives the weights w(1,2) = 1,
+w(1,3) = 2, w(1,4) = 3, w(2,3) = 4, w(2,4) = 5, w(3,4) = 6, read by its EDGE_WEIGHT_FORMAT (TSPLIB 95, section
+1.3): FULL_MATRIX the rows of the matrix; UPPER_ROW the rows above the diagonal (1 2 3 | 4 5 | 6); LOWER_ROW
+the rows below it (1 | 2 4 | 3 5 6); UPPER_DIAG_ROW and LOWER_DIAG_ROW the same with the zero diagonal; UPPER_COL
+the columns above the diagonal (1 | 2 4 | 3 5 6), LOWER_COL the columns below it (1 2 3 | 4 5 | 6), and
+the DIAG forms with the diagonal. So each is undirected K4 on nodes 0..3 with those weights: (0, 4, 6),
+then (a, b, 1, w) sorted. The ATSP file is the full 3 x 3 matrix read as arcs: 0->1 1, 0->2 2, 1->0 3,
+1->2 4, 2->0 5, 2->1 6: (1, 3, 6) then the arcs."""
+value = [[0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [1, 3, 6], [0, 1, 1, 1], [0, 2, 1, 2], [1, 0, 1, 3], [1, 2, 1, 4], [2, 0, 1, 5], [2, 1, 1, 6]]
+[[case.plant]]
+why = "LOWER_ROW read as UPPER_ROW"
+value = [[0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 4], [1, 2, 1, 3], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [1, 3, 6], [0, 1, 1, 1], [0, 2, 1, 2], [1, 0, 1, 3], [1, 2, 1, 4], [2, 0, 1, 5], [2, 1, 1, 6]]
+[[case.plant]]
+why = "the ATSP matrix read transposed"
+value = [[0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [0, 4, 6], [0, 1, 1, 1], [0, 2, 1, 2], [0, 3, 1, 3], [1, 2, 1, 4], [1, 3, 1, 5], [2, 3, 1, 6], [1, 3, 6], [0, 1, 1, 3], [0, 2, 1, 5], [1, 0, 1, 1], [1, 2, 1, 6], [2, 0, 1, 2], [2, 1, 1, 4]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "io_dimacs"
+derivation = """Nine DIMACS texts, each read as: comment (c) and node (n) lines skipped; `p KIND N M`
+gives the node count N; `e u v` an undirected edge, `a u v ...` an arc whose value is the length (sp), the
+capacity (max) or the cost, the fifth field (min); nodes 1..N become 0..N-1; edge and col problems are
+undirected without values. Each is packed (directed, n, m) then (a, b, has value, value) sorted.
+(1) p edge 4 3, e 1 2, e 2 3, e 4 4: (0, 4, 3), 0-1, 1-2, the loop 3-3. (2) p col 3 0: (0, 3, 0). (3) p edge 1
+0: (0, 1, 0). (4) p edge 0 0: (0, 0, 0). (5) p sp 3 3, a 1 2 7, a 3 1 0.25, a 2 2 -1: (1, 3, 3), 0->1 7, 1->1
+-1, 2->0 0.25. (6) p sp 3 2, a 1 2 1, a 1 2 2: (1, 3, 2), the two parallel arcs 0->1 1 and 2. (7) p max 4 5,
+arcs 1 2 4, 1 3 2, 2 3 1, 2 4 3, 3 4 5: (1, 4, 5), 0->1 4, 0->2 2, 1->2 1, 1->3 3, 2->3 5. (8) p min 3 2, a 1 2
+0 10 3, a 2 3 1 9 0.5: (1, 3, 2), 0->1 cost 3, 1->2 cost 0.5. (9) p edge 3 1 with CRLF line ends, e 1 3: (0,
+3, 1), 0-2."""
+value = [[0, 4, 3], [0, 1, 0, 0], [1, 2, 0, 0], [3, 3, 0, 0], [0, 3, 0], [0, 1, 0], [0, 0, 0], [1, 3, 3], [0, 1, 1, 7], [1, 1, 1, -1], [2, 0, 1, "1/4"], [1, 3, 2], [0, 1, 1, 1], [0, 1, 1, 2], [1, 4, 5], [0, 1, 1, 4], [0, 2, 1, 2], [1, 2, 1, 1], [1, 3, 1, 3], [2, 3, 1, 5], [1, 3, 2], [0, 1, 1, 3], [1, 2, 1, "1/2"], [0, 3, 1], [0, 2, 0, 0]]
+[[case.plant]]
+why = "the min-cost arc read with its capacity"
+value = [[0, 4, 3], [0, 1, 0, 0], [1, 2, 0, 0], [3, 3, 0, 0], [0, 3, 0], [0, 1, 0], [0, 0, 0], [1, 3, 3], [0, 1, 1, 7], [1, 1, 1, -1], [2, 0, 1, "1/4"], [1, 3, 2], [0, 1, 1, 1], [0, 1, 1, 2], [1, 4, 5], [0, 1, 1, 4], [0, 2, 1, 2], [1, 2, 1, 1], [1, 3, 1, 3], [2, 3, 1, 5], [1, 3, 2], [0, 1, 1, 10], [1, 2, 1, "1/2"], [0, 3, 1], [0, 2, 0, 0]]

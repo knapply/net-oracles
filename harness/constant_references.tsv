@@ -1,0 +1,64 @@
+# Measures whose every reference output is the same bytes on every fixture and from every oracle
+# (scripts/golden_audit.py constant): a property the candidate evaluates itself and reports as 1, or a
+# count that never varies. Their rows match a candidate that returns the constant without computing
+# anything, and still count as value-checked. The list may only shrink: give the measure a fixture
+# where it differs, or have the runner evaluate the property, and remove the line.
+measure	value	why
+ap_clique_removal_valid	1;1	not reviewed: the same on all 28 reference outputs
+ap_nx_ramsey_valid	1;1;1;1;1;1	not reviewed: the same on all 56 reference outputs
+ap_nx_random_valid	1;1;1;1;1	not reviewed: the same on all 38 reference outputs
+ap_tw_min_degree_valid	1;1;1	not reviewed: the same on all 56 reference outputs
+bcapprox_threads	1;1	not reviewed: the same on all 28 reference outputs
+bmatching_valid	1;1;1	not reviewed: the same on all 28 reference outputs
+canonical_relabelings	8	not reviewed: the same on all 112 reference outputs
+canonical_relabelings_colored	8	not reviewed: the same on all 112 reference outputs
+canonical_relabelings_multi	8	not reviewed: the same on all 103 reference outputs
+cat_binomial_tree	1 0;2 1;0 1;4 3;0 1;0 2;2 3;8 7;0 1;0 2;	not reviewed: the same on all 3 reference outputs
+color_independent_set_valid	1;1	not reviewed: the same on all 38 reference outputs
+color_smallest_last_valid	1;1	not reviewed: the same on all 38 reference outputs
+could_be_iso_d_rev	1	not reviewed: the same on all 56 reference outputs
+could_be_iso_dt_rev	1	not reviewed: the same on all 38 reference outputs
+could_be_iso_dtc_rev	1	not reviewed: the same on all 38 reference outputs
+cr_cycle_valid	1	not reviewed: the same on all 9 reference outputs
+cr_cycle_valid_karp	1	not reviewed: the same on all 9 reference outputs
+epi_valid	1;1;1;1	not reviewed: the same on all 28 reference outputs
+gt_fas_eades_bound	1	not reviewed: the same on all 18 reference outputs
+gt_fas_eades_valid	1	not reviewed: the same on all 56 reference outputs
+gt_fas_valid	1	not reviewed: the same on all 48 reference outputs
+gt_fvs_valid	1	not reviewed: the same on all 30 reference outputs
+io_edgelist_int	0 4 3;0 1 0 0;1 2 0 0;2 3 0 0;0 3 3;0 1 	not reviewed: the same on all 3 reference outputs
+io_leda_igraph	1 3 3;0 1 1 2.5;1 2 1 -1;2 0 1 0.125;0 4	not reviewed: the same on all 3 reference outputs
+io_mtx_coordinate	1 3 2;0 1 1 2.5;2 2 1 1;0 3 2;0 1 0 0;1 	not reviewed: the same on all 3 reference outputs
+label_prop_fixed_point	1	not reviewed: the same on all 38 reference outputs
+label_prop_fixed_point_fast	1	not reviewed: the same on all 38 reference outputs
+label_prop_fixed_point_retention	1	not reviewed: the same on all 38 reference outputs
+label_prop_fixed_point_semisync	1	not reviewed: the same on all 38 reference outputs
+label_prop_fixed_point_weighted	1	not reviewed: the same on all 10 reference outputs
+latent_fit_d1_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+latent_fit_d2_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+latent_fit_d3_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+latent_sample_check	1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+layout_fr_barnes_hut_properties	1 1 1 1	not reviewed: the same on all 28 reference outputs
+layout_fr_properties	1 1 1 1	not reviewed: the same on all 28 reference outputs
+layout_fr_properties_weighted	1 1 1 1	not reviewed: the same on all 7 reference outputs
+layout_random_distribution	1 1 1 1 1	not reviewed: the same on all 4 reference outputs
+layout_random_properties	1 1 1 1	not reviewed: the same on all 112 reference outputs
+layout_stress_properties	1 1 1 1	not reviewed: the same on all 28 reference outputs
+layout_stress_properties_weighted	1 1 1 1	not reviewed: the same on all 7 reference outputs
+mis_check	1 1 1	not reviewed: the same on all 38 reference outputs
+nxp_eigenvector_weighted_capped	-999	not reviewed: the same on all 14 reference outputs
+nxs_euler_valid	1;1;1	not reviewed: the same on all 54 reference outputs
+paths_negative_cycle_potential	0	not reviewed: the same on all 18 reference outputs
+rst_valid_weighted	1;1	not reviewed: the same on all 10 reference outputs
+rw_valid	1;1;1;1	not reviewed: the same on all 47 reference outputs
+rw_valid_weighted	1;1;1;1	not reviewed: the same on all 13 reference outputs
+rws_nodes_weighted	1;5	not reviewed: the same on all 13 reference outputs
+sbm_fit_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+sbm_fit_dc_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+sbm_fit_merge_split_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
+sbm_sample_check	1;1;1	not reviewed: the same on all 28 reference outputs
+sbm_sample_dc_check	1;1;1	not reviewed: the same on all 28 reference outputs
+st_coloring_valid	1;1;1;1;1	not reviewed: the same on all 56 reference outputs
+st_junction_valid	1;1;1	not reviewed: the same on all 38 reference outputs
+tree_min_branching	0	not reviewed: the same on all 18 reference outputs
+wl_hash_iter1	3732272621 4206735431 2120557842 3827855	not reviewed: the same on all 56 reference outputs

@@ -89,6 +89,7 @@ jobs:
             harness/fixtures-extra
             harness/golden
             harness/golden_orphans.tsv
+            harness/golden_missing.tsv
             harness/tools
       - uses: actions/setup-python@v5
         with:
@@ -102,6 +103,10 @@ jobs:
           python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         run: python scripts/golden_audit.py orphans
+      # verify only: an update run is how a new measure's reference outputs come to exist
+      - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
+        if: ${{ env.MODE == 'verify' }}
+        run: python scripts/golden_audit.py missing
       - id: m
         env:
           WANT: ${{ github.event.inputs.groups }}
@@ -219,7 +224,7 @@ jobs:
           all=--all
           if [ "$MODE" = update ] && [ "${{ github.event.inputs.all }}" != "true" ]; then all=; fi
           mkdir -p out
-          python scripts/oracle_jobs.py run "$GROUP" $all --jobs 4 --report "report-$GROUP.json" --written "out/written-$GROUP.txt"
+          python scripts/oracle_jobs.py run "$GROUP" $all --jobs 4 --report "report-$GROUP.json" --written "out/written-$GROUP.txt" --no-skips
 
       - name: Compare with the committed outputs
         id: compare
@@ -290,9 +295,11 @@ jobs:
   unwritten:
     # A script that stops writing a file leaves the old bytes in the tree, where compare sees "no change".
     # After a full verify run, every committed reference output that a manifest row reads must have been
-    # written by some script (scripts/golden_audit.py).
+    # written by some script (scripts/golden_audit.py). A full run is one that ran every group of the
+    # small corpus, whether the list was left empty or names them all (the audit decides, and says so
+    # when a group was left out).
     needs: [plan, run]
-    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || (github.event.inputs.mode == 'verify' && github.event.inputs.groups == '')) }}
+    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || github.event.inputs.mode == 'verify') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -315,7 +322,7 @@ jobs:
             [ -f "artifacts/oracles-$g/written-$g.txt" ] || { echo "::error::group $g wrote no list of its outputs"; exit 1; }
           done
           cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
-          python scripts/golden_audit.py unwritten written.txt
+          python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
   reproduce:
     needs: run
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'reproduce' && needs.run.result != 'cancelled' }}

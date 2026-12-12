@@ -1,0 +1,145 @@
+# Known answers: NetworkX's edge load (edge_load_centrality, with and without a cutoff) on small graphs,
+# traced by hand through NetworkX's published procedure. Format: answers/README.md.
+
+[family]
+id = "edge_load_traces"
+title = "NetworkX edge load, with and without a distance cutoff, on small graphs"
+area = "centrality_extra"
+measure = "cx_edge_load, cx_edge_load_cutoff (cutoff 2): the values for (u, v) and (v, u) of every edge, in edge-list order (centrality_extra.yaml)"
+covers = ["undirected", "directed", "a distance cutoff", "disconnected graphs"]
+source = """Goh, Kahng and Kim (2001), Universal behavior of load distribution in scale-free networks, PRL
+87, for load; the edge version is defined by NetworkX's procedure (edge_load_centrality and
+_edge_betweenness, networkx.algorithms.centrality.load, BSD licensed source), traced here as printed. No
+published example uses these graphs."""
+method = """For every source s, NetworkX sets a value 1 on both keys (u, v) and (v, u) of every edge, finds
+the shortest-path predecessors from s (within the cutoff), and then, from the farthest node v inward, for
+v's predecessor w (other than s) and w's predecessor x adds the value of (v, w) to (w, x) and of (w, v) to
+(x, w). The edge's two values are the sums over all sources. So each source adds 1 to every edge, and on
+a graph with unique shortest paths the edge from w to its child on the way out of s gets one more for
+every node beyond that child."""
+verified_by = ["worked by hand from NetworkX's published procedure, step by step as printed"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "cx_edge_load"
+derivation = """Edge i-(i+1): each of the i+1 sources at or left of i gives it 1 plus one for
+every node beyond i+1, 9 - i in all; each of the 9 - i sources right of it gives i + 1. Total 2 (i + 1)(9 -
+i): 18 32 42 48 50 48 42 32 18, the same on both keys."""
+value = [[18, 18], [32, 32], [42, 42], [48, 48], [50, 50], [48, 48], [42, 42], [32, 32], [18, 18]]
+[[case.plant]]
+why = "load halved (unordered pairs)"
+value = [[9.0, 9.0], [16.0, 16.0], [21.0, 21.0], [24.0, 24.0], [25.0, 25.0], [24.0, 24.0], [21.0, 21.0], [16.0, 16.0], [9.0, 9.0]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "cx_edge_load"
+derivation = """Edge 0-j: 1 from each of the 8 sources; from source j, each of the
+other six leaves k lies beyond 0 on the way out of j and adds 1 to (0, j) and (j, 0): 8 + 6 = 14."""
+value = [[14, 14], [14, 14], [14, 14], [14, 14], [14, 14], [14, 14], [14, 14]]
+[[case.plant]]
+why = "the shortest-path count 2 x 1 x 7"
+value = [[14, 14], [14, 14], [14, 14], [14, 14], [14, 14], [14, 14], [2, 2]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "cx_edge_load"
+derivation = """Every node is one step from every source, so nothing is
+passed back: each edge keeps 1 from each of the 6 sources: 6."""
+value = [[6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6]]
+[[case.plant]]
+why = "only the edge's own two endpoints counted"
+value = [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_edge_load"
+derivation = """Inside a triangle every node is one step from the
+source, so nothing is passed back; each edge gets 1 from each of the 7 sources, the isolated node and the
+other triangle's included: 7."""
+value = [[7, 7], [7, 7], [7, 7], [7, 7], [7, 7], [7, 7]]
+[[case.plant]]
+why = "sources outside the edge's component left out"
+value = [[3, 3], [3, 3], [3, 3], [3, 3], [3, 3], [3, 3]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cx_edge_load"
+derivation = """The directed 7-cycle. From a source, the k-th arc on the way
+out (k = 1..6) carries 1 plus one for each of the 6 - k nodes beyond it, 7 - k; the arc into the source
+keeps 1. Over the 7 sources each arc takes every position once: 6 + 5 + 4 + 3 + 2 + 1 + 1 = 22."""
+value = [[22, 22], [22, 22], [22, 22], [22, 22], [22, 22], [22, 22], [22, 22]]
+[[case.plant]]
+why = "the cycle read as undirected"
+value = [[12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "cx_edge_load"
+derivation = """Every node is one arc from every source: each arc keeps 1
+from each of the 5 sources: 5."""
+value = [[5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5]]
+[[case.plant]]
+why = "both arcs of a pair merged"
+value = [[10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "cx_edge_load"
+derivation = """The arc 0 -> 1: 1 from each of the two sources, and nothing passed back:
+2."""
+value = [[2, 2]]
+[[case.plant]]
+why = "the unreachable source left out"
+value = [[1, 1]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "cx_edge_load_cutoff"
+derivation = """Within distance 2 the only nodes
+beyond a child are at distance 2: edge i-(i+1) gets 1 from each of the 10 sources, one more from source i
+when node i+2 exists, and one more from source i+1 when node i-1 exists: 11 at the two ends, 12 inside."""
+value = [[11, 11], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [11, 11]]
+[[case.plant]]
+why = "the cutoff ignored"
+value = [[18, 18], [32, 32], [42, 42], [48, 48], [50, 50], [48, 48], [42, 42], [32, 32], [18, 18]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cx_edge_load_cutoff"
+derivation = """From each source only the nodes at distance 1 and 2 are
+reached: the first arc out carries 1 + 1, every other arc 1. Over 7 sources: 7 + 1 = 8."""
+value = [[8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8]]
+[[case.plant]]
+why = "the cutoff ignored"
+value = [[22, 22], [22, 22], [22, 22], [22, 22], [22, 22], [22, 22], [22, 22]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "cx_edge_load_cutoff"
+derivation = """Every node of the star is within distance 2 of every
+source, so the cutoff removes nothing: 14 as without it."""
+value = [[14, 14], [14, 14], [14, 14], [14, 14], [14, 14], [14, 14], [14, 14]]
+[[case.plant]]
+why = "the leaves beyond 0 dropped"
+value = [[8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "cx_edge_load_cutoff"
+derivation = """All nodes one step away: 6 as without the cutoff."""
+value = [[6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6]]
+[[case.plant]]
+why = "only the endpoints counted"
+value = [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2]]

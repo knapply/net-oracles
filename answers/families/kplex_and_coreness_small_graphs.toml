@@ -1,0 +1,190 @@
+# Known answers: maximal k-plexes and the continuous core-periphery correlation on small graphs, forced
+# by the definitions. Format: answers/README.md.
+
+[family]
+id = "kplex_and_coreness_small_graphs"
+title = "Maximal 2-plexes and 3-plexes, and the continuous core-periphery correlation, on small graphs"
+area = "groups"
+measure = "k_plexes_2 (maximal 2-plexes of at least 3 nodes), k_plexes_3_min5 (maximal 3-plexes of at least 5 nodes), core_periphery_correlation (groups.yaml)"
+covers = ["undirected", "directed read as its simple undirected graph (k-plexes)", "directed pairs (correlation)", "disconnected graphs", "no qualifying set", "an undefined correlation, encoded -1"]
+source = """Seidman and Foster (1978), A graph-theoretic generalization of the clique concept, Journal of
+Mathematical Sociology 6: a k-plex is a set S in which every member is adjacent to at least |S| - k other
+members. Borgatti and Everett (2000), Models of core/periphery structures, Social Networks 21: the
+continuous model fits c to maximize the Pearson correlation between the ties a_ij and c_i c_j over the
+ordered pairs i != j. No published example uses these graphs; the values are worked here."""
+method = """k-plexes: the simple undirected graph (an arc in either direction is a tie); a set S is a
+k-plex when every member has at least |S| - k neighbours inside S; the entry lists the k-plexes that no
+node can be added to, with at least the stated number of members, each as its sorted nodes. A subgraph
+of a path or a cycle that is not the whole cycle is a union of paths, whose end nodes have at most one
+neighbour inside. Correlation: r(c) = corr(a_ij, c_i c_j) over ordered pairs i != j, maximized over c;
+r <= 1, and when the ties are constant or no c makes c_i c_j vary with them the correlation is undefined
+and the entry writes -1."""
+verified_by = ["worked by hand from the definitions"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "k_plexes_2"
+derivation = """A 2-plex of 3 nodes needs each member to
+have a neighbour inside: three consecutive nodes i, i+1, i+2. A set of 4 needs two neighbours each, but
+any 4 nodes of a path include an end of a run with at most one: none. So the eight runs of three, each
+maximal."""
+value = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6], [5, 6, 7], [6, 7, 8], [7, 8, 9]]
+[[case.plant]]
+why = "runs of two counted"
+value = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]]
+[[case.plant]]
+why = "the 2-plex read as a 2-clique (distance 2)"
+value = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6], [5, 6, 7], [6, 7, 8], [7, 8, 9], [0, 2, 4]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "k_plexes_2"
+derivation = """Three nodes need one
+neighbour each inside: the centre with any two leaves (three leaves have none). Four nodes need two each,
+but a leaf has only the centre: none. So the 21 sets {0, a, b}, each maximal."""
+value = [[0, 1, 2], [0, 1, 3], [0, 1, 4], [0, 1, 5], [0, 1, 6], [0, 1, 7], [0, 2, 3], [0, 2, 4], [0, 2, 5], [0, 2, 6], [0, 2, 7], [0, 3, 4], [0, 3, 5], [0, 3, 6], [0, 3, 7], [0, 4, 5], [0, 4, 6], [0, 4, 7], [0, 5, 6], [0, 5, 7], [0, 6, 7]]
+[[case.plant]]
+why = "the whole star as one set"
+value = [[0, 1, 2, 3, 4, 5, 6, 7]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "k_plexes_2"
+derivation = """The whole graph is a clique, so a k-plex for every k, and
+no set can grow beyond it: one set."""
+value = [[0, 1, 2, 3, 4, 5]]
+[[case.plant]]
+why = "every 5-subset listed"
+value = [[0, 1, 2, 3, 4], [0, 1, 2, 3, 5]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "k_plexes_2"
+derivation = """The
+simple undirected graph is the 7-cycle. Three consecutive nodes have a neighbour each inside; four or more
+nodes short of all seven form paths with an end of one inside neighbour; all seven need five each. So the
+seven runs of three (around the cycle), each maximal."""
+value = [[0, 1, 2], [0, 1, 6], [0, 5, 6], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6]]
+[[case.plant]]
+why = "the wrap-around runs left out"
+value = [[1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6], [0, 1, 2]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "k_plexes_2"
+derivation = """Each triangle is a clique. A set of three
+mixing the triangles or holding node 6 has a member with no neighbour inside; adding any node to a
+triangle gives a member with at most one neighbour of three: the two triangles."""
+value = [[0, 1, 2], [3, 4, 5]]
+[[case.plant]]
+why = "the isolated node's sets"
+value = [[0, 1, 2], [3, 4, 5], [6]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "k_plexes_2"
+derivation = """The simple undirected graph is K5: one set."""
+value = [[0, 1, 2, 3, 4]]
+[[case.plant]]
+why = "ordered pairs counted twice"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "k_plexes_3_min5"
+derivation = """The clique of six: a 3-plex of at least 5 nodes,
+maximal."""
+value = [[0, 1, 2, 3, 4, 5]]
+[[case.plant]]
+why = "the size limit read as at most 5"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "k_plexes_3_min5"
+derivation = """K5: every member has 4 >= 5 - 3 neighbours
+inside: one set of five."""
+value = [[0, 1, 2, 3, 4]]
+[[case.plant]]
+why = "no set of five"
+value = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "k_plexes_3_min5"
+derivation = """Five or more nodes need at least two neighbours each inside, and any
+such set of a path has an end with at most one: none."""
+value = []
+[[case.plant]]
+why = "the runs of five"
+value = [[0, 1, 2, 3, 4], [1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "k_plexes_3_min5"
+derivation = """Five nodes need two neighbours each inside, a leaf has only the centre:
+none."""
+value = []
+[[case.plant]]
+why = "the centre with four leaves"
+value = [[0, 1, 2, 3, 4]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "k_plexes_3_min5"
+derivation = """Five nodes need two neighbours each inside; five
+nodes hold at most one whole triangle, and the other members have at most one inside neighbour: none."""
+value = []
+[[case.plant]]
+why = "both triangles with one node dropped"
+value = [[0, 1, 2, 3, 4]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "core_periphery_correlation"
+derivation = """Take c_0 = 1 and every leaf c = t, 0 < t < 1. Over the
+ordered pairs, c_i c_j is t on the 14 pairs with the centre (ties, a = 1) and t^2 on the 42 leaf pairs
+(no tie, a = 0): an increasing affine function of a, so r = 1, the largest a correlation can be."""
+value = 1
+[[case.plant]]
+why = "the core read as the centre alone, a discrete fit"
+value = "sqrt(1/4)"
+[[case.plant]]
+why = "pairs i, i counted with a_ii = 0"
+value = "7/8"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "core_periphery_correlation"
+derivation = """Every ordered pair is a tie: a is constant and the
+correlation is undefined: -1."""
+value = -1
+[[case.plant]]
+why = "a perfect fit claimed"
+value = 1
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "core_periphery_correlation"
+derivation = """The ordered pairs are (0, 1) with a tie and (1, 0) without; c_0 c_1
+is the same number on both, so for every c the pattern does not vary and the correlation is undefined:
+-1."""
+value = -1
+[[case.plant]]
+why = "the pair read as undirected, a single pair"
+value = 0

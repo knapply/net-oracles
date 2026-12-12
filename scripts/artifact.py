@@ -2,6 +2,7 @@
 """The one sanctioned way to download a GitHub Actions artifact of this repository.
 
     python3 scripts/artifact.py fetch RUN_ID ARTIFACT_NAME --out DIR [--allow-failed]
+                                      [--head-sha SHA] [--require-main]
 
 An artifact is data written by a workflow run. This tool takes it only from a run that
 this repository's own workflows made on this repository's own commits, checks it
@@ -22,6 +23,14 @@ Before downloading (through `gh api`, REST only), the run must satisfy all of:
 
 and the artifact must be the only unexpired artifact of that name in the run, of that
 run and repository, within the total size cap.
+
+Origin. The checks above bind an artifact to a run, and a run can be a dispatch on any
+branch, whose copy of the workflows and scripts need not be the reviewed one: the digest
+proves the transport, not where the code came from. A caller that takes values from an
+artifact says which commit it trusts: `--head-sha SHA` refuses a run of any other commit,
+and `--require-main` refuses a run whose commit is not on main (the commit itself or one
+of main's ancestors, asked of the API). The result always names the run's `head_sha` and
+`head_branch`.
 
 Digest. The step that uploads an artifact prints one line, into its job log (and the
 job summary), of the form
@@ -145,6 +154,21 @@ def check_run(run: dict, run_id: int, allow_failed: bool) -> None:
         else:
             raise Refused("conclusion", f"run conclusion {conclusion!r}"
                           + ("" if allow_failed else " (--allow-failed takes a failed run)"))
+
+
+def check_origin(api, run: dict, head_sha: str | None, require_main: bool) -> None:
+    """Refuse a run of another commit than `head_sha`, and with `require_main` a run whose commit is
+    not on main (compare main...SHA: `identical`, or `behind` for an ancestor of main)."""
+    sha = str(run.get("head_sha") or "")
+    if head_sha is not None and (not re.fullmatch(r"[0-9a-f]{40}", head_sha) or sha != head_sha):
+        raise Refused("head_sha", f"run of commit {sha or '(none)'}, not {head_sha}")
+    if require_main:
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise Refused("not_on_main", f"the run names no commit ({sha!r})")
+        status = api.json(f"repos/{REPO}/compare/main...{sha}").get("status")
+        if status not in ("identical", "behind"):
+            raise Refused("not_on_main", f"commit {sha} of the run is not on main (compare status {status!r}; "
+                          f"branch {run.get('head_branch')!r})")
 
 
 def pick_artifact(listing: dict, name: str, run: dict) -> dict:
@@ -338,7 +362,8 @@ def check_listings(out: Path, hashes: dict[str, str]) -> int:
 
 # --------------------------------------------------------------- fetch
 
-def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=None) -> dict:
+def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=None,
+          head_sha: str | None = None, require_main: bool = False) -> dict:
     api = api or GhApi()
     if not NAME_RE.fullmatch(name):
         raise Refused("name", f"artifact name {name!r} is not of the form {NAME_RE.pattern}")
@@ -350,6 +375,7 @@ def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=Non
         raise Refused("out_in_repository", f"{out} is inside the repository at {repo_root}")
     run = api.json(f"repos/{REPO}/actions/runs/{run_id}")
     check_run(run, run_id, allow_failed)
+    check_origin(api, run, head_sha, require_main)
     art = pick_artifact(api.json(f"repos/{REPO}/actions/runs/{run_id}/artifacts?per_page=100&name={name}"), name, run)
     want, missing = printed_digest(api, run_id, name)
     api_digest = art.get("digest")
@@ -377,6 +403,7 @@ def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=Non
         raise Refused("zip", f"{type(e).__name__}: {e}")
     return {"run": run_id, "artifact": name, "artifact_id": art["id"], "workflow": run.get("path"),
             "event": run.get("event"), "conclusion": run.get("conclusion"), "head_sha": run.get("head_sha"),
+            "head_branch": run.get("head_branch"), "on_main": True if require_main else None,
             "sha256": have, "files": len(hashes), "checked_against_listings": checked, "out": str(out),
             "jobs_without_log": missing}
 
@@ -390,9 +417,13 @@ def main(argv=None) -> int:
     f.add_argument("--out", required=True, help="a fresh directory outside any git repository")
     f.add_argument("--allow-failed", action="store_true",
                    help="take an artifact of a run that concluded failure (logged)")
+    f.add_argument("--head-sha", help="refuse a run of any other commit (40 hex digits)")
+    f.add_argument("--require-main", action="store_true",
+                   help="refuse a run whose commit is not on main (a dispatch on an unmerged branch)")
     a = ap.parse_args(argv)
     try:
-        print(json.dumps(fetch(a.run_id, a.name, Path(a.out), a.allow_failed), indent=1))
+        print(json.dumps(fetch(a.run_id, a.name, Path(a.out), a.allow_failed, head_sha=a.head_sha,
+                               require_main=a.require_main), indent=1))
     except Refused as e:
         print(f"REFUSED {e}", file=sys.stderr)
         return 2
