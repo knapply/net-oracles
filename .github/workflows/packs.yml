@@ -12,13 +12,22 @@ name: packs
 # asset is extracted outside the checkout and must pass the runner's selftest
 # and the example candidate's known answers on its own. A dispatch with a tag
 # does the same and creates the tag on the dispatched commit. A release that
-# exists is never replaced.
+# exists is never replaced. Before anything is published the release gate
+# (scripts/release_gate.py) holds the source commit to main's history and to a run
+# of the oracles workflow that reproduced its reference outputs (every small-corpus
+# group and the unwritten audit green on that commit); the release notes name the
+# run. A dispatch may state a reason in `unverified` to release without such a run:
+# the notes then say NOT VERIFIED and why. A commit that is not on main is never
+# released.
 on:
   workflow_dispatch:
     inputs:
       tag:
         description: "Pack version YYYY.MM.N to build and publish (created on the dispatched commit)"
         required: true
+      unverified:
+        description: "Release although no oracles run reproduced the commit's reference outputs: the reason (printed in the release notes)"
+        default: ""
   push:
     branches: ["**"]
     paths:
@@ -40,6 +49,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -155,12 +165,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.t.outputs.tag }}
           COMMIT: ${{ steps.t.outputs.commit }}
+          UNVERIFIED: ${{ github.event.inputs.unverified }}
         run: |
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > /dev/null 2>&1; then
             echo "::error::release $TAG exists; a pack is never rebuilt under the same tag"; exit 1
           fi
+          # on main, and its reference outputs reproduced by an oracles run (or the stated reason)
+          if [ -n "$UNVERIFIED" ]; then python3 scripts/release_gate.py "$COMMIT" --allow-unverified "$UNVERIFIED" > gate.txt
+          else python3 scripts/release_gate.py "$COMMIT" > gate.txt; fi
+          cat gate.txt | tee -a "$GITHUB_STEP_SUMMARY"
           {
             echo "Reference pack $TAG, built from harness/ at $COMMIT."
+            echo
+            cat gate.txt
             if [ -f "dist/runner-$TAG.tar.zst" ]; then
               echo
               echo "runner-$TAG.tar.zst holds runner/ and examples/candidate-networkx/ at the same commit:"
