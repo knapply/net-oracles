@@ -1518,5 +1518,19 @@
   "expected": "0.18539540914665847 (the definition oracle, numpy's SVD pseudo-inverse and netrankr agree to 1e-16): R_ij = L+_ii + L+_jj - 2 L+_ij with L+ the Moore-Penrose inverse of the Laplacian, whose null space is the constant vector.",
   "evidence": "NetworkX 3.7 computes numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). numpy's eigh returns the zero eigenvalue as -1.42e-14, just outside the cutoff, so pinv adds about -6e12 times the all-ones matrix to L+; the sums of R_ij cancel it only to the rounding of 6e12, about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right; the hosted fuzz run 48888001837 and a local run give the same values.",
   "references": []
+ },
+ {
+  "id": "F103",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_betweenness_subset",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "edge_betweenness_centrality_subset credits an edge of weight 0 with paths from a node to itself",
+  "reproduction": "import networkx as nx\nG = nx.Graph(); G.add_edge(0, 1, weight=0)\nnx.edge_betweenness_centrality_subset(G, [0], [0], weight='weight')  # {(0, 1): 0.25}\nG[0][1]['weight'] = 1\nnx.edge_betweenness_centrality_subset(G, [0], [0], weight='weight')  # {(0, 1): 0.0}",
+  "observed": "0.25 for the only edge of two nodes joined by an edge of weight 0, with sources {0} and targets {0}; 0 with weight 1.",
+  "expected": "0: with sources and targets {0} there is no pair (s, t) with s != t, so no shortest path passes over the edge.",
+  "evidence": "With a zero-length edge both of its ends are at distance 0 from the source, so the weighted search records each end as a predecessor of the other at a tied distance and the accumulation passes the source's own dependency back over the edge. The same counting at tied distances gives NetworkX's weighted betweenness its values on graphs with zero weights (fuzz.md, O7); fuzz run 48888001837 found it on the subset edge betweenness.",
+  "references": []
  }
 ]

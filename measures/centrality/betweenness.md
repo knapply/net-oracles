@@ -141,7 +141,7 @@ Measure id: `cx_betweenness_subset`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f024">F024</a></td><td>NetworkX</td><td>defect</td><td>edge_betweenness_centrality_subset deviates from its documented formula</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f024">F024</a></td><td>NetworkX</td><td>defect</td><td>edge_betweenness_centrality_subset deviates from its documented formula</td></tr><tr><td><a href="../../findings.html#f103">F103</a></td><td>NetworkX</td><td>defect</td><td>edge_betweenness_centrality_subset credits an edge of weight 0 with paths from a node to itself</td></tr></tbody></table></div>
 
 **References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
 

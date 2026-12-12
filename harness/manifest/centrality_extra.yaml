@@ -109,6 +109,13 @@ cx_ebc_subset_nx_weighted:
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
+      differs_when: [zero_weights]
+      reason: >-
+        F103: with an edge of weight 0 NetworkX counts shortest paths at tied
+        distances, so both ends of the edge are each other's predecessors and
+        the edge is credited with paths that do not cross it (two nodes joined
+        by an edge of weight 0, sources and targets {0}: 0.25 where 0 is
+        right; 0 with weight 1). The fuzz lane keys it as O7 (fuzz.md).
     definition:
       call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
 
@@ -558,6 +565,16 @@ cx_resistance:
         NetworkX's resistance_distance and kemeny_constant raise an error
         on disconnected graphs; the candidate gives infinite resistance
         between components and NaN for Kemeny's constant.
+      note: >-
+        F102: NetworkX inverts the Laplacian with pinv(hermitian = True), which
+        keeps the zero eigenvalue when eigh returns it below -1e-15 times the
+        largest eigenvalue, leaving about three digits (0.185546875 against
+        0.18539540914665847 on the 12-node graph of fuzz case
+        cx_resistance--networkx--2bd144cf). The size of the stray eigenvalue
+        follows the BLAS kernel; no fixture meets it (NetworkX and the
+        definition oracle agree within 9e-16 on all 16), so no row is
+        declared. The fuzz lane keys it as O13, against the definition oracle
+        and netrankr, within 0.01 (fuzz.md).
     netrankr:
       call: "indirect_relations(g, 'dist_resist')"
       undefined_when: [directed, disconnected]
