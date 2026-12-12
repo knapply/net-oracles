@@ -1,8 +1,7 @@
 {
- "inputs": "a8e5c5437dab5c63720ea869ab93672e9292d1ea2a37c35252d9eb7b2fcd25cc",
+ "inputs": "d92e867e3020735ba1f556018ac167da80faf06651d7b79c4c84896addd2155f",
  "oracles": [
-  "backbone",
-  "centiserve",
+  "ergm",
   "homophily",
   "igraph",
   "s2",

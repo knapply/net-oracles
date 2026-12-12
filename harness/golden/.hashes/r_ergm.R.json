@@ -1,17 +1,12 @@
 {
- "inputs": "c07c71983157e0e6ee21ce2af9373db2ad4962f2c420b420e1e12b22f64b9630",
+ "inputs": "2791780209c21e8229226256fbfc65ea66262504834486d0016edf85ab0b8b3f",
  "oracles": [
-  "backbone",
-  "blockmodeling",
-  "centiserve",
   "ergm",
   "homophily",
   "igraph",
-  "rsiena",
   "s2",
   "sf",
   "sna",
-  "stats",
-  "tnet"
+  "stats"
  ]
 }
