@@ -1,11 +1,11 @@
 platform	tool	measure	input	kind	max_abs	max_rel	detail
 linux	sf	VERSION	*	version			sf 1.1.3 (GEOS 3.12.1) -> sf 1.1.3 (GEOS 3.14.1)
-macos	gephi	ERRORS	*	differs			rows 0 -> 7
+macos	gephi	ERRORS	*	differs			rows 0 -> 7; added: two_triangles_isolate louvain_quality run 2 did not finish in 30 s | two_triangles_isolate louvain_quality run 11 did not finish in 30 s | two_triangles_isolate louvain_quality run 12 did not finish in 30 s
 macos	gephi	VERSION	*	version			"Gephi toolkit 0.11.3 (openjdk version ""25.0.1-internal"" 2025-10-21) -> Gephi toolkit 0.11.3 (openjdk version ""21.0.13.1"" 2026-11-17 LTS)"
 macos	gephi	louvain_quality	two_triangles_isolate	removed			
 macos	jgrapht	VERSION	*	version			"JGraphT 1.5.2 (openjdk version ""25.0.1-internal"" 2025-10-21) -> JGraphT 1.5.2 (openjdk version ""21.0.13.1"" 2026-11-17 LTS)"
 macos	sf	VERSION	*	version			sf 1.1.3 (GEOS 3.12.1) -> sf 1.1.3 (GEOS 3.14.1)
-windows	gephi	ERRORS	*	differs			rows 0 -> 1
+windows	gephi	ERRORS	*	differs			rows 0 -> 1; added: two_triangles_isolate louvain_quality run 4 did not finish in 30 s
 windows	gephi	VERSION	*	version			"Gephi toolkit 0.11.3 (openjdk version ""25.0.1-internal"" 2025-10-21) -> Gephi toolkit 0.11.3 (openjdk version ""17.0.21.1"" 2026-11-17)"
 windows	jgrapht	VERSION	*	version			"JGraphT 1.5.2 (openjdk version ""25.0.1-internal"" 2025-10-21) -> JGraphT 1.5.2 (openjdk version ""17.0.21.1"" 2026-11-17)"
 windows	script:automorphisms_nauty_oracle.py	*	*	unavailable			environment pynauty not installed (…/python.exe); install of env-pynauty failed: ERROR: Failed to build installable wheels for some pyproject.toml based projects (pynauty) | pynauty: install failed (oracles nauty)
