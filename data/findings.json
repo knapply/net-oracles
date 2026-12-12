@@ -1474,5 +1474,19 @@
   "expected": "150/19 = 7.894736842105263 (3 triangles inside levels over 41 - 3 = 38 connected triples there: 100 t / (two-paths - 2 t)); 100/17 = 5.882352941176471 and 200/17 = 11.764705882352942",
   "evidence": "Counted from the fixture's ties for the 19 undirected fixtures: 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 fixtures and within 4.5e-8 relative on the other five (gnp_und_dense, karate, les_miserables, multi_loops_und, weighted_und), an error of the size of single-precision rounding. The tool was used as a black box and the cause is unknown.",
   "references": []
+ },
+ {
+  "id": "F100",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "gb_stoer_wagner",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "mincut_value accepts negative capacities and returns a cut that is not the minimum",
+  "reproduction": "import igraph as ig\ng = ig.Graph(n=3, edges=[(0, 1), (1, 2)])\ng.mincut_value(capacity=[-1, 1])  # 0.0; the cut {0} | {1, 2} has capacity -1",
+  "observed": "Graph(n = 3, edges = [(0, 1), (1, 2)]).mincut_value(capacity = [-1, 1]) is 0.0, the cut {1}|{0, 2}, not the minimum; the documentation states no sign restriction and returns 'the value of the minimum cut'",
+  "expected": "-1: the least total capacity over the cuts {0}|{1,2} (-1), {1}|{0,2} (0) and {2}|{0,1} (1); or a refusal, as NetworkX's stoer_wagner refuses negative weights",
+  "evidence": "An exhaustive search over the bipartitions of every connected graph of three and four nodes with capacities in {-1, 1, 2} finds the path below as the smallest case. NetworkX's stoer_wagner refuses the same input ('graph has a negative-weighted edge'). On senate_month (votes against weighted -1) mincut_value gives -450, a value no other source can check; the measure is declared undefined on negative weights. The tool was used as a black box.",
+  "references": []
  }
 ]

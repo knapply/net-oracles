@@ -169,6 +169,12 @@ symmetrize_max:
       call: "the matrix of summed parallel weights (loops dropped, absent = 0); a tie {i, j} (i < j) takes the method's value of the two entries a = W[i][j], b = W[j][i]; a result of 0 is no tie"
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'max')): the ties with their combined weight, weight 0 dropped"
+      differs_on: [real_small_bea_use71]
+      reason: >-
+        An absent entry: the candidate takes the maximum of the two entries with an absent arc read
+        as 0, igraph combines only the arcs present. bea_use71's arc 0 -> 67 of weight -156 has no
+        reverse arc: the candidate's max(-156, 0) = 0 leaves no tie, igraph keeps the tie with
+        weight -156; every other tie of the 2302 is equal (measured).
 
 symmetrize_min:
   params: {fn: symmetrize, method: min}
@@ -261,6 +267,13 @@ symmetrize_strong:
         NetworkX keeps every edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'mutual'): the ties, weight 1"
+      differs_when: [zero_weights, negative_weights]
+      reason: >-
+        As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed
+        weight is not 0. Measured on the real networks: igraph's ties are exactly those of the
+        edges with the weights ignored (bea_use71 2346 weak and 1471 strong, senate_month 2791,
+        state_migration 1326), the definition's exactly those of non-zero summed weight (2303,
+        1396, 2721, 1272 weak and 1126 strong).
     sna:
       call: "sna::symmetrize(m, rule = 'strong') on the 0/1 adjacency matrix: the non-zero entries above the diagonal"
 
@@ -280,6 +293,13 @@ symmetrize_weak:
         NetworkX keeps every edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'collapse'): the ties, weight 1"
+      differs_when: [zero_weights, negative_weights]
+      reason: >-
+        As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed
+        weight is not 0. Measured on the real networks: igraph's ties are exactly those of the
+        edges with the weights ignored (bea_use71 2346 weak and 1471 strong, senate_month 2791,
+        state_migration 1326), the definition's exactly those of non-zero summed weight (2303,
+        1396, 2721, 1272 weak and 1126 strong).
     sna:
       call: "sna::symmetrize(m, rule = 'weak') on the 0/1 adjacency matrix: the non-zero entries above the diagonal"
 
@@ -324,7 +344,8 @@ dichotomize_density:
       call: "distinct weights taken from the largest down, all ties of a weight together, while the count of ties (loops excluded) stays within floor(0.3 x possible ties)"
     sna:
       call: "sna::event2dichot(W, method = 'quantile', thresh = 0.7, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
-      differs_on: [multi_loops_dir, multi_loops_und, pair]
+      differs_on: [multi_loops_dir, multi_loops_und, pair, real_small_bea_use71, real_small_senate_month,
+                   real_small_state_migration]
       reason: >-
         sna takes a quantile of all the cells of the matrix (the diagonal and
         the absent ties included) and keeps those strictly above it; the candidate
@@ -332,7 +353,12 @@ dichotomize_density:
         excluded) stay within floor(0.3 x possible ties). The two give the same
         ties when the quantile falls on a weight level and no loop or tie of
         weight equal to the cut is in play; they differ on the loops of
-        multi_loops_dir and multi_loops_und and on the single tie of pair.
+        multi_loops_dir and multi_loops_und and on the single tie of pair, and on the
+        three real networks listed, where re-running that reading (the 0.7 quantile of every
+        cell of the summed weight matrix, numpy's linear interpolation, which is R's default,
+        cells strictly above it) gives sna's cells exactly: bea_use71 1512 cells (50 on the
+        diagonal) against the candidate's cap of 1491 ties, senate_month 1885 (the quantile is 0,
+        so every positive tie) against 2515, state_migration 810 (52 on the diagonal) against 795.
 
 simmelian_ties:
   params: {fn: simmelian_ties}

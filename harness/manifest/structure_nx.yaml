@@ -53,7 +53,10 @@ st_kl:
       call: "per edge: 1 if kept by nx.kl_connected_subgraph(G_sorted, 2, l), l = 2, 3"
       undefined_on: [gnp_dir_dense]
       undefined_reason: NetworkX deep-copies the graph once per edge; the 784-arc fixture is skipped for time
-      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
+                   real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+                   real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
+                   southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
         F097: kl_connected_subgraph documents paths of length at most k but
         counts paths of any length, found one after another in the whole
@@ -61,7 +64,9 @@ st_kl:
         edges whose ends have no common neighbour (a 4-cycle is kept whole).
         Re-running that reading (has the edge's ends another path in the
         graph, and a third after removing a shortest one) reproduces
-        NetworkX on all 27 fixtures; the fixtures listed are those where
+        NetworkX on all 27 fixtures, and on the five real networks listed
+        (activsg200, borders_africa, borders_europe, go_slim, osm_village:
+        equal on every edge, measured); the fixtures listed are those where
         it differs from the definition.
 
 st_tournament:
