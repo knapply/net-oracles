@@ -281,8 +281,8 @@ N11d,centrality_extra,cx_kemeny,cx_kemeny,partial,19,16,definition;networkx,"kno
 N11d,centrality_extra,cx_load_weighted,cx_load,uncorroborated,7,0,networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_weighted_definition,cx_load,partial,7,5,definition;sna,run: networkx (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_percolation,cx_percolation,partial,28,27,definition;networkx,documented: graphtool
-N11d,centrality_extra,cx_reaching_global_weighted,cx_reaching,uncorroborated,3,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,centrality_extra,cx_reaching_local_weighted,cx_reaching,uncorroborated,3,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,centrality_extra,cx_reaching_global_weighted,cx_reaching,partial,3,1,answers:reaching_uniform_weights;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,centrality_extra,cx_reaching_local_weighted,cx_reaching,partial,3,1,answers:reaching_uniform_weights;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_resistance,cx_resistance,partial,19,16,definition;netrankr;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_second_order,cx_second_order,partial,18,15,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_trophic_differences,cx_trophic,partial,9,8,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -394,7 +394,7 @@ N11d,roles,edge_betweenness_normalized,edge_betweenness,partial,27,25,definition
 N11d,roles,information_centrality,information_centrality,partial,28,23,definition;netrankr;networkx;sna,documented: ucinet
 N11d,roles,regular_equivalence,regular_equivalence,partial,28,27,definition;sna,documented: blockmodeling ucinet
 N11d,roles,regular_equivalence_seed,regular_equivalence,partial,28,27,definition;sna,documented: blockmodeling ucinet
-N11d,roles,regular_equivalence_weighted,regular_equivalence,uncorroborated,7,0,definition,run: sna (already an oracle of this measure on other entries); documented: blockmodeling ucinet
+N11d,roles,regular_equivalence_weighted,regular_equivalence,partial,7,1,answers:regular_equivalence_uniform_weights;definition,run: sna (already an oracle of this measure on other entries); documented: blockmodeling ucinet
 N11d,signed,balanced_triads,,partial,28,27,definition;ergm,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,signed,pn_centrality,pn_centrality,partial,27,21,definition;signnet,documented: ucinet
 N11d,signed,pn_centrality_signed,pn_centrality,partial,27,20,definition;signnet,documented: ucinet

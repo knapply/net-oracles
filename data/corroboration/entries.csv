@@ -325,9 +325,9 @@ cx_load_weighted_definition,centrality_extra,N11d,partial,7,5,0,2,definition;sna
 cx_percolation,centrality_extra,N11d,partial,28,27,1,0,definition;networkx,definition;networkx,-
 cx_percolation_weighted,centrality_extra,N11d,corroborated,7,7,0,0,definition;networkx,definition;networkx,-
 cx_reaching_global,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-cx_reaching_global_weighted,centrality_extra,N11d,uncorroborated,3,0,3,0,networkx,-,-
+cx_reaching_global_weighted,centrality_extra,N11d,partial,3,1,2,0,answers:reaching_uniform_weights;networkx,answers:reaching_uniform_weights;networkx,reaching_uniform_weights
 cx_reaching_local,centrality_extra,N11d,corroborated,28,28,0,0,definition;networkx,definition;networkx,-
-cx_reaching_local_weighted,centrality_extra,N11d,uncorroborated,3,0,3,0,networkx,-,-
+cx_reaching_local_weighted,centrality_extra,N11d,partial,3,1,2,0,answers:reaching_uniform_weights;networkx,answers:reaching_uniform_weights;networkx,reaching_uniform_weights
 cx_resistance,centrality_extra,N11d,partial,19,16,3,0,definition;netrankr;networkx,definition;netrankr;networkx,-
 cx_resistance_weighted,centrality_extra,N11d,corroborated,5,5,0,0,definition;networkx,definition;networkx,-
 cx_second_order,centrality_extra,N11d,partial,18,15,3,0,definition;networkx,definition;networkx,-
@@ -1162,7 +1162,7 @@ reference_lattice,rewiring,N11d,partial,19,18,1,0,definition;networkx,definition
 reference_random,rewiring,N11d,partial,19,18,1,0,definition;networkx,definition;networkx,-
 regular_equivalence,roles,N11d,partial,28,27,1,0,definition;sna,definition;sna,-
 regular_equivalence_seed,roles,N11d,partial,28,27,1,0,definition;sna,definition;sna,-
-regular_equivalence_weighted,roles,N11d,uncorroborated,7,0,7,0,definition,-,-
+regular_equivalence_weighted,roles,N11d,partial,7,1,6,0,answers:regular_equivalence_uniform_weights;definition,answers:regular_equivalence_uniform_weights;definition,regular_equivalence_uniform_weights
 rem_cyclic,rem,N11a,corroborated,28,28,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rem_cyclic_binary,rem,N11a,corroborated,28,28,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event
 rem_cyclic_product,rem,N11a,partial,28,2,26,0,answers:rem_single_event;answers:rem_two_triangles;definition,answers:rem_single_event;answers:rem_two_triangles;definition,rem_single_event;rem_two_triangles

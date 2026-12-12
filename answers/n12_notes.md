@@ -18,6 +18,7 @@ answers.
 | batch 7 | 51 | 37 | 4063 |
 | batch 8 | 49 | 37 | 4034 |
 | batch 9 | 46 | 37 | 4023 |
+| batch 10 | 43 | 37 | 4020 |
 
 ## Sources added
 
@@ -152,6 +153,11 @@ procedures' own rules leave one outcome, read from NetworkX's BSD source:
 - Leiden moves and merges only on strictly positive gains;
 - Kernighan-Lin is started from a fixed bisection and returns it unless a balanced swap
   sequence lowers its cut.
+
+Batch 10 (known answers on `uniform_weights`, the one weighted fixture whose weights are all
+equal, so the weighted measures there follow from the graph's connectivity alone):
+- `reaching_uniform_weights`: `cx_reaching_local_weighted` and `cx_reaching_global_weighted`;
+- `regular_equivalence_uniform_weights`: `regular_equivalence_weighted`.
 
 ## Findings
 

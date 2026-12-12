@@ -2,33 +2,33 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 46,
+  "uncorroborated_entries": 43,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4023
+  "uncorroborated_rows": 4020
  },
  "pin": {
-  "uncorroborated_entries": 46,
+  "uncorroborated_entries": 43,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4023
+  "uncorroborated_rows": 4020
  },
  "entries": {
   "corroborated": 1050,
   "no-reference": 37,
-  "partial": 363,
-  "uncorroborated": 46
+  "partial": 366,
+  "uncorroborated": 43
  },
  "rows": {
-  "corroborated": 24758,
-  "single": 3641,
+  "corroborated": 24761,
+  "single": 3638,
   "split": 382,
   "unchecked": 4281
  },
  "vectors": {
   "value": 63180,
-  "uncorroborated": 4133,
+  "uncorroborated": 4130,
   "uncorroborated_by_oracle": {
-   "definition": 2726,
-   "networkx": 1234,
+   "definition": 2725,
+   "networkx": 1232,
    "ergm": 56,
    "igraph": 45,
    "pyigraph": 37,
@@ -76,8 +76,8 @@
   },
   "centrality_extra": {
    "corroborated": 34,
-   "partial": 23,
-   "uncorroborated": 4
+   "partial": 25,
+   "uncorroborated": 2
   },
   "combinatorial": {
    "corroborated": 3,
@@ -262,8 +262,7 @@
   },
   "roles": {
    "corroborated": 30,
-   "partial": 10,
-   "uncorroborated": 1
+   "partial": 11
   },
   "sbm": {
    "corroborated": 12
@@ -796,6 +795,32 @@
    ],
    "verified_by": [
     "worked by hand from the definition"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "reaching_uniform_weights",
+   "measure": "cx_reaching_local_weighted (per node), cx_reaching_global_weighted (centrality_extra.yaml)",
+   "cases": 2,
+   "path": "answers/families/reaching_uniform_weights.toml",
+   "graphs": [
+    "uniform_weights"
+   ],
+   "verified_by": [
+    "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "regular_equivalence_uniform_weights",
+   "measure": "regular_equivalence_weighted (roles.yaml), compared as a partition",
+   "cases": 1,
+   "path": "answers/families/regular_equivalence_uniform_weights.toml",
+   "graphs": [
+    "uniform_weights"
+   ],
+   "verified_by": [
+    "worked by hand"
    ],
    "signed_by": []
   },
@@ -5382,6 +5407,33 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_global_weighted",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_local_weighted",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 40,
+   "of": 40
+  },
+  {
+   "family": "regular_equivalence_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "regular_equivalence_weighted",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 40,
+   "of": 40
   }
  ],
  "plants": [
@@ -17142,11 +17194,116 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour of one component"
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_global_weighted",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_global_weighted",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_global_weighted",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a spread of 1/39"
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_local_weighted",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_local_weighted",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_local_weighted",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the mean edge weight not divided out"
+  },
+  {
+   "family": "reaching_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "cx_reaching_local_weighted",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the self path counted as one"
+  },
+  {
+   "family": "regular_equivalence_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "regular_equivalence_weighted",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "regular_equivalence_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "regular_equivalence_weighted",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every node its own class"
+  },
+  {
+   "family": "regular_equivalence_uniform_weights",
+   "fixture": "uniform_weights",
+   "entry": "regular_equivalence_weighted",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "two classes"
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "34da2d8a7155e1c50789e48167465873e1bc4d27a3c0f9704de0bd705b354383",
+   "sha256": "b9fe2ea1b89ad4cfe6d4a1cda4e4dba7b0b07d2b1c60ba2f8171c5403867e52a",
    "lines": 33062
   }
  }

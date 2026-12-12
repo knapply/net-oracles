@@ -107,6 +107,8 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `bmatching_forced` | b-matching validity checks (exact cardinality, exact weight, greedy) | `empty`, `single_node`, `pair` | 3 | capacities b(v) = 1 + v % 3; direction ignored |
 | `current_flow_partition_forced` | the current-flow divisive partition into three sets where the components decide it | `two_triangles_isolate`, `empty`, `pair` | 3 | components first; -1 when k exceeds n |
 | `nx_communities_seeded_forced` | NetworkX's seeded label propagations and fluid communities, Leiden (CPM and modularity) and Kernighan-Lin where their rules leave one outcome | `two_triangles_isolate`, `empty`, `single_node`, `pair`, `complete6`, `star8`, `path10` | 11 | community indices by first appearance or by the index a community grew in; strict gains only; -1 without edges or when disconnected (fluid) |
+| `reaching_uniform_weights` | weighted local and global reaching centrality with every weight equal | `uniform_weights` | 2 | the normalized form (divided by the mean edge weight); the path to itself adds 0 |
+| `regular_equivalence_uniform_weights` | weighted regular equivalence with every weight equal | `uniform_weights` | 1 | tie types from total weights; the greatest regular relation |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.
