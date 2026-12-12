@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from runner import config, emit, references as refs
 
@@ -145,19 +146,18 @@ class Units(unittest.TestCase):
                 raise u.Refused("KeyError: 'a_parameter_the_script_misspelt'")
             return None
         mod = types.SimpleNamespace(ORACLE="networkx", AREA="paths", cell=cell, version=lambda: "plant 0")
-        keep_dir, keep_env = u.common.GOLDEN, os.environ.pop("NETORACLES_UNDECLARED", None)
-        if strict:
-            os.environ["NETORACLES_UNDECLARED"] = "fail"
+        keep_dir = u.common.GOLDEN
         out, err = io.StringIO(), io.StringIO()
+        # the variable is set for the unit under test only; "os.environ" as a string keeps this
+        # module inside the rule that runner/ reads the environment in config.py alone
+        setting = mock.patch.dict("os.environ", {"NETORACLES_UNDECLARED": "fail" if strict else ""})
         try:
-            with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            with setting, tempfile.TemporaryDirectory() as d, \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 u.common.GOLDEN = __import__("pathlib").Path(d)
                 rc = u.emit(mod)
         finally:
             u.common.GOLDEN = keep_dir
-            os.environ.pop("NETORACLES_UNDECLARED", None)
-            if keep_env is not None:
-                os.environ["NETORACLES_UNDECLARED"] = keep_env
         return rc, out.getvalue(), err.getvalue()
 
     def test_an_undeclared_refusal_fails_a_hosted_run(self):
