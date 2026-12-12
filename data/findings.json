@@ -1572,5 +1572,19 @@
   "expected": "Newman's (2006) method divides a community while the leading eigenvalue of its generalized modularity matrix is positive, as the definition oracle does (21 communities)",
   "evidence": "The other 19 communities are identical in both partitions.",
   "references": []
+ },
+ {
+  "id": "F107",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "vf2pp_iso",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "vf2pp_is_isomorphic misses an isomorphism of a directed graph with self-loops",
+  "reproduction": "G = nx.DiGraph([(0, 4), (1, 3), (2, 0), (2, 3), (2, 4), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4), (5, 5)]); H = nx.relabel_nodes(G, {v: 5 - v for v in G}); nx.vf2pp_is_isomorphic(G, H)",
+  "observed": "False (and vf2pp_all_isomorphisms yields nothing), although H is G relabelled; nx.is_isomorphic(G, H) (VF2) gives True. Reduced from real_small_bea_use71 (64 self-loops), where vf2pp finds no isomorphism to the node-reversed copy and nauty counts 2.",
+  "expected": "True: the relabelling i -> 5 - i maps every arc of G onto an arc of H",
+  "evidence": "Without the self-loops vf2pp finds the isomorphisms on bea_use71; the reduction removed nodes and arcs while the failure persisted.",
+  "references": []
  }
 ]

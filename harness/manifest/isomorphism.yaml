@@ -35,6 +35,12 @@ vf2pp_iso:
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G)))), 5000)"
+      differs_on: [real_small_bea_use71]
+      reason: >-
+        NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
+        node-reversed copy and reports none, where nauty counts the automorphisms (F107: a
+        6-node reduction fails the same way; VF2 and the reversal map itself confirm the
+        isomorphism).
     nauty:
       call: pynauty.autgrp group order when the network is isomorphic to its node-reversed copy,
         capped at 5000
@@ -73,6 +79,12 @@ vf2pp_iso_labels:
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
+      differs_on: [real_small_bea_use71]
+      reason: >-
+        NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
+        node-reversed copy and reports none, where nauty counts the automorphisms (F107: a
+        6-node reduction fails the same way; VF2 and the reversal map itself confirm the
+        isomorphism).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
