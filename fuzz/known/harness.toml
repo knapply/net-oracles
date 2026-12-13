@@ -71,24 +71,6 @@ within = {rel = 1.0e-9, abs = 1.0e-4}
 what = "Communicability in double precision: where the largest entry of exp(A) is 7.2e9 (a 27-node clique), the entries between components, exactly 0, come out as rounding noise up to 6e-6 in every tool, over the comparison's absolute tolerance of 1e-10"
 
 [[key]]
-entry = "gm_fiedler_vector"
-tool = "networkx"
-class = "harness"
-group = "H6"
-against = ["definition"]
-within = {abs = 5.0e-4}
-what = "NetworkX's TraceMIN stops at a residual of 1e-8, so its Fiedler vector is off by about residual / eigengap: on a 153-node cycle with one doubled edge the gap is 1.1e-5 and entries differ by up to 5.6e-5, over the NetworkX side's tolerance"
-
-[[key]]
-entry = "gm_fiedler_vector_normalized"
-tool = "networkx"
-class = "harness"
-group = "H6"
-against = ["definition"]
-within = {abs = 5.0e-4}
-what = "NetworkX's TraceMIN stops at a residual of 1e-8, so its Fiedler vector is off by about residual / eigengap: on a 153-node cycle with one doubled edge the gap is 1.1e-5 and entries differ by up to 5.6e-5, over the NetworkX side's tolerance"
-
-[[key]]
 entry = "eigenvector_ucinet"
 tool = "sna"
 class = "harness"
