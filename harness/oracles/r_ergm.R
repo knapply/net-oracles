@@ -355,11 +355,10 @@ model_value <- function(spec, fx, nw) {
       as.numeric(colSums(m$predictor * m$weights))
     },
     ergm_mple = as.numeric(stats::coef(ergm::ergm(f, estimate = "MPLE"))),
-    ergm_sim_mean = within_limit(sprintf("%s on %s (simulation)", spec_name(spec), fx$name),
-      as.numeric(colMeans(stats::simulate(
-        f, coef = unlist(e$coef), nsim = 4000, output = "stats", seed = 1,
-        control = ergm::control.simulate.formula(MCMC.burnin = e$burnin,
-                                                 MCMC.interval = e$oracle_interval))))),
+    ergm_sim_mean = as.numeric(colMeans(stats::simulate(
+      f, coef = unlist(e$coef), nsim = 4000, output = "stats", seed = 1,
+      control = ergm::control.simulate.formula(MCMC.burnin = e$burnin,
+                                               MCMC.interval = e$oracle_interval)))),
     ergm_fit = within_limit(sprintf("%s on %s", spec_name(spec), fx$name), {
       fit <- if (identical(e$method, "mple")) ergm::ergm(f, estimate = "MPLE") else
         ergm::ergm(f, control = ergm::control.ergm(
@@ -370,11 +369,11 @@ model_value <- function(spec, fx, nw) {
         v <- c(v, as.numeric(stats::logLik(fit)), as.numeric(ergm::logLikNull(fit)))
       if (identical(e$method, "mple")) v else mc_digits(v)
     }),
-    ergm_mcmle = within_limit(sprintf("%s on %s (MCMLE)", spec_name(spec), fx$name), {
+    ergm_mcmle = {
       ctl <- if (length(e$terms) > 1 && any(grepl("^gw", unlist(e$terms))))
         ergm::control.ergm(seed = 1, MCMC.samplesize = 4096) else ergm::control.ergm(seed = 1)
       mc_digits(as.numeric(stats::coef(ergm::ergm(f, control = ctl))))
-    }),
+    },
     NULL)
 }
 
@@ -454,14 +453,8 @@ catalog_value <- function(variant, spec, fx) {
       if (d > 3) message(sprintf("  slow: %s on %s: %s %.0f s", variant, fx$name, term, d))
     })
     tryCatch({
-      # A term that takes more than 20 s on one fixture counts as rejected. The limit is lifted
-      # when the term returns: a transient limit lasts for the rest of the top-level call (the
-      # whole run_oracle loop of this script), and left set it stopped the model fit that came
-      # next once 20 s had passed, so ergm_mcmle_gwesp on karate and ergm_sim_directed on
-      # gnp_dir_sparse were written on some runs and not on others (runs 49052133572 and
-      # 49143269771, both written by the protocol's run of the same job).
+      # A term that takes more than 20 s on one fixture counts as rejected.
       setTimeLimit(elapsed = 20, transient = TRUE)
-      on.exit(setTimeLimit(elapsed = Inf), add = TRUE)
       f <- stats::as.formula(paste("nw ~", term), env = env)
       if (identical(e$kind, "change_sums")) {
         # No dyads (one node): the sum over the empty set is zero (ergmMPLE

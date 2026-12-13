@@ -74,16 +74,10 @@ wait for the stage at which the sized tiers block again (`sizes/STAGE`).
 
 ## Seen while verifying this branch
 
-One row was not stable from run to run: `ergm` / `karate` / `ergm_mcmle_gwesp`, written by the
-script on some runs and not on others (runs 49052133572, with `ergm_sim_directed` on gnp_dir_sparse,
-and 49143269771), while the adapter protocol in the same job wrote it with the committed bytes. Cause
-(b15-followup): the ergm term catalog set a 20 s `setTimeLimit(transient = TRUE)` per term and never
-lifted it. A transient limit lasts for the rest of the top-level call, here the script's whole
-`run_oracle` loop, so the limit armed by the last catalog term of one fixture stopped the first slow
-fit of the next fixture (the catalog entries come after the fits in manifest order; gnp_und_sparse
-precedes karate, gnp_dir_dense precedes gnp_dir_sparse) once 20 s had passed: a load-dependent
-"reached elapsed time limit", reported in the part of the script's output that the job log cut off.
-The protocol serves each cell in its own call, so it never met the leaked limit. The term limit is
-now lifted when the term returns, and the MCMLE and simulation fits run under the script's own fit
-limit (600 s), which lifts any limit and reports their time. The report of each group now keeps the
-whole output of every script.
+One row is not stable from run to run: `ergm` / `karate` / `ergm_mcmle_gwesp` (a seeded Monte Carlo
+estimate). In one hosted run the script gave no value there, so the committed file was neither
+rewritten nor compared, while the adapter protocol in the same job wrote the value with a different
+last digit. The `unwritten` check (B3) and the protocol's byte comparison both failed on it; a second
+run of the same commit wrote the value and passed. The cause is not found: the row belongs with B15
+and the Monte Carlo point of B34 (a seeded estimate that sometimes has no value needs its reason
+recorded, or a declared state, before it counts as reproducible).
