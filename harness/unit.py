@@ -146,6 +146,25 @@ def emit(mod) -> int:
     return 0
 
 
+def drop_declared(oracle: str, out: Path) -> int:
+    """A batch driver runs every pair it knows: its files of pairs the manifest declares undefined
+    on the real small networks (common.declared_skip) are removed before they are installed, as
+    `emit` does not run them, so the committed file of such a pair goes too (replace_outputs).
+    Returns the number removed."""
+    manifest = common.load_manifest()
+    gone = 0
+    for d in sorted(p for p in out.iterdir() if p.is_dir()) if out.exists() else []:
+        if not d.name.startswith("real_small_"):
+            continue
+        fx = common.load_fixture(d.name)
+        for f in sorted(d.glob("*.csv")):
+            spec = manifest.get(f.stem)
+            if spec is not None and common.declared_skip(spec, oracle, fx):
+                f.unlink()
+                gone += 1
+    return gone
+
+
 def emit_batch(mod) -> int:
     """A batch unit's loop: the driver once over the fixtures, its files installed under
     golden/<tool> (files of entries the driver wrote replace the committed ones on every fixture,
@@ -156,6 +175,7 @@ def emit_batch(mod) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "golden"
         mod.batch(common.FIXTURES, out)
+        drop_declared(mod.ORACLE, out)
         wrote = sum(1 for p in out.rglob("*.csv"))
         system_run.replace_outputs(out, common.GOLDEN / mod.ORACLE)
     version = mod.version()     # after the run: a driver that prints its version has run by now

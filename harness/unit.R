@@ -35,7 +35,7 @@ run_oracle <- function(oracle, version, compute) {
     for (variant in names(manifest)) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !get("applies", envir = env)(spec, fx)) next
-      if (declared_skip(spec, oracle, name)) next
+      if (declared_skip(spec, oracle, name, fixtures_dir)) next
       v <- pair_call(sprintf("%s %s on %s", oracle, variant, name), function() tryCatch(
         compute(variant, spec, fx), error = function(err) {
           errors <<- errors + 1L

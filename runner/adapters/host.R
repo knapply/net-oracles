@@ -124,6 +124,7 @@ unit_register <- function(oracle, version, compute) {
 }
 
 setwd(dirname(dirname(scripts[1])))      # the scripts run from harness/
+sys.source(file.path("oracles", "r_lib", "declared.R"), envir = globalenv())   # declared_skip
 started <- tryCatch({
   for (script in scripts) {
     before <- length(units)
@@ -209,10 +210,17 @@ repeat {
         listed <- TRUE
         if (get("applies", envir = u$env)(spec, u$fx)) able[[length(able) + 1L]] <- c(u, list(spec = spec))
       }
+      name <- units[[1L]]$fx$name
       if (!listed) {
         list(ok = FALSE, unsupported = sprintf("the manifest does not list %s for %s", tool, req$entry))
       } else if (length(able) == 0L) {
-        list(ok = FALSE, unsupported = sprintf("%s does not apply to %s", req$entry, units[[1L]]$fx$name))
+        list(ok = FALSE, unsupported = sprintf("%s does not apply to %s", req$entry, name))
+      } else if (declared_skip(able[[1L]]$spec, tool, name, get("fixtures_dir", envir = able[[1L]]$env))) {
+        # as the scripts' own loop (harness/unit.R): a pair declared undefined on a real small
+        # network is not run there, so it is not run here either
+        reason <- able[[1L]]$spec$oracles[[tool]]$undefined_reason
+        list(ok = FALSE, unsupported = substr(paste0("declared undefined on ", name, ": ",
+                                                     if (is.null(reason)) "" else reason), 1L, 240L))
       } else {
         refused <- NULL
         loops <- max(1L, as.integer(if (is.null(req$loops)) 1L else req$loops))

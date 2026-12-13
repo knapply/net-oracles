@@ -5,10 +5,12 @@ import importlib.util
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 from runner import config, emit, references as refs
 
@@ -144,6 +146,139 @@ class Units(unittest.TestCase):
             self.assertEqual([(r["fixture"], r["entry"]) for r in rep["refused"]],
                              [("real_small_senate_month", "automorphism_order")])
             self.assertIn("declared undefined", rep["refused"][0]["reason"])
+
+    def test_a_batch_driver_leaves_no_declared_pair(self):
+        """A batch driver (jgrapht, boost, bct, gephi) runs every pair it knows; unit.drop_declared
+        removes its files of pairs declared undefined on a real small network before they are
+        installed, and keeps every other file (an older fixture's file of the same entry
+        included)."""
+        unit = _unit()
+        sys.path.insert(0, HARNESS)
+        import common
+        fx = common.load_fixture("real_small_bea_use71")
+        spec = common.load_manifest()["betweenness_weighted"]
+        self.assertTrue(common.declared_skip(spec, "jgrapht", fx))
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            files = ["real_small_bea_use71/betweenness_weighted.csv", "real_small_bea_use71/betweenness.csv",
+                     "karate/betweenness_weighted.csv"]
+            for f in files:
+                (out / f).parent.mkdir(parents=True, exist_ok=True)
+                (out / f).write_text("value\n1\n")
+            self.assertEqual(unit.drop_declared("jgrapht", out), 1)
+            self.assertEqual(sorted(str(p.relative_to(out).as_posix()) for p in out.rglob("*.csv")),
+                             sorted(files[1:]))
+
+    def test_every_r_loop_skips_declared_pairs(self):
+        """Every R unit script loops through declared_skip: the shared loop (harness/unit.R) or a
+        copy of its own that calls it; a copy without the call would write values the manifest
+        declares undefined."""
+        unit = _unit()
+        for paths in unit.r_unit_files().values():
+            for p in paths:
+                text = p.read_text()
+                if "unit.R" in text:
+                    continue
+                self.assertIn("declared_skip(spec, oracle, name, fixtures_dir)", text, p.name)
+
+    def test_r_declared_skip_is_the_python_one(self):
+        """harness/oracles/r_lib/declared.R decides as harness/common.py declared_skip on every pair
+        of an R tool and a fixture (undefined_on, and undefined_when on the fixture's tags with
+        its direction): the R scripts' loop, the R adapter host and the Python side skip the same
+        pairs."""
+        if shutil.which("Rscript") is None:
+            self.skipTest("no Rscript")
+        sys.path.insert(0, HARNESS)
+        import common
+        unit = _unit()
+        rtools = set(unit.r_unit_files())
+        manifest = common.load_manifest()
+
+        def r_chr(xs):
+            return "c(" + ", ".join(json.dumps(str(x)) for x in xs) + ")" if xs else "NULL"
+
+        lines, want = [], []
+        lib = os.path.join(HARNESS, "oracles", "r_lib", "declared.R").replace("\\", "/")
+        fixtures = os.path.join(HARNESS, "fixtures").replace("\\", "/")
+        lines.append(f"source({json.dumps(lib)})")
+        for name in common.fixture_names():
+            fx = common.load_fixture(name)
+            for spec in manifest.values():
+                for oracle, o in spec.get("oracles", {}).items():
+                    if oracle not in rtools or not isinstance(o, dict):
+                        continue
+                    if not (o.get("undefined_on") or o.get("undefined_when")):
+                        continue
+                    want.append(common.declared_skip(spec, oracle, fx))
+                    lines.append(
+                        "cat(declared_skip(list(oracles = list(%s = list(undefined_on = %s, undefined_when = %s))), "
+                        "%s, %s, %s), '\\n')" % (json.dumps(oracle), r_chr(o.get("undefined_on")),
+                                                 r_chr(o.get("undefined_when")), json.dumps(oracle),
+                                                 json.dumps(name), json.dumps(fixtures)))
+        self.assertGreater(sum(want), 100)
+        with tempfile.TemporaryDirectory() as d:
+            script = os.path.join(d, "t.R")
+            with open(script, "w") as f:
+                f.write("\n".join(lines) + "\n")
+            out = subprocess.run(["Rscript", script], check=True, capture_output=True, text=True).stdout
+        got = [w == "TRUE" for w in out.split()]
+        self.assertEqual(got, want)
+
+    def test_the_r_host_refuses_a_declared_pair(self):
+        """runner/adapters/host.R, as the scripts' loop (harness/unit.R): on a real small network a
+        pair declared undefined, by name or by a tag, is refused with its reason and not computed;
+        an undeclared pair is computed. A fake unit stands for a tool, whose compute would fail
+        the test if a declared pair reached it."""
+        if shutil.which("Rscript") is None:
+            self.skipTest("no Rscript")
+        if subprocess.run(["Rscript", "-e", "quit(status = !requireNamespace('yaml', quietly = TRUE))"],
+                          capture_output=True).returncode:
+            self.skipTest("no R package yaml (the host's request parser)")
+        unit_r = """
+fixtures_dir <- "unset"
+golden_dir <- tempfile()
+manifest <- list(
+  e_on = list(oracles = list(fake = list(undefined_on = list("real_small_bea_use71"), undefined_reason = "named"))),
+  e_when = list(oracles = list(fake = list(undefined_when = list("loops"), undefined_reason = "tagged"))),
+  e_dir = list(oracles = list(fake = list(undefined_when = list("directed"), undefined_reason = "directed"))),
+  e_run = list(oracles = list(fake = list(undefined_when = list("undirected")))))
+load_fixture <- function(name) {
+  e <- utils::read.csv(file.path(fixtures_dir, name, "edges.csv"))
+  m <- paste(readLines(file.path(fixtures_dir, name, "meta.json")), collapse = "")
+  list(name = name, n = as.integer(sub('.*"n": *([0-9]+).*', "\\\\1", m)),
+       directed = grepl('"directed": *true', m), weighted = grepl('"weighted": *true', m),
+       from = as.integer(e$from), to = as.integer(e$to), weight = as.numeric(e$weight))
+}
+applies <- function(spec, fx) TRUE
+write_values <- function(oracle, fixture, variant, values) {
+  d <- file.path(golden_dir, oracle, fixture)
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("value", format(values)), file.path(d, paste0(variant, ".csv")))
+}
+unit_register("fake", "fake 1", function(variant, spec, fx) {
+  if (variant != "e_run") stop("a declared pair was computed: ", variant)
+  fx$n
+})
+"""
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "oracles", "r_lib"))
+            shutil.copy(os.path.join(HARNESS, "oracles", "r_lib", "declared.R"), os.path.join(d, "oracles", "r_lib"))
+            script = os.path.join(d, "oracles", "fake.R")
+            with open(script, "w") as f:
+                f.write(unit_r)
+            edges = os.path.join(HARNESS, "fixtures", "real_small_bea_use71", "edges.csv").replace("\\", "/")
+            reqs = [{"op": "hello"}, {"op": "load", "path": edges}] + [
+                {"op": "call", "entry": e, "loops": 1} for e in ("e_on", "e_when", "e_dir", "e_run")]
+            out = subprocess.run(["Rscript", os.path.join(config.REPO, "runner", "adapters", "host.R"), script, "fake"],
+                                 input="".join(json.dumps(r) + "\n" for r in reqs), capture_output=True,
+                                 text=True, check=True).stdout
+        answers = [json.loads(line) for line in out.splitlines()]
+        self.assertEqual(len(answers), 6, out)
+        self.assertTrue(answers[0]["ok"] and answers[1]["ok"], answers[:2])
+        for a, why in zip(answers[2:5], ("named", "tagged", "directed")):
+            self.assertIs(a["ok"], False)
+            self.assertEqual(a["unsupported"], f"declared undefined on real_small_bea_use71: {why}")
+        self.assertIs(answers[5]["ok"], True, answers[5])
 
     def test_a_candidate_that_answers_values_is_a_reference_source(self):
         """The example candidate answers flat values only; emit writes them with the one codec, and

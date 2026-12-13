@@ -19,6 +19,7 @@ if (!requireNamespace("sna", quietly = TRUE)) {
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "oracles", "r_lib", "declared.R"))   # declared_skip: the real small networks
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 source(file.path(root, "oracles", "r_lib", "pair.R"))
@@ -129,7 +130,8 @@ run_oracle <- function(oracle, version, compute) {
     fx <- load_fixture(name)
     for (variant in names(manifest)) {
       spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx)) next
+      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
+          declared_skip(spec, oracle, name, fixtures_dir)) next
       v <- pair_call(sprintf("%s %s on %s", oracle, variant, name),
                      function() suppressWarnings(compute(variant, spec, fx)))
       if (is.null(v)) {

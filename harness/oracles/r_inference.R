@@ -134,7 +134,7 @@ run_oracle <- function(oracle, version, compute) {
     fx <- load_fixture(name)
     for (variant in names(manifest)) {
       spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name)) next
+      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name, fixtures_dir)) next
       v <- pair_call(sprintf("%s %s on %s", oracle, variant, name),
                      function() suppressWarnings(compute(variant, spec, fx)))
       if (is.null(v)) {
