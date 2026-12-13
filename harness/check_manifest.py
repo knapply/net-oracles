@@ -20,7 +20,9 @@ row that gained one (or is gone) leaves the list.
 An oracle side marked `sampled: <why>` (a non-empty reason: it draws without a seed it controls)
 keeps twice its tolerance when the `oracles` workflow reruns it; every other side is held to 1e-9
 (scripts/oracle_jobs.py rerun_tolerance). A sampled side is not exact, so it declares no
-`precision`.
+`precision`. A deterministic side whose tool's last digits follow the CPU declares `rerun: {abs,
+rel}` (both keys, at most the side's tolerance) with `rerun_reason`, the measured cause; not with
+`sampled`.
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -39,7 +41,8 @@ APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
-               "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled"}
+               "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
+               "rerun", "rerun_reason"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side"}
@@ -190,6 +193,17 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         problems.append(f"{q}: sampled must say why the side cannot reproduce (a non-empty reason)")
                     elif "precision" in ospec:
                         problems.append(f"{q}: a sampled side declares no precision (precision is an exact side's)")
+                if "rerun" in ospec or "rerun_reason" in ospec:
+                    why = bound_problem(ospec.get("rerun"), {"rel", "abs"}, True)
+                    side = ospec.get("tolerance") or spec.get("tolerance") or {}
+                    if why:
+                        problems.append(f"{q}: rerun {why}")
+                    elif not isinstance(ospec.get("rerun_reason"), str) or not ospec["rerun_reason"].strip():
+                        problems.append(f"{q}: rerun needs rerun_reason (the measured cause)")
+                    elif "sampled" in ospec:
+                        problems.append(f"{q}: rerun and sampled together (a sampled side keeps its tolerance)")
+                    elif any(float(ospec["rerun"][k]) > float(side.get(k, 0)) for k in ("abs", "rel")):
+                        problems.append(f"{q}: rerun is wider than the side's tolerance")
                 if "tolerance" in ospec:
                     why = bound_problem(ospec["tolerance"], {"rel", "abs"}, True)
                     if why:
