@@ -51,7 +51,8 @@ Cases. A graph `case-<name>` comes from fuzz/cases/<name>/; its case.json
 names the entry (and, in `also`, further entries the same graph checks),
 the tool and the class it reproduces. The case passes when
 that tool disagrees there with another side, known with that class (a
-case of a `*` key: any two sides). A case
+case of a `*` key: any two sides), or documented by that tool's own
+manifest block (a key the manifest declares as well). A case
 may instead carry a reason it cannot be compared between tools:
 `not_runnable` passes when the tool is the only side with a value (the
 others decline the input), `unstable` when every side has a value (the
@@ -189,6 +190,9 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                     continue
                 row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
                        "status": "-", "class": "-", "group": "-"}
+                if oc == "documented":
+                    row["documented_by"] = [o for o in (a, b)
+                                            if documented(spec["oracles"][o] or {}, g, tags)]
                 if oc == "differs":
                     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
                     size = within_fn(st[a], st[b], spec.get("compare", "values"),
@@ -271,6 +275,11 @@ def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
                     and (anyside or case["tool"] in (r["a"], r["b"]))]
             hit = [r for r in rows if r["outcome"] == "differs" and r["status"] == "known"
                    and case["tool"] in r.get("blamed", []) and case["class"] in r["class"].split(",")]
+            # A key that the tool's manifest block also declares (scripts/known_bugs.py asks for
+            # both) shows as documented: the tool still differs, and its own block says why.
+            if not anyside:
+                hit += [r for r in rows if r["outcome"] == "documented"
+                        and case["tool"] in r.get("documented_by", [])]
             sides = (states or {}).get((g, case["entry"]), {})
             others = {o: s for o, s in sides.items() if o != case["tool"]}
             if hit:

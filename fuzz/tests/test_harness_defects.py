@@ -411,6 +411,46 @@ class SpanningTreesBeyondTheLargestDouble(unittest.TestCase):
                          [125.0])
 
 
+class NegativeWeightsOutsideTheDomain(unittest.TestCase):
+    """On negative weights the directed weighted clustering of the definition oracle took
+    cube roots of negative products, and the weighted random spanning tree frequencies took
+    sqrt(w_e w_f) of them: complex numbers or NaN, which the definition oracle wrote as NaN
+    or could not write at all, as the NetworkX oracle of the frequencies could not either
+    (cases effective_size_weighted--any--5774761f and information_centrality_weighted--any--
+    7b8c3f64). Negative weights are outside these measures; the oracles now give no value."""
+
+    def setUp(self):
+        import common
+        self.manifest = common.load_manifest()
+
+    def test_directed_clustering(self):
+        import nx_order_definition_oracle as no
+        e = "nxo_directed_clustering_weighted"
+        g = graph(3, [(0, 1), (1, 2), (2, 0), (1, 0)], True)
+        g.weighted, g.weights, g.tags = True, [1.0, -2.0, 1.0, 3.0], []
+        self.assertIsNone(no.cell(e, self.manifest[e], g))
+        g.weights = [1.0, 2.0, 1.0, 3.0]
+        self.assertTrue(all(isinstance(x, float) for x in no.cell(e, self.manifest[e], g)))
+
+    def test_spanning_tree_frequencies(self):
+        import trees_random_definition_oracle as de
+        mods = [de]
+        try:
+            import trees_random_networkx_oracle as nxo
+            mods.append(nxo)
+        except ImportError:
+            pass
+        g = graph(4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)], False)
+        g.weighted, g.tags, g.name = True, [], "generated"
+        for e in ("rst_edge_freq_weighted", "rst_pair_freq_weighted"):
+            for mod in mods:
+                with self.subTest(entry=e, oracle=mod.__name__):
+                    g.weights = [1.0, -1.0, 2.0, 1.0, 1.0]
+                    self.assertIsNone(mod.cell(e, self.manifest[e], g))
+                    g.weights = [1.0, 1.0, 2.0, 1.0, 1.0]
+                    self.assertTrue(all(0 <= x <= 1 for x in mod.cell(e, self.manifest[e], g)))
+
+
 class LeidenCpmQualityLoopsOnly(unittest.TestCase):
     """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
     edge, though the quality is taken on the fixture's edges, loops included: a node

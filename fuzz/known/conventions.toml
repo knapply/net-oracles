@@ -703,22 +703,6 @@ group = "C9"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
-entry = "rst_edge_freq_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "rst_pair_freq_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "ord_bellman_ford"
 tool = "networkx"
 class = "convention"

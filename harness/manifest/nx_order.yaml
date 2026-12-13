@@ -145,6 +145,8 @@ nxo_directed_clustering_weighted:
   oracles:
     definition:
       call: "as nxo_directed_clustering with cube roots of weight products over the largest weight"
+      undefined_when: [negative_weights]
+      undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       differs_when: [multi_edges]

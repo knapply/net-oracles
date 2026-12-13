@@ -37,13 +37,19 @@ cx_bc_all_distinct_weighted:
   oracles:
     definition:
       call: "as cx_bc_all_distinct with weighted lengths"
+      differs_when: [zero_weights]
+      reason: >-
+        O7: shortest paths through an edge of length 0: the definition oracle's
+        distance test puts a node on shortest paths it is not on (a node joined to the
+        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
+        not a simple path), so even a tree gets wrong values (fuzz.md).
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, zero_weights]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many
         parallel edges join them; this variant counts each parallel edge
-        as a distinct shortest path (igraph).
+        as a distinct shortest path (igraph). O7: shortest paths through an edge of length 0: NetworkX counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md).
 
 cx_ebc_all_distinct:
   params: {fn: cx_betweenness_subset, output: edges, rescale: unordered, parallel: distinct}
@@ -88,6 +94,12 @@ cx_bc_subset_nx_weighted:
   oracles:
     definition:
       call: "as cx_bc_subset_nx with weighted lengths"
+      differs_when: [zero_weights]
+      reason: >-
+        O7: shortest paths through an edge of length 0: the definition oracle's
+        distance test puts a node on shortest paths it is not on (a node joined to the
+        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
+        not a simple path), so even a tree gets wrong values (fuzz.md).
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
 
@@ -157,8 +169,19 @@ cx_bc_sampled_weighted:
   oracles:
     definition:
       call: "as cx_bc_sampled with weighted lengths"
+      differs_when: [zero_weights]
+      reason: >-
+        O7: shortest paths through an edge of length 0: the definition oracle's
+        distance test puts a node on shortest paths it is not on (a node joined to the
+        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
+        not a simple path), so even a tree gets wrong values (fuzz.md).
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, weight = 'weight', seed = 3)"
+      differs_when: [zero_weights]
+      reason: >-
+        O7: shortest paths through an edge of length 0: the tool counts paths at tied
+        distances, so the two ends of the edge are each other's predecessors and a
+        node is credited with paths it is not on (fuzz.md).
 
 cx_ebc_sampled:
   params: {fn: cx_betweenness_subset, output: edges, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
@@ -194,6 +217,12 @@ cx_percolation_weighted:
   oracles:
     definition:
       call: "as cx_percolation with weighted lengths"
+      differs_when: [zero_weights]
+      reason: >-
+        O7: shortest paths through an edge of length 0: the definition oracle's
+        distance test puts a node on shortest paths it is not on (a node joined to the
+        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
+        not a simple path), so even a tree gets wrong values (fuzz.md).
     networkx:
       call: "nx.percolation_centrality(G, states = ..., weight = 'weight')"
       undefined_reason: >-
@@ -202,6 +231,11 @@ cx_percolation_weighted:
         (NetworkX raises ZeroDivisionError for n = 2, which the oracle
         records as undefined).
       undefined_when: [one_node]
+      differs_when: [zero_weights]
+      reason: >-
+        O7: shortest paths through an edge of length 0: NetworkX counts paths at tied
+        distances, so the two ends of the edge are each other's predecessors and a
+        node is credited with paths it is not on (fuzz.md).
 
 cx_load:
   params: {fn: cx_load}
