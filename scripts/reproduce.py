@@ -27,9 +27,10 @@ A numeric cell is within the tolerance when |a - b| <= tol or
 |a - b| <= tol * max(|a|, |b|) (NaN matches NaN, an infinity only itself); any
 other cell must be equal as text. Every cell outside it is listed with its
 file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
-documented input (the oracle's own `undefined_on` / `undefined_when`), within the entry's own
-tolerance (an iterative or sampled oracle; twice the manifest tolerance, the
-bound two runs within it of the reference can be apart), an input that changed (a sized
+documented input (the oracle's own `undefined_on` / `undefined_when`), within a sampled
+side's tolerance (only an oracle side marked `sampled` in the manifest: twice its tolerance, the
+bound two samples within it of the reference can be apart; a deterministic or seeded side has no
+such excuse, oracle_jobs.rerun_tolerance), an input that changed (a sized
 real network whose two packs record different source files), or unexplained. A tool
 version that moved explains nothing by itself: it is listed beside the cells, which stay
 unexplained (a difference of any size would otherwise pass for as long as two VERSION
@@ -252,7 +253,7 @@ def cause_small(path: str, outside: list) -> str:
             within = False
             break
     if within and max(tol) > 1e-9:
-        return f"within the entry's tolerance (abs {tol[0]:g}, rel {tol[1]:g}; iterative or sampled oracle)"
+        return f"within the sampled side's tolerance (abs {tol[0]:g}, rel {tol[1]:g})"
     return "unexplained"
 
 
@@ -334,15 +335,14 @@ def cause_sized(oracle: str, fixture: str, entry: str, outside: list,
     tags = sized_tags(fixture)
     if fixture in (oe.get("undefined_on") or []) or tags & set(oe.get("undefined_when") or []):
         return "documented input (the oracle's own undefined_on / undefined_when: no unique answer)"
-    tt = oe.get("tolerance") or e.get("tolerance") or {}
-    tol = (max(2 * float(tt.get("abs", 0)), 1e-9), max(2 * float(tt.get("rel", 0)), 1e-9))
+    tol = oracle_jobs.rerun_tolerance(e, oracle)[0]
     within = all(
         (x := as_float(a)) is not None and (y := as_float(b)) is not None
         and (abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y)) or (math.isnan(x) and math.isnan(y)))
         for _, a, b in outside)
     if within and max(tol) > 1e-9:
         n = len(outside)
-        return f"within the entry's tolerance (abs {tol[0]:g}, rel {tol[1]:g}; {n} summary cells)"
+        return f"within the sampled side's tolerance (abs {tol[0]:g}, rel {tol[1]:g}; {n} summary cells)"
     return "unexplained"
 
 

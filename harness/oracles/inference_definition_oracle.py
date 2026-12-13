@@ -352,8 +352,24 @@ def lnam_profile(w, y, x, model, rho):
     return -0.5 * n * (np.log(2 * np.pi * var) + 1) + logdet, beta, np.sqrt(var)
 
 
+def lnam_score(w, y, x, model, rho):
+    """d/drho of lnam_profile: (r . W e) / var - tr((I - rho W)^-1 W), with r the residual of the
+    transformed model, e = y (lag) or y - x beta (error) and var = |r|^2 / n. By the envelope
+    theorem beta's own dependence on rho drops out (beta minimizes |r|), so
+    d var / d rho = -2 r . W e / n."""
+    n = len(y)
+    a = np.eye(n) - rho * w
+    ty = a @ y
+    tx = x if model == "lag" else a @ x
+    beta, *_ = np.linalg.lstsq(tx, ty, rcond=None)
+    r = ty - tx @ beta
+    var = float(r @ r) / n
+    e = y if model == "lag" else y - x @ beta
+    return float(r @ (w @ e)) / var - float(np.trace(np.linalg.solve(a, w)))
+
+
 def lnam(fx, e):
-    from scipy.optimize import minimize_scalar
+    from scipy.optimize import brentq, minimize_scalar
     n = fx.n
     w = weight_matrix(fx, bool(e.get("weighted", False)))
     y = np.array(num7(n), dtype=float)
@@ -369,9 +385,20 @@ def lnam(fx, e):
     k = int(np.argmax(vals))
     a = grid[k - 1] if k > 0 else lo
     b = grid[k + 1] if k + 1 < len(grid) else hi
-    res = minimize_scalar(lambda r: -lnam_profile(w, y, x, model, r)[0], bounds=(a, b),
-                          method="bounded", options={"xatol": 1e-12, "maxiter": 500})
-    rho = float(res.x)
+    # The maximum is the root of the score in the bracket around the best grid point. The
+    # likelihood is flat at its maximum, so minimizing it locates rho only to about the square root
+    # of its rounding (1e-7 relative, and two machines' BLAS gave two such answers); the score
+    # crosses zero with a nonzero slope, so its root is fixed to rounding. Where the score keeps
+    # one sign across the bracket (the maximum on the boundary of the interval, or a flat
+    # likelihood) the bounded minimizer is kept.
+    sa, sb = lnam_score(w, y, x, model, a), lnam_score(w, y, x, model, b)
+    if np.isfinite(sa) and np.isfinite(sb) and sa > 0 > sb:
+        rho = float(brentq(lambda r: lnam_score(w, y, x, model, r), a, b, xtol=1e-15, rtol=8.9e-16,
+                           maxiter=500))
+    else:
+        res = minimize_scalar(lambda r: -lnam_profile(w, y, x, model, r)[0], bounds=(a, b),
+                              method="bounded", options={"xatol": 1e-12, "maxiter": 500})
+        rho = float(res.x)
     ll, beta, sigma = lnam_profile(w, y, x, model, rho)
     return [tuple(float(b) for b in beta), (rho, sigma, ll)]
 

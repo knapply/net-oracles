@@ -40,9 +40,12 @@ def signed(v):
     top = np.abs(x).max()
     first = next((e for e in x if abs(e) > SIGN_TIE * top), 0.0)
     return -x if first > 0 else x
-# Fixtures on which NetworkX's normalized tracemin_pcg never converges (its
-# loop has no iteration cap), declared undefined in the manifest.
-NO_CONVERGENCE = {"gnp_dir_dense", "gnp_und_dense", "real_weights_dir", "weighted_dir"}
+# The Fiedler vector is solved with TraceMIN's direct (LU) inner solve to a residual of 1e-12.
+# The default tracemin_pcg stops at 1e-8, which leaves entries up to residual / eigengap from the
+# eigenvector, and its iterates follow the BLAS kernel, so two runner CPUs wrote vectors 3e-4 apart
+# (relative) from the same seed; its normalized iteration also never returned on four fixtures.
+# With the LU solve every fixture converges, within 1e-11 of the dense eigenvector.
+FIEDLER_METHOD, FIEDLER_TOL = "tracemin_lu", 1e-12
 
 
 def build(fx, weighted=True, edge_out=None):
@@ -114,12 +117,13 @@ def compute(fx, e):
         vals, vecs = np.linalg.eigh(L)
         if fx.n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
             return [-999.0]
-        x = np.asarray(nx.fiedler_vector(G, weight=w, normalized=norm, seed=SEED))
+        x = np.asarray(nx.fiedler_vector(G, weight=w, normalized=norm, tol=FIEDLER_TOL,
+                                         method=FIEDLER_METHOD, seed=SEED))
         # The vector is defined up to sign. NetworkX makes its first entry
         # negative, which leaves the sign to rounding when that entry is
         # zero; the candidate's rule (first entry above 1e-9 of the largest
         # negative) is applied to the exact eigenvector, and NetworkX's
-        # vector (accurate to about 2e-6) takes the sign that agrees with it.
+        # vector (accurate to about 1e-11) takes the sign that agrees with it.
         if float(np.dot(x, signed(vecs[:, 1]))) < 0:
             x = -x
         return list(x)
@@ -139,8 +143,6 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     e = spec["params"]
-    if fx.name in NO_CONVERGENCE and e.get("output") == "vector" and e.get("normalized"):
-        return None
     if "multi_edges" in fx.tags and e["fn"] in ("gm_bethe_hessian", "gm_modularity"):
         return None  # not implemented for multigraphs (declared undefined)
     return compute(fx, e)

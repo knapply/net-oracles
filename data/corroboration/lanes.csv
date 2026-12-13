@@ -152,7 +152,7 @@ N11c,cycles,cyc_min_basis_weights,min_basis_weights,partial,19,18,definition;net
 N11c,flow,flow_max_flow_min_cost,max_flow_min_cost,partial,9,8,definition;networkx,documented: boost
 N11c,graph_matrices,gm_bethe_hessian,gm_bethe_hessian,partial,19,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_matrices,gm_fiedler_vector,gm_fiedler,partial,28,27,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,graph_matrices,gm_fiedler_vector_normalized,gm_fiedler,partial,28,23,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,graph_matrices,gm_fiedler_vector_normalized,gm_fiedler,partial,28,27,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_matrices,gm_modularity,gm_modularity,partial,28,26,definition;networkx,documented: graphtool igraph pyigraph
 N11c,graph_theory,gt_diversity,,partial,19,18,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_match_half_bound,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
