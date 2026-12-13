@@ -9,6 +9,7 @@ its definition, by enumeration or exact arithmetic on small fixtures
 from __future__ import annotations
 
 import heapq
+import math
 import sys
 from fractions import Fraction
 from itertools import combinations
@@ -164,6 +165,16 @@ ENUMERATING = {"gb_aperiodic", "gb_antichain_width", "gb_maxflow", "gb_mcb_weigh
 ENUM_MAX_NODES = 12
 
 
+def rounded(q):
+    """The double nearest the exact rational q, as IEEE 754 rounds it: +-inf when
+    q is beyond the largest double (Python's float() raises there instead; the
+    number of spanning trees of a dense 396-node graph is about 2 x 10^1004)."""
+    try:
+        return float(q)
+    except OverflowError:
+        return math.inf if q > 0 else -math.inf
+
+
 def compute(spec, fx):
     fn = spec["params"]["fn"]
     n = fx.n
@@ -242,7 +253,7 @@ def compute(spec, fx):
                 f = A[r][i] / A[i][i]
                 for c in range(i, m):
                     A[r][c] -= f * A[i][c]
-        return [float(det)]
+        return [rounded(det)]
     if fn == "gb_mst_weight":
         best = {}
         for a, b, x in zip(fx.src, fx.tgt, w):

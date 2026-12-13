@@ -270,3 +270,12 @@ class = "oracle_bug"
 group = "O10"
 when = ["symmetric_nodes"]
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place (a 60-node cycle: 2, 1.989, 1.989 in 38 of 40 calls, 2, 1.989, 1.956 in 2)"
+
+# Triaged from fuzz run 49090371460 (seed 20261213000; fuzz.md).
+[[key]]
+entry = "eig_laplacian_weighted"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+when = ["zero_weights"]
+what = "NetworKit's Laplacian eigensolver gives different results from call to call when the smallest eigenvalue 0 is repeated because edges of weight 0 cut the weighted network into pieces: on a 106-node cycle with 24 edges of weight 0 the three smallest come out as 0, 0, 0 (right) in 21 of 30 calls and 0, 0, 0.0558 in 9"

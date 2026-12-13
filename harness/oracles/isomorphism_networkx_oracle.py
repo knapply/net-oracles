@@ -108,11 +108,15 @@ def compute(fx, e):
         count = sum(1 for _ in itertools.islice(it, CAP))
         return [(count, 1 if count else 0)]
     if fn == "could_be_iso":
+        if fx.n == 0 and e["against"] == "perturbed":
+            return None  # perturbed(fixture) adds the arc (0, n - 1): no such nodes
         g = build(fx.n, list(zip(fx.src, fx.tgt)), fx.directed)
         other = rev(fx) if e["against"] == "rev" else perturbed(fx)
         h = build(*other, fx.directed)
         return [int(nx.could_be_isomorphic(g, h, properties=e["properties"]))]
     if fn == "tree_iso":
+        if fx.n == 0:
+            return None  # the trees are spanning trees from node 0: no such node
         t1, t3 = tree(fx, False), tree(fx, True)
         k = len(t1)
         t2 = nx.relabel_nodes(t1, {v: k - 1 - v for v in t1})

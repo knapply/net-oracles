@@ -67,6 +67,11 @@ kpp_distance_fragmentation_single_weighted:
   oracles:
     definition:
       call: "eq. 9 with weights as path lengths (Floyd-Warshall in exact arithmetic)"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        Weights are path lengths: a negative length leaves shortest paths
+        undefined, and a length of 0 puts two nodes at distance 0, whose
+        reciprocal is not finite.
     keyplayer:
       call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
       differs_on: [real_weights_und, uniform_weights]
@@ -120,6 +125,11 @@ kpp_distance_reach_single_weighted:
   oracles:
     definition:
       call: "eq. 14 with weights as path lengths"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        Weights are path lengths: a negative length leaves shortest paths
+        undefined, and a length of 0 puts two nodes at distance 0, whose
+        reciprocal is not finite.
     keyplayer:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
       differs_on: [real_weights_dir, real_weights_und, uniform_weights]
@@ -287,6 +297,8 @@ group_closeness_weighted:
   oracles:
     definition:
       call: "as group_closeness with weights as path lengths"
+      undefined_when: [negative_weights]
+      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
     networkx:
       call: "nx.group_closeness_centrality(G (reversed if directed), C, weight = 'weight')"
     networkit:
@@ -330,6 +342,11 @@ group_betweenness_weighted:
   oracles:
     definition:
       call: "as group_betweenness_raw with weights as path lengths, in exact arithmetic"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        Weights are path lengths: a negative length leaves shortest paths
+        undefined, and with a length of 0 a shortest path can be lengthened by
+        a cycle of length 0, so shortest paths cannot be counted.
     networkx:
       call: "nx.group_betweenness_centrality(G, C, normalized = False, weight = 'weight')"
       differs_when: [multi_edges, fractional_weights]

@@ -1,0 +1,7 @@
+{
+ "class": "oracle_bug",
+ "entry": "eig_laplacian_weighted",
+ "group": "O10",
+ "tool": "networkit",
+ "unstable": "24 edges of weight 0 cut this 106-node cycle into 24 pieces, so the weighted Laplacian has the eigenvalue 0 24 times, and NetworKit's eigensolver gives different results from call to call on the same graph: run locally 30 times (NetworKit 11.3) it returned 0 as the third smallest 21 times and 0.0558 9 times, so the tools may or may not differ from run to run"
+}
