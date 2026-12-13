@@ -417,12 +417,14 @@ fast_greedy:
       call: "every connected pair of groups scored in exact arithmetic, the candidate's tie rule"
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(multigraph)"
-      undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und]
+      undefined_on: [gnp_und_sparse, real_small_activsg200, real_weights_und, twomode_weighted,
+                     weighted_und]
       undefined_reason: >-
-        NetworkX breaks ties between equally good mergers by the order of its
-        floating-point heap, the candidate by node order; on these fixtures the
-        oracle verified in exact arithmetic that every merger NetworkX made
-        was a best merger, so the two partitions differ only by tie-breaking
+        NetworkX breaks ties between equally good mergers by the order of its floating-point heap,
+        the candidate by node order; on these fixtures the oracle verified in exact arithmetic that
+        every merger NetworkX made was a best merger, so the two partitions differ only by
+        tie-breaking. On activsg200 every merger NetworkX made was a best merger (replayed in exact
+        arithmetic), and its tie-break ends at another modularity than the candidate's rule.
 
     igraph:
       call: "modularity of igraph::cluster_fast_greedy(simplify(g, edge.attr.comb = 'sum'), weights = multiplicity)"
@@ -505,10 +507,11 @@ fast_greedy_resolution:
       call: "greedy merges in exact arithmetic with resolution 1/2"
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(G, resolution = 0.5)"
-      undefined_on: [gnp_und_sparse, real_weights_und]
+      undefined_on: [gnp_und_sparse, real_small_activsg200, real_weights_und]
       undefined_reason: >-
-        tie-breaking between equally good mergers, verified in exact
-        arithmetic as for fast_greedy
+        tie-breaking between equally good mergers, verified in exact arithmetic as for fast_greedy.
+        On activsg200 every merger NetworkX made was a best merger (replayed in exact arithmetic),
+        and its tie-break ends at another modularity than the candidate's rule.
 
 
 core_periphery:

@@ -489,6 +489,10 @@ katz_weighted:
         the oracle computes numbers from them.
     rustworkx:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        On bea_use71 and senate_month rustworkx refuses negative weights ('Negative weights not
+        supported').
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate]

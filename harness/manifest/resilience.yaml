@@ -88,6 +88,11 @@ kpp_distance_fragmentation_single_weighted:
         without edges, where Borgatti's fragmentation is defined.
     pyigraph:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        On bea_use71 and state_migration: zero weights read as strengths are lengths 1/0, where the
+        script divides by zero; on senate_month igraph refuses negative lengths ('Negative edge
+        weight (-1) found in undirected graph').
 
 kpp_distance_reach_single:
   params: {fn: kpp_single, measure: distance_reach}
@@ -146,6 +151,11 @@ kpp_distance_reach_single_weighted:
         where Borgatti's measures are defined.
     pyigraph:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        On bea_use71 and state_migration: zero weights read as strengths are lengths 1/0, where the
+        script divides by zero; on senate_month igraph refuses negative lengths ('Negative edge
+        weight (-1) found in undirected graph').
 
 kpp_m_reach_single:
   params: {fn: kpp_single, measure: m_reach, m: 2}
@@ -266,12 +276,14 @@ group_degree:
       undefined_reason: The group is the only node, so there are no non-members (division by zero).
     networkit:
       call: "nk.centrality.GroupDegree(G, k = 3, countGroupNodes = False).scoreOfGroup(S) / (n - |S|)"
-      undefined_on: [multi_loops_dir, multi_loops_und, single_node]
+      undefined_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
+                     real_small_state_migration, single_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On
+        bea_use71 and state_migration, which have self-loops, NetworKit's GroupDegree refuses the
+        graph ('Group degree does not support graphs with self loops').
 
 group_degree_in:
   params: {fn: group, measure: degree, mode: in, normalized: true}
@@ -284,12 +296,13 @@ group_degree_in:
       call: "nx.group_in_degree_centrality(G, C)"
     networkit:
       call: "nk.centrality.GroupDegree(reversed G, k = 3, countGroupNodes = False).scoreOfGroup(S) / (n - |S|)"
-      undefined_on: [multi_loops_dir]
+      undefined_on: [multi_loops_dir, real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On
+        bea_use71 and state_migration, which have self-loops, NetworKit's GroupDegree refuses the
+        graph ('Group degree does not support graphs with self loops').
 
 group_degree_all:
   params: {fn: group, measure: degree, mode: all, normalized: true}

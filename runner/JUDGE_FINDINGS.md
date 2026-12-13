@@ -167,10 +167,21 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    39, 37, 3982 and 20. The scope holds 2455 rows of the nine networks and the entry
    gmx_non_backtracking_ones (also the one entry without a named reason it adds); nine rows are
    Infomap's codelength and 22 python-igraph's communities and Voronoi cells, one source so far.
-   harness/golden_missing.tsv (golden_audit.py missing) lists the same 1902 rows as the replay's
+   harness/golden_missing.tsv (golden_audit.py missing) lists the same 1847 rows as the replay's
    unanswerable list, so both fall together.
-5. Figures now: `prepare` lists 1902 rows (pin lowered from 3019, then 2077, then 1924): no_golden
-   1779, no_reference 123, value 0, shape 0. Every value and shape row is explained, fixture by
+5. Figures now: `prepare` lists 1847 rows (pin lowered from 3019, then 2077, 1924, 1902 and
+   1880): no_golden 1732, no_reference 115, value 0, shape 0. The undeclared refusals that main's
+   NETORACLES_UNDECLARED check fails on (verify 49058269820: networkit and graphblas) were found
+   all at once by asking each Python tool for every unanswerable cell through the adapter:
+   NetworKit's 22 (group degree on the networks with self-loops, the standard closeness on those
+   not strongly connected, the strength below) and 33 more, each declared with the tool's own
+   message (negative weights refused by python-igraph, rustworkx and scikit-network; zero weights
+   read as strengths, lengths 1/0; power iterations that do not converge on glottolog_chibchan
+   and go_slim; graphs that are not connected; NetworkX's greedy modularity tie-break on
+   activsg200). NetworKit's
+   directed strength called a method NetworKit 11 does not have (weightedInDegree): with
+   weightedDegreeIn it equals NetworkX's on weighted_dir, real_weights_dir and osm_village, so the
+   declaration that hid it is gone. Every value and shape row is explained, fixture by
    fixture, as a convention (a `differs_on` reason reproduced on the network by a rule stated in
    the manifest), a tool's defect (findings F100 and F105 to F112, each with a minimal case) or a value
    not uniquely defined (`undefined_on` or `undefined_when`, mostly negative weights: senate_month

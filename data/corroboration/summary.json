@@ -34,7 +34,7 @@
   "unchecked": 6105
  },
  "vectors": {
-  "value": 81509,
+  "value": 81512,
   "uncorroborated": 6646,
   "uncorroborated_by_oracle": {
    "definition": 3664,
@@ -17591,7 +17591,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "a6fc239f3b4f5149d8a82cf885afdff9aede62b97227be22439d8b5e091dc3a9",
+   "sha256": "37cae705364a9c110e316edf60e42be65a43faae8cc72db1fedc0f71fcec62ee",
    "lines": 44039
   }
  }

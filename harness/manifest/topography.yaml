@@ -61,6 +61,11 @@ betweenness_networkx_weighted:
         state_migration has 254 zero-weight edges).
     pyigraph:
       call: "g.simplify(combine_edges = 'min'); g.betweenness(directed, weights = 'weight'): parallel edges merged into the lightest, as NetworkX's shortest paths use it"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        igraph refuses weights that are not positive ('Edge weights must be positive for
+        betweenness'): bea_use71 and senate_month have negative weights and all three have zero
+        weights.
 
 density:
   params: {fn: density, loops: false}
@@ -270,12 +275,16 @@ closeness:
       differs_when: [disconnected]
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD) divided by n - 1 (NetworKit 11 returns the normalized value whatever the flag says)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
+                     two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       differs_on:
@@ -352,12 +361,16 @@ closeness_normalized:
       call: "python-igraph: g.closeness(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
+                     two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
       differs_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
@@ -367,10 +380,12 @@ closeness_normalized:
         (ranking/closeness.py); the candidate ignores unreachable nodes and leaves a node that
         reaches none undefined. The real networks listed were checked by re-running that reading
         over breadth-first distances: it gives the tool's values exactly (within 1e-12).
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa,
+                     real_small_go_slim, single_node, two_triangles_isolate]
       undefined_reason: >-
-        Closeness() requires a connected graph ('The graph is expected to be
-        connected') or rejects an empty matrix.
+        Closeness() requires a connected graph ('The graph is expected to be connected') or rejects
+        an empty matrix. scikit-network refuses a graph that is not connected ('The graph is
+        expected to be connected'): borders_africa and go_slim have several components.
     published:
       call: closeness as printed (Krackhardt 1990; Zachary karate; Florentine)
       only_on: [kite, karate, florentine]
@@ -416,12 +431,15 @@ closeness_in:
       call: "python-igraph: g.closeness(mode=\"in\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       differs_on:
@@ -463,12 +481,13 @@ closeness_all:
       call: "python-igraph: g.closeness(mode=\"all\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(undirected G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty]
+      undefined_on: [empty, real_small_borders_africa, real_small_go_slim]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
 
 closeness_wf:
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
@@ -659,11 +678,12 @@ closeness_weighted_strength:
         (igraph refuses them: 'Weight vector must be positive').
     pyigraph:
       call: "python-igraph: g.closeness( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]], normalized=True)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive').
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the
+        betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses
+        them: 'Weight vector must be positive'). On state_migration: zero weights read as strengths
+        are lengths 1/0, where the script divides by zero.
 harmonic:
   params: {fn: harmonic, mode: out, normalized: false}
   applies_to: any
@@ -911,22 +931,24 @@ eigenvector_networkx:
         eigenvector).
     rustworkx:
       call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
-      undefined_on: [pair]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted
-        power iteration x <- x + A^T x (rustworkx-core centrality.rs) converges
-        only like 1/k; at tol = 1e-14 it raises FailedToConverge after
-        max_iter = 100000 steps.
+        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted power iteration x <-
+        x + A^T x (rustworkx-core centrality.rs) converges only like 1/k; at tol = 1e-14 it raises
+        FailedToConverge after max_iter = 100000 steps. On glottolog_chibchan and go_slim
+        rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
-      undefined_on: [pair]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        On the single arc A is nilpotent and the power iteration converges only
-        like 1/k; PowerIterationFailedConvergence at tol 1e-14.
+        On the single arc A is nilpotent and the power iteration converges only like 1/k;
+        PowerIterationFailedConvergence at tol 1e-14. On glottolog_chibchan and go_slim
+        graphblas-algorithms' power iteration does not converge within 100000 iterations
+        (PowerIterationFailedConvergence).
 
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
@@ -983,6 +1005,10 @@ eigenvector_weighted_networkx:
         between runs by up to 1e-5 and no single reference value exists.
     rustworkx:
       call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        On bea_use71 and senate_month rustworkx refuses negative weights ('Negative weights not
+        supported').
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]

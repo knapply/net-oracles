@@ -311,6 +311,10 @@ modularity_weighted:
         formula.
     pyigraph:
       call: "python-igraph: [g.modularity(blocks, weights=w, resolution=1.0, directed=True)],"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        On bea_use71 and senate_month igraph refuses negative weights ('Negative weight in weight
+        vector').
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
       undefined_on: [real_weights_dir, weighted_dir]
@@ -325,6 +329,10 @@ modularity_weighted:
       reason: >-
         An undirected self-loop counts once on the diagonal and in the degree
         in scikit-network, twice in the candidate (see modularity).
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        On senate_month scikit-network refuses negative weights ('Node weights must be non-negative
+        with positive sum').
     graspologic:
       call: "graspologic.partition.modularity(G summed weights, blocks3, weight_attribute = 'weight')"
       differs_when: [loops]

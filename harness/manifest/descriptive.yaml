@@ -574,6 +574,10 @@ distances_weighted:
       call: "igraph::distances(g, mode = 'out', weights = E(g)$weight)"
     pyigraph:
       call: "python-igraph: flat(g.distances(mode=\"out\", weights=w))"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        On senate_month: igraph refuses negative lengths ('Negative edge weight (-1) found in
+        undirected graph').
     networkit:
       call: "nk.distance.APSP(G_weighted).getDistances()"
       undefined_on: [real_small_senate_month]
@@ -624,6 +628,10 @@ distances_weighted_strength:
       call: "igraph::distances(g, mode = 'out', weights = 1 / E(g)$weight)"
     pyigraph:
       call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        On bea_use71, senate_month and state_migration: zero weights read as strengths are lengths
+        1/0, where the script divides by zero.
 mean_distance:
   params: {fn: mean_distance, mode: out, unconnected: true}
   applies_to: any
@@ -704,11 +712,12 @@ mean_distance_weighted:
         vector must be non-negative, got -1').
     pyigraph:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
-        senate_month: every negative edge of an undirected network is a negative cycle, so
-        shortest distances are not defined (as for the definition); igraph refuses ('Weight
-        vector must be non-negative, got -1').
+        senate_month: every negative edge of an undirected network is a negative cycle, so shortest
+        distances are not defined (as for the definition); igraph refuses ('Weight vector must be
+        non-negative, got -1'). On bea_use71: igraph refuses negative lengths ('Weight vector must
+        be non-negative, got -156').
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
       differs_on: [real_small_state_migration]
@@ -871,11 +880,12 @@ diameter_weighted:
         vector must be non-negative, got -1').
     pyigraph:
       call: "python-igraph: [g.diameter(directed=True, unconn=True, weights=w)]"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
-        senate_month: every negative edge of an undirected network is a negative cycle, so
-        shortest distances are not defined (as for the definition); igraph refuses ('Weight
-        vector must be non-negative, got -1').
+        senate_month: every negative edge of an undirected network is a negative cycle, so shortest
+        distances are not defined (as for the definition); igraph refuses ('Weight vector must be
+        non-negative, got -1'). On bea_use71: igraph refuses negative lengths ('Weight vector must
+        be non-negative, got -156').
     networkit:
       call: "nk.distance.Diameter(G_weighted simple (shortest parallel edge), algo = DiameterAlgo.EXACT)"
       undefined_on: [les_miserables, real_small_senate_month, real_weights_dir, real_weights_und,

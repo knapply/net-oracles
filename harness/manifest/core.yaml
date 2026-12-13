@@ -172,13 +172,7 @@ strength_all:
         ties (the candidate 0), which includes a node whose only ties have
         weight 0 (tnet drops zero-weight ties, so the node has none left).
     networkit:
-      call: "G.weightedDegree(v, countSelfLoopsTwice = True)"
-      undefined_on: [real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      call: "G.weightedDegree(v, countSelfLoopsTwice = True); directed: G.weightedDegree(v) + G.weightedDegreeIn(v)"
 
 betweenness:
   params: {fn: betweenness, weighted: false, normalized: false}
@@ -480,11 +474,12 @@ betweenness_weighted_strength:
         (igraph refuses them: 'Weight vector must be positive').
     pyigraph:
       call: "python-igraph: g.betweenness( directed=d, weights=[1 / x for x in g.es[\"weight\"]])"
-      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive').
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the
+        betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses
+        them: 'Weight vector must be positive'). On state_migration: zero weights read as strengths
+        are lengths 1/0, where the script divides by zero.
     tnet:
       call: "tnet::betweenness_w(net, directed, alpha = 1)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
