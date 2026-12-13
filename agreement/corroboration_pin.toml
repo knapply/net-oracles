@@ -3,7 +3,7 @@
 # case names why no second source exists anywhere (agreement/no_second_source.toml):
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
 # must be zero at the lock.
-uncorroborated_entries = 39
+uncorroborated_entries = 27
 no_reference_entries = 37
-uncorroborated_rows = 3994
-unexplained_entries = 20
+uncorroborated_rows = 3905
+unexplained_entries = 4
