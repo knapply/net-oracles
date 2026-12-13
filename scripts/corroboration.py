@@ -51,6 +51,14 @@ no-reference entries: `check` fails when any is above the pin, and also when
 it is below (lower the pin in the same change, so the pin is always the
 count).
 
+Named reasons. An entry that has no second source by design names why in
+agreement/no_second_source.toml ([[entry]] with `entry`, `kind` and `reason`;
+REASON_KINDS below). A reason on an entry that is corroborated or partial
+fails (it gained a source: remove the reason), and a `bound` whose sides are
+not all compared as bounds fails. `unexplained_entries`, the uncorroborated
+and no-reference entries without a reason, is pinned with the other counts:
+the lock needs it at zero.
+
 Lanes. Every entry that is not corroborated is listed in
 data/corroboration/lanes.csv with its second-source lane (N11a to N11d, by
 area, LANES below) and a suggested second source: the tools data/capabilities.csv
@@ -103,6 +111,7 @@ DATA = ROOT / "data"
 OUT = DATA / "corroboration"
 LINEAGE = ROOT / "agreement" / "lineage.toml"
 PIN = ROOT / "agreement" / "corroboration_pin.toml"
+REASONS = ROOT / "agreement" / "no_second_source.toml"
 LANES_MD = ROOT / "answers" / "lanes.md"
 ANSWERS = ROOT / "answers" / "families"
 DEFINITION = "definition"
@@ -548,7 +557,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
                        else "partial" if d["corroborated_rows"] else "uncorroborated")
 
     lanes = lane_rows(ent, manifest, lin, area)
-    return {"table": table, "entries": ent, "lanes": lanes, "families": fams, "plants": plants,
+    return {"table": table, "entries": ent, "lanes": lanes, "families": fams, "plants": plants, "manifest": manifest,
             "problems": problems, "checks": checks, "vec_count": vec_count, "vec_lone": vec_lone}
 
 
@@ -630,10 +639,80 @@ def load_pin(path: Path = PIN) -> dict:
     return tomllib.loads(path.read_text()) if path.exists() else {}
 
 
-def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str]]:
+# Named reasons (agreement/no_second_source.toml): an entry that is uncorroborated or no-reference
+# by design says why, in one of these kinds. The lock needs `unexplained_entries` at zero.
+REASON_KINDS = {
+    "contract": "the value is a check of the candidate's own output (each property a correct output has, "
+                "one by construction); no other tool's output is what is checked, so no tool can give it",
+    "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own "
+               "caps; other tools' domains and caps differ, so there is no common answer to corroborate",
+    "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is "
+             "not an answer of its own, so there is no value to corroborate",
+    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every "
+                 "fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
+    "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
+                 "every fixture and the definition has no value of its own; the candidate's output is checked "
+                 "by its property entries instead",
+}
+# Kinds that only an entry without any value-checked row can carry.
+NO_ROW_KINDS = {"undefined", "heuristic"}
+MIN_REASON_WORDS = 12
+
+
+def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
+    """{entry: {"kind", "reason"}} and the problems of the file's shape."""
+    if not path.exists():
+        return {}, []
+    problems = []
+    out = {}
+    for i, r in enumerate(tomllib.loads(path.read_text()).get("entry", [])):
+        name = r.get("entry")
+        where = f"{path.name}: [[entry]] {i + 1} ({name or 'no entry'})"
+        if set(r) - {"entry", "kind", "reason"}:
+            problems.append(f"{where}: unknown keys {sorted(set(r) - {'entry', 'kind', 'reason'})}")
+        if not name:
+            problems.append(f"{where}: no entry")
+            continue
+        if name in out:
+            problems.append(f"{where}: the entry is named twice")
+        if r.get("kind") not in REASON_KINDS:
+            problems.append(f"{where}: kind {r.get('kind')!r} is not one of {sorted(REASON_KINDS)}")
+        if len(str(r.get("reason", "")).split()) < MIN_REASON_WORDS:
+            problems.append(f"{where}: the reason must say why in at least {MIN_REASON_WORDS} words")
+        out[name] = {"kind": r.get("kind"), "reason": " ".join(str(r.get("reason", "")).split())}
+    return out, problems
+
+
+def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
+    """A reason must name an entry of the manifest that has no second source now, and a `bound`
+    must be one: a reason left on an entry that gained a source, or that hides a value, fails."""
+    problems = []
+    for e, r in sorted(reasons.items()):
+        if e not in ent:
+            problems.append(f"no_second_source.toml: {e} is not a manifest entry")
+            continue
+        if ent[e]["status"] not in ("uncorroborated", "no-reference"):
+            problems.append(f"no_second_source.toml: {e} is {ent[e]['status']}: remove its reason")
+        if r["kind"] in NO_ROW_KINDS and ent[e]["rows"]:
+            problems.append(f"no_second_source.toml: {e} is named {r['kind']} but has {ent[e]['rows']} "
+                            f"value-checked rows")
+        if r["kind"] == "bound":
+            spec = manifest[e]
+            modes = {(o or {}).get("compare", spec.get("compare", "values")) for o in (spec.get("oracles") or {}).values()}
+            if not modes <= {"le", "ge"}:
+                problems.append(f"no_second_source.toml: {e} is named a bound but a side is compared by "
+                                f"{sorted(modes - {'le', 'ge'})}")
+    return problems
+
+
+def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tuple[dict, dict, dict, list[str]]:
     ent = res["entries"]
     table = res["table"]
     problems = list(res["problems"])
+    reasons, rp = load_reasons(reasons_path)
+    problems += rp + reason_problems(ent, res.get("manifest", {}), reasons)
+    unexplained = sorted(e for e, d in ent.items()
+                         if d["status"] in ("uncorroborated", "no-reference") and e not in reasons)
     est = collections.Counter(d["status"] for d in ent.values())
     rst = collections.Counter(t["status"] for t in table)
     by_area = collections.defaultdict(collections.Counter)
@@ -641,14 +720,16 @@ def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str
         by_area[d["area"]][d["status"]] += 1
     lane_count = collections.Counter(r["lane"] for r in res["lanes"])
     counts = {"uncorroborated_entries": est["uncorroborated"], "no_reference_entries": est["no-reference"],
-              "uncorroborated_rows": rst["single"] + rst["split"]}
+              "uncorroborated_rows": rst["single"] + rst["split"], "unexplained_entries": len(unexplained)}
     pin = load_pin(pin_path)
     for k, v in counts.items():
         if k not in pin:
             problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")
         elif v > pin[k]:
-            problems.append(f"{k} rose to {v}, above the pin {pin[k]}: a value lost its second source "
-                            f"(data/corroboration/entries.csv says which)")
+            why = ("an entry without a second source names no reason (agreement/no_second_source.toml; "
+                   "summary.json no_second_source.unexplained says which)" if k == "unexplained_entries" else
+                   "a value lost its second source (data/corroboration/entries.csv says which)")
+            problems.append(f"{k} rose to {v}, above the pin {pin[k]}: {why}")
         elif v < pin[k]:
             problems.append(f"{k} fell to {v}, below the pin {pin[k]}: lower agreement/corroboration_pin.toml "
                             f"to {v} in this change")
@@ -661,8 +742,9 @@ def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str
     rows_cols = ["fixture", "entry", "area", "status", "sources", "agreeing", "lineages", "agreeing_lineages"]
     tables = {"rows.csv": csv_text(rows_cols, table)}
     ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", "single_rows", "split_rows",
-             "lineages", "agreeing_lineages", "answers"]
+             "lineages", "agreeing_lineages", "answers", "no_second_source"]
     erows = [dict(d, lane=lane_of(d["area"]), lineages=";".join(sorted(d["lineages"])) or "-",
+                  no_second_source=reasons[_e]["kind"] if _e in reasons else "-",
                   agreeing_lineages=";".join(sorted(d["agreeing"])) or "-",
                   answers=";".join(sorted(d["answers"])) or "-") for _e, d in sorted(ent.items())]
     lcols = ["lane", "area", "entry", "measure", "status", "rows", "corroborated_rows", "lineages",
@@ -678,6 +760,8 @@ def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str
                     "uncorroborated_by_oracle": dict(sorted(res["vec_lone"].items(), key=lambda kv: (-kv[1], kv[0])))},
         "areas": {a: dict(sorted(c.items())) for a, c in sorted(by_area.items())},
         "lanes": dict(sorted(lane_count.items())),
+        "no_second_source": {"kinds": REASON_KINDS, "named": {e: reasons[e] for e in sorted(reasons)},
+                             "unexplained": unexplained},
         "families": [{"id": f["id"], "measure": f["measure"], "cases": len(f["cases"]), "path": f["path"],
                       "graphs": sorted({c["graph"] for c in f["cases"]}), "verified_by": f["verified_by"],
                       "signed_by": f.get("signed_by", [])} for f in res["families"]],
@@ -687,13 +771,13 @@ def outputs(res: dict, pin_path: Path = PIN) -> tuple[dict, dict, dict, list[str
                    for n, t in tables.items()},
     }
     files = {OUT / "summary.json": json.dumps(summary, indent=1) + "\n",
-             LANES_MD: lanes_md(res["lanes"], summary),
+             LANES_MD: lanes_md(res["lanes"], summary, reasons),
              OUT / "entries.csv": csv_text(ecols, erows),
              OUT / "lanes.csv": csv_text(lcols, res["lanes"])}
     return files, tables, summary, problems
 
 
-def lanes_md(lanes: list[dict], summary: dict) -> str:
+def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> str:
     """answers/lanes.md: the entries without a second source, by lane, for the workers who add one."""
     c = summary["counts"]
     out = ["# Second sources by lane", "",
@@ -720,10 +804,19 @@ def lanes_md(lanes: list[dict], summary: dict) -> str:
         out += [f"## {lane}", "", "Areas: " + ", ".join(areas) + ".", "",
                 "| entry | area | status | rows | sources now | suggested second source |", "|---|---|---|---|---|---|"]
         for r in by[lane]:
-            if r["status"] == "partial":
+            if r["status"] == "partial" or r["entry"] in (reasons or {}):
                 continue
             sug = r["suggested_second_source"].replace("|", "/")
             out.append(f"| `{r['entry']}` | {r['area']} | {r['status']} | {r['rows']} | {r['lineages']} | {sug} |")
+        out.append("")
+    if reasons:
+        out += ["## No second source by design", "",
+                f"{len(reasons)} entries name why no second source can exist (agreement/no_second_source.toml); "
+                f"{c['unexplained_entries']} uncorroborated or no-reference entries name none yet. Kinds:", ""]
+        out += [f"- `{k}`: {v}." for k, v in sorted(REASON_KINDS.items())]
+        out += ["", "| entry | kind | reason |", "|---|---|---|"]
+        for e, r in sorted(reasons.items()):
+            out.append(f"| `{e}` | {r['kind']} | {r['reason'].replace('|', '/')} |")
         out.append("")
     return "\n".join(out)
 
@@ -735,7 +828,8 @@ def report(summary: dict) -> str:
              f"value vectors: {v['value']}, with no agreeing independent source: {v['uncorroborated']} "
              f"({', '.join(f'{k} {n}' for k, n in list(v['uncorroborated_by_oracle'].items())[:6])})",
              f"uncorroborated entries {c['uncorroborated_entries']}, no-reference entries "
-             f"{c['no_reference_entries']}, uncorroborated rows {c['uncorroborated_rows']}",
+             f"{c['no_reference_entries']}, uncorroborated rows {c['uncorroborated_rows']}, "
+             f"without a named reason {c['unexplained_entries']}",
              f"lanes: {summary['lanes']}",
              f"plants: {sum(p['ok'] for p in summary['plants'])} of {len(summary['plants'])} at their outcome"]
     return "\n".join(lines)
@@ -747,9 +841,10 @@ def main(argv=None) -> int:
     ap.add_argument("--tables", type=Path, help="write the full row table here")
     ap.add_argument("--answers", type=Path, default=ANSWERS, help="the families' directory (a planted copy, in CI)")
     ap.add_argument("--pin", type=Path, default=PIN, help="the pin (a planted copy, in CI)")
+    ap.add_argument("--reasons", type=Path, default=REASONS, help="the named reasons (a planted copy, in CI)")
     a = ap.parse_args(argv)
     res = build(adir=a.answers)
-    files, tables, summary, problems = outputs(res, a.pin)
+    files, tables, summary, problems = outputs(res, a.pin, a.reasons)
     print(report(summary))
     if a.tables:
         a.tables.mkdir(parents=True, exist_ok=True)

@@ -241,6 +241,22 @@ cx_load_weighted:
   oracles:
     networkx:
       call: "nx.load_centrality(G, normalized = False, weight = 'weight')"
+    definition/cx_load_weighted_definition:
+      call: "as cx_load with weighted lengths, every predecessor receiving its share: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
+      only_on: [real_weights_dir, real_weights_und, uniform_weights]
+      undefined_reason: >-
+        NetworkX's tie rule (networkx_ties) departs from the definition only
+        where it fires: pushing load back from a node v, NetworkX's
+        _node_betweenness (BSD source) stops at the source s in v's
+        predecessor list, so the predecessors listed after s get no share,
+        which happens when s is one of two or more tied predecessors of v
+        (the direct arc s-v as long as a path through another node). On
+        real_weights_dir, real_weights_und and uniform_weights it never
+        fires (no ties in the first two; equal weights in the third, where a
+        neighbour of s has the direct arc as its only shortest path), so the
+        values are the definition's; it fires for 50, 2, 10 and 44 (source,
+        node) pairs of les_miserables, twomode_weighted, weighted_dir and
+        weighted_und.
 
 cx_edge_load:
   params: {fn: cx_edge_load}
