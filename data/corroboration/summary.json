@@ -4,32 +4,32 @@
  "counts": {
   "uncorroborated_entries": 39,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3994,
+  "uncorroborated_rows": 4004,
   "unexplained_entries": 20
  },
  "pin": {
   "uncorroborated_entries": 39,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3994,
+  "uncorroborated_rows": 4004,
   "unexplained_entries": 20
  },
  "entries": {
-  "corroborated": 1060,
+  "corroborated": 1058,
   "no-reference": 37,
-  "partial": 360,
+  "partial": 362,
   "uncorroborated": 39
  },
  "rows": {
-  "corroborated": 24790,
-  "single": 3613,
+  "corroborated": 24780,
+  "single": 3623,
   "split": 381,
   "unchecked": 4278
  },
  "vectors": {
-  "value": 63209,
-  "uncorroborated": 4104,
+  "value": 63199,
+  "uncorroborated": 4114,
   "uncorroborated_by_oracle": {
-   "definition": 2702,
+   "definition": 2712,
    "networkx": 1229,
    "ergm": 56,
    "igraph": 45,
@@ -181,8 +181,8 @@
    "uncorroborated": 1
   },
   "inference": {
-   "corroborated": 7,
-   "partial": 10
+   "corroborated": 5,
+   "partial": 12
   },
   "io_formats": {
    "corroborated": 25,
@@ -338,7 +338,7 @@
   "N11a": 38,
   "N11b": 98,
   "N11c": 72,
-  "N11d": 228
+  "N11d": 230
  },
  "no_second_source": {
   "kinds": {
@@ -17561,7 +17561,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "18a1cab74faa30740d68f0346ef4f96a85ebf52d31440d49d88abd1bb589a161",
+   "sha256": "291386990dba260879d0b0cd4591599098ef92ea07673dd677e30e40bab0221a",
    "lines": 33062
   }
  }

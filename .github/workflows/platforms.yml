@@ -146,7 +146,16 @@ jobs:
           echo "GROUPS=$groups" >> "$GITHUB_ENV"
           mkdir -p out
           echo "$os $SET: $groups"
-
+          # the machine (arm64 or x86-64, the CPU): compiled numerics, seeded streams and the BLAS
+          # kernel can follow it, so the reasons of harness/platforms/reasons.tsv can be checked
+          {
+            python -c 'import platform; print("machine", platform.machine(), platform.platform())'
+            case "$RUNNER_OS" in
+              Linux) lscpu | grep -E '^Model name' || true ;;
+              macOS) echo "cpu $(sysctl -n machdep.cpu.brand_string 2>/dev/null)" ;;
+              Windows) echo "cpu $PROCESSOR_IDENTIFIER" ;;
+            esac
+          } | tee out/host.txt
       # Every set runs the comparison in the main interpreter: PyYAML (the manifest tolerances) first.
       - name: Install (main interpreter)
         run: |

@@ -338,6 +338,8 @@ N11d,groups,leading_eigen,leading_eigen,partial,17,15,definition;igraph,document
 N11d,groups,leading_eigen_membership,leading_eigen,partial,17,14,definition;igraph,documented: ucinet
 N11d,groups,leading_eigen_weighted,leading_eigen,partial,5,4,definition;igraph,documented: ucinet
 N11d,implicit,implicit_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,inference,lr_qap_p,lr_qap,partial,23,21,definition;sna,run: stats (already an oracle of this measure on other entries); documented: ucinet
+N11d,inference,lr_qap_y_p,lr_qap,partial,23,15,definition;sna,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,inference,network_autocorrelation_correlation,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_covariance,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_geary,network_autocorrelation,partial,28,19,definition;sna,documented: ucinet

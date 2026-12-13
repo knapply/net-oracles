@@ -866,9 +866,9 @@ lp_wic_non_edges_delta_05,linkpred,N11d,corroborated,28,28,0,0,definition;networ
 lr_qap,inference,N11d,corroborated,23,23,0,0,definition;sna,definition;sna,-,-
 lr_qap_exact,inference,N11d,corroborated,3,3,0,0,definition;r-stats,definition;r-stats,-,-
 lr_qap_null,inference,N11d,corroborated,23,23,0,0,definition;r-stats,definition;r-stats,-,-
-lr_qap_p,inference,N11d,corroborated,23,23,0,0,definition;sna,definition;sna,-,-
+lr_qap_p,inference,N11d,partial,23,21,2,0,definition;sna,definition;sna,-,-
 lr_qap_y_exact,inference,N11d,corroborated,3,3,0,0,definition;r-stats,definition;r-stats,-,-
-lr_qap_y_p,inference,N11d,corroborated,23,23,0,0,definition;sna,definition;sna,-,-
+lr_qap_y_p,inference,N11d,partial,23,15,8,0,definition;sna,definition;sna,-,-
 map_equation,communities,N11b,partial,28,26,0,2,answers:map_equation_partitions;definition;infomap,answers:map_equation_partitions;definition;infomap,map_equation_partitions,-
 map_equation_weighted,communities,N11b,corroborated,7,7,0,0,definition;infomap,definition;infomap,-,-
 matching_check_candidate,matching,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
