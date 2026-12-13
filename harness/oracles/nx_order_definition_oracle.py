@@ -368,6 +368,8 @@ def cell(variant, v, fx):
     elif e["fn"] == "nxo_flow_hierarchy":
         vals = flow_hierarchy(fx, bool(e.get("weighted")))
     elif e["fn"] == "nxo_directed_clustering":
+        if e.get("weighted") and any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b):
+            return None  # a negative product of three weights has no real geometric mean
         vals = directed_clustering(fx, bool(e.get("weighted")))
     elif e["fn"] == "nxo_successor_transitivity":
         vals = successor_transitivity(fx)
