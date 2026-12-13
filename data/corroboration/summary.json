@@ -2,35 +2,39 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 39,
+  "uncorroborated_entries": 23,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3994,
-  "unexplained_entries": 20
+  "uncorroborated_rows": 3452,
+  "unexplained_entries": 20,
+  "constant_entries": 53
  },
  "pin": {
-  "uncorroborated_entries": 39,
+  "uncorroborated_entries": 23,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3994,
-  "unexplained_entries": 20
+  "uncorroborated_rows": 3452,
+  "unexplained_entries": 20,
+  "constant_entries": 53
  },
  "entries": {
-  "corroborated": 1060,
+  "constant": 53,
+  "corroborated": 1033,
   "no-reference": 37,
-  "partial": 360,
-  "uncorroborated": 39
+  "partial": 350,
+  "uncorroborated": 23
  },
  "rows": {
-  "corroborated": 24790,
-  "single": 3613,
+  "constant": 1115,
+  "corroborated": 24217,
+  "single": 3071,
   "split": 381,
   "unchecked": 4278
  },
  "vectors": {
-  "value": 63209,
-  "uncorroborated": 4104,
+  "value": 61253,
+  "uncorroborated": 3497,
   "uncorroborated_by_oracle": {
-   "definition": 2702,
-   "networkx": 1229,
+   "definition": 2160,
+   "networkx": 1164,
    "ergm": 56,
    "igraph": 45,
    "pyigraph": 37,
@@ -42,14 +46,15 @@
  },
  "areas": {
   "approx_centrality": {
+   "constant": 1,
    "corroborated": 5,
    "no-reference": 2,
-   "partial": 2,
-   "uncorroborated": 1
+   "partial": 2
   },
   "approximation": {
+   "constant": 4,
    "no-reference": 2,
-   "partial": 16,
+   "partial": 12,
    "uncorroborated": 1
   },
   "assortativity": {
@@ -57,7 +62,8 @@
    "partial": 9
   },
   "automorphisms": {
-   "corroborated": 16
+   "constant": 3,
+   "corroborated": 13
   },
   "backbone": {
    "corroborated": 5,
@@ -72,9 +78,9 @@
    "partial": 3
   },
   "bmatching": {
+   "constant": 1,
    "corroborated": 3,
-   "no-reference": 2,
-   "partial": 1
+   "no-reference": 2
   },
   "centrality_extra": {
    "corroborated": 34,
@@ -86,7 +92,8 @@
    "partial": 2
   },
   "communities": {
-   "corroborated": 16,
+   "constant": 5,
+   "corroborated": 11,
    "no-reference": 5,
    "partial": 28,
    "uncorroborated": 2
@@ -119,8 +126,8 @@
    "corroborated": 3
   },
   "cycle_ratio": {
-   "corroborated": 6,
-   "partial": 2
+   "constant": 2,
+   "corroborated": 6
   },
   "cycles": {
    "corroborated": 8,
@@ -143,9 +150,9 @@
    "partial": 8
   },
   "epidemics": {
+   "constant": 1,
    "corroborated": 5,
-   "partial": 3,
-   "uncorroborated": 1
+   "partial": 3
   },
   "ergm": {
    "corroborated": 23,
@@ -166,7 +173,8 @@
    "partial": 4
   },
   "graph_theory": {
-   "corroborated": 28,
+   "constant": 4,
+   "corroborated": 24,
    "no-reference": 4,
    "partial": 7
   },
@@ -189,29 +197,32 @@
    "uncorroborated": 1
   },
   "isomorphism": {
-   "corroborated": 19,
+   "constant": 3,
+   "corroborated": 16,
    "partial": 2
   },
   "latent_space": {
    "partial": 5
   },
   "layout": {
-   "corroborated": 4,
-   "no-reference": 2,
-   "uncorroborated": 5
+   "constant": 7,
+   "corroborated": 2,
+   "no-reference": 2
   },
   "linkpred": {
    "corroborated": 22
   },
   "matching": {
-   "corroborated": 13,
+   "constant": 3,
+   "corroborated": 10,
    "partial": 5
   },
   "models_fit": {
+   "constant": 9,
    "corroborated": 2,
    "no-reference": 2,
    "partial": 3,
-   "uncorroborated": 11
+   "uncorroborated": 2
   },
   "motifs_directed4": {
    "corroborated": 1
@@ -226,7 +237,8 @@
    "partial": 2
   },
   "nx_shims": {
-   "corroborated": 55,
+   "constant": 1,
+   "corroborated": 54,
    "partial": 5
   },
   "orderings": {
@@ -234,7 +246,8 @@
    "partial": 3
   },
   "paths": {
-   "corroborated": 34
+   "constant": 1,
+   "corroborated": 33
   },
   "planarity": {
    "corroborated": 7,
@@ -245,8 +258,9 @@
    "partial": 7
   },
   "random_walks": {
+   "constant": 3,
    "corroborated": 2,
-   "partial": 6
+   "partial": 3
   },
   "rem": {
    "corroborated": 37,
@@ -272,7 +286,8 @@
    "partial": 4
   },
   "similarity": {
-   "corroborated": 15,
+   "constant": 1,
+   "corroborated": 14,
    "partial": 3
   },
   "spatial": {
@@ -292,7 +307,8 @@
    "uncorroborated": 1
   },
   "structure_nx": {
-   "corroborated": 17,
+   "constant": 2,
+   "corroborated": 15,
    "partial": 15
   },
   "subgroups": {
@@ -315,10 +331,12 @@
    "partial": 4
   },
   "trees": {
-   "corroborated": 30
+   "constant": 1,
+   "corroborated": 29
   },
   "trees_random": {
-   "corroborated": 3,
+   "constant": 1,
+   "corroborated": 2,
    "no-reference": 1,
    "partial": 5
   },
@@ -336,9 +354,9 @@
  },
  "lanes": {
   "N11a": 38,
-  "N11b": 98,
+  "N11b": 85,
   "N11c": 72,
-  "N11d": 228
+  "N11d": 215
  },
  "no_second_source": {
   "kinds": {
@@ -360,10 +378,6 @@
    "bcapprox_mean": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
-   },
-   "bcapprox_threads": {
-    "kind": "contract",
-    "reason": "The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4 threads for one seed and differs for another seed. The property is of the candidate's own seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say nothing about it."
    },
    "blockmodel_search_generalized_k3": {
     "kind": "bound",
@@ -412,10 +426,6 @@
    "core_periphery_zeros_vs_cpnet": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
-   },
-   "epi_valid": {
-    "kind": "contract",
-    "reason": "Four checks of the candidate's own simulated SIRS trajectories (counts add up to n, steps + 1 rows per discrete run, increasing event times, 1 and 4 threads agree), each 1 by construction. Another simulator's trajectories are other random draws, so it cannot check these."
    },
    "ergm_terms_operators": {
     "kind": "undefined",
@@ -477,42 +487,6 @@
     "kind": "refusal",
     "reason": "One line per malformed text the candidate's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no common answer."
    },
-   "latent_fit_d1_check": {
-    "kind": "contract",
-    "reason": "Checks of the candidate's own one-dimensional latent space fit, each 1 by construction: its reported log-likelihood equals the definition's at its returned positions, positions centred, a repeated fit identical, a small gradient where it reports convergence, no gain from L-BFGS-B started at it. The fit is a local optimum of a non-convex likelihood, so no other tool's fit is the same object; the value of the likelihood is corroborated in latent_loglik_d1 (latentnet)."
-   },
-   "latent_fit_d2_check": {
-    "kind": "contract",
-    "reason": "As latent_fit_d1_check in two dimensions, with the check that the fit is not below the one-dimensional fit: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d2 (latentnet)."
-   },
-   "latent_fit_d3_check": {
-    "kind": "contract",
-    "reason": "As latent_fit_d2_check in three dimensions: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d3 (latentnet)."
-   },
-   "latent_sample_check": {
-    "kind": "contract",
-    "reason": "Checks of the candidate's own latent space MCMC chain, each 1 by construction: the trace's last log-likelihood equals the definition's at the returned state, the last alpha is the returned alpha, the same seed gives the same chain, an acceptance rate in (0, 1), everything finite. Another sampler's chain is other draws; the posterior itself is checked in latent_posterior_d1 and latent_posterior_d2."
-   },
-   "layout_fr_barnes_hut_properties": {
-    "kind": "contract",
-    "reason": "Four properties of the candidate's own Barnes-Hut Fruchterman-Reingold layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these properties of its own output, so there is no common value."
-   },
-   "layout_fr_properties": {
-    "kind": "contract",
-    "reason": "Four properties of the candidate's own Fruchterman-Reingold layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these properties of its own output, so there is no common value."
-   },
-   "layout_fr_properties_weighted": {
-    "kind": "contract",
-    "reason": "As layout_fr_properties on the weighted fixtures: four properties of the candidate's own weighted Fruchterman-Reingold layout, each 1 by construction; layouts are not unique and no reference tool promises these properties of its own output."
-   },
-   "layout_stress_properties": {
-    "kind": "contract",
-    "reason": "Four properties of the candidate's own stress-majorization layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Stress minima are not unique (the stress itself is compared with NetworkX's Kamada-Kawai as a bound elsewhere), so these properties have no common value."
-   },
-   "layout_stress_properties_weighted": {
-    "kind": "contract",
-    "reason": "As layout_stress_properties on the weighted fixtures: four properties of the candidate's own weighted stress layout, each 1 by construction; stress minima are not unique and no reference tool promises these properties of its own output."
-   },
    "layout_stress_vs_kamada_kawai": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -529,33 +503,13 @@
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
-   "sbm_fit_check": {
-    "kind": "contract",
-    "reason": "Checks of the candidate's own stochastic block model fit, each 1 by construction: its reported description length equals the definition's for its partition, the parts sum to the total, labels canonical, no worse than one block, reproducible for a seed and across threads. The fit is a heuristic's partition, not unique, so no other tool's fit is the same object; the description length is compared with graph-tool's as a bound in sbm_fit_vs_graphtool."
-   },
-   "sbm_fit_dc_check": {
-    "kind": "contract",
-    "reason": "As sbm_fit_check for the degree-corrected model: checks of the candidate's own heuristic partition, each 1 by construction; the description length is compared with graph-tool's as a bound in sbm_fit_dc_vs_graphtool."
-   },
    "sbm_fit_dc_vs_graphtool": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
-   "sbm_fit_merge_split_check": {
-    "kind": "contract",
-    "reason": "As sbm_fit_check with merge-split moves: checks of the candidate's own heuristic partition (description length, parts, labels, reproducibility), each 1 by construction; no other tool's fit is the same object."
-   },
    "sbm_fit_vs_graphtool": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
-   },
-   "sbm_sample_check": {
-    "kind": "contract",
-    "reason": "Checks of the candidate's own block model MCMC chain, each 1 by construction: the last trace entry equals the definition's description length of the returned partition, labels canonical, the same seed gives the same chain. Another sampler's chain is other draws; the posterior itself is checked in sbm_posterior."
-   },
-   "sbm_sample_dc_check": {
-    "kind": "contract",
-    "reason": "As sbm_sample_check for the degree-corrected model: checks of the candidate's own chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc."
    },
    "steiner_bounds_kou": {
     "kind": "bound",
@@ -17561,7 +17515,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "18a1cab74faa30740d68f0346ef4f96a85ebf52d31440d49d88abd1bb589a161",
+   "sha256": "a33172520841ab793521af44f60bbfdce7573627d2c2ecaa174963196d997edb",
    "lines": 33062
   }
  }

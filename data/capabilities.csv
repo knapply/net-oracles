@@ -10,11 +10,11 @@ ap_large_clique_size,networkx,not-judged,large_clique_size,0,0,
 ap_local_connectivity,networkx,not-judged,,0,0,
 ap_node_connectivity,networkx,not-judged,,0,0,
 ap_nx_anneal,networkx,checked-agrees,,19,0,
-ap_nx_ramsey,networkx,checked-agrees,ramsey_R2,28,0,
+ap_nx_ramsey,networkx,not-judged,ramsey_R2,0,0,
 ap_nx_random,graphtool,reported-in-docs,random_graph,0,0,API listing
-ap_nx_random,networkx,checked-agrees,random_graph,19,0,
+ap_nx_random,networkx,not-judged,random_graph,0,0,
 ap_treewidth,networkx,not-judged,treewidth_min_fill_in,0,0,
-ap_tw_min_degree,networkx,checked-agrees,treewidth_min_degree,28,0,
+ap_tw_min_degree,networkx,not-judged,treewidth_min_degree,0,0,
 ap_vertex_cover,networkit,reported-in-docs,Cover,0,0,API listing
 ap_vertex_cover,networkx,not-judged,,0,0,
 assort,bctpy,checked-convention,,23,1,
@@ -108,7 +108,7 @@ blockmodel_search,ucinet,reported-in-docs,,0,0,published documentation
 bonacich,igraph,checked-convention,bonpow; power_centrality,101,27,
 bonacich,sna,not-judged,bonpow,44,0,
 bonacich,ucinet,reported-in-docs,Bonacich power / beta centrality; betacent; bonamat,0,0,published documentation
-branching,networkx,checked-agrees,maximum_branching; maximum_spanning_arborescence; minimal_branching; minimum_branching; minimum_spanning_arborescence,20,0,
+branching,networkx,checked-agrees,maximum_branching; maximum_spanning_arborescence; minimal_branching; minimum_branching; minimum_spanning_arborescence,16,0,
 bridges,igraph,checked-agrees,bridges,10,0,
 bridges,networkx,checked-agrees,bridges; has_bridges; local_bridges,12,0,
 bridges,pyigraph,reported-in-docs,bridges,0,0,API listing
@@ -1312,7 +1312,7 @@ coreness,sknetwork,checked-convention,get_core_decomposition,19,9,
 coreness,sna,reported-in-docs,kcores,0,0,API listing
 coreness,ucinet,reported-in-docs,"Cohesion: k-cores, lambda sets, bicomponents, cut points, n-cliques, n-clans, k-plexes, cliques, factions; kcorelev",0,0,published documentation
 correlation_histograms,graphtool,reported-in-docs,avg_combined_corr; avg_neighbor_corr; combined_corr_hist; corr_hist; edge_hist; vertex_hist,0,0,API listing
-could_be_iso,networkx,checked-agrees,,132,0,
+could_be_iso,networkx,checked-agrees,,66,0,
 css_accuracy,sna,checked-agrees,consensus,189,0,
 css_accuracy,ucinet,reported-in-docs,"Zegers CLI, cultural consonance model, CSS (cognitive social structures) with accuracy measures",0,0,published documentation
 cug_null_models,sna,reported-in-docs,cug.test; cugtest,0,0,documentation
@@ -1748,7 +1748,7 @@ greedy_color,graphtool,reported-in-docs,sequential_vertex_coloring,0,0,API listi
 greedy_color,igraph,reported-in-docs,greedy_vertex_coloring,0,0,API listing
 greedy_color,jgrapht,reported-in-docs,BrownBacktrackColoring; ChordalGraphColoring; GreedyColoring; LargestDegreeFirstColoring; RandomGreedyColoring; SaturationDegreeColoring; SmallestDegreeLastColoring,0,0,API listing
 greedy_color,networkit,reported-in-docs,SpectralColoring,0,0,API listing
-greedy_color,networkx,checked-convention,color; equitable_color; greedy_color; strategy_connected_sequential; strategy_connected_sequential_bfs; strategy_connected_sequential_dfs; strategy_independent_set; strategy_largest_first; strategy_random_sequential; strategy_saturation_largest_first; strategy_smallest_last,130,2,
+greedy_color,networkx,checked-convention,color; equitable_color; greedy_color; strategy_connected_sequential; strategy_connected_sequential_bfs; strategy_connected_sequential_dfs; strategy_independent_set; strategy_largest_first; strategy_random_sequential; strategy_saturation_largest_first; strategy_smallest_last,92,2,
 greedy_color,pyigraph,reported-in-docs,vertex_coloring_greedy,0,0,API listing
 greedy_color,rustworkx,reported-in-docs,graph_greedy_color,0,0,API listing
 group:betweenness,networkx,checked-convention,group_betweenness_centrality,53,4,
@@ -1936,10 +1936,10 @@ layout_lgl,igraph,reported-in-docs,layout_with_lgl,0,0,API listing
 layout_lgl,pyigraph,reported-in-docs,layout_lgl,0,0,API listing
 layout_mds,igraph,reported-in-docs,layout_with_mds,0,0,API listing
 layout_mds,pyigraph,reported-in-docs,layout_mds,0,0,API listing
-layout_random,boost,checked-agrees,random_graph_layout,29,0,
+layout_random,boost,not-judged,random_graph_layout,0,0,
 layout_random,igraph,reported-in-docs,layout_randomly,0,0,API listing
-layout_random,networkx,checked-agrees,,29,0,
-layout_random,rustworkx,checked-agrees,digraph_random_layout; graph_random_layout; random_layout,29,0,
+layout_random,networkx,not-judged,,0,0,
+layout_random,rustworkx,not-judged,digraph_random_layout; graph_random_layout; random_layout,0,0,
 layout_simple,boost,reported-in-docs,circle_layout,0,0,API listing
 layout_simple,igraph,reported-in-docs,layout_as_bipartite; layout_as_star; layout_as_tree; layout_in_circle,0,0,documentation
 layout_simple,networkx,reported-in-docs,,0,0,documentation
@@ -2050,7 +2050,7 @@ min_weight_full_matching,networkx,checked-agrees,minimum_weight_full_matching,19
 min_weight_matching,networkx,checked-agrees,min_weight_matching,1,0,
 mis,graphtool,reported-in-docs,max_independent_vertex_set,0,0,API listing
 mis,igraph,reported-in-docs,independence_number; ivs; largest_ivs; max_ivs; maximal_ivs,0,0,API listing
-mis,networkx,checked-agrees,maximal_independent_set; maximum_independent_set,19,0,
+mis,networkx,not-judged,maximal_independent_set; maximum_independent_set,0,0,
 mis,pyigraph,reported-in-docs,independent_vertex_sets; largest_independent_vertex_sets; maximal_independent_vertex_sets,0,0,API listing
 misc_generators,ucinet,reported-in-docs,,0,0,published documentation
 mixing,networkx,checked-agrees,attribute_mixing_dict; degree_mixing_dict,117,0,
@@ -2113,7 +2113,7 @@ nxo_triangles,igraph,reported-in-docs,count_triangles; triangles,0,0,API listing
 nxo_triangles,networkx,checked-agrees,all_triangles; triangles,19,0,
 nxo_triangles,pyigraph,reported-in-docs,list_triangles,0,0,API listing
 nxo_triangles,sknetwork,reported-in-docs,count_triangles,0,0,API listing
-nxp_eigenvector,networkx,checked-agrees,,33,0,
+nxp_eigenvector,networkx,checked-agrees,,26,0,
 nxp_google,networkx,checked-agrees,google_matrix,28,0,
 nxp_hits,networkx,checked-agrees,,35,0,
 nxp_katz,networkx,checked-agrees,,33,0,
@@ -2240,7 +2240,7 @@ paths_k_shortest,rustworkx,reported-in-docs,digraph_k_shortest_path_lengths; gra
 paths_longest_simple,rustworkx,reported-in-docs,digraph_longest_simple_path; graph_longest_simple_path; longest_simple_path,0,0,API listing
 paths_multi_source,networkx,checked-agrees,,35,0,
 paths_negative,networkx,not-judged,goldberg_radzik,74,0,
-paths_negative_cycle,networkx,checked-agrees,find_negative_cycle; negative_edge_cycle,37,0,
+paths_negative_cycle,networkx,checked-agrees,find_negative_cycle; negative_edge_cycle,28,0,
 paths_negative_cycle,rustworkx,reported-in-docs,find_negative_cycle; negative_edge_cycle,0,0,API listing
 paths_predecessors,networkx,checked-agrees,predecessor,35,0,
 paths_simple,graphtool,reported-in-docs,all_paths,0,0,API listing
@@ -2390,7 +2390,7 @@ st_chordal,igraph,reported-in-docs,is_chordal,0,0,API listing
 st_chordal,networkx,checked-agrees,chordal_graph_cliques; chordal_graph_treewidth; complete_to_chordal_graph; is_chordal,19,0,
 st_chordal,pyigraph,reported-in-docs,chordal_completion; is_chordal,0,0,API listing
 st_chordal_order,networkx,not-judged,,0,0,
-st_coloring,networkx,checked-agrees,,28,0,
+st_coloring,networkx,not-judged,,0,0,
 st_counterexample,networkx,not-judged,,0,0,
 st_dominating,networkx,checked-agrees,,28,0,
 st_edge_cover,networkx,checked-agrees,,28,0,
@@ -2400,7 +2400,7 @@ st_embedding_euler,networkx,checked-agrees,,28,0,
 st_fill,networkx,not-judged,,0,0,
 st_hampath,networkx,not-judged,hamiltonian_path,0,0,
 st_intersection,networkx,checked-agrees,intersection_array,18,0,
-st_junction,networkx,checked-agrees,junction_tree,19,0,
+st_junction,networkx,not-judged,junction_tree,0,0,
 st_kfactor,networkx,checked-agrees,k_factor,28,0,
 st_kfactor_edges,networkx,not-judged,,0,0,
 st_kl,networkx,not-judged,kl_connected_subgraph,0,0,
@@ -2541,6 +2541,6 @@ walks_ppr,networkx,not-judged,,0,0,
 walktrap,igraph,checked-convention,cluster_walktrap,64,25,
 walktrap,pyigraph,reported-in-docs,community_walktrap,0,0,API listing
 wl_hash,jgrapht,reported-in-docs,ColorRefinementAlgorithm,0,0,API listing
-wl_hash,networkx,checked-agrees,weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes,164,0,
+wl_hash,networkx,checked-agrees,weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes,136,0,
 wl_hash,sknetwork,reported-in-docs,color_weisfeiler_lehman; weisfeiler_lehman_coloring,0,0,API listing
 wl_subgraph,networkx,checked-agrees,,110,0,

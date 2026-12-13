@@ -133,9 +133,12 @@ ap_clique_removal_valid:
   params: {fn: ap_clique_removal_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: clique_removal_valid
+    lines: "the candidate's clique_removal independent set as the first line, then one line per clique"
   oracles:
     definition:
-      call: "1 for each check: the candidate's clique_removal set is independent; its cliques are disjoint cliques covering the nodes"
+      call: "the runner's checks of the candidate's sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
 
 ap_large_clique_size:
   params: {fn: ap_large_clique_size}
@@ -180,9 +183,12 @@ ap_nx_ramsey_valid:
   params: {fn: ap_nx_ramsey_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: nx_ramsey_valid
+    lines: "ap_nx_ramsey's answer (the candidate's sets in its own order)"
   oracles:
     definition:
-      call: "1 for each check: ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent"
+      call: "the runner's checks of the candidate's sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
     networkx:
       call: "the same checks on NetworkX's results"
 

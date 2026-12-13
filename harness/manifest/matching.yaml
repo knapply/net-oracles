@@ -196,9 +196,12 @@ color_smallest_last_valid:
   params: {fn: greedy_color_valid, strategy: smallest_last}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: greedy_color_valid
+    lines: "one line per node, its colour (the candidate's smallest-last greedy colouring)"
   oracles:
     definition:
-      call: "proper colouring and colour count within the bound, on the colouring of the candidate's documented order (matching_definition_oracle.py)"
+      call: "the runner's checks of the candidate's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'smallest_last') of the loop-free simple graph"
 
@@ -206,9 +209,12 @@ color_independent_set_valid:
   params: {fn: greedy_color_valid, strategy: independent_set}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: greedy_color_valid
+    lines: "one line per node, its colour (the candidate's independent-set greedy colouring)"
   oracles:
     definition:
-      call: "proper colouring and colour count within the bound, on the colouring of the candidate's documented order (matching_definition_oracle.py)"
+      call: "the runner's checks of the candidate's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'independent_set') of the loop-free simple graph"
 
@@ -216,9 +222,12 @@ mis_check:
   params: {fn: mis_check}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: mis_check
+    lines: "one line per node of the candidate's maximal independent set (its index; the start is the first node without a loop)"
   oracles:
     definition:
-      call: "the candidate's set is independent, maximal, and contains its starting node (the oracle writes 1, 1, 1) (matching_definition_oracle.py)"
+      call: "the runner's checks of the candidate's set (runner/objects.py mis_check): independent, maximal, and holding the first node without a loop, on the simple graph; the oracle writes 1, 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "1, 1, 1 for nx.maximal_independent_set(G, [start], seed = 11), checked the same way"
 

@@ -7,17 +7,19 @@
  },
  "known_keys_sha256": "a10ed0c98debdd1a4e8613a23d4b6e7e5ff5359cd22c5f4f11ba3c5cb13f7694",
  "pairs": {
-  "agree": 50923,
+  "agree": 49979,
   "bound": 85,
+  "constant": 944,
   "differs": 1,
   "documented": 2612,
   "vacuous": 1071,
   "value_vs_undefined": 11
  },
  "units": {
-  "agree": 27556,
+  "agree": 26933,
   "alone": 3825,
   "bound": 103,
+  "constant": 623,
   "convention": 851,
   "defect": 1,
   "outside": 42,
@@ -32,7 +34,7 @@
  "canaries": [
   {
    "canary": "drop",
-   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
@@ -46,7 +48,7 @@
   },
   {
    "canary": "nan",
-   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
@@ -60,7 +62,7 @@
   },
   {
    "canary": "ulp",
-   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
@@ -68,11 +70,11 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "60d71373f4ba42a02f548f99ac9c34c45fbcf90cf03a3e8e3363feeae10f0b22",
+   "sha256": "2153ef4fdd6ad82677a7ca7c920c0fcc17e02de9dff7fc5a1e83fbf2f9bb7639",
    "lines": 54703
   },
   "units.csv": {
-   "sha256": "b966c0e5cbc32f9d14e6df504964f142d39bb1dc9e2e8282d275fd947a36c488",
+   "sha256": "a416cf9023b0d70f149e01b300cb07c954029ccb31029bf8007e68d9697ab171",
    "lines": 37098
   }
  }

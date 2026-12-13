@@ -195,6 +195,9 @@ label_prop_fixed_point:
   params: {fn: label_propagation, variant: dominance, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes whose label is dominant among their neighbors in the candidate's partition (seed 1)"
@@ -213,6 +216,9 @@ label_prop_fixed_point_retention:
   params: {fn: label_propagation, variant: retention, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the candidate's retention partition (seed 1)"
@@ -231,6 +237,9 @@ label_prop_fixed_point_fast:
   params: {fn: label_propagation, variant: fast, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the candidate's fast partition (seed 1)"
@@ -249,6 +258,9 @@ label_prop_fixed_point_semisync:
   params: {fn: label_propagation, variant: semi_synchronous, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the candidate's semi-synchronous partition"
@@ -268,6 +280,9 @@ label_prop_fixed_point_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label by total weight in the candidate's partition"

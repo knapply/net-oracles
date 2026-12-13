@@ -96,7 +96,11 @@ Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>ramsey_R2</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence. <a href="#why-ap_nx_ramsey-networkx">details</a></td><td><code>ramsey_R2</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-ap_nx_ramsey-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/ap\_nx\_ramsey, complete6/ap\_nx\_ramsey, cycle7\_dir/ap\_nx\_ramsey, davis\_twomode/ap\_nx\_ramsey, empty/ap\_nx\_ramsey, florentine/ap\_nx\_ramsey and 22 more; its value equals the others' on complete5\_dir/ap\_nx\_ramsey\_valid, complete6/ap\_nx\_ramsey\_valid, cycle7\_dir/ap\_nx\_ramsey\_valid, davis\_twomode/ap\_nx\_ramsey\_valid, empty/ap\_nx\_ramsey\_valid, florentine/ap\_nx\_ramsey\_valid and 22 more, but there the reference is one constant on every fixture (harness/constant\_references.tsv), so agreeing on it says nothing about the input.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

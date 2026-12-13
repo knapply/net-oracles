@@ -208,6 +208,58 @@ class RunTests(unittest.TestCase):
         self.assertFalse(verdict.passed)
 
 
+class ConstantPlant(unittest.TestCase):
+    """The plant of B27: a candidate that answers every entry with the reference's constant (the
+    replay candidate, whose answer is the committed golden, on entries whose every golden is the same
+    bytes) gets no value-checked credit. Its rows of a constant entry pass as match_constant, which
+    is not value-checked and is counted against the waiver budget; on an entry that declares an
+    object check the constant is no object, and the runner's checks of it fail."""
+
+    def test_a_known_answer_of_a_measure_without_graph_input_stays_value_checked(self):
+        """harness/constant_references.tsv marks a generator or a parser of fixed texts
+        input_independent: its constant is a known answer, so the lanes do not class it apart;
+        a predicate that is 1 everywhere stays classed."""
+        harness = REFS
+        names = ["cat_binomial_tree", "io_edgelist_int", "mis_check", "could_be_iso_d_rev"]
+        self.assertEqual(set(refs.constant_references(harness, names)), set(names))
+        self.assertEqual(set(refs.classed_constant(harness, names)), {"mis_check", "could_be_iso_d_rev"})
+        self.assertEqual(set(refs.classed_constant(harness, names, path=os.devnull)), set(names))
+
+    def test_a_candidate_that_returns_the_constant_gets_no_value_checked_credit(self):
+        import json
+        from runner import replay
+        d = tempfile.mkdtemp()
+        keys = ["could_be_iso_d_rev", "mis_check", "degree_all"]
+        fixtures = {"karate", "kite", "cycle7_dir"}
+        replay.write_candidate(d, REFS, keys)
+        b = verify.build(candidate.load(d), REFS, refs.label(REFS), {}, {}, fixtures, emit=lambda s: None)
+        self.assertIn("could_be_iso_d_rev", b.constant)
+        self.assertIn("mis_check", b.constant)
+        self.assertNotIn("degree_all", b.constant)
+        picks, _info, _bad, answers = replay.choose(b)
+        self.assertEqual(answers["karate/mis_check"], [-float("inf"), 1.0, 3.0, 1.0, 1.0, 1.0])
+        with open(os.path.join(d, "picks.json"), "w") as f:
+            json.dump(picks, f)
+        out = tempfile.mkdtemp()
+        verdict, items, summary = verify.run_verify(config.load(), candidate.load(d), REFS, out, fixtures=fixtures,
+                                                    canaries=False, emit=lambda s: None)
+        by = {}
+        for it in items:
+            by.setdefault(it["entry"], []).append(it)
+        self.assertTrue(by["could_be_iso_d_rev"])
+        for it in by["could_be_iso_d_rev"]:
+            self.assertEqual((it["klass"], it["class"]), ("pass", verify.MATCH_CONSTANT), it["id"])
+        self.assertTrue(by["mis_check"])
+        for it in by["mis_check"]:
+            self.assertEqual(it["klass"], "FAIL", it["id"])
+        self.assertEqual(summary["classes"].get("match"),
+                         len([it for it in by["degree_all"] if it["class"] == "match"]))
+        self.assertGreater(summary["classes"]["match"], 0)
+        self.assertIn(verify.MATCH_CONSTANT, verify.NOT_VALUE_CHECKED)
+        counts = verify.waiver_counts(verdict, b, {})
+        self.assertEqual(counts[verify.MATCH_CONSTANT], len(by["could_be_iso_d_rev"]))
+
+
 class JudgeInfinityTests(unittest.TestCase):
     def test_finite_against_infinity_is_a_mismatch_even_with_a_relative_tolerance(self):
         out, _ = judgemod.compare([0.4], [float("-inf")], [], {"abs": 1e-14, "rel": 1e-12})

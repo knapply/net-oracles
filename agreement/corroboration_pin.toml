@@ -2,8 +2,10 @@
 # change that lowers one lowers it here too. They reach zero at the lock, or each remaining
 # case names why no second source exists anywhere (agreement/no_second_source.toml):
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
-# must be zero at the lock.
-uncorroborated_entries = 39
+# must be zero at the lock. constant_entries counts the entries whose every reference output is one
+# constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
+uncorroborated_entries = 23
 no_reference_entries = 37
-uncorroborated_rows = 3994
+uncorroborated_rows = 3452
 unexplained_entries = 20
+constant_entries = 53
