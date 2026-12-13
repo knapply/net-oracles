@@ -152,6 +152,29 @@ class LaplacianPseudoInverse(unittest.TestCase):
         self.assertAlmostEqual(flat[1], 0.18539540914665847, places=12)
 
 
+class MinimumCycleBasisEnumeration(unittest.TestCase):
+    """gb_mcb_weight's definition takes the greedy independent set of every simple cycle, but
+    on fuzz graphs it ran past the manifest's 12 nodes and cycles_of stopped at its limit of
+    10^6 cycles: on a 21-node graph with 50 edges (2.5 million cycles) the candidates were
+    incomplete and the total was 91 where NetworkX's basis, and an exact Horton computation,
+    weigh 90 (fuzz run 49057219814). The definition now gives no value there."""
+
+    def setUp(self):
+        import common
+        import traversal_b_definition_oracle as tb
+        self.spec, self.tb = common.load_manifest()["gb_mcb_weight"], tb
+
+    def test_no_value_beyond_twelve_nodes(self):
+        g = graph(13, [(i, (i + 1) % 13) for i in range(13)], False)
+        g.weighted, g.weights = True, [1.0] * 13
+        self.assertIsNone(self.tb.compute(self.spec, g))
+
+    def test_small_graphs_unchanged(self):
+        g = graph(4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)], False)
+        g.weighted, g.weights = True, [1.0, 1.0, 1.0, 1.0, 0.0]
+        self.assertEqual(self.tb.compute(self.spec, g), [4.0])
+
+
 class LeidenCpmQualityLoopsOnly(unittest.TestCase):
     """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
     edge, though the quality is taken on the fixture's edges, loops included: a node

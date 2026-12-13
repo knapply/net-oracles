@@ -319,12 +319,20 @@ def compute(spec, fx):
             return NONE
         return [float(len(cycles_of(fx)))]
     if fn == "gb_mcb_weight":
+        # The greedy choice is exact only over every simple cycle: on more than
+        # 12 nodes (the manifest's limit) or when cycles_of stops at its limit
+        # the candidates are incomplete and the total can miss the minimum.
+        if n > spec["params"].get("max_nodes", 12):
+            return None
+        every = cycles_of(fx)
+        if len(every) > 10 ** 6:
+            return None
         best = {}
         for a, b, x in zip(fx.src, fx.tgt, w):
             best[(min(a, b), max(a, b))] = x
         edge_ix = {e: i for i, e in enumerate(best)}
         cands = []
-        for c in cycles_of(fx):
+        for c in every:
             if len(c) == 1:
                 es = [(c[0], c[0])]
             elif len(c) == 2:
