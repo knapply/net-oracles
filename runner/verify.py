@@ -361,6 +361,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             for oracle, os_ in spec["oracles"].items():
                 if "/" in oracle and gid not in os_["only_on"]:
                     continue
+                if gid.startswith("real_small_") and sizedmod.over_size_limit(os_.get("size_limit"), g["n"], g["m"]):
+                    # the scripts do not run an oracle over its size_limit on a real small network
+                    # (harness/common.py size_skip): it gives no reference there, and the row is not built
+                    continue
                 decl, reason = None, ""
                 if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
                         or ("only_on" in os_ and gid not in os_["only_on"])):

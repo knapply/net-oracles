@@ -1179,7 +1179,7 @@ rem_fit_ties,rem,N11a,partial,37,2,11,24,definition;remstats,definition;remstats
 rem_fit_window,rem,N11a,partial,37,17,20,0,definition;remstats,definition;remstats,-,-
 rem_inertia,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
 rem_inertia_decay,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
-rem_inertia_type1,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
+rem_inertia_type1,rem,N11a,partial,37,36,1,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
 rem_inertia_weighted,rem,N11a,corroborated,12,12,0,0,definition;remstats,definition;remstats,-,-
 rem_inertia_window,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
 rem_receiver_in,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-

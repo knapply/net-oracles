@@ -245,7 +245,25 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
      report (out/emit-<tool>.json, in the r group's artifact) and the step prints every cell at
      or over 1 GB. A cell that still crosses that limit is to be declared a size skip
      (size_limit, size_reason) with its measured peak, in the script and the protocol alike.
-     Measured peaks: pending the next verify.
+     Measured in verify 49086689994 (e377c2499; the runner had 15,982 MB, `free -m`, so the
+     limit was 13,934 MB): every R tool through netrankr again wrote the scripts' bytes, and
+     remstats on senate_month ran 31 cells at 3,828 to 6,204 MB before rem_inertia_type1 crossed
+     the limit at 14,000 MB (sampled at the crossing, so its need is at least that; the script
+     loop wrote it without a limit on the same runner). Its typed risk set holds every
+     (sender, receiver, type) at every event. Elsewhere that entry peaked at 6,222 MB
+     (bea_use71) and 3,094 MB (activsg200). It is now a size skip: remstats' rem_inertia_type1
+     has size_limit {nm: 300000} with that measurement as its size_reason (senate_month has
+     n * m = 362,830, bea_use71 275,551), its golden on senate_month is removed, and the row
+     joins the corroboration raise (definition alone answers it; pin 6436). A size_limit now
+     also keeps an oracle off a real small network over it, the same rule in
+     harness/common.py size_skip, r_lib/declared.R, the R host, the Python adapter, verify's
+     small-tier rows and golden_audit's plan. Not yet measured, because the child stopped at
+     the crossing: eight senate_month cells after it in the plan (rem_fit_recency,
+     rem_inertia_weighted, rem_recency_dyad_ties, rem_reciprocity_ties,
+     rem_shared_out_weighted_decay, rem_transitive_ties, rem_transitive_type1,
+     rem_transitive_weighted). rem_transitive_type1 has the same typed risk set and peaked
+     4 to 5 percent above rem_inertia_type1 on every other fixture, so it is likely to cross
+     too; it is not declared before a measurement says so.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

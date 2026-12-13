@@ -10,7 +10,25 @@ declared_skip <- function(spec, oracle, name,
   if (is.null(o)) return(FALSE)
   if (name %in% unlist(o$undefined_on)) return(TRUE)
   when <- unlist(o$undefined_when)
-  length(when) > 0L && any(fixture_tags(name, dir) %in% when)
+  if (length(when) > 0L && any(fixture_tags(name, dir) %in% when)) return(TRUE)
+  size_skip(spec, oracle, name, dir)
+}
+
+# Whether the oracle's `size_limit` keeps it off the real small network `name` (n nodes, m edge
+# rows; nodes, edges, nm = n * m, n_plus_m = n + m), harness/common.py size_skip. Its
+# `size_reason` gives the measured peak.
+size_skip <- function(spec, oracle, name,
+                      dir = Sys.getenv("NETORACLES_FIXTURES_DIR", "fixtures")) {
+  if (!startsWith(name, "real_small_")) return(FALSE)
+  sl <- spec$oracles[[oracle]]$size_limit
+  if (is.null(sl)) return(FALSE)
+  s <- paste(readLines(file.path(dir, name, "meta.json"), warn = FALSE), collapse = "\n")
+  nm <- regmatches(s, regexec('"n"[[:space:]]*:[[:space:]]*([0-9]+)', s))[[1]]
+  if (length(nm) < 2L) stop("meta.json of ", name, ": no node count")
+  n <- as.numeric(nm[2])
+  m <- length(readLines(file.path(dir, name, "edges.csv"), warn = FALSE)) - 1
+  lim <- function(k) if (is.null(sl[[k]])) Inf else as.numeric(sl[[k]])
+  n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")
 }
 
 # The tags of a fixture's meta.json and its direction, read without a JSON dependency (the file

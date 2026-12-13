@@ -222,8 +222,8 @@ class Units(unittest.TestCase):
 
     def test_r_declared_skip_is_the_python_one(self):
         """harness/oracles/r_lib/declared.R decides as harness/common.py declared_skip on every pair
-        of an R tool and a fixture (undefined_on, and undefined_when on the fixture's tags with
-        its direction): the R scripts' loop, the R adapter host and the Python side skip the same
+        of an R tool and a fixture (undefined_on, undefined_when on the fixture's tags with its
+        direction, and size_limit on its nodes and edge rows): the R scripts' loop, the R adapter host and the Python side skip the same
         pairs."""
         if shutil.which("Rscript") is None:
             self.skipTest("no Rscript")
@@ -236,7 +236,7 @@ class Units(unittest.TestCase):
         def r_chr(xs):
             return "c(" + ", ".join(json.dumps(str(x)) for x in xs) + ")" if xs else "NULL"
 
-        lines, want = [], []
+        lines, want, sized = [], [], []
         lib = os.path.join(HARNESS, "oracles", "r_lib", "declared.R").replace("\\", "/")
         fixtures = os.path.join(HARNESS, "fixtures").replace("\\", "/")
         lines.append(f"source({json.dumps(lib)})")
@@ -246,15 +246,21 @@ class Units(unittest.TestCase):
                 for oracle, o in spec.get("oracles", {}).items():
                     if oracle not in rtools or not isinstance(o, dict):
                         continue
-                    if not (o.get("undefined_on") or o.get("undefined_when")):
+                    if not (o.get("undefined_on") or o.get("undefined_when") or o.get("size_limit")):
                         continue
                     want.append(common.declared_skip(spec, oracle, fx))
+                    sl = o.get("size_limit") or {}
+                    r_sl = ("list(" + ", ".join(f"{k} = {v}" for k, v in sl.items()) + ")") if sl else "NULL"
                     lines.append(
-                        "cat(declared_skip(list(oracles = list(%s = list(undefined_on = %s, undefined_when = %s))), "
-                        "%s, %s, %s), '\\n')" % (json.dumps(oracle), r_chr(o.get("undefined_on")),
-                                                 r_chr(o.get("undefined_when")), json.dumps(oracle),
-                                                 json.dumps(name), json.dumps(fixtures)))
+                        "cat(declared_skip(list(oracles = list(%s = list(undefined_on = %s, undefined_when = %s, "
+                        "size_limit = %s))), %s, %s, %s), '\\n')"
+                        % (json.dumps(oracle), r_chr(o.get("undefined_on")), r_chr(o.get("undefined_when")),
+                           r_sl, json.dumps(oracle), json.dumps(name), json.dumps(fixtures)))
+                    if sl:
+                        sized.append((oracle, name, want[-1]))
         self.assertGreater(sum(want), 100)
+        # a size_limit is in the comparison and keeps at least one real small network out
+        self.assertTrue(any(skip for _o, name, skip in sized if name.startswith("real_small_")), sized)
         with tempfile.TemporaryDirectory() as d:
             script = os.path.join(d, "t.R")
             with open(script, "w") as f:
@@ -262,6 +268,21 @@ class Units(unittest.TestCase):
             out = subprocess.run(["Rscript", script], check=True, capture_output=True, text=True).stdout
         got = [w == "TRUE" for w in out.split()]
         self.assertEqual(got, want)
+
+    def test_one_size_limit_rule(self):
+        """The scripts (harness/common.py over_size_limit, on the real small networks) and the judge
+        (runner/sized.py over_size_limit: the sized tiers, and verify's small-tier rows of the real
+        small networks) read a size_limit alike."""
+        sys.path.insert(0, HARNESS)
+        import common
+        from runner import sized
+        limits = [None, {}, {"nodes": 10}, {"edges": 20}, {"nm": 150}, {"n_plus_m": 25}, {"nodes": 12, "nm": 100}]
+        for sl in limits:
+            for n in (0, 5, 10, 11, 13):
+                for m in (0, 10, 20, 21):
+                    self.assertEqual(common.over_size_limit(sl, n, m), sized.over_size_limit(sl, n, m), (sl, n, m))
+        self.assertTrue(sized.over_size_limit({"nm": 300000}, 130, 2791))     # senate_month
+        self.assertFalse(sized.over_size_limit({"nm": 300000}, 71, 3881))     # bea_use71
 
     def test_the_r_host_refuses_a_declared_pair(self):
         """runner/adapters/host.R, as the scripts' loop (harness/unit.R): on a real small network a

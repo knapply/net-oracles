@@ -218,9 +218,11 @@ repeat {
       } else if (declared_skip(able[[1L]]$spec, tool, name, get("fixtures_dir", envir = able[[1L]]$env))) {
         # as the scripts' own loop (harness/unit.R): a pair declared undefined on a real small
         # network is not run there, so it is not run here either
-        reason <- able[[1L]]$spec$oracles[[tool]]$undefined_reason
-        list(ok = FALSE, unsupported = substr(paste0("declared undefined on ", name, ": ",
-                                                     if (is.null(reason)) "" else reason), 1L, 240L))
+        o <- able[[1L]]$spec$oracles[[tool]]
+        sized <- size_skip(able[[1L]]$spec, tool, name, get("fixtures_dir", envir = able[[1L]]$env))
+        reason <- if (sized) o$size_reason else o$undefined_reason
+        list(ok = FALSE, unsupported = substr(paste0(if (sized) "over its size_limit on " else "declared undefined on ",
+                                                     name, ": ", if (is.null(reason)) "" else reason), 1L, 240L))
       } else {
         refused <- NULL
         loops <- max(1L, as.integer(if (is.null(req$loops)) 1L else req$loops))

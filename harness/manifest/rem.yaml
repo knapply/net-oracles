@@ -499,6 +499,13 @@ rem_inertia_type1:
       call: remstats::remstats(reh, tie_effects = ~ inertia(consider_type = TRUE), memory = "full")[, type 1]
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
+      size_limit: {nm: 300000}
+      size_reason: >-
+        On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) one call's resident
+        memory reached 14,000 MB and crossed the 13,934 MB limit of a 15,982 MB runner (verify
+        49086689994, emit report of the r group); bea_use71 (n * m = 275,551) peaked at 6,222 MB
+        and every other fixture at 3,100 MB or less. The typed risk set holds the statistic for
+        every (sender, receiver, type) at every event.
       note: >-
         Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
         states the statistic per type over a risk set of (sender, receiver, type),

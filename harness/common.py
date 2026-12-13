@@ -255,11 +255,32 @@ def declared_undefined(spec: dict, oracle: str, fx: Fixture) -> bool:
     return fx.name in (o.get("undefined_on") or []) or bool(tags & set(o.get("undefined_when") or []))
 
 
+def over_size_limit(size_limit, n: int, m: int) -> bool:
+    """Whether a graph of n nodes and m edge rows is over an oracle's `size_limit` (nodes, edges,
+    nm = n * m, n_plus_m = n + m); the rule of the sized tiers (harness/sizes/sized.py admitted)."""
+    if not size_limit:
+        return False
+    inf = float("inf")
+    return (n > size_limit.get("nodes", inf) or m > size_limit.get("edges", inf)
+            or n * m > size_limit.get("nm", inf) or n + m > size_limit.get("n_plus_m", inf))
+
+
+def size_skip(spec: dict, oracle: str, fx: Fixture) -> bool:
+    """Whether the oracle's `size_limit` keeps it off this real small network (a computation the
+    runner's memory cannot hold, its measured peak in `size_reason`). The older fixtures are
+    small by construction and keep every pair."""
+    o = (spec.get("oracles") or {}).get(oracle)
+    return (fx.name.startswith("real_small_") and isinstance(o, dict)
+            and over_size_limit(o.get("size_limit"), fx.n, len(fx.src)))
+
+
 def declared_skip(spec: dict, oracle: str, fx: Fixture) -> bool:
     """`declared_undefined`, for the real small networks only: a pair the manifest declares
     undefined is not run on them (the computation can fail or not end), while the goldens
-    of the older fixtures stay as they are."""
-    return fx.name.startswith("real_small_") and declared_undefined(spec, oracle, fx)
+    of the older fixtures stay as they are. A pair over the oracle's `size_limit` (size_skip)
+    is not run either."""
+    return fx.name.startswith("real_small_") and (declared_undefined(spec, oracle, fx)
+                                                  or size_skip(spec, oracle, fx))
 
 
 def drop_zero_strength(fx: Fixture) -> Fixture:

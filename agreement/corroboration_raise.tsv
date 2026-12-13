@@ -2164,6 +2164,7 @@ row	real_small_senate_month	rem_fit_closure
 row	real_small_senate_month	rem_fit_decay
 row	real_small_senate_month	rem_fit_ties
 row	real_small_senate_month	rem_fit_window
+row	real_small_senate_month	rem_inertia_type1
 row	real_small_senate_month	rem_recency_dyad_ties
 row	real_small_senate_month	rem_recency_reciprocal
 row	real_small_senate_month	rem_shared_in_binary_decay
