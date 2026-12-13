@@ -126,11 +126,33 @@ class Audit(unittest.TestCase):
         self.assertIn("declares no object check", ga.check_constant(self.root, {"match_valid": ("b", why)}, set())[0])
         self.assertIn("mark it b", ga.check_constant(self.root, {"match_valid": ("c", why)}, {"match_valid"})[0])
 
+    def test_input_independent_only_where_the_measure_takes_no_graph_input(self):
+        """The plant: a `*_valid` measure marked input_independent fails; so do one whose oracles
+        read the fixtures and one with reference outputs on another fixture. A generator's known
+        answer carried by one fixture passes."""
+        for o in ("definition", "networkx", "igraph"):
+            (self.root / self.put(o, "pair", "gen_answer.csv")).write_text("value\n0 1\n1 2\n")
+            (self.root / self.put(o, "pair", "gen_valid.csv")).write_text("value\n1\n")
+        one = {"oracles": {o: {"only_on": ["pair"]} for o in ("definition", "networkx", "igraph")}}
+        why = "a generator's output for one fixed order: the input is the order, not the fixture"
+        ok = {"gen_answer": ("input_independent", why), "gen_valid": ("c", why)}
+        self.assertEqual(ga.check_constant(self.root, ok, set(), {"gen_answer": one, "gen_valid": one}), [])
+        bad = ga.check_constant(self.root, {**ok, "gen_valid": ("input_independent", why)}, set(),
+                                {"gen_answer": one, "gen_valid": one})
+        self.assertEqual(len(bad), 1)
+        self.assertIn("gen_valid is marked input_independent but its name states a property", bad[0])
+        reads = {"oracles": {"definition": {}, "networkx": {"only_on": ["pair"]}}}
+        self.assertIn("takes a graph input", ga.check_constant(self.root, ok, set(), {"gen_answer": reads,
+                                                                                      "gen_valid": one})[0])
+        self.assertIn("no manifest entry", ga.check_constant(self.root, ok, set(), {"gen_valid": one})[0])
+        (self.root / self.put("networkx", "karate", "gen_answer.csv")).write_text("value\n0 1\n1 2\n")
+        self.assertIn("besides pair", ga.check_constant(self.root, ok, set(), {"gen_answer": one, "gen_valid": one})[0])
+
     def test_the_repository_lists_every_constant_reference(self):
         _oj, entries, _ = ga._live()
         objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}
         allow = ga.load_constant(ga.ROOT / ga.CONSTANT)
-        self.assertEqual(ga.check_constant(ga.ROOT, allow, objects), [])
+        self.assertEqual(ga.check_constant(ga.ROOT, allow, objects, entries), [])
 
     def test_a_run_that_names_every_group_is_a_full_run(self):
         every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]

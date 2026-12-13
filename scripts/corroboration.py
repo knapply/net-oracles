@@ -407,7 +407,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
     rows = refpack.rows(tree)
     fams = load_families(adir)
     problems = []
-    constant = set(refs.constant_references(str(harness)))
+    constant = set(refs.classed_constant(str(harness)))
 
     areas_tools = collections.defaultdict(set)
     for e, s in manifest.items():

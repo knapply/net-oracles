@@ -17,6 +17,10 @@ open side, and a one-sided row without it accepts any finite value there.
 The rows without it are listed in one_sided_open.tsv (entry, oracle), which
 may only shrink: a new one-sided row states its `other_side`, and a listed
 row that gained one (or is gone) leaves the list.
+An oracle side marked `sampled: <why>` (a non-empty reason: it draws without a seed it controls)
+keeps twice its tolerance when the `oracles` workflow reruns it; every other side is held to 1e-9
+(scripts/oracle_jobs.py rerun_tolerance). A sampled side is not exact, so it declares no
+`precision`.
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -35,7 +39,7 @@ APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
-               "size_limit", "size_reason", "lines", "other_side", "exact_on"}
+               "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object"}
@@ -205,6 +209,11 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     if (not isinstance(pr, dict) or set(pr) != {"rel", "abs"}
                             or not all(isinstance(pr[k], (int, float)) and pr[k] >= 0 for k in pr)):
                         problems.append(f"{q}: precision must be {{rel: ..., abs: ...}}, both at least 0")
+                if "sampled" in ospec:
+                    if not isinstance(ospec["sampled"], str) or not ospec["sampled"].strip():
+                        problems.append(f"{q}: sampled must say why the side cannot reproduce (a non-empty reason)")
+                    elif "precision" in ospec:
+                        problems.append(f"{q}: a sampled side declares no precision (precision is an exact side's)")
                 if "tolerance" in ospec:
                     why = bound_problem(ospec["tolerance"], {"rel", "abs"}, True)
                     if why:

@@ -354,8 +354,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     b.manifest = manifest
     # the golden names whose every reference output is one constant (refs.constant_references), over
     # the whole reference directory whatever the filters: their rows are no value check
-    b.constant = refs.constant_references(refs_dir, sorted({refs.golden_source(o, k)[1] for _a, k, sp in manifest
-                                                             for o in (sp.get("oracles") or {})}))
+    b.constant = refs.classed_constant(refs_dir, sorted({refs.golden_source(o, k)[1] for _a, k, sp in manifest
+                                                           for o in (sp.get("oracles") or {})}))
     for area, key, spec in manifest:
         if sel and not sel.search(key):
             continue

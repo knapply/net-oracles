@@ -322,7 +322,7 @@ network_lag_model:
   tolerance: {rel: 5.0e-4, abs: 1.0e-6}
   oracles:
     definition:
-      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r), dense log-determinants (inference_definition_oracle.py)"
+      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r): the root of its analytic score, bracketed by the best of 1999 grid points (the bounded minimizer where the maximum is on the boundary), dense log-determinants (inference_definition_oracle.py)"
       undefined_on: [empty, pair, single_node]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
@@ -347,7 +347,7 @@ network_error_model:
   tolerance: {rel: 5.0e-4, abs: 1.0e-6}
   oracles:
     definition:
-      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r), dense log-determinants (inference_definition_oracle.py)"
+      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r): the root of its analytic score, bracketed by the best of 1999 grid points (the bounded minimizer where the maximum is on the boundary), dense log-determinants (inference_definition_oracle.py)"
       undefined_on: [empty, pair, single_node]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
@@ -373,6 +373,6 @@ network_lag_model_weighted:
   tolerance: {rel: 5.0e-4, abs: 1.0e-6}
   oracles:
     definition:
-      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r), W of summed weights (inference_definition_oracle.py)"
+      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r) as for network_lag_model, W of summed weights (inference_definition_oracle.py)"
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W) with W the row-normalized summed weights"

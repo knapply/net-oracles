@@ -31,10 +31,18 @@ candidate that returns the constant without computing anything, and still counts
 They are listed in harness/constant_references.tsv (measure, the value, the outcome, why): `b` when
 the manifest entry declares an object check (the candidate answers with its object and the runner
 computes the checks, runner/objects.py), `c` when neither a fixture where the value differs nor an
-object check applies, `open` when an object check applies but is not built. The c and open lines may
-only shrink; a new constant measure, a line that no longer applies, and a `b` that does not match the
-manifest's object declarations fail `constant`. The verify lane classes the rows of every constant
-measure without an object check match_constant (not value-checked).
+object check applies, `open` when an object check applies but is not built, `input_independent`
+when the measure takes no graph input: its cases are fixed (a generator's order, file texts to
+parse) and carried by one fixture, so its reference is a known answer every oracle computes, not a
+property, and a candidate that returns it is right. The rule for `input_independent`: the name
+states no property of the answer (no `_valid`, `_check`, `_properties`, `_bound`, `_fixed_point`,
+`_distribution`), every oracle of the manifest entry runs on one and the same fixture (`only_on`),
+and every reference output sits on that fixture; anything else marked so fails. The c and open
+lines may only shrink; a new constant measure, a line that no longer applies, and a `b` that does
+not match the manifest's object declarations fail `constant`. The verify lane classes the rows of
+every constant measure without an object check match_constant (not value-checked), and the
+corroboration and agreement lanes count them apart; input_independent rows stay value-checked
+(runner.references.classed_constant).
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -207,7 +215,33 @@ def constant(root: Path) -> dict[str, tuple[str, int]]:
     return references.constant_references(str(root / "harness"))
 
 
-OUTCOMES = ("b", "c", "open")    # constant_references.tsv: an object check, no remedy, (b) not built yet
+OUTCOMES = ("b", "c", "open", "input_independent")   # constant_references.tsv: an object check, no
+# remedy, (b) not built yet, a known answer of a measure that takes no graph input
+# a name that states a property of the answer (a predicate, a bound, a test): never input_independent
+PREDICATE = re.compile(r"_(valid|check|checks|properties|property|bound|fixed_point|distribution)(_|$)")
+
+
+def input_independent_problems(root: Path, k: str, entry) -> list[str]:
+    """`input_independent` is allowed only on a measure that takes no graph input: not a predicate
+    by its name, every oracle of its manifest entry runs on one and the same fixture (`only_on`, the
+    fixture that carries the fixed cases), and every reference output sits on that fixture."""
+    out = []
+    if PREDICATE.search(k):
+        out.append(f"{CONSTANT}: {k} is marked input_independent but its name states a property of the "
+                   "answer; a predicate that is 1 everywhere is no known answer (mark it b, c or open)")
+    oracles = (entry or {}).get("oracles") if isinstance(entry, dict) else None
+    if not oracles:
+        return out + [f"{CONSTANT}: {k} is marked input_independent but has no manifest entry"]
+    only = {tuple((o or {}).get("only_on") or ()) for o in oracles.values()}
+    if len(only) != 1 or len(next(iter(only))) != 1:
+        return out + [f"{CONSTANT}: {k} is marked input_independent but its oracles do not all run on one "
+                      "and the same fixture (only_on): it takes a graph input"]
+    (fixture,), = only
+    elsewhere = sorted({p.parent.name for p in (root / "harness" / "golden").glob(f"*/*/{k}.csv")} - {fixture})
+    if elsewhere:
+        out.append(f"{CONSTANT}: {k} is marked input_independent but has reference outputs on "
+                   f"{', '.join(elsewhere)} besides {fixture}")
+    return out
 
 
 def load_constant(path: Path) -> dict[str, tuple[str, str]]:
@@ -221,9 +255,12 @@ def load_constant(path: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
-def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[str] | None = None) -> list[str]:
+def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[str] | None = None,
+                   entries: dict | None = None) -> list[str]:
     """The list holds every constant measure and nothing else; each line names its outcome and why;
-    `b` is exactly the constant measures whose manifest entry declares an object check (`objects`)."""
+    `b` is exactly the constant measures whose manifest entry declares an object check (`objects`);
+    `input_independent` only a measure that takes no graph input (input_independent_problems, on
+    the manifest `entries`)."""
     found = constant(root)
     problems = [f"{k}: every one of its {n} reference outputs is `{v[:40]}`: the row cannot tell a candidate "
                 f"that computes the measure from one that returns the constant; not in {CONSTANT}"
@@ -238,6 +275,8 @@ def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[s
         if objects is not None and (outcome == "b") != (k in objects):
             problems.append(f"{CONSTANT}: {k} is marked {outcome} but its manifest entry "
                             + ("declares no object check" if outcome == "b" else "declares an object check: mark it b"))
+        if outcome == "input_independent":
+            problems += input_independent_problems(root, k, (entries or {}).get(k))
     return problems
 
 
@@ -289,13 +328,14 @@ def main(argv: list[str]) -> int:
             return 0
         allow = load_constant(ROOT / CONSTANT)
         objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}
-        bad = check_constant(ROOT, allow, objects)
+        bad = check_constant(ROOT, allow, objects, entries)
         for b in bad:
             print(b)
         by = {o: sum(1 for x, _w in allow.values() if x == o) for o in OUTCOMES}
         print(f"{len(allow)} listed measures with a constant reference ({by['b']} checked by the runner on "
               f"the candidate's object, {by['c'] + by['open']} classed match_constant: {by['c']} c, "
-              f"{by['open']} open), {len(bad)} problems")
+              f"{by['open']} open; {by['input_independent']} input_independent, value-checked), "
+              f"{len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

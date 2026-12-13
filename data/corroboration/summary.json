@@ -4,36 +4,36 @@
  "counts": {
   "uncorroborated_entries": 23,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3456,
+  "uncorroborated_rows": 3452,
   "unexplained_entries": 20,
-  "constant_entries": 57
+  "constant_entries": 53
  },
  "pin": {
   "uncorroborated_entries": 23,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3456,
+  "uncorroborated_rows": 3452,
   "unexplained_entries": 20,
-  "constant_entries": 57
+  "constant_entries": 53
  },
  "entries": {
-  "constant": 57,
-  "corroborated": 1029,
+  "constant": 53,
+  "corroborated": 1033,
   "no-reference": 37,
   "partial": 350,
   "uncorroborated": 23
  },
  "rows": {
-  "constant": 1119,
-  "corroborated": 24209,
-  "single": 3075,
+  "constant": 1115,
+  "corroborated": 24217,
+  "single": 3071,
   "split": 381,
   "unchecked": 4278
  },
  "vectors": {
-  "value": 61237,
-  "uncorroborated": 3501,
+  "value": 61253,
+  "uncorroborated": 3497,
   "uncorroborated_by_oracle": {
-   "definition": 2164,
+   "definition": 2160,
    "networkx": 1164,
    "ergm": 56,
    "igraph": 45,
@@ -165,8 +165,7 @@
    "partial": 1
   },
   "generators_ext": {
-   "constant": 1,
-   "corroborated": 24,
+   "corroborated": 25,
    "uncorroborated": 3
   },
   "graph_matrices": {
@@ -194,8 +193,7 @@
    "partial": 10
   },
   "io_formats": {
-   "constant": 3,
-   "corroborated": 22,
+   "corroborated": 25,
    "uncorroborated": 1
   },
   "isomorphism": {
@@ -17517,7 +17515,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "27181681e275d83742225bef17a5e8bff8876ae5e4e8303c7187d0a6948acf77",
+   "sha256": "a33172520841ab793521af44f60bbfdce7573627d2c2ecaa174963196d997edb",
    "lines": 33062
   }
  }

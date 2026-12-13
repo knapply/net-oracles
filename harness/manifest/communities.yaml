@@ -429,6 +429,8 @@ infomap_native:
   oracles:
     infomap:
       call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [loops]
       undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
 
@@ -441,6 +443,8 @@ infomap_native_weighted:
   oracles:
     infomap:
       call: "as infomap_native with link weights"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [loops]
       undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
 
@@ -452,6 +456,8 @@ infomap_partition:
   oracles:
     infomap:
       call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
 
 infomap_partition_weighted:
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
@@ -462,6 +468,8 @@ infomap_partition_weighted:
   oracles:
     infomap:
       call: "as infomap_partition with link weights"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
 
 infomap_quality:
   params: {fn: infomap, trials: 10, output: quality, seeds: 5, as_directed: true}
@@ -477,6 +485,8 @@ infomap_quality:
   oracles:
     igraph:
       call: "mean over set.seed(1..5) of cluster_infomap(g, nb.trials = 10)$codelength"
+      # open side: a mean of codelengths is never negative
+      other_side: {abs: 0, rel: 1}
       differs_when: [edge_case]
       reason: >-
         a network without edges has no random walk; the candidate reports
@@ -576,6 +586,9 @@ leiden_quality:
         (0.28 against 0.32 on a 2000-node random network); the candidate must reach at least
         what NetworkX does, so the sized fixtures compare with ge.
       call: "mean over seeds of modularity(G, leiden_communities(simple graph, metric = 'modularity', seed = s))"
+      # open side: modularity is below 1 and at least -1/2 (Brandes et al. 2008), so 1 -
+      # reference <= 1 + |reference|
+      other_side: {abs: 1, rel: 1}
       differs_when: [edge_case, loops, multi_edges]
       reason: *lpa_simple
     igraph:

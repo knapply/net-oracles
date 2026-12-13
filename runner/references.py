@@ -316,6 +316,36 @@ def constant_references(refs, names=None):
             for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
 
 
+# The list's outcome for a constant measure that takes no graph input: its cases are fixed (a
+# generator's order, file texts to parse) and one fixture carries them, so its one reference is a
+# known answer computed by every oracle, not a property; a candidate that returns it is correct.
+# Its rows stay value-checked (scripts/golden_audit.py constant holds the outcome to that rule).
+INPUT_INDEPENDENT = "input_independent"
+CONSTANT_LIST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "harness", "constant_references.tsv")
+
+
+def input_independent(path=CONSTANT_LIST):
+    """The names harness/constant_references.tsv marks input_independent (none without the list)."""
+    out = set()
+    try:
+        with open(path) as fh:
+            for line in fh:
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) >= 3 and not line.startswith("#") and parts[2] == INPUT_INDEPENDENT:
+                    out.add(parts[0])
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def classed_constant(refs, names=None, path=CONSTANT_LIST):
+    """constant_references less the input-independent names: the golden names whose rows are no
+    value check (match_constant in the verify lane, counted apart by corroboration and agreement)."""
+    skip = input_independent(path)
+    return {k: v for k, v in constant_references(refs, names).items() if k not in skip}
+
+
 def file_digest(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()

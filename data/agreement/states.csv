@@ -77,8 +77,8 @@ bridges,rustworkx,not-judged,9,0,0,0,1,0,0,0,0,10,0,0,9,0,0,0
 brokerage,sna,checked-agrees,28,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 butterflies,networkx,checked-agrees,19,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_barbell,networkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
-cat_binomial_tree,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,1,0,27,0,0,0
-cat_binomial_tree,rustworkx,not-judged,0,0,0,0,0,0,0,0,0,0,1,0,27,0,0,0
+cat_binomial_tree,networkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
+cat_binomial_tree,rustworkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 cat_dorogovtsev_goltsev_mendes,networkx,not-judged,0,0,0,0,0,0,0,0,1,0,0,0,27,0,0,0
 cat_generalized_petersen,networkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 cat_graphical_is,networkx,checked-agrees,2,0,0,0,0,0,0,0,0,0,0,0,54,0,0,0
@@ -412,8 +412,8 @@ information_centrality,sna,checked-convention,28,4,0,0,2,0,0,0,0,0,0,0,2,1,0,0
 io_adjacency,pyigraph,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 io_csv,jgrapht,checked-agrees,3,0,0,0,0,0,0,0,0,0,0,0,81,0,0,0
 io_dimacs,pyigraph,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
-io_edgelist,networkit,not-judged,0,0,0,0,0,0,0,0,0,0,1,0,27,0,0,0
-io_edgelist,networkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,1,0,54,0,0,0
+io_edgelist,networkit,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
+io_edgelist,networkx,checked-agrees,2,0,0,0,0,0,0,0,0,0,0,0,54,0,0,0
 io_gexf,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 io_gml,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 io_graph6,networkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
@@ -421,11 +421,11 @@ io_graphml,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 io_graphtoolbinary,networkit,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 io_json,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 io_konect,networkit,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
-io_leda,networkx,checked-agrees,1,0,0,0,0,0,0,0,0,0,1,0,54,0,0,0
-io_leda,pyigraph,not-judged,0,0,0,0,0,0,0,0,0,0,1,0,27,0,0,0
+io_leda,networkx,checked-agrees,2,0,0,0,0,0,0,0,0,0,0,0,54,0,0,0
+io_leda,pyigraph,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 io_lgl,pyigraph,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 io_metis,networkit,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
-io_mtx,networkit,not-judged,0,0,0,0,0,0,0,0,0,0,1,0,27,0,0,0
+io_mtx,networkit,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 io_ncol,pyigraph,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0
 io_pajek,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 io_snap,networkit,checked-agrees,1,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0

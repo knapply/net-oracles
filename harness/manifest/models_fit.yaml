@@ -117,6 +117,9 @@ sbm_fit_vs_graphtool:
   oracles:
     graphtool:
       call: 'the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = False)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py'
+      # open side: a description length is -log of a probability of a discrete model, never
+      # negative
+      other_side: {abs: 0, rel: 1}
       undefined_on: [empty, single_node]
       undefined_reason: The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.
 
@@ -129,6 +132,9 @@ sbm_fit_dc_vs_graphtool:
   oracles:
     graphtool:
       call: 'the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = True)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py'
+      # open side: a description length is -log of a probability of a discrete model, never
+      # negative
+      other_side: {abs: 0, rel: 1}
       undefined_on: [empty, single_node]
       undefined_reason: The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.
 

@@ -184,14 +184,19 @@ class RunTests(unittest.TestCase):
         finally:
             runmod.HOLD_VALUES, verify.judge_all = old, old_judge
 
-    def test_the_mutation_leaves_only_bounds(self):
+    def test_the_mutation_leaves_no_survivor_once_the_open_side_is_bounded(self):
+        """gt_match_half_bound (ge) survived the mutation v -> 1.5 v + 7 while its open side had no
+        bound; its other_side (twice the approximation is at most twice the maximum: B13) now
+        catches it, like the value rows."""
         cfg = config.load()
         out = tempfile.mkdtemp()
         verdict, items, summary = verify.run_verify(cfg, candidate.load(EXAMPLE), REFS, out,
                                                     fixtures={"karate", "multi_loops_dir"},
                                                     entries="^(degree_all|degree_in|gt_match_half_bound)$",
                                                     canaries=False, emit=lambda s: None, mutate=True)
-        self.assertEqual(set(summary["survivors"]), {"one_sided"}, summary["survivors"])
+        self.assertEqual(summary["survivors"], {}, summary["survivors"])
+        self.assertTrue(any(it["entry"] == "gt_match_half_bound" for it in items if "entry" in it)
+                        or any("gt_match_half_bound" in it["id"] for it in items))
 
     def test_a_wrong_build_is_a_missing_tool(self):
         cfg = config.load()
@@ -209,6 +214,16 @@ class ConstantPlant(unittest.TestCase):
     bytes) gets no value-checked credit. Its rows of a constant entry pass as match_constant, which
     is not value-checked and is counted against the waiver budget; on an entry that declares an
     object check the constant is no object, and the runner's checks of it fail."""
+
+    def test_a_known_answer_of_a_measure_without_graph_input_stays_value_checked(self):
+        """harness/constant_references.tsv marks a generator or a parser of fixed texts
+        input_independent: its constant is a known answer, so the lanes do not class it apart;
+        a predicate that is 1 everywhere stays classed."""
+        harness = REFS
+        names = ["cat_binomial_tree", "io_edgelist_int", "mis_check", "could_be_iso_d_rev"]
+        self.assertEqual(set(refs.constant_references(harness, names)), set(names))
+        self.assertEqual(set(refs.classed_constant(harness, names)), {"mis_check", "could_be_iso_d_rev"})
+        self.assertEqual(set(refs.classed_constant(harness, names, path=os.devnull)), set(names))
 
     def test_a_candidate_that_returns_the_constant_gets_no_value_checked_credit(self):
         import json

@@ -345,8 +345,8 @@ cat_bicm,backbone,reported-in-docs,bicm,0,0,API listing
 cat_bigraphical_is,pyigraph,reported-in-docs,is_bigraphical,0,0,API listing
 cat_binary_generalized_state,graphtool,reported-in-docs,GeneralizedBinaryState,0,0,API listing
 cat_binary_state_threshold,graphtool,reported-in-docs,BinaryThresholdState,0,0,API listing
-cat_binomial_tree,networkx,not-judged,binomial_tree,0,0,
-cat_binomial_tree,rustworkx,not-judged,binomial_tree_graph; directed_binomial_tree_graph,0,0,
+cat_binomial_tree,networkx,checked-agrees,binomial_tree,1,0,
+cat_binomial_tree,rustworkx,checked-agrees,binomial_tree_graph; directed_binomial_tree_graph,1,0,
 cat_bipartite,boost,reported-in-docs,bipartite,0,0,API listing
 cat_bipartite,igraph,reported-in-docs,bipartite,0,0,API listing
 cat_bipartite_color_edge,rustworkx,reported-in-docs,graph_bipartite_edge_color,0,0,API listing
@@ -1812,8 +1812,8 @@ io_dimacs,jgrapht,reported-in-docs,DIMACSEventDrivenImporter; DIMACSExporter; DI
 io_dimacs,pyigraph,checked-agrees,Read_DIMACS; write_dimacs,1,0,
 io_dl,pyigraph,reported-in-docs,Read_DL,0,0,API listing
 io_dl,ucinet,reported-in-docs,,0,0,published documentation
-io_edgelist,networkit,not-judged,EdgeListReader; EdgeListWriter,0,0,
-io_edgelist,networkx,checked-agrees,generate_adjlist; generate_edgelist; parse_adjlist; parse_edgelist; read_adjlist; read_edgelist; write_adjlist; write_edgelist,1,0,
+io_edgelist,networkit,checked-agrees,EdgeListReader; EdgeListWriter,1,0,
+io_edgelist,networkx,checked-agrees,generate_adjlist; generate_edgelist; parse_adjlist; parse_edgelist; read_adjlist; read_edgelist; write_adjlist; write_edgelist,2,0,
 io_edgelist,pyigraph,reported-in-docs,Read_Edgelist; write_edgelist,0,0,API listing
 io_edgelistcover,networkit,reported-in-docs,EdgeListCoverReader,0,0,API listing
 io_edgelistpartition,networkit,reported-in-docs,EdgeListPartitionReader,0,0,API listing
@@ -1842,15 +1842,15 @@ io_graphviz,pyigraph,reported-in-docs,write_dot,0,0,API listing
 io_json,jgrapht,reported-in-docs,JSONEventDrivenImporter; JSONExporter; JSONImporter,0,0,API listing
 io_json,networkx,not-judged,,0,0,documentation
 io_konect,networkit,checked-agrees,KONECTGraphReader,1,0,
-io_leda,networkx,checked-agrees,parse_leda; read_leda,1,0,
-io_leda,pyigraph,not-judged,write_leda,0,0,
+io_leda,networkx,checked-agrees,parse_leda; read_leda,2,0,
+io_leda,pyigraph,checked-agrees,write_leda,1,0,
 io_lemon,jgrapht,reported-in-docs,LemonExporter,0,0,API listing
 io_lgl,pyigraph,checked-agrees,Read_Lgl; write_lgl,1,0,
 io_matlab,networkit,reported-in-docs,MatReader; MatWriter,0,0,API listing
 io_matrix,jgrapht,reported-in-docs,MatrixExporter,0,0,API listing
 io_matrixmarket,rustworkx,reported-in-docs,read_matrix_market; read_matrix_market_file,0,0,API listing
 io_metis,networkit,checked-agrees,METISGraphReader; METISGraphWriter,1,0,
-io_mtx,networkit,not-judged,MTXGraphReader,0,0,
+io_mtx,networkit,checked-agrees,MTXGraphReader,1,0,
 io_ncol,pyigraph,checked-agrees,Read_Ncol; write_ncol,1,0,
 io_networkitbinary,networkit,reported-in-docs,NetworkitBinaryReader; NetworkitBinaryWriter,0,0,API listing
 io_nodelinkjson,rustworkx,reported-in-docs,from_node_link_json_file,0,0,API listing

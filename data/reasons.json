@@ -4733,32 +4733,6 @@
   "documentation": "graph-tool public classes and functions"
  },
  {
-  "measure": "cat_binomial_tree",
-  "tool": "networkx",
-  "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on pair/cat_binomial_tree, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
-  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
-  "reason_incomplete": false,
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  }
- },
- {
-  "measure": "cat_binomial_tree",
-  "tool": "rustworkx",
-  "state": "not-judged",
-  "reason": "No checked state for rustworkx: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on pair/cat_binomial_tree, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
-  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
-  "reason_incomplete": false,
-  "tool_version": "0.18.1",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  }
- },
- {
   "measure": "cat_bipartite",
   "tool": "boost",
   "state": "reported-in-docs",
@@ -22771,19 +22745,6 @@
  },
  {
   "measure": "io_edgelist",
-  "tool": "networkit",
-  "state": "not-judged",
-  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on pair/io_edgelist_int, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
-  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
-  "reason_incomplete": false,
-  "tool_version": "11.2.2",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  }
- },
- {
-  "measure": "io_edgelist",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Read_Edgelist; write_edgelist.",
@@ -23045,19 +23006,6 @@
   }
  },
  {
-  "measure": "io_leda",
-  "tool": "pyigraph",
-  "state": "not-judged",
-  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on pair/io_leda_igraph, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
-  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
-  "reason_incomplete": false,
-  "tool_version": "1.0.0",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  }
- },
- {
   "measure": "io_lemon",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -23096,19 +23044,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
- },
- {
-  "measure": "io_mtx",
-  "tool": "networkit",
-  "state": "not-judged",
-  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on pair/io_mtx_coordinate, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
-  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
-  "reason_incomplete": false,
-  "tool_version": "11.2.2",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  }
  },
  {
   "measure": "io_networkitbinary",
