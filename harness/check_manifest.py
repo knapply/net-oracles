@@ -38,7 +38,8 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "size_limit", "size_reason", "lines", "other_side", "exact_on"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
-              "oracles", "note", "other_side"}
+              "oracles", "note", "other_side", "object"}
+OBJECT_KEYS = {"check", "lines"}
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 
@@ -124,6 +125,27 @@ def duplicate_keys() -> list[str]:
     return found
 
 
+def object_problems(p: str, spec: dict) -> list[str]:
+    """An `object` declaration (the candidate answers with its object, the runner computes the
+    entry's checks from it: runner/objects.py) names a check the runner has and describes the
+    lines; the object is read as given, so the entry compares by `values` on every side."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from runner import objects
+    o = spec["object"]
+    if not isinstance(o, dict) or set(o) != OBJECT_KEYS:
+        return [f"{p}: object takes {sorted(OBJECT_KEYS)}"]
+    out = []
+    if o["check"] not in objects.CHECKS:
+        out.append(f"{p}: object check {o['check']!r} is not one of runner/objects.py CHECKS")
+    if not isinstance(o["lines"], str) or len(o["lines"].split()) < 3:
+        out.append(f"{p}: object lines must describe the candidate's lines")
+    modes = {spec.get("compare", "values")} | {(s or {}).get("compare", spec.get("compare", "values"))
+                                                for s in (spec.get("oracles") or {}).values()}
+    if modes != {"values"}:
+        out.append(f"{p}: an object entry compares by values (the object is read as given), not {sorted(modes)}")
+    return out
+
+
 def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems = duplicate_keys()
     fixtures = set(fixture_names()) | sized_names()
@@ -149,6 +171,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
             params = spec.get("params")
             if not isinstance(params, dict) or "fn" not in params:
                 problems.append(f"{p}: needs params: {{fn: ...}}")
+            if "object" in spec:
+                problems += object_problems(p, spec)
             if spec.get("applies_to") not in APPLIES:
                 problems.append(f"{p}: applies_to must be one of {sorted(APPLIES)}")
             tol = spec.get("tolerance")

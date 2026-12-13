@@ -115,11 +115,22 @@ class Audit(unittest.TestCase):
         bad = ga.check_constant(self.root, {})
         self.assertEqual(len(bad), 1)
         self.assertIn("match_valid: every one of its 3 reference outputs is `1;1`", bad[0])
-        self.assertEqual(ga.check_constant(self.root, {"match_valid": "a property the candidate evaluates"}), [])
-        self.assertIn("remove the line", ga.check_constant(self.root, {"match_valid": "r", "degree_all": "r"})[0])
+        why = "a property the candidate evaluates of its own output, 1 by construction"
+        self.assertEqual(ga.check_constant(self.root, {"match_valid": ("c", why)}), [])
+        self.assertIn("remove the line",
+                      ga.check_constant(self.root, {"match_valid": ("c", why), "degree_all": ("c", why)})[0])
+        self.assertIn("has no reason", ga.check_constant(self.root, {"match_valid": ("c", "r")})[0])
+        self.assertIn("outcome 'x'", ga.check_constant(self.root, {"match_valid": ("x", why)})[0])
+        # `b` is exactly a manifest entry with an object check
+        self.assertEqual(ga.check_constant(self.root, {"match_valid": ("b", why)}, {"match_valid"}), [])
+        self.assertIn("declares no object check", ga.check_constant(self.root, {"match_valid": ("b", why)}, set())[0])
+        self.assertIn("mark it b", ga.check_constant(self.root, {"match_valid": ("c", why)}, {"match_valid"})[0])
 
     def test_the_repository_lists_every_constant_reference(self):
-        self.assertEqual(ga.check_constant(ga.ROOT, ga.load_constant(ga.ROOT / ga.CONSTANT)), [])
+        _oj, entries, _ = ga._live()
+        objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}
+        allow = ga.load_constant(ga.ROOT / ga.CONSTANT)
+        self.assertEqual(ga.check_constant(ga.ROOT, allow, objects), [])
 
     def test_a_run_that_names_every_group_is_a_full_run(self):
         every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]

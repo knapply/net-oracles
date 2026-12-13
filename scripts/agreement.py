@@ -35,6 +35,10 @@ equal infinities match); a `partial` side is compared where it publishes a
 value. Outcomes:
 
     agree       equal within the pair's tolerance
+    constant    equal, on an entry whose every reference output in the pack is
+                one constant (runner.references.constant_references: a `*_valid`
+                entry answering 1 everywhere): no evidence, since two tools
+                writing the same constant say nothing about the input
     vacuous     both vectors empty, or nothing published: no evidence
     bound       either side is a one-sided bound (compare ge or le): not a value
     documented  differ, and either side's row is documented (differs_when,
@@ -59,7 +63,7 @@ other sides.
     excluded    differs, and a known key of class harness, or `*`, explains it
     unconfirmed differs only where the other side is documented or blamed
     differs     differs, unexplained
-    vacuous, bound, alone (no other side with a value), undefined,
+    vacuous, constant, bound, alone (no other side with a value), undefined,
     undefined_valued, notrun
     outside     a differs_on or pending_on fixture that is not in the pack's
                 small corpus (the sized tier): listed, never judged
@@ -160,13 +164,13 @@ IMPORT_SCHEMA = 1
 COLUMNS = ["measure", "tool", "state", "api_names", "comparisons_agreeing", "comparisons_differing", "source"]
 NOT_JUDGED = "not-judged"
 # Unit outcomes with no judged comparison: a documented difference among them is not judged.
-UNJUDGED = ("alone", "vacuous", "bound", "notrun", "outside")
+UNJUDGED = ("alone", "vacuous", "constant", "bound", "notrun", "outside")
 # Unit outcomes each checked state needs one of, for `trace`.
 TRACE = {"checked-agrees": ("agree",), "checked-convention": ("convention",),
          "checked-defect": ("defect", "convention", "differs"), "checked-no-value": ("undefined",)}
 # Unit outcomes counted per (measure, tool) in data/agreement/states.csv.
 OUTCOMES = ("agree", "convention", "defect", "differs", "documented_unjudged", "unconfirmed", "known_bug", "excluded",
-            "alone", "vacuous", "bound", "undefined", "undefined_valued", "notrun", "outside")
+            "alone", "vacuous", "constant", "bound", "undefined", "undefined_valued", "notrun", "outside")
 
 
 # ------------------------------------------------------------------ inputs
@@ -245,6 +249,16 @@ def tools_info() -> tuple[dict, dict]:
 
 def base(oracle: str) -> str:
     return oracle.split("/", 1)[0]
+
+
+_CONSTANT: dict = {}
+
+
+def constant_names(refs_dir: str) -> set:
+    """The golden names of the pack whose every reference output is one constant (read once)."""
+    if refs_dir not in _CONSTANT:
+        _CONSTANT[refs_dir] = set(refs.constant_references(refs_dir))
+    return _CONSTANT[refs_dir]
 
 
 def side_values(refs_dir: str, row: dict, spec: dict, cache: dict):
@@ -329,6 +343,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
         by[(r["fixture"], r["entry"])][r["oracle"]] = r
     cache: dict = {}
     pairs, sides = [], {}
+    constant = constant_names(refs_dir)
     for (g, e), group in sorted(by.items()):
         spec = manifest[e]
         sd = {}
@@ -366,6 +381,8 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         va, vb = plant(p, va, vb)
                     oc, detail = compare_values(va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
+                    if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
+                        oc = "constant"
                     if oc == "differs":
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]))
                         if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
@@ -408,9 +425,12 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
         if not dfn and S["waiver"] and all(sd[other(p)]["row"]["class"] == "documented" for p in agree):
             return "convention", ",".join(other(p) for p in agree)
         return "agree", ",".join(other(p) for p in agree)
-    vals = [p for p in pool if p["outcome"] not in ("vacuous", "bound")]
+    vals = [p for p in pool if p["outcome"] not in ("vacuous", "constant", "bound")]
     if not vals:
-        return ("vacuous" if any(p["outcome"] == "vacuous" for p in pool) else "bound"), ""
+        for oc in ("constant", "vacuous"):
+            if any(p["outcome"] == oc for p in pool):
+                return oc, ""
+        return "bound", ""
     against = ",".join(other(p) for p in vals)
     classes = set()
     for p in vals:
@@ -692,6 +712,12 @@ def not_judged_reason(k, cnt, where, tools, tag) -> dict:
         bits.append(f"a known oracle bug covers {_fixtures_of(where['known_bug'])}")
     if cnt["excluded"]:
         bits.append(f"a known comparison set-up issue covers {_fixtures_of(where['excluded'])}")
+    if cnt["constant"]:
+        bits.append(f"its value equals the others' on {_fixtures_of(where['constant'])}, but there the reference "
+                    "is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says "
+                    "nothing about the input")
+        short = short or ("Not judged: its only agreement is on a constant reference (the same value on every "
+                          "fixture), which is no evidence.")
     if cnt["alone"] or cnt["unconfirmed"] or cnt["known_bug"] or cnt["excluded"]:
         short = short or "Not judged: no independent value to agree with on the pack's fixtures."
     if not bits:

@@ -57,7 +57,7 @@ The distribution of the tolerances used is in the [table below](#tolerance-table
 
 The tool was run, and on **every** fixture that applies to the measure and that the tool accepts, its value equals the reference value within the tolerance recorded for the measure: exactly for integers, sets and discrete labels (partitions up to relabelling), within the absolute and relative tolerances for floating-point values, by seed or by distribution for random and approximate algorithms. The tool's default behaviour is compared as it is: **no convention is mapped for this state**, no input is left out because the tool disagrees, and no tolerance is widened to make the entry agree. Inputs the tool does not accept are not comparisons (see [the inputs](#inputs)). `comparisons_agreeing` counts the agreeing comparisons (variant by fixture) and `comparisons_differing` is 0. Agreement is a statement about the listed fixtures and the tool version tested, not a proof for all graphs.
 
-Entries with this state: **497**.
+Entries with this state: **483**.
 
 ### Checked, differs by convention {#state-checked-convention}
 
@@ -89,7 +89,7 @@ Entries with this state: **0**.
 
 The tool's value for the measure is among the reference outputs, but the cross-tool agreement lane (`scripts/agreement.py`, rows in `data/agreement/`) has no judged row that supports a checked state. Every checked state is generated from that lane: a tool's value is compared on the reference pack's fixtures with the definition oracle where there is one, else with the other tools of other libraries, and nothing else makes an entry checked. An entry is `not-judged` when no other side has a value to compare it with, when the manifest documents a difference that no other side can judge (on a fixture outside the pack's small corpus, for example), or when its value differs from the others with no documented convention. The reason states which, with the fixtures. `comparisons_agreeing` still counts the agreeing comparisons.
 
-Entries with this state: **123**.
+Entries with this state: **137**.
 
 ### Reported in docs {#state-reported-in-docs}
 
@@ -119,5 +119,5 @@ Tolerances of the 1412 convention records, by size of the larger bound.
 
 <div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>561</td><td>231</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>475</td><td>127</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (statistical comparisons)</td><td>48</td><td>18</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
 
-10 of the 2048 reasons are marked `reason_incomplete`.
+10 of the 2062 reasons are marked `reason_incomplete`.
 {% endraw %}

@@ -28,8 +28,13 @@ the names of the committed files.
 reference output of the measure, on every fixture and from every oracle, is the same bytes (a
 vector of ones for "the property holds", a fixed count). A row of such a measure is matched by a
 candidate that returns the constant without computing anything, and still counts as value-checked.
-They are listed in harness/constant_references.tsv (measure, the value, why), which may only
-shrink; a new one, and a line that no longer applies, fail `constant`.
+They are listed in harness/constant_references.tsv (measure, the value, the outcome, why): `b` when
+the manifest entry declares an object check (the candidate answers with its object and the runner
+computes the checks, runner/objects.py), `c` when neither a fixture where the value differs nor an
+object check applies, `open` when an object check applies but is not built. The c and open lines may
+only shrink; a new constant measure, a line that no longer applies, and a `b` that does not match the
+manifest's object declarations fail `constant`. The verify lane classes the rows of every constant
+measure without an object check match_constant (not value-checked).
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -190,45 +195,49 @@ def small_metas(root: Path) -> dict[str, dict]:
 
 
 CONSTANT = "harness/constant_references.tsv"
-CONSTANT_HEADER = "measure\tvalue\twhy"      # value: the rows of the one body, joined by ;
-CONSTANT_MIN = 3        # a measure with fewer reference outputs is not judged constant
+CONSTANT_HEADER = "measure\tvalue\toutcome\twhy"      # value: the rows of the one body, joined by ;
 
 
 def constant(root: Path) -> dict[str, tuple[str, int]]:
     """{measure: (the one body, files)} of the measures whose reference outputs are all the same
-    bytes after the header line, over at least CONSTANT_MIN files."""
-    bodies: dict[str, set[bytes]] = {}
-    files: dict[str, int] = {}
-    for path, _oracle, _fixture, name in golden_files(root):
-        if not path.endswith(".csv"):
-            continue
-        data = (root / path).read_bytes().replace(b"\r\n", b"\n")
-        seen = bodies.setdefault(name, set())
-        if len(seen) < 2:
-            seen.add(data.split(b"\n", 1)[-1].strip())
-        files[name] = files.get(name, 0) + 1
-    return {k: (next(iter(v)).decode(errors="replace").replace("\n", ";"), files[k])
-            for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
+    bytes after the header line, over at least CONSTANT_MIN files (runner.references, the rule the
+    verify lane classes match_constant by)."""
+    sys.path.insert(0, str(root))
+    from runner import references
+    return references.constant_references(str(root / "harness"))
 
 
-def load_constant(path: Path) -> dict[str, str]:
+OUTCOMES = ("b", "c", "open")    # constant_references.tsv: an object check, no remedy, (b) not built yet
+
+
+def load_constant(path: Path) -> dict[str, tuple[str, str]]:
+    """{measure: (outcome, why)} of the list."""
     out = {}
     if path.exists():
         for line in path.read_text().splitlines():
             if line.strip() and not line.startswith("#") and line != CONSTANT_HEADER:
-                k, _value, why = (line.split("\t") + ["", ""])[:3]
-                out[k] = why
+                k, _value, outcome, why = (line.split("\t") + ["", "", ""])[:4]
+                out[k] = (outcome, why)
     return out
 
 
-def check_constant(root: Path, allow: dict[str, str]) -> list[str]:
+def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[str] | None = None) -> list[str]:
+    """The list holds every constant measure and nothing else; each line names its outcome and why;
+    `b` is exactly the constant measures whose manifest entry declares an object check (`objects`)."""
     found = constant(root)
     problems = [f"{k}: every one of its {n} reference outputs is `{v[:40]}`: the row cannot tell a candidate "
                 f"that computes the measure from one that returns the constant; not in {CONSTANT}"
                 for k, (v, n) in found.items() if k not in allow]
     problems += [f"{CONSTANT}: {k} no longer has one constant reference; remove the line"
                  for k in sorted(allow) if k not in found]
-    problems += [f"{CONSTANT}: {k} has no reason" for k, why in sorted(allow.items()) if not why.strip()]
+    for k, (outcome, why) in sorted(allow.items()):
+        if outcome not in OUTCOMES:
+            problems.append(f"{CONSTANT}: {k}: outcome {outcome!r} is not one of {', '.join(OUTCOMES)}")
+        if len(why.split()) < 8 or why.startswith("not reviewed"):
+            problems.append(f"{CONSTANT}: {k} has no reason")
+        if objects is not None and (outcome == "b") != (k in objects):
+            problems.append(f"{CONSTANT}: {k} is marked {outcome} but its manifest entry "
+                            + ("declares no object check" if outcome == "b" else "declares an object check: mark it b"))
     return problems
 
 
@@ -276,13 +285,17 @@ def main(argv: list[str]) -> int:
         if argv[1:2] == ["--list"]:
             print(CONSTANT_HEADER)
             for k, (v, n) in constant(ROOT).items():
-                print(f"{k}\t{v[:40]}\tnot reviewed: the same on all {n} reference outputs")
+                print(f"{k}\t{v[:40]}\t?\tnot reviewed: the same on all {n} reference outputs")
             return 0
         allow = load_constant(ROOT / CONSTANT)
-        bad = check_constant(ROOT, allow)
+        objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}
+        bad = check_constant(ROOT, allow, objects)
         for b in bad:
             print(b)
-        print(f"{len(allow)} listed measures with a constant reference, {len(bad)} problems")
+        by = {o: sum(1 for x, _w in allow.values() if x == o) for o in OUTCOMES}
+        print(f"{len(allow)} listed measures with a constant reference ({by['b']} checked by the runner on "
+              f"the candidate's object, {by['c'] + by['open']} classed match_constant: {by['c']} c, "
+              f"{by['open']} open), {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

@@ -272,6 +272,50 @@ def parse_golden_text(text):
     return out
 
 
+# A measure whose every reference output is the same bytes (after the header line) on every fixture
+# and from every oracle, over at least CONSTANT_MIN files, holds no information about the input: a
+# vector of ones for "the property holds", a fixed count. A candidate that returns the constant
+# without computing anything matches each of its rows, so such a row is no value check (the verify
+# lane classes it match_constant, the corroboration and agreement lanes count it apart).
+# scripts/golden_audit.py constant lists them (harness/constant_references.tsv).
+CONSTANT_MIN = 3
+
+
+def constant_references(refs, names=None):
+    """{golden name: (the one body with its lines joined by ';', files)} of the golden names of a
+    reference directory whose files (golden/<oracle>/<fixture>/<name>.csv) all hold the same bytes
+    after the header line, over at least CONSTANT_MIN files; `names` limits the scan to those
+    names. Line ends are normalised (CRLF to LF) and the body stripped of surrounding blanks."""
+    base = os.path.join(refs, "golden")
+    bodies, files = {}, {}
+    try:
+        oracles = sorted(os.listdir(base))
+    except FileNotFoundError:
+        return {}
+    for oracle in oracles:
+        od = os.path.join(base, oracle)
+        if oracle.startswith(".") or not os.path.isdir(od):
+            continue
+        for fixture in sorted(os.listdir(od)):
+            fd = os.path.join(od, fixture)
+            if fixture.startswith(".") or not os.path.isdir(fd):
+                continue
+            if names is None:
+                listed = [f for f in os.listdir(fd) if f.endswith(".csv")]
+            else:
+                listed = [n + ".csv" for n in names if os.path.isfile(os.path.join(fd, n + ".csv"))]
+            for f in listed:
+                name = f[:-4]
+                with open(os.path.join(fd, f), "rb") as fh:
+                    data = fh.read().replace(b"\r\n", b"\n")
+                seen = bodies.setdefault(name, set())
+                if len(seen) < 2:
+                    seen.add(data.split(b"\n", 1)[-1].strip())
+                files[name] = files.get(name, 0) + 1
+    return {k: (next(iter(v)).decode(errors="replace").replace("\n", ";"), files[k])
+            for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
+
+
 def file_digest(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
