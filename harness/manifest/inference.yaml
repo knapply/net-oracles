@@ -67,13 +67,17 @@ lr_qap:
         permutation p-values 0.465 and 0.006 (the committed golden, and verify run 48779367813).
     sna:
       call: "sna::netlogit(y, list(x1, adiff), intercept = TRUE, mode = m, diag = FALSE, nullhyp = 'qapspp', reps = 1000)"
-      undefined_on: [complete5_dir, complete6, empty, pair, real_small_state_migration, single_node]
+      undefined_on: [complete5_dir, complete6, empty, pair, real_small_activsg200,
+                     real_small_state_migration, single_node]
       undefined_reason: >-
-        No finite maximum likelihood estimate (every dyad tied, or none) or
-        no residual degrees of freedom: glm diverges or netlogit errors.
-        state_migration is a complete digraph (2,652 of 2,652 arcs; every dyad tied): measured in two
-        runs, sna's coefficients of the two predictors came out -5.8e-10 and -9.8e-7, and their
-        permutation p-values 0.465 and 0.006 (the committed golden, and verify run 48779367813).
+        No finite maximum likelihood estimate (every dyad tied, or none) or no residual degrees of
+        freedom: glm diverges or netlogit errors. state_migration is a complete digraph (2,652 of
+        2,652 arcs; every dyad tied): measured in two runs, sna's coefficients of the two predictors
+        came out -5.8e-10 and -9.8e-7, and their permutation p-values 0.465 and 0.006 (the committed
+        golden, and verify run 48779367813). On activsg200 (200 nodes) sna::netlogit with 1000
+        permutations took 177 s alone on one core (measured), near r_inference.R's 300 s per-fit
+        limit; in verify run 49070888438 it passed the limit and wrote nothing, so whether a value
+        exists would depend on the runner's load.
 
 lr_qap_null:
   params: {fn: lr_qap, method: dsp, reps: 0, seed: 1, part: null_deviance}
@@ -107,13 +111,16 @@ lr_qap_p:
   oracles:
     sna:
       call: "sna::netlogit(..., nullhyp = 'qapspp', reps = 1000): pleeq, pgreq, pgreqabs"
-      undefined_on: [complete5_dir, complete6, empty, pair, real_small_state_migration, single_node]
+      undefined_on: [complete5_dir, complete6, empty, pair, real_small_activsg200,
+                     real_small_state_migration, single_node]
       undefined_reason: >-
-        No finite maximum likelihood estimate or no residual degrees of
-        freedom.
-        state_migration is a complete digraph (2,652 of 2,652 arcs; every dyad tied): measured in two
-        runs, sna's coefficients of the two predictors came out -5.8e-10 and -9.8e-7, and their
-        permutation p-values 0.465 and 0.006 (the committed golden, and verify run 48779367813).
+        No finite maximum likelihood estimate or no residual degrees of freedom. state_migration is
+        a complete digraph (2,652 of 2,652 arcs; every dyad tied): measured in two runs, sna's
+        coefficients of the two predictors came out -5.8e-10 and -9.8e-7, and their permutation
+        p-values 0.465 and 0.006 (the committed golden, and verify run 48779367813). On activsg200
+        (200 nodes) sna::netlogit with 1000 permutations took 177 s alone on one core (measured),
+        near r_inference.R's 300 s per-fit limit; in verify run 49070888438 it passed the limit and
+        wrote nothing, so whether a value exists would depend on the runner's load.
     definition:
       call: "Monte Carlo double semi-partialling: 1000 relabelings from numpy.random.default_rng(1).permutation, z of the permuted residual column, pleeq, pgreq, pgreqabs over the draws (inference_definition_oracle.py)"
       undefined_on: [complete5_dir, complete6, empty, pair, real_small_state_migration, single_node]

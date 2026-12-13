@@ -867,10 +867,10 @@ lp_wic_all,linkpred,N11d,partial,37,33,4,0,definition;networkx,definition;networ
 lp_wic_all_delta_002,linkpred,N11d,partial,37,33,4,0,definition;networkx,definition;networkx,-,-
 lp_wic_non_edges,linkpred,N11d,partial,37,33,4,0,definition;networkx,definition;networkx,-,-
 lp_wic_non_edges_delta_05,linkpred,N11d,partial,37,33,4,0,definition;networkx,definition;networkx,-,-
-lr_qap,inference,N11d,partial,31,27,4,0,definition;sna,definition;sna,-,-
+lr_qap,inference,N11d,partial,30,27,3,0,definition;sna,definition;sna,-,-
 lr_qap_exact,inference,N11d,corroborated,3,3,0,0,definition;r-stats,definition;r-stats,-,-
 lr_qap_null,inference,N11d,partial,31,27,4,0,definition;r-stats,definition;r-stats,-,-
-lr_qap_p,inference,N11d,partial,31,27,4,0,definition;sna,definition;sna,-,-
+lr_qap_p,inference,N11d,partial,30,27,3,0,definition;sna,definition;sna,-,-
 lr_qap_y_exact,inference,N11d,corroborated,3,3,0,0,definition;r-stats,definition;r-stats,-,-
 lr_qap_y_p,inference,N11d,partial,31,27,4,0,definition;sna,definition;sna,-,-
 map_equation,communities,N11b,partial,37,26,9,2,answers:map_equation_partitions;definition;infomap,answers:map_equation_partitions;definition;infomap,map_equation_partitions,-

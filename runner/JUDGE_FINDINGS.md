@@ -163,8 +163,8 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin (after
    n12-sources): 43 entries, 37 without reference, 4020 rows; outside the scope the entries stay
    at 43 and the rows fall to 4004. After main's n13-sources (pin 39 entries, 37 without
-   reference, 3998 rows, 20 entries without a named reason): 40, 37, 6437, 21; outside the scope
-   39, 37, 3982 and 20. The scope holds 2455 rows of the nine networks and the entry
+   reference, 3998 rows, 20 entries without a named reason): 40, 37, 6435, 21; outside the scope
+   39, 37, 3982 and 20. The scope holds 2453 rows of the nine networks and the entry
    gmx_non_backtracking_ones (also the one entry without a named reason it adds); nine rows are
    Infomap's codelength and 22 python-igraph's communities and Voronoi cells, one source so far.
    harness/golden_missing.tsv (golden_audit.py missing) lists the same 1847 rows as the replay's
@@ -224,6 +224,21 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    tool on that loop, stopped with "object 'root' not found"; the runs before stopped earlier, at
    ergm). It now uses the directory the scripts run from, and the host test loads its unit through
    unit.R as the scripts do.
+7. Verify 49070888438 (ebe7d6b3a): every group passed except r, and every R tool's protocol output
+   through netrankr was the scripts' bytes. Two things are open there:
+   - Fixed in the next head: sna's QAP logistic regression on activsg200 (lr_qap, lr_qap_p) took
+     177 s alone, measured, against r_inference.R's 300 s per-fit limit, and in this run passed
+     the limit and wrote nothing (the unwritten audit failed on its two goldens). It is declared
+     with that measurement and the goldens are removed.
+   - Open: the protocol step stopped at remstats on senate_month, whose child crossed the runner's
+     8192 MB resident limit (runner/config.toml mem_mb), while the script loop ran the same cells
+     without a limit on the same machine. Not measured here (remstats is not installed locally).
+     The size makes one cell plausible on its own: 2791 events by 16,770 directed dyads is
+     375 MB of doubles per statistic, four statistics in some entries, before the copies
+     r_rem.R makes of the array. To decide: give the oracles workflow's protocol step an emit
+     config of its own with a higher mem_mb (the step checks bytes, not resources, and the
+     scripts' run on the same runner bounds the need), or measure the peak per entry and declare
+     the ones over the limit (which also drops their goldens from the script loop).
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

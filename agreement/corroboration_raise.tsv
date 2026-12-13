@@ -275,9 +275,7 @@ row	real_small_activsg200	lp_wic_all
 row	real_small_activsg200	lp_wic_all_delta_002
 row	real_small_activsg200	lp_wic_non_edges
 row	real_small_activsg200	lp_wic_non_edges_delta_05
-row	real_small_activsg200	lr_qap
 row	real_small_activsg200	lr_qap_null
-row	real_small_activsg200	lr_qap_p
 row	real_small_activsg200	lr_qap_y_p
 row	real_small_activsg200	map_equation
 row	real_small_activsg200	map_equation_weighted
