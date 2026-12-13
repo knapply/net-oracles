@@ -53,9 +53,8 @@ and so does a unit that refuses an input the manifest does not declare undefined
 (harness/unit.py; the scripts run with NETORACLES_UNDECLARED=fail). `compare` reads
 `git status` after a run and classifies every changed reference output
 against the committed file: `identical` (byte for byte), `within tolerance`
-(every number within the manifest tolerance of its entry, the oracle's own
-tolerance where it has one, and never tighter than 1e-9; every other cell
-equal), `differs`, `new` or `removed`. Entries are compared the way the
+(every number within the rerun tolerance below; every other cell equal), `differs`, `new` or
+`removed`. Entries are compared the way the
 manifest says: `compare: sets` and `sorted` ignore row order, `partition`
 ignores group labels, and `ge` / `le` mark a heuristic whose value is only a
 bound, so a rerun is reported as `bound`: its values need not reproduce, its shape (rows, cells,
@@ -63,11 +62,14 @@ numbers, finiteness) must. A differing file on an input that the manifest declar
 undefined for this very oracle (`undefined_on`, or `undefined_when` meeting the input's tags in
 the oracle's own block) is reported as `documented input`; another oracle's declaration and a
 `differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
-fail. The bound is twice the manifest
-tolerance: that tolerance bounds each run's distance from the reference
-value, so two runs of an iterative or sampled oracle can be twice as far from
-each other (both within it of the reference). A file harness/golden/ORACLE/FIXTURE/
-ENTRY.csv takes the tolerance of manifest entry ENTRY. A changed VERSION file is a
+fail. The rerun tolerance: a deterministic or seeded oracle reproduces its
+value, so a rerun is held to 1e-9 (absolute plus relative: |a - b| <= 1e-9 + 1e-9 max(|a|, |b|),
+which only rounding passes) and an integer cell (both cells integer literals) to equality, whatever
+tolerance the manifest gives a candidate. Only an oracle side marked `sampled: <why>` in the
+manifest (one that draws without a seed it controls, so two runs are two samples) keeps twice its
+tolerance (the oracle's own, else the entry's): that tolerance bounds each run's distance from the
+reference value, so two runs can be twice as far from each other. A file harness/golden/ORACLE/FIXTURE/
+ENTRY.csv takes the rule of manifest entry ENTRY. A changed VERSION file is a
 tool version that moved: the committed outputs then name a version that the locks no
 longer install (or the run installed another one), whatever the values did, so it fails
 like a difference; a lock change comes with the update that rewrites VERSION. Exit 1 when
@@ -213,8 +215,27 @@ def parse_path(path: str) -> tuple[str, str, str] | None:
     return None
 
 
+def rerun_tolerance(e: dict, oracle: str) -> tuple[tuple[float, float], bool]:
+    """((abs, rel), sampled) for a rerun of `oracle`'s side of manifest entry `e`. A side marked
+    `sampled` keeps twice its tolerance (two samples, each within it of the reference); every
+    other side is deterministic or seeded and reproduces: (TOL, TOL), integers exactly. Neither a
+    candidate's tolerance nor an exact side's `precision` widens a rerun."""
+    oe = ((e or {}).get("oracles") or {}).get(oracle) or {}
+    oe = oe if isinstance(oe, dict) else {}
+    if not oe.get("sampled"):
+        return (TOL, TOL), False
+    t = oe.get("tolerance") or e.get("tolerance") or {}
+    return (max(2 * float(t.get("abs", 0)), TOL), max(2 * float(t.get("rel", 0)), TOL)), True
+
+
+def sampled(path: str) -> bool:
+    """True when the file's oracle side is marked `sampled` in the manifest."""
+    where = parse_path(path)
+    return bool(where) and rerun_tolerance(entries().get(where[2]) or {}, where[0])[1]
+
+
 def entry_rules(path: str) -> tuple[tuple[float, float], str, set[str], set[str]]:
-    """Doubled tolerance (abs, rel), compare mode, the oracle's differs_when
+    """Rerun tolerance (abs, rel) (rerun_tolerance), compare mode, the oracle's differs_when
     tags, and the fixtures on which any oracle of the entry declares the
     value undefined (no unique answer, so any rerun may differ)."""
     where = parse_path(path)
@@ -224,9 +245,7 @@ def entry_rules(path: str) -> tuple[tuple[float, float], str, set[str], set[str]
     e = entries().get(key) or {}
     oe = (e.get("oracles") or {}).get(oracle) or {}
     oe = oe if isinstance(oe, dict) else {}
-    # an oracle's own precision (an exact value) holds its rerun, not the candidate's tolerance
-    t = oe.get("precision") or oe.get("tolerance") or e.get("tolerance") or {}
-    tol = (max(2 * float(t.get("abs", 0)), TOL), max(2 * float(t.get("rel", 0)), TOL))
+    tol = rerun_tolerance(e, oracle)[0]
     mode = str(oe.get("compare") or e.get("compare") or "")
     undefined = {f for o in (e.get("oracles") or {}).values() if isinstance(o, dict)
                  for f in (o.get("undefined_on") or [])}
@@ -570,13 +589,18 @@ def _rows(data: bytes, name: str) -> list[list[str]] | None:
     return list(csv.reader(io.StringIO(text), delimiter=delim))
 
 
-def _close(a: str, b: str, tol: tuple[float, float]) -> bool:
+INT_RE = re.compile(r"[+-]?\d+")
+
+
+def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) -> bool:
     if a == b:
         return True
     # A cell may hold a vector as space-separated numbers (a matrix row).
     if " " in a.strip() or " " in b.strip():
         xa, xb = a.split(), b.split()
-        return len(xa) == len(xb) and all(_close(x, y, tol) for x, y in zip(xa, xb))
+        return len(xa) == len(xb) and all(_close(x, y, tol, exact_int) for x, y in zip(xa, xb))
+    if exact_int and INT_RE.fullmatch(a.strip()) and INT_RE.fullmatch(b.strip()):
+        return int(a) == int(b)  # a count reproduces exactly (a relative 1e-9 would pass 1 in 1e9)
     try:
         x, y = float(a), float(b)
     except ValueError:
@@ -586,9 +610,9 @@ def _close(a: str, b: str, tol: tuple[float, float]) -> bool:
     return abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y))
 
 
-def _same(a: list[list[str]], b: list[list[str]], tol: tuple[float, float]) -> bool:
+def _same(a: list[list[str]], b: list[list[str]], tol: tuple[float, float], exact_int: bool = False) -> bool:
     return len(a) == len(b) and all(
-        len(ra) == len(rb) and all(_close(x, y, tol) for x, y in zip(ra, rb)) for ra, rb in zip(a, b))
+        len(ra) == len(rb) and all(_close(x, y, tol, exact_int) for x, y in zip(ra, rb)) for ra, rb in zip(a, b))
 
 
 def _num_key(row: list[str]) -> tuple:
@@ -626,7 +650,7 @@ def classify(path: str) -> str:
             a, b = sorted(a, key=_num_key), sorted(b, key=_num_key)
         elif mode == "partition":
             a, b = _canonical_partition(a), _canonical_partition(b)
-        if _same(a, b, tol):
+        if _same(a, b, tol, exact_int=not sampled(path)):
             return "within tolerance"
     return "documented input" if documented_input(path) else "differs"
 

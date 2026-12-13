@@ -121,6 +121,8 @@ rst_chi_square:
   oracles:
     definition:
       call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (at most 3000 trees)"
+      # open side: a p-value is at most 1, and the reference is the level 1e-4
+      other_side: {abs: 0.9999}
 
 rst_edge_freq_nx:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}

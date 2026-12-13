@@ -184,14 +184,19 @@ class RunTests(unittest.TestCase):
         finally:
             runmod.HOLD_VALUES, verify.judge_all = old, old_judge
 
-    def test_the_mutation_leaves_only_bounds(self):
+    def test_the_mutation_leaves_no_survivor_once_the_open_side_is_bounded(self):
+        """gt_match_half_bound (ge) survived the mutation v -> 1.5 v + 7 while its open side had no
+        bound; its other_side (twice the approximation is at most twice the maximum: B13) now
+        catches it, like the value rows."""
         cfg = config.load()
         out = tempfile.mkdtemp()
         verdict, items, summary = verify.run_verify(cfg, candidate.load(EXAMPLE), REFS, out,
                                                     fixtures={"karate", "multi_loops_dir"},
                                                     entries="^(degree_all|degree_in|gt_match_half_bound)$",
                                                     canaries=False, emit=lambda s: None, mutate=True)
-        self.assertEqual(set(summary["survivors"]), {"one_sided"}, summary["survivors"])
+        self.assertEqual(summary["survivors"], {}, summary["survivors"])
+        self.assertTrue(any(it["entry"] == "gt_match_half_bound" for it in items if "entry" in it)
+                        or any("gt_match_half_bound" in it["id"] for it in items))
 
     def test_a_wrong_build_is_a_missing_tool(self):
         cfg = config.load()

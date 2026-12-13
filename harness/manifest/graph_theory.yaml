@@ -224,6 +224,9 @@ gt_match_half_bound:
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: ge
+  # open side: each method's matching weighs at most the maximum matching (every side's
+  # reference), so twice it is at most twice the maximum
+  other_side: {abs: 0, rel: 1}
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
@@ -235,6 +238,9 @@ gt_match_upper_bound:
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: le
+  # open side: both methods, greedy and path growing, are 1/2-approximations on positive weights
+  # (Preis 1999; Drake and Hougardy 2003), so each weighs at least half the maximum
+  other_side: {abs: 0, rel: 0.5}
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph, once per method: no matching is heavier than the maximum"
@@ -347,6 +353,11 @@ gt_tsp_heuristics_bound:
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: ge
+  # open side: any Hamiltonian cycle of the metric closure is at most n / 2 times the optimal
+  # tour (each closure distance is at most half the optimal tour, the shorter of its two arcs
+  # between the ends), and the row runs on at most 18 nodes, where the exact search runs: at
+  # most 9 times the reference (test_one_sided_bounds.py checks the node count)
+  other_side: {abs: 0, rel: 8}
   oracles:
     definition:
       call: "the optimal tour length, five times (no tour is shorter), as for gt_tsp_exact_length"
@@ -362,6 +373,9 @@ gt_tsp_christofides_ratio:
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: le
+  # open side: no tour is shorter than the optimum, which is 2/3 of the reference: the tour is
+  # at least reference - reference / 3 (1/3 rounded up)
+  other_side: {abs: 0, rel: 0.33333334}
   oracles:
     definition:
       call: "3/2 of the optimal tour length (Christofides 1976: the closure is metric)"

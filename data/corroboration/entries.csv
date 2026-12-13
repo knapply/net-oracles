@@ -620,7 +620,7 @@ gm_class_matrix_weighted,graph_matrices,N11c,corroborated,7,7,0,0,definition;net
 gm_fiedler_value,graph_matrices,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
 gm_fiedler_value_normalized_weighted,graph_matrices,N11c,corroborated,7,7,0,0,definition;networkx,definition;networkx,-,-
 gm_fiedler_vector,graph_matrices,N11c,partial,28,27,0,1,definition;networkx,definition;networkx,-,-
-gm_fiedler_vector_normalized,graph_matrices,N11c,partial,28,23,4,1,definition;networkx,definition;networkx,-,-
+gm_fiedler_vector_normalized,graph_matrices,N11c,partial,28,27,0,1,definition;networkx,definition;networkx,-,-
 gm_incidence,graph_matrices,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-
 gm_incidence_oriented_weighted,graph_matrices,N11c,corroborated,7,7,0,0,definition;networkx,definition;networkx,-,-
 gm_laplacian,graph_matrices,N11c,corroborated,28,28,0,0,definition;networkx,definition;networkx,-,-

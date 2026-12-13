@@ -5,5 +5,5 @@
 # must be zero at the lock.
 uncorroborated_entries = 39
 no_reference_entries = 37
-uncorroborated_rows = 3998
+uncorroborated_rows = 3994
 unexplained_entries = 20

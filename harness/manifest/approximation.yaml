@@ -144,6 +144,9 @@ ap_large_clique_size:
   oracles:
     definition:
       call: "the clique number by enumeration (the greedy bound is exact on these fixtures where it starts from a node of a largest clique)"
+      # open side: the greedy clique's size is a count, never negative (no constant ratio to
+      # the clique number exists to bound it closer)
+      other_side: {abs: 0, rel: 1}
       compare: le
       note: >-
         The greedy procedure gives a lower bound on the clique number

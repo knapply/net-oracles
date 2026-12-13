@@ -117,8 +117,9 @@ inference and fits that have an exact or enumerated oracle. Listing those is sti
 Implemented for the spanning tree entries:
 
 - `precision` is checked by `check_manifest.py`;
-- it is read by `oracle_jobs.entry_rules` for reruns (with the existing 1e-9 floor) and by
-  `agreement.pair_tol` for pairs, so corroboration uses it too;
+- it is read by `agreement.pair_tol` for pairs, so corroboration uses it too (it was also read for
+  reruns; since B15 every side not marked `sampled` reruns at 1e-9 and integers exactly, with or
+  without a precision: `oracle_jobs.rerun_tolerance`);
 - the four exact entries declare it on both of their exact sides, and the `_nx` entries on their
   definition side;
 - every exact pair still agrees under it (corroboration unchanged).

@@ -1,6 +1,8 @@
 """compare (scripts/oracle_jobs.py): a changed reference output is excused as a documented input
-only on what the manifest declares for that very oracle, fixture and measure, and a bound
-(`ge` / `le`) file is still checked for its shape.
+only on what the manifest declares for that very oracle, fixture and measure, a bound
+(`ge` / `le`) file is still checked for its shape, and a rerun of a deterministic or seeded side
+is held to 1e-9 (integers exactly) whatever the candidate's tolerance; only a side marked
+`sampled` keeps twice its tolerance.
 
     python3 -m unittest discover -s scripts/tests -p 'test_oracle_jobs_compare.py'
 
@@ -26,6 +28,12 @@ ENTRIES = {
         "igraph": {"differs_when": ["multi"], "reason": "x"},
         "other": {"undefined_when": ["loops"], "undefined_reason": "x"}}},
     "heur": {"compare": "ge", "oracles": {"networkx": {}}},
+    # a wide candidate tolerance (an iterative or Monte Carlo measure): only the side marked
+    # sampled keeps it on a rerun
+    "wide": {"tolerance": {"abs": 0.5, "rel": 0.01}, "oracles": {
+        "definition": {},
+        "seeded": {"call": "1000 draws, seed 1"},
+        "mc": {"sampled": "draws without a seed it controls", "tolerance": {"abs": 0.25, "rel": 0}}}},
 }
 TAGS = {"fx_undef": set(), "fx_multi": {"multi", "undirected"}, "fx_loops": {"loops"}, "fx_plain": set()}
 
@@ -85,6 +93,33 @@ class Compare(unittest.TestCase):
         self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,nan\n1,5\n2,9\n"), "differs")
         self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,x\n1,5\n2,9\n"), "differs")
 
+    def test_a_deterministic_side_drifting_by_1e_6_fails(self):
+        """The plant (B15): a deterministic oracle whose rerun moves a value by 1e-6 relative. The
+        entry's tolerance (abs 0.5, rel 0.01, doubled before) passed it; the rerun rule does not."""
+        old, new = "node,value\n0,0.25\n1,3.5\n", "node,value\n0,0.25\n1,3.5000035\n"
+        self.assertEqual(self.outcome("definition", "fx_plain", "wide", old, new), "differs")
+        self.assertEqual(self.outcome("seeded", "fx_plain", "wide", old, new), "differs")
+        # rounding still passes: 1e-12 relative
+        self.assertEqual(self.outcome("definition", "fx_plain", "wide", old,
+                                      "node,value\n0,0.25\n1,3.500000000003\n"), "within tolerance")
+
+    def test_a_sampled_side_keeps_twice_its_tolerance(self):
+        old = "node,value\n0,0.25\n1,3.5\n"
+        self.assertEqual(self.outcome("mc", "fx_plain", "wide", old, "node,value\n0,0.25\n1,3.9\n"),
+                         "within tolerance")
+        self.assertEqual(self.outcome("mc", "fx_plain", "wide", old, "node,value\n0,0.25\n1,4.1\n"),
+                         "differs")  # past twice the side's own abs 0.25
+
+    def test_integers_reproduce_exactly(self):
+        # 1 in 3e9 is within 1e-9 relative; a count that moves by one is not rounding
+        old = "node,value\n0,3000000000\n"
+        self.assertEqual(self.outcome("definition", "fx_plain", "wide", old, "node,value\n0,3000000001\n"),
+                         "differs")
+        self.assertEqual(self.outcome("definition", "fx_plain", "wide", old, "node,value\n0,3000000000.000001\n"),
+                         "within tolerance")
+        self.assertEqual(self.outcome("mc", "fx_plain", "wide", old, "node,value\n0,3000000001\n"),
+                         "within tolerance")
+
     def compare(self):
         import contextlib
         import io
@@ -116,10 +151,21 @@ if __name__ == "__main__":
 
 
 class PrecisionRule(unittest.TestCase):
-    def test_a_rerun_of_an_exact_side_is_held_to_its_precision(self):
+    def test_a_rerun_of_an_exact_side_is_held_to_1e_9(self):
         tol, _mode, _dw, _u = oracle_jobs.entry_rules("harness/golden/definition/karate/rst_edge_freq.csv")
-        # the floor of the rerun rule (TOL, 1e-9), far below the old pinv's 5e-5 on karate's first edge
-        self.assertEqual(tol[0], oracle_jobs.TOL)
+        # the rerun rule (TOL, 1e-9), far below the old pinv's 5e-5 on karate's first edge
+        self.assertEqual(tol, (oracle_jobs.TOL, oracle_jobs.TOL))
         self.assertLess(tol[0], 0.193115234375 - 0.19306451722866702)
+
+    def test_a_seeded_sampler_reproduces(self):
+        # 2000 draws of nx.random_spanning_tree with seed = k: a seeded side, not marked sampled, so
+        # a rerun is held to 1e-9 although the entry's (candidate's) tolerance is abs 0.025
         tol, _mode, _dw, _u = oracle_jobs.entry_rules("harness/golden/networkx/complete6/rst_edge_freq_nx.csv")
-        self.assertGreaterEqual(tol[0], 0.05)  # a sampled side keeps its sampling tolerance
+        self.assertEqual(tol, (oracle_jobs.TOL, oracle_jobs.TOL))
+
+    def test_no_side_of_the_manifest_is_wider_unless_marked_sampled(self):
+        for key, e in oracle_jobs.entries().items():
+            for oracle, oe in (e.get("oracles") or {}).items():
+                tol, wide = oracle_jobs.rerun_tolerance(e, oracle)
+                if not (isinstance(oe, dict) and oe.get("sampled")):
+                    self.assertEqual((tol, wide), ((oracle_jobs.TOL, oracle_jobs.TOL), False), (key, oracle))

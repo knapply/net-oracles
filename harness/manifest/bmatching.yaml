@@ -50,6 +50,9 @@ bmatching_greedy_half:
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: ge
+  # open side: the greedy b-matching weighs at most the optimum (every side's reference), so
+  # twice it is at most twice the optimum
+  other_side: {abs: 0, rel: 1}
   oracles:
     definition:
       call: "the optimum weight of the integer program; the candidate value is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
@@ -64,6 +67,9 @@ bmatching_greedy_upper:
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: le
+  # open side: greedy b-matching on positive weights is a 1/2-approximation (the premise of
+  # bmatching_greedy_half), so its weight is at least half the optimum
+  other_side: {abs: 0, rel: 0.5}
   oracles:
     definition:
       call: "the optimum weight of the integer program; no b-matching is heavier, so the greedy weight is at most it"

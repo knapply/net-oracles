@@ -579,6 +579,9 @@ core_periphery_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, links 'missing', of the core set of cpnet.BE().detect(G) (undirected, unweighted, no loops)"
+      # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
+      # for any reference
+      other_side: {abs: 1, rel: 1}
 
 core_periphery_ones_vs_cpnet:
   params: {fn: core_periphery, links: ones}
@@ -588,6 +591,9 @@ core_periphery_ones_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected tied, of the core set of cpnet.BE().detect(G)"
+      # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
+      # for any reference (the -1 of an undefined row included)
+      other_side: {abs: 1, rel: 1}
 
 core_periphery_zeros_vs_cpnet:
   params: {fn: core_periphery, links: zeros}
@@ -597,6 +603,9 @@ core_periphery_zeros_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected untied, of the core set of cpnet.BE().detect(G)"
+      # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
+      # for any reference
+      other_side: {abs: 1, rel: 1}
 
 core_periphery_weighted_vs_cpnet:
   params: {fn: core_periphery, links: missing, weighted: true}
@@ -607,6 +616,9 @@ core_periphery_weighted_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
+      # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
+      # for any reference
+      other_side: {abs: 1, rel: 1}
 
 core_periphery_minres_vs_cpnet:
   params: {fn: core_periphery_continuous, fit: minres, output: residual}
@@ -616,6 +628,8 @@ core_periphery_minres_vs_cpnet:
   oracles:
     cpnet:
       call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)"
+      # open side: a residual sum of squares is never negative
+      other_side: {abs: 0, rel: 1}
 
 compactness:
   params: {fn: compactness, mode: out, weighted: false}
