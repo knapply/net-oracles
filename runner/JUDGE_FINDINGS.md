@@ -283,6 +283,15 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
      audit failed on it) while the protocol, one cell per call, wrote its golden bytes. The
      limit is now lifted after each term, and a test requires every finite limit an R
      script sets to be lifted (it fails on the old r_ergm.R).
+   - Verify 49130980308 (f8279bebf): success, every group. The protocol ran every remstats cell
+     of senate_month with the two size skips refused, and wrote the scripts' bytes for all
+     1524 files of the tool. The seven cells measured for the first time, as peaks of the child
+     (limit 13,934 MB of 15,982 MB): rem_fit_recency 11,863 MB, rem_transitive_weighted 6,133,
+     rem_inertia_weighted 5,419, rem_shared_out_weighted_decay 5,419, rem_reciprocity_ties
+     5,062, rem_recency_dyad_ties 4,705, rem_transitive_ties 3,991. None crosses, so nothing
+     more is declared; rem_fit_recency is the closest, 2,071 MB under the limit. The unwritten
+     audit passed: with the time limit lifted, ergm_mcmle_gwesp on karate was written by the
+     script loop.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 
