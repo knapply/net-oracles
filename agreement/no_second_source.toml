@@ -277,3 +277,48 @@ whole-partition modularities summed in set order, so rounding decides exactly ti
 the candidate compares gains and takes the first pair. The definition has no value for a
 heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against
 NetworkX and on forced graphs (nx_communities_forced)."""
+
+# ---- seeded: fixed by one tool's own draws or randomized procedure ------------------------------
+
+[[entry]]
+entry = "ap_nx_random"
+kind = "seeded"
+reason = """Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set,
+average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start,
+randomized_partitioning, one_exchange), each a function of the draws of Python's generator in
+the order NetworkX makes them; even on one node the randomized partition is a draw. igraph,
+NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a
+reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second
+source. The properties every such result must have are checked by ap_nx_random_valid against
+both the definition and NetworkX."""
+
+[[entry]]
+entry = "cx_cfb_approx"
+kind = "seeded"
+reason = """NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it
+averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the
+value is a function of those draws. Given the drawn pairs the throughput is recomputed by the
+definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml,
+shared), so it is not independent. No other tool samples current-flow betweenness (igraph,
+NetworKit and graph-tool have only the exact measure or other approximations); the exact value
+is corroborated under cx_cfb."""
+
+# ---- tool_domain: the exact value lies outside every tool's domain ---------------------------
+
+[[entry]]
+entry = "latent_posterior_d1"
+kind = "tool_domain"
+reason = """Posterior moments of the one-dimensional latent space model on the two-node network, by
+quadrature over (distance, intercept): the only input on which the exact posterior can be
+computed. latentnet, the one tool that samples this posterior, requires at least three nodes
+(manifest/latent_space.yaml records its refusal), and on three or more nodes the posterior is a
+high-dimensional integral with no exact value. The moments are numerical integrals with no closed
+form to derive by hand, and a second quadrature written here would be the definition again."""
+
+[[entry]]
+entry = "latent_posterior_d2"
+kind = "tool_domain"
+reason = """As latent_posterior_d1 in two dimensions (the distance of two Gaussian positions is
+Rayleigh): the exact posterior exists only on the two-node network, which latentnet refuses
+(at least three nodes), and its moments are numerical integrals with no closed form; a second
+quadrature written here would be the definition again."""

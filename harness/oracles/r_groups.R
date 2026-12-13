@@ -164,14 +164,28 @@ igraph_values <- function(spec, g, meta) {
 # the core and 0 inside the periphery, core-periphery pairs left out
 # (links: missing), ideal 1 (ones) or ideal 0 (zeros). The largest
 # correlation over cores with both patterns non-constant; -1 when the ties
-# are constant or no core qualifies.
+# are constant or no core qualifies. Weighted (core_periphery_weighted): the
+# tie values are the edge weights, parallel edges summed, loops dropped.
 stats_core_periphery <- function(spec, g, meta) {
   e <- spec$params
-  if (!identical(e$fn, "core_periphery") || isTRUE(e$weighted)) return(NULL)
+  if (!identical(e$fn, "core_periphery")) return(NULL)
   n <- meta$n
-  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
-  a[a > 0] <- 1
-  if (!meta$directed) a <- pmax(a, t(a))
+  if (isTRUE(e$weighted)) {
+    a <- matrix(0, n, n)
+    ends <- igraph::ends(g, igraph::E(g), names = FALSE)
+    w <- igraph::E(g)$weight
+    for (k in seq_len(nrow(ends))) {
+      f <- ends[k, 1]
+      t <- ends[k, 2]
+      if (f == t) next
+      a[f, t] <- a[f, t] + w[k]
+      if (!meta$directed) a[t, f] <- a[t, f] + w[k]
+    }
+  } else {
+    a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+    a[a > 0] <- 1
+    if (!meta$directed) a <- pmax(a, t(a))
+  }
   keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
   I <- row(a)[keep]
   J <- col(a)[keep]

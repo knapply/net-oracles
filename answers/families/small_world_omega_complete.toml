@@ -1,0 +1,41 @@
+# Known answer: the small-world coefficient omega on the complete graph K6, where neither reference
+# rewiring can move an edge, so the value does not depend on the random draws.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "small_world_omega_complete"
+title = "Small-world omega on the complete graph, where no rewiring is possible"
+area = "rewiring"
+measure = "small_world_omega: omega = L_r / L - C / C_l, averaged over seeds (manifest/rewiring.yaml)"
+covers = ["a graph with no possible degree-preserving swap", "the largest lattice clustering met (C_l starts at C)"]
+source = """Telesford, Joyce, Hayasaka, Burdette and Laurienti (2011), The ubiquity of small-world networks
+(telesford2011ubiquity): omega = L_r / L - C / C_l, with L_r the mean shortest path length of
+degree-preserving random rewirings (Maslov and Sneppen 2002, maslov2002specificity) and C_l the
+clustering of lattice rewirings (Sporns and Zwi 2004, sporns2004small). NetworkX's convention, as
+the manifest entry states it: C_l is the largest of C and the lattice references' clusterings.
+No published worked example uses K6; the value is worked here."""
+method = """A degree-preserving swap replaces edges a-b and c-d by a-d and c-b (or a-c and b-d), which
+needs the new pairs to be non-adjacent. In a complete graph every pair is adjacent, so no swap is
+possible: every random and every lattice reference is the graph itself, whatever the seed and the
+number of rounds. Then L_r = L and C_l = C, and omega = 1 - 1 = 0 for every seed, so the mean over
+seeds is 0."""
+verified_by = ["worked by hand from the definition; NetworkX's random_reference and lattice_reference leave K6 unchanged"]
+signed_by = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "small_world_omega"
+derivation = """K6: every node has degree 5 and every pair is joined. Shortest path length L = 1 (all
+pairs adjacent) and average clustering C = 1 (every two neighbours of a node are joined). No
+degree-preserving swap exists (each would create an edge already present), so each random
+reference is K6 with L_r = 1 and each lattice reference is K6 with clustering 1, and C_l =
+max(C, 1) = 1. omega = L_r / L - C / C_l = 1/1 - 1/1 = 0 for every seed; the mean over seeds 0..9
+is 0."""
+value = 0
+[[case.plant]]
+why = "the error code -1, as if the rewiring had failed on a graph with no possible swap"
+value = -1
+[[case.plant]]
+why = "the small-world sigma of the same graph, (C / C_r) / (L / L_r) = 1, reported in place of omega"
+value = 1

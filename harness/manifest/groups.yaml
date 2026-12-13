@@ -505,6 +505,11 @@ core_periphery_weighted:
         attenuated walks): the candidate declines (no value) where the oracle
         computes numbers from them.
       undefined_when: [negative_weights]
+    stats:
+      call: "largest stats::cor of the tie values (edge weights, parallel edges summed) with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
+      undefined_on: [les_miserables, real_weights_dir, real_weights_und, uniform_weights, weighted_dir, weighted_und]
+      undefined_when: [negative_weights]
+      undefined_reason: the exhaustive search over cores runs on the networks of at most 17 nodes, as the definition oracle's; negative weights are outside the measure's domain
 
 
 core_periphery_minres:

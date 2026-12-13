@@ -204,6 +204,50 @@ def product(op, first, second):
     return D.pack(na * nb, D.normalize(edges, da))
 
 
+def dgm(generation):
+    """Dorogovtsev, Goltsev and Mendes (2002): generation 0 is one edge {0, 1}; each next
+    generation adds, for every edge {u, v} of the previous one, a new node joined to u and v.
+    The new nodes are numbered consecutively in the lexicographic order of the previous
+    generation's edges (u < v)."""
+    edges, n = [(0, 1)], 2
+    for _ in range(generation):
+        new = []
+        for u, v in sorted(edges):
+            new += [(u, n), (v, n)]
+            n += 1
+        edges += new
+    return D.pack(n, D.normalize(edges, False))
+
+
+def triangular(m, n, periodic):
+    """The triangular lattice of m rows and n columns of triangles. Node (i, j), column i and
+    row j, sits at x = i + (j mod 2) / 2, height j: odd rows are shifted half a step to the
+    right. Strip j (between rows j and j + 1) holds triangles side by side from x = 0, each
+    starting half a step after the previous one; the lattice is the union of the first n
+    triangles of each of the m strips (their corners and sides), so with n odd the last node
+    of each odd row is not in any triangle. Periodic (a torus): each strip holds 2 ceil(n/2)
+    triangles over columns 0..ceil(n/2), column ceil(n/2) is the same node as column 0 and
+    row m the same as row 0. Nodes are numbered by the rank of (column, row)."""
+    cols = (n + 1) // 2
+    count = 2 * cols if periodic else n
+    nodes, edges = set(), set()
+    for j in range(m):
+        for t in range(count):
+            a = t // 2
+            if j % 2 == 0:
+                tri = [(a, j), (a + 1, j), (a, j + 1)] if t % 2 == 0 else \
+                    [(a, j + 1), (a + 1, j + 1), (a + 1, j)]
+            else:
+                tri = [(a, j + 1), (a + 1, j + 1), (a, j)] if t % 2 == 0 else \
+                    [(a, j), (a + 1, j), (a + 1, j + 1)]
+            if periodic:
+                tri = [(i % cols, r % m) for i, r in tri]
+            nodes.update(tri)
+            edges.update(frozenset((p, q)) for k, p in enumerate(tri) for q in tri[k + 1:] if p != q)
+    rank = {p: k for k, p in enumerate(sorted(nodes))}
+    return D.pack(len(nodes), D.normalize([tuple(rank[p] for p in e) for e in edges], False))
+
+
 def full_citation(n, directed):
     arcs = [(i, j) if directed else (j, i) for i in range(n) for j in range(i)]
     return D.pack(n, D.normalize(arcs, directed))
@@ -277,6 +321,12 @@ def compute(params):
     elif family == "lcf":
         for case in D.LCF:
             out += lcf(*case)
+    elif family == "dgm":
+        for generation in D.DGM:
+            out += dgm(generation)
+    elif family == "triangular":
+        for case in D.TRIANGULAR:
+            out += triangular(*case)
     elif family == "prufer_decode":
         for sequence in D.PRUFER_DECODE:
             out += prufer_decode(sequence)

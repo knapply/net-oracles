@@ -10,7 +10,9 @@
 # its tree is NetworkX's: the entries compare the edge positions exactly.
 # The definition oracle checks the guarantee instead: the tree is valid and
 # its weight lies between the optimum (exact Dreyfus-Wagner on at most five
-# terminals) and 2 (1 - 1/t) times it.
+# terminals) and 2 (1 - 1/t) times it. On the `kou` entries it also builds
+# Kou's tree itself, following every choice the construction leaves open, and
+# gives the tree where all choices agree.
 #
 # Candidate options:
 #   fn         steiner_tree
@@ -76,6 +78,18 @@ steiner_kou:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "Kou, Markowsky and Berman's four steps with every open choice followed (equal closure trees, equal shortest paths, equal spanning trees; exact path lengths): the edge positions of the tree when every choice gives the same one"
+      undefined_on: [davis_twomode, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
+      undefined_reason: &kou_ties >-
+        Kou's construction leaves ties open, and on these networks the
+        choices give different trees (unweighted: 48 on davis_twomode and
+        southern_women, 2 on real_weights_und and twomode_weighted, 13 on
+        twomode_random, 31 on uniform_weights; weighted: 31 on
+        uniform_weights, 5 on weighted_und), every one a tree of the
+        construction; the tree is then fixed only by a tie rule (the
+        candidate's and NetworkX's), which the definition does not choose.
+        NetworkX's tree is among them on every one of these networks.
     networkx:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'kou'), edge positions"
 
@@ -85,6 +99,10 @@ steiner_kou_weighted:
   requires_weights: true
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "as steiner_kou with the edge weights (exact rational sums of the weights)"
+      undefined_on: [uniform_weights, weighted_und]
+      undefined_reason: *kou_ties
     networkx:
       call: "as steiner_kou with the edge weights"
 

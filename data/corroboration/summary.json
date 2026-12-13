@@ -2,44 +2,43 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 23,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3452,
-  "unexplained_entries": 20,
+  "uncorroborated_rows": 3363,
+  "unexplained_entries": 4,
   "constant_entries": 53
  },
  "pin": {
-  "uncorroborated_entries": 23,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3452,
-  "unexplained_entries": 20,
+  "uncorroborated_rows": 3363,
+  "unexplained_entries": 4,
   "constant_entries": 53
  },
  "entries": {
   "constant": 53,
-  "corroborated": 1033,
+  "corroborated": 1037,
   "no-reference": 37,
-  "partial": 350,
-  "uncorroborated": 23
+  "partial": 359,
+  "uncorroborated": 11
  },
  "rows": {
   "constant": 1115,
-  "corroborated": 24217,
-  "single": 3071,
-  "split": 381,
-  "unchecked": 4278
+  "corroborated": 24317,
+  "single": 2963,
+  "split": 400,
+  "unchecked": 4286
  },
  "vectors": {
-  "value": 61253,
-  "uncorroborated": 3497,
+  "value": 61363,
+  "uncorroborated": 3408,
   "uncorroborated_by_oracle": {
-   "definition": 2160,
-   "networkx": 1164,
-   "ergm": 56,
-   "igraph": 45,
+   "definition": 2138,
+   "networkx": 1149,
+   "igraph": 43,
+   "ergm": 37,
    "pyigraph": 37,
-   "sna": 27,
-   "rsiena": 6,
+   "sna": 2,
    "gephi": 1,
    "keyplayer": 1
   }
@@ -95,8 +94,7 @@
    "constant": 5,
    "corroborated": 11,
    "no-reference": 5,
-   "partial": 28,
-   "uncorroborated": 2
+   "partial": 30
   },
   "community_nx": {
    "corroborated": 10,
@@ -119,8 +117,7 @@
    "partial": 2
   },
   "css": {
-   "partial": 7,
-   "uncorroborated": 1
+   "partial": 8
   },
   "cut_measures": {
    "corroborated": 3
@@ -157,16 +154,16 @@
   "ergm": {
    "corroborated": 23,
    "no-reference": 3,
-   "partial": 7,
-   "uncorroborated": 6
+   "partial": 11,
+   "uncorroborated": 3
   },
   "flow": {
    "corroborated": 11,
    "partial": 1
   },
   "generators_ext": {
-   "corroborated": 25,
-   "uncorroborated": 3
+   "corroborated": 27,
+   "uncorroborated": 1
   },
   "graph_matrices": {
    "corroborated": 15,
@@ -179,10 +176,9 @@
    "partial": 7
   },
   "groups": {
-   "corroborated": 18,
+   "corroborated": 19,
    "no-reference": 5,
-   "partial": 12,
-   "uncorroborated": 1
+   "partial": 12
   },
   "implicit": {
    "corroborated": 12,
@@ -272,8 +268,7 @@
   },
   "rewiring": {
    "corroborated": 5,
-   "partial": 3,
-   "uncorroborated": 1
+   "partial": 4
   },
   "roles": {
    "corroborated": 30,
@@ -303,8 +298,7 @@
   },
   "steiner": {
    "no-reference": 4,
-   "partial": 3,
-   "uncorroborated": 1
+   "partial": 4
   },
   "structure_nx": {
    "constant": 2,
@@ -348,15 +342,14 @@
    "partial": 2
   },
   "worlds": {
-   "corroborated": 3,
-   "uncorroborated": 1
+   "corroborated": 4
   }
  },
  "lanes": {
   "N11a": 38,
-  "N11b": 85,
+  "N11b": 86,
   "N11c": 72,
-  "N11d": 215
+  "N11d": 211
  },
  "no_second_source": {
   "kinds": {
@@ -364,7 +357,9 @@
    "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
    "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate",
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
-   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead"
+   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
+   "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
+   "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals"
   },
   "named": {
    "ap_clique_removal": {
@@ -374,6 +369,10 @@
    "ap_large_clique_size": {
     "kind": "heuristic",
     "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the candidate's first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
+   },
+   "ap_nx_random": {
+    "kind": "seeded",
+    "reason": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
    },
    "bcapprox_mean": {
     "kind": "bound",
@@ -426,6 +425,10 @@
    "core_periphery_zeros_vs_cpnet": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "cx_cfb_approx": {
+    "kind": "seeded",
+    "reason": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb."
    },
    "ergm_terms_operators": {
     "kind": "undefined",
@@ -487,6 +490,14 @@
     "kind": "refusal",
     "reason": "One line per malformed text the candidate's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no common answer."
    },
+   "latent_posterior_d1": {
+    "kind": "tool_domain",
+    "reason": "Posterior moments of the one-dimensional latent space model on the two-node network, by quadrature over (distance, intercept): the only input on which the exact posterior can be computed. latentnet, the one tool that samples this posterior, requires at least three nodes (manifest/latent_space.yaml records its refusal), and on three or more nodes the posterior is a high-dimensional integral with no exact value. The moments are numerical integrals with no closed form to derive by hand, and a second quadrature written here would be the definition again."
+   },
+   "latent_posterior_d2": {
+    "kind": "tool_domain",
+    "reason": "As latent_posterior_d1 in two dimensions (the distance of two Gaussian positions is Rayleigh): the exact posterior exists only on the two-node network, which latentnet refuses (at least three nodes), and its moments are numerical integrals with no closed form; a second quadrature written here would be the definition again."
+   },
    "layout_stress_vs_kamada_kawai": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -529,26 +540,10 @@
    }
   },
   "unexplained": [
-   "ap_nx_random",
-   "core_periphery_weighted",
-   "css_consensus_romney_batchelder",
-   "cx_cfb_approx",
    "ergm_fit_mcmle_gwesp",
    "ergm_fit_mcmle_gwesp_directed",
    "ergm_mcmle_gwesp",
-   "ergm_terms_change_sums_undirected",
-   "ergm_terms_stats_undirected",
-   "gen_dgm",
-   "gen_triangular_lattice",
-   "latent_posterior_d1",
-   "latent_posterior_d2",
-   "nxo_prominent_group_options",
-   "saom_sim_reciprocity",
-   "small_world_omega",
-   "spinglass_quality",
-   "steiner_kou_weighted",
-   "voronoi_weighted",
-   "worlds_closeness_summary"
+   "nxo_prominent_group_options"
   ]
  },
  "families": [
@@ -740,6 +735,20 @@
    ],
    "verified_by": [
     "worked by hand from the chains; compared with the definition oracle's exact chain and with graph-tool's and igraph's simulated means"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "ergm_change_sums_contested",
+   "measure": "ergm_terms_change_sums_undirected_contested: for each term, the sum over unordered pairs {i, j} of g(x with the tie) - g(x without it)",
+   "cases": 2,
+   "path": "answers/families/ergm_change_sums_contested.toml",
+   "graphs": [
+    "complete6",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle (ergm_definition_oracle.py)"
    ],
    "signed_by": []
   },
@@ -1098,6 +1107,33 @@
    ],
    "verified_by": [
     "worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "small_world_omega_complete",
+   "measure": "small_world_omega: omega = L_r / L - C / C_l, averaged over seeds (manifest/rewiring.yaml)",
+   "cases": 1,
+   "path": "answers/families/small_world_omega_complete.toml",
+   "graphs": [
+    "complete6"
+   ],
+   "verified_by": [
+    "worked by hand from the definition; NetworkX's random_reference and lattice_reference leave K6 unchanged"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "spinglass_forced",
+   "measure": "spinglass_quality: the mean over seeds of the modularity of the spinglass partition (communities.yaml)",
+   "cases": 2,
+   "path": "answers/families/spinglass_forced.toml",
+   "graphs": [
+    "complete6",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the Hamiltonian; every local minimum checked over all partitions of the eight and six nodes"
    ],
    "signed_by": []
   },
@@ -1580,6 +1616,15 @@
    "of": 47
   },
   {
+   "family": "ergm_change_sums_contested",
+   "fixture": "complete6",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "group_closeness_greedy_traces",
    "fixture": "complete6",
    "entry": "grpcl_greedy",
@@ -1787,6 +1832,24 @@
    "of": 1
   },
   {
+   "family": "small_world_omega_complete",
+   "fixture": "complete6",
+   "entry": "small_world_omega",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "complete6",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "complete6",
    "entry": "st_chordal_order",
@@ -1821,6 +1884,15 @@
    "outcome": "agree",
    "positions": 10,
    "of": 10
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "complete6",
+   "entry": "steiner_kou",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "steiner_kou_small_graphs",
@@ -2901,6 +2973,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "kite",
+   "entry": "steiner_kou",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "steiner_kou_small_graphs",
@@ -4013,6 +4094,15 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "path10",
    "entry": "steiner_kou",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "path10",
+   "entry": "steiner_kou",
    "against": "networkx",
    "outcome": "agree",
    "positions": 6,
@@ -4640,6 +4730,15 @@
    "of": 23
   },
   {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "group_closeness_greedy_traces",
    "fixture": "star8",
    "entry": "grpcl_greedy",
@@ -4874,6 +4973,15 @@
    "of": 8
   },
   {
+   "family": "spinglass_forced",
+   "fixture": "star8",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "star8",
    "entry": "st_asteroidal",
@@ -4896,6 +5004,15 @@
    "fixture": "star8",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "steiner_kou_small_graphs",
+   "fixture": "star8",
+   "entry": "steiner_kou",
+   "against": "definition",
    "outcome": "agree",
    "positions": 2,
    "of": 2
@@ -6592,6 +6709,59 @@
    "why": "only the endpoints counted"
   },
   {
+   "family": "ergm_change_sums_contested",
+   "fixture": "complete6",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "complete6",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "complete6",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ergm's degcrossprod change: the new sum of cross-products over twice the old edge count, 25/2 - 310/30 = 13/6 per pair"
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "complete6",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ergm's opentriad change sums, each of the 15 changes carrying an offset of -2^32"
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "complete6",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "degcrossprod read as the mean cross-product over edges (no factor 1/2), twice the value"
+  },
+  {
    "family": "group_closeness_greedy_traces",
    "fixture": "complete6",
    "entry": "grpcl_greedy",
@@ -7093,6 +7263,90 @@
    "why": "an embedding reported for a non-planar graph (node 0 first)"
   },
   {
+   "family": "small_world_omega_complete",
+   "fixture": "complete6",
+   "entry": "small_world_omega",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "small_world_omega_complete",
+   "fixture": "complete6",
+   "entry": "small_world_omega",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "small_world_omega_complete",
+   "fixture": "complete6",
+   "entry": "small_world_omega",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the error code -1, as if the rewiring had failed on a graph with no possible swap"
+  },
+  {
+   "family": "small_world_omega_complete",
+   "fixture": "complete6",
+   "entry": "small_world_omega",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the small-world sigma of the same graph, (C / C_r) / (L / L_r) = 1, reported in place of omega"
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "complete6",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "complete6",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "complete6",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "two triangles, each 3/15 - (15/30)^2 = -1/20"
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "complete6",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -6 (5/30)^2"
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "complete6",
    "entry": "st_chordal_order",
@@ -7180,7 +7434,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "complete6",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -7190,7 +7444,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "complete6",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -9737,7 +9991,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "kite",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -9747,7 +10001,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "kite",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -13122,7 +13376,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "path10",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -13132,7 +13386,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "path10",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14753,6 +15007,70 @@
    "why": "the test applied as weight > 2"
   },
   {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ergm's degcrossprod change sum on this network (33.5)"
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ergm's opentriad change sum: the 7 changes of the tied pairs carry an offset of -2^32"
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named3",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "open triads counted as two-paths (the triangle's three two-paths not removed): untied pairs change by +2, the sum 42 + 42"
+  },
+  {
+   "family": "ergm_change_sums_contested",
+   "fixture": "star8",
+   "entry": "ergm_terms_change_sums_undirected_contested",
+   "against": "definition",
+   "plant": "named4",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ergm's degcor change sum on this network (7.444)"
+  },
+  {
    "family": "group_closeness_greedy_traces",
    "fixture": "star8",
    "entry": "grpcl_greedy",
@@ -15307,6 +15625,48 @@
    "why": "the centre kept to the end (original degrees)"
   },
   {
+   "family": "spinglass_forced",
+   "fixture": "star8",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "star8",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "star8",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the singletons: -(7^2 + 7 x 1^2) / 14^2"
+  },
+  {
+   "family": "spinglass_forced",
+   "fixture": "star8",
+   "entry": "spinglass_quality",
+   "against": "igraph",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the centre with three leaves and the other four leaves alone: 3/7 - (10/14)^2 - 4 (1/14)^2"
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "star8",
    "entry": "st_asteroidal",
@@ -15373,7 +15733,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "star8",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -15383,7 +15743,7 @@
    "family": "steiner_kou_small_graphs",
    "fixture": "star8",
    "entry": "steiner_kou",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17515,8 +17875,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "a33172520841ab793521af44f60bbfdce7573627d2c2ecaa174963196d997edb",
-   "lines": 33062
+   "sha256": "6ec3733e02e97be122ad75c9c27ab16348502c585295862681eee52cee67beff",
+   "lines": 33081
   }
  }
 }
