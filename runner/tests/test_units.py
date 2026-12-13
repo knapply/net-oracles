@@ -1,7 +1,9 @@
 """Units and the golden writer on the adapter protocol (harness/unit.py, harness/unit_adapter.py,
 runner/emit.py): the one codec, the golden answer of a fetch, and a tracked tool written through
 the protocol byte for byte as its in-process loop writes it."""
+import contextlib
 import importlib.util
+import io
 import json
 import math
 import os
@@ -130,6 +132,42 @@ class Units(unittest.TestCase):
             self.assertEqual(rep["written"], [])
             self.assertEqual([(r["fixture"], r["entry"]) for r in rep["refused"]], [("empty", "nxs_euler_circuit")])
             self.assertIn("refused", rep["refused"][0]["reason"])
+
+    def test_every_cell_reports_its_peak_memory(self):
+        """Each cell's highest sampled resident memory is in the report (written and refused cells
+        alike) and, with --print-peak-mb, in the log, with the limit it ran under."""
+        with tempfile.TemporaryDirectory() as d:
+            report = os.path.join(d, "report.json")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = emit.main(["--tool", "networkx", "--out", os.path.join(d, "o"), "--fixtures", "empty,karate",
+                                "--entries", "^(nxs_euler_circuit|degree_all)$", "--report", report,
+                                "--print-peak-mb", "0"])
+            self.assertEqual(rc, 0)
+            with open(report) as f:
+                rep = json.load(f)
+        self.assertEqual(rep["mem_mb"], config.load()["limits"]["mem_mb"])
+        cells = {(p["fixture"], p["entry"]): p for p in rep["peaks"]}
+        self.assertEqual(cells[("empty", "nxs_euler_circuit")]["status"], "refused")
+        self.assertEqual(cells[("karate", "degree_all")]["status"], "written")
+        for p in rep["peaks"]:
+            self.assertGreater(p["peak_mb"], 0, p)
+        self.assertIn("networkx degree_all on karate: peak resident memory", out.getvalue())
+
+    def test_the_memory_limit_of_one_emit_can_be_set(self):
+        """--mem-mb sets this run's limit in place of [limits] mem_mb; a child over it fails the run
+        as oom, and the report names the failure and the limit."""
+        with tempfile.TemporaryDirectory() as d:
+            report = os.path.join(d, "report.json")
+            with contextlib.redirect_stderr(io.StringIO()):
+                rc = emit.main(["--tool", "networkx", "--out", os.path.join(d, "o"), "--fixtures", "karate",
+                                "--entries", "^degree_all$", "--report", report, "--mem-mb", "1"])
+            self.assertEqual(rc, 1)
+            with open(report) as f:
+                rep = json.load(f)
+        self.assertEqual(rep["mem_mb"], 1)
+        self.assertEqual(rep["failed"]["status"], "oom")
+        self.assertIn("crossed the limit of 1 MB", rep["failed"]["detail"])
 
     def test_a_declared_cell_of_a_real_network_is_not_run(self):
         """As unit.emit (common.declared_skip): a pair declared undefined on a real small network

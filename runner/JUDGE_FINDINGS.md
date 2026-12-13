@@ -239,6 +239,13 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
      config of its own with a higher mem_mb (the step checks bytes, not resources, and the
      scripts' run on the same runner bounds the need), or measure the peak per entry and declare
      the ones over the limit (which also drops their goldens from the script loop).
+   - Decided: the first. The r group's protocol step now passes emit --mem-mb, the machine's
+     memory less 2 GB, read from /proc/meminfo and logged with `free -m` in the step; every other
+     use of the protocol keeps 8192 MB. Emit now records each cell's peak resident memory in its
+     report (out/emit-<tool>.json, in the r group's artifact) and the step prints every cell at
+     or over 1 GB. A cell that still crosses that limit is to be declared a size skip
+     (size_limit, size_reason) with its measured peak, in the script and the protocol alike.
+     Measured peaks: pending the next verify.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

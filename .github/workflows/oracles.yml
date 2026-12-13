@@ -296,8 +296,18 @@ jobs:
         run: |
           set -eo pipefail
           mkdir -p out
+          # This step checks bytes, not resources: the scripts' own loop above already ran every
+          # cell on this machine with no memory limit but the machine's, so the protocol may use
+          # what the machine has, less 2 GB for the system and the driver. Every other use of the
+          # protocol keeps [limits] mem_mb of runner/config.toml. Each cell's peak resident memory
+          # is in out/emit-<tool>.json; the cells at or over 1 GB are printed here.
+          free -m | tee -a "$GITHUB_STEP_SUMMARY"
+          total=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
+          limit=$(( total - 2048 ))
+          echo "protocol memory limit: ${limit} MB of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
           for t in $(python3 harness/unit.py list | awk '$2 ~ /[.]R$/ {print $1}'); do
             python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" \
+              --mem-mb "$limit" --print-peak-mb 1024 \
               2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
             # every file the protocol wrote is the file the scripts wrote; a tool that also has
             # scripts with their own loop (not units yet) has more files than the protocol serves

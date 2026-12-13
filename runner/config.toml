@@ -14,6 +14,8 @@ sized_jobs = "auto"       # verify: sessions on sized fixtures at once, within j
 wall_s = 600.0            # hard wall limit of one cell, child start to end
 stall_s = 60.0            # no CPU time and no output for this long while a request is open
 mem_mb = 8192             # resident memory of the child's process group
+                          # (the r group's byte check of the R units, .github/workflows/oracles.yml,
+                          #  passes --mem-mb: the machine's memory less 2 GB; it compares bytes only)
 sample_s = 0.05           # sampling interval (/proc; libproc on macOS, the job object on Windows)
 shutdown_s = 5.0          # wait for a clean exit after the last request
 

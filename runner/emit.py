@@ -71,9 +71,11 @@ def text_of(rows):
     return "".join(out)
 
 
-def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=False):
+def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=False, peaks=None):
     """One child for one fixture. Returns (written paths, refusals, version, packages, load mismatch or
-    None). `report_load`: a failed load proof is returned, not raised."""
+    None). `report_load`: a failed load proof is returned, not raised. `peaks`, when given, receives
+    each cell's highest sampled resident memory ({fixture, entry, peak_mb}), the cell that crossed
+    the memory limit included."""
     lim = dict(cfg["limits"])
     argv = list(cand.cmd)
     env = config.child_env(cfg, 1, cand.env)
@@ -100,35 +102,55 @@ def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=Fa
             mismatch = str(e)
         for key, call, mode in plan:
             child.t0 = time.monotonic()
-            resp, _, _ = child.rpc({"op": "call", "entry": key, "loops": 1,
-                                    "settings": {"call": call, "mode": mode, "fixture": gid}})
-            if resp["ok"] is False:
-                if resp.get("unsupported"):
-                    refused.append({"fixture": gid, "entry": key, "reason": str(resp["unsupported"])[:250]})
-                    continue
-                raise runmod.CellFail(Status.error, f"{key} on {gid}: {str(resp.get('error'))[:250]}")
-            runmod.check_shape("call", resp)
-            child.t0 = time.monotonic()
-            fresp, _, _ = child.rpc({"op": "fetch", "token": resp["token"], "golden": True})
-            if fresp["ok"] is False:
-                raise runmod.CellFail(Status.error, f"{key} on {gid}: fetch: {str(fresp.get('error'))[:250]}")
-            runmod.check_shape("fetch", fresp)
-            if "golden" in fresp:
-                text = fresp["golden"]
-                if not isinstance(text, str) or not text.endswith("\n") or text.split("\n", 1)[0] != "value":
-                    raise runmod.CellFail(Status.garbage, f"{key} on {gid}: the golden text has no `value` header line")
-                refs.parse_golden_text(text)             # must read as numbers
-            else:
-                text = text_of(unflatten(list(runmod.doubles(fresp["values"]))))
-            d = os.path.join(out_dir, name, gid)
-            os.makedirs(d, exist_ok=True)
-            path = os.path.join(d, key + ".csv")
-            with open(path, "w", newline="") as f:
-                f.write(text)
-            written.append(path)
+            child.cell_peak_kb = 0
+            try:
+                cell = emit_cell(child, key, call, mode, gid, out_dir, name, refused, written)
+            except runmod.CellFail as e:
+                if peaks is not None:
+                    peaks.append({"fixture": gid, "entry": key, "peak_mb": child.cell_peak_kb // 1024,
+                                  "status": getattr(e.status, "value", e.status)})
+                if str(e.detail).startswith(key):
+                    raise
+                raise runmod.CellFail(e.status, f"{key} on {gid}: {e.detail}") from e
+            if peaks is not None:
+                child.sample()
+                peaks.append({"fixture": gid, "entry": key, "peak_mb": child.cell_peak_kb // 1024,
+                              "status": cell})
     finally:
         child.kill()
     return written, refused, hello["version"], hello.get("packages"), mismatch
+
+
+def emit_cell(child, key, call, mode, gid, out_dir, name, refused, written):
+    """One cell on the fixture the child has loaded: its file written (`written`) or its refusal
+    listed (`refused`). Returns "written" or "refused"."""
+    resp, _, _ = child.rpc({"op": "call", "entry": key, "loops": 1,
+                            "settings": {"call": call, "mode": mode, "fixture": gid}})
+    if resp["ok"] is False:
+        if resp.get("unsupported"):
+            refused.append({"fixture": gid, "entry": key, "reason": str(resp["unsupported"])[:250]})
+            return "refused"
+        raise runmod.CellFail(Status.error, f"{key} on {gid}: {str(resp.get('error'))[:250]}")
+    runmod.check_shape("call", resp)
+    child.t0 = time.monotonic()
+    fresp, _, _ = child.rpc({"op": "fetch", "token": resp["token"], "golden": True})
+    if fresp["ok"] is False:
+        raise runmod.CellFail(Status.error, f"{key} on {gid}: fetch: {str(fresp.get('error'))[:250]}")
+    runmod.check_shape("fetch", fresp)
+    if "golden" in fresp:
+        text = fresp["golden"]
+        if not isinstance(text, str) or not text.endswith("\n") or text.split("\n", 1)[0] != "value":
+            raise runmod.CellFail(Status.garbage, f"{key} on {gid}: the golden text has no `value` header line")
+        refs.parse_golden_text(text)             # must read as numbers
+    else:
+        text = text_of(unflatten(list(runmod.doubles(fresp["values"]))))
+    d = os.path.join(out_dir, name, gid)
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, key + ".csv")
+    with open(path, "w", newline="") as f:
+        f.write(text)
+    written.append(path)
+    return "written"
 
 
 def main(argv=None):
@@ -145,10 +167,16 @@ def main(argv=None):
                     help="a fixture whose load proof fails: fail the run (default), or write its values and list it")
     ap.add_argument("--jobs", type=int, default=1, help="fixtures at once, one child each")
     ap.add_argument("--config")
+    ap.add_argument("--mem-mb", type=int,
+                    help="this run's limit of a child's resident memory, in place of [limits] mem_mb of the "
+                         "config (a run that checks bytes, not resources, on a machine with more memory)")
+    ap.add_argument("--print-peak-mb", type=int,
+                    help="print every cell whose highest sampled resident memory reached this many MB "
+                         "(the report lists every cell's peak)")
     args = ap.parse_args(argv)
     if bool(args.tool) == bool(args.candidate):
         ap.error("one of --tool NAME and --candidate DIR")
-    cfg = config.load(args.config)
+    cfg = config.load(args.config, {"limits": {"mem_mb": args.mem_mb}} if args.mem_mb else None)
     with tempfile.TemporaryDirectory() as scratch:
         return run(ap, args, cfg, scratch)
 
@@ -168,7 +196,7 @@ def run(ap, args, cfg, scratch):
                 if not sel or sel.search(key)]
     log_dir = os.path.join(scratch, "logs")
     os.makedirs(log_dir)
-    written, refused, versions, packages, mismatches = [], [], set(), None, []
+    written, refused, versions, packages, mismatches, peaks = [], [], set(), None, [], []
     work = []
     for gid, g in catalog.items():
         if want and gid not in want:
@@ -187,18 +215,32 @@ def run(ap, args, cfg, scratch):
         gid, g, plan = item
         try:
             return gid, emit_fixture(cand, cfg, g, gid, plan, args.out, name, log_dir,
-                                     args.load_mismatch == "report"), None
+                                     args.load_mismatch == "report", peaks), None
         except runmod.CellFail as e:
             return gid, None, e
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         results = list(pool.map(one, work))
+    if args.print_peak_mb is not None:
+        for p in sorted(peaks, key=lambda p: (p["fixture"], p["entry"])):
+            if p["peak_mb"] >= args.print_peak_mb:
+                print(f"emit: {name} {p['entry']} on {p['fixture']}: peak resident memory {p['peak_mb']} MB "
+                      f"({p['status']}; limit {cfg['limits']['mem_mb']} MB)")
+    if args.report:
+        def report(**more):
+            with open(args.report, "w") as f:
+                json.dump({"tool": name, "packages": packages, "refused": refused, "load_mismatch": mismatches,
+                           "written": sorted(os.path.relpath(p, args.out).replace(os.sep, "/") for p in written),
+                           "mem_mb": cfg["limits"]["mem_mb"],
+                           "peaks": sorted(peaks, key=lambda p: (p["fixture"], p["entry"])), **more}, f, indent=1)
     for gid, got, err in results:
         if err is not None:
             log = os.path.join(log_dir, f"{name}-{gid}.err")
             tail = open(log, errors="replace").read()[-2000:] if os.path.exists(log) else ""
             status = getattr(err.status, "value", err.status)
             print(f"emit: {name} on {gid}: {status}: {err}\n{tail}", file=sys.stderr)
+            if args.report:
+                report(failed={"fixture": gid, "status": status, "detail": str(err)})
             return 1
         w, r, version, packages, mismatch = got
         if mismatch:
@@ -219,10 +261,7 @@ def run(ap, args, cfg, scratch):
           f"{n_ref} refused"
           + (f", {len(mismatches)} fixtures loaded differently from their files" if mismatches else ""))
     if args.report:
-        with open(args.report, "w") as f:
-            json.dump({"tool": name, "packages": packages, "refused": refused, "load_mismatch": mismatches,
-                       "written": sorted(os.path.relpath(p, args.out).replace(os.sep, "/") for p in written)},
-                      f, indent=1)
+        report()
     return 0
 
 
