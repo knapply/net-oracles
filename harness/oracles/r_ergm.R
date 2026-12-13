@@ -242,6 +242,84 @@ within_limit <- function(label, expr) {
 }
 spec_name <- function(spec) paste(unlist(spec$params$terms), collapse = "+")
 
+# The reproducibility rule of ergm's Monte Carlo fits: with the seed fixed the
+# chains are the same, but the fit's last binary digits are not (on 12
+# December 2026 the protocol's run of ergm_mcmle_gwesp on karate differed from
+# the script's run of the same job in the 17th significant digit), so its
+# estimates are written to 12 significant digits. Their Monte Carlo error
+# (about 1e-2) is ten orders of magnitude larger.
+mc_digits <- function(v) signif(v, 12)
+
+# The exact maximum likelihood estimate of an ERGM on a network small enough
+# to enumerate (five directed or seven undirected nodes at most). ergm.allstats
+# tallies the statistics of every network on the dyads, as ergm computes them;
+# summary() gives those of the observed network, or of each completion of its
+# missing dyads (0-based pairs), whose likelihood is summed out (Handcock and
+# Gile 2010):
+#   l(theta) = log sum_c exp(theta . s_c) - log sum_g w_g exp(theta . s_g).
+# BFGS from zero, then Newton steps while they ascend, until the score is
+# below 1e-10: the estimate does not depend on the search's path (10
+# significant digits are written).
+exact_fit <- function(nw, terms, missing) {
+  nw0 <- nw
+  full <- ergm::ergm.allstats(model_formula(nw0, terms), zeroobs = FALSE,
+                              maxNumChangeStatVectors = 2^22)
+  S <- as.matrix(full$statmat)
+  lw <- log(as.numeric(full$weights))
+  k <- length(missing)
+  Sc <- t(vapply(seq_len(2^k) - 1L, function(c) {
+    x <- nw0
+    for (b in seq_len(k)) {
+      d <- missing[[b]]
+      x[d[[1]] + 1L, d[[2]] + 1L] <- bitwAnd(c, bitwShiftL(1L, b - 1L)) != 0
+    }
+    as.numeric(summary(model_formula(x, terms)))
+  }, numeric(ncol(S))))
+  if (ncol(S) == 1L) Sc <- matrix(Sc, ncol = 1L)
+  exact_mle(S, lw, Sc)
+}
+
+# The maximum of l(theta) over the tally S (log weights lw) and the statistics
+# Sc of the completions.
+exact_mle <- function(S, lw, Sc) {
+  ref <- Sc[1, ]
+  S <- sweep(S, 2, ref)
+  Sc <- sweep(Sc, 2, ref)
+  # log sum exp(a), the weights it gives each row, their mean and covariance
+  moments <- function(X, la, theta) {
+    a <- la + as.numeric(X %*% theta)
+    top <- max(a)
+    p <- exp(a - top)
+    z <- sum(p)
+    p <- p / z
+    m <- colSums(X * p)
+    D <- sweep(X, 2, m)
+    list(lz = top + log(z), m = m, v = crossprod(D, D * p))
+  }
+  lc <- numeric(nrow(Sc))
+  ll <- function(theta) moments(Sc, lc, theta)$lz - moments(S, lw, theta)$lz
+  gr <- function(theta) moments(Sc, lc, theta)$m - moments(S, lw, theta)$m
+  theta <- stats::optim(numeric(ncol(S)), function(t) -ll(t), function(t) -gr(t),
+                        method = "BFGS", control = list(reltol = 1e-14, maxit = 2000))$par
+  for (it in 1:100) {
+    a <- moments(S, lw, theta)
+    b <- moments(Sc, lc, theta)
+    g <- b$m - a$m
+    if (max(abs(g)) < 1e-10) break
+    step <- tryCatch(solve(a$v - b$v, g), error = function(err) g)
+    if (sum(step * g) <= 0) step <- g
+    f0 <- ll(theta)
+    s <- 1
+    while (ll(theta + s * step) < f0 - 1e-14 && s > 1e-8) s <- s / 2
+    theta <- theta + s * step
+  }
+  g <- gr(theta)
+  if (max(abs(g)) > 1e-8) stop(sprintf("no maximum found (score %.3g)", max(abs(g))))
+  # Written to 10 significant digits: a score below 1e-10 fixes no more, and
+  # the last binary digits of the sums may differ between runs.
+  signif(theta, 10)
+}
+
 # Model fits and simulations: only on the fixtures the manifest lists for
 # this oracle (they are slow and undefined elsewhere).
 model_value <- function(spec, fx, nw) {
@@ -259,6 +337,12 @@ model_value <- function(spec, fx, nw) {
     nw <- network::get.inducedSubgraph(nw, keep)
   }
   nw <- with_rules(nw, n)
+  # Where the manifest lists the fixture under exact_on, the fit is the exact
+  # maximum likelihood estimate from ergm's own enumeration of every network
+  # on the subgraph's dyads (ergm.allstats), not its MCMC estimate.
+  if (identical(e$fn, "ergm_fit") && fx$name %in% unlist(o$exact_on))
+    return(within_limit(sprintf("%s on %s (exact)", spec_name(spec), fx$name),
+                        exact_fit(nw, e$terms, e$missing)))
   # Missing dyads (0-based pairs) are NA in the network: ergm fits them by
   # missing-data maximum likelihood.
   for (d in e$missing) nw[d[[1]] + 1L, d[[2]] + 1L] <- NA
@@ -283,12 +367,12 @@ model_value <- function(spec, fx, nw) {
       v <- as.numeric(stats::coef(fit))
       if (isTRUE(e$loglik))
         v <- c(v, as.numeric(stats::logLik(fit)), as.numeric(ergm::logLikNull(fit)))
-      v
+      if (identical(e$method, "mple")) v else mc_digits(v)
     }),
     ergm_mcmle = {
       ctl <- if (length(e$terms) > 1 && any(grepl("^gw", unlist(e$terms))))
         ergm::control.ergm(seed = 1, MCMC.samplesize = 4096) else ergm::control.ergm(seed = 1)
-      as.numeric(stats::coef(ergm::ergm(f, control = ctl)))
+      mc_digits(as.numeric(stats::coef(ergm::ergm(f, control = ctl))))
     },
     NULL)
 }

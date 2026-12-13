@@ -7,8 +7,9 @@ name: corroboration
 # agreement/corroboration_pin.toml (they may not rise; a change that lowers one lowers the pin),
 # every known-answer case agrees with the references of its row, every planted value comes out
 # at its planted outcome, and every definition script that imports a tool of its area is
-# reviewed. Then two faults are planted in copies and must be caught: a wrong known answer, and
-# a pin one below the count (a value that lost its second source).
+# reviewed. Then three faults are planted in copies and must be caught: a wrong known answer, a
+# pin one below the count (a value that lost its second source), and an entry whose named reason
+# (agreement/no_second_source.toml) is dropped.
 on:
   workflow_dispatch:
   push:
@@ -20,6 +21,7 @@ on:
       - "answers/**"
       - "agreement/lineage.toml"
       - "agreement/corroboration_pin.toml"
+      - "agreement/no_second_source.toml"
       - "agreement/map.toml"
       - "data/corroboration/**"
       - "data/tools.json"
@@ -103,3 +105,19 @@ jobs:
           fi
           grep -q '^problem: uncorroborated_entries rose to' planted.txt
           echo "count above the pin caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: An entry without its named reason is caught
+        run: |
+          reasons=$(mktemp)
+          python3 - agreement/no_second_source.toml "$reasons" <<'PY'
+          import sys
+          s = open(sys.argv[1]).read()
+          # drop the first [[entry]] block: that entry no longer says why it has no second source
+          a = s.index("[[entry]]")
+          b = s.index("[[entry]]", a + 1)
+          open(sys.argv[2], "w").write(s[:a] + s[b:])
+          PY
+          if python3 scripts/corroboration.py check --reasons "$reasons" > /dev/null 2> planted.txt; then
+            echo "::error title=corroboration::an entry without its named reason passed"; exit 1
+          fi
+          grep -q '^problem: unexplained_entries rose to' planted.txt
+          echo "entry without a reason caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
