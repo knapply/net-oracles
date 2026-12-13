@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "eigenvector_ucinet",
+ "group": "H7",
+ "tool": "sna"
+}

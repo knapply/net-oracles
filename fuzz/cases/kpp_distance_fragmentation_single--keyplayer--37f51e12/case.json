@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "kpp_distance_fragmentation_single",
+ "group": "H11",
+ "tool": "keyplayer"
+}

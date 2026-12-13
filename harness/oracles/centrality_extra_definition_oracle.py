@@ -406,8 +406,18 @@ def conductances(fx, weighted, as_resistance):
 
 
 def laplacian_pinv(c):
+    """The pseudo-inverse of the Laplacian of a connected network (every caller passes one
+    component), as (L + J/n)^-1 - J/n with J all ones: exact in exact arithmetic and well
+    conditioned. np.linalg.pinv(L, hermitian = True) keeps the zero eigenvalue when it is
+    computed just outside pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph, with
+    some BLAS kernels), which leaves resistances to about three digits (0.185546875 against
+    0.18539540914665847, as NetworkX's F102)."""
+    n = c.shape[0]
+    if n == 0:
+        return np.zeros((0, 0))
     lap = np.diag(c.sum(axis=1)) - c
-    return np.linalg.pinv(lap, hermitian=True)
+    j = np.full((n, n), 1.0 / n)
+    return np.linalg.inv(lap + j) - j
 
 
 def components(c):

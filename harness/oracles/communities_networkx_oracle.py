@@ -187,7 +187,7 @@ def compute(spec: dict, fx):
         return mean_modularity(fx, run, e["seeds"], weighted)
     if fn == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "cpm":
         g = simple(fx)
-        if g.number_of_edges() == 0:
+        if not fx.src:
             return [-1.0]
         gamma = e["resolution"]
         qs = [cpm_quality(fx, [set(c) for c in nx.community.leiden_communities(

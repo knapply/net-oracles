@@ -28,6 +28,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "isomorphism"
 CAP = 5000
+ISO_MAX_NODES = 8
 PATTERNS = {
     "path3": (3, [(0, 1), (1, 2)]),
     "triangle": (3, [(0, 1), (1, 2), (2, 0)]),
@@ -196,6 +197,8 @@ def compute(fx, e):
     if fn == "vf2pp":
         if e["problem"] == "iso":
             n = fx.n
+            if n > ISO_MAX_NODES:
+                return None  # every permutation is tried: the manifest runs it on at most 8 nodes
             other = (n, [(n - 1 - a, n - 1 - b) for a, b in pf][::-1])
             c = count_isos(fx, other, e.get("labels"))
         else:

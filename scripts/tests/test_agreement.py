@@ -48,6 +48,16 @@ class Pairs(unittest.TestCase):
         # `against` of a `*` key names the other side of the pair
         self.assertEqual(ag.known_for(known, "e", "q", "z", set()), [])
 
+    def test_known_key_within(self):
+        # a key bound by `within` explains a disagreement of the size it records, not a larger one
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9",
+                               "within": {"rel": 1e-3}}]}
+        small = ([1.0, 2.0], [1.0, 2.001], False, False)
+        large = ([1.0, 2.0], [1.0, 2.1], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "y", set(), small)], ["H9"])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), large), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
+
 
 class Units(unittest.TestCase):
     def test_definition_decides(self):

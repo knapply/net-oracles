@@ -1,0 +1,15 @@
+{
+  "n": 153,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case gm_fiedler_vector--networkx--2bb9a215"
+}

@@ -28,10 +28,12 @@ manifest <- yaml::read_yaml(file.path(root, "manifest", "spectral.yaml"))
 
 fmt <- function(v) ifelse(is.na(v), "", formatC(v, digits = 17, format = "g"))
 
-# A vector is written one value per line; a matrix one row per line.
+# A vector is written one value per line (NaN as an empty line); a matrix one
+# row per line, NaN as NA: an empty field would vanish from the row and shift
+# the values after it.
 write_values <- function(oracle, fixture, variant, values) {
   if (is.matrix(values)) {
-    lines <- apply(values, 1L, function(r) paste(fmt(as.numeric(r)), collapse = " "))
+    lines <- apply(values, 1L, function(r) paste(ifelse(is.na(r), "NA", fmt(as.numeric(r))), collapse = " "))
     if (!nrow(values)) lines <- character(0)
   } else {
     lines <- fmt(as.numeric(values))
@@ -173,7 +175,9 @@ ei_from_mixing <- function(m, out) {
 # Group shares from the same matrix: member-side internal ties (the diagonal,
 # which already counts both ends of an undirected tie; twice it in a
 # digraph), external ties (the rest of row and column g, halved in an
-# undirected network), the internal share and (size - 1) / (n - 1).
+# undirected network), the internal share and (size - 1) / (n - 1). A share
+# with a zero denominator (a group without ties, or n = 1) is -1, as the
+# definition oracle writes it.
 shares_from_mixing <- function(m, meta) {
   n <- meta$n
   rows <- lapply(seq_len(nrow(m)), function(g) {
@@ -181,7 +185,7 @@ shares_from_mixing <- function(m, meta) {
     i <- if (meta$directed) 2 * m[g, g] else m[g, g]
     e <- if (meta$directed) off else off / 2
     size <- sum((0:(n - 1)) %% 3 == g - 1)
-    c(size, i, e, if (i + e == 0) NaN else i / (i + e), (size - 1) / (n - 1))
+    c(size, i, e, if (i + e == 0) -1 else i / (i + e), if (n >= 2) (size - 1) / (n - 1) else -1)
   })
   do.call(rbind, rows)
 }

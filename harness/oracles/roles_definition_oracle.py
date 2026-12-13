@@ -449,15 +449,20 @@ def regular_equivalence(fx, seed, weighted):
 
 
 def automorphic_equivalence(fx):
+    """Orbits of the automorphisms of the network as given: a permutation is an
+    automorphism when it maps every arc to an arc of the same multiplicity, so
+    parallel edges and repeated loops count (an undirected edge is both arcs)."""
     n = fx.n
     if n > 8:
         return None
-    arcset = {(s, t) for s, t in zip(fx.src, fx.tgt)}
-    if not fx.directed:
-        arcset |= {(t, s) for s, t in arcset}
+    arcs = defaultdict(int)
+    for s, t in zip(fx.src, fx.tgt):
+        arcs[(s, t)] += 1
+        if not fx.directed and s != t:
+            arcs[(t, s)] += 1
     orbit = list(range(n))
     for perm in itertools.permutations(range(n)):
-        if all(((perm[s], perm[t]) in arcset) for s, t in arcset):
+        if all(arcs.get((perm[s], perm[t]), 0) == k for (s, t), k in arcs.items()):
             for v in range(n):
                 a, b = orbit[v], orbit[perm[v]]
                 if a != b:
