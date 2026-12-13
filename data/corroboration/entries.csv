@@ -966,7 +966,7 @@ nxo_successor_transitivity,nx_order,N11c,corroborated,9,9,0,0,0,definition;netwo
 nxo_triangles,nx_order,N11c,corroborated,19,19,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 nxo_triangles_sorted,nx_order,N11c,corroborated,19,19,0,0,0,definition;gephi;networkx,definition;gephi;networkx,-,-
 nxp_eigenvector,nx_power,N11c,partial,28,26,2,0,0,definition;networkx,definition;networkx,-,-
-nxp_eigenvector_weighted_capped,nx_power,N11c,constant,0,0,0,0,7,-,-,-,-
+nxp_eigenvector_weighted_capped,nx_power,N11c,corroborated,7,7,0,0,0,definition;networkx,definition;networkx,-,-
 nxp_google,nx_power,N11c,corroborated,28,28,0,0,0,definition;networkx,definition;networkx,-,-
 nxp_hits,nx_power,N11c,corroborated,28,28,0,0,0,definition;networkx,definition;networkx,-,-
 nxp_hits_raw_weighted,nx_power,N11c,corroborated,7,7,0,0,0,definition;networkx,definition;networkx,-,-
