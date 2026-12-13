@@ -175,6 +175,86 @@ class MinimumCycleBasisEnumeration(unittest.TestCase):
         self.assertEqual(self.tb.compute(self.spec, g), [4.0])
 
 
+class CycleEnumerationLimit(unittest.TestCase):
+    """gb_cycle_count wrote the length of cycles_of's list after it stopped at its limit of
+    10^6 cycles: 9669955 on a 12-node graph with 57 edges where NetworkX, and an exact
+    count by dynamic programming over node subsets, give 10481730 (fuzz run 49071975394). cycles_of now gives nothing when it stops early, and gb_cycle_count and
+    gb_aperiodic, which read every cycle, give no value. The test lowers the limit so a
+    5-node graph reaches it."""
+
+    def setUp(self):
+        import common
+        import traversal_b_definition_oracle as tb
+        self.manifest, self.tb = common.load_manifest(), tb
+        self.saved = tb.cycles_of.__defaults__
+        tb.cycles_of.__defaults__ = (5,)
+
+    def tearDown(self):
+        self.tb.cycles_of.__defaults__ = self.saved
+
+    def complete(self, directed):
+        pairs = [(a, b) for a in range(5) for b in range(5) if a != b and (directed or a < b)]
+        return graph(5, pairs, directed)
+
+    def test_cycle_count(self):
+        self.assertIsNone(self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False)))
+
+    def test_aperiodic(self):
+        self.assertIsNone(self.tb.compute(self.manifest["gb_aperiodic"], self.complete(True)))
+
+    def test_below_the_limit(self):
+        self.tb.cycles_of.__defaults__ = self.saved
+        self.assertEqual(self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False)),
+                         [37.0])
+
+
+class EnumerationNodeCaps(unittest.TestCase):
+    """The manifest runs these definitions on at most a stated number of nodes, but kept
+    the limit in undefined_on lists of fixture names, which no generated graph is in: on
+    a fuzz graph above it they ran an enumeration the manifest does not vouch for (or
+    for hours). Each now gives no value above its limit, whatever the network is called."""
+
+    def setUp(self):
+        import common
+        self.manifest = common.load_manifest()
+
+    def test_traversal_b_twelve_nodes(self):
+        import traversal_b_definition_oracle as tb
+        for directed in (False, True):
+            g = graph(13, [(i, i + 1) for i in range(12)], directed)
+            g.weighted, g.weights = True, [1.0] * 12
+            for e in ("gb_aperiodic", "gb_antichain_width", "gb_maxflow", "gb_edge_disjoint",
+                      "gb_node_disjoint", "gb_stoer_wagner", "gb_k_edge_subgraphs"):
+                with self.subTest(entry=e, directed=directed):
+                    self.assertIsNone(tb.compute(self.manifest[e], g))
+            g12 = graph(12, [(i, i + 1) for i in range(11)], directed)
+            g12.weighted, g12.weights = True, [1.0] * 11
+            self.assertIsNotNone(tb.compute(self.manifest["gb_stoer_wagner"], g12))
+
+    def test_isomorphism_eight_nodes(self):
+        import isomorphism_definition_oracle as iso
+        for e in ("vf2pp_iso", "vf2pp_iso_labels"):
+            with self.subTest(entry=e):
+                params = self.manifest[e]["params"]
+                self.assertIsNone(iso.compute(graph(9, [(i, i + 1) for i in range(8)], False), params))
+                self.assertEqual(iso.compute(graph(8, [(i, i + 1) for i in range(7)], False), params)[0][1], 1)
+
+    def test_resilience_brute_force(self):
+        import resilience_definition_oracle as rs
+
+        def path(n):
+            g = graph(n, [(i, i + 1) for i in range(n - 1)], False)
+            g.name, g.tags = f"generated_path{n}", []
+            g.weighted, g.weights = True, [1.0] * (n - 1)
+            return g
+        for e, cap in (("flow_betweenness", 25), ("flow_betweenness_capacity", 25),
+                       ("kpp_fragmentation_optimum_k2", 40),
+                       ("kpp_distance_fragmentation_optimum_k2", 40)):
+            with self.subTest(entry=e):
+                self.assertIsNone(rs.cell(e, self.manifest[e], path(cap + 1)))
+                self.assertIsNotNone(rs.cell(e, self.manifest[e], path(5)))
+
+
 class LeidenCpmQualityLoopsOnly(unittest.TestCase):
     """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
     edge, though the quality is taken on the fixture's edges, loops included: a node

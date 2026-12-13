@@ -154,6 +154,11 @@ def kpp_single(fx, spec):
     return [kpp(fx, spec, [v], cache) for v in range(fx.n)]
 
 
+OPTIMUM_CAPPED = ("fragmentation", "distance_fragmentation")
+OPTIMUM_MAX_NODES = 40
+FLOW_MAX_NODES = 25
+
+
 def kpp_optimum(fx, spec):
     k = int(spec["k"])
     if fx.n < k:
@@ -327,6 +332,12 @@ def cell(variant, spec, fx):
         return None
     e = spec["params"]
     fn = e["fn"]
+    # The manifest's size limits for the brute-force entries, applied to every
+    # network (a generated one is in no undefined_on list).
+    if fn == "kpp_optimum" and e["measure"] in OPTIMUM_CAPPED and fx.n > OPTIMUM_MAX_NODES:
+        return None
+    if fn == "flow_betweenness" and fx.n > FLOW_MAX_NODES:
+        return None
     if fn == "kpp_single":
         values = kpp_single(fx, e)
     elif fn == "kpp_optimum":
