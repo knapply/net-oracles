@@ -1,6 +1,8 @@
 {
- "inputs": "d0f61a29fdd45f83fa6b5ff8468abd808c9690eed9d58f6f186ba2c20ed442c9",
+ "inputs": "5c9c82c334e2b0950170318a380dcb66eb0728183b2fc9a82c6690287833a5fd",
  "oracles": [
-  "igraph"
+  "blockmodeling",
+  "igraph",
+  "manynet"
  ]
 }

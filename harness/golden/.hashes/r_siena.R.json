@@ -1,11 +1,6 @@
 {
- "inputs": "05eff8c87a7fd9b84a5cf6999aa6bf0599287f9b0a0f105c614e45a13eb9dee1",
+ "inputs": "0d57d194c66a8261468ce1600c0a4aa909731498d4297ab7ceb8eacd237d55a8",
  "oracles": [
-  "backbone",
-  "centiserve",
-  "igraph",
-  "rsiena",
-  "sna",
-  "tnet"
+  "rsiena"
  ]
 }

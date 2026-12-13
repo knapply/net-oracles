@@ -1,6 +1,11 @@
 {
- "inputs": "003fcc5f6d8b3a5112afff054520f3ce45b4db5a3fd4ae1a445610013e11160a",
+ "inputs": "5e62c6e1c735fec00ca9a675dbc5cbf8e4f6fc40aa22b9f7c9d7dfc2f6ea3910",
  "oracles": [
-  "blockmodeling"
+  "blockmodeling",
+  "egor",
+  "ergm",
+  "igraph",
+  "netrankr",
+  "sna"
  ]
 }
