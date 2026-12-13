@@ -17,8 +17,10 @@
 # The real small networks: a cell the manifest declares undefined for the oracle is not run
 # (declared_skip), and with NETORACLES_PAIR_MAX_SECONDS set every cell runs under that wall-clock
 # limit (pair_call), so a tool that does not end stops and is reported instead of holding the job.
+# The scripts run from harness/ (their `root`, which is not global when the adapter host sources
+# a script into an environment of its own).
 local({
-  lib <- file.path(get("root", envir = globalenv()), "oracles", "r_lib")
+  lib <- file.path(normalizePath("."), "oracles", "r_lib")
   for (f in c("declared.R", "pair.R")) sys.source(file.path(lib, f), envir = globalenv())
 })
 

@@ -228,14 +228,17 @@ class Units(unittest.TestCase):
     def test_the_r_host_refuses_a_declared_pair(self):
         """runner/adapters/host.R, as the scripts' loop (harness/unit.R): on a real small network a
         pair declared undefined, by name or by a tag, is refused with its reason and not computed;
-        an undeclared pair is computed. A fake unit stands for a tool, whose compute would fail
-        the test if a declared pair reached it."""
+        an undeclared pair is computed. A fake unit stands for a tool, loaded as the scripts are
+        (harness/unit.R sourced from a script the host sources into an environment of its own),
+        whose compute would fail the test if a declared pair reached it."""
         if shutil.which("Rscript") is None:
             self.skipTest("no Rscript")
         if subprocess.run(["Rscript", "-e", "quit(status = !requireNamespace('yaml', quietly = TRUE))"],
                           capture_output=True).returncode:
             self.skipTest("no R package yaml (the host's request parser)")
         unit_r = """
+root <- normalizePath(".")
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop, as the scripts load it
 fixtures_dir <- "unset"
 golden_dir <- tempfile()
 manifest <- list(
@@ -256,14 +259,14 @@ write_values <- function(oracle, fixture, variant, values) {
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   writeLines(c("value", format(values)), file.path(d, paste0(variant, ".csv")))
 }
-unit_register("fake", "fake 1", function(variant, spec, fx) {
+run_oracle("fake", "fake 1", function(variant, spec, fx) {
   if (variant != "e_run") stop("a declared pair was computed: ", variant)
   fx$n
 })
 """
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "oracles", "r_lib"))
-            shutil.copy(os.path.join(HARNESS, "oracles", "r_lib", "declared.R"), os.path.join(d, "oracles", "r_lib"))
+            shutil.copytree(os.path.join(HARNESS, "oracles", "r_lib"), os.path.join(d, "oracles", "r_lib"))
+            shutil.copy(os.path.join(HARNESS, "unit.R"), d)
             script = os.path.join(d, "oracles", "fake.R")
             with open(script, "w") as f:
                 f.write(unit_r)

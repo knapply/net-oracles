@@ -218,7 +218,12 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    of six R tools ran where the Python side skipped them); the 12 R scripts with a loop of their
    own call it; and a batch driver's files of declared pairs (jgrapht, boost, bct, gephi) are
    dropped before they are installed. Tests in runner/tests/test_units.py, one of them the R
-   decision against the Python one on every pair.
+   decision against the Python one on every pair. Under the host the shared R loop
+   (harness/unit.R) did not load at all: it read `root` from the global environment, which a script
+   sourced into the host's own environment does not set (verify 49063223736: homophily, the first
+   tool on that loop, stopped with "object 'root' not found"; the runs before stopped earlier, at
+   ergm). It now uses the directory the scripts run from, and the host test loads its unit through
+   unit.R as the scripts do.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 
