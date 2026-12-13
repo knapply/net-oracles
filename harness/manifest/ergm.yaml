@@ -296,6 +296,9 @@ ergm_mcmle_gwesp:
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable; the
     tolerance (was 0.06) is about twice the largest difference seen (0.0072).
+    ergm's Monte Carlo estimates are written to 12 significant digits
+    (mc_digits in r_ergm.R): with the seed fixed its chains repeat, but the
+    last binary digits of its fit did not (karate, 12 December 2026).
   oracles:
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMC.samplesize = 4096)))
@@ -383,12 +386,14 @@ ergm_fit_exact6_triangle:
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw6 ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw6 ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
-      undefined_on: [two_triangles_isolate]
+      exact_on: [two_triangles_isolate]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On two_triangles_isolate: ergm stops with "subscript out of bounds" (its MPLE has no finite value there: the change statistics separate the ties).
 
 ergm_fit_exact6_gwesp:
@@ -414,12 +419,14 @@ ergm_fit_exact6_gwesp:
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw6 ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw6 ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
-      undefined_on: [kite, two_triangles_isolate]
+      exact_on: [kite, two_triangles_isolate]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On kite: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
         On two_triangles_isolate: ergm stops with "subscript out of bounds" (its MPLE has no finite value there: the change statistics separate the ties).
 
@@ -454,11 +461,12 @@ ergm_fit_exact6_missing:
       call: >-
         nw6[1, 2] <- nw6[3, 5] <- nw6[4, 6] <- NA;
         coef(ergm(nw6 ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [florentine, karate, kite, two_triangles_isolate]
-      undefined_on: [florentine, two_triangles_isolate]
+      exact_on: [florentine, two_triangles_isolate]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On florentine, two_triangles_isolate: ergm stops with "non-conformable arguments" (a missing dyad closes a triangle, so its MPLE with the dyad absent separates).
 
 ergm_fit_mcmle_gwesp:
@@ -558,12 +566,14 @@ ergm_fit_exact5_dir_stars:
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + mutual + istar(2) + ostar(2), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + mutual + istar(2) + ostar(2), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [gnp_dir_dense, real_weights_dir]
-      undefined_on: [real_weights_dir]
+      exact_on: [real_weights_dir]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On real_weights_dir: ergm stops with "subscript out of bounds" (its MPLE has no finite value there: the change statistics separate the ties).
 
 ergm_fit_exact5_dir_ttriple:
@@ -591,12 +601,14 @@ ergm_fit_exact5_dir_ttriple:
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + ttriple, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + ttriple, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [gnp_dir_dense, real_weights_dir]
-      undefined_on: [gnp_dir_dense, real_weights_dir]
+      exact_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On gnp_dir_dense, real_weights_dir: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
 
 ergm_fit_exact5_dir_gwesp:
@@ -624,12 +636,14 @@ ergm_fit_exact5_dir_gwesp:
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [gnp_dir_dense, real_weights_dir]
-      undefined_on: [gnp_dir_dense, real_weights_dir]
+      exact_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On gnp_dir_dense: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
         On real_weights_dir: ergm stops with "subscript out of bounds" (its MPLE has no finite value there: the change statistics separate the ties).
 
@@ -659,12 +673,14 @@ ergm_fit_exact5_dir_missing:
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + mutual + istar(2) + ostar(2), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + mutual + istar(2) + ostar(2), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [gnp_dir_dense, real_weights_dir]
-      undefined_on: [real_weights_dir]
+      exact_on: [real_weights_dir]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On real_weights_dir: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
       tolerance: {rel: 0, abs: 0.2}
       note: >-
@@ -697,12 +713,14 @@ ergm_fit_exact7_triangle:
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
-      undefined_on: [karate, les_miserables, two_triangles_isolate]
+      exact_on: [karate, les_miserables, two_triangles_isolate]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On les_miserables: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
         On two_triangles_isolate: ergm stops with "subscript out of bounds" (its MPLE has no finite value there: the change statistics separate the ties).
         On karate: ergm's fit does not finish within the oracle's 300 s limit per fit (its chains sit near the complete graph).
@@ -732,12 +750,14 @@ ergm_fit_exact7_kstar:
       only_on: [florentine, gnp_und_dense, karate, les_miserables]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + kstar(2) + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + kstar(2) + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [florentine, gnp_und_dense, karate, les_miserables]
-      undefined_on: [karate, les_miserables]
+      exact_on: [karate, les_miserables]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On les_miserables: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
         On karate: ergm's fit does not finish within the oracle's 300 s limit per fit (its chains sit near the complete graph).
       tolerance: {rel: 0.06, abs: 0.1}
@@ -775,12 +795,14 @@ ergm_fit_exact7_missing:
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
       undefined_reason: The subgraphs with a finite maximum, a selection.
     ergm:
-      call: coef(ergm(nw_sub ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+      call: >-
+        coef(ergm(nw_sub ~ edges + triangle, control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
+        On the exact_on fixtures, where that fit gives no estimate (the reasons below), the value is the exact maximum likelihood estimate from ergm's own enumeration of every network on the subgraph's dyads: ergm.allstats(nw_sub ~ ..., zeroobs = FALSE) for the tally, summary() for the observed network (or each completion of the missing dyads, summed out), maximized by optim (BFGS) and Newton steps to a score below 1e-10, written to 10 significant digits (exact_fit in r_ergm.R).
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
-      undefined_on: [florentine, les_miserables, two_triangles_isolate]
+      exact_on: [florentine, les_miserables, two_triangles_isolate]
       undefined_reason: >-
-        The subgraphs with a finite maximum, a selection; where ergm gives
-        no estimate the definition oracle still checks the candidate.
+        The subgraphs with a finite maximum, a selection; on the exact_on
+        fixtures ergm's fit (the call above) gives no estimate:
         On florentine, two_triangles_isolate: ergm stops with "non-conformable arguments" (a missing dyad closes a triangle, so its MPLE with the dyad absent separates).
         On les_miserables: ergm's fit does not finish within the oracle's 300 s limit per fit (its chains sit near the complete graph).
 

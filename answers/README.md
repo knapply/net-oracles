@@ -26,6 +26,18 @@ when a count is above or below `agreement/corroboration_pin.toml` (the counts ma
 change that lowers one lowers the pin with it), when a case contradicts a reference, when a plant
 comes out at the wrong outcome, or when a definition script imports a tool's package unreviewed.
 
+## No second source by design
+
+Some entries can never have a second source: a check of the candidate's own output (all ones by
+construction), the candidate's refusals of inputs outside its domain, a bound, a page of terms that
+runs on no fixture, a heuristic's arbitrary choice. Each names why in
+`agreement/no_second_source.toml` (`entry`, `kind`, `reason`; the kinds are in
+`scripts/corroboration.py`, REASON_KINDS). `check` fails on a reason left on an entry that has
+gained a source, on a `bound` with a side compared by value, and on `undefined` or `heuristic` for
+an entry with a value-checked row. The uncorroborated and no-reference entries without a reason
+are pinned as `unexplained_entries`, which the lock needs at zero; `lanes.md` lists the named
+reasons, and the corroboration workflow plants a dropped reason that must be caught.
+
 ## Independence
 
 Corroborated means two or more independent sources agree. A source is a lineage, one body of code

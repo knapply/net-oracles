@@ -35,7 +35,7 @@ pagerank:
         fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops
         it matches. The two real networks with self-loops (64 on bea_use71, 52 on state_migration)
         show the same defect: scores sum to 0.926 and 0.984. On go_slim (no loops) Gephi loses mass
-        at its two parallel arcs instead (F101; sum 0.986).
+        at its two parallel arcs instead (F105; sum 0.986).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this
@@ -429,7 +429,7 @@ pagerank_undirected:
         state_migration the loop-free undirected PageRank rescaled to Gephi's sum reproduces it
         exactly. borders_africa, borders_europe and osm_village are directed with every border both
         ways: PageRank on the union graph reproduces Gephi within 1.3e-14. On go_slim Gephi loses
-        mass at its two parallel arcs (F101; sum 0.949).
+        mass at its two parallel arcs (F105; sum 0.949).
     definition:
       call: "as pagerank on the network with directions ignored"
     igraph:

@@ -330,6 +330,22 @@ cx_load_weighted:
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
         state_migration has 254 zero-weight edges).
+    definition/cx_load_weighted_definition:
+      call: "as cx_load with weighted lengths, every predecessor receiving its share: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
+      only_on: [real_weights_dir, real_weights_und, uniform_weights]
+      undefined_reason: >-
+        NetworkX's tie rule (networkx_ties) departs from the definition only
+        where it fires: pushing load back from a node v, NetworkX's
+        _node_betweenness (BSD source) stops at the source s in v's
+        predecessor list, so the predecessors listed after s get no share,
+        which happens when s is one of two or more tied predecessors of v
+        (the direct arc s-v as long as a path through another node). On
+        real_weights_dir, real_weights_und and uniform_weights it never
+        fires (no ties in the first two; equal weights in the third, where a
+        neighbour of s has the direct arc as its only shortest path), so the
+        values are the definition's; it fires for 50, 2, 10 and 44 (source,
+        node) pairs of les_miserables, twomode_weighted, weighted_dir and
+        weighted_und.
 
 cx_edge_load:
   params: {fn: cx_edge_load}
@@ -622,7 +638,7 @@ cx_cbc:
         NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on
         senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126
         from the definition's extended-precision series, which centiserve matches to 1e-10
-        (F105; the definition oracle stops at 80 nodes, so it was run by hand).
+        (F109; the definition oracle stops at 80 nodes, so it was run by hand).
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-

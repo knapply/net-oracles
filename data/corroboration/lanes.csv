@@ -82,7 +82,7 @@ N11b,communities,walktrap_cut2,walktrap,partial,19,10,definition;igraph,known-an
 N11b,communities,walktrap_membership,walktrap,partial,19,14,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_merges,walktrap,partial,19,6,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_steps2,walktrap,partial,19,15,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,community_nx,nx_edge_current_flow_partition,cnx_current_flow,uncorroborated,14,0,networkx,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
+N11b,community_nx,nx_edge_current_flow_partition,cnx_current_flow,partial,24,3,answers:current_flow_partition_forced;networkx,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,community_nx,nx_greedy_modularity,cnx_greedy_modularity,partial,37,3,answers:nx_communities_forced;networkx,documented: jgrapht
 N11b,community_nx,nx_greedy_modularity_res,cnx_greedy_modularity,partial,37,3,answers:nx_communities_forced;networkx,documented: jgrapht
 N11b,community_nx,nx_k_clique_communities,cnx_k_clique,partial,37,35,definition;networkx,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
@@ -98,16 +98,6 @@ N11b,epidemics,epi_seir_discrete,,partial,37,2,answers:epidemic_isolated_nodes;d
 N11b,epidemics,epi_sir_continuous,,partial,37,21,answers:epidemic_isolated_nodes;definition;igraph,"known-answer family (deterministic limits (rate 1, single seed) on paths and stars, worked step by step)"
 N11b,epidemics,epi_sis_continuous,,partial,37,2,answers:epidemic_isolated_nodes;definition,"known-answer family (deterministic limits (rate 1, single seed) on paths and stars, worked step by step)"
 N11b,epidemics,epi_valid,,uncorroborated,37,0,definition,"known-answer family (deterministic limits (rate 1, single seed) on paths and stars, worked step by step)"
-N11b,ergm,ergm_fit_exact5_dir_gwesp,,uncorroborated,2,0,definition,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact5_dir_missing,,partial,2,1,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact5_dir_stars,,partial,2,1,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact5_dir_ttriple,,uncorroborated,2,0,definition,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact6_gwesp,,partial,5,3,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact6_missing,,partial,4,2,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact6_triangle,,partial,5,4,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact7_kstar,,partial,4,2,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact7_missing,,partial,6,3,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
-N11b,ergm,ergm_fit_exact7_triangle,,partial,6,3,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_fit_mcmle_gwesp,,uncorroborated,2,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_fit_mcmle_gwesp_directed,,uncorroborated,2,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_mcmle_gwesp,ergm_mcmle,uncorroborated,2,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
@@ -148,9 +138,9 @@ N11b,models_fit,sbm_sample_dc_check,,uncorroborated,37,0,definition,"known-answe
 N11b,random_walks,rw_end,random_walk,partial,37,23,definition;networkx,documented: igraph pyigraph rustworkx
 N11b,random_walks,rw_end_weighted,random_walk,partial,12,8,definition;networkx,documented: igraph pyigraph rustworkx
 N11b,random_walks,rw_valid,random_walk,partial,37,23,definition;networkx,documented: igraph pyigraph rustworkx
-N11b,random_walks,rw_valid_weighted,random_walk,partial,12,9,definition;networkx,documented: igraph pyigraph rustworkx
+N11b,random_walks,rw_valid_weighted,random_walk,partial,10,9,definition;networkx,documented: igraph pyigraph rustworkx
 N11b,random_walks,rws_nodes,random_walk_sampling,partial,37,23,definition;networkx,documented: boost jgrapht
-N11b,random_walks,rws_nodes_weighted,random_walk_sampling,partial,12,9,definition;networkx,documented: boost jgrapht
+N11b,random_walks,rws_nodes_weighted,random_walk_sampling,partial,10,9,definition;networkx,documented: boost jgrapht
 N11b,random_walks,rws_visits_weighted,random_walk_sampling,partial,12,10,definition;networkx,documented: boost jgrapht
 N11b,trees_random,rst_chi_square,random_spanning_tree,no-reference,0,0,-,run: networkx (already an oracle of this measure on other entries); documented: boost graphtool igraph
 N11b,trees_random,rst_edge_freq,random_spanning_tree,partial,21,17,definition;networkx,documented: boost graphtool igraph
@@ -364,7 +354,7 @@ N11d,centrality_extra,cx_laplacian_weighted,cx_laplacian,partial,7,5,definition;
 N11d,centrality_extra,cx_load,cx_load,partial,37,33,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_cutoff,cx_load,partial,37,33,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_normalized,cx_load,partial,37,33,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
-N11d,centrality_extra,cx_load_weighted,cx_load,uncorroborated,9,0,networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
+N11d,centrality_extra,cx_load_weighted,cx_load,partial,9,3,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_weighted_definition,cx_load,partial,9,5,definition;sna,run: networkx (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_percolation,cx_percolation,partial,37,32,definition;networkx,documented: graphtool
 N11d,centrality_extra,cx_percolation_weighted,cx_percolation,partial,9,7,definition;networkx,documented: graphtool

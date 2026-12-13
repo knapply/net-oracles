@@ -48,10 +48,15 @@ rw_valid_weighted:
   oracles:
     definition:
       call: "as rw_valid; arcs of weight 0 are never followed"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative weight is no transition probability (bea_use71 and senate_month have some),
+        so the weighted walk is not defined; the definition writes no step there (an empty
+        output), which is no answer to check a candidate against.
     networkx:
       call: "as rw_valid with weight = 'weight'; every step along an arc of positive weight"
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]
-      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
+      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails; a negative weight is no transition probability, so the weighted walk is not defined"
 
 rw_end:
   params: {fn: random_walk, stat: end}
@@ -131,7 +136,12 @@ rws_nodes_weighted:
   oracles:
     definition:
       call: "as rws_nodes over arcs of positive weight"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative weight is no transition probability (bea_use71 and senate_month have some),
+        so the weighted walk is not defined; the definition writes no step there (an empty
+        output), which is no answer to check a candidate against.
     networkx:
       call: "as rws_nodes with weight = 'weight', reach along arcs of positive weight"
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]
-      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
+      undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails; a negative weight is no transition probability, so the weighted walk is not defined"

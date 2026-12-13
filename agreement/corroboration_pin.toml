@@ -1,6 +1,9 @@
 # The corroboration gate (scripts/corroboration.py check): these counts may not rise, and a
 # change that lowers one lowers it here too. They reach zero at the lock, or each remaining
-# case names why no second source exists anywhere.
-uncorroborated_entries = 44
+# case names why no second source exists anywhere (agreement/no_second_source.toml):
+# unexplained_entries, the uncorroborated and no-reference entries without a named reason,
+# must be zero at the lock.
+uncorroborated_entries = 40
 no_reference_entries = 37
-uncorroborated_rows = 6456
+uncorroborated_rows = 6437
+unexplained_entries = 21

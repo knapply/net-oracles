@@ -29,8 +29,11 @@ other cell must be equal as text. Every cell outside it is listed with its
 file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
 documented input (the oracle's own `undefined_on` / `undefined_when`), within the entry's own
 tolerance (an iterative or sampled oracle; twice the manifest tolerance, the
-bound two runs within it of the reference can be apart), a tool version that
-moved, or unexplained. Exit 1 when a cell is unexplained, a reference file is
+bound two runs within it of the reference can be apart), an input that changed (a sized
+real network whose two packs record different source files), or unexplained. A tool
+version that moved explains nothing by itself: it is listed beside the cells, which stay
+unexplained (a difference of any size would otherwise pass for as long as two VERSION
+lines differ). Exit 1 when a cell is unexplained, a reference file is
 missing from the candidate, a regenerated file has another shape, or a reference file was not
 written on the run with no recorded reason.
 
@@ -235,7 +238,7 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
 
 # ------------------------------------------------------------------ causes
 
-def cause_small(path: str, versions_moved: set[str], outside: list) -> str:
+def cause_small(path: str, outside: list) -> str:
     tol, mode, differs_when, undefined = oracle_jobs.entry_rules(golden_rel(path))
     if mode in ("ge", "le"):
         return f"bound: compare {mode} (a heuristic's value; one-sided)"
@@ -248,11 +251,8 @@ def cause_small(path: str, versions_moved: set[str], outside: list) -> str:
                                           or (math.isnan(x) and math.isnan(y))):
             within = False
             break
-    oracle = path.split("/")[1]
     if within and max(tol) > 1e-9:
         return f"within the entry's tolerance (abs {tol[0]:g}, rel {tol[1]:g}; iterative or sampled oracle)"
-    if oracle in versions_moved:
-        return f"tool version moved ({oracle})"
     return "unexplained"
 
 
@@ -315,10 +315,16 @@ def sized_tags(fixture: str) -> set[str]:
     return set(m.get("tags", [])) | {"directed" if m.get("directed") else "undirected"}
 
 
-def cause_sized(oracle: str, fixture: str, entry: str, versions_moved: set[str], outside: list) -> str:
-    if fixture in republished():
-        return (f"input changed: the source republished this network under the same address "
-                f"(repinned {republished()[fixture]}); the reference was computed on the earlier file")
+def cause_sized(oracle: str, fixture: str, entry: str, outside: list,
+                sources: tuple[str | None, str | None] = (None, None)) -> str:
+    """`sources`: the source_sha256 the reference pack and the regenerated pack record. Only two
+    packs computed on different files of a real network are excused as a changed input; the lock's
+    record of a repin excuses nothing once both were computed on the same file."""
+    if sources[0] != sources[1]:
+        when = republished().get(fixture)
+        return ("input changed: the two packs were computed on different source files of this network "
+                f"({str(sources[0])[:16]} and {str(sources[1])[:16]}"
+                + (f"; republished under the same address, repinned {when}" if when else "") + ")")
     e = oracle_jobs.entries().get(entry) or {}
     oe = (e.get("oracles") or {}).get(oracle) or {}
     oe = oe if isinstance(oe, dict) else {}
@@ -337,8 +343,6 @@ def cause_sized(oracle: str, fixture: str, entry: str, versions_moved: set[str],
     if within and max(tol) > 1e-9:
         n = len(outside)
         return f"within the entry's tolerance (abs {tol[0]:g}, rel {tol[1]:g}; {n} summary cells)"
-    if oracle in versions_moved:
-        return f"tool version moved ({oracle})"
     return "unexplained"
 
 
@@ -453,7 +457,7 @@ def main(argv=None) -> int:
                 shape.append({"file": path, "problem": prob})
             if out:
                 outside_files.append({"tier": "small", "file": path, "cells": len(out),
-                                      "cause": cause_small(path, moved, out),
+                                      "cause": cause_small(path, out),
                                       "first": [list(map(str, o)) for o in out[:5]]})
         elif p[0] == "golden-sized" and len(p) == 3 and path.endswith(".json.gz"):
             oracle, fixture = p[1], p[2].removesuffix(".json.gz")
@@ -483,7 +487,8 @@ def main(argv=None) -> int:
                 out = compare_record(rec, pb["entries"][e], sized, where)
                 if out:
                     outside_files.append({"tier": "sized", "file": path, "entry": e, "cells": len(out),
-                                          "cause": cause_sized(oracle, fixture, e, moved, out),
+                                          "cause": cause_sized(oracle, fixture, e, out,
+                                                               (pa.get("source_sha256"), pb.get("source_sha256"))),
                                           "first": [list(map(str, o)) for o in out[:5]]})
             for e in pb["entries"]:
                 if e not in pa["entries"]:
@@ -546,7 +551,7 @@ def main(argv=None) -> int:
         L += [f"| {k} | {v[0]} | {v[1]} |" for k, v in sorted(by_cause.items())]
         L.append("")
     if moved:
-        L += ["Tool versions that moved:", ""] + [f"- {o}: {vr[o]} -> {vn[o]}" for o in sorted(moved)] + [""]
+        L += ["Tool versions that moved (listed; they explain no difference):", ""] + [f"- {o}: {vr[o]} -> {vn[o]}" for o in sorted(moved)] + [""]
     if not_regen:
         L += ["Not regenerated (reference files the regeneration did not write):", "",
               "| tier | oracle | area | reason | files | cells |", "|---|---|---|---|---|---|"]

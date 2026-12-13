@@ -162,13 +162,17 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    `corroboration.py check` fails when a listed row gains a second source (it leaves the list and
    the pin falls) or when an uncorroborated row of that scope is not listed. Main's pin (after
    n12-sources): 43 entries, 37 without reference, 4020 rows; outside the scope the entries stay
-   at 43 and the rows fall to 4004. Now 44, 37, 6456: 2452 rows of the nine networks and of the
-   entry gmx_non_backtracking_ones (nine of them Infomap's codelength and 22 python-igraph's
-   communities and Voronoi cells, one source so far; those 22 had no reference before).
+   at 43 and the rows fall to 4004. After main's n13-sources (pin 39 entries, 37 without
+   reference, 3998 rows, 20 entries without a named reason): 40, 37, 6437, 21; outside the scope
+   39, 37, 3982 and 20. The scope holds 2455 rows of the nine networks and the entry
+   gmx_non_backtracking_ones (also the one entry without a named reason it adds); nine rows are
+   Infomap's codelength and 22 python-igraph's communities and Voronoi cells, one source so far.
+   harness/golden_missing.tsv (golden_audit.py missing) lists the same 1902 rows as the replay's
+   unanswerable list, so both fall together.
 5. Figures now: `prepare` lists 1902 rows (pin lowered from 3019, then 2077, then 1924): no_golden
    1779, no_reference 123, value 0, shape 0. Every value and shape row is explained, fixture by
    fixture, as a convention (a `differs_on` reason reproduced on the network by a rule stated in
-   the manifest), a tool's defect (findings F100 to F108, each with a minimal case) or a value
+   the manifest), a tool's defect (findings F100 and F105 to F112, each with a minimal case) or a value
    not uniquely defined (`undefined_on` or `undefined_when`, mostly negative weights: senate_month
    codes votes against as -1). Three oracle corrections came out of it, each equal to the tool
    after the fix: the sna tie matrix in r_descriptive_more.R is built from edge presence, not from
@@ -195,7 +199,15 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    reason (test in runner/tests/test_units.py). Measured locally after the fix, one fixture per
    child, four at once: senate_month 1372 s, osm_village 548 s, activsg200 512 s, go_slim 367 s;
    every written file equals the committed golden (layout stress within its declared 2e-2). The
-   55 goldens of such declared pairs, which no script writes again, are removed.
+   55 goldens of such declared pairs, which no script writes again, are removed. The same gap
+   on the other paths (verify 49040727801 failed on it: the R protocol wrote ergm's undirected
+   change statistics on activsg200, which the script, declared, did not): the R adapter host
+   (runner/adapters/host.R) now refuses a declared pair; R's declared_skip reads undefined_when on
+   the fixture's tags and direction, as the Python one does (it read undefined_on only: 111 pairs
+   of six R tools ran where the Python side skipped them); the 12 R scripts with a loop of their
+   own call it; and a batch driver's files of declared pairs (jgrapht, boost, bct, gephi) are
+   dropped before they are installed. Tests in runner/tests/test_units.py, one of them the R
+   decision against the Python one on every pair.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

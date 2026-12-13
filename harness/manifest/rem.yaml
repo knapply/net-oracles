@@ -482,7 +482,7 @@ rem_shared_in_binary_decay:
       reason: >-
         remstats counts a past event only while its decay weight, evaluated one time unit
         early, is positive in double precision, so events more than about 5,370 time units old
-        drop out (F103); that rule reproduces remstats exactly on bea_use71 and senate_month,
+        drop out (F107); that rule reproduces remstats exactly on bea_use71 and senate_month,
         whose streams span longer than that.
       note: >-
         The binary statistic counts shared partners with any past event, which the

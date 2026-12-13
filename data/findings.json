@@ -1490,7 +1490,7 @@
   "references": []
  },
  {
-  "id": "F101",
+  "id": "F105",
   "tool": "gephi",
   "version": "0.11.3",
   "measure": "pagerank",
@@ -1504,7 +1504,7 @@
   "references": []
  },
  {
-  "id": "F102",
+  "id": "F106",
   "tool": "graphblas",
   "version": "2023.10.0",
   "measure": "nxo_directed_clustering",
@@ -1518,7 +1518,7 @@
   "references": []
  },
  {
-  "id": "F103",
+  "id": "F107",
   "tool": "remstats",
   "version": "4.1.0",
   "measure": "rem_statistic",
@@ -1532,7 +1532,7 @@
   "references": []
  },
  {
-  "id": "F104",
+  "id": "F108",
   "tool": "pyigraph",
   "version": "1.0.0",
   "measure": "power_law_fit",
@@ -1546,7 +1546,7 @@
   "references": []
  },
  {
-  "id": "F105",
+  "id": "F109",
   "tool": "networkx",
   "version": "3.7",
   "measure": "cx_communicability_betweenness",
@@ -1560,7 +1560,7 @@
   "references": []
  },
  {
-  "id": "F106",
+  "id": "F110",
   "tool": "igraph",
   "version": "2.3.4",
   "measure": "leading_eigen",
@@ -1574,7 +1574,7 @@
   "references": []
  },
  {
-  "id": "F107",
+  "id": "F111",
   "tool": "networkx",
   "version": "3.7",
   "measure": "vf2pp",
@@ -1588,7 +1588,7 @@
   "references": []
  },
  {
-  "id": "F108",
+  "id": "F112",
   "tool": "igraph",
   "version": "2.3.4",
   "measure": "eigenvector",

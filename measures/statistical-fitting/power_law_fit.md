@@ -57,7 +57,7 @@ Measure id: `power_law_fit`. Original family: Statistical fitting.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f104">F104</a></td><td>igraph (Python)</td><td>defect</td><td>power_law_fit's cut-off search does not return the cut-off of smallest distance</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f108">F108</a></td><td>igraph (Python)</td><td>defect</td><td>power_law_fit's cut-off search does not return the cut-off of smallest distance</td></tr></tbody></table></div>
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph)
 {% endraw %}

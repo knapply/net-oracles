@@ -7,7 +7,7 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py rpkgs                # R packages the R scripts use
     python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
     python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
-    python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE]
+    python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE] [--no-skips]
     python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
 
 Groups follow what a script needs installed:
@@ -45,7 +45,12 @@ interpreter only), `env NAME` (an isolated environment), `system`, or `r`.
 
 `run` calls harness/run_oracles.py's own runner for each script of the group
 (the same hashing and records), so a group run here is what
-`python3 run_oracles.py` would do for those scripts. `compare` reads
+`python3 run_oracles.py` would do for those scripts. A script whose interpreter, environment
+or tool is missing is `skipped`: it writes nothing, so its committed outputs would pass as
+unchanged. On a machine that may lack tools that is reported; with `--no-skips` (the hosted
+jobs, which install what the group needs) a skipped script fails the group like a failed one,
+and so does a unit that refuses an input the manifest does not declare undefined for its tool
+(harness/unit.py; the scripts run with NETORACLES_UNDECLARED=fail). `compare` reads
 `git status` after a run and classifies every changed reference output
 against the committed file: `identical` (byte for byte), `within tolerance`
 (every number within the manifest tolerance of its entry, the oracle's own
@@ -63,8 +68,11 @@ tolerance: that tolerance bounds each run's distance from the reference
 value, so two runs of an iterative or sampled oracle can be twice as far from
 each other (both within it of the reference). A file harness/golden/ORACLE/FIXTURE/
 ENTRY.csv takes the tolerance of manifest entry ENTRY. A changed VERSION file is a
-tool version that moved. Exit 1 when anything differs, so a scheduled run
-that cannot reproduce the committed outputs shows up as a failure.
+tool version that moved: the committed outputs then name a version that the locks no
+longer install (or the run installed another one), whatever the values did, so it fails
+like a difference; a lock change comes with the update that rewrites VERSION. Exit 1 when
+anything differs, so a scheduled run that cannot reproduce the committed outputs shows up
+as a failure.
 
 Standard library only, plus PyYAML for the tolerances (without it every
 file is compared at 1e-9).
@@ -179,7 +187,9 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
     carried; they leave `new["skipped"]`. Nothing is carried from a pack computed on
     another source file than the new one (sized.stale): its committed values stay out of
     the new pack, and a value of a kept-with-candidates area is recorded as skipped with
-    that reason instead of the script's bare "declined"."""
+    that reason instead of the script's bare "declined". A carried value is marked in the pack
+    (`carried`: entry -> why no run recomputes it), so that a reader can tell a value this run
+    computed, under the pack's `version`, from one it only kept."""
     if not old:
         return []
     if old.get("source_sha256") != new.get("source_sha256"):
@@ -207,6 +217,9 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
         if kept or slow:
             new["entries"][key] = rec
             del new["skipped"][key]
+            new.setdefault("carried", {})[key] = (
+                "kept from the committed pack, not recomputed: "
+                + ("its script stays with the candidates" if kept else "slow on hosted runners (longer limit)"))
             carried.append(key)
     return sorted(carried)
 
@@ -532,7 +545,14 @@ def r_packages() -> list[str]:
     return sorted(pkgs - {"utils", "base", "stats", "methods", "graphics", "grDevices", "tools", "parallel"})
 
 
-def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Path | None = None) -> int:
+def run_status(counts: dict[str, int], no_skips: bool) -> int:
+    """Exit status of a group from its scripts' outcomes: a failed script fails it, and so does a
+    script that did not run when every script must (`--no-skips`)."""
+    return 1 if counts.get("FAILED") or (no_skips and counts.get("skipped")) else 0
+
+
+def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Path | None = None,
+            no_skips: bool = False) -> int:
     sys.path.insert(0, str(HARNESS))
     import run_oracles  # noqa: E402  (the harness's own runner)
 
@@ -552,6 +572,8 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
             return 2
         scripts = [s for s in scripts if s.name in only or s.stem in only]
     scripts = sorted(scripts, key=lambda s: -s.stat().st_size)
+    if no_skips:
+        os.environ["NETORACLES_UNDECLARED"] = "fail"     # read by harness/unit.py in every script
     import time
     started = time.time() - 1
     results = []
@@ -578,7 +600,10 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
         paths = [p.relative_to(ROOT).as_posix() for p in (HARNESS / "golden").rglob("*")
                  if p.is_file() and p.stat().st_mtime >= started and "/.hashes/" not in p.as_posix()]
         written.write_text("".join(x + "\n" for x in sorted(paths)))
-    return 1 if counts.get("FAILED") else 0
+    if no_skips and counts.get("skipped"):
+        names = sorted(r["script"] for r in results if r["status"].startswith("skipped"))
+        print(f"{group}: {len(names)} script(s) did not run (--no-skips): {', '.join(names)}", file=sys.stderr)
+    return run_status(counts, no_skips)
 
 
 def _rows(data: bytes, name: str) -> list[list[str]] | None:
@@ -684,7 +709,8 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     lines = ["| Outcome | Files |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())] or ["| no change | 0 |"]
     if versions:
-        lines += ["", "Tool versions that moved:", ""]
+        lines += ["", f"Tool versions that moved ({len(versions)}; the committed outputs name another version "
+                  "than this run installed):", ""]
         for v in versions:
             old = subprocess.run(["git", "show", f"HEAD:{v}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
             new = (ROOT / v).read_text().strip() if (ROOT / v).exists() else ""
@@ -703,7 +729,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     if report:
         report.write_text(json.dumps({"counts": counts, "versions": versions,
                                       "files": [{"path": p, "outcome": c} for p, c in rows]}, indent=1))
-    return 1 if bad else 0
+    return 1 if bad or versions else 0
 
 
 def main(argv: list[str]) -> int:
@@ -733,7 +759,7 @@ def main(argv: list[str]) -> int:
     if cmd == "run":
         rep, wr = opt("--report"), opt("--written")
         return cmd_run(rest[0], "--all" in rest, int(opt("--jobs") or 4), Path(rep) if rep else None,
-                       Path(wr) if wr else None)
+                       Path(wr) if wr else None, "--no-skips" in rest)
     if cmd == "compare":
         rep, summ = opt("--report"), opt("--summary")
         return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None)

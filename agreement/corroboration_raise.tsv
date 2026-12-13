@@ -4,7 +4,7 @@
 # second agreeing source today (one source, or two that differ). A row that gains a second source
 # leaves this list and the pin falls with it; an uncorroborated row of the scope that is not
 # listed fails the check (a rise to explain).
-# Rows outside the scope at the raise: 4004 (main's pin before the raise: 4020).
+# Rows outside the scope at the raise: 3982 (main's pin before the raise: 3998); entries outside it 39 (39), unexplained entries outside it 20 (20).
 scope	fixture	real_small_
 scope	entry	gmx_non_backtracking_ones
 entry	-	gmx_non_backtracking_ones
@@ -294,6 +294,7 @@ row	real_small_activsg200	network_error_model
 row	real_small_activsg200	network_lag_model
 row	real_small_activsg200	network_lag_model_weighted
 row	real_small_activsg200	nx_cliques_order
+row	real_small_activsg200	nx_edge_current_flow_partition
 row	real_small_activsg200	nx_eppstein
 row	real_small_activsg200	nx_greedy_modularity
 row	real_small_activsg200	nx_greedy_modularity_res
@@ -556,6 +557,7 @@ row	real_small_bea_use71	network_autocorrelation_geary
 row	real_small_bea_use71	network_autocorrelation_geary_total
 row	real_small_bea_use71	network_autocorrelation_moran
 row	real_small_bea_use71	network_autocorrelation_moran_in
+row	real_small_bea_use71	nx_edge_current_flow_partition
 row	real_small_bea_use71	nx_greedy_modularity
 row	real_small_bea_use71	nx_greedy_modularity_res
 row	real_small_bea_use71	nx_k_clique_communities
@@ -626,9 +628,7 @@ row	real_small_bea_use71	rem_transitive_product_decay
 row	real_small_bea_use71	rw_end
 row	real_small_bea_use71	rw_end_weighted
 row	real_small_bea_use71	rw_valid
-row	real_small_bea_use71	rw_valid_weighted
 row	real_small_bea_use71	rws_nodes
-row	real_small_bea_use71	rws_nodes_weighted
 row	real_small_bea_use71	rws_visits_weighted
 row	real_small_bea_use71	saom_sim_reciprocity
 row	real_small_bea_use71	sbm_fit_check
@@ -880,6 +880,7 @@ row	real_small_borders_europe	layout_fr_barnes_hut_properties
 row	real_small_borders_europe	layout_fr_properties
 row	real_small_borders_europe	layout_stress_properties
 row	real_small_borders_europe	map_equation
+row	real_small_borders_europe	nx_edge_current_flow_partition
 row	real_small_borders_europe	nx_greedy_modularity
 row	real_small_borders_europe	nx_greedy_modularity_res
 row	real_small_borders_europe	nx_label_propagation
@@ -1018,6 +1019,7 @@ row	real_small_glottolog_chibchan	layout_fr_barnes_hut_properties
 row	real_small_glottolog_chibchan	layout_fr_properties
 row	real_small_glottolog_chibchan	layout_stress_properties
 row	real_small_glottolog_chibchan	map_equation
+row	real_small_glottolog_chibchan	nx_edge_current_flow_partition
 row	real_small_glottolog_chibchan	nx_greedy_modularity
 row	real_small_glottolog_chibchan	nx_greedy_modularity_res
 row	real_small_glottolog_chibchan	nx_label_propagation
@@ -1305,6 +1307,7 @@ row	real_small_go_slim	network_autocorrelation_moran
 row	real_small_go_slim	network_autocorrelation_moran_in
 row	real_small_go_slim	network_error_model
 row	real_small_go_slim	network_lag_model
+row	real_small_go_slim	nx_edge_current_flow_partition
 row	real_small_go_slim	nx_greedy_modularity
 row	real_small_go_slim	nx_greedy_modularity_res
 row	real_small_go_slim	nx_label_propagation
@@ -1694,6 +1697,7 @@ row	real_small_osm_village	network_autocorrelation_moran_in
 row	real_small_osm_village	network_error_model
 row	real_small_osm_village	network_lag_model
 row	real_small_osm_village	network_lag_model_weighted
+row	real_small_osm_village	nx_edge_current_flow_partition
 row	real_small_osm_village	nx_greedy_modularity
 row	real_small_osm_village	nx_greedy_modularity_res
 row	real_small_osm_village	nx_label_propagation
@@ -2100,6 +2104,7 @@ row	real_small_senate_month	network_error_model
 row	real_small_senate_month	network_lag_model
 row	real_small_senate_month	network_lag_model_weighted
 row	real_small_senate_month	nx_cliques_order
+row	real_small_senate_month	nx_edge_current_flow_partition
 row	real_small_senate_month	nx_eppstein
 row	real_small_senate_month	nx_greedy_modularity
 row	real_small_senate_month	nx_greedy_modularity_res
@@ -2172,8 +2177,6 @@ row	real_small_senate_month	rich_club_normalized
 row	real_small_senate_month	rst_edge_freq_nx
 row	real_small_senate_month	rst_valid
 row	real_small_senate_month	rw_end_weighted
-row	real_small_senate_month	rw_valid_weighted
-row	real_small_senate_month	rws_nodes_weighted
 row	real_small_senate_month	rws_visits_weighted
 row	real_small_senate_month	sbm_fit_check
 row	real_small_senate_month	sbm_fit_dc_check

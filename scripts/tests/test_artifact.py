@@ -51,8 +51,10 @@ def good_zip():
 class FakeApi:
     """The REST answers of one run, one artifact and one job; `calls` records each path."""
 
-    def __init__(self, zip_bytes, run=None, digest=None, log=None, artifact=None, extra_jobs=None):
+    def __init__(self, zip_bytes, run=None, digest=None, log=None, artifact=None, extra_jobs=None,
+                 compare="behind"):
         self.zip = zip_bytes
+        self.compare = compare      # the status of compare main...HEAD_SHA
         # extra_jobs: [(job dict, log text, or None for a 404, or a Refused to raise)]
         self.extra_jobs = extra_jobs or []
         self.run = {"id": RUN, "event": "push", "status": "completed", "conclusion": "success",
@@ -74,6 +76,8 @@ class FakeApi:
         self.calls.append(path)
         if path == f"repos/{REPO}/actions/runs/{RUN}":
             return self.run
+        if path == f"repos/{REPO}/compare/main...{self.run['head_sha']}":
+            return {"status": self.compare}
         if path.startswith(f"repos/{REPO}/actions/runs/{RUN}/artifacts?"):
             return {"artifacts": [self.artifact]}
         if path.startswith(f"repos/{REPO}/actions/runs/{RUN}/jobs?"):
@@ -195,6 +199,35 @@ class TestDigest(FetchCase):
         d = hashlib.sha256(good_zip()).hexdigest()
         log = f"artifact-sha256 pack-x {d}\nartifact-sha256 pack-x {'2' * 64}\n"
         self.refused(FakeApi(good_zip(), log=log), "ambiguous_digest")
+
+
+class TestOrigin(FetchCase):
+    """A run binds an artifact to a commit, not to reviewed code: a caller names the commit it
+    trusts, or asks for a commit on main."""
+
+    def test_the_result_names_the_commit_and_branch(self):
+        r, _ = self.fetch(FakeApi(good_zip(), run={"head_branch": "some-branch"}))
+        self.assertEqual((r["head_sha"], r["head_branch"], r["on_main"]), ("a" * 40, "some-branch", None))
+
+    def test_a_run_of_another_commit_is_refused(self):
+        """The plant: an artifact of a dispatch on an unmerged branch, asked for by main's commit."""
+        api = self.refused(FakeApi(good_zip()), "head_sha", head_sha="b" * 40)
+        self.assertFalse(api.downloaded())
+        self.refused(FakeApi(good_zip()), "head_sha", head_sha="aaaa")
+        r, _ = self.fetch(FakeApi(good_zip()), head_sha="a" * 40)
+        self.assertEqual(r["head_sha"], "a" * 40)
+
+    def test_a_run_off_main_is_refused_when_main_is_required(self):
+        for status in ("ahead", "diverged", None):
+            api = self.refused(FakeApi(good_zip(), compare=status), "not_on_main", require_main=True)
+            self.assertFalse(api.downloaded())
+        self.refused(FakeApi(good_zip(), run={"head_sha": None}), "not_on_main", require_main=True)
+
+    def test_a_run_on_main_is_taken(self):
+        for status in ("identical", "behind"):
+            self.setUp()
+            r, _ = self.fetch(FakeApi(good_zip(), compare=status), require_main=True)
+            self.assertTrue(r["on_main"])
 
 
 class TestUnpack(FetchCase):

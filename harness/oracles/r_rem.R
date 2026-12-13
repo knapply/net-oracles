@@ -6,7 +6,7 @@
 #
 #   Rscript oracles/r_rem.R
 #
-# Requires remify, remstats, remstimate, and yaml; exits quietly when they
+# Requires remify, remstats, remstimate, and yaml; exits with status 3 when they
 # are not installed. Run from the repository root. The packages are run as
 # black boxes through their documented interfaces.
 #
@@ -29,7 +29,7 @@
 needed <- c("remify", "remstats", "remstimate", "yaml")
 if (!all(vapply(needed, requireNamespace, logical(1), quietly = TRUE))) {
   cat("remstats/remstimate are not installed; no remstats golden files written (rem).\n")
-  quit(status = 0)
+  quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
 root <- normalizePath(".")

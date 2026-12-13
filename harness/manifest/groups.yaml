@@ -405,7 +405,7 @@ leading_eigen_weighted:
         whose component is near zero on the other side, giving a slightly lower modularity
         (0.5404499 against the exact eigenvector's 0.5404514). On the other weighted fixtures igraph
         agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3
-        and 188 in one community although its leading eigenvalue is positive (F106): 0.8243233898
+        and 188 in one community although its leading eigenvalue is positive (F110): 0.8243233898
         against 0.8243234091.
 
 fast_greedy:
