@@ -1,14 +1,13 @@
 {
-  "n": 3,
+  "n": 7,
   "directed": true,
   "weighted": true,
   "tags": [
-    "bipartite",
     "fractional_weights",
-    "not_strongly_connected",
     "onemode",
     "symmetric_nodes",
+    "unsorted_edges",
     "weighted"
   ],
-  "source": "case bb_lans_directed--backbone--89fa883c"
+  "source": "case eigenvector_weighted--igraph--549ba2ae"
 }

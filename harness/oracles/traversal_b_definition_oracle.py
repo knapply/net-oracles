@@ -134,7 +134,7 @@ def cycles_of(fx, limit=10 ** 6):
     for s in range(n):
         dfs(s, s, [s], {s})
         if len(out) > limit:
-            break
+            return None  # stopped early: the list is incomplete
     return out
 
 
@@ -156,10 +156,20 @@ def min_cut(n, cap, s, t, directed):
     return best
 
 
+# Entries whose definition enumerates cycles, node subsets or bipartitions: the
+# manifest runs them on at most 12 nodes (undefined_on: *bigcut), and on a
+# generated graph above that they give no value rather than run unbounded.
+ENUMERATING = {"gb_aperiodic", "gb_antichain_width", "gb_maxflow", "gb_mcb_weight",
+               "gb_disjoint_paths", "gb_stoer_wagner", "gb_k_edge_subgraphs"}
+ENUM_MAX_NODES = 12
+
+
 def compute(spec, fx):
     fn = spec["params"]["fn"]
     n = fx.n
     w = weights(fx)
+    if fn in ENUMERATING and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
+        return None
     if fn in ("gb_topo_levels", "gb_lex_topo", "gb_longest_path_len", "gb_antichain_width"):
         if has_cycle(fx):
             return NONE
@@ -182,8 +192,11 @@ def compute(spec, fx):
         adj = succ_sets(fx, loops=True)
         if n == 0 or any(len(reach(adj, v)) != n for v in range(n)):
             return NONE
+        every = cycles_of(fx)
+        if every is None:
+            return None
         g = 0
-        for c in cycles_of(fx):
+        for c in every:
             g = gcd(g, len(c))
         return [1.0 if g == 1 else 0.0]
     if fn == "gb_is_eulerian":
@@ -295,6 +308,18 @@ def compute(spec, fx):
     if fn == "gb_mincost":
         if n < 2 or (fx.weighted and any(x != int(x) for x in fx.weights)):
             return NONE
+        # With infinite capacities a cycle of negative cost anywhere (a loop
+        # included) can carry any amount of flow, so the minimum is unbounded
+        # and there is no value (NetworkX raises NetworkXUnbounded).
+        if any(a == b and x < 0 for a, b, x in zip(fx.src, fx.tgt, w)):
+            return NONE
+        pot = [0.0] * n
+        for _ in range(n):
+            for a, b, x in zip(fx.src, fx.tgt, w):
+                if a != b and pot[a] + x < pot[b]:
+                    pot[b] = pot[a] + x
+        if any(a != b and pot[a] + x < pot[b] for a, b, x in zip(fx.src, fx.tgt, w)):
+            return NONE
         dist = [float("inf")] * n
         dist[0] = 0.0
         for _ in range(n):
@@ -305,14 +330,21 @@ def compute(spec, fx):
     if fn == "gb_cycle_count":
         if n > spec["params"].get("max_nodes", 12):
             return NONE
-        return [float(len(cycles_of(fx)))]
+        every = cycles_of(fx)
+        return None if every is None else [float(len(every))]
     if fn == "gb_mcb_weight":
+        # The greedy choice is exact only over every simple cycle: when cycles_of
+        # stops at its limit the candidates are incomplete and the total can
+        # miss the minimum.
+        every = cycles_of(fx)
+        if every is None:
+            return None
         best = {}
         for a, b, x in zip(fx.src, fx.tgt, w):
             best[(min(a, b), max(a, b))] = x
         edge_ix = {e: i for i, e in enumerate(best)}
         cands = []
-        for c in cycles_of(fx):
+        for c in every:
             if len(c) == 1:
                 es = [(c[0], c[0])]
             elif len(c) == 2:

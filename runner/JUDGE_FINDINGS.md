@@ -183,7 +183,7 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
    weightedDegreeIn it equals NetworkX's on weighted_dir, real_weights_dir and osm_village, so the
    declaration that hid it is gone. Every value and shape row is explained, fixture by
    fixture, as a convention (a `differs_on` reason reproduced on the network by a rule stated in
-   the manifest), a tool's defect (findings F100 and F105 to F112, each with a minimal case) or a value
+   the manifest), a tool's defect (findings F104, which the fuzz lane found first, and F105 to F112, each with a minimal case) or a value
    not uniquely defined (`undefined_on` or `undefined_when`, mostly negative weights: senate_month
    codes votes against as -1). Three oracle corrections came out of it, each equal to the tool
    after the fix: the sna tie matrix in r_descriptive_more.R is built from edge presence, not from

@@ -59,3 +59,73 @@ group = "H4"
 against = ["igraph"]
 when = ["symmetric_nodes"]
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
+
+# Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
+[[key]]
+entry = "cx_communicability"
+tool = "*"
+class = "harness"
+group = "H5"
+when = ["disconnected"]
+within = {rel = 1.0e-9, abs = 1.0e-4}
+what = "Communicability in double precision: where the largest entry of exp(A) is 7.2e9 (a 27-node clique), the entries between components, exactly 0, come out as rounding noise up to 6e-6 in every tool, over the comparison's absolute tolerance of 1e-10"
+
+[[key]]
+entry = "gm_fiedler_vector"
+tool = "networkx"
+class = "harness"
+group = "H6"
+against = ["definition"]
+within = {abs = 5.0e-4}
+what = "NetworkX's TraceMIN stops at a residual of 1e-8, so its Fiedler vector is off by about residual / eigengap: on a 153-node cycle with one doubled edge the gap is 1.1e-5 and entries differ by up to 5.6e-5, over the NetworkX side's tolerance"
+
+[[key]]
+entry = "gm_fiedler_vector_normalized"
+tool = "networkx"
+class = "harness"
+group = "H6"
+against = ["definition"]
+within = {abs = 5.0e-4}
+what = "NetworkX's TraceMIN stops at a residual of 1e-8, so its Fiedler vector is off by about residual / eigengap: on a 153-node cycle with one doubled edge the gap is 1.1e-5 and entries differ by up to 5.6e-5, over the NetworkX side's tolerance"
+
+[[key]]
+entry = "eigenvector_ucinet"
+tool = "sna"
+class = "harness"
+group = "H7"
+against = ["definition"]
+when = ["loops"]
+what = "With loops ignored a network whose only edges are loops has the zero matrix, every vector is a leading eigenvector (sna a basis vector, the definition the uniform one); sna declares this undefined on edgeless networks, but such a network is not tagged edgeless"
+
+[[key]]
+entry = "gmx_ihara_bass"
+tool = "*"
+class = "harness"
+group = "H8"
+when = ["symmetric_nodes"]
+what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
+
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "rustworkx"
+class = "harness"
+group = "H9"
+within = {abs = 1.0e-12}
+what = "rustworkx's power iteration stops at tol = 1e-13 and leaves residue of about 1e-13 on authorities that are exactly zero (1.14e-13 on a 5-node directed path), just over the pair tolerance of 1e-13; NetworkX's entry carries 1e-12 for the same residue"
+
+[[key]]
+entry = "classical_mds_points"
+tool = "stats"
+class = "harness"
+group = "H10"
+within = {abs = 1.0e-12}
+what = "A coordinate that is 0 in exact arithmetic comes out as rounding of a few 1e-14 on each side (-8.6e-15 against 1.9e-14, points of size 2), just over the pair tolerance of 2e-14"
+
+[[key]]
+entry = "kpp_distance_fragmentation_single"
+tool = "keyplayer"
+class = "harness"
+group = "H11"
+against = ["definition", "pyigraph"]
+when = ["loops"]
+what = "On a network whose only edges are loops keyplayer's fragmentation divides by the largest inverse distance, 0, and the oracle writes its no-value -1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"

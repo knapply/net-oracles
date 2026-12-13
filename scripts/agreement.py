@@ -298,13 +298,19 @@ def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
     return ("agree", "") if oc == Outcome.match else ("differs", f"{oc}: {detail}")
 
 
-def known_for(known: dict, entry: str, a: str, b: str, tags: set) -> list[dict]:
-    """Known keys explaining a disagreement of sides a and b (the fuzz triage's rule)."""
+def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None) -> list[dict]:
+    """Known keys explaining a disagreement of sides a and b (the fuzz triage's rule). A key
+    bound by `within` ({rel, abs}) explains it only when `values` (va, vb, pa, pb) lie within."""
     recs = []
     for side, other in ((a, b), (b, a), (ANY, None)):
         for r in known.get((entry, side), []):
             if r in recs or ("when" in r and not set(r["when"]) & tags):
                 continue
+            if "within" in r:
+                w = r["within"]
+                if values is None or compare_values(*values, {"rel": float(w.get("rel", 0)),
+                                                              "abs": float(w.get("abs", 0))})[0] != "agree":
+                    continue
             if r.get("against") is None or other in r["against"]:
                 recs.append(r)
     return recs
@@ -361,7 +367,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     oc, detail = compare_values(va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
                     if oc == "differs":
-                        recs = known_for(known, e, a, b, fixtures[g])
+                        recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]))
                         if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
                             oc = "documented"
                         elif recs:

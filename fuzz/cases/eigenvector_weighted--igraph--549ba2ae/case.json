@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "eigenvector_weighted",
+ "group": "O15",
+ "tool": "igraph"
+}

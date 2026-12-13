@@ -209,6 +209,12 @@ compute <- function(variant, spec, fx) {
   model <- if (is.null(e$model)) "disparity" else e$model
   if (model == "mlf" && any(fx$weight != round(fx$weight))) return(NULL)
   W <- adjacency(fx, weighted = TRUE, loops = FALSE)
+  # backbone takes the direction from the matrix: a symmetric one is read as
+  # undirected (a directed network whose arcs are all mutual with equal
+  # weights got the undirected MLF p-values, 7/27 = P(Bin(3, 1/3) >= 2)
+  # where the directed model gives P(Bin(6, 1/6) >= 2) = 0.2632), so such a
+  # network has no directed answer from it.
+  if (isTRUE(fx$directed) && isSymmetric(unname(W))) return(NULL)
   stat <- if (is.null(e$stat)) "pvalues" else e$stat
   if (stat == "kept") {
     B <- as.matrix(limited(backbone::backbone_from_weighted(W, model = model, alpha = e$alpha)))

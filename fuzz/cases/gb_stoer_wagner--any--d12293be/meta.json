@@ -1,0 +1,15 @@
+{
+  "n": 12,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "multi_edges",
+    "negative_weights",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case gb_stoer_wagner--any--d12293be"
+}

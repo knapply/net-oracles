@@ -53,12 +53,14 @@ def components(fx):
 def horton_weights(fx, weighted):
     n, m = fx.n, len(fx.src)
     w = list(fx.weights) if weighted and fx.weighted else [1.0] * m
-    # Exact perturbed weights w * K + 2^e make every path weight distinct
-    # (so shortest paths are unique, as Horton's theorem assumes) while
-    # keeping every strict comparison of the original totals: the
-    # perturbations of a whole basis sum to less than K.
-    K = (m + 1) * (1 << m) + 1
-    wp = [Fraction(x) * K + (1 << e) for e, x in enumerate(w)]
+    # Each edge weighs the pair (w exactly, 2^e), added pairwise and compared
+    # lexicographically: every strict comparison of the original totals is
+    # kept, and the second part makes every path weight distinct (so shortest
+    # paths are unique, as Horton's theorem assumes). A single number w * K +
+    # 2^e kept the comparisons only for weights whose totals differ by 1 or
+    # more, so near-equal fractional totals could be put in the wrong order.
+    wp = [(Fraction(x), 1 << e) for e, x in enumerate(w)]
+    zero = (Fraction(0), 0)
     adj = [[] for _ in range(n)]
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         adj[a].append((b, e))
@@ -67,9 +69,9 @@ def horton_weights(fx, weighted):
     candidates = []
     for v in range(n):
         # Shortest path tree from v (Dijkstra, ties by node index).
-        dist = {v: Fraction(0)}
+        dist = {v: zero}
         via = {v: None}
-        heap = [(Fraction(0), v)]
+        heap = [(zero, v)]
         done = set()
         while heap:
             d, x = heapq.heappop(heap)
@@ -77,7 +79,7 @@ def horton_weights(fx, weighted):
                 continue
             done.add(x)
             for y, e in sorted(adj[x]):
-                nd = d + wp[e]
+                nd = (d[0] + wp[e][0], d[1] + wp[e][1])
                 if y not in dist or nd < dist[y]:
                     dist[y] = nd
                     via[y] = (x, e)
@@ -99,7 +101,8 @@ def horton_weights(fx, weighted):
             bits = 1 << e
             for x in pa + pb:
                 bits ^= 1 << x
-            key = sum(wp[x] for x in range(m) if bits >> x & 1)
+            on = [x for x in range(m) if bits >> x & 1]
+            key = (sum((wp[x][0] for x in on), Fraction(0)), sum(wp[x][1] for x in on))
             weight = sum(w[x] for x in range(m) if bits >> x & 1)
             candidates.append((key, weight, bits))
     candidates.sort()

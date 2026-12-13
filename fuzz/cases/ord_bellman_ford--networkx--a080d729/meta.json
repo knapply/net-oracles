@@ -1,0 +1,18 @@
+{
+  "n": 1,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "edge_case",
+    "integer_weights",
+    "isolates",
+    "loops",
+    "multi_edges",
+    "no_two_paths",
+    "one_node",
+    "onemode",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case ord_bellman_ford--networkx--a080d729"
+}

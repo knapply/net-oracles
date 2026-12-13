@@ -1,4 +1,9 @@
 {
+ "also": [
+  "cx_cfb_subset_nx",
+  "cx_ecfb_subset",
+  "cx_ecfb_subset_nx"
+ ],
  "class": "convention",
  "entry": "cx_cfb",
  "group": "C6",

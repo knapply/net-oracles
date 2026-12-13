@@ -1,0 +1,13 @@
+{
+  "n": 82,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "disconnected",
+    "isolates",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case cx_communicability--any--74e3f39e"
+}

@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "multi_edges",
+    "not_strongly_connected",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case hits_authorities_networkx--rustworkx--0d9988ce"
+}

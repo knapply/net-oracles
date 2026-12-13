@@ -958,8 +958,9 @@ def topological_sorts_order(fx, limit):
 def euler_circuit_order(fx):
     """nx.eulerian_circuit(M, source = 0, keys = True) in its order, restated: Hierholzer's
     walk on the multigraph of every edge doubled (undirected) or given its reverse (directed),
-    each parallel copy keyed 0, 1, ... in insertion order; a directed graph is walked reversed
-    (its arcs re-added in edge order); at each node the first remaining edge (first neighbour,
+    each parallel copy keyed 0, 1, ... in insertion order; the walk runs on G.copy() (edges
+    re-added in G.edges(keys = True) order), or for a directed graph on G.reverse() (arcs
+    re-added in out-edge order); at each node the first remaining edge (first neighbour,
     lowest key) is taken and removed, and a step is reported when the walk backs out of a
     node with no edge left. An undirected graph is walked on its copy (G.copy()), whose
     neighbours follow the order in which the copy re-adds the edges."""
@@ -972,6 +973,20 @@ def euler_circuit_order(fx):
         adj[a].setdefault(b, []).append(k)
         if not e.directed and a != b:
             adj[b].setdefault(a, []).append(k)
+    if not e.directed:
+        # G.copy() re-adds the edges in G.edges(keys = True) order: nodes in order, each
+        # node's neighbours in insertion order, an edge reported from its first-seen end
+        cp, seen = [dict() for _ in range(e.n)], set()
+        for a in range(e.n):
+            for b, ks in adj[a].items():
+                if b in seen:
+                    continue
+                for k in ks:
+                    cp[a].setdefault(b, []).append(k)
+                    if a != b:
+                        cp[b].setdefault(a, []).append(k)
+            seen.add(a)
+        adj = cp
     if e.directed:
         rev = [dict() for _ in range(e.n)]
         for a in range(e.n):

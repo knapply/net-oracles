@@ -974,7 +974,7 @@ eigenvector_weighted:
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
         On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph
-        returns 0 at every node (F112); python-igraph gives the Perron vector.
+        returns 0 at every node (F104); python-igraph gives the Perron vector.
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)"
       differs_when: [disconnected, not_strongly_connected]
