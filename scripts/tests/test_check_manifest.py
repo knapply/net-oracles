@@ -41,19 +41,28 @@ class Manifest(unittest.TestCase):
             self.assertEqual(len(got), 1, (bad, got))
             self.assertIn(f"{key}: oracle {name}: tolerance", got[0])
 
+    def open_row(self):
+        """The ONE_SIDED row with its bound taken away, as an open row on the list (the list is
+        empty since every committed one-sided row has its bound)."""
+        spec, name, ospec = self.oracle_of(*ONE_SIDED)
+        spec.pop("other_side", None)
+        ospec.pop("other_side", None)
+        return spec, name, ospec, cm.load_open_sides() | {(ONE_SIDED[1], o) for o in spec["oracles"]}
+
     def test_other_side_is_accepted_on_a_one_sided_row(self):
         """The key the judge reads: with it the row leaves the list of open sides."""
-        spec, name, ospec = self.oracle_of(*ONE_SIDED)
+        spec, name, ospec, listed = self.open_row()
         self.assertIn(spec.get("compare") or ospec.get("compare"), ("ge", "le"))
+        self.assertEqual(cm.check(listed), [])
         spec["other_side"] = {"abs": 0, "rel": 0.5}
-        got = cm.check()
+        got = cm.check(listed)
         self.assertEqual(len(got), len(spec["oracles"]), got)
         self.assertTrue(all("one_sided_open.tsv" in p and "remove the line" in p for p in got))
         rows = {(ONE_SIDED[1], o) for o in spec["oracles"]}
-        self.assertEqual(cm.check(cm.load_open_sides() - rows), [])
+        self.assertEqual(cm.check(listed - rows), [])
         del spec["other_side"]
         ospec["other_side"] = {"rel": 0.5}
-        self.assertEqual(cm.check(cm.load_open_sides() - {(ONE_SIDED[1], name)}), [])
+        self.assertEqual(cm.check(listed - {(ONE_SIDED[1], name)}), [])
 
     def test_a_malformed_other_side_is_refused(self):
         spec, name, ospec = self.oracle_of(*ONE_SIDED)
@@ -73,11 +82,26 @@ class Manifest(unittest.TestCase):
         self.assertTrue(any("other_side on an entry with no one-sided row" in p for p in cm.check()))
 
     def test_a_new_one_sided_row_must_bound_its_open_side(self):
-        """The plant: the list of open sides without one of its rows, as if the row were new."""
-        spec, name, _ = self.oracle_of(*ONE_SIDED)
-        got = cm.check(cm.load_open_sides() - {(ONE_SIDED[1], name)})
+        """The plant: a one-sided row without its bound that the list does not hold, as if new."""
+        spec, name, _, _ = self.open_row()
+        got = cm.check(cm.load_open_sides())
         self.assertEqual(len(got), 1)
         self.assertIn(f"{ONE_SIDED[1]}: oracle {name}: a one-sided row needs other_side", got[0])
+
+    def test_the_list_of_open_sides_is_empty(self):
+        """B13: every one-sided row of the committed manifest bounds its open side."""
+        self.assertEqual(cm.load_open_sides(), set())
+
+    def test_sampled_needs_a_reason_and_no_precision(self):
+        spec, name, ospec = self.oracle_of(*ONE_SIDED)
+        ospec["sampled"] = "draws without a seed it controls"
+        self.assertEqual(cm.check(), [])
+        for bad in ("", "  ", True, 1):
+            ospec["sampled"] = bad
+            self.assertTrue(any(f"oracle {name}: sampled must say why" in p for p in cm.check()), bad)
+        ospec["sampled"] = "draws without a seed it controls"
+        ospec["precision"] = {"abs": 0, "rel": 1e-12}
+        self.assertTrue(any(f"oracle {name}: a sampled side declares no precision" in p for p in cm.check()))
 
     def test_the_judge_reads_the_key_the_checker_accepts(self):
         text = (ROOT / "runner" / "verify.py").read_text()

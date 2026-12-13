@@ -272,8 +272,9 @@ def state_of_side(row: dict, v) -> str:
 
 def precision(spec: dict, oracle: str) -> dict | None:
     """The oracle's own `precision: {abs, rel}` in the manifest: the precision of a value it computes
-    exactly. It holds oracle against oracle (pair_tol) and a rerun against the committed value
-    (oracle_jobs.entry_rules), never a candidate, whose tolerance may be a sampling one."""
+    exactly. It holds oracle against oracle (pair_tol), never a candidate, whose tolerance may be a
+    sampling one. A rerun against the committed value is held to 1e-9 whether or not the side
+    declares a precision (oracle_jobs.rerun_tolerance)."""
     p = ((spec.get("oracles") or {}).get(oracle) or {}).get("precision")
     return {"abs": float(p.get("abs", 0)), "rel": float(p.get("rel", 0))} if isinstance(p, dict) else None
 

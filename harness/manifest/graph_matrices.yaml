@@ -190,12 +190,16 @@ gm_fiedler_vector:
     definition:
       call: "unit eigenvector of the second smallest eigenvalue, first entry negative"
     networkx:
-      call: "nx.fiedler_vector(G, seed = 1) (default method tracemin_pcg, tol 1e-8)"
+      call: "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
-        NetworkX's TraceMIN solver stops at a residual of 1e-8, which leaves
-        vector entries within 2e-6 of the exact eigenvector (largest seen);
-        the candidate agrees with the definition oracle to 1e-11.
+        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the
+        vector lies within 1e-11 of the dense eigenvector on every fixture
+        (7.1e-12 the largest seen). The default tracemin_pcg stops at a
+        residual of 1e-8, which left entries up to 2e-6 from the eigenvector
+        and, its iterates following the BLAS kernel, reruns on two runner CPUs
+        3e-4 apart (relative) from the same seed. The side's tolerance is
+        unchanged; the candidate agrees with the definition oracle to 1e-11.
       reason: >-
         For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative (the backend
@@ -210,20 +214,17 @@ gm_fiedler_vector_normalized:
     definition:
       call: "as gm_fiedler_vector for the normalized Laplacian"
     networkx:
-      call: "nx.fiedler_vector(G, normalized = True, seed = 1)"
+      call: "nx.fiedler_vector(G, normalized = True, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
-        NetworkX's TraceMIN solver stops at a residual of 1e-8, which leaves
-        vector entries within 2e-6 of the exact eigenvector (largest seen);
-        the candidate agrees with the definition oracle to 1e-11.
+        As gm_fiedler_vector: within 1e-11 of the dense eigenvector on every
+        fixture. The default tracemin_pcg never returned on gnp_dir_dense,
+        gnp_und_dense, real_weights_dir and weighted_dir (declared undefined
+        until the LU solve replaced it) and reran 6.5e-6 apart (relative) on
+        two runner CPUs.
       reason: >-
         For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative.
-      undefined_on: [gnp_dir_dense, gnp_und_dense, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        NetworkX's tracemin_pcg iteration for the normalized Laplacian does
-        not converge on these graphs and, having no iteration cap, never
-        returns.
       differs_when: [two_nodes]
 
 gm_aperiodic:

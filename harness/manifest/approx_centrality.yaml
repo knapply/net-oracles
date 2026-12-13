@@ -78,6 +78,9 @@ bcapprox_mean:
   oracles:
     definition:
       call: "bounds [0.02, 0.05] for [|ratio of sums - 1|, relative L1 deviation] of the mean of 400 estimates from n/2 sources"
+      # open side: both statistics are absolute values (|ratio - 1|, a relative L1
+      # deviation), never negative
+      other_side: {abs: 0, rel: 1}
 
 bcapprox_threads:
   params: {fn: betweenness_approx, stat: threads}
@@ -105,6 +108,8 @@ clapprox_mean:
   oracles:
     definition:
       call: "bound [0.03] for |mean over nodes of (mean of 400 estimates from n/2 sources) / exact - 1|"
+      # open side: the statistic is an absolute value, never negative
+      other_side: {abs: 0, rel: 1}
 
 cltopk_values:
   params: {fn: closeness_top_k, stat: values}
