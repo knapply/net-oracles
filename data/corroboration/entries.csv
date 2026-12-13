@@ -1215,7 +1215,7 @@ rem_transitive_decay,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;de
 rem_transitive_product,rem,N11a,partial,37,2,35,0,answers:rem_single_event;answers:rem_two_triangles;definition,answers:rem_single_event;answers:rem_two_triangles;definition,rem_single_event;rem_two_triangles,-
 rem_transitive_product_decay,rem,N11a,partial,37,2,35,0,answers:rem_single_event;answers:rem_two_triangles;definition,answers:rem_single_event;answers:rem_two_triangles;definition,rem_single_event;rem_two_triangles,-
 rem_transitive_ties,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
-rem_transitive_type1,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
+rem_transitive_type1,rem,N11a,partial,37,36,1,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
 rem_transitive_weighted,rem,N11a,corroborated,12,12,0,0,definition;remstats,definition;remstats,-,-
 rem_transitive_window,rem,N11a,corroborated,37,37,0,0,answers:rem_single_event;definition;remstats,answers:rem_single_event;definition;remstats,rem_single_event,-
 rich_club,rewiring,N11d,corroborated,21,21,0,0,definition;networkx,definition;networkx,-,-

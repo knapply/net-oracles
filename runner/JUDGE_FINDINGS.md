@@ -264,6 +264,25 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
      rem_transitive_weighted). rem_transitive_type1 has the same typed risk set and peaked
      4 to 5 percent above rem_inertia_type1 on every other fixture, so it is likely to cross
      too; it is not declared before a measurement says so.
+   - Verify 49105757176 (31b2c4422, main 8b9381a76 merged) measured it: rem_transitive_type1
+     on senate_month crossed at 13,944 MB (6,470 MB at most elsewhere) and is a size skip too,
+     with the same size_limit; its golden is removed and its row joins the raise (pin 6437).
+     The child stopped there again, so seven cells of senate_month stay unmeasured
+     (rem_fit_recency, rem_inertia_weighted, rem_recency_dyad_ties, rem_reciprocity_ties,
+     rem_shared_out_weighted_decay, rem_transitive_ties, rem_transitive_weighted; the script
+     loop wrote each). Emit now finishes a fixture's plan in a fresh child after a cell crosses
+     the memory limit and fails only then, so the next run measures all of them at once. A
+     peak is the child's resident memory while the cell ran, which includes what the R
+     process holds from earlier cells (4,704 MB just before rem_inertia_type1 in this run),
+     so a cell's own need is smaller than its peak; the limit applies to the child as a whole.
+   - The same verify found a time limit leaking in r_ergm.R: the term catalog sets a 20 s
+     transient limit per term and never lifted it, and a transient limit holds until the
+     top-level call ends, which in a script is its whole loop. Every later cell that sets no
+     limit of its own (the Monte Carlo fits ergm_mcmle_*) then ran under 20 s from the last
+     term: ergm_mcmle_gwesp on karate was not written by the script loop (the unwritten
+     audit failed on it) while the protocol, one cell per call, wrote its golden bytes. The
+     limit is now lifted after each term, and a test requires every finite limit an R
+     script sets to be lifted (it fails on the old r_ergm.R).
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 

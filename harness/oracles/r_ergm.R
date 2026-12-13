@@ -450,6 +450,11 @@ catalog_value <- function(variant, spec, fx) {
   lapply(unlist(e$terms), function(term) {
     t1 <- Sys.time()
     on.exit({
+      # A transient limit holds until the top-level call ends, here the whole run_oracle loop:
+      # left in place, it limits every later cell that sets none of its own (the Monte Carlo
+      # fits of ergm_mcmle_*) to 20 s from the last term. ergm_mcmle_gwesp on karate came out
+      # unwritten by this loop in verify 49105757176 while the protocol wrote its golden bytes.
+      setTimeLimit(elapsed = Inf)
       d <- as.numeric(Sys.time() - t1, units = "secs")
       if (d > 3) message(sprintf("  slow: %s on %s: %s %.0f s", variant, fx$name, term, d))
     })

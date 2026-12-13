@@ -169,6 +169,34 @@ class Units(unittest.TestCase):
         self.assertEqual(rep["failed"]["status"], "oom")
         self.assertIn("crossed the limit of 1 MB", rep["failed"]["detail"])
 
+    def test_a_cell_over_the_memory_limit_does_not_stop_the_rest(self):
+        """A cell that crosses the memory limit fails the run, but the rest of its fixture's plan
+        runs in a fresh child first, so one run measures every cell."""
+        from runner import run as runmod
+        from runner.schema import Status
+        real = emit.emit_cell
+
+        def cell(child, key, *rest):
+            if key == "degree_all":
+                raise runmod.CellFail(Status.oom, "resident memory 9 MB crossed the limit of 8 MB")
+            return real(child, key, *rest)
+
+        with tempfile.TemporaryDirectory() as d:
+            report = os.path.join(d, "report.json")
+            with mock.patch.object(emit, "emit_cell", side_effect=cell), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                rc = emit.main(["--tool", "networkx", "--out", os.path.join(d, "o"), "--fixtures", "karate",
+                                "--entries", "^(degree_all|degree_distribution|degree_distribution_noloops)$", "--report", report])
+            self.assertEqual(rc, 1)
+            with open(report) as f:
+                rep = json.load(f)
+        self.assertEqual(rep["failed"]["status"], "oom")
+        self.assertIn("degree_all on karate", rep["failed"]["detail"])
+        status = {p["entry"]: p["status"] for p in rep["peaks"]}
+        self.assertEqual(status["degree_all"], "oom")
+        self.assertGreater(len(status), 1, status)
+        self.assertTrue(all(v == "written" for k, v in status.items() if k != "degree_all"), status)
+
     def test_a_declared_cell_of_a_real_network_is_not_run(self):
         """As unit.emit (common.declared_skip): a pair declared undefined on a real small network
         is refused with its reason, not computed. NetworkX's automorphism group of senate_month is
@@ -268,6 +296,17 @@ class Units(unittest.TestCase):
             out = subprocess.run(["Rscript", script], check=True, capture_output=True, text=True).stdout
         got = [w == "TRUE" for w in out.split()]
         self.assertEqual(got, want)
+
+    def test_every_r_time_limit_is_lifted(self):
+        """A transient setTimeLimit holds until the top-level call ends, which in an R script is
+        its whole loop: each finite limit an R script sets is lifted again (setTimeLimit(elapsed
+        = Inf), in an on.exit), or it would cut every later cell of the loop."""
+        import re
+        for path in sorted(Path(HARNESS, "oracles").glob("*.R")):
+            text = path.read_text()
+            limits = re.findall(r"setTimeLimit\(elapsed\s*=\s*([^,)\s]+)", text)
+            finite, lifted = sum(v != "Inf" for v in limits), sum(v == "Inf" for v in limits)
+            self.assertGreaterEqual(lifted, finite, path.name)
 
     def test_one_size_limit_rule(self):
         """The scripts (harness/common.py over_size_limit, on the real small networks) and the judge

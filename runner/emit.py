@@ -74,33 +74,50 @@ def text_of(rows):
 def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=False, peaks=None):
     """One child for one fixture. Returns (written paths, refusals, version, packages, load mismatch or
     None). `report_load`: a failed load proof is returned, not raised. `peaks`, when given, receives
-    each cell's highest sampled resident memory ({fixture, entry, peak_mb}), the cell that crossed
-    the memory limit included."""
+    each cell's highest sampled resident memory ({fixture, entry, peak_mb, status}): the child's
+    resident memory while the cell ran, what it still holds from earlier cells included. A cell
+    that crosses the memory limit fails the fixture, but only once the rest of its plan has run in
+    a fresh child, so that one run measures every cell; any other failure ends the fixture."""
     lim = dict(cfg["limits"])
     argv = list(cand.cmd)
     env = config.child_env(cfg, 1, cand.env)
-    child = runmod.Child(argv, env, config.REPO, os.path.join(log_dir, f"{name}-{gid}.err"), lim,
-                         time.monotonic(), lambda cpu: None)
-    written, refused, mismatch = [], [], None
-    try:
-        hello, _, _ = child.rpc({"op": "hello"}, before_hello=True)
-        if hello["ok"] is False:
-            raise runmod.CellFail(Status.missing_tool, str(hello.get("missing_tool") or hello.get("error"))[:250])
-        runmod.check_shape("hello", hello)
-        child.t0 = time.monotonic()
-        lresp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
-                                                  ("degree_digest", "edge_digest", "tags", "meta_sha256", "sha256")
-                                                  and v is not None}})
-        if lresp["ok"] is False:
-            raise runmod.failure_of("load", lresp)
-        runmod.check_shape("load", lresp)
+    written, refused, mismatch, first_oom = [], [], None, None
+    starts = 0
+
+    def start():
+        nonlocal mismatch, starts
+        err = os.path.join(log_dir, f"{name}-{gid}.err" if not starts else f"{name}-{gid}.{starts}.err")
+        starts += 1
+        child = runmod.Child(argv, env, config.REPO, err, lim, time.monotonic(), lambda cpu: None)
         try:
-            runmod.check_load(lresp, g, g.get("degree_digest"), g.get("edge_digest"))
-        except runmod.CellFail as e:
-            if not report_load:
-                raise
-            mismatch = str(e)
+            hello, _, _ = child.rpc({"op": "hello"}, before_hello=True)
+            if hello["ok"] is False:
+                raise runmod.CellFail(Status.missing_tool,
+                                      str(hello.get("missing_tool") or hello.get("error"))[:250])
+            runmod.check_shape("hello", hello)
+            child.t0 = time.monotonic()
+            lresp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
+                                                      ("degree_digest", "edge_digest", "tags", "meta_sha256", "sha256")
+                                                      and v is not None}})
+            if lresp["ok"] is False:
+                raise runmod.failure_of("load", lresp)
+            runmod.check_shape("load", lresp)
+            try:
+                runmod.check_load(lresp, g, g.get("degree_digest"), g.get("edge_digest"))
+            except runmod.CellFail as e:
+                if not report_load:
+                    raise
+                mismatch = str(e)
+        except BaseException:
+            child.kill()
+            raise
+        return child, hello
+
+    child, hello = start()
+    try:
         for key, call, mode in plan:
+            if child is None:
+                child, _ = start()
             child.t0 = time.monotonic()
             child.cell_peak_kb = 0
             try:
@@ -109,15 +126,22 @@ def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=Fa
                 if peaks is not None:
                     peaks.append({"fixture": gid, "entry": key, "peak_mb": child.cell_peak_kb // 1024,
                                   "status": getattr(e.status, "value", e.status)})
-                if str(e.detail).startswith(key):
-                    raise
-                raise runmod.CellFail(e.status, f"{key} on {gid}: {e.detail}") from e
+                fail = e if str(e.detail).startswith(key) else runmod.CellFail(e.status, f"{key} on {gid}: {e.detail}")
+                if e.status != Status.oom:
+                    raise fail from e
+                first_oom = first_oom or fail
+                child.kill()
+                child = None
+                continue
             if peaks is not None:
                 child.sample()
                 peaks.append({"fixture": gid, "entry": key, "peak_mb": child.cell_peak_kb // 1024,
                               "status": cell})
     finally:
-        child.kill()
+        if child is not None:
+            child.kill()
+    if first_oom is not None:
+        raise first_oom
     return written, refused, hello["version"], hello.get("packages"), mismatch
 
 
