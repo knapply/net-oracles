@@ -96,6 +96,10 @@ gen_dgm:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "the definition (Dorogovtsev, Goltsev and Mendes 2002): from one edge, each generation joins a new node to both ends of every edge, new nodes numbered in the lexicographic order of the previous edges"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
     networkx:
       call: "nx.dorogovtsev_goltsev_mendes_graph(g)"
       only_on: [pair]
@@ -118,6 +122,10 @@ gen_triangular_lattice:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "the union of the first n triangles of each of m strips, odd rows shifted half a step right; periodic: 2 ceil(n/2) triangles per strip, column ceil(n/2) and row m wrapped to 0; nodes numbered by the rank of (column, row)"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
     networkx:
       call: "nx.triangular_lattice_graph(m, n, periodic, with_positions=False), nodes numbered by the rank of their (column, row) label"
       only_on: [pair]

@@ -1,0 +1,92 @@
+# Known answers: the summed change statistics of ergm's undirected degcor, degcrossprod and opentriad
+# terms on the complete graph K6 and the star with seven leaves, where ergm's change statistics are
+# not the differences of its own statistics (manifest/ergm.yaml,
+# ergm_terms_change_sums_undirected_contested) and the definition oracle is the other source.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "ergm_change_sums_contested"
+title = "Summed change statistics of degcor, degcrossprod and opentriad on K6 and a 7-leaf star"
+area = "ergm"
+measure = "ergm_terms_change_sums_undirected_contested: for each term, the sum over unordered pairs {i, j} of g(x with the tie) - g(x without it)"
+covers = ["a statistic undefined on regular graphs (zero degree variance)",
+          "a ratio statistic whose denominator (the edge count) changes with the toggle",
+          "open triads lost and gained by a toggle", "ties and non-ties toggled"]
+source = """The term definitions as ergm's statistics follow them (manifest/ergm.yaml, the undirected term
+catalog): degcor is the Pearson correlation of the degrees at the two ends of each edge, every edge
+taken in both orientations (Newman 2002, assortativity by degree); degcrossprod is the sum over
+edges of d_i d_j divided by twice the number of edges; opentriad is the number of triads with
+exactly two of their three ties. A change statistic is g(x with the tie) - g(x without it)
+(Strauss and Ikeda 1990, the pseudolikelihood's predictors). No published worked example uses
+these networks; the values are worked here."""
+method = """For each unordered pair {i, j}, x+ is the network with the tie and x- without it; the value
+is the sum over pairs of g(x+) - g(x-), in the order degcor, degcrossprod, opentriad. A NaN in any
+term of the sum makes the sum NaN. Pairs fall into a few kinds by symmetry; each kind's change is
+worked once and multiplied by the number of its pairs."""
+verified_by = ["worked by hand; compared with the definition oracle (ergm_definition_oracle.py)"]
+signed_by = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ergm_terms_change_sums_undirected_contested"
+derivation = """K6 has 15 pairs, all tied: x+ = K6 and x- = K6 less one edge, for every pair.
+degcor: every node of K6 has degree 5, so the degrees at the ends of the edges have no variance
+and the correlation is 0/0, undefined: each change, and the sum, is NaN.
+degcrossprod: g(K6) = 15 x 25 / (2 x 15) = 25/2. In K6 less {i, j}, i and j have degree 4 and
+the other four nodes degree 5; its 14 edges are 8 between i or j and the others (4 x 5 = 20 each)
+and 6 among the others (25 each): 160 + 150 = 310, so g = 310 / 28 = 155/14. Each change is
+25/2 - 155/14 = 10/7, and the sum 15 x 10/7 = 150/7.
+opentriad: K6 has no open triad. K6 less {i, j} has 4 open triads, {i, j, k} for each of the four
+other nodes k (ties i-k and j-k, not i-j). Each change is 0 - 4 = -4, the sum -60."""
+value = ["nan", "150/7", "-60"]
+[[case.plant]]
+why = "ergm's degcrossprod change: the new sum of cross-products over twice the old edge count, 25/2 - 310/30 = 13/6 per pair"
+at = 1
+value = "65/2"
+[[case.plant]]
+why = "ergm's opentriad change sums, each of the 15 changes carrying an offset of -2^32"
+at = 2
+value = "-60 - 15 * 2**32"
+[[case.plant]]
+why = "degcrossprod read as the mean cross-product over edges (no factor 1/2), twice the value"
+at = 1
+value = "300/7"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ergm_terms_change_sums_undirected_contested"
+derivation = """The star has centre 0 and leaves 1..7: 28 pairs, 7 tied (0, l) and 21 untied (l, l').
+In the star g has degcor -1 (each edge joins degrees 7 and 1, so taken both ways the two ends
+are perfectly anticorrelated), degcrossprod 7 x 7 / 14 = 7/2, opentriad C(7, 2) = 21 (every two
+leaves with the centre).
+Tied pair (0, l), x- = the star with six leaves and l isolated: degcor -1 again, degcrossprod
+6 x 6 / 12 = 3, opentriad C(6, 2) = 15. Changes 0, 1/2 and 6; seven such pairs give 0, 7/2, 42.
+Untied pair (l, l'), x+ = the star with the edge l-l' added: degrees 7 at the centre, 2 at l and
+l', 1 at the other five leaves. Its 8 edges, taken both ways, give the 16 end pairs (7, 2) and
+(2, 7) twice each, (7, 1) and (1, 7) five times each, and (2, 2) twice; each end's mean is
+62/16 = 31/8, the sum of the products of deviations is -106.25 and the sum of squared deviations
+123.75, so degcor = -106.25 / 123.75 = -85/99, a change of -85/99 + 1 = 14/99. degcrossprod:
+edges 0-l and 0-l' give 14 each, the five other edges 7 each, l-l' gives 4: 67 / 16, a change of
+67/16 - 7/2 = 11/16. opentriad: the centre's 21 two-paths plus one at l (0-l-l') and one at l'
+(0-l'-l) make 23 two-paths over the one triangle {0, l, l'}, which holds three of them: 23 - 3 =
+20 open triads, a change of 20 - 21 = -1. Twenty-one such pairs give 294/99, 231/16, -21.
+Sums: degcor 294/99, degcrossprod 7/2 + 231/16 = 287/16, opentriad 42 - 21 = 21."""
+value = ["294/99", "287/16", "21"]
+[[case.plant]]
+why = "ergm's degcrossprod change sum on this network (33.5)"
+at = 1
+value = "67/2"
+[[case.plant]]
+why = "ergm's opentriad change sum: the 7 changes of the tied pairs carry an offset of -2^32"
+at = 2
+value = "21 - 7 * 2**32"
+[[case.plant]]
+why = "open triads counted as two-paths (the triangle's three two-paths not removed): untied pairs change by +2, the sum 42 + 42"
+at = 2
+value = "84"
+[[case.plant]]
+why = "ergm's degcor change sum on this network (7.444)"
+at = 0
+value = "67/9"

@@ -20,6 +20,14 @@ the edges in file order, unweighted).
   radius in the entry, igraph chooses the radius of highest modularity
   itself (Brent's method, a local search), where the candidate tries every
   distance; the manifest lists where the two choices part.
+- Weighted Voronoi communities: igraph's community_voronoi with lengths
+  1 / weight (igraph divides them by the ECC) and the weights for the
+  generator search, at the largest double below every distinct distance
+  between two nodes (the radii where the partition can change; distances
+  with lengths 1 / (weight ECC), the ECC computed here), keeping the
+  partition of highest weighted modularity (igraph's modularity; the
+  smallest radius on a tie): the candidate's exhaustive radius search run
+  over igraph's partitions. Seed 1 before each call, as above.
 - Leiden with the modularity or the CPM objective (Traag, Waltman and van
   Eck 2019):
   igraph's community_leiden run to convergence (n_iterations=-1) on the
@@ -104,6 +112,40 @@ def spinglass_energy(e, fx):
     return [float(first[min(k for k, c in counts.items() if c == top)])]
 
 
+def edge_clustering(g):
+    """The edge clustering coefficient (Radicchi et al. 2004) of each edge of the simple
+    undirected graph g, (triangles through the edge + 1) / min(k_u - 1, k_v - 1), infinite
+    where an end has degree 1. Used only to list the distances at which igraph's partition
+    can change; the lengths igraph walks are its own."""
+    adj = [set(g.neighbors(v)) for v in range(g.vcount())]
+    out = []
+    for u, v in g.get_edgelist():
+        s = min(len(adj[u]), len(adj[v])) - 1
+        out.append((len(adj[u] & adj[v]) + 1) / s if s > 0 else math.inf)
+    return out
+
+
+def voronoi_weighted(e, fx):
+    """igraph's Voronoi partition (lengths 1 / weight, which igraph divides by the ECC; weights
+    for the generator search and modularity) at every radius where the partition can change,
+    and the one of highest weighted modularity (the smallest such radius on a tie)."""
+    g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+    w = list(fx.weights)
+    lengths = [1.0 / x for x in w]
+    scaled = [a / c for a, c in zip(lengths, edge_clustering(g))]
+    radii = sorted({d for row in g.distances(weights=scaled) for d in row
+                    if 0.0 < d < math.inf})
+    best = None
+    for r in radii:
+        random.seed(1)
+        memb = g.community_voronoi(lengths=lengths, weights=w, mode="out",
+                                   radius=math.nextafter(r, 0.0)).membership
+        q = g.modularity(memb, weights=w)
+        if best is None or q > best[0]:
+            best = (q, memb)
+    return canonical(best[1]) if best else None
+
+
 def compute(e, fx):
     if e["fn"] == "voronoi" and "radius" in e and not e.get("weighted"):
         g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
@@ -111,6 +153,8 @@ def compute(e, fx):
         cl = g.community_voronoi(mode=e.get("mode", "out"),
                                  radius=math.nextafter(float(e["radius"]), 0.0))
         return canonical(cl.membership)
+    if e["fn"] == "voronoi" and e.get("output") == "membership" and e.get("weighted"):
+        return voronoi_weighted(e, fx)
     if e["fn"] == "voronoi" and e.get("output") == "membership" and not e.get("weighted"):
         g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
         random.seed(1)

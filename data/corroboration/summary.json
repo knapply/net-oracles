@@ -3,9 +3,9 @@
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
   "uncorroborated_entries": 39,
-  "no_reference_entries": 37,
+  "no_reference_entries": 38,
   "uncorroborated_rows": 3994,
-  "unexplained_entries": 20
+  "unexplained_entries": 16
  },
  "pin": {
   "uncorroborated_entries": 39,
@@ -15,7 +15,7 @@
  },
  "entries": {
   "corroborated": 1060,
-  "no-reference": 37,
+  "no-reference": 38,
   "partial": 360,
   "uncorroborated": 39
  },
@@ -23,7 +23,7 @@
   "corroborated": 24790,
   "single": 3613,
   "split": 381,
-  "unchecked": 4278
+  "unchecked": 4297
  },
  "vectors": {
   "value": 63209,
@@ -149,7 +149,7 @@
   },
   "ergm": {
    "corroborated": 23,
-   "no-reference": 3,
+   "no-reference": 4,
    "partial": 7,
    "uncorroborated": 6
   },
@@ -336,7 +336,7 @@
  },
  "lanes": {
   "N11a": 38,
-  "N11b": 98,
+  "N11b": 99,
   "N11c": 72,
   "N11d": 228
  },
@@ -346,7 +346,9 @@
    "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
    "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate",
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
-   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead"
+   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
+   "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
+   "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals"
   },
   "named": {
    "ap_clique_removal": {
@@ -356,6 +358,10 @@
    "ap_large_clique_size": {
     "kind": "heuristic",
     "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the candidate's first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
+   },
+   "ap_nx_random": {
+    "kind": "seeded",
+    "reason": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
    },
    "bcapprox_mean": {
     "kind": "bound",
@@ -412,6 +418,10 @@
    "core_periphery_zeros_vs_cpnet": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "cx_cfb_approx": {
+    "kind": "seeded",
+    "reason": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb."
    },
    "epi_valid": {
     "kind": "contract",
@@ -489,6 +499,14 @@
     "kind": "contract",
     "reason": "As latent_fit_d2_check in three dimensions: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d3 (latentnet)."
    },
+   "latent_posterior_d1": {
+    "kind": "tool_domain",
+    "reason": "Posterior moments of the one-dimensional latent space model on the two-node network, by quadrature over (distance, intercept): the only input on which the exact posterior can be computed. latentnet, the one tool that samples this posterior, requires at least three nodes (manifest/latent_space.yaml records its refusal), and on three or more nodes the posterior is a high-dimensional integral with no exact value. The moments are numerical integrals with no closed form to derive by hand, and a second quadrature written here would be the definition again."
+   },
+   "latent_posterior_d2": {
+    "kind": "tool_domain",
+    "reason": "As latent_posterior_d1 in two dimensions (the distance of two Gaussian positions is Rayleigh): the exact posterior exists only on the two-node network, which latentnet refuses (at least three nodes), and its moments are numerical integrals with no closed form; a second quadrature written here would be the definition again."
+   },
    "latent_sample_check": {
     "kind": "contract",
     "reason": "Checks of the candidate's own latent space MCMC chain, each 1 by construction: the trace's last log-likelihood equals the definition's at the returned state, the last alpha is the returned alpha, the same seed gives the same chain, an acceptance rate in (0, 1), everything finite. Another sampler's chain is other draws; the posterior itself is checked in latent_posterior_d1 and latent_posterior_d2."
@@ -557,6 +575,10 @@
     "kind": "contract",
     "reason": "As sbm_sample_check for the degree-corrected model: checks of the candidate's own chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc."
    },
+   "small_world_omega": {
+    "kind": "seeded",
+    "reason": "The mean of NetworkX's omega over seeds 0..9 with niter 2: L_r from random_reference and C_l from lattice_reference, both rewirings stopped after two rounds per edge, far from convergence, so the value is a property of NetworkX's own rewiring procedure. The one other implementation of the same procedures, bctpy's randmio_und_connected and latmio_und_connected (ports of the published Maslov-Sneppen and Sporns rewirings), was run with NetworkX's niter (4 and 2) and its rule that C_l is the largest clustering met: the lattice clustering differs in distribution (florentine, 100 draws each: mean 0.182 under bctpy, 0.141 under NetworkX) and the mean omega with it (florentine 0.512 against 0.389). igraph, NetworKit and graph-tool have no lattice reference or omega. The rows where omega is fixed whatever the draws (complete6, where no swap exists, and the disconnected or one-node fixtures, written -1) are not values of the procedure."
+   },
    "steiner_bounds_kou": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -575,22 +597,18 @@
    }
   },
   "unexplained": [
-   "ap_nx_random",
    "core_periphery_weighted",
    "css_consensus_romney_batchelder",
-   "cx_cfb_approx",
    "ergm_fit_mcmle_gwesp",
    "ergm_fit_mcmle_gwesp_directed",
    "ergm_mcmle_gwesp",
    "ergm_terms_change_sums_undirected",
+   "ergm_terms_change_sums_undirected_contested",
    "ergm_terms_stats_undirected",
    "gen_dgm",
    "gen_triangular_lattice",
-   "latent_posterior_d1",
-   "latent_posterior_d2",
    "nxo_prominent_group_options",
    "saom_sim_reciprocity",
-   "small_world_omega",
    "spinglass_quality",
    "steiner_kou_weighted",
    "voronoi_weighted",
@@ -786,6 +804,20 @@
    ],
    "verified_by": [
     "worked by hand from the chains; compared with the definition oracle's exact chain and with graph-tool's and igraph's simulated means"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "ergm_change_sums_contested",
+   "measure": "ergm_terms_change_sums_undirected_contested: for each term, the sum over unordered pairs {i, j} of g(x with the tie) - g(x without it)",
+   "cases": 2,
+   "path": "answers/families/ergm_change_sums_contested.toml",
+   "graphs": [
+    "complete6",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle (ergm_definition_oracle.py)"
    ],
    "signed_by": []
   },
@@ -17561,8 +17593,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "18a1cab74faa30740d68f0346ef4f96a85ebf52d31440d49d88abd1bb589a161",
-   "lines": 33062
+   "sha256": "f4a74e581ab87946acdc8736951e06af0128db0140b9c6658f4ffbd493b1b071",
+   "lines": 33081
   }
  }
 }

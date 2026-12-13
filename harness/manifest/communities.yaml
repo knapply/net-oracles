@@ -839,6 +839,32 @@ voronoi_weighted:
   oracles:
     definition:
       call: "Voronoi partition with lengths 1 / weight divided by the ECC, strengths and modularity weighted"
+    pyigraph:
+      call: "random.seed(1); g.community_voronoi(lengths = 1 / w, weights = w, mode = 'out', radius = the largest double below d) for every distinct node-to-node distance d (lengths 1 / (w ECC)), the partition of highest g.modularity(weights = w) kept, the smallest d on a tie (python-igraph)"
+      note: >-
+        The radius search is the candidate's (every distinct distance)
+        run over igraph's partitions; igraph's own search (Brent's method)
+        stops at a local optimum, as for voronoi_membership. The distances
+        that list the radii use an edge clustering coefficient computed by
+        the script (python-igraph does not expose igraph's); a missing
+        breakpoint would show as a disagreement, and the partitions
+        themselves are igraph's.
+      differs_on: [twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not unique: igraph assigns a node at equal distance from two
+        generators at random, the candidate by its fixed tie rule. On these
+        three fixtures (integer or repeated weights, so equal distances
+        occur) the candidate's partition is one igraph reaches with other
+        seeds (twomode_weighted and weighted_und at the same radius,
+        uniform_weights at radius 2 with seeds 3 and 5), so the two differ
+        only in how ties are broken; with seed 1 the tie draws change
+        which radius has the highest modularity on uniform_weights.
+      undefined_when: [directed, loops, multi_edges]
+      undefined_reason: >-
+        igraph's Voronoi communities require a simple graph; on directed
+        networks igraph's edge clustering coefficient differs from the
+        candidate's (as for voronoi_radius1) and is not exposed, so the
+        radii where igraph's partition changes cannot be listed.
 
 voronoi_radius1:
   params: {fn: voronoi, mode: out, radius: 1.0, output: membership}

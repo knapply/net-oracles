@@ -21,9 +21,12 @@ candidate:
   2010); and the exact log-likelihood of dyad-independent models
   (independent unordered pairs, a four-outcome logit each, for directed
   models with mutual);
-- the directed and bipartite ergm term catalogs (`oracle_only` entries):
-  each term counted from its published definition, and its change sums by
-  toggling every dyad (directed: on fixtures of at most 20 nodes);
+- the directed, undirected and bipartite ergm term catalogs (`oracle_only`
+  entries): each term counted from its published definition, and its change
+  sums by toggling every dyad (directed and undirected: on fixtures of at
+  most 20 nodes);
+- SAOM with the outdegree and reciprocity effects: the means over 20000
+  simulated periods (numpy's PCG64 with the entry's seed);
 - SAOM with the outdegree effect only: each actor's ties form a Markov
   chain on (initial ties kept, new ties added), whose distribution at the
   end of the period is exp(Q) applied to the start (scipy expm).
@@ -471,6 +474,45 @@ def fit_value(e, n, directed, pairs, fixture):
     return b + [logistic_loglik(rows, b), -nobs * math.log(2.0)]
 
 
+SAOM_RUNS = 20000
+
+
+def saom_simulated(fx, beta, rate, seed):
+    """Mean tie count, reciprocated ties (twice the mutual pairs) and changed ties at the end of
+    a period of length 1 of the stochastic actor-oriented model with the outdegree and
+    reciprocity effects (Snijders 2001), by simulation: SAOM_RUNS independent runs from the
+    fixture's simple network, each with a Poisson(rate n) number of ministeps; at each ministep
+    a uniformly chosen actor i keeps its ties (weight 1) or toggles its tie to one j (weight
+    exp(f_i(x with the toggle) - f_i(x)), f_i(x) = b1 sum_j x_ij + b2 sum_j x_ij x_ji). The
+    draws are numpy's PCG64 seeded with the entry's seed; the standard errors of the means are
+    under 0.1 on every fixture."""
+    n = fx.n
+    rng = np.random.Generator(np.random.PCG64(seed))
+    x0 = np.zeros((n, n), dtype=bool)
+    for i, j in simple_pairs(fx):
+        x0[i, j] = True
+    x = np.repeat(x0[None], SAOM_RUNS, axis=0)
+    steps = rng.poisson(rate * n, size=SAOM_RUNS)
+    runs = np.arange(SAOM_RUNS)
+    b_out, b_rec = beta
+    for s in range(int(steps.max()) if n else 0):
+        live = runs[steps > s]
+        i = rng.integers(0, n, size=len(live))
+        delta = b_out + b_rec * x[live, :, i]          # the change in f_i of adding i -> j
+        w = np.where(x[live, i, :], np.exp(-delta), np.exp(delta))
+        w[np.arange(len(live)), i] = 1.0                # j = i: no change
+        cum = np.cumsum(w, 1)
+        u = rng.random(len(live)) * cum[:, -1]
+        j = (cum < u[:, None]).sum(1)
+        move = j != i
+        r, a, b = live[move], i[move], j[move]
+        x[r, a, b] = ~x[r, a, b]
+    ties = x.sum((1, 2))
+    mutual = (x & x.transpose(0, 2, 1)).sum((1, 2))
+    changed = (x != x0[None]).sum((1, 2))
+    return [float(ties.mean()), float(mutual.mean()), float(changed.mean())]
+
+
 def saom_density(fx, beta, rate):
     """Expected ties and changed ties at time 1 (outdegree effect only)."""
     n = fx.n
@@ -793,6 +835,190 @@ def directed_term(term, a, cov, census=None):
     raise ValueError(term)
 
 
+# The undirected term catalog, counted the same way on the symmetric 0/1
+# matrix of the simple undirected graph. Covariates as r_ergm.R attaches them
+# to undirected networks: smat[i, j] = (i + j) mod 4, sbin[i, j] = 1 when
+# (i + j) mod 3 = 0 (zero diagonals), amats[a, b] = (a + b) mod 4 over mod3
+# levels; num3 = 3v mod 5. Conventions the published definitions leave open,
+# as ergm's statistics follow them: degcrossprod is the sum over edges of
+# d_i d_j divided by twice the number of edges (half the mean cross-product);
+# tripercent is 100 T / (T + O), T the triangles and O the open triads (two
+# ties, the third absent) of the subgraph of ties within one level;
+# threetrail counts a triangle once for each of its three middle edges.
+
+
+def undirected_cov(n):
+    i, j = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+    out = {}
+    for key, m in (("smat", (i + j) % 4), ("sbin", ((i + j) % 3 == 0) * 1)):
+        m = m.astype(float)
+        np.fill_diagonal(m, 0)
+        out[key] = m
+    a, b = np.meshgrid(np.arange(3), np.arange(3), indexing="ij")
+    out["amats"] = ((a + b) % 4).astype(float)
+    return out
+
+
+def undirected_term(term, a, cov):
+    """The statistics of one ergm term (the manifest's spelling) on the
+    symmetric 0/1 matrix `a` of an undirected graph without loops."""
+    n = a.shape[0]
+    d = a.sum(1)
+    iu = np.triu_indices(n, 1)
+    on = a[iu] == 1
+    ei, ej = iu[0][on], iu[1][on]                  # each edge once, i < j
+    m_edges = len(ei)
+    m = re.fullmatch(r"(\w[\w.]*)(?:\((.*)\))?", term)
+    name, args = m.group(1), (m.group(2) or "")
+    q = re.search(r'"(\w+)"', args)
+    attr = ({"num3": (3 * np.arange(n)) % 5}.get(q.group(1)) if q and q.group(1) == "num3"
+            else node_attr(q.group(1), n) if q and q.group(1) in ("mod2", "mod3", "num7") else None)
+    same = (attr[:, None] == attr[None, :]) if attr is not None else None
+    p2 = a @ a                                      # shared partners of each pair
+    tri = float(np.trace(p2 @ a) / 6)
+    twopaths = float(choose_arr(d, 2).sum())
+    if term in ("edges", 'Label(~edges, "x")'):
+        return [m_edges]
+    if name == "density":
+        return [m_edges / (n * (n - 1) / 2)]
+    if name == "meandeg":
+        return [2 * m_edges / n]
+    if name == "isolates":
+        return [int((d == 0).sum())]
+    if name == "degree":
+        ks = term_numbers(args.split("by")[0])
+        if "by" in args:
+            return [int(((d == k) & (attr == lv)).sum()) for k in ks for lv in levels(attr)]
+        return [int((d == k).sum()) for k in ks]
+    if name == "degree1.5":
+        return [float((d.astype(float) ** 1.5).sum())]
+    if name == "degrange":
+        ks = term_numbers(args)
+        lo, hi = ks[0], (ks[1] if len(ks) > 1 else math.inf)
+        return [int(((d >= lo) & (d < hi)).sum())]
+    if name == "degcor":
+        x = np.concatenate([d[ei], d[ej]]).astype(float)
+        y = np.concatenate([d[ej], d[ei]]).astype(float)
+        if len(x) == 0:
+            return [math.nan]
+        sx, sy = x.std(), y.std()
+        return [float(((x - x.mean()) * (y - y.mean())).mean() / (sx * sy)) if sx * sy else math.nan]
+    if name == "degcrossprod":
+        return [float((d[ei] * d[ej]).sum() / (2 * m_edges)) if m_edges else math.nan]
+    if name == "concurrent":
+        if "by" in args:
+            return [int(((d >= 2) & (attr == lv)).sum()) for lv in levels(attr)]
+        return [int((d >= 2).sum())]
+    if name == "concurrentties":
+        c = np.maximum(d - 1, 0)
+        if "by" in args:
+            return [int(c[attr == lv].sum()) for lv in levels(attr)]
+        return [int(c.sum())]
+    if name in ("kstar", "twopath"):
+        b = a * same if same is not None else a
+        ks = [2] if name == "twopath" else term_numbers(args.split("attr")[0])
+        return [float(choose_arr(b.sum(1), k).sum()) for k in ks]
+    if name == "altkstar":
+        lam = float(args.split(",")[0])
+        return [float((lam ** 2 * ((1 - 1 / lam) ** d - 1 + d / lam)).sum())]
+    if name == "gwdegree":
+        return [float(gw_weights(float(args.split(",")[0]), d).sum())]
+    if name == "sociality":
+        nodes = [x - 1 for x in term_numbers(args)] if "nodes" in args else range(1, n)
+        return [int(d[v]) for v in nodes]
+    if name == "threetrail":
+        # Trails of three distinct edges i - j - k - l around a middle edge j - k
+        # (i = l closes a triangle).
+        return [float(sum((d[j] - 1) * (d[k] - 1) for j, k in zip(ei, ej)))]
+    if name == "cycle":
+        out = []
+        for k in term_numbers(args):
+            if k == 3:
+                out.append(tri)
+            elif k == 4:                           # closed 4-walks less the degenerate ones
+                out.append(float((np.trace(np.linalg.matrix_power(a, 4)) - 2 * (d * d).sum() + d.sum()) / 8))
+            else:
+                raise ValueError(term)
+        return out
+    if name == "triangle":
+        if same is None:
+            return [tri]
+        b = a * same
+        if "diff" in args:
+            return [float(np.trace(np.linalg.matrix_power(b * (attr[:, None] == lv), 3)) / 6) for lv in levels(attr)]
+        return [float(np.trace(b @ b @ b) / 6)]
+    if name == "opentriad":
+        return [twopaths - 3 * tri]
+    if name == "tripercent":
+        b = a * same
+        def pct(bb):
+            t, tp = np.trace(bb @ bb @ bb) / 6, choose_arr(bb.sum(1), 2).sum()
+            return float(100 * t / (tp - 2 * t)) if tp else 0.0
+        if "diff" in args:
+            return [pct(b * (attr[:, None] == lv)) for lv in levels(attr)]
+        return [pct(b)]
+    if name == "localtriangle":
+        b = a * cov[args.strip()]
+        return [float(np.trace(b @ b @ b) / 6)]
+    if name in ("transitiveties", "cyclicalties"):
+        b = a * same if same is not None else a
+        return [int(np.triu(b * ((b @ b) > 0), 1).sum())]
+    if name in ("balance", "triadcensus"):
+        t2 = twopaths - 3 * tri
+        t1 = m_edges * (n - 2) - 2 * t2 - 3 * tri
+        t0 = n * (n - 1) * (n - 2) / 6 - t1 - t2 - tri
+        c = [t0, t1, t2, tri]
+        if name == "balance":
+            return [c[1] + c[3]]
+        return [c[k] for k in term_numbers(args)]
+    if name in ("esp", "dsp", "nsp", "gwesp", "gwdsp", "gwnsp"):
+        sp, onp = p2[iu], on
+        base = name.removeprefix("gw")
+        sel = onp if base == "esp" else (~onp if base == "nsp" else np.ones_like(onp))
+        if name.startswith("gw"):
+            return [float(gw_weights(float(args.split(",")[0]), sp[sel]).sum())]
+        return [int(((sp == k) & sel).sum()) for k in term_numbers(args)]
+    if name == "nodecov":
+        return [float((attr[ei] + attr[ej]).sum())]
+    if name in ("nodecovrange", "nodefactordistinct"):
+        total = 0.0
+        for v in range(n):
+            x = attr[a[v] == 1]
+            if len(x):
+                total += float(x.max() - x.min()) if "range" in name else len(set(x.tolist()))
+        return [total]
+    if name == "nodefactor":
+        lv = levels(attr) if "levels = TRUE" in args else levels(attr)[1:]
+        return [int(((attr[ei] == x).astype(int) + (attr[ej] == x)).sum()) for x in lv]
+    if name == "nodematch":
+        s = attr[ei] == attr[ej]
+        if "diff" in args:
+            return [int((s & (attr[ei] == x)).sum()) for x in levels(attr)]
+        return [int(s.sum())]
+    if name in ("nodemix", "mm"):
+        lv = levels(attr)
+        lo, hi = np.minimum(attr[ei], attr[ej]), np.maximum(attr[ei], attr[ej])
+        return [int(((lo == x) & (hi == y)).sum()) for y in lv for x in lv if x <= y][1:]
+    if name == "absdiff":
+        p = 2 if "pow = 2" in args else 1
+        return [float((np.abs(attr[ei] - attr[ej]).astype(float) ** p).sum())]
+    if name == "absdiffcat":
+        vals = sorted({abs(int(x) - int(y)) for x in set(attr) for y in set(attr)} - {0})
+        dd = np.abs(attr[ei] - attr[ej])
+        return [int((dd == v).sum()) for v in vals]
+    if name == "diff":                              # sign.action = "abs"
+        return [float(np.abs(attr[ei] - attr[ej]).sum())]
+    if name == "smalldiff":
+        return [int((np.abs(attr[ei] - attr[ej]) <= term_numbers(args)[-1]).sum())]
+    if name in ("edgecov", "dyadcov"):              # one statistic on undirected networks
+        return [float(cov[args.strip()][ei, ej].sum())]
+    if name == "attrcov":
+        return [float(cov[args.split(",")[1].strip()][attr[ei], attr[ej]].sum())]
+    if name == "hamming":
+        return [int((a[iu] != cov[args.strip()][iu]).sum())]
+    raise ValueError(term)
+
+
 def bipartite_term(term, b, o1, o2):
     """The statistics of one bipartite ergm term on the biadjacency matrix
     `b` (first-mode nodes by second-mode nodes, each mode in fixture order,
@@ -940,7 +1166,9 @@ def catalog_value(e, fx):
     if e.get("mode") == "bipartite":
         return bipartite_value(e, fx)
     n = fx.n
-    if not fx.directed or n < 3:
+    if not fx.directed:
+        return undirected_catalog(e, fx)
+    if n < 3:
         return None
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
@@ -953,6 +1181,26 @@ def catalog_value(e, fx):
             hi, lo = a.copy(), a.copy()
             hi[i, j], lo[i, j] = 1, 0
             d = np.array(directed_term(t, hi, cov), float) - np.array(directed_term(t, lo, cov), float)
+            total = d if total is None else total + d
+        out.append(list(total))
+    return out
+
+
+def undirected_catalog(e, fx):
+    n = fx.n
+    a = np.array(adjacency_of(n, False, simple_pairs(fx)), dtype=int)
+    cov = undirected_cov(n)
+    if e.get("kind") != "change_sums":
+        return [undirected_term(t, a, cov) for t in e["terms"]]
+    out = []
+    for t in e["terms"]:
+        total = None
+        for i, j in dyads(n, False):
+            hi, lo = a.copy(), a.copy()
+            hi[i, j] = hi[j, i] = 1
+            lo[i, j] = lo[j, i] = 0
+            d = (np.array(undirected_term(t, hi, cov), float)
+                 - np.array(undirected_term(t, lo, cov), float))
             total = d if total is None else total + d
         out.append(list(total))
     return out
@@ -987,6 +1235,8 @@ def compute(spec, ospec, fx):
     if fn == "oracle_only":
         return catalog_value(e, fx)
     if fn == "saom_sim_mean":
+        if e["effects"] == ["outdegree", "reciprocity"]:
+            return saom_simulated(fx, e["beta"], e["rate"], e["seed"])
         if e["effects"] != ["outdegree"]:
             return None
         return saom_density(fx, e["beta"][0], e["rate"])

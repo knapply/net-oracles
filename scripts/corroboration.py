@@ -653,6 +653,12 @@ REASON_KINDS = {
     "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
                  "every fixture and the definition has no value of its own; the candidate's output is checked "
                  "by its property entries instead",
+    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular "
+              "to that tool (a rewiring run stopped short of convergence); another implementation draws other "
+              "values, so no second source can agree except by chance; the reason names the tools tried",
+    "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, "
+                   "and it is a numerical integral with no closed form a hand derivation could check; the "
+                   "reason names the tools and their refusals",
 }
 # Kinds that only an entry without any value-checked row can carry.
 NO_ROW_KINDS = {"undefined", "heuristic"}

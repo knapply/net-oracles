@@ -66,7 +66,7 @@ N11b,communities,voronoi_membership,voronoi,partial,28,9,definition;igraph,known
 N11b,communities,voronoi_membership_all,voronoi,partial,9,2,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_modularity,voronoi,partial,28,11,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_radius1,voronoi,partial,28,20,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,communities,voronoi_weighted,voronoi,uncorroborated,7,0,definition,run: igraph pyigraph (already an oracle of this measure on other entries)
+N11b,communities,voronoi_weighted,voronoi,uncorroborated,7,0,definition,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap,walktrap,partial,19,15,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_cut2,walktrap,partial,19,10,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,walktrap_membership,walktrap,partial,19,14,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
@@ -95,6 +95,7 @@ N11b,ergm,ergm_sim_dyadind_undirected,ergm_sim_mean,partial,19,3,definition;ergm
 N11b,ergm,ergm_sim_undirected,ergm_sim_mean,partial,5,1,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_change_sums_directed,,partial,9,3,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_change_sums_undirected,,uncorroborated,19,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
+N11b,ergm,ergm_terms_change_sums_undirected_contested,,no-reference,0,0,-,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_operators,,no-reference,0,0,-,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_stats_directed,,partial,9,8,definition;ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
 N11b,ergm,ergm_terms_stats_undirected,,uncorroborated,19,0,ergm,"known-answer family (change statistics and summary counts on complete, cycle and star graphs; see answers/families/ergm_directed_terms.toml)"
@@ -325,7 +326,7 @@ N11d,groups,core_periphery_minres_coreness,core_periphery_continuous,partial,13,
 N11d,groups,core_periphery_minres_vs_cpnet,core_periphery_continuous,no-reference,0,0,-,documented: ucinet
 N11d,groups,core_periphery_ones_vs_cpnet,core_periphery,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_vs_cpnet,core_periphery,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: bct ucinet
-N11d,groups,core_periphery_weighted,core_periphery,uncorroborated,1,0,definition,run: cpnet stats (already an oracle of this measure on other entries); documented: bct ucinet
+N11d,groups,core_periphery_weighted,core_periphery,uncorroborated,1,0,definition,run: cpnet (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_weighted_vs_cpnet,core_periphery,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_zeros_vs_cpnet,core_periphery,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,fast_greedy,fast_greedy,partial,19,15,definition;igraph;networkx,documented: ucinet

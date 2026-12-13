@@ -11,6 +11,11 @@ nx.DiGraph with every node, and then
   worlds_harmonic   nx.harmonic_centrality(G)
   worlds_reach      len(nx.ancestors(G, v)) (directed), else the size of
                     v's component minus 1
+  worlds_closeness_summary
+                    per node, over the worlds' nx.closeness_centrality values:
+                    numpy's mean, std(ddof = 1), the count of worlds, and
+                    numpy.quantile at 0.05, 0.5, 0.95 (method "linear",
+                    Hyndman-Fan type 7)
 
 NetworkX's closeness and harmonic centrality use the distances into a node
 in directed graphs; the candidate runs with mode `in` there.
@@ -24,6 +29,7 @@ import sys
 from pathlib import Path
 
 import networkx as nx
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -57,8 +63,16 @@ def compute(fx, spec):
     if fx.n == 0:
         return []
     worlds = int(spec["worlds"])
-    matrix = [values(world_graph(fx, spec, w), spec["stat"], fx.n) for w in range(worlds)]
-    return [matrix[w][v] for v in range(fx.n) for w in range(worlds)]
+    stat = "closeness" if spec["stat"] == "summary" else spec["stat"]
+    matrix = [values(world_graph(fx, spec, w), stat, fx.n) for w in range(worlds)]
+    if spec["stat"] != "summary":
+        return [matrix[w][v] for v in range(fx.n) for w in range(worlds)]
+    out = []
+    for v in range(fx.n):
+        xs = np.array([matrix[w][v] for w in range(worlds)], dtype=float)
+        qs = np.quantile(xs, [0.05, 0.5, 0.95], method="linear")
+        out.append([float(xs.mean()), float(xs.std(ddof=1)), worlds] + [float(q) for q in qs])
+    return out
 
 
 def version() -> str:
