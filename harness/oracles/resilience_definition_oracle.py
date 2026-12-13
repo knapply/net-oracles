@@ -325,6 +325,19 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+def lengths_defined(fx, e):
+    """Weights are path lengths. A negative length leaves shortest paths
+    undefined (an undirected one is a negative cycle by itself); a length of 0
+    puts two nodes at distance 0, whose reciprocal (the distance measures) is
+    not finite and whose shortest paths (betweenness) are not counted by
+    increasing distance. Group closeness takes distances of 0 as they are."""
+    lengths = [w for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b]
+    if any(w < 0 for w in lengths):
+        return False
+    zero_ok = e["fn"] == "group" and e["measure"] == "closeness"
+    return zero_ok or all(w != 0 for w in lengths)
+
+
 def cell(variant, spec, fx):
     name = fx.name
     flows = _FLOWS.setdefault(name, {})
@@ -337,6 +350,8 @@ def cell(variant, spec, fx):
     if fn == "kpp_optimum" and e["measure"] in OPTIMUM_CAPPED and fx.n > OPTIMUM_MAX_NODES:
         return None
     if fn == "flow_betweenness" and fx.n > FLOW_MAX_NODES:
+        return None
+    if e.get("weighted") and fn != "flow_betweenness" and not lengths_defined(fx, e):
         return None
     if fn == "kpp_single":
         values = kpp_single(fx, e)

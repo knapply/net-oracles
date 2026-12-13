@@ -10,7 +10,7 @@ no code with the candidate:
   networks of at most 8 nodes;
 - quick checks: per-node degree, triangle, and maximal-clique counts by
   brute force over node triples and subsets;
-- trees: canonical parenthesis strings of every rooting.
+- trees: canonical parenthesis strings rooted at a centre.
 
     python3 oracles/isomorphism_definition_oracle.py
 """
@@ -29,6 +29,11 @@ ORACLE = "definition"
 AREA = "isomorphism"
 CAP = 5000
 ISO_MAX_NODES = 8
+MAX_CLIQUES = 10 ** 6  # beyond this many maximal cliques, no value (could_be_iso_dtc)
+
+
+class TooManyCliques(Exception):
+    pass
 PATTERNS = {
     "path3": (3, [(0, 1), (1, 2)]),
     "triangle": (3, [(0, 1), (1, 2), (2, 0)]),
@@ -114,12 +119,17 @@ def props(n, pairs, directed, which):
             for v in range(n):
                 rows[v].append(deg[v])
         elif p == "t":
+            # Every triangle a < b < c once: b and c among a's higher neighbours.
             tri = [0] * n
-            for a, b, c in itertools.combinations(range(n), 3):
-                if b in adj[a] and c in adj[a] and c in adj[b]:
-                    tri[a] += 1
-                    tri[b] += 1
-                    tri[c] += 1
+            for a in range(n):
+                for b in adj[a]:
+                    if b <= a:
+                        continue
+                    for c in adj[a] & adj[b]:
+                        if c > b:
+                            tri[a] += 1
+                            tri[b] += 1
+                            tri[c] += 1
             for v in range(n):
                 rows[v].append(tri[v])
         elif p == "c":
@@ -134,26 +144,64 @@ def props(n, pairs, directed, which):
 
 
 def maximal_cliques(adj):
-    """Maximal cliques by growing every clique (exhaustive; small graphs)."""
-    n = len(adj)
-    found = set()
+    """Maximal cliques by Bron and Kerbosch's recursion (1973) with a pivot
+    (Tomita, Tanaka and Takahashi 2006): R a clique, P the nodes that extend
+    it, X those that extend it but were reported already; R is maximal when P
+    and X are empty. Growing every clique, as this did, takes 2^k steps on a
+    k-clique and ran out of memory on a 27-clique."""
+    out = []
 
-    def grow(c, cand):
-        ext = [v for v in cand if all(v in adj[u] for u in c)]
-        if not ext:
-            found.add(frozenset(c))
+    def expand(r, p, x):
+        if not p and not x:
+            if r:
+                out.append(frozenset(r))
+                if len(out) > MAX_CLIQUES:
+                    raise TooManyCliques
             return
-        for v in ext:
-            grow(c | {v}, [w for w in ext if w > v])
-    for v in range(n):
-        grow({v}, [w for w in range(n) if w != v])
-    return [c for c in found if not any(c < d for d in found)]
+        pivot = max(p | x, key=lambda u: len(p & adj[u]))
+        for v in sorted(p - adj[pivot]):
+            expand(r | {v}, p & adj[v], x & adj[v])
+            p = p - {v}
+            x = x | {v}
+    expand(set(), set(range(len(adj))), set())
+    return out
 
 
 def canon(adj, root):
-    def enc(v, parent):
-        return "(" + "".join(sorted(enc(w, v) for w in adj[v] if w != parent)) + ")"
-    return enc(root, -1)
+    """AHU canonical string of the tree rooted at root: "(" + the sorted strings
+    of the children + ")". Built bottom-up without recursion, as a depth-first
+    spanning tree can be as deep as the network is large."""
+    parent = {root: -1}
+    order = [root]
+    for v in order:
+        for w in adj[v]:
+            if w not in parent:
+                parent[w] = v
+                order.append(w)
+    kids = {v: [] for v in order}
+    for v in reversed(order):
+        code = "(" + "".join(sorted(kids[v])) + ")"
+        if parent[v] == -1:
+            return code
+        kids[parent[v]].append(code)
+
+
+def centres(adj):
+    """The one or two nodes of least eccentricity, found by peeling leaves."""
+    n = len(adj)
+    deg = [len(a) for a in adj]
+    layer = [v for v in range(n) if deg[v] <= 1]
+    left = n
+    while left > 2:
+        left -= len(layer)
+        nxt = []
+        for v in layer:
+            for w in adj[v]:
+                deg[w] -= 1
+                if deg[w] == 1:
+                    nxt.append(w)
+        layer = nxt
+    return layer
 
 
 def tree(fx, depth_first):
@@ -207,12 +255,19 @@ def compute(fx, e):
         return [(c, 1 if c else 0)]
     if fn == "could_be_iso":
         n = fx.n
+        if n == 0 and e["against"] == "perturbed":
+            return None  # perturbed(fixture) adds the arc (0, n - 1): no such nodes
         other = ([(n - 1 - a, n - 1 - b) for a, b in pf][::-1] if e["against"] == "rev"
                  else pf[1:] + [(0, n - 1)])
-        a = props(n, pf, fx.directed, e["properties"])
-        b = props(n, other, fx.directed, e["properties"])
+        try:
+            a = props(n, pf, fx.directed, e["properties"])
+            b = props(n, other, fx.directed, e["properties"])
+        except TooManyCliques:
+            return None
         return [int(all(x == y for x, y in zip(a, b)))]
     if fn == "tree_iso":
+        if fx.n == 0:
+            return None  # the trees are spanning trees from node 0: no such node
         t1, t3 = tree(fx, False), tree(fx, True)
         k = len(t1)
         t2 = [set() for _ in range(k)]
@@ -223,8 +278,10 @@ def compute(fx, e):
         def free(a, b):
             if len(a) != len(b):
                 return 0
-            ca = canon(a, 0)
-            return int(any(canon(b, r) == ca for r in range(len(b))))
+            # An isomorphism maps centres to centres, so one rooting of a at a
+            # centre against b at each of its centres decides it.
+            ca = canon(a, centres(a)[0])
+            return int(any(canon(b, r) == ca for r in centres(b)))
 
         def rooted(r2):
             return int(canon(t1, 0) == canon(t2, r2))

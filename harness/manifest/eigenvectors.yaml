@@ -95,11 +95,15 @@ eig_laplacian_weighted:
     networkit:
       call: "nk.algebraic.laplacianEigenvectors on the weighted graph, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
-      differs_when: [multi_edges, loops, disconnected]
+      differs_when: [multi_edges, loops, disconnected, zero_weights]
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair and
         SciPy's Laplacian ignores the diagonal of A; on a disconnected
-        network ARPACK returns one copy of the repeated eigenvalue 0.
+        network ARPACK returns one copy of the repeated eigenvalue 0. Edges
+        of weight 0 disconnect the weighted Laplacian of a connected network
+        in the same way (a 106-node cycle with 24 edges of weight 0 has 0 as
+        an eigenvalue 24 times), and there NetworKit sometimes returns the
+        repeat and sometimes drops it from call to call (O10).
 
 eig_adjacency_largest:
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: dense}
