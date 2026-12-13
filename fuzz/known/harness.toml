@@ -126,6 +126,6 @@ entry = "kpp_distance_fragmentation_single"
 tool = "keyplayer"
 class = "harness"
 group = "H11"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 when = ["loops"]
 what = "On a network whose only edges are loops keyplayer's fragmentation divides by the largest inverse distance, 0, and the oracle writes its no-value -1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"

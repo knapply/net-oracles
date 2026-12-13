@@ -82,7 +82,7 @@ jobs:
       # with the graph that showed it: a failure stops the night before it runs.
       - name: Tests
         run: |
-          python -m pip install -q "$(grep -x 'numpy==.*' harness/tools/locks/main.txt)"
+          python -m pip install -q $(grep -E -x '(numpy|scipy|networkx)==.*' harness/tools/locks/main.txt)
           python -m unittest discover -s fuzz/tests -v
       - id: p
         env:

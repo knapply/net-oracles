@@ -121,6 +121,37 @@ class MinCostWithNegativeCycle(unittest.TestCase):
         self.assertEqual(self.run_on([(0, 1), (1, 0)], [-2.0, 3.0]), [-2.0])
 
 
+class LaplacianPseudoInverse(unittest.TestCase):
+    """The definition's resistance and current-flow measures took np.linalg.pinv of the
+    Laplacian, which keeps the zero eigenvalue when a BLAS kernel computes it just outside
+    pinv's cutoff (fuzz run 49037256695: 0.185546875 against 0.18539540914665847, the same
+    failure as NetworkX's F102). The plant makes every pinv see the zero singular value at
+    1e-13 of the largest, as that kernel did; the oracle must not depend on it."""
+
+    def test_resistance_does_not_rest_on_the_zero_eigenvalue(self):
+        from unittest import mock
+        import csv
+        import numpy as np
+        import numpy.linalg._linalg as la
+        import centrality_extra_definition_oracle as ce
+        rows = list(csv.DictReader(open(ROOT / "fuzz/cases/cx_resistance--networkx--2bd144cf/edges.csv")))
+        g = graph(12, [(int(r["from"]), int(r["to"])) for r in rows], False)
+        real = la.svd
+
+        def kernel(a, *args, **kw):
+            u, sv, vt = real(a, *args, **kw)
+            sv = sv.copy()
+            sv[np.argmin(sv)] = 1e-13 * sv.max()
+            return u, sv, vt
+
+        spec = {"params": {"fn": "cx_resistance"}}
+        with mock.patch.object(la, "svd", kernel):
+            r = ce.compute(spec, g)
+        flat = [x for row in r for x in (row if isinstance(row, (list, tuple)) else [row])]
+        # resistance between nodes 0 and 1: 0.18539540914665847 (netrankr, exact elimination)
+        self.assertAlmostEqual(flat[1], 0.18539540914665847, places=12)
+
+
 class LeidenCpmQualityLoopsOnly(unittest.TestCase):
     """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
     edge, though the quality is taken on the fixture's edges, loops included: a node
@@ -171,6 +202,36 @@ class GroupSharesFromMixing(unittest.TestCase):
             nan = read_values(Path(out) / "x" / "nan" / "m.csv")[0]
             self.assertEqual(len(nan), 3)
             self.assertTrue(nan[1] != nan[1])
+
+
+@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+class BackboneSymmetricDirected(unittest.TestCase):
+    """backbone takes the direction from the matrix, so a directed network whose arcs are all
+    mutual with equal weights got the undirected MLF p-values (fuzz run 49037256695: 7/27 and
+    91/216 on s014_mutual where the directed model gives 0.2632 and 0.4067). r_backbone.R must
+    give no value there rather than call backbone (the call fails here if it is made, backbone
+    being absent; where it is installed it would return the undirected values)."""
+
+    def test_no_directed_value_from_a_symmetric_matrix(self):
+        code = textwrap.dedent(r"""
+            exprs <- parse(file.path(Sys.getenv("SRC"), "harness", "oracles", "r_backbone.R"))
+            for (e in exprs) {
+              if (is.call(e) && identical(e[[1]], as.name("<-")) &&
+                  as.character(e[[2]]) %in% c("adjacency", "compute", "limited", "pvalue_matrix")) eval(e)
+            }
+            spec <- list(params = list(fn = "weighted_backbone", model = "mlf"))
+            sym <- list(n = 5, directed = TRUE, weighted = TRUE, from = c(3, 1, 4, 1), to = c(1, 3, 1, 4),
+                        weight = c(2, 2, 1, 1))
+            cat(is.null(tryCatch(compute("bb_mlf_directed", spec, sym), error = function(err) "called")), "\n")
+            asym <- sym
+            asym$weight <- c(2, 3, 1, 1)
+            cat(identical(tryCatch(compute("bb_mlf_directed", spec, asym), error = function(err) "called"),
+                          "called"), "\n")
+        """)
+        r = subprocess.run(["Rscript", "-e", code], env={"SRC": str(ROOT), "PATH": "/usr/bin:/bin"},
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.split(), ["TRUE", "TRUE"])
 
 
 if __name__ == "__main__":
