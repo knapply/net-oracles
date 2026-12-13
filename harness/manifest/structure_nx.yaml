@@ -303,9 +303,12 @@ st_coloring_valid:
   params: {fn: st_coloring_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: st_coloring_valid
+    lines: "the five colourings of st_coloring one after another, n values each"
   oracles:
     definition:
-      call: "1 for each of the five colourings: a proper colouring; the equitable ones also with class sizes differing by at most one"
+      call: "the runner's checks of the candidate's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with every colour in 0 .. k - 1 and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
     networkx:
       call: "the same checks on NetworkX's colourings"
 

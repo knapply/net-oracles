@@ -47,7 +47,11 @@ candidate's own. expect/budget.toml caps the rows of each class that is not valu
 started, held in memory; a blob read from disk is checked against its digest.
 
 Classes reported beside the outcomes: match (value-checked: equal within tolerance at every
-index), one_sided (a ge/le row within its bound: a bound, not a value; both sides must be finite,
+index), match_constant (a match on an entry whose every reference output is one constant, on every
+fixture and from every oracle, refs.constant_references: a candidate that returns the constant
+without computing anything matches it, so it is not value-checked), object_checked (an entry that
+declares an `object` check: the candidate answers with its object, the runner computes the entry's
+checks from it on the fixture, runner/objects.py, and those match), one_sided (a ge/le row within its bound: a bound, not a value; both sides must be finite,
 and the manifest's `other_side: {abs, rel}`, where given, bounds the open side), partial (a
 partial table: its published entries compared, the rest held by the pin), vacuous (nothing to
 compare: empty against empty, or a partial table with no published entry), undefined (declared
@@ -77,8 +81,8 @@ import sys
 import time
 import tomllib
 
-from runner import candidate as candmod, config, judge as judgemod, plan as planmod, references as refs, \
-    portable, run as runmod, schema, sized as sizedmod
+from runner import candidate as candmod, config, judge as judgemod, objects as objmod, plan as planmod, \
+    references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -189,6 +193,8 @@ class Built:
         self.sized_stale = []     # every golden of the sized assets the admission rule refuses (any candidate)
         self.sized_graphs = set()  # the fixtures of the sized directories (their sessions: SessionExecutor.sized_jobs)
         self.sized_tiers = set()   # the tiers of the sized directories loaded (stale_pins: which pins the run can judge)
+        self.constant = {}         # golden name -> (body, files): a constant reference (refs.constant_references)
+        self.object_graphs = {}    # fixture -> objects.Graph, read once for the object checks
 
 
 def tools_spec(cand, canaries=None, build=None, mutate=False):
@@ -346,6 +352,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     declared = load_declared(cand.expect_path("documented.toml"))
     b.declared = declared
     b.manifest = manifest
+    # the golden names whose every reference output is one constant (refs.constant_references), over
+    # the whole reference directory whatever the filters: their rows are no value check
+    b.constant = refs.classed_constant(refs_dir, sorted({refs.golden_source(o, k)[1] for _a, k, sp in manifest
+                                                           for o in (sp.get("oracles") or {})}))
     for area, key, spec in manifest:
         if sel and not sel.search(key):
             continue
@@ -433,6 +443,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
+                               "constant": gvar in b.constant, "object": spec.get("object"),
+                               "params": spec.get("params") or {},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
     known_keys = {k for _a, k, _s in manifest}
@@ -585,6 +597,8 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
                                "summary": summary, "exact": sizedmod.is_exact(mode, otol),
                                "has_golden": rec is not None, "pin_id": rid,
+                               "constant": key in b.constant, "object": spec.get("object"),
+                               "params": spec.get("params") or {},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
     return n_unavail
@@ -1174,7 +1188,14 @@ def load_reasons(path):
 VALUE_CLASSES = ("match",)                 # equality within tolerance at every index
 ONE_SIDED = "one_sided"                    # a ge/le row within its bound: a bound, not a value
 SIZE_LIMITED = "size_limited"              # a sized row not run: the reference or the candidate is size-limited
-NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED)
+# a match on an entry whose every reference output is one constant (refs.constant_references): a
+# candidate that returns the constant without computing anything matches it, so it is no value check
+MATCH_CONSTANT = "match_constant"
+# a match of the checks the runner computed from the candidate's returned object (runner/objects.py,
+# the entry's `object` declaration): the candidate's object was checked, not its claim
+OBJECT_CHECKED = "object_checked"
+NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
+                     MATCH_CONSTANT)
 
 
 def settle(meta, ours, ref, tol, pin, reason):
@@ -1249,6 +1270,32 @@ def settle(meta, ours, ref, tol, pin, reason):
     return raw, detail, str(raw)
 
 
+def value_class(meta, cls):
+    """The class of a settled row: a match is object_checked when the runner computed the checks
+    from the candidate's object, match_constant when the entry's reference is one constant on every
+    fixture (no value check), and match otherwise."""
+    if cls != "match":
+        return cls
+    if meta.get("object"):
+        return OBJECT_CHECKED
+    return MATCH_CONSTANT if meta.get("constant") else cls
+
+
+def object_checks(b, meta, ours):
+    """(the checks computed from the candidate's object as a flat vector in the entry's mode, "") or
+    (None, why) when the object cannot be read (runner/objects.py)."""
+    gid = meta["fixture"]
+    g = b.object_graphs.get(gid)
+    if g is None:
+        spec = b.spec["graphs"][gid]
+        g = b.object_graphs[gid] = objmod.Graph.from_csv(spec["path"], spec["n"], spec["directed"], spec["weighted"])
+    try:
+        lines = objmod.evaluate(meta["object"], g, meta.get("params"), ours)
+    except objmod.ObjectError as exc:
+        return None, f"the candidate's object cannot be read ({meta['object'].get('check')}): {exc}"
+    return refs.mode_values(lines, meta["mode"]), ""
+
+
 def judge_all(plan, records, blobs, cfg, b, pins=None, reasons=None):
     """judge.judge for the statuses (blocked, missing, garbage), then every row with two vectors
     is settled here by its own rule (settle)."""
@@ -1278,10 +1325,17 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.info["class"] = str(r.outcome)
             continue
         tol = _tol(j.tol)
+        if m.get("object") and not (ours and all(v != v for v in ours)):
+            # an answer of NaN only is a refusal (a declared-undefined cell), not an object
+            ours, why = object_checks(b, m, ours)
+            if ours is None:
+                r.outcome, r.detail = Outcome.mismatch_shape, why
+                r.info["class"] = str(r.outcome)
+                continue
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
         out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
-        r.outcome, r.detail, r.info["class"] = out, detail, cls
+        r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls)
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
@@ -2021,7 +2075,9 @@ def main(argv=None):
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
-          f"not value-checked {sum(nv.values())}: " + (", ".join(f"{n} {c}" for c, n in sorted(nv.items())) or "none"))
+          f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the runner's checks of the candidate's "
+          f"object match); not value-checked {sum(nv.values())}: "
+          + (", ".join(f"{n} {c}" for c, n in sorted(nv.items())) or "none"))
     print(f"canaries at their planted outcome {summary['canaries_expected']} of {summary['canaries']}"
           + (f"; not planted (no row of their kind in this selection): {', '.join(summary['canaries_not_planted'])}"
              if summary["canaries_not_planted"] and not args.gate else ""))

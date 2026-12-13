@@ -109,6 +109,7 @@ jobs:
             harness/golden_orphans.tsv
             harness/golden_missing.tsv
             harness/tools
+            runner
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

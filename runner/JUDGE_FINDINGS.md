@@ -292,6 +292,13 @@ State on 12 December, evening (resume here; supersedes the state of 11 December)
      more is declared; rem_fit_recency is the closest, 2,071 MB under the limit. The unwritten
      audit passed: with the time limit lifted, ergm_mcmle_gwesp on karate was written by the
      script loop.
+   - Open (follow-up): the two size skips rest on the child's whole resident memory, which
+     includes what the R process held from earlier cells (about 4.7 GB before the type-1 cells).
+     Each cell's own need is therefore between about 9.2 GB (if nothing held was reused)
+     and its measured peak (if all of it was), and neither has been measured in a fresh child;
+     the script loop wrote both on the same 16 GB runner without a limit. To settle it: run
+     the two cells alone, each in a new R process, and record the peak. If a fresh child stays
+     under the limit, the size skips go and the two goldens on senate_month come back.
 
 ### R4. The exact spanning tree probabilities were off by up to 3e-4 relative, and every check passed
 
@@ -350,8 +357,9 @@ inference and fits that have an exact or enumerated oracle. Listing those is sti
 Implemented for the spanning tree entries:
 
 - `precision` is checked by `check_manifest.py`;
-- it is read by `oracle_jobs.entry_rules` for reruns (with the existing 1e-9 floor) and by
-  `agreement.pair_tol` for pairs, so corroboration uses it too;
+- it is read by `agreement.pair_tol` for pairs, so corroboration uses it too (it was also read for
+  reruns; since B15 every side not marked `sampled` reruns at 1e-9 and integers exactly, with or
+  without a precision: `oracle_jobs.rerun_tolerance`);
 - the four exact entries declare it on both of their exact sides, and the `_nx` entries on their
   definition side;
 - every exact pair still agrees under it (corroboration unchanged).

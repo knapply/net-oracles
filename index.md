@@ -11,7 +11,7 @@ permalink: /
 
 A neutral, citable survey of network-analysis software: which tool implements which measure, how their conventions differ, which bugs and disagreements were found, and how the tools were benchmarked. Every claim carries a citation key; every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
 
-**49 tools** (35 run and compared), **1635 measures** grouped into 702 concepts in 21 families, **2545 tool-by-measure entries** (619 checked by running the tool), **112 findings** about other tools' behaviour, and 3964 benchmark rows.
+**49 tools** (35 run and compared), **1635 measures** grouped into 702 concepts in 21 families, **2545 tool-by-measure entries** (610 checked by running the tool), **112 findings** about other tools' behaviour, and 3964 benchmark rows.
 
 ## Where to go
 

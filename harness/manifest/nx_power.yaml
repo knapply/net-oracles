@@ -21,15 +21,25 @@ nxp_eigenvector:
       undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
 
 nxp_eigenvector_weighted_capped:
-  params: {fn: nxp_eigenvector, weighted: true, max_iter: 8}
+  params: {fn: nxp_eigenvector, weighted: true, max_iter: 21}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  note: >-
+    The cap of 21 steps lies between the steps the weighted fixtures need
+    (13 on weighted_dir, 18 on real_weights_dir, 19 on les_miserables; 24 on
+    weighted_und, 26 on real_weights_und, 31 on uniform_weights, 59 on
+    twomode_weighted, by the definition's iteration), at least two steps
+    from each: three fixtures converge within it and four fail with the
+    marker -999, so the row tells a candidate that honours the cap from
+    one that ignores it, and from one that always reports failure. At the
+    former cap of 8 every fixture failed and the reference was -999
+    everywhere (harness/constant_references.tsv).
   oracles:
     definition:
-      call: "as nxp_eigenvector with weights and at most 8 steps"
+      call: "as nxp_eigenvector with weights and at most 21 steps; -999 when it has not converged by then"
     networkx:
-      call: "nx.eigenvector_centrality(G, max_iter = 8, weight = 'weight')"
+      call: "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight'); -999 on PowerIterationFailedConvergence"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
 

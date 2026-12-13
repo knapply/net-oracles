@@ -93,6 +93,12 @@ steiner_bounds_mehlhorn:
   params: {fn: steiner_tree, method: mehlhorn, stat: bounds, terminals: few}
   applies_to: undirected
   compare: le
+  # open side, per index of [defects, weight, -weight] against [0, 2 (1 - 1/t) OPT, -OPT], with
+  # t <= 5 terminals (the first five of every third node): the defect count is never negative
+  # (the reach is 0 at a reference of 0); weight >= OPT = reference / (2 (1 - 1/t)), so the
+  # reference less the weight is at most 0.375 times the reference; and weight <= 2 (1 - 1/t) OPT
+  # (the guarantee), so -weight lies within 0.6 |reference| of -OPT.
+  other_side: {abs: 0, rel: 0.6}
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
@@ -103,6 +109,8 @@ steiner_bounds_mehlhorn_weighted:
   applies_to: undirected
   requires_weights: true
   compare: le
+  # open side: as steiner_bounds_mehlhorn
+  other_side: {abs: 0, rel: 0.6}
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
@@ -112,6 +120,8 @@ steiner_bounds_kou:
   params: {fn: steiner_tree, method: kou, stat: bounds, terminals: few}
   applies_to: undirected
   compare: le
+  # open side: as steiner_bounds_mehlhorn
+  other_side: {abs: 0, rel: 0.6}
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
@@ -122,6 +132,8 @@ steiner_bounds_kou_weighted:
   applies_to: undirected
   requires_weights: true
   compare: le
+  # open side: as steiner_bounds_mehlhorn
+  other_side: {abs: 0, rel: 0.6}
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:

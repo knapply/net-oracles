@@ -503,11 +503,13 @@ rem_inertia_type1:
       size_reason: >-
         On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's
         resident memory reached 14,000 MB during this call and crossed the 13,934 MB limit of a
-        15,982 MB runner (verify 49086689994, emit report of the r group; the figure includes
-        what the child held from earlier cells, 4,704 MB in verify 49105757176). On bea_use71
-        (n * m = 275,551) it peaked at 6,222 MB, and at 3,100 MB or less on every other
-        fixture. The typed risk set holds the statistic for every (sender, receiver, type) at
-        every event.
+        15,982 MB runner (verify 49086689994, emit report of the r group). The figure is the
+        child's whole resident memory, which includes what it held from earlier cells (4,704 MB
+        just before this cell in verify 49105757176), so the cell's own need lies between about
+        9,300 MB and 14,000 MB; it has not been measured in a fresh child, and a fresh child may
+        stay under the limit (runner/JUDGE_FINDINGS.md R3 item 7). On bea_use71 (n * m = 275,551)
+        it peaked at 6,222 MB, and at 3,100 MB or less on every other fixture. The typed risk
+        set holds the statistic for every (sender, receiver, type) at every event.
       note: >-
         Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
         states the statistic per type over a risk set of (sender, receiver, type),
@@ -529,10 +531,14 @@ rem_transitive_type1:
       size_reason: >-
         On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's
         resident memory reached 13,944 MB during this call and crossed the 13,934 MB limit of a
-        15,982 MB runner (verify 49105757176, emit report of the r group; the figure includes
-        what the child held from earlier cells). On bea_use71 (n * m = 275,551) it peaked at
-        6,470 MB, and at 3,250 MB or less on every other fixture. The typed risk set holds the
-        statistic for every (sender, receiver, type) at every event, as rem_inertia_type1's.
+        15,982 MB runner (verify 49105757176, emit report of the r group). The figure is the
+        child's whole resident memory, which includes what it held from earlier cells (4,705 MB
+        just before the type-1 cells in verify 49130980308), so the cell's own need lies between
+        about 9,200 MB and 13,944 MB; it has not been measured in a fresh child, and a fresh
+        child may stay under the limit (runner/JUDGE_FINDINGS.md R3 item 7). On bea_use71
+        (n * m = 275,551) it peaked at 6,470 MB, and at 3,250 MB or less on every other fixture.
+        The typed risk set holds the statistic for every (sender, receiver, type) at every
+        event, as rem_inertia_type1's.
       note: >-
         Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
         states the statistic per type over a risk set of (sender, receiver, type),

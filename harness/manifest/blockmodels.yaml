@@ -85,12 +85,17 @@ blockmodel_search_structural:
   oracles:
     definition:
       call: "the smallest criterion over every partition into 2 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      # open side: the reference is the least criterion over every partition into 2 non-
+      # empty clusters, so no valid partition scores below it
+      other_side: {abs: 0}
       only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, pair, path10, star8, two_triangles_isolate]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 2 to 12 nodes (one
         node cannot be split into two non-empty clusters).
     blockmodeling:
       call: "blockmodeling::optRandomParC(m, k = 2, rep = 30, approaches = 'bin', blocks = c('nul', 'com')): the best err"
+      # open side: the criterion counts inconsistencies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [one_node]
       undefined_reason: One node cannot be split into two non-empty clusters.
 
@@ -102,12 +107,17 @@ blockmodel_search_regular:
   oracles:
     definition:
       call: "the smallest criterion over every partition into 2 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      # open side: the reference is the least criterion over every partition into 2 non-
+      # empty clusters, so no valid partition scores below it
+      other_side: {abs: 0}
       only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, pair, path10, star8, two_triangles_isolate]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 2 to 12 nodes (one
         node cannot be split into two non-empty clusters).
     blockmodeling:
       call: "blockmodeling::optRandomParC(m, k = 2, rep = 30, approaches = 'bin', blocks = c('nul', 'reg')): the best err"
+      # open side: the criterion counts inconsistencies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [one_node]
       undefined_reason: One node cannot be split into two non-empty clusters.
 
@@ -119,12 +129,17 @@ blockmodel_search_structural_k3:
   oracles:
     definition:
       call: "the smallest criterion over every partition into 3 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      # open side: the reference is the least criterion over every partition into 3 non-
+      # empty clusters, so no valid partition scores below it
+      other_side: {abs: 0}
       only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10, star8, two_triangles_isolate]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 3 to 12 nodes (fewer
         than three nodes cannot form three non-empty clusters).
     blockmodeling:
       call: "blockmodeling::optRandomParC(m, k = 3, rep = 30, approaches = 'bin', blocks = c('nul', 'com')): the best err"
+      # open side: the criterion counts inconsistencies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_on: [pair, single_node]
       undefined_reason: Fewer than three nodes cannot form three non-empty clusters.
 
@@ -136,11 +151,18 @@ blockmodel_search_generalized_k3:
   oracles:
     definition:
       call: "the smallest criterion over every partition into 3 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      # open side: the reference is the least criterion over every partition into 3 non-
+      # empty clusters, so no valid partition scores below it: the search must reach it
+      # exactly
+      other_side: {abs: 0}
       only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10, star8, two_triangles_isolate]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 3 to 12 nodes (fewer
         than three nodes cannot form three non-empty clusters).
     blockmodeling:
       call: "blockmodeling::optRandomParC(m, k = 3, rep = 30, approaches = 'bin', blocks = c('nul', 'com', 'reg', 'rre', 'cre')): the best err"
+      # open side: the criterion counts inconsistencies, never negative (blockmodeling's
+      # best of 30 restarts is not the optimum, so nothing tighter holds)
+      other_side: {abs: 0, rel: 1}
       undefined_on: [pair, single_node]
       undefined_reason: Fewer than three nodes cannot form three non-empty clusters.

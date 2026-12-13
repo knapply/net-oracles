@@ -36,7 +36,9 @@ mutants   plants each fault of FAULTS in one row of every (output kind, toleranc
 
 Output kinds: refusal (the reference declares the cell undefined), side_file (a vector longer than
 the host's inline limit), partition, sets, multiset (`sorted`), object (a vector of groups), matrix
-(n x n values), scalar, vector, empty. Tolerance classes: exact, rel, abs, abs+rel (two-sided, no
+(n x n values), scalar, vector, empty, object_check (an entry that declares an `object` check: its
+goldens are the oracles' checks, not an object, so the replay cannot answer it: listed as
+unanswerable, and the mutant matrix leaves it to runner/tests/test_objects.py). Tolerance classes: exact, rel, abs, abs+rel (two-sided, no
 declaration), ge, le (one-sided), partial, declared (a waived difference held by its pin).
 """
 import argparse
@@ -95,6 +97,8 @@ def value_positions(flat):
 
 
 def kind_of(meta, flat, n):
+    if meta.get("object"):
+        return "object_check"
     if meta["decl"] == "undefined":
         return "refusal"
     if len(flat) > hostmod.INLINE_VALUES:
@@ -196,6 +200,14 @@ def choose(b):
                 bad.append({"id": r["id"], "kind": kind,
                             "reason": f"replayed {rec['subject']['tool']}'s golden; {m['oracle']}'s "
                                       f"differs: {raw} {detail}"})
+            if rows[0][1].get("object"):
+                # the references of an object entry are the oracles' checks of their own objects, not
+                # an object: the runner computes the checks from the candidate's object, so no golden
+                # is an answer (runner/objects.py proves the checks on other lineages' objects)
+                bad += [{"id": r["id"], "kind": "object",
+                         "reason": "an object entry: the goldens hold the oracles' checks of their "
+                                   "own objects, not an object to answer with"}
+                        for r, _m in rows if r["id"] not in {x["id"] for x in bad}]
         for r, m in rows:
             n = b.spec["graphs"][m["fixture"]]["n"]
             info[r["id"]] = [kind_of(m, answers[ck], n), tol_of(m, r["tol"])]
@@ -452,7 +464,7 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
                 continue
             k, t = info[r["id"]]
             by_group.setdefault((k, t), []).append(r)
-        keys = sorted(by_group)
+        keys = sorted(k for k in by_group if k[0] != "object_check")   # no golden is an object to plant in
         if groups:
             keys = [k for k in keys if re.search(groups, "/".join(k))]
         if shard:
@@ -607,6 +619,12 @@ UNANSWERABLE_KINDS = {
     "shape": "two oracles' goldens differ in shape with nothing declared",
     "value": "two oracles' goldens differ beyond the row's tolerance with nothing declared",
 }
+# Rows the replay cannot answer by design, not open work: an object entry's goldens are the oracles'
+# checks of their own objects, and the runner computes the checks from the candidate's object
+# (runner/objects.py, proven on other lineages' objects). Listed, not counted against the ceiling.
+BY_DESIGN_KINDS = {
+    "object": "an object entry: the runner checks the candidate's object; no golden is an answer",
+}
 
 
 def ceiling(cand_dir, pin_path=PIN, emit=print):
@@ -618,12 +636,18 @@ def ceiling(cand_dir, pin_path=PIN, emit=print):
         bad = json.load(f)
     with open(pin_path, "rb") as f:
         pin = tomllib.load(f)["unanswerable_rows"]
+    by_design = [x for x in bad if x.get("kind") in BY_DESIGN_KINDS]
+    bad = [x for x in bad if x.get("kind") not in BY_DESIGN_KINDS]
     by = {}
     for x in bad:
         by[x.get("kind", "unknown")] = by.get(x.get("kind", "unknown"), 0) + 1
     emit(f"unanswerable rows: {len(bad)} (ceiling {pin})")
     for k, n in sorted(by.items(), key=lambda kv: -kv[1]):
         emit(f"  {k:<13}{n:>7}  {UNANSWERABLE_KINDS.get(k, 'not classified')}")
+    for k, why in BY_DESIGN_KINDS.items():
+        n = sum(1 for x in by_design if x.get("kind") == k)
+        if n:
+            emit(f"  not counted: {k} {n}, {why}")
     fx = {}
     for x in bad:
         fx[x["id"].split("/")[0]] = fx.get(x["id"].split("/")[0], 0) + 1

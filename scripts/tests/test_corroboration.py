@@ -224,13 +224,13 @@ class Pin(unittest.TestCase):
             pin = h.dir / "pin.toml"
             none = h.dir / "no_reasons.toml"
             # m_lone, m_split uncorroborated; m_one_lineage too; m_none no-reference; 3 rows
-            pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+            pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\nconstant_entries = 0\n"
                            "unexplained_entries = 4\n")
             self.assertEqual(co.outputs(res, pin, none)[3], [])
-            pin.write_text("uncorroborated_entries = 2\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+            pin.write_text("uncorroborated_entries = 2\nno_reference_entries = 1\nuncorroborated_rows = 3\nconstant_entries = 0\n"
                            "unexplained_entries = 4\n")
             self.assertTrue(any("rose to 3" in p for p in co.outputs(res, pin, none)[3]))
-            pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+            pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 3\nconstant_entries = 0\n"
                            "unexplained_entries = 4\n")
             self.assertTrue(any("fell to 3" in p for p in co.outputs(res, pin, none)[3]))
         finally:
@@ -259,7 +259,7 @@ class NamedReasons(unittest.TestCase):
 
     def problems(self, text, unexplained):
         self.reasons.write_text(text)
-        self.pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+        self.pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\nconstant_entries = 0\n"
                             f"unexplained_entries = {unexplained}\n")
         return co.outputs(self.res, self.pin, self.reasons)[3]
 

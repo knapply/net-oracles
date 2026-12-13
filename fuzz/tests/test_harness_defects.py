@@ -255,6 +255,162 @@ class EnumerationNodeCaps(unittest.TestCase):
                 self.assertIsNotNone(rs.cell(e, self.manifest[e], path(5)))
 
 
+class IsomorphismOnTheNullGraph(unittest.TestCase):
+    """could_be_iso against perturbed(fixture), which adds the arc (0, n - 1), and tree_iso,
+    whose trees are spanning trees from node 0, raised IndexError on a network without
+    nodes, in the definition oracle and (tree_iso) the NetworkX one, so the whole oracle run
+    stopped there. Neither has a value without nodes; both oracles now give none."""
+
+    def test_null_graph(self):
+        import common
+        import isomorphism_definition_oracle as de
+        manifest = common.load_manifest()
+        mods = [de]
+        try:
+            import isomorphism_networkx_oracle as nxo
+            mods.append(nxo)
+        except ImportError:
+            pass
+        for e in ("could_be_iso_d_perturbed", "could_be_iso_dt_perturbed",
+                  "could_be_iso_dtc_perturbed", "tree_iso"):
+            for mod in mods:
+                with self.subTest(entry=e, oracle=mod.__name__):
+                    self.assertIsNone(mod.compute(graph(0, [], False), manifest[e]["params"]))
+        self.assertEqual(de.compute(graph(1, [], False), manifest["tree_iso"]["params"]),
+                         [(1, 1), (1, 1), (1, 1), (0, 0)])
+
+
+class MaximalCliquesOnALargeClique(unittest.TestCase):
+    """could_be_iso_dtc's definition found maximal cliques by growing every clique, 2^k
+    steps on a k-clique: on an 81-node generated graph with a 27-clique it ran out of
+    memory and the oracle run stopped. It now uses Bron and Kerbosch's recursion with a
+    pivot. On K24 the old code does not finish within the 60 seconds given here."""
+
+    def test_k24(self):
+        code = textwrap.dedent(f"""
+            import sys
+            sys.path[:0] = [{str(ROOT / "harness")!r}, {str(ROOT / "harness" / "oracles")!r}]
+            import common, isomorphism_definition_oracle as de
+            from types import SimpleNamespace
+            k = 24
+            pairs = [(a, b) for a in range(k) for b in range(a + 1, k)] + [(0, k)]
+            g = SimpleNamespace(n=k + 1, src=[a for a, _ in pairs], tgt=[b for _, b in pairs],
+                                directed=False, weighted=False, weights=None)
+            print(de.compute(g, common.load_manifest()["could_be_iso_dtc_rev"]["params"]))
+            """)
+        try:
+            out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                                 timeout=60)
+        except subprocess.TimeoutExpired:
+            self.fail("maximal cliques of K24 not found within 60 seconds")
+        self.assertEqual(out.stdout.strip(), "[1]", out.stderr)
+
+    def test_same_cliques(self):
+        import random
+        import isomorphism_definition_oracle as de
+        r = random.Random(1)
+        for _ in range(200):
+            n, p = r.randint(1, 10), r.random()
+            adj = [set() for _ in range(n)]
+            for a in range(n):
+                for b in range(a + 1, n):
+                    if r.random() < p:
+                        adj[a].add(b)
+                        adj[b].add(a)
+            found = sorted(sorted(c) for c in de.maximal_cliques(adj))
+            brute = []
+            for mask in range(1, 1 << n):
+                c = [v for v in range(n) if mask >> v & 1]
+                if all(b in adj[a] for a in c for b in c if a != b) and not any(
+                        all(w in adj[v] for v in c) for w in range(n) if w not in c):
+                    brute.append(c)
+            self.assertEqual(found, sorted(brute))
+
+
+class TreeIsomorphismOnADeepTree(unittest.TestCase):
+    """tree_iso's canonical strings were built by recursion, one level per tree level, so
+    a depth-first spanning tree of a 2479-node generated graph raised RecursionError and
+    the oracle run stopped (NetworkX answered). They are now built bottom-up, and a free
+    tree is rooted at a centre rather than at every node."""
+
+    def test_path_of_3000(self):
+        import common
+        import isomorphism_definition_oracle as de
+        n = 3000
+        g = graph(n, [(i, i + 1) for i in range(n - 1)], False)
+        self.assertEqual(de.compute(g, common.load_manifest()["tree_iso"]["params"]),
+                         [(1, 1), (1, 1), (1, 1), (0, 0)])
+
+
+class MaximalCliqueBudget(unittest.TestCase):
+    """On a dense 396-node generated graph the maximal cliques of could_be_iso_dtc do not
+    fit in memory (NetworkX gives no value there either). Past 10^6 maximal cliques the
+    definition now gives no value; the test lowers the budget to 3."""
+
+    def test_budget(self):
+        import common
+        import isomorphism_definition_oracle as de
+        spec = common.load_manifest()["could_be_iso_dtc_rev"]["params"]
+        g = graph(6, [(i, (i + 1) % 6) for i in range(6)], False)
+        saved = getattr(de, "MAX_CLIQUES", None)
+        de.MAX_CLIQUES = 3
+        try:
+            self.assertIsNone(de.compute(g, spec))
+        finally:
+            de.MAX_CLIQUES = saved
+        self.assertEqual(de.compute(g, spec), [1])
+
+
+class NonPositivePathLengths(unittest.TestCase):
+    """The weighted distance measures of resilience_definition_oracle.py took weights as
+    path lengths without asking whether they are positive: an edge of weight 0 put two
+    nodes at distance 0 and the reciprocal raised ZeroDivisionError (kpp distance
+    fragmentation and reach), and a negative or zero length broke the path counts of
+    group betweenness (Fraction(0, 0)), so the oracle run stopped. Such lengths are
+    outside these measures; they now give no value. Group closeness keeps lengths of 0."""
+
+    def setUp(self):
+        import common
+        import resilience_definition_oracle as rs
+        self.manifest, self.rs = common.load_manifest(), rs
+
+    def path(self, weights):
+        n = len(weights) + 1
+        g = graph(n, [(i, i + 1) for i in range(n - 1)], False)
+        g.weighted, g.weights, g.name, g.tags = True, list(weights), "generated", []
+        return g
+
+    def test_zero_and_negative(self):
+        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
+                  "group_betweenness_weighted"):
+            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0]):
+                with self.subTest(entry=e, weights=w):
+                    self.assertIsNone(self.rs.cell(e, self.manifest[e], self.path(w)))
+            self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.5, 1.0])))
+
+    def test_group_closeness(self):
+        e = "group_closeness_weighted"
+        self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.0, 1.0, 1.0, 3.0])))
+        self.assertIsNone(self.rs.cell(e, self.manifest[e], self.path([2.0, -1.0, 1.0, 1.0, 3.0])))
+
+
+class SpanningTreesBeyondTheLargestDouble(unittest.TestCase):
+    """gb_spanning_trees converted its exact count with float(), which raises OverflowError
+    above the largest double (a dense 396-node graph has about 2 x 10^1004 spanning trees),
+    so the oracle run stopped. The count is now rounded as IEEE 754 rounds it, to inf,
+    which NetworkX also gives."""
+
+    def test_complete_graph(self):
+        import common
+        import traversal_b_definition_oracle as tb
+        spec = common.load_manifest()["gb_spanning_trees"]
+        n = 200  # K_n has n^(n-2) spanning trees: 200^198 > 1.8 x 10^308
+        g = graph(n, [(a, b) for a in range(n) for b in range(a + 1, n)], False)
+        self.assertEqual(tb.compute(spec, g), [float("inf")])
+        self.assertEqual(tb.compute(spec, graph(5, [(a, b) for a in range(5) for b in range(a + 1, 5)], False)),
+                         [125.0])
+
+
 class LeidenCpmQualityLoopsOnly(unittest.TestCase):
     """The NetworkX oracle wrote its no-edge sentinel -1 when the simple graph had no
     edge, though the quality is taken on the fixture's edges, loops included: a node

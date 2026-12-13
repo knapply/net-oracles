@@ -76,6 +76,8 @@ layout_stress_vs_kamada_kawai:
   oracles:
     networkx:
       call: "optimally scaled stress of nx.kamada_kawai_layout of the largest component (0 below 3 nodes)"
+      # open side: stress is a sum of squares, never negative
+      other_side: {abs: 0, rel: 1}
 
 layout_stress_vs_kamada_kawai_weighted:
   params: {fn: layout_stress_quality, weighted: true}
@@ -86,6 +88,8 @@ layout_stress_vs_kamada_kawai_weighted:
   oracles:
     networkx:
       call: "optimally scaled weighted stress of nx.kamada_kawai_layout(weight = 'weight') of the largest component"
+      # open side: stress is a sum of squares, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's

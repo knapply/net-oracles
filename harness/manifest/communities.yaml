@@ -195,6 +195,9 @@ label_prop_fixed_point:
   params: {fn: label_propagation, variant: dominance, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes whose label is dominant among their neighbors in the candidate's partition (seed 1)"
@@ -213,6 +216,9 @@ label_prop_fixed_point_retention:
   params: {fn: label_propagation, variant: retention, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the candidate's retention partition (seed 1)"
@@ -231,6 +237,9 @@ label_prop_fixed_point_fast:
   params: {fn: label_propagation, variant: fast, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the candidate's fast partition (seed 1)"
@@ -249,6 +258,9 @@ label_prop_fixed_point_semisync:
   params: {fn: label_propagation, variant: semi_synchronous, output: fixed_point}
   applies_to: undirected
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the candidate's semi-synchronous partition"
@@ -268,6 +280,9 @@ label_prop_fixed_point_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 0, abs: 1.0e-12}
+  object:
+    check: label_prop_fixed_point
+    lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label by total weight in the candidate's partition"
@@ -424,6 +439,8 @@ infomap_native:
   oracles:
     infomap:
       call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [loops]
       undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
 
@@ -436,6 +453,8 @@ infomap_native_weighted:
   oracles:
     infomap:
       call: "as infomap_native with link weights"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [loops, negative_weights]
       undefined_reason: >-
         Infomap leaves self-links out unless asked; the candidate's flow counts them. A negative
@@ -451,6 +470,8 @@ infomap_partition:
   oracles:
     infomap:
       call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
 
 infomap_partition_weighted:
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
@@ -461,6 +482,8 @@ infomap_partition_weighted:
   oracles:
     infomap:
       call: "as infomap_partition with link weights"
+      # open side: a codelength is a weighted sum of entropies, never negative
+      other_side: {abs: 0, rel: 1}
       undefined_when: [negative_weights]
       undefined_reason: >-
         a negative link weight is no transition rate: the random walk of the map equation is not
@@ -481,6 +504,8 @@ infomap_quality:
   oracles:
     igraph:
       call: "mean over set.seed(1..5) of cluster_infomap(g, nb.trials = 10)$codelength"
+      # open side: a mean of codelengths is never negative
+      other_side: {abs: 0, rel: 1}
       differs_when: [edge_case]
       reason: >-
         a network without edges has no random walk; the candidate reports
@@ -585,6 +610,9 @@ leiden_quality:
         (0.28 against 0.32 on a 2000-node random network); the candidate must reach at least
         what NetworkX does, so the sized fixtures compare with ge.
       call: "mean over seeds of modularity(G, leiden_communities(simple graph, metric = 'modularity', seed = s))"
+      # open side: modularity is below 1 and at least -1/2 (Brandes et al. 2008), so 1 -
+      # reference <= 1 + |reference|
+      other_side: {abs: 1, rel: 1}
       differs_when: [edge_case, loops, multi_edges]
       reason: *lpa_simple
     igraph:

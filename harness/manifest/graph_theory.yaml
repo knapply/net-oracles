@@ -124,9 +124,12 @@ gt_fas_valid:
   params: {fn: gt_fas_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: feedback_arc_set
+    lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "1 when removing the candidate's set leaves no cycle and its size equals its length"
+      call: "the runner's check of the candidate's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
@@ -141,9 +144,12 @@ gt_fas_eades_valid:
   params: {fn: gt_fas_eades_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: feedback_arc_set
+    lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "1 when removing the Eades-Lin-Smyth set leaves no cycle (Kahn's algorithm; union-find when undirected)"
+      call: "the runner's check of the candidate's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of the candidate, checked on igraph's set"
 
@@ -151,9 +157,12 @@ gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: fas_eades_bound
+    lines: "one line per arc the candidate's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
   oracles:
     definition:
-      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993); the runner checks it on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
+      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993), and what it removes leaves no cycle; the runner checks both on the candidate's arcs (runner/objects.py fas_eades_bound), on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
       note: >-
         The bound is stated for connected digraphs. On the edgeless digraph
         (empty: five nodes, no arc) m / 2 - n / 6 = -5/6, below every set's
@@ -187,9 +196,12 @@ gt_fvs_valid:
   params: {fn: gt_fvs_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: feedback_vertex_set
+    lines: "one line per removed node"
   oracles:
     definition:
-      call: "1 when removing the candidate's set leaves no cycle and its size equals its length"
+      call: "the runner's check of the candidate's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -245,6 +257,9 @@ gt_match_half_bound:
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: ge
+  # open side: each method's matching weighs at most the maximum matching (every side's
+  # reference), so twice it is at most twice the maximum
+  other_side: {abs: 0, rel: 1}
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
@@ -256,6 +271,9 @@ gt_match_upper_bound:
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: le
+  # open side: both methods, greedy and path growing, are 1/2-approximations on positive weights
+  # (Preis 1999; Drake and Hougardy 2003), so each weighs at least half the maximum
+  other_side: {abs: 0, rel: 0.5}
   oracles:
     networkx:
       call: "the weight of nx.max_weight_matching(G) on the simple graph, once per method: no matching is heavier than the maximum"
@@ -421,6 +439,11 @@ gt_tsp_heuristics_bound:
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: ge
+  # open side: any Hamiltonian cycle of the metric closure is at most n / 2 times the optimal
+  # tour (each closure distance is at most half the optimal tour, the shorter of its two arcs
+  # between the ends), and the row runs on at most 18 nodes, where the exact search runs: at
+  # most 9 times the reference (test_one_sided_bounds.py checks the node count)
+  other_side: {abs: 0, rel: 8}
   oracles:
     definition:
       call: "the optimal tour length, five times (no tour is shorter), as for gt_tsp_exact_length"
@@ -442,6 +465,9 @@ gt_tsp_christofides_ratio:
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   compare: le
+  # open side: no tour is shorter than the optimum, which is 2/3 of the reference: the tour is
+  # at least reference - reference / 3 (1/3 rounded up)
+  other_side: {abs: 0, rel: 0.33333334}
   oracles:
     definition:
       call: "3/2 of the optimal tour length (Christofides 1976: the closure is metric)"

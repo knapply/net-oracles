@@ -234,8 +234,12 @@ could_be_iso_d_perturbed:
   oracles:
     definition:
       call: "sorted per-node tuples of degree, compared cumulatively, against perturbed(fixture)"
+      undefined_when: [null_graph]
+      undefined_reason: perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
     networkx:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'd')"
+      undefined_when: [null_graph]
+      undefined_reason: perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 could_be_iso_dt_rev:
   params: {fn: could_be_iso, properties: dt, against: rev}
@@ -258,12 +262,12 @@ could_be_iso_dt_perturbed:
   oracles:
     definition:
       call: "sorted per-node tuples of degree, triangles, compared cumulatively, against perturbed(fixture)"
-      undefined_when: [directed]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented)
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
     networkx:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'dt')"
-      undefined_when: [directed]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented)
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 could_be_iso_dtc_rev:
   params: {fn: could_be_iso, properties: dtc, against: rev}
@@ -271,7 +275,7 @@ could_be_iso_dtc_rev:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "sorted per-node tuples of degree, triangles, maximal cliques containing the node, compared cumulatively, against rev(fixture)"
+      call: "sorted per-node tuples of degree, triangles, maximal cliques containing the node, compared cumulatively, against rev(fixture); no value beyond 10^6 maximal cliques"
       undefined_when: [directed]
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented)
     networkx:
@@ -285,13 +289,13 @@ could_be_iso_dtc_perturbed:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "sorted per-node tuples of degree, triangles, maximal cliques containing the node, compared cumulatively, against perturbed(fixture)"
-      undefined_when: [directed]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented)
+      call: "sorted per-node tuples of degree, triangles, maximal cliques containing the node, compared cumulatively, against perturbed(fixture); no value beyond 10^6 maximal cliques"
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
     networkx:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'dtc')"
-      undefined_when: [directed]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented)
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 tree_iso:
   params: {fn: tree_iso}
@@ -299,6 +303,10 @@ tree_iso:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "trees isomorphic by brute force over permutations (at most 8 nodes) or by comparing AHU canonical strings of every rooting; mapping validity checked edge by edge"
+      call: "trees isomorphic by brute force over permutations (at most 8 nodes) or by comparing AHU canonical strings rooted at a centre; mapping validity checked edge by edge"
+      undefined_when: [null_graph]
+      undefined_reason: the trees are the breadth-first and depth-first spanning trees from node 0, and a network without nodes has no node 0
     networkx:
       call: "isomorphism.tree_isomorphism(T1, T2), (T1, T3), isomorphism.rooted_tree_isomorphism(T1, 0, T2, k - 1), (T1, 0, T2, k - 2); (non-empty, valid) each"
+      undefined_when: [null_graph]
+      undefined_reason: the trees are the breadth-first and depth-first spanning trees from node 0, and a network without nodes has no node 0

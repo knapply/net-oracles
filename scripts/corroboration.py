@@ -23,7 +23,13 @@ Rows. A row is one (fixture, entry) of the small corpus whose sides are built
 as the reference packs build them (scripts/refpack.py rows). A side has a
 value when its class is `value` or `documented` and its golden exists; `bound`
 and `undefined` sides have none. A row is value-checked when at least one side
-of class `value` has a value. Two sides of different lineages agree when
+of class `value` has a value, unless every side with a value reads a golden whose
+reference outputs are one constant on every fixture and from every oracle
+(runner.references.constant_references, harness/constant_references.tsv): a
+`*_valid` entry answering 1 everywhere, a fixed count. Such a row (`constant`)
+is not value-checked: a candidate that returns the constant matches it without
+computing anything, and two tools writing the same constant agree without
+saying anything about the input. Two sides of different lineages agree when
 runner.judge.compare matches their vectors at the pair tolerance of the
 agreement lane (twice the looser side's tolerance), or both vectors are empty
 (the same answer: an empty set of cut points, bridges or center nodes, which
@@ -37,6 +43,8 @@ being exact, agrees with a side within that side's own tolerance. The row's
     single         one lineage has a value
     split          two or more lineages have values and none agree (documented
                    conventions, or a difference the agreement lane reports)
+    constant       every side's reference is one constant on every fixture: no
+                   value check (counted apart, never corroborated)
 
 Vectors. For comparison with the per-vector count of the review that asked
 for this (one (fixture, entry, oracle) side of class `value`): a vector is
@@ -45,9 +53,11 @@ with it.
 
 Measures. A manifest entry is corroborated when every value-checked row is,
 partial when some are, uncorroborated when none is, and no-reference when it
-has no value-checked row. The gate (agreement/corroboration_pin.toml) pins the
-numbers of uncorroborated entries, of uncorroborated value-checked rows and of
-no-reference entries: `check` fails when any is above the pin, and also when
+has no value-checked row, and constant when its rows are all constant (the
+constant references of harness/constant_references.tsv: their reason is there).
+The gate (agreement/corroboration_pin.toml) pins the numbers of uncorroborated
+entries, of uncorroborated value-checked rows, of no-reference entries and of
+constant entries: `check` fails when any is above the pin, and also when
 it is below (lower the pin in the same change, so the pin is always the
 count). A raise of the pin is audited: agreement/corroboration_raise.tsv lists
 every uncorroborated row and entry the raise holds and the scope it may hold
@@ -401,6 +411,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
     rows = refpack.rows(tree)
     fams = load_families(adir)
     problems = []
+    constant = set(refs.classed_constant(str(harness)))
 
     areas_tools = collections.defaultdict(set)
     for e, s in manifest.items():
@@ -523,13 +534,15 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
         agreeing = max((len(a) for a in agrees.values()), default=0)
         if not valued:
             status = "unchecked"
+        elif all(Path(s["row"]["golden"]).stem in constant for s in sides.values()):
+            status = "constant"
         elif agreeing >= 2:
             status = "corroborated"
         elif len(lins) <= 1:
             status = "single"
         else:
             status = "split"
-        for o in valued:
+        for o in (valued if status != "constant" else []):
             tool = agr.base(o)
             vec_count[tool] += 1
             if len(agrees[o]) < 2:
@@ -542,10 +555,12 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
     ent = {}
     for e in manifest:
         ent[e] = {"entry": e, "area": area[e], "rows": 0, "corroborated_rows": 0, "single_rows": 0, "split_rows": 0,
-                  "lineages": set(), "agreeing": set(), "answers": set()}
+                  "constant_rows": 0, "lineages": set(), "agreeing": set(), "answers": set()}
     for t in table:
         d = ent[t["entry"]]
-        if t["status"] == "unchecked":
+        if t["status"] == "constant":
+            d["constant_rows"] += 1
+        if t["status"] in ("unchecked", "constant"):
             continue
         d["rows"] += 1
         d[{"corroborated": "corroborated_rows", "single": "single_rows", "split": "split_rows"}[t["status"]]] += 1
@@ -557,7 +572,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
             if c["entry"] in ent:
                 ent[c["entry"]]["answers"].add(f["id"])
     for d in ent.values():
-        d["status"] = ("no-reference" if d["rows"] == 0 else "corroborated" if d["corroborated_rows"] == d["rows"]
+        d["status"] = (("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
+                       else "corroborated" if d["corroborated_rows"] == d["rows"]
                        else "partial" if d["corroborated_rows"] else "uncorroborated")
 
     lanes = lane_rows(ent, manifest, lin, area)
@@ -590,7 +606,7 @@ def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
             runs[m].add(t)
     out = []
     for e, d in sorted(ent.items(), key=lambda kv: (lane_of(kv[1]["area"]), kv[1]["area"], kv[0])):
-        if d["status"] == "corroborated":
+        if d["status"] in ("corroborated", "constant"):
             continue
         have = d["lineages"] | {lineage_of(lin, o, e, d["area"]) for o in manifest[e].get("oracles") or {}}
         m = entry_measure.get(e, "")
@@ -773,7 +789,8 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         by_area[d["area"]][d["status"]] += 1
     lane_count = collections.Counter(r["lane"] for r in res["lanes"])
     counts = {"uncorroborated_entries": est["uncorroborated"], "no_reference_entries": est["no-reference"],
-              "uncorroborated_rows": rst["single"] + rst["split"], "unexplained_entries": len(unexplained)}
+              "uncorroborated_rows": rst["single"] + rst["split"], "unexplained_entries": len(unexplained),
+              "constant_entries": est["constant"]}
     pin = load_pin(pin_path)
     raise_path = pin_path.with_name("corroboration_raise.tsv")
     raised = load_raise(raise_path)
@@ -799,7 +816,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     rows_cols = ["fixture", "entry", "area", "status", "sources", "agreeing", "lineages", "agreeing_lineages"]
     tables = {"rows.csv": csv_text(rows_cols, table)}
     ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", "single_rows", "split_rows",
-             "lineages", "agreeing_lineages", "answers", "no_second_source"]
+             "constant_rows", "lineages", "agreeing_lineages", "answers", "no_second_source"]
     erows = [dict(d, lane=lane_of(d["area"]), lineages=";".join(sorted(d["lineages"])) or "-",
                   no_second_source=reasons[_e]["kind"] if _e in reasons else "-",
                   agreeing_lineages=";".join(sorted(d["agreeing"])) or "-",
@@ -845,7 +862,9 @@ def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> s
            f"{c['uncorroborated_entries']} manifest entries have no row on which two independent sources agree "
            f"(uncorroborated), {c['no_reference_entries']} have no value-checked row at all (no-reference), and "
            f"{summary['entries'].get('partial', 0)} are corroborated on some rows only (partial; listed in lanes.csv). "
-           f"{c['uncorroborated_rows']} value-checked (fixture, entry) rows have no second source. Independence: "
+           f"{c['uncorroborated_rows']} value-checked (fixture, entry) rows have no second source; "
+           f"{c['constant_entries']} entries have a constant reference (every output the same on every fixture: "
+           "harness/constant_references.tsv) and no value-checked row, and are not listed here. Independence: "
            "agreement/lineage.toml. A suggestion `run:` names a tool already run as an oracle of the same measure on "
            "other entries; `documented:` a tool whose documentation offers the measure (data/capabilities.csv); a "
            "known-answer family follows answers/README.md. A tool of another lineage is preferred where one exists; a "
@@ -888,7 +907,7 @@ def report(summary: dict) -> str:
              f"({', '.join(f'{k} {n}' for k, n in list(v['uncorroborated_by_oracle'].items())[:6])})",
              f"uncorroborated entries {c['uncorroborated_entries']}, no-reference entries "
              f"{c['no_reference_entries']}, uncorroborated rows {c['uncorroborated_rows']}, "
-             f"without a named reason {c['unexplained_entries']}",
+             f"without a named reason {c['unexplained_entries']}, constant entries {c['constant_entries']}",
              f"lanes: {summary['lanes']}",
              f"plants: {sum(p['ok'] for p in summary['plants'])} of {len(summary['plants'])} at their outcome"]
     return "\n".join(lines)
