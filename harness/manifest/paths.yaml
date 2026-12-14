@@ -530,12 +530,20 @@ paths_count_weighted:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "sigma(v) = sum of sigma(u) over predecessors u, from exact rational distances"
-      undefined_on: [real_small_senate_month]
+      call: >-
+        the number of shortest paths (no node twice) from exact rational distances:
+        sigma(v) = sum of sigma(u) over predecessors u in a topological order of the
+        predecessor arcs or, where a zero-length edge puts a cycle among them, the paths
+        listed one by one (at most 2,000,000 steps)
+      undefined_on: [real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+        state_migration: its 254 zero weights put cycles of length 0 among the predecessor
+        arcs, so the recurrence would count walks (infinitely many); the shortest paths
+        themselves are finite in number, but listing them from node 0 did not end within
+        10^8 steps (41 s, measured); counting simple paths is #P-complete in general (Valiant 1979).
     networkx:
       call: "len(list(nx.all_shortest_paths(G, 0, t, weight = 'weight'))) for every t"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

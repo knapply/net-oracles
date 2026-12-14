@@ -10,8 +10,10 @@ This oracle shares no code or algorithmic strategy with the candidate:
   reweighting, or Floyd-Warshall, in floating point);
 - predecessors are the arcs u -> v with d(u) + len(u, v) = d(v) exactly;
 - numbers of shortest paths come from the recurrence
-  sigma(v) = sum of sigma(u) over predecessors u, and lists of shortest
-  paths from following predecessor arcs;
+  sigma(v) = sum of sigma(u) over predecessors u in a topological order of
+  the predecessor arcs, or, where those arcs hold a cycle (a zero-length
+  edge), from listing the paths themselves (count_paths), and lists of
+  shortest paths from following predecessor arcs without revisiting a node;
 - k shortest simple paths come from enumerating every simple path
   (networks with at most 10 nodes).
 
@@ -35,6 +37,7 @@ ORACLE = "definition"
 AREA = "paths"
 MAX_NODES = 80
 MAX_NODES_ENUMERATION = 10
+ENUM_MAX_STEPS = 2_000_000  # paths listed one by one (count_paths) before giving up
 INFINITE = -1e9
 NEGATIVE_CYCLE = -2e9
 
@@ -107,6 +110,58 @@ def predecessors(n, arc_list, d):
     return preds
 
 
+def count_paths(n, preds, source):
+    """sigma[t]: the number of shortest paths from `source` to t, each a path (no node twice)
+    whose every arc is a predecessor arc. When the predecessor arcs hold no cycle, the
+    recurrence sigma(v) = sum of sigma(u) over predecessors u, taken in a topological order
+    of those arcs (an order by distance is not one where an arc has length 0 or below: both
+    ends of a zero-length arc are at the same distance). Where they hold a cycle (a zero-length
+    edge of an undirected network is one: each end precedes the other), the recurrence would
+    count walks, of which there are infinitely many; the paths are then listed one by one, by
+    a depth-first search along predecessor arcs that never revisits a node, and None is
+    returned when that takes more than ENUM_MAX_STEPS steps."""
+    succ = [[] for _ in range(n)]
+    indeg = [0] * n
+    for v in range(n):
+        for u in sorted(preds[v]):
+            succ[u].append(v)
+            indeg[v] += 1
+    order, queue = [], [v for v in range(n) if indeg[v] == 0]
+    while queue:
+        u = queue.pop()
+        order.append(u)
+        for v in succ[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                queue.append(v)
+    sigma = [0] * n
+    if len(order) == n:
+        for v in order:
+            sigma[v] = 1 if v == source else sum(sigma[u] for u in preds[v])
+        return sigma
+    on_path = [False] * n
+    steps = 0
+    stack = [(source, iter(succ[source]))]
+    on_path[source] = True
+    sigma[source] = 1
+    while stack:
+        v, it = stack[-1]
+        w = next(it, None)
+        if w is None:
+            stack.pop()
+            on_path[v] = False
+            continue
+        if on_path[w]:
+            continue
+        steps += 1
+        if steps > ENUM_MAX_STEPS:
+            return None
+        sigma[w] += 1
+        on_path[w] = True
+        stack.append((w, iter(succ[w])))
+    return sigma
+
+
 def simple_paths(n, arc_list, s, t):
     best = {}
     for u, v, length in arc_list:
@@ -152,6 +207,13 @@ def compute(spec, fx):
     if fn == "paths_predecessors":
         d = relax(n, a, [0])
         preds = predecessors(n, a, d)
+        # the relation as stated: a loop of length 0 at a reached node v gives d(v) + 0 = d(v),
+        # so v precedes itself (NetworkX's Dijkstra and Bellman-Ford, and the ordering oracle's
+        # rule for ord_bellman_ford, likewise); it is on no path, so the counts and lists of
+        # shortest paths above leave it out
+        for u, v, length in a:
+            if u == v and d[u] is not None and length == 0:
+                preds[v].add(u)
         return [tuple(v * (n + 1) + u for u in sorted(preds[v])) or (v * (n + 1) + n,)
                 for v in range(n)]
     if fn == "paths_negative":
@@ -165,13 +227,8 @@ def compute(spec, fx):
         return [tuple(mark(x) for x in relax(n, a, [s])) for s in range(n)]
     if fn == "paths_count":
         d = relax(n, a, [0])
-        preds = predecessors(n, a, d)
-        sigma = [0] * n
-        sigma[0] = 1
-        for v in sorted((v for v in range(n) if d[v] is not None and v != 0),
-                        key=lambda v: d[v]):
-            sigma[v] = sum(sigma[u] for u in preds[v])
-        return [float(x) for x in sigma]
+        sigma = count_paths(n, predecessors(n, a, d), 0)
+        return None if sigma is None else [float(x) for x in sigma]
     if fn == "paths_all_shortest":
         d = relax(n, a, [0])
         if d[n - 1] is None:

@@ -2160,7 +2160,6 @@ row	real_small_state_migration	nxs_contracted_noloops_input
 row	real_small_state_migration	ord_degeneracy_order
 row	real_small_state_migration	ord_mcs_order
 row	real_small_state_migration	ord_mcs_width
-row	real_small_state_migration	paths_count_weighted
 row	real_small_state_migration	pl_embedding
 row	real_small_state_migration	pl_embedding_smallest
 row	real_small_state_migration	pl_kuratowski_nx

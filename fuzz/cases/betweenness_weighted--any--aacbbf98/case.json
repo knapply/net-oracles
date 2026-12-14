@@ -4,8 +4,7 @@
   "cx_bc_sampled_weighted",
   "cx_bc_subset_nx_weighted",
   "cx_ebc_subset_nx_weighted",
-  "cx_percolation_weighted",
-  "walks_ppr_push_weighted"
+  "cx_percolation_weighted"
  ],
  "class": "convention",
  "entry": "betweenness_weighted",
