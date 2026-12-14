@@ -1,5 +1,5 @@
 {
- "inputs": "d076328091d8af3e15b5c3775c40c9b31c7619ef9336e4a95e7090a1c4b2af41",
+ "inputs": "a836f604cbfcb221d159e95434736f7dc6c2fed07b2107fd54c15f2e384cc496",
  "oracles": [
   "backbone",
   "blockmodeling",
@@ -8,11 +8,8 @@
   "ergm",
   "homophily",
   "igraph",
-  "influencer",
-  "latentnet",
   "manynet",
   "netrankr",
-  "remstats",
   "rsiena",
   "s2",
   "sf",
