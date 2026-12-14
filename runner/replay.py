@@ -621,7 +621,9 @@ UNANSWERABLE_KINDS = {
 }
 # Rows the replay cannot answer by design, not open work: an object entry's goldens are the oracles'
 # checks of their own objects, and the runner computes the checks from the candidate's object
-# (runner/objects.py, proven on other lineages' objects). Listed, not counted against the ceiling.
+# (runner/objects.py, proven on other lineages' objects). The ceiling leaves them out, but they stay
+# counted on their own line of the report ("not counted: object N"), so a change in their number is
+# seen, and the object checks (runner/objects.py, runner/tests/test_objects.py) cover every one.
 BY_DESIGN_KINDS = {
     "object": "an object entry: the runner checks the candidate's object; no golden is an answer",
 }

@@ -13,7 +13,7 @@ ap_nx_anneal,approximation,N11d,partial,21,5,16,0,0,answers:approximation_small_
 ap_nx_anneal_valid,approximation,N11d,partial,21,5,16,0,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs,-
 ap_nx_ramsey,approximation,N11d,partial,37,2,35,0,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs,-
 ap_nx_ramsey_valid,approximation,N11d,constant,0,0,0,0,37,-,-,approximation_small_graphs,-
-ap_nx_random,approximation,N11d,uncorroborated,21,0,21,0,0,networkx,-,-,-
+ap_nx_random,approximation,N11d,uncorroborated,21,0,21,0,0,networkx,-,-,seeded
 ap_nx_random_valid,approximation,N11d,constant,0,0,0,0,21,-,-,approximation_small_graphs,-
 ap_treewidth,approximation,N11d,partial,37,8,29,0,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs,-
 ap_tw_min_degree,approximation,N11d,partial,37,6,31,0,0,answers:approximation_small_graphs;networkx,answers:approximation_small_graphs;networkx,approximation_small_graphs,-
@@ -241,7 +241,7 @@ core_periphery_minres_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 core_periphery_ones,groups,N11d,corroborated,12,12,0,0,0,definition;r-stats,definition;r-stats,-,-
 core_periphery_ones_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 core_periphery_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
-core_periphery_weighted,groups,N11d,uncorroborated,1,0,1,0,0,definition,-,-,-
+core_periphery_weighted,groups,N11d,corroborated,1,1,0,0,0,definition;r-stats,definition;r-stats,-,-
 core_periphery_weighted_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 core_periphery_zeros,groups,N11d,corroborated,12,12,0,0,0,definition;r-stats,definition;r-stats,-,-
 core_periphery_zeros_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
@@ -272,7 +272,7 @@ css_consensus_las_intersection,css,N11d,partial,37,32,5,0,0,definition;sna,defin
 css_consensus_las_union,css,N11d,partial,37,32,5,0,0,definition;sna,definition;sna,-,-
 css_consensus_or_col,css,N11d,partial,37,32,5,0,0,definition;sna,definition;sna,-,-
 css_consensus_or_row,css,N11d,partial,37,32,5,0,0,definition;sna,definition;sna,-,-
-css_consensus_romney_batchelder,css,N11d,uncorroborated,36,0,36,0,0,sna,-,-,-
+css_consensus_romney_batchelder,css,N11d,partial,36,29,0,7,0,definition;sna,definition;sna,-,-
 cut_measures,cut_measures,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 cut_measures_overlap,cut_measures,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 cut_measures_weighted,cut_measures,N11c,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-
@@ -288,7 +288,7 @@ cx_bc_subset_nx_normalized,centrality_extra,N11d,partial,37,33,4,0,0,definition;
 cx_bc_subset_nx_weighted,centrality_extra,N11d,partial,9,7,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cbc,centrality_extra,N11d,partial,21,16,4,1,0,centiserve;definition;networkx,centiserve;definition;networkx,-,-
 cx_cfb,centrality_extra,N11d,partial,20,15,5,0,0,definition;networkx,definition;networkx,-,-
-cx_cfb_approx,centrality_extra,N11d,uncorroborated,21,0,21,0,0,networkx,-,-,-
+cx_cfb_approx,centrality_extra,N11d,uncorroborated,21,0,21,0,0,networkx,-,-,seeded
 cx_cfb_raw,centrality_extra,N11d,partial,20,17,3,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
 cx_cfb_subset,centrality_extra,N11d,partial,19,3,16,0,0,answers:current_flow_subset_small_graphs;definition,answers:current_flow_subset_small_graphs;definition,current_flow_subset_small_graphs,-
 cx_cfb_subset_nx,centrality_extra,N11d,partial,17,15,2,0,0,definition;networkx,definition;networkx,-,-
@@ -522,11 +522,12 @@ ergm_stats_directed,ergm,N11b,corroborated,16,16,0,0,0,answers:ergm_tiny_network
 ergm_stats_undirected,ergm,N11b,corroborated,21,21,0,0,0,answers:ergm_tiny_networks;definition;ergm,answers:ergm_tiny_networks;definition;ergm,ergm_tiny_networks,-
 ergm_terms_change_sums_bipartite,ergm,N11b,corroborated,3,3,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_terms_change_sums_directed,ergm,N11b,partial,15,3,11,1,0,definition;ergm,definition;ergm,-,-
-ergm_terms_change_sums_undirected,ergm,N11b,uncorroborated,20,0,20,0,0,ergm,-,-,-
+ergm_terms_change_sums_undirected,ergm,N11b,partial,20,6,12,2,0,definition;ergm,definition;ergm,-,-
+ergm_terms_change_sums_undirected_contested,ergm,N11b,partial,8,2,0,6,0,answers:ergm_change_sums_contested;definition;ergm,answers:ergm_change_sums_contested;definition,ergm_change_sums_contested,-
 ergm_terms_operators,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
 ergm_terms_stats_bipartite,ergm,N11b,corroborated,3,3,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_terms_stats_directed,ergm,N11b,partial,16,14,2,0,0,definition;ergm,definition;ergm,ergm_directed_terms,-
-ergm_terms_stats_undirected,ergm,N11b,uncorroborated,21,0,21,0,0,ergm,-,-,-
+ergm_terms_stats_undirected,ergm,N11b,partial,21,14,1,6,0,definition;ergm,definition;ergm,-,-
 ergm_terms_tergm_undefined,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
 ergm_terms_valued_only,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
 factions_correlation_k2,groups,N11d,corroborated,11,11,0,0,0,definition;r-stats,definition;r-stats,-,-
@@ -591,7 +592,7 @@ ged_labels,similarity,N11d,partial,10,7,3,0,0,definition;networkx,definition;net
 ged_node_labels,similarity,N11d,partial,10,7,3,0,0,definition;networkx,definition;networkx,-,-
 gen_barbell,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_bigraphical,generators_ext,N11d,corroborated,1,1,0,0,0,definition;igraph,definition;igraph,-,-
-gen_dgm,generators_ext,N11d,uncorroborated,1,0,1,0,0,networkx,-,-,-
+gen_dgm,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_digraphical,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_full_citation,generators_ext,N11d,corroborated,1,1,0,0,0,definition;igraph,definition;igraph,-,-
 gen_gale_ryser,generators_ext,N11d,corroborated,1,1,0,0,0,definition;igraph,definition;igraph,-,-
@@ -606,7 +607,7 @@ gen_lollipop,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,defi
 gen_navigable_small_world,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_prufer_decode,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_prufer_encode,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
-gen_triangular_lattice,generators_ext,N11d,uncorroborated,1,0,1,0,0,networkx,-,-,-
+gen_triangular_lattice,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_turan,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 gen_windmill,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 generalized_degree,matching,N11c,corroborated,21,21,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
@@ -815,8 +816,8 @@ latent_loglik_d1,latent_space,N11b,partial,37,33,4,0,0,answers:latent_empty;answ
 latent_loglik_d2,latent_space,N11b,partial,37,31,6,0,0,answers:latent_empty;answers:latent_pair;answers:latent_single_node;definition;latentnet,answers:latent_empty;answers:latent_pair;answers:latent_single_node;definition;latentnet,latent_empty;latent_pair;latent_single_node,-
 latent_loglik_d3,latent_space,N11b,partial,37,29,8,0,0,answers:latent_empty;answers:latent_pair;answers:latent_single_node;definition;latentnet,answers:latent_empty;answers:latent_pair;answers:latent_single_node;definition;latentnet,latent_empty;latent_pair;latent_single_node,-
 latent_move_delta_d2,latent_space,N11b,partial,37,32,5,0,0,answers:latent_empty;answers:latent_pair;answers:latent_single_node;definition;latentnet,answers:latent_empty;answers:latent_pair;answers:latent_single_node;definition;latentnet,latent_empty;latent_pair;latent_single_node,-
-latent_posterior_d1,models_fit,N11b,uncorroborated,1,0,1,0,0,definition,-,-,-
-latent_posterior_d2,models_fit,N11b,uncorroborated,1,0,1,0,0,definition,-,-,-
+latent_posterior_d1,models_fit,N11b,uncorroborated,1,0,1,0,0,definition,-,-,tool_domain
+latent_posterior_d2,models_fit,N11b,uncorroborated,1,0,1,0,0,definition,-,-,tool_domain
 latent_sample_check,models_fit,N11b,constant,0,0,0,0,37,-,-,-,-
 layout_fr_barnes_hut_properties,layout,N11d,constant,0,0,0,0,37,-,-,-,-
 layout_fr_properties,layout,N11d,constant,0,0,0,0,37,-,-,-,-
@@ -1239,7 +1240,7 @@ rws_nodes_weighted,random_walks,N11b,constant,0,0,0,0,10,-,-,-,-
 rws_visits,random_walks,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 rws_visits_weighted,random_walks,N11b,partial,12,10,2,0,0,definition;networkx,definition;networkx,-,-
 saom_sim_density,ergm,N11b,partial,16,13,1,2,0,answers:saom_two_actors;definition;rsiena,answers:saom_two_actors;definition;rsiena,saom_two_actors,-
-saom_sim_reciprocity,ergm,N11b,uncorroborated,13,0,13,0,0,rsiena,-,-,-
+saom_sim_reciprocity,ergm,N11b,partial,16,12,2,2,0,definition;rsiena,definition;rsiena,-,-
 sbm_dl_b1,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
 sbm_dl_b2,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
 sbm_dl_b3,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
@@ -1271,7 +1272,7 @@ simrank_pairwise,similarity,N11d,corroborated,37,37,0,0,0,definition;networkx,de
 simrank_weighted,similarity,N11d,partial,11,10,1,0,0,definition;networkx,definition;networkx,-,-
 small_world_observed,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 small_world_observed_local,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-small_world_omega,rewiring,N11d,uncorroborated,8,0,8,0,0,networkx,-,-,-
+small_world_omega,rewiring,N11d,partial,8,1,7,0,0,answers:small_world_omega_complete;networkx,answers:small_world_omega_complete;networkx,small_world_omega_complete,-
 small_world_sigma,rewiring,N11d,partial,9,7,2,0,0,igraph;networkx,igraph;networkx,-,-
 spatial_edge_lengths_c1,spatial,N11d,partial,37,33,4,0,0,definition;scipy,definition;scipy,-,-
 spatial_edge_lengths_c2_p1,spatial,N11d,partial,37,33,4,0,0,definition;scipy,definition;scipy,-,-
@@ -1317,7 +1318,7 @@ spatial_within_pl3,spatial,N11d,partial,37,33,4,0,0,definition;scipy,definition;
 spectral_bipartivity,bipartite_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 spinglass_energy,communities,N11b,partial,21,15,2,4,0,definition;igraph,definition;igraph,-,-
 spinglass_energy_simple,communities,N11b,partial,21,16,2,3,0,definition;igraph,definition;igraph,-,-
-spinglass_quality,communities,N11b,uncorroborated,17,0,17,0,0,igraph,-,-,-
+spinglass_quality,communities,N11b,partial,17,2,15,0,0,answers:spinglass_forced;igraph,answers:spinglass_forced;igraph,spinglass_forced,-
 square_clustering,matching,N11c,partial,37,21,16,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 st_asteroidal,structure_nx,N11c,partial,21,2,19,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
 st_asteroidal_valid,structure_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
@@ -1355,8 +1356,8 @@ steiner_bounds_kou,steiner,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 steiner_bounds_kou_weighted,steiner,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 steiner_bounds_mehlhorn,steiner,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 steiner_bounds_mehlhorn_weighted,steiner,N11d,no-reference,0,0,0,0,0,-,-,-,bound
-steiner_kou,steiner,N11d,partial,21,4,17,0,0,answers:steiner_kou_small_graphs;networkx,answers:steiner_kou_small_graphs;networkx,steiner_kou_small_graphs,-
-steiner_kou_weighted,steiner,N11d,uncorroborated,7,0,7,0,0,networkx,-,-,-
+steiner_kou,steiner,N11d,partial,21,13,8,0,0,answers:steiner_kou_small_graphs;definition;networkx,answers:steiner_kou_small_graphs;definition;networkx,steiner_kou_small_graphs,-
+steiner_kou_weighted,steiner,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
 steiner_mehlhorn,steiner,N11d,partial,21,10,0,11,0,networkx;rustworkx,networkx;rustworkx,-,-
 steiner_mehlhorn_weighted,steiner,N11d,partial,7,4,0,3,0,networkx;rustworkx,networkx;rustworkx,-,-
 strength_all,core,N11d,corroborated,12,12,0,0,0,gephi;igraph;networkit;networkx;tnet,gephi;igraph;networkit;networkx;tnet,-,-
@@ -1475,7 +1476,7 @@ voronoi_membership,communities,N11b,partial,33,9,8,16,0,definition;igraph,defini
 voronoi_membership_all,communities,N11b,partial,10,2,7,1,0,definition;igraph,definition;igraph,-,-
 voronoi_modularity,communities,N11b,partial,28,11,3,14,0,definition;igraph,definition;igraph,-,-
 voronoi_radius1,communities,N11b,partial,34,20,8,6,0,definition;igraph,definition;igraph,-,-
-voronoi_weighted,communities,N11b,uncorroborated,7,0,7,0,0,definition,-,-,-
+voronoi_weighted,communities,N11b,partial,8,2,3,3,0,definition;igraph,definition;igraph,-,-
 walks_ppr_exact,walks,N11d,partial,37,33,4,0,0,igraph;networkx,igraph;networkx,-,-
 walks_ppr_push,walks,N11d,partial,37,33,4,0,0,igraph;networkx,igraph;networkx,-,-
 walks_ppr_push_weighted,walks,N11d,partial,10,9,1,0,0,igraph;networkx,igraph;networkx,-,-
@@ -1496,6 +1497,6 @@ wl_subgraph_edge_labels,similarity,N11d,corroborated,34,34,0,0,0,definition;netw
 wl_subgraph_initial,similarity,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 wl_subgraph_node_labels,similarity,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 worlds_closeness,worlds,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-worlds_closeness_summary,worlds,N11d,uncorroborated,37,0,37,0,0,definition,-,-,-
+worlds_closeness_summary,worlds,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 worlds_harmonic,worlds,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 worlds_reach,worlds,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

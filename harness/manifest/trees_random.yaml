@@ -86,8 +86,8 @@ rst_edge_freq_weighted:
       call: "as rst_edge_freq with the edge weights as conductances"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        negative weights are not conductances: the product of the weights is no distribution
-        over the spanning trees (senate_month's 836 votes against are -1), and the
+        with a negative weight a tree's weight can be negative, so the weights define no
+        distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
     networkx:
@@ -96,8 +96,8 @@ rst_edge_freq_weighted:
       undefined_when: [disconnected, negative_weights]
       undefined_reason: >-
         a disconnected network has no spanning tree (the definition oracle writes no value);
-        negative weights are not conductances: the product of the weights is no distribution
-        over the spanning trees (senate_month's 836 votes against are -1), and the
+        with a negative weight a tree's weight can be negative, so the weights define no
+        distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
 
@@ -127,8 +127,8 @@ rst_pair_freq_weighted:
       call: "as rst_pair_freq, weighted"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        negative weights are not conductances: the product of the weights is no distribution
-        over the spanning trees (senate_month's 836 votes against are -1), and the
+        with a negative weight a tree's weight can be negative, so the weights define no
+        distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
     networkx:
@@ -137,8 +137,8 @@ rst_pair_freq_weighted:
       undefined_when: [disconnected, negative_weights]
       undefined_reason: >-
         a disconnected network has no spanning tree (the definition oracle writes no value);
-        negative weights are not conductances: the product of the weights is no distribution
-        over the spanning trees (senate_month's 836 votes against are -1), and the
+        with a negative weight a tree's weight can be negative, so the weights define no
+        distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
 

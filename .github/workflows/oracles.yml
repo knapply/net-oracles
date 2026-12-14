@@ -96,7 +96,7 @@ jobs:
     outputs:
       groups: ${{ steps.m.outputs.groups }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           sparse-checkout: |
             scripts
@@ -108,9 +108,11 @@ jobs:
             harness/golden
             harness/golden_orphans.tsv
             harness/golden_missing.tsv
+            harness/golden-sized
+            harness/version_stale.tsv
             harness/tools
             runner
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - name: Pinned downloads refuse other bytes (planted faults of harness/tools/pinned_fetch.py)
@@ -122,6 +124,8 @@ jobs:
           python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         run: python scripts/golden_audit.py orphans
+      - name: Every recorded tool version is the version its lock installs
+        run: python scripts/version_lock.py check
       # verify only: an update run is how a new measure's reference outputs come to exist
       - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
         if: ${{ env.MODE == 'verify' }}
@@ -146,8 +150,8 @@ jobs:
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
 
@@ -175,15 +179,8 @@ jobs:
         if: ${{ steps.needs.outputs.kind == 'env' && steps.needs.outputs.env == 'graph-tool' }}
         run: |
           set -euo pipefail
-          v=$(awk '$1 == "version" {print $2}' harness/tools/locks/micromamba.txt)
-          want=$(awk '$1 == "sha256" {print $2}' harness/tools/locks/micromamba.txt)
           mm="$RUNNER_TEMP/micromamba"
-          curl -fsSL --retry 6 --retry-max-time 900 \
-            "https://github.com/mamba-org/micromamba-releases/releases/download/${v}-0/micromamba-linux-64" -o "$mm"
-          got=$(sha256sum "$mm" | cut -d' ' -f1)
-          [ "$got" = "$want" ] || { echo "::error title=micromamba::sha256 $got, locked $want: refused"; exit 1; }
-          chmod +x "$mm"
-          echo "micromamba $("$mm" --version) sha256 $got (locked)"
+          bash harness/tools/micromamba.sh "$mm"     # the pinned release; other bytes are refused
           "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
           mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
           ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
@@ -323,13 +320,13 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
         run: |
+          set -euo pipefail
           mkdir -p out
-          git status --porcelain --untracked-files=all -- harness/golden harness/golden-sized \
-            | sed 's/^...//; s/.* -> //' > out/paths.txt
-          # deleted files are listed and recreated as deletions by the update job
-          tar -czf "out/outputs-$GROUP.tar.gz" --ignore-failed-read -T out/paths.txt 2>/dev/null || true
-          mv "report-$GROUP.json" "compare-$GROUP.json" out/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
+          # every changed file in the archive and in a manifest with its sha256, every deletion named
+          # (scripts/oracle_outputs.py); a file that cannot be read fails here, not in the update
+          python scripts/oracle_outputs.py collect "$GROUP" --out out --run-outcome "${{ steps.run.outcome }}"
+          for f in "report-$GROUP.json" "compare-$GROUP.json"; do [ ! -f "$f" ] || mv "$f" out/; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         id: upload
         if: always()
         with:
@@ -364,12 +361,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install -q PyYAML==6.0.4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           path: artifacts
           pattern: oracles-*
@@ -393,12 +390,12 @@ jobs:
       REF_TAG: ${{ github.event.inputs.reference }}
       REF_SHA: ${{ github.event.inputs.reference_sha256 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r packs/requirements.txt
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           path: artifacts
           pattern: oracles-*
@@ -450,7 +447,7 @@ jobs:
       - name: Keep the packs' digests
         if: always()
         run: sha256sum packs-here/*.tar.zst packs-new/*.tar.zst "ref/refpack-$REF_TAG.tar.zst" | tee out/packs.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         id: upload
         if: always()
         with:
@@ -472,36 +469,26 @@ jobs:
           exit 1
 
   update:
-    needs: run
+    needs: [plan, run]
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           path: artifacts
           pattern: oracles-*
+      # Every group of the run or nothing: a group that uploaded no outputs, an archive that is not
+      # its manifest, two groups that disagree on a file, or a deletion of a file that is not tracked
+      # refuses before any file changes (scripts/oracle_outputs.py). A group whose run failed is named
+      # in the summary and in the commit message.
       - name: Apply every group's outputs
-        run: |
-          set -euo pipefail
-          mkdir -p seen
-          for d in artifacts/oracles-*; do
-            g=${d#artifacts/oracles-}
-            [ -f "$d/outputs-$g.tar.gz" ] || continue
-            rm -rf stage && mkdir stage && tar -xzf "$d/outputs-$g.tar.gz" -C stage
-            # Two groups writing one file must agree on its bytes.
-            (cd stage && find . -type f) | while read -r f; do
-              if [ -f "seen/$f" ] && ! cmp -s "seen/$f" "stage/$f"; then
-                echo "::error::$f written differently by two groups"; exit 1
-              fi
-              mkdir -p "seen/$(dirname "$f")" && cp "stage/$f" "seen/$f"
-            done
-            cp -a stage/. .
-            while read -r p; do [ -e "stage/$p" ] || git rm -q --ignore-unmatch "$p"; done < "$d/paths.txt"
-          done
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
+        run: python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt"
       - name: No sized pack loses values
         env:
           ALLOW: ${{ github.event.inputs.allow_fewer_sized }}
@@ -514,6 +501,7 @@ jobs:
           if git diff --cached --quiet; then echo "::notice::no change"; exit 0; fi
           b="oracles/${{ github.run_id }}"
           git checkout -q -b "$b"
-          git commit -q -m "Oracle outputs from hosted run ${{ github.run_id }}"
+          { echo "Oracle outputs from hosted run ${{ github.run_id }}"; echo; cat "$RUNNER_TEMP/outputs-message.txt"; } > "$RUNNER_TEMP/msg.txt"
+          git commit -q -F "$RUNNER_TEMP/msg.txt"
           git push -q origin "$b"
           echo "::notice::pushed $b" && echo "Pushed branch \`$b\`" >> "$GITHUB_STEP_SUMMARY"

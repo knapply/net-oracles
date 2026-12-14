@@ -28,6 +28,10 @@ dyad_census:
       call: "igraph::dyad_census(igraph::simplify(g)): mut, asym, null"
     sna:
       call: "sna::dyad.census(m) on the 0/1 adjacency matrix without its diagonal: Mut, Asym, Null"
+      differs_when: [zero_weights]
+      reason: >-
+        O2: the script hands sna the weight matrix, which sna reads as the 0/1
+        adjacency, so an edge of weight 0 disappears (fuzz.md).
 
 degree_distribution:
   params: {fn: degree_distribution, mode: all, loops: true}
@@ -88,7 +92,7 @@ krackhardt_dimensions:
       call: "the same from nx.weakly_connected_components, nx.strongly_connected_components and nx.descendants (nx.connected_components for an undirected network)"
     sna:
       call: "c(sna::connectedness(m), sna::hierarchy(m, measure = 'krackhardt'), sna::efficiency(m)) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
-      differs_when: [disconnected, not_strongly_connected, one_node, null_graph]
+      differs_when: [disconnected, not_strongly_connected, one_node, null_graph, zero_weights]
       reason: >-
         Three conventions differ. Hierarchy: sna documents it as the share of
         asymmetric dyads among the non-null dyads of the reachability graph
@@ -101,7 +105,7 @@ krackhardt_dimensions:
         candidate's, which measures the arcs against the n - c an out-forest needs
         (sna returns NaN on the edgeless network and 0 on two triangles and an
         isolate, where the candidate gives 1 and 0.789). Connectedness of a
-        single node: sna gives 1, the candidate NaN (no pair to be connected).
+        single node: sna gives 1, the candidate NaN (no pair to be connected). O2: the script hands sna the weight matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears (fuzz.md).
 
 krackhardt_lubness:
   params: {fn: krackhardt_dimensions, part: lubness}
@@ -169,11 +173,13 @@ symmetrize_max:
       call: "the matrix of summed parallel weights (loops dropped, absent = 0); a tie {i, j} (i < j) takes the method's value of the two entries a = W[i][j], b = W[j][i]; a result of 0 is no tie"
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'max')): the ties with their combined weight, weight 0 dropped"
-      differs_on: [real_small_bea_use71]
+      differs_when: [zero_weights, negative_weights]
       reason: >-
-        An absent entry: the candidate takes the maximum of the two entries with an absent arc read
-        as 0, igraph combines only the arcs present. bea_use71's arc 0 -> 67 of weight -156 has no
-        reverse arc: the candidate's max(-156, 0) = 0 leaves no tie, igraph keeps the tie with
+        O2: the script hands igraph the weight matrix without the diagonal, where an absent arc
+        and an arc of weight 0 are both 0 and make no edge; igraph combines only the arcs
+        present, the candidate takes the maximum of the two entries with an absent arc read as
+        0. A negative entry stays an edge: bea_use71's arc 0 -> 67 of weight -156 has no reverse
+        arc, so the candidate's max(-156, 0) = 0 leaves no tie and igraph keeps the tie with
         weight -156; every other tie of the 2302 is equal (measured).
 
 symmetrize_min:

@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Every tool version a reference output records is the version its lock installs (finding B11).
+
+    python3 scripts/version_lock.py check     # fails on a recorded version that differs from its lock
+
+A reference output names the tool that computed it in harness/golden/<tool>/VERSION, and each sized
+pack (harness/golden-sized/<tool>/*.json.gz) in its `version` field. The workflows install every tool
+from a lock: harness/tools/locks/main.txt (the main interpreter), harness/oracles/envs/<env>.txt (each
+isolated Python environment), harness/tools/locks/r.txt (R and its packages), the explicit conda lock
+of graph-tool, and harness/tools/locks/downloads.txt (the jars and the BCT archive). A rerun's VERSION
+that differs from the committed one already fails `oracle_jobs.py compare`; this check closes the
+other side: a committed VERSION or pack that names a version no lock installs (a tool that reports a
+stale version string, a lock bumped without regenerating, a pack carried over from an older run).
+
+CLAIMS says, for each tool directory, which name in its VERSION text is held to which lock entry.
+A tool directory missing from CLAIMS fails, as does a claimed name the VERSION text does not hold.
+UNLOCKED lists the components a VERSION names that no lock pins (system or conda-forge packages
+installed unpinned), each with the reason, so a reader sees what is recorded but not held.
+Sized packs whose recorded version differs are listed in harness/version_stale.tsv (pack, recorded,
+locked): such a pack's values were computed by another version and need the sized groups to be
+regenerated; the list may only shrink, and a stale pack not listed fails.
+Standard library only.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HARNESS = ROOT / "harness"
+LOCKS = HARNESS / "tools" / "locks"
+STALE = HARNESS / "version_stale.tsv"
+
+# tool directory -> [(name as the VERSION text writes it, lock, package in that lock)]
+# lock: "main", "env:NAME", "r", "conda:graph-tool", "download"
+CLAIMS: dict[str, list[tuple[str, str, str]]] = {
+    "backbone": [("backbone", "r", "backbone")],
+    "bct": [("BCT", "download", "BCT")],
+    "bctpy": [("bctpy", "env:bctpy", "bctpy")],
+    "blockmodeling": [("blockmodeling", "r", "blockmodeling")],
+    "boost": [],
+    "cdlib": [("cdlib", "env:cdlib", "cdlib")],
+    "centiserve": [("centiserve", "r", "centiserve")],
+    "cpnet": [("cpnet", "env:cpnet", "cpnet")],
+    "definition": [],
+    "egor": [("egor", "r", "egor")],
+    "ergm": [("ergm", "r", "ergm"), ("network", "r", "network")],
+    "gephi": [("Gephi toolkit", "download", "gephi-toolkit")],
+    "graphblas": [("graphblas-algorithms", "env:graphblas", "graphblas-algorithms"),
+                  ("python-graphblas", "env:graphblas", "python-graphblas"),
+                  ("SuiteSparse:GraphBLAS", "env:graphblas", "suitesparse-graphblas")],
+    "graphtool": [("graph-tool", "conda:graph-tool", "graph-tool")],
+    "graspologic": [("graspologic", "env:graspologic", "graspologic"),
+                    ("graspologic-native", "env:graspologic", "graspologic-native")],
+    "homophily": [("homophily", "r", "homophily")],
+    "igraph": [("igraph", "r", "igraph")],
+    "influencer": [("influenceR", "r", "influenceR")],
+    "infomap": [("infomap", "env:infomap", "infomap")],
+    "jgrapht": [("JGraphT", "download", "jgrapht-core")],
+    "keyplayer": [("keyplayer", "r", "keyplayer")],
+    "latentnet": [("latentnet", "r", "latentnet")],
+    "manynet": [("netrics", "r", "netrics"), ("manynet", "r", "manynet")],
+    "nauty": [("pynauty", "env:pynauty", "pynauty")],
+    "netrankr": [("netrankr", "r", "netrankr")],
+    "networkit": [("networkit", "env:networkit", "networkit")],
+    "networkx": [("networkx", "main", "networkx")],
+    "powerlaw": [("powerlaw", "env:powerlaw", "powerlaw")],
+    "published": [],
+    "pyigraph": [("python-igraph", "env:pyigraph", "igraph")],
+    "remstats": [("remstats", "r", "remstats"), ("remstimate", "r", "remstimate"), ("remify", "r", "remify")],
+    "rsiena": [("RSiena", "r", "RSiena")],
+    "rustworkx": [("rustworkx", "env:rustworkx", "rustworkx")],
+    "s2": [("s2", "r", "s2")],
+    "scipy": [("scipy", "main", "scipy"), ("numpy", "main", "numpy")],
+    "sf": [("sf", "r", "sf")],
+    "signnet": [("signnet", "r", "signnet")],
+    "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
+    "sna": [("sna", "r", "sna")],
+    "stats": [("R", "r", "R")],
+    "tnet": [("tnet", "r", "tnet")],
+    "tsna": [("tsna", "r", "tsna"), ("networkDynamic", "r", "networkDynamic")],
+}
+
+# components a VERSION names that no lock pins: (tool, name) -> why
+UNLOCKED = {
+    ("bct", "Octave"): "conda-forge `octave`, installed unpinned by harness/tools/oracle_env.sh",
+    ("boost", "boost"): "conda-forge `libboost-devel`, installed unpinned by harness/tools/oracle_env.sh",
+    ("gephi", "openjdk"): "conda-forge `openjdk`, installed unpinned by harness/tools/oracle_env.sh",
+    ("jgrapht", "openjdk"): "conda-forge `openjdk`, installed unpinned by harness/tools/oracle_env.sh",
+    ("nauty", "nauty"): "the nauty release bundled in the pinned pynauty wheel (held through pynauty)",
+    ("sf", "GEOS"): "the system library of the runner image (ubuntu-24.04), not a lock",
+    ("definition", "definition"): "direct evaluation in the repository's own code: no tool",
+    ("published", "published"): "published tables: no tool",
+}
+
+# sized packs name their tool by its oracle directory, and the version in their own words
+SIZED = {"igraph": ("igraph", "r", "igraph"), "networkit": ("networkit", "env:networkit", "networkit"),
+         "networkx": ("networkx", "main", "networkx"), "pyigraph": ("python-igraph", "env:pyigraph", "igraph"),
+         "rustworkx": ("rustworkx", "env:rustworkx", "rustworkx"), "sna": ("sna", "r", "sna")}
+
+
+def _pip(path: Path) -> dict[str, str]:
+    out = {}
+    for line in path.read_text().splitlines():
+        m = re.match(r"^\s*([A-Za-z0-9_.-]+)==(\S+)", line)
+        if m:
+            out[m.group(1).lower()] = m.group(2)
+    return out
+
+
+def _r(path: Path) -> dict[str, str]:
+    out = {}
+    for line in path.read_text().splitlines():
+        f = line.split()
+        if len(f) >= 2 and not line.startswith("#") and f[0] != "snapshot":
+            out[f[0].lower()] = f[1]
+    return out
+
+
+def _conda(path: Path) -> dict[str, str]:
+    out = {}
+    for line in path.read_text().splitlines():
+        m = re.search(r"/([A-Za-z0-9_.-]+?)-(\d[^-]*)-[^-/]+\.(?:conda|tar\.bz2)", line)
+        if m:
+            out[m.group(1).lower()] = m.group(2)
+    return out
+
+
+def _downloads(path: Path) -> dict[str, str]:
+    out = {}
+    for line in path.read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name = line.split()[0]
+        m = re.match(r"^(.+?)[-_](\d[\w.]*?)(?:-all)?\.(?:jar|zip)$", name)
+        if m:
+            out[m.group(1).lower()] = m.group(2)
+    return out
+
+
+def locked(lock: str, package: str, root: Path = ROOT) -> str | None:
+    locks = root / "harness" / "tools" / "locks"
+    if lock == "main":
+        table = _pip(locks / "main.txt")
+    elif lock.startswith("env:"):
+        table = _pip(root / "harness" / "oracles" / "envs" / f"{lock[4:]}.txt")
+    elif lock == "r":
+        table = _r(locks / "r.txt")
+    elif lock == "conda:graph-tool":
+        table = _conda(locks / "graph-tool.conda.lock")
+    elif lock == "download":
+        table = _downloads(locks / "downloads.txt")
+    else:
+        raise ValueError(f"unknown lock {lock}")
+    return table.get(package.lower())
+
+
+def same_version(recorded: str, lock: str, pinned: str) -> bool:
+    """R writes package versions with dots where the lock may keep the CRAN dash (sf 1.1-3 is 1.1.3)."""
+    if lock == "r":
+        return recorded.replace("-", ".") == pinned.replace("-", ".")
+    return recorded == pinned
+
+
+def recorded_version(text: str, name: str) -> str | None:
+    m = re.search(r"(?:^|[\s(,;])" + re.escape(name) + r"[ _](\d[^\s,;()]*)", text)
+    return m.group(1) if m else None
+
+
+def check_golden(root: Path = ROOT, claims: dict | None = None) -> list[str]:
+    claims = CLAIMS if claims is None else claims
+    errors = []
+    golden = root / "harness" / "golden"
+    tools = sorted(p.name for p in golden.iterdir() if p.is_dir() and not p.name.startswith("."))
+    for tool in tools:
+        vf = golden / tool / "VERSION"
+        if tool not in claims:
+            errors.append(f"{tool}: no entry in CLAIMS of scripts/version_lock.py (which lock holds its VERSION?)")
+            continue
+        if not vf.is_file():
+            errors.append(f"{tool}: no VERSION file")
+            continue
+        text = vf.read_text().strip()
+        for name, lock, package in claims[tool]:
+            want = locked(lock, package, root)
+            got = recorded_version(text, name)
+            if want is None:
+                errors.append(f"{tool}: {package} is not pinned in its lock ({lock})")
+            elif got is None:
+                errors.append(f"{tool}: VERSION ({text!r}) names no version of {name}")
+            elif not same_version(got, lock, want):
+                errors.append(f"{tool}: VERSION records {name} {got}, the lock ({lock}) installs {want}")
+    for tool in claims:
+        if tool not in tools:
+            errors.append(f"{tool}: in CLAIMS but there is no harness/golden/{tool}")
+    return errors
+
+
+def read_stale(path: Path = STALE) -> dict[str, tuple[str, str]]:
+    out = {}
+    if not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        if not line.strip() or line.startswith("#") or line.startswith("pack\t"):
+            continue
+        pack, rec, want = line.split("\t")
+        out[pack] = (rec, want)
+    return out
+
+
+def check_sized(root: Path = ROOT, stale: dict[str, tuple[str, str]] | None = None,
+                sized: dict | None = None) -> tuple[list[str], list[str]]:
+    """(errors, notes) of the sized packs' recorded versions against the locks and the stale list."""
+    stale = read_stale(root / "harness" / "version_stale.tsv") if stale is None else stale
+    sized = SIZED if sized is None else sized
+    errors, notes, seen = [], [], set()
+    base = root / "harness" / "golden-sized"
+    for d in sorted(p for p in base.iterdir() if p.is_dir()) if base.is_dir() else []:
+        if d.name not in sized:
+            errors.append(f"golden-sized/{d.name}: no entry in SIZED of scripts/version_lock.py")
+            continue
+        name, lock, package = sized[d.name]
+        want = locked(lock, package, root)
+        for p in sorted(d.glob("*.json.gz")):
+            key = f"{d.name}/{p.name}"
+            text = str(json.loads(gzip.decompress(p.read_bytes())).get("version", ""))
+            got = recorded_version(text, name)
+            if got is not None and same_version(got, lock, want or ""):
+                if key in stale:
+                    errors.append(f"golden-sized/{key}: listed in version_stale.tsv but records {name} {got}, as locked: "
+                                  "remove it from the list")
+                continue
+            if stale.get(key) == (text, f"{name} {want}"):
+                seen.add(key)
+                continue
+            errors.append(f"golden-sized/{key}: records {text!r}, the lock ({lock}) installs {name} {want}")
+    for key in sorted(set(stale) - seen):
+        if not any(e.startswith(f"golden-sized/{key}:") for e in errors):
+            errors.append(f"version_stale.tsv lists {key}, which is not a stale pack")
+    if seen:
+        notes.append(f"{len(seen)} sized packs record another version than their lock (harness/version_stale.tsv; "
+                     "they need the sized groups regenerated)")
+    return errors, notes
+
+
+def main(argv: list[str]) -> int:
+    if argv[:1] != ["check"]:
+        print(__doc__.strip())
+        return 0 if argv[:1] in (["-h"], ["--help"]) else 2
+    errors = check_golden()
+    e2, notes = check_sized()
+    errors += e2
+    for n in notes:
+        print(n)
+    for (tool, name), why in sorted(UNLOCKED.items()):
+        print(f"not held to a lock: {tool} {name}: {why}")
+    if errors:
+        for e in errors:
+            print(f"::error title=version lock::{e}", file=sys.stderr)
+        print(f"{len(errors)} recorded versions differ from their locks", file=sys.stderr)
+        return 1
+    print(f"every VERSION of {len(CLAIMS)} tools and every sized pack not listed in harness/version_stale.tsv agree with the locks")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

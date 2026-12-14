@@ -68,7 +68,10 @@ which only rounding passes) and an integer cell (both cells integer literals) to
 tolerance the manifest gives a candidate. Only an oracle side marked `sampled: <why>` in the
 manifest (one that draws without a seed it controls, so two runs are two samples) keeps twice its
 tolerance (the oracle's own, else the entry's): that tolerance bounds each run's distance from the
-reference value, so two runs can be twice as far from each other. A file harness/golden/ORACLE/FIXTURE/
+reference value, so two runs can be twice as far from each other. A deterministic side whose tool
+cannot reproduce its last digits from one CPU to another (an optimizer the tool stops on a flat
+objective, which a script cannot change) declares `rerun: {abs, rel}` with `rerun_reason`, the
+measured cause, and is held to that band. A file harness/golden/ORACLE/FIXTURE/
 ENTRY.csv takes the rule of manifest entry ENTRY. A changed VERSION file is a
 tool version that moved: the committed outputs then name a version that the locks no
 longer install (or the run installed another one), whatever the values did, so it fails
@@ -254,6 +257,11 @@ def rerun_tolerance(e: dict, oracle: str) -> tuple[tuple[float, float], bool]:
     candidate's tolerance nor an exact side's `precision` widens a rerun."""
     oe = ((e or {}).get("oracles") or {}).get(oracle) or {}
     oe = oe if isinstance(oe, dict) else {}
+    r = oe.get("rerun")
+    if isinstance(r, dict) and not oe.get("sampled"):
+        # a deterministic side whose tool stops an optimizer on a flat objective: the band it
+        # declares (with rerun_reason, the measured cause), not doubled; integers still exact
+        return (max(float(r.get("abs", 0)), TOL), max(float(r.get("rel", 0)), TOL)), False
     if not oe.get("sampled"):
         return (TOL, TOL), False
     t = oe.get("tolerance") or e.get("tolerance") or {}
@@ -600,7 +608,9 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
         futs = [pool.submit(run_oracles.run, s, force) for s in scripts]
         for f in as_completed(futs):
             name, status, out = f.result()
-            results.append({"script": name, "status": status, "output": out[-4000:]})
+            # the whole output in the report (the artifact): the log shows its tail only, and an
+            # input a script reported as an error early in its run was lost from both
+            results.append({"script": name, "status": status, "output": out})
             if status != "unchanged":
                 print(f"== {name}: {status}", flush=True)
                 if out:

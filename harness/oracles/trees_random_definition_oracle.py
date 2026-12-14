@@ -146,12 +146,19 @@ def tree_probabilities(fx, weighted=False):
     return {t: p / total for t, p in out.items()}
 
 
+def negative(fx):
+    """Some edge between two nodes has a negative weight."""
+    return any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b)
+
+
 def compute(fx, spec):
     fn, weighted = "rst_" + spec["stat"], spec.get("weighted", False)
     if not usable(fx):
         return []
     if fn == "rst_valid":
         return [1, 1]
+    if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and negative(fx):
+        return None  # not a distribution over trees: a tree's weight can be negative
     if fn == "rst_edge_freq":
         return edge_probabilities(fx, weighted)
     if fn == "rst_pair_freq":

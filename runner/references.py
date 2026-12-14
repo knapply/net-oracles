@@ -249,7 +249,7 @@ def parse_golden(path):
     try:
         with open(path) as f:
             text = f.read()
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
     return parse_golden_text(text)
 

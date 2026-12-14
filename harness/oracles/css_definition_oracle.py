@@ -2,7 +2,9 @@
 """Golden values for the css area (cognitive social structures) computed
 directly from the definitions in manifest/css.yaml: the
 informant reports by rule, the consensus structures dyad by dyad, and each
-informant's agreement, hit rate and false alarm rate with exact fractions.
+informant's agreement, hit rate and false alarm rate with exact fractions;
+the Romney-Batchelder consensus by maximum likelihood (EM) of the informant
+model with response bias.
 
 This oracle shares no code or algorithmic idea with the candidate. Each fixture
 has a hard time limit of 300 seconds (signal.alarm).
@@ -23,6 +25,9 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "css"
+# The consensus rules count every informant's report of every dyad in plain Python (n^3 steps);
+# they stop at 80 nodes. The Romney-Batchelder EM works on arrays and takes about 2 s on the
+# largest network of the corpus (200 nodes), so it runs on every network.
 MAX_NODES = 80
 CELL_TIME_LIMIT = 300
 NAN = float("nan")
@@ -92,7 +97,39 @@ def accuracy(rep, c):
     return out
 
 
+def romney_batchelder(rep, tol=1e-12, max_iter=100000):
+    """The consensus of the Batchelder-Romney informant model with response bias (Batchelder
+    and Romney 1988): each dyad is a true tie with probability pi; informant k reports a true
+    tie with probability h_k (hit rate) and a true non-tie with probability f_k (false alarm
+    rate), independently. Maximum likelihood by EM (Dempster, Laird and Rubin 1977) from the
+    share of informants reporting each dyad, until no posterior moves by more than `tol`; the
+    consensus holds the dyads whose posterior probability of a tie exceeds 1/2."""
+    import numpy as np
+    r = np.array(rep, dtype=float)
+    n = r.shape[1]
+    off = ~np.eye(n, dtype=bool)
+    x = r[:, off]                              # informants by off-diagonal dyads
+    p = x.mean(0)
+    eps = 1e-12
+    for _ in range(max_iter):
+        h = np.clip((x * p).sum(1) / max(p.sum(), eps), eps, 1 - eps)
+        f = np.clip((x * (1 - p)).sum(1) / max((1 - p).sum(), eps), eps, 1 - eps)
+        pi = min(max(p.mean(), eps), 1 - eps)
+        l1 = np.log(pi) + (x * np.log(h)[:, None] + (1 - x) * np.log(1 - h)[:, None]).sum(0)
+        l0 = np.log(1 - pi) + (x * np.log(f)[:, None] + (1 - x) * np.log(1 - f)[:, None]).sum(0)
+        new = 1.0 / (1.0 + np.exp(l0 - l1))
+        done = np.max(np.abs(new - p)) < tol
+        p = new
+        if done:
+            break
+    c = np.zeros((n, n))
+    c[off] = (p > 0.5) * 1.0
+    return [tuple(float(v) for v in row) for row in c]
+
+
 def compute(fx, e):
+    if e["fn"] == "oracle_only" and e.get("method") == "romney_batchelder" and fx.n > 1:
+        return romney_batchelder(reports(fx))
     if e["fn"] != "css_accuracy" or fx.n == 0:
         return None
     rep = reports(fx)
@@ -113,7 +150,7 @@ def version() -> str:
 def cell(variant, v, fx):
     signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
-    if fx.n > MAX_NODES:
+    if fx.n > MAX_NODES and v["params"].get("method") != "romney_batchelder":
         return None
     signal.alarm(CELL_TIME_LIMIT)
     try:

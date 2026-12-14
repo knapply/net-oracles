@@ -158,11 +158,8 @@ nxo_directed_clustering_weighted:
   oracles:
     definition:
       call: "as nxo_directed_clustering with cube roots of weight products over the largest weight"
-      undefined_on: [real_small_bea_use71]
-      undefined_reason: >-
-        bea_use71: a negative weight (one arc of weight -156). Fagiolo's weighted clustering
-        takes the cube root of each weight, which is not a real number for a negative
-        weight.
+      undefined_when: [negative_weights]
+      undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       differs_when: [multi_edges]

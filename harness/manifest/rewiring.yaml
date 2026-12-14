@@ -128,6 +128,17 @@ small_world_omega:
         As for small_world_sigma; on path10 every clustering coefficient
         is 0, so NetworkX divides 0 by 0 and raises ZeroDivisionError,
         where the candidate returns NaN.
+      note: >-
+        No second tool computes this value. omega with niter 2 depends on
+        NetworkX's own rewiring procedures stopped after two rounds per
+        edge: bctpy's ports of the same published rewirings
+        (randmio_und_connected, latmio_und_connected), run with NetworkX's
+        rounds (4 and 2) and its rule that C_l is the largest clustering
+        met, give a different lattice clustering (florentine, 100 draws:
+        mean 0.182 against NetworkX's 0.141) and a mean omega of 0.512
+        against 0.389; igraph, NetworKit and graph-tool have no lattice
+        reference. On complete6 no swap is possible and omega is 0 for
+        every draw (answers/families/small_world_omega_complete.toml).
 
 rich_club:
   params: {fn: rich_club}

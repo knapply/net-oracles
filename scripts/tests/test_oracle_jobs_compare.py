@@ -33,7 +33,8 @@ ENTRIES = {
     "wide": {"tolerance": {"abs": 0.5, "rel": 0.01}, "oracles": {
         "definition": {},
         "seeded": {"call": "1000 draws, seed 1"},
-        "mc": {"sampled": "draws without a seed it controls", "tolerance": {"abs": 0.25, "rel": 0}}}},
+        "mc": {"sampled": "draws without a seed it controls", "tolerance": {"abs": 0.25, "rel": 0}},
+        "flat": {"rerun": {"abs": 1e-7, "rel": 1e-7}, "rerun_reason": "an optimizer on a flat likelihood"}}},
 }
 TAGS = {"fx_undef": set(), "fx_multi": {"multi", "undirected"}, "fx_loops": {"loops"}, "fx_plain": set()}
 
@@ -110,6 +111,17 @@ class Compare(unittest.TestCase):
         self.assertEqual(self.outcome("mc", "fx_plain", "wide", old, "node,value\n0,0.25\n1,4.1\n"),
                          "differs")  # past twice the side's own abs 0.25
 
+    def test_a_declared_rerun_band_holds_and_nothing_wider(self):
+        old = "node,value\n0,-0.058582737032999439\n1,4.7972327116208957\n"
+        # run 49143269771's move of sna's lnam on gnp_und_sparse: inside the band, outside 1e-9
+        moved = "node,value\n0,-0.058582717706640683\n1,4.7972327173961897\n"
+        self.assertEqual(self.outcome("flat", "fx_plain", "wide", old, moved), "within tolerance")
+        self.assertEqual(self.outcome("definition", "fx_plain", "wide", old, moved), "differs")
+        self.assertEqual(self.outcome("flat", "fx_plain", "wide", old,
+                                      "node,value\n0,-0.0585822\n1,4.7972327116208957\n"), "differs")
+        self.assertEqual(self.outcome("flat", "fx_plain", "wide", "node,value\n0,7\n",
+                                      "node,value\n0,8\n"), "differs")  # integers still exact
+
     def test_integers_reproduce_exactly(self):
         # 1 in 3e9 is within 1e-9 relative; a count that moves by one is not rounding
         old = "node,value\n0,3000000000\n"
@@ -167,5 +179,8 @@ class PrecisionRule(unittest.TestCase):
         for key, e in oracle_jobs.entries().items():
             for oracle, oe in (e.get("oracles") or {}).items():
                 tol, wide = oracle_jobs.rerun_tolerance(e, oracle)
-                if not (isinstance(oe, dict) and oe.get("sampled")):
+                if isinstance(oe, dict) and oe.get("rerun"):
+                    self.assertTrue(oe.get("rerun_reason"), (key, oracle))
+                    self.assertLessEqual(max(tol), 1e-7, (key, oracle))
+                elif not (isinstance(oe, dict) and oe.get("sampled")):
                     self.assertEqual((tol, wide), ((oracle_jobs.TOL, oracle_jobs.TOL), False), (key, oracle))

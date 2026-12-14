@@ -446,6 +446,10 @@ clustering_barrat:
         0.
     tnet:
       call: "tnet::clustering_local_w(net, measure = 'am')"
+      differs_when: [zero_weights]
+      reason: >-
+        O5: r_tnet.R hands tnet only the ties whose summed weight is not 0, so a tie
+        of weight 0 disappears (fuzz.md).
 
 clustering_onnela:
   params: {fn: clustering, weighting: onnela, undefined: zero}

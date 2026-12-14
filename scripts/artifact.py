@@ -2,7 +2,7 @@
 """The one sanctioned way to download a GitHub Actions artifact of this repository.
 
     python3 scripts/artifact.py fetch RUN_ID ARTIFACT_NAME --out DIR [--allow-failed]
-                                      [--head-sha SHA] [--require-main]
+                                      (--head-sha SHA | --require-main)
 
 An artifact is data written by a workflow run. This tool takes it only from a run that
 this repository's own workflows made on this repository's own commits, checks it
@@ -26,11 +26,12 @@ run and repository, within the total size cap.
 
 Origin. The checks above bind an artifact to a run, and a run can be a dispatch on any
 branch, whose copy of the workflows and scripts need not be the reviewed one: the digest
-proves the transport, not where the code came from. A caller that takes values from an
-artifact says which commit it trusts: `--head-sha SHA` refuses a run of any other commit,
-and `--require-main` refuses a run whose commit is not on main (the commit itself or one
-of main's ancestors, asked of the API). The result always names the run's `head_sha` and
-`head_branch`.
+proves the transport, not where the code came from. So every fetch is bound to a commit,
+and a fetch that names none is refused (`origin`) before the API is asked anything: the
+caller says which commit it trusts, `--head-sha SHA` (40 hex digits; a run of any other
+commit is refused) or `--require-main` (a run whose commit is not on main, the commit
+itself or one of main's ancestors as the API's compare answers, is refused), or both.
+The result names the run's `head_sha` and `head_branch`.
 
 Digest. The step that uploads an artifact prints one line, into its job log (and the
 job summary), of the form
@@ -373,6 +374,9 @@ def fetch(run_id: int, name: str, out: Path, allow_failed: bool = False, api=Non
     repo_root = inside_repository(out.parent)
     if repo_root is not None:
         raise Refused("out_in_repository", f"{out} is inside the repository at {repo_root}")
+    if head_sha is None and not require_main:
+        raise Refused("origin", "the fetch names no commit: --head-sha SHA (the reviewed commit the run must be "
+                      "of) or --require-main (a run of a commit on main)")
     run = api.json(f"repos/{REPO}/actions/runs/{run_id}")
     check_run(run, run_id, allow_failed)
     check_origin(api, run, head_sha, require_main)
@@ -417,9 +421,10 @@ def main(argv=None) -> int:
     f.add_argument("--out", required=True, help="a fresh directory outside any git repository")
     f.add_argument("--allow-failed", action="store_true",
                    help="take an artifact of a run that concluded failure (logged)")
-    f.add_argument("--head-sha", help="refuse a run of any other commit (40 hex digits)")
+    f.add_argument("--head-sha", help="refuse a run of any other commit (40 hex digits); this or --require-main is required")
     f.add_argument("--require-main", action="store_true",
-                   help="refuse a run whose commit is not on main (a dispatch on an unmerged branch)")
+                   help="refuse a run whose commit is not on main (a dispatch on an unmerged branch); "
+                   "this or --head-sha is required")
     a = ap.parse_args(argv)
     try:
         print(json.dumps(fetch(a.run_id, a.name, Path(a.out), a.allow_failed, head_sha=a.head_sha,

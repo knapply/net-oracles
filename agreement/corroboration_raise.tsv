@@ -4,7 +4,7 @@
 # second agreeing source today (one source, or two that differ). A row that gains a second source
 # leaves this list and the pin falls with it; an uncorroborated row of the scope that is not
 # listed fails the check (a rise to explain).
-# Rows outside the scope at the raise: 3436 (main's pin before the raise: 3452); entries outside it 23 (23), unexplained entries outside it 20 (20).
+# Rows outside the scope at the raise: 3347 (main's pin before the raise: 3363); entries outside it 11 (11), unexplained entries outside it 4 (4).
 scope	fixture	real_small_
 scope	entry	gmx_non_backtracking_ones
 entry	-	gmx_non_backtracking_ones
@@ -402,7 +402,6 @@ row	real_small_activsg200	st_mwm_pairs
 row	real_small_activsg200	st_perfect
 row	real_small_activsg200	st_tsp
 row	real_small_activsg200	steiner_kou
-row	real_small_activsg200	steiner_kou_weighted
 row	real_small_activsg200	steiner_mehlhorn
 row	real_small_activsg200	structural_equivalence_correlation
 row	real_small_activsg200	structural_equivalence_hamming
@@ -432,7 +431,7 @@ row	real_small_activsg200	temporal_shortest_window
 row	real_small_activsg200	triad_census
 row	real_small_activsg200	voronoi_membership
 row	real_small_activsg200	voronoi_radius1
-row	real_small_activsg200	worlds_closeness_summary
+row	real_small_activsg200	voronoi_weighted
 row	real_small_bea_use71	ap_densest
 row	real_small_bea_use71	ap_dominating_set
 row	real_small_bea_use71	ap_local_connectivity
@@ -455,7 +454,6 @@ row	real_small_bea_use71	constraint_weighted
 row	real_small_bea_use71	core_periphery_correlation
 row	real_small_bea_use71	coreness_in
 row	real_small_bea_use71	coreness_out
-row	real_small_bea_use71	css_consensus_romney_batchelder
 row	real_small_bea_use71	cx_edge_load
 row	real_small_bea_use71	cx_edge_load_cutoff
 row	real_small_bea_use71	cx_voterank
@@ -582,7 +580,6 @@ row	real_small_bea_use71	rw_end
 row	real_small_bea_use71	rw_end_weighted
 row	real_small_bea_use71	rws_nodes
 row	real_small_bea_use71	rws_visits_weighted
-row	real_small_bea_use71	saom_sim_reciprocity
 row	real_small_bea_use71	simrank_weighted
 row	real_small_bea_use71	square_clustering
 row	real_small_bea_use71	st_coloring
@@ -625,7 +622,6 @@ row	real_small_bea_use71	vf2pp_iso
 row	real_small_bea_use71	vf2pp_iso_labels
 row	real_small_bea_use71	walks_ppr_exact
 row	real_small_bea_use71	walks_ppr_push
-row	real_small_bea_use71	worlds_closeness_summary
 row	real_small_borders_africa	ap_densest
 row	real_small_borders_africa	ap_dominating_set
 row	real_small_borders_africa	ap_local_connectivity
@@ -649,7 +645,6 @@ row	real_small_borders_africa	core_periphery_minres
 row	real_small_borders_africa	core_periphery_minres_coreness
 row	real_small_borders_africa	coreness_in
 row	real_small_borders_africa	coreness_out
-row	real_small_borders_africa	css_consensus_romney_batchelder
 row	real_small_borders_africa	cx_edge_load
 row	real_small_borders_africa	cx_edge_load_cutoff
 row	real_small_borders_africa	cyc_girth
@@ -709,7 +704,6 @@ row	real_small_borders_africa	rem_transitive_product
 row	real_small_borders_africa	rem_transitive_product_decay
 row	real_small_borders_africa	rw_end
 row	real_small_borders_africa	rws_nodes
-row	real_small_borders_africa	saom_sim_reciprocity
 row	real_small_borders_africa	square_clustering
 row	real_small_borders_africa	st_coloring
 row	real_small_borders_africa	st_counterexample
@@ -748,7 +742,6 @@ row	real_small_borders_africa	temporal_shortest_strict
 row	real_small_borders_africa	temporal_shortest_window
 row	real_small_borders_africa	voronoi_membership
 row	real_small_borders_africa	voronoi_radius1
-row	real_small_borders_africa	worlds_closeness_summary
 row	real_small_borders_europe	ap_densest
 row	real_small_borders_europe	ap_dominating_set
 row	real_small_borders_europe	ap_local_connectivity
@@ -768,7 +761,6 @@ row	real_small_borders_europe	concor_depth2
 row	real_small_borders_europe	core_periphery_correlation
 row	real_small_borders_europe	coreness_in
 row	real_small_borders_europe	coreness_out
-row	real_small_borders_europe	css_consensus_romney_batchelder
 row	real_small_borders_europe	cx_edge_load
 row	real_small_borders_europe	cx_edge_load_cutoff
 row	real_small_borders_europe	cyc_girth
@@ -825,7 +817,6 @@ row	real_small_borders_europe	rem_transitive_product
 row	real_small_borders_europe	rem_transitive_product_decay
 row	real_small_borders_europe	rw_end
 row	real_small_borders_europe	rws_nodes
-row	real_small_borders_europe	saom_sim_reciprocity
 row	real_small_borders_europe	square_clustering
 row	real_small_borders_europe	st_coloring
 row	real_small_borders_europe	st_counterexample
@@ -863,7 +854,6 @@ row	real_small_borders_europe	temporal_shortest_strict
 row	real_small_borders_europe	temporal_shortest_window
 row	real_small_borders_europe	voronoi_membership
 row	real_small_borders_europe	voronoi_radius1
-row	real_small_borders_europe	worlds_closeness_summary
 row	real_small_glottolog_chibchan	ap_densest
 row	real_small_glottolog_chibchan	ap_dominating_set
 row	real_small_glottolog_chibchan	ap_local_connectivity
@@ -949,7 +939,6 @@ row	real_small_glottolog_chibchan	rem_transitive_product
 row	real_small_glottolog_chibchan	rem_transitive_product_decay
 row	real_small_glottolog_chibchan	rw_end
 row	real_small_glottolog_chibchan	rws_nodes
-row	real_small_glottolog_chibchan	saom_sim_reciprocity
 row	real_small_glottolog_chibchan	square_clustering
 row	real_small_glottolog_chibchan	st_coloring
 row	real_small_glottolog_chibchan	st_counterexample
@@ -989,7 +978,6 @@ row	real_small_glottolog_chibchan	voronoi_all_radius1
 row	real_small_glottolog_chibchan	voronoi_membership
 row	real_small_glottolog_chibchan	voronoi_membership_all
 row	real_small_glottolog_chibchan	voronoi_radius1
-row	real_small_glottolog_chibchan	worlds_closeness_summary
 row	real_small_go_slim	ap_densest
 row	real_small_go_slim	ap_dominating_set
 row	real_small_go_slim	ap_local_connectivity
@@ -1242,7 +1230,6 @@ row	real_small_go_slim	rem_transitive_product
 row	real_small_go_slim	rem_transitive_product_decay
 row	real_small_go_slim	rw_end
 row	real_small_go_slim	rws_nodes
-row	real_small_go_slim	saom_sim_reciprocity
 row	real_small_go_slim	spatial_edge_lengths_c1
 row	real_small_go_slim	spatial_edge_lengths_c2_p1
 row	real_small_go_slim	spatial_edge_lengths_c2_p1_5
@@ -1324,7 +1311,6 @@ row	real_small_go_slim	temporal_shortest_strict
 row	real_small_go_slim	temporal_shortest_window
 row	real_small_go_slim	vf2pp_iso
 row	real_small_go_slim	vf2pp_iso_labels
-row	real_small_go_slim	worlds_closeness_summary
 row	real_small_osm_village	ap_densest
 row	real_small_osm_village	ap_dominating_set
 row	real_small_osm_village	ap_local_connectivity
@@ -1620,7 +1606,6 @@ row	real_small_osm_village	rem_shared_in_product
 row	real_small_osm_village	rem_shared_out_product
 row	real_small_osm_village	rem_transitive_product
 row	real_small_osm_village	rem_transitive_product_decay
-row	real_small_osm_village	saom_sim_reciprocity
 row	real_small_osm_village	spatial_edge_lengths_c1
 row	real_small_osm_village	spatial_edge_lengths_c2_p1
 row	real_small_osm_village	spatial_edge_lengths_c2_p1_5
@@ -1703,7 +1688,6 @@ row	real_small_osm_village	temporal_shortest_strict
 row	real_small_osm_village	temporal_shortest_window
 row	real_small_osm_village	voronoi_membership
 row	real_small_osm_village	voronoi_radius1
-row	real_small_osm_village	worlds_closeness_summary
 row	real_small_senate_month	ap_densest
 row	real_small_senate_month	ap_dominating_set
 row	real_small_senate_month	ap_local_connectivity
@@ -1764,7 +1748,6 @@ row	real_small_senate_month	css_consensus_las_intersection
 row	real_small_senate_month	css_consensus_las_union
 row	real_small_senate_month	css_consensus_or_col
 row	real_small_senate_month	css_consensus_or_row
-row	real_small_senate_month	css_consensus_romney_batchelder
 row	real_small_senate_month	cx_bc_all_distinct
 row	real_small_senate_month	cx_bc_sampled
 row	real_small_senate_month	cx_bc_sampled_endpoints
@@ -1839,7 +1822,6 @@ row	real_small_senate_month	epi_seir_discrete
 row	real_small_senate_month	epi_sis_continuous
 row	real_small_senate_month	ergm_sim_dyadind_undirected
 row	real_small_senate_month	ergm_terms_change_sums_undirected
-row	real_small_senate_month	ergm_terms_stats_undirected
 row	real_small_senate_month	fast_greedy_membership
 row	real_small_senate_month	flow_betweenness
 row	real_small_senate_month	flow_betweenness_all_pairs
@@ -2054,7 +2036,6 @@ row	real_small_senate_month	st_mwm_pairs
 row	real_small_senate_month	st_perfect
 row	real_small_senate_month	st_tsp_valid
 row	real_small_senate_month	steiner_kou
-row	real_small_senate_month	steiner_kou_weighted
 row	real_small_senate_month	structural_equivalence_correlation
 row	real_small_senate_month	structural_equivalence_hamming
 row	real_small_senate_month	temporal_aggregate
@@ -2091,7 +2072,6 @@ row	real_small_senate_month	twomode_density
 row	real_small_senate_month	twomode_eigenvector
 row	real_small_senate_month	vf2pp_iso_labels
 row	real_small_senate_month	voronoi_radius1
-row	real_small_senate_month	worlds_closeness_summary
 row	real_small_state_migration	ap_densest
 row	real_small_state_migration	ap_dominating_set
 row	real_small_state_migration	ap_local_connectivity
@@ -2241,7 +2221,6 @@ row	real_small_state_migration	temporal_shortest_window
 row	real_small_state_migration	walks_ppr_exact
 row	real_small_state_migration	walks_ppr_push
 row	real_small_state_migration	walks_ppr_push_weighted
-row	real_small_state_migration	worlds_closeness_summary
 row	real_weights_dir	gmx_non_backtracking_ones
 row	real_weights_und	gmx_non_backtracking_ones
 row	single_node	gmx_non_backtracking_ones

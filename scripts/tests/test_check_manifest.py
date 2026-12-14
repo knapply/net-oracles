@@ -103,6 +103,23 @@ class Manifest(unittest.TestCase):
         ospec["precision"] = {"abs": 0, "rel": 1e-12}
         self.assertTrue(any(f"oracle {name}: a sampled side declares no precision" in p for p in cm.check()))
 
+    def test_a_rerun_band_needs_its_reason_and_fits_the_tolerance(self):
+        spec, name, ospec = self.oracle_of(*ONE_SIDED)
+        ospec["tolerance"] = {"abs": 1e-6, "rel": 1e-3}
+        ospec["rerun"] = {"abs": 1e-7, "rel": 1e-7}
+        ospec["rerun_reason"] = "an optimizer stopped on a flat objective (measured)"
+        self.assertEqual(cm.check(), [])
+        ospec["rerun_reason"] = ""
+        self.assertTrue(any(f"oracle {name}: rerun needs rerun_reason" in p for p in cm.check()))
+        ospec["rerun_reason"] = "x"
+        ospec["rerun"] = {"abs": 1e-5, "rel": 1e-7}
+        self.assertTrue(any(f"oracle {name}: rerun is wider than the side's tolerance" in p for p in cm.check()))
+        ospec["rerun"] = {"abs": 1e-7}
+        self.assertTrue(any(f"oracle {name}: rerun must be" in p for p in cm.check()))
+        ospec["rerun"] = {"abs": 1e-7, "rel": 1e-7}
+        ospec["sampled"] = "draws"
+        self.assertTrue(any(f"oracle {name}: rerun and sampled together" in p for p in cm.check()))
+
     def test_the_judge_reads_the_key_the_checker_accepts(self):
         text = (ROOT / "runner" / "verify.py").read_text()
         self.assertIn('os_.get("other_side", spec.get("other_side"))', text)
