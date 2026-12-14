@@ -401,6 +401,15 @@ def ensure(tier: str = "all", out: Path = OUT, only: list[str] | None = None,
     return names
 
 
+def tier_names(tier: str = "all") -> list[str]:
+    """Every fixture name of the tier(s), generated and real, in name order, without building
+    or fetching any (run_sized.py --shard splits this list)."""
+    want = tiers_of(tier)
+    import fetch as fetch_mod
+    return sorted({s.name for s in SPECS if s.tier in want}
+                  | {s["name"] for s in fetch_mod.sources() if s["tier"] in want})
+
+
 def main() -> int:
     args = sys.argv[1:]
     if {"-h", "--help"} & set(args):

@@ -4,7 +4,7 @@
     python3 sizes/run_sized.py [--tier mid,large|all] [--fixture NAME ...]
         [--oracle NAME ...] [--area NAME ...] [--script WORD ...] [--jobs N]
         [--max-minutes M] [--timeout S] [--force] [--dry-run] [--times FILE]
-        [--cpus LIST] [--known DIR]
+        [--cpus LIST] [--known DIR] [--shard K/N]
 
 For every sized fixture (gen.py builds them) and every oracle script of
 oracles/ whose oracle limits.yaml enables for the fixture's tier,
@@ -32,6 +32,10 @@ earlier reason; its time limit also stops larger fixtures, as in a resumed
 run. With NETORACLES_GOLDEN_SIZED_DIR pointing at an empty directory this
 regenerates every value an earlier run computed without retrying its
 timeouts (the `oracles` workflow does this).
+--shard K/N: only the tier's fixtures K, K + N, K + 2N, ... of their names in order
+(gen.tier_names), so that N jobs together cover the tier once (limits.yaml
+`hosted_shards`, the `oracles` workflow's split groups). A shard none of whose
+fixtures can be built admits no pair and fails.
 --show-output also prints the end of every script's output.
 --verbose logs every chunk (default: failures and chunks over a minute).
 --timeout is the time allowed per entry (default 120 s mid, 600 s large).
@@ -454,6 +458,7 @@ def main(argv: list[str]) -> int:
     jobs, max_minutes, timeout, force, dry = os.cpu_count() or 2, None, None, False, False
     cpus: list[int] = []
     known: Path | None = None
+    shard: tuple[int, int] | None = None
     it = iter(argv)
     for a in it:
         if a == "--tier":
@@ -480,6 +485,12 @@ def main(argv: list[str]) -> int:
             cpus = [int(c) for c in next(it).split(",") if c.strip()]
         elif a == "--known":
             known = Path(next(it))
+        elif a == "--shard":
+            k, _, n = next(it).partition("/")
+            shard = (int(k), int(n))
+            if not 1 <= shard[0] <= shard[1]:
+                log(f"--shard {k}/{n}: K must be 1 to N")
+                return 2
         elif a == "--dry-run":
             dry = True
         elif a == "--verbose":
@@ -497,6 +508,13 @@ def main(argv: list[str]) -> int:
     if max_minutes:
         deadline = time.monotonic() + max_minutes * 60
     t0 = time.monotonic()
+    if shard:
+        share = gen.tier_names(tier)[shard[0] - 1::shard[1]]
+        fixtures = [f for f in share if not fixtures or f in fixtures]
+        log(f"shard {shard[0]}/{shard[1]}: {', '.join(fixtures) or 'no fixture'}")
+        if not fixtures:
+            log("FAILED: the shard holds no fixture of the tier")
+            return 1
     names = gen.ensure(tier, only=fixtures or None)
     log(f"fixtures: {len(names)}")
     manifests = common.load_manifest_by_area()

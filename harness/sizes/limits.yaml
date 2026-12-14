@@ -66,6 +66,21 @@ oracles:
     max_edges: 100000
     budget: {linear: 100000, paths: 30000000, dense: 2500}
 
+# Hosted jobs per sized group of the `oracles` workflow (scripts/oracle_jobs.py). A group named
+# here runs as N jobs `sized-GROUP-KofN`; job K takes the tier's fixtures K, K + N, K + 2N, ...
+# in name order (run_sized.py --shard K/N), so every fixture of the tier is in exactly one job,
+# a fixture added later included, and each job has the hosted job limit (345 min, of which
+# run_sized.py may use SIZED_MAX_MINUTES, 300) to itself. A timeout learned on one fixture
+# does not carry to the fixtures of another job; each job retries its own.
+hosted_shards:
+  # One job per large fixture (10 fixtures). Measured 14 December 2026: on a 26-core machine
+  # the R large tier with 4 jobs did not reach all 10 fixtures in 95 min (r_communities and
+  # r_groups run to their per-entry limits, one process 3,154 s on large_gnm_und_300k). A hosted
+  # runner (4 vCPU, 16 GB) is about 2.7 times slower and runs 2 scripts at a time on the large
+  # tier (7 GB each), so the whole tier in one job would need several times its 300 min budget,
+  # and a job cut by its deadline leaves the pairs of its running chunk unrecorded.
+  r-large: 10
+
 # Function (params.fn) -> cost class.
 fns:
   # linear

@@ -20,7 +20,9 @@ Groups follow what a script needs installed:
 - r: the R scripts;
 - sized-ORACLE-TIER (sized-r-TIER for the R tools): the sized tier
   (harness/sizes/), one group per oracle and tier that sizes/limits.yaml
-  enables. `run` builds the tier's fixtures, regenerates into an empty
+  enables. A group that `hosted_shards` of limits.yaml names runs as N groups
+  sized-ORACLE-TIER-KofN, group K taking the tier's fixtures K, K + N, ... in
+  name order (run_sized.py --shard K/N; the reason is recorded there). `run` builds the tier's fixtures, regenerates into an empty
   directory every value the committed packs of that oracle hold (pairs that
   timed out before are not retried), compares the new packs with the
   committed ones cell by cell (scripts/reproduce.py) and then puts them in
@@ -360,11 +362,49 @@ def groups() -> dict[str, list[Path]]:
     for i in range(BASE_SHARDS):
         g[f"base-{i + 1}"] = sorted(base[i::BASE_SHARDS])
     g["r"] = sorted(ORACLES.glob("*.R"))
+    shards = hosted_shards()
     for oracle, tiers in sized_oracles().items():
         for tier in tiers:
-            name = f"sized-{'r' if oracle in R_SIZED else oracle}-{tier}"
-            g.setdefault(name, [])
+            base = f"{'r' if oracle in R_SIZED else oracle}-{tier}"
+            n = shards.get(base, 1)
+            for name in ([f"sized-{base}"] if n == 1 else [f"sized-{base}-{k}of{n}" for k in range(1, n + 1)]):
+                g.setdefault(name, [])
     return dict(sorted(g.items()))
+
+
+SIZED_GROUP_RE = re.compile(r"^sized-(.+)-(mid|large)(?:-(\d+)of(\d+))?$")
+
+
+def sized_group(group: str) -> tuple[str, str, tuple[int, int] | None]:
+    """(oracle, tier, (K, N) or None) of a sized group name: sized-ORACLE-TIER or, for a group
+    split in hosted jobs, sized-ORACLE-TIER-KofN."""
+    m = SIZED_GROUP_RE.match(group)
+    if not m:
+        raise ValueError(f"not a sized group: {group!r}")
+    shard = (int(m.group(3)), int(m.group(4))) if m.group(3) else None
+    if shard and not 1 <= shard[0] <= shard[1]:
+        raise ValueError(f"shard {shard[0]} of {shard[1]}: {group!r}")
+    return m.group(1), m.group(2), shard
+
+
+def hosted_shards() -> dict[str, int]:
+    """{ORACLE-TIER: N} of `hosted_shards` in harness/sizes/limits.yaml (read without PyYAML,
+    like sized_oracles): the sized groups that run as N hosted jobs, one share of the tier's
+    fixtures each."""
+    f = HARNESS / "sizes" / "limits.yaml"
+    if not f.exists():
+        return {}
+    out, inside = {}, False
+    for line in f.read_text().splitlines():
+        if re.match(r"^hosted_shards:\s*$", line):
+            inside = True
+            continue
+        if inside and re.match(r"^\S", line):
+            break
+        m = re.match(r"^  ([A-Za-z0-9_.-]+-(?:mid|large)):\s*(\d+)\s*(?:#.*)?$", line)
+        if inside and m:
+            out[m.group(1)] = int(m.group(2))
+    return out
 
 
 def sized_oracles() -> dict[str, list[str]]:
@@ -409,7 +449,7 @@ def needs(group: str) -> str:
     if group.startswith("env-"):
         return "env " + group[4:]
     if group.startswith("sized-"):
-        oracle = group[len("sized-"):].rsplit("-", 1)[0]
+        oracle = sized_group(group)[0]
         envs = set()
         for s in ORACLES.glob("*_oracle.py"):
             if not s.name.endswith("_definition_oracle.py") and script_oracle(s) == oracle:
@@ -468,8 +508,7 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
     harness/golden-sized/."""
     import os
     import shutil
-    rest = group[len("sized-"):]
-    oracle, tier = rest.rsplit("-", 1)
+    oracle, tier, shard = sized_group(group)
     oracles = list(R_SIZED) if oracle == "r" else [oracle]
     out_root = HARNESS / "golden-sized-new"
     out = out_root / "golden-sized"
@@ -485,6 +524,8 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
            "--max-minutes", os.environ.get("SIZED_MAX_MINUTES", "300"), "--known", "golden-sized"]
     for o in oracles:
         cmd += ["--oracle", o]
+    if shard:
+        cmd += ["--shard", f"{shard[0]}/{shard[1]}"]
     print("$ " + " ".join(cmd), flush=True)
     status = subprocess.run(cmd, cwd=HARNESS, env=env).returncode
     if status:
