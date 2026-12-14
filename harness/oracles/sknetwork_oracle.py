@@ -129,7 +129,10 @@ def compute(variant: str, spec: dict, fx):
 
 
 def version() -> str:
-    return f"scikit-network {sknetwork.__version__}"
+    # the installed distribution's version: scikit-network 0.33.5 still reports __version__ 0.33.0,
+    # so the module attribute named a version no lock installs (scripts/version_lock.py)
+    from importlib.metadata import version as dist_version
+    return f"scikit-network {dist_version('scikit-network')}"
 
 
 cell = cell_of(compute)

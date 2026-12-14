@@ -1,1 +1,3 @@
 fixture	variant	error
+real_small_bea_use71	betweenness_weighted	The graph may not contain an edge with negative weight.
+real_small_senate_month	betweenness_weighted	The graph may not contain an edge with negative weight.

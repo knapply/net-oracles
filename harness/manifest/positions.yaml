@@ -55,8 +55,19 @@ constraint_weighted:
   oracles:
     definition:
       call: "Burt's formula in exact arithmetic with weights as tie strengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
+        strength p_ij = z_ij / sum_q z_iq has a zero denominator for the 4 of the 130 nodes
+        whose ties sum to exactly zero (33 more have a negative total, so p is not a
+        proportion), and their p enters every neighbour's constraint: the measure is not
+        defined on this network (the definition oracle writes no value).
     networkx:
       call: "nx.constraint(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for the definition: with ties summing to zero or less Burt's proportions are not
+        defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
@@ -65,6 +76,10 @@ constraint_weighted:
         2).
     igraph:
       call: "igraph::constraint(g, weights = E(g)$weight)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for the definition: with ties summing to zero or less Burt's proportions are not
+        defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
@@ -72,6 +87,10 @@ constraint_weighted:
         igraph reports 0.
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for the definition: with ties summing to zero or less Burt's proportions are not
+        defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's

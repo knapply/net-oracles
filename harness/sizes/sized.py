@@ -482,15 +482,11 @@ def lookup(oracle: str, fixture: str, variant: str):
 
 
 def read_csv(path: Path):
-    """The values of a golden CSV file (common.read_values for any path,
-    without the module's global directory, so that threads can read their own
-    scratch directories): numbers, tuples for lines with several values, None
-    if the file does not exist. Read by runner/cells.py, the one parser. A pack
-    stores every non-number as null (_enc), so NA and NaN are not told apart in
-    the sized tier until its packs carry the tokens."""
-    if not path.exists():
-        return None
-    return cells.parse_text(path.read_text())
+    """The values of a golden CSV file at any path (threads read their own scratch directories):
+    numbers, tuples for lines with several values, None if the file does not exist. The harness's one
+    reader, common.read_golden."""
+    import common
+    return common.read_golden(path)
 
 
 def versions(oracles) -> dict[str, str]:

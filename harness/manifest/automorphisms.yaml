@@ -35,12 +35,35 @@ automorphism_order:
   oracles:
     definition:
       call: "|Aut| as the product of the orbit sizes along the nodes: each existence of an automorphism decided by backtracking (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring)): generators; PermutationGroup(generators).order() (sympy, exact)"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs"
     networkx:
       call: "|Aut| as the product of orbit sizes along the nodes, each existence decided by nx.vf2pp_is_isomorphic on copies with fixed nodes labelled"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_orbits:
   params: {fn: automorphism, measure: group, output: orbits, colors: none, edges: simple}
@@ -52,10 +75,28 @@ automorphism_orbits:
       call: "orbits: the nodes c with an automorphism v -> c, by backtracking (automorphisms_definition_oracle.py)"
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only"
     networkx:
       call: "orbits from nx.vf2pp_is_isomorphic (fixed v in one copy, c in the other)"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_count:
   params: {fn: automorphism, measure: count, output: order, colors: none, edges: simple}
@@ -66,10 +107,28 @@ automorphism_count:
       call: "as automorphism_order: |Aut| from the definition (automorphisms_definition_oracle.py)"
     nauty:
       call: "as automorphism_order: sympy order of the pynauty generators"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "as automorphism_order: igraph::count_automorphisms(g, colors)$group_size"
     networkx:
       call: "as automorphism_order: orbit sizes from nx.vf2pp_is_isomorphic"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_order_colored:
   params: {fn: automorphism, measure: group, output: order, colors: parity, edges: simple}
@@ -78,12 +137,31 @@ automorphism_order_colored:
   oracles:
     definition:
       call: "|Aut| as the product of the orbit sizes along the nodes with node colours v % 2: each existence of an automorphism decided by backtracking (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring)): generators; PermutationGroup(generators).order() (sympy, exact), vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, vertex colours v % 2"
     networkx:
       call: "|Aut| as the product of orbit sizes along the nodes, each existence decided by nx.vf2pp_is_isomorphic on copies with fixed nodes labelled with node colours v % 2"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_orbits_colored:
   params: {fn: automorphism, measure: group, output: orbits, colors: parity, edges: simple}
@@ -93,12 +171,31 @@ automorphism_orbits_colored:
   oracles:
     definition:
       call: "orbits: the nodes c with an automorphism v -> c, by backtracking with node colours v % 2 (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, vertex colours v % 2"
     networkx:
       call: "orbits from nx.vf2pp_is_isomorphic (fixed v in one copy, c in the other) with node colours v % 2"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_count_colored:
   params: {fn: automorphism, measure: count, output: order, colors: parity, edges: simple}
@@ -107,12 +204,31 @@ automorphism_count_colored:
   oracles:
     definition:
       call: "as automorphism_order_colored: |Aut| from the definition (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "as automorphism_order_colored: sympy order of the pynauty generators, vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "as automorphism_order_colored: igraph::count_automorphisms(g, colors)$group_size, vertex colours v % 2"
     networkx:
       call: "as automorphism_order_colored: orbit sizes from nx.vf2pp_is_isomorphic"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_order_multi:
   params: {fn: automorphism, measure: group, output: order, colors: none, edges: multiplicity}
@@ -121,6 +237,11 @@ automorphism_order_multi:
   oracles:
     definition:
       call: "|Aut| as the product of the orbit sizes along the nodes counting parallel edges (edges: multiplicity): each existence of an automorphism decided by backtracking (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring)): generators; PermutationGroup(generators).order() (sympy, exact), each pair subdivided by a node coloured by its multiplicity"
       undefined_when: [directed]
@@ -129,6 +250,13 @@ automorphism_order_multi:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "|Aut| as the product of orbit sizes along the nodes, each existence decided by nx.vf2pp_is_isomorphic on copies with fixed nodes labelled counting parallel edges (edges: multiplicity)"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_orbits_multi:
   params: {fn: automorphism, measure: group, output: orbits, colors: none, edges: multiplicity}
@@ -138,6 +266,11 @@ automorphism_orbits_multi:
   oracles:
     definition:
       call: "orbits: the nodes c with an automorphism v -> c, by backtracking counting parallel edges (edges: multiplicity) (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, each pair subdivided by a node coloured by its multiplicity"
       undefined_when: [directed]
@@ -146,6 +279,13 @@ automorphism_orbits_multi:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "orbits from nx.vf2pp_is_isomorphic (fixed v in one copy, c in the other) counting parallel edges (edges: multiplicity)"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_count_multi:
   params: {fn: automorphism, measure: count, output: order, colors: none, edges: multiplicity}
@@ -154,6 +294,11 @@ automorphism_count_multi:
   oracles:
     definition:
       call: "as automorphism_order_multi: |Aut| from the definition (automorphisms_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: "as automorphism_order_multi: sympy order of the pynauty generators, each pair subdivided by a node coloured by its multiplicity"
       undefined_when: [directed]
@@ -162,6 +307,13 @@ automorphism_count_multi:
       call: "as automorphism_order_multi: igraph::count_automorphisms(g, colors)$group_size, each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "as automorphism_order_multi: orbit sizes from nx.vf2pp_is_isomorphic"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 automorphism_generators:
   params: {fn: automorphism, measure: group, output: generators, colors: none, edges: simple}
@@ -172,10 +324,28 @@ automorphism_generators:
       call: "|Aut| from the definition: the candidate's generators are accepted when each is an automorphism, their orbits are the candidate's orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
     nauty:
       call: "as automorphism_order: PermutationGroup(generators).order() on the pynauty generators"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "as automorphism_order: igraph::count_automorphisms(g)$group_size"
     networkx:
       call: "as automorphism_order: orbit sizes from nx.vf2pp_is_isomorphic"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_senate_month]
+      undefined_reason: >-
+        activsg200, go_slim, senate_month: no result within 240 s. The
+        orbit-stabilizer computation asks VF2++ one isomorphism question per pair of nodes
+        of the same degree, with the nodes fixed one at a time, and a network with many
+        interchangeable nodes (isolated nodes, sibling leaves, twin voters) makes every
+        question that has no answer an exhaustive search.
 
 canonical_relabelings:
   params: {fn: canonical, check: relabelings, colors: none, edges: simple}
@@ -186,6 +356,17 @@ canonical_relabelings:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected (automorphisms_definition_oracle.py)"
     nauty:
       call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours)"
     networkx:
@@ -200,10 +381,26 @@ canonical_pairs:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking (automorphisms_definition_oracle.py)"
     nauty:
       call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)]"
+      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
+        children (61 nodes, 53 edges), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)]"
     networkx:
       call: "[nx.vf2pp_is_isomorphic(fixture, rev(fixture)), nx.vf2pp_is_isomorphic(fixture, perturbed(fixture))]"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its
+        cost grows exponentially or with a high power of the size), and it did not finish
+        within 90 s in a measured run on these networks, so it is not computed here.
 
 canonical_relabelings_colored:
   params: {fn: canonical, check: relabelings, colors: parity, edges: simple}
@@ -214,6 +411,13 @@ canonical_relabelings_colored:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected with node colours v % 2 (automorphisms_definition_oracle.py)"
     nauty:
       call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order, vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours), vertex colours v % 2"
     networkx:
@@ -228,10 +432,22 @@ canonical_pairs_colored:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking with node colours v % 2 (automorphisms_definition_oracle.py)"
     nauty:
       call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)], vertex colours v % 2"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
+        automorphism group is the product of the factorials of the numbers of
+        interchangeable leaves, far too large to enumerate. pynauty's search with the exact
+        group order (sympy) or the canonical labelling did not finish within 30 s in a
+        measured run, so it is not computed here.
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], vertex colours v % 2"
     networkx:
       call: "[nx.vf2pp_is_isomorphic(fixture, rev(fixture)), nx.vf2pp_is_isomorphic(fixture, perturbed(fixture))] with node colours v % 2"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its
+        cost grows exponentially or with a high power of the size), and it did not finish
+        within 90 s in a measured run on these networks, so it is not computed here.
 
 canonical_relabelings_multi:
   params: {fn: canonical, check: relabelings, colors: none, edges: multiplicity}
@@ -264,3 +480,8 @@ canonical_pairs_multi:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], each pair subdivided by a node coloured by its multiplicity"
     networkx:
       call: "[nx.vf2pp_is_isomorphic(fixture, rev(fixture)), nx.vf2pp_is_isomorphic(fixture, perturbed(fixture))] counting parallel edges (edges: multiplicity)"
+      undefined_on: [real_small_activsg200, real_small_go_slim]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges): the measure is an exhaustive search (its cost grows
+        exponentially or with a high power of the size), and it did not finish within 90 s
+        in a measured run on these networks, so it is not computed here.

@@ -12,6 +12,17 @@
 #
 # The definition oracle enumerates simple cycles by brute force on fixtures
 # of at most 15 nodes.
+#
+# The cyc_*_digest entries hold a cycle collection in nine exact numbers
+# where its full list is too large for the small tier: the number of cycles,
+# then the sha256 of the collection's `sets` text as eight 32-bit words, most
+# significant first. The `sets` text has each cycle's nodes sorted
+# increasing, the cycles sorted lexicographically (repeats kept), one cycle
+# per line as decimal integers separated by one space, each line ending in a
+# newline (harness/common.py sets_digest). Equal digests mean the `sets`
+# comparison of the full lists would find them equal; the digest is compared
+# by value with zero tolerance. scripts/tests/test_compact_goldens.py holds
+# that each digest golden is the digest of its full list wherever both exist.
 
 cyc_basis:
   params: {fn: cycle_basis, order: input}
@@ -50,8 +61,18 @@ cyc_min_basis_weights:
   oracles:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking (every edge of the multigraph counted)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
+        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
+        not finish within 90 s in a measured run on either side, so it is not computed here.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
+        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
+        not finish within 90 s in a measured run on either side, so it is not computed here.
       differs_when: [multi_edges]
       reason: as for cyc_basis
 
@@ -64,8 +85,20 @@ cyc_min_basis_weights_weighted:
   oracles:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
       differs_when: [multi_edges]
       reason: >-
         Two parallel edges form a cycle of their total weight for the candidate
@@ -81,6 +114,11 @@ cyc_min_basis_check:
       call: "[m - n + c, 1]; the runner checks every list is a cycle and the set is independent modulo 2"
     networkx:
       call: "the count and the cycle/independence tests of nx.minimum_cycle_basis(G)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
+        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
+        not finish within 90 s in a measured run on either side, so it is not computed here.
       differs_when: [multi_edges]
       reason: as for cyc_basis
 
@@ -88,8 +126,10 @@ cyc_simple:
   params:
     fn: simple_cycles
     skip: &many [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
-                 karate, les_miserables, multi_loops_und, real_weights_dir, real_weights_und,
-                 southern_women, uniform_weights, weighted_dir, weighted_und]
+                 karate, les_miserables, multi_loops_und, real_small_activsg200,
+                 real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                 real_small_senate_month, real_small_state_migration, real_weights_dir,
+                 real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
   applies_to: any
   compare: sets
   tolerance: {rel: 0, abs: 0}
@@ -98,8 +138,12 @@ cyc_simple:
       call: "every cycle by depth-first search from its lowest node (n <= 15)"
       undefined_on: &big [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                           gnp_und_sparse, karate, les_miserables, multi_loops_dir,
-                          multi_loops_und, real_weights_dir, real_weights_und, southern_women,
-                          twomode_random, uniform_weights, weighted_dir, weighted_und]
+                          multi_loops_und, real_small_activsg200, real_small_bea_use71,
+                          real_small_borders_africa, real_small_borders_europe,
+                          real_small_glottolog_chibchan, real_small_go_slim,
+                          real_small_osm_village, real_small_senate_month,
+                          real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
+                          uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the brute-force enumeration is limited to fixtures of at most 15
         nodes
@@ -108,10 +152,12 @@ cyc_simple:
       undefined_on: *many
       undefined_reason: >-
         these fixtures have more than 200 000 simple cycles, which neither
-        side enumerates here; cyc_simple_bound4 covers them
+        side enumerates here; cyc_simple_bound4 covers them (on activsg200, bea_use71,
+        borders_africa, borders_europe and state_migration the enumeration used up
+        3 GB of memory before it finished, on senate_month it ran past 90 s)
     pyigraph:
       call: "g.simple_cycles(output = 'vpath') on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: *many
       undefined_reason: as for NetworkX, these fixtures have more than 200 000 simple cycles
 
 cyc_simple_bound4:
@@ -122,10 +168,31 @@ cyc_simple_bound4:
   oracles:
     definition:
       call: "every cycle of at most 4 nodes by depth-first search bounded at 4 nodes (every fixture)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: the size skip of the networkx oracle (the same collection, as large)
     networkx:
       call: "nx.simple_cycles(M, length_bound = 4)"
+      undefined_on: &bound4size [real_small_bea_use71, real_small_senate_month,
+                                 real_small_state_migration]
+      undefined_reason: >-
+        Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large
+        to ship in a small tier: 23.6 MB on bea_use71, 25.3 MB on senate_month and 18.6 MB on
+        state_migration (measured). cyc_simple_bound4_digest holds the same collection exactly on
+        every fixture, these included: its count and the sha256 of its canonical `sets` text.
     pyigraph:
       call: "g.simple_cycles(output = 'vpath', max = 4) on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
+      undefined_on: *bound4size
+      undefined_reason: the size skip of the networkx oracle (the same collection, as large)
+
+cyc_simple_bound4_digest:
+  params: {fn: simple_cycles, length_bound: 4, form: sets_digest}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the sets digest of cyc_simple_bound4's cycles: every cycle of at most 4 nodes by depth-first search bounded at 4 nodes (every fixture)"
+    networkx:
+      call: "the sets digest of nx.simple_cycles(M, length_bound = 4)"
 
 cyc_chordless:
   params: {fn: chordless_cycles}
@@ -134,11 +201,27 @@ cyc_chordless:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the simple cycles whose nodes induce exactly as many edges as the cycle has (n <= 15)"
-      undefined_on: *big
-      undefined_reason: as for cyc_simple
+      call: "the simple cycles whose nodes induce exactly as many edges as the cycle has, by a depth-first search that extends only induced paths (every fixture)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: the size skip of the networkx oracle (the same collection, as large)
     networkx:
       call: "nx.chordless_cycles(M)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large
+        to ship in a small tier: 186 307 lines (33 MB) on activsg200 and 1 831 655 lines (25 MB) on
+        senate_month (measured). cyc_chordless_digest holds the same collection exactly on every
+        fixture, these included: its count and the sha256 of its canonical `sets` text.
+
+cyc_chordless_digest:
+  params: {fn: chordless_cycles, form: sets_digest}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the sets digest of cyc_chordless's cycles: the simple cycles whose nodes induce exactly as many edges as the cycle has, by a depth-first search that extends only induced paths (every fixture)"
+    networkx:
+      call: "the sets digest of nx.chordless_cycles(M)"
 
 cyc_chordless_bound5:
   params: {fn: chordless_cycles, length_bound: 5}
@@ -147,9 +230,27 @@ cyc_chordless_bound5:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "chordless cycles of at most 5 nodes (a depth-first search bounded at 5 nodes, every fixture)"
+      call: "chordless cycles of at most 5 nodes: the cycles whose nodes induce exactly as many edges as the cycle has, by a depth-first search bounded at 5 nodes that extends only induced paths (every fixture)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: the size skip of the networkx oracle (the same collection, as large)
     networkx:
       call: "nx.chordless_cycles(M, length_bound = 5)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large
+        to ship in a small tier: 1 831 655 lines (25 MB) on senate_month (measured).
+        cyc_chordless_bound5_digest holds the same collection exactly on every fixture, these
+        included: its count and the sha256 of its canonical `sets` text.
+
+cyc_chordless_bound5_digest:
+  params: {fn: chordless_cycles, length_bound: 5, form: sets_digest}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the sets digest of cyc_chordless_bound5's cycles: chordless cycles of at most 5 nodes, by a depth-first search bounded at 5 nodes that extends only induced paths (every fixture)"
+    networkx:
+      call: "the sets digest of nx.chordless_cycles(M, length_bound = 5)"
 
 cyc_girth:
   params: {fn: girth}

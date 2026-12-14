@@ -42,8 +42,17 @@ bb_disparity:
   oracles:
     definition:
       call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The backbone filters test a weight as a share of its node's strength (Serrano et al.;
+        Foti et al.), which is a proportion only for non-negative weights: backbone gives
+        bea_use71's arc of -156 a disparity p-value of 1.012, and a node of negative or zero
+        strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     networkit:
       call: "1 - nk.sparsification.MultiscaleScore(G, weights).scores(), per input edge"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no share of a node's strength.
       differs_when: [multi_edges, loops]
       reason: >-
         NetworKit's graph keeps loops in a node's degree and strength and
@@ -51,6 +60,9 @@ bb_disparity:
         scores each parallel edge on its own.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values at each edge's node pair"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no share of a node's strength.
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
@@ -64,8 +76,17 @@ bb_disparity_kept:
   oracles:
     definition:
       call: "1 where the disparity p-value is below 0.2"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The backbone filters test a weight as a share of its node's strength (Serrano et al.;
+        Foti et al.), which is a proportion only for non-negative weights: backbone gives
+        bea_use71's arc of -156 a disparity p-value of 1.012, and a node of negative or zero
+        strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', alpha = 0.2): 1 where the backbone keeps the pair"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no share of a node's strength.
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
@@ -79,12 +100,24 @@ bb_disparity_directed:
   oracles:
     definition:
       call: "min of the source's out-edge and the target's in-edge disparity p-values"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The backbone filters test a weight as a share of its node's strength (Serrano et al.;
+        Foti et al.), which is a proportion only for non-negative weights: backbone gives
+        bea_use71's arc of -156 a disparity p-value of 1.012, and a node of negative or zero
+        strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values, directed"
+      differs_on: [real_small_state_migration]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no share of a node's strength.
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry.
+        are summed into one entry. In that matrix a weight of 0 is no arc: the 254
+        arcs of weight 0 on state_migration leave its degrees and get no p-value. The measure's
+        formula on the arcs of non-zero weight reproduces backbone to 1e-16 there.
 
 bb_lans:
   params: {fn: weighted_backbone, model: lans}
@@ -94,8 +127,17 @@ bb_lans:
   oracles:
     definition:
       call: "min over the ends of the share of the node's edges heavier than w"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The backbone filters test a weight as a share of its node's strength (Serrano et al.;
+        Foti et al.), which is a proportion only for non-negative weights: backbone gives
+        bea_use71's arc of -156 a disparity p-value of 1.012, and a node of negative or zero
+        strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no share of a node's strength.
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
@@ -109,8 +151,22 @@ bb_lans_directed:
   oracles:
     definition:
       call: "min of the shares at the source's out-edges and the target's in-edges"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The backbone filters test a weight as a share of its node's strength (Serrano et al.;
+        Foti et al.), which is a proportion only for non-negative weights: backbone gives
+        bea_use71's arc of -156 a disparity p-value of 1.012, and a node of negative or zero
+        strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "the smaller of backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values on W and on t(W) (transposed back), directed"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        backbone reads the weighted adjacency matrix, in which a weight of 0 is no arc: the 254
+        arcs of weight 0 on state_migration leave its degrees and get no p-value. The measure's
+        formula on the arcs of non-zero weight reproduces backbone to 1e-16 there.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no share of a node's strength.
       note: >-
         backbone's directed LANS tests an arc only among its source's
         out-arcs (its p-values on W equal the source-side share on every
@@ -146,12 +202,21 @@ bb_mlf_directed:
   oracles:
     definition:
       call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), exact; nothing for fractional weights"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (3,881 arcs) and state_migration (2,704 arcs): the definition recomputes
+        the exact probabilities of the multiscale-backbone null model arc by arc in exact
+        arithmetic; it did not finish within 900 s in a measured run, so it is not computed
+        here.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
+      undefined_on: [real_small_bea_use71]
       undefined_when: [fractional_weights]
       undefined_reason: >-
         the marginal likelihood filter is a binomial model of whole-number
         weights; the candidate refuses other weights.
+        bea_use71 has an arc of weight -156, which is no count of a binomial (backbone writes
+        no value).
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges

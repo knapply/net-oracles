@@ -222,6 +222,7 @@ class Child:
             threading.Thread(target=self._reader, daemon=True).start()
         self.buf = bytearray()
         self.peak_kb = 0
+        self.cell_peak_kb = 0       # highest sampled resident memory since the caller last reset it
         self.cpu_ticks = 0
         self.dead = False
 
@@ -259,6 +260,7 @@ class Child:
             self.cpu_ticks = max(self.cpu_ticks, ticks)
         hwm = self.job.peak_kb() if self.job is not None else hwm_kb(self.pid)
         self.peak_kb = max(self.peak_kb, rss, hwm)
+        self.cell_peak_kb = max(self.cell_peak_kb, rss)
         self.track(self.cpu_ticks / CLK)
         return ticks, rss
 

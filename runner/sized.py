@@ -110,12 +110,20 @@ def admission(limits, oracle, spec, ospec, n, m, tier):
     if size > cfg["budget"][cls]:
         return f"{cls} size {size} over {oracle}'s budget {cfg['budget'][cls]}"
     sl = (ospec or {}).get("size_limit")
-    if sl:
-        inf = float("inf")
-        if (n > sl.get("nodes", inf) or m > sl.get("edges", inf) or n * m > sl.get("nm", inf)
-                or n + m > sl.get("n_plus_m", inf)):
-            return f"over the entry's size_limit {sl}"
+    if over_size_limit(sl, n, m):
+        return f"over the entry's size_limit {sl}"
     return None
+
+
+def over_size_limit(sl, n, m):
+    """Whether n nodes and m edge rows are over an oracle's `size_limit` (nodes, edges, nm = n * m,
+    n_plus_m = n + m); harness/common.py over_size_limit, which the scripts apply on the real small
+    networks too."""
+    if not sl:
+        return False
+    inf = float("inf")
+    return (n > sl.get("nodes", inf) or m > sl.get("edges", inf) or n * m > sl.get("nm", inf)
+            or n + m > sl.get("n_plus_m", inf))
 
 
 def admitted(limits, oracle, spec, ospec, n, m, tier):

@@ -29,8 +29,19 @@ pagerank:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und]
-      reason: "Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops it matches."
+      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim,
+                   real_small_state_migration]
+      reason: >-
+        Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these
+        fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops
+        it matches. The two real networks with self-loops (64 on bea_use71, 52 on state_migration)
+        show the same defect: scores sum to 0.926 and 0.984. On go_slim (no loops) Gephi loses mass
+        at its two parallel arcs instead (F105; sum 0.986).
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this
+        network of 130 nodes and 2 791 edges (measured, recorded in golden/gephi/ERRORS.tsv); a cost
+        skip, not a refusal of the input.
     definition:
       call: "solution of x = d P^T x + (d s + 1 - d) p by dense linear algebra (spectral_definition_oracle.py)"
     igraph:
@@ -64,14 +75,18 @@ pagerank:
         variant).
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate, weighted_dir]
+      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
+                   weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by
-        each node's own out-degree status, b_i = (1 - d [i has out-links]) y_i
-        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
-        dangling nodes over y, so on fixtures with dangling nodes (sinks or
-        isolates) its scores are not the stationary distribution of the Google
-        matrix the candidate and NetworkX use. Elsewhere the two agree.
+        scikit-network's random-surfer operator weights the restart vector by each node's own
+        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
+        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
+        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
+        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
+        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
+        equals scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -120,14 +135,18 @@ pagerank_networkx:
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate, weighted_dir]
+      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
+                   weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by
-        each node's own out-degree status, b_i = (1 - d [i has out-links]) y_i
-        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
-        dangling nodes over y, so on fixtures with dangling nodes (sinks or
-        isolates) its scores are not the stationary distribution of the Google
-        matrix the candidate and NetworkX use. Elsewhere the two agree.
+        scikit-network's random-surfer operator weights the restart vector by each node's own
+        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
+        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
+        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
+        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
+        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
+        equals scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -152,6 +171,17 @@ pagerank_weighted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(true)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
+      differs_on: [real_small_state_migration]
+      reason: >-
+        With edge weights Gephi leaves self-loops out of the walk (the definition keeps a loop
+        as a step back to the node): PageRank on the weights without the 52 loops of
+        state_migration reproduces Gephi to 1e-16. Unlike the unweighted PageRank (F017), no
+        rank is lost.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no transition probability. Measured on
+        senate_month (votes against -1): scikit-network gives negative scores (down to -0.014),
+        JGraphT -1000 (its non-finite marker) on some nodes, Gephi NaN.
     definition:
       call: "as pagerank, transition probabilities proportional to weights"
       undefined_when: [negative_weights]
@@ -174,11 +204,14 @@ pagerank_weighted:
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
         off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(G, weight = 'weight', tol = 1e-14)"
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): the candidate declines (no value) where the oracle
+        computes numbers from them. senate_month: negative weights. A random-walk transition
+        matrix needs non-negative weights; with negative ones the power iteration does not
+        converge (NetworkX: PowerIterationFailedConvergence).
+      undefined_when: [negative_weights]
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=w)"
       undefined_when: [negative_weights]
@@ -209,6 +242,11 @@ pagerank_weighted:
         the oracle computes numbers from them.
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(W)"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no transition probability. Measured on
+        senate_month (votes against -1): scikit-network gives negative scores (down to -0.014),
+        JGraphT -1000 (its non-finite marker) on some nodes, Gephi NaN.
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate, weighted_dir]
       reason: >-
         scikit-network's random-surfer operator weights the restart vector by
@@ -219,6 +257,10 @@ pagerank_weighted:
         matrix the candidate and NetworkX use. Elsewhere the two agree.
     graphblas:
       call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no transition probability (the graphblas
+        oracle writes no value on bea_use71 and senate_month).
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -229,6 +271,11 @@ pagerank_weighted:
         the candidate and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative weight is no transition probability. Measured on
+        senate_month (votes against -1): scikit-network gives negative scores (down to -0.014),
+        JGraphT -1000 (its non-finite marker) on some nodes, Gephi NaN.
 
 pagerank_personalized:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, loops: twice}
@@ -250,14 +297,18 @@ pagerank_personalized:
         twice as in this variant (see pagerank).
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate, weighted_dir]
+      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
+                   weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by
-        each node's own out-degree status, b_i = (1 - d [i has out-links]) y_i
-        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
-        dangling nodes over y, so on fixtures with dangling nodes (sinks or
-        isolates) its scores are not the stationary distribution of the Google
-        matrix the candidate and NetworkX use. Elsewhere the two agree.
+        scikit-network's random-surfer operator weights the restart vector by each node's own
+        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
+        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
+        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
+        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
+        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
+        equals scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -298,14 +349,18 @@ pagerank_personalized_networkx:
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate, weighted_dir]
+      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
+                   weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by
-        each node's own out-degree status, b_i = (1 - d [i has out-links]) y_i
-        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
-        dangling nodes over y, so on fixtures with dangling nodes (sinks or
-        isolates) its scores are not the stationary distribution of the Google
-        matrix the candidate and NetworkX use. Elsewhere the two agree.
+        scikit-network's random-surfer operator weights the restart vector by each node's own
+        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
+        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
+        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
+        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
+        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
+        equals scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -362,8 +417,20 @@ pagerank_undirected:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setDirected(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
-      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir, weighted_dir]
-      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge (PageRank on the union graph reproduces it to 1e-16); the candidate's undirected reading counts each arc. The symmetric reading reproduces Gephi (convention check) except on multi_loops_dir, which also has the loop defect of pagerank."
+      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+                   real_small_osm_village, real_small_state_migration, real_weights_dir,
+                   weighted_dir]
+      reason: >-
+        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge
+        (PageRank on the union graph reproduces it to 1e-16); the candidate's undirected reading
+        counts each arc. The symmetric reading reproduces Gephi (convention check) except on
+        multi_loops_dir, which also has the loop defect of pagerank. On bea_use71 and
+        state_migration the self-loops add the pagerank defect (sums 0.943 and 0.968); on
+        state_migration the loop-free undirected PageRank rescaled to Gephi's sum reproduces it
+        exactly. borders_africa, borders_europe and osm_village are directed with every border both
+        ways: PageRank on the union graph reproduces Gephi within 1.3e-14. On go_slim Gephi loses
+        mass at its two parallel arcs (F105; sum 0.949).
     definition:
       call: "as pagerank on the network with directions ignored"
     igraph:
@@ -386,15 +453,20 @@ katz:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, max_iter = 100000, tol = 1e-14)"
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, beta = 1, tol = 1e-14, backend = 'graphblas')"
-      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate]
+      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, single_node, two_triangles_isolate]
       differs_when: [multi_edges]
       reason: >-
-        graphblas-algorithms' katz_centrality drops the beta term for nodes
-        that have no in-links (they get no entry in the sparse result, read as
-        0), so those nodes, and nodes reached only from them, score 0 instead
-        of beta; Katz's definition gives every node at least beta. On every
-        fixture where all nodes have in-links it agrees with the definition
-        oracle. Parallel edges also collapse (Graph/DiGraph only).
+        graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links
+        (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only
+        from them, score 0 instead of beta; Katz's definition gives every node at least beta. On
+        every fixture where all nodes have in-links it agrees with the definition oracle. Parallel
+        edges also collapse (Graph/DiGraph only). Real networks: the iteration in which a node keeps
+        an entry only while one of its in-neighbours has one (beta added on that pattern alone)
+        reproduces the backend to 1e-15 on borders_africa and borders_europe (one and two nodes
+        without in-links) and on glottolog_chibchan, which has no directed cycle, so every entry
+        vanishes and the backend returns 0 for all 59 nodes.
 
 katz_weighted:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, weighted: true, loops: once, normalized: true}
@@ -418,6 +490,10 @@ katz_weighted:
         the oracle computes numbers from them.
     rustworkx:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        On bea_use71 and senate_month rustworkx refuses negative weights ('Negative weights not
+        supported').
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate]
@@ -436,11 +512,22 @@ katz_igraph:
       call: "igraph::alpha_centrality(simplify(g, remove.multiple = FALSE), alpha, exo = 1, weights = NA)"
     centiserve:
       call: "centiserve::katzcent(g without loops, alpha = 0.5 / lambda_max)"
-      undefined_on: [cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, path10, real_weights_dir, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, path10, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_weights_dir, single_node, two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        centiserve::katz needs a decay below the reciprocal of the largest
-        eigenvalue; it rejects the call's alpha on these inputs (valid range
-        0.0 to 0.2) or fails on a complex comparison.
+        centiserve::katzcent refuses two kinds of input, and both are its own checks, not the
+        script's (the script's alpha is 0.5 / max |eigenvalue|, taken with Mod, and is real).
+        (1) It accepts only alpha in 0.0 to 0.2 ("Valid alpha is between 0.0-0.2"): on graphs
+        without a cycle the largest eigenvalue is 0 and the call's alpha is the bare fraction 0.5
+        (empty, pair, path10, single_node, two_triangles_isolate, glottolog_chibchan, go_slim), and
+        on cycle7_dir 0.5 / 1. (2) On a directed graph whose loop-free adjacency matrix has non-real
+        eigenvalues it stops with "invalid comparison with complex values" (R's error for ordering
+        complex numbers). Measured with numpy on the loop-free adjacency matrix (run 48761203031):
+        largest |imaginary part| 3.02 on gnp_dir_dense, 1.52 gnp_dir_sparse, 2.17 multi_loops_dir,
+        1.82 bea_use71, 0.169 borders_africa, 0.0302 borders_europe, 1.07 osm_village, 2.11
+        real_weights_dir, 1.87 weighted_dir; every directed fixture with a real spectrum
+        (complete5_dir, state_migration) gets a value. The other oracles cover these fixtures.
 
 katz_exogenous:
   params: {fn: katz, alpha_fraction: 0.9, mode: in, beta: mod3plus1, loops: ignore, normalized: false}
@@ -654,7 +741,7 @@ hits_authorities:
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::authority_score(g, weights = NA)$vector"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
         eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
@@ -664,6 +751,14 @@ hits_authorities:
         rounding). The leading singular vectors then span a space of dimension 2 or more, and
         the vector ARPACK returns depends on its starting vector and on the library version, so
         the reference value is not unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
+        vectors span a space of dimension three and the vector ARPACK returns depends on its starting
+        vector; two hosted runs returned vectors that differ by up to 0.018 in one entry.
+        real_small_senate_month: the network is bipartite, so the leading eigenvalue of A^T A is
+        repeated (measured, numpy eigvalsh: 2771.157469343118 and 2771.157469343117, gap 1.4e-12,
+        rounding); the vector ARPACK returns depends on its starting vector, and two hosted runs
+        returned vectors that differ by up to 0.37 in one entry.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -675,7 +770,7 @@ hits_authorities:
         hits() does.
     pyigraph:
       call: "python-igraph: random.seed(1); gu.authority_score(scale=True)"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
         eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
@@ -685,6 +780,11 @@ hits_authorities:
         rounding). The leading singular vectors then span a space of dimension 2 or more, and
         the vector ARPACK returns depends on its starting vector and on the library version, so
         the reference value is not unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh of A^T A with the adjacency matrix the oracle reads, 4.000000000000
+        three times, the next is 3), so the leading singular vectors span a space of dimension three and
+        the vector the solver returns depends on its starting vector; two hosted runs returned vectors
+        that differ by up to 1.0 in one entry.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -716,7 +816,7 @@ hits_hubs:
         Kleinberg's iteration from h = 1, as NetworkX's hits() does.
     igraph:
       call: "igraph::hub_score(g, weights = NA)$vector"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
         eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
@@ -726,6 +826,14 @@ hits_hubs:
         rounding). The leading singular vectors then span a space of dimension 2 or more, and
         the vector ARPACK returns depends on its starting vector and on the library version, so
         the reference value is not unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
+        vectors span a space of dimension three and the vector ARPACK returns depends on its starting
+        vector; two hosted runs returned vectors that differ by up to 0.21 in one entry.
+        real_small_senate_month: the network is bipartite, so the leading eigenvalue of A^T A is
+        repeated (measured, numpy eigvalsh: 2771.157469343118 and 2771.157469343117, gap 1.4e-12,
+        rounding); the vector ARPACK returns depends on its starting vector, and two hosted runs
+        returned vectors that differ by up to 1.0 in one entry.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -737,7 +845,7 @@ hits_hubs:
         hits() does.
     pyigraph:
       call: "python-igraph: random.seed(1); gu.hub_score(scale=True)"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan]
       undefined_reason: >-
         The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
         eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
@@ -747,6 +855,11 @@ hits_hubs:
         rounding). The leading singular vectors then span a space of dimension 2 or more, and
         the vector ARPACK returns depends on its starting vector and on the library version, so
         the reference value is not unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh of A^T A with the adjacency matrix the oracle reads, 4.000000000000
+        three times, the next is 3), so the leading singular vectors span a space of dimension three and
+        the vector the solver returns depends on its starting vector; two hosted runs returned vectors
+        that differ by up to 0.5 in one entry.
       differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
       reason: >-
         Without ties the scores are undefined (the candidate NaN, igraph fills in
@@ -798,7 +911,7 @@ hits_authorities_networkx:
       undefined_when: [edgeless]
     sknetwork:
       call: "sknetwork.ranking.HITS().fit(A).scores_col_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month, real_small_go_slim]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
         input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
@@ -810,8 +923,23 @@ hits_authorities_networkx:
         span a space of dimension 2 or more, and the vector the sparse SVD solver returns
         depends on its starting vector and on the library version, so the reference value is not
         unique.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh of A^T A with the adjacency matrix the oracle reads, 4.000000000000
+        three times, the next is 3), so the leading singular vectors span a space of dimension three and
+        the vector the solver returns depends on its starting vector; two hosted runs returned vectors
+        that differ by up to 0.42 in one entry.
+        real_small_senate_month: the network is bipartite, so its singular values come in pairs and the
+        leading eigenvalue of A^T A is repeated (measured, numpy eigvalsh: 2771.157469343118 and
+        2771.157469343117, gap 1.4e-12, rounding); the vector the sparse solver returns depends on its
+        starting vector, and two hosted runs returned vectors that differ by up to 0.032 in one entry.
+        real_small_go_slim: the leading eigenvalue of A^T A is not repeated (measured, numpy eigvalsh:
+        15.090745934905, then 10), so the exact leading eigenvector is unique and has 3 nonzero entries;
+        the rerun of this entry agrees with it to 2e-16, but the committed value of the earlier hosted
+        run had 12 nonzero entries and differed by up to 0.91 in one entry, so the solver's result is
+        not reproducible and the committed value was not the eigenvector.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
+      tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -861,7 +989,7 @@ hits_hubs_networkx:
       undefined_when: [edgeless]
     sknetwork:
       call: "sknetwork.ranking.HITS().fit(A).scores_row_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_senate_month, real_small_go_slim, real_small_glottolog_chibchan]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
         input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
@@ -873,8 +1001,22 @@ hits_hubs_networkx:
         span a space of dimension 2 or more, and the vector the sparse SVD solver returns
         depends on its starting vector and on the library version, so the reference value is not
         unique.
+        real_small_senate_month: the network is bipartite, so its singular values come in pairs and the
+        leading eigenvalue of A^T A is repeated (measured, numpy eigvalsh: 2771.157469343118 and
+        2771.157469343117, gap 1.4e-12, rounding); the vector the sparse solver returns depends on its
+        starting vector, and two hosted runs returned vectors that differ by up to 0.011 in one entry.
+        real_small_go_slim: the leading eigenvalue of A^T A is not repeated (measured, numpy eigvalsh:
+        15.090745934905, then 10), so the exact leading eigenvector is unique and has 18 nonzero
+        entries; the rerun of this entry agrees with it to 2e-16, but the committed value of the earlier
+        hosted run had 24 nonzero entries and differed by up to 0.47 in one entry, so the solver's
+        result is not reproducible and the committed value was not the eigenvector.
+        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
+        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
+        vectors span a space of dimension three and the vector the solver returns depends on its
+        starting vector; two hosted runs returned vectors that differ by up to 0.094 in one entry.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
+      tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -936,16 +1078,27 @@ assortativity_degree:
       - multi_loops_dir
       - multi_loops_und
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
+      - real_small_osm_village
+      - real_small_state_migration
       - real_weights_dir
       - single_node
       - two_triangles_isolate
       - weighted_dir
-      reason: BCT returns NaN where the degree variance is zero (regular networks, a single node);
-        the candidate returns no value there, so both are undefined. On directed networks BCT's assortativity_bin(A,
-        1) is close to but not equal to the Pearson correlation of out-degree at the source and
-        in-degree at the target over the arcs (differences of 0.1% to 14% on the four directed
-        random/weighted fixtures; cause not identified), and it cannot count loops or parallel
-        edges.
+      reason: >-
+        BCT returns NaN where the degree variance is zero (regular networks, a single node); the
+        candidate returns no value there, so both are undefined. On directed networks BCT's
+        assortativity_bin(A, 1) is close to but not equal to the Pearson correlation of out-degree
+        at the source and in-degree at the target over the arcs (differences of 0.1% to 14% on the
+        four directed random/weighted fixtures), and it cannot count loops or
+        parallel edges. On the real networks listed the same holds (state_migration is a complete
+        digraph, every degree equal: NaN). The directed values equal Newman's undirected formula
+        applied to the arcs with the source's out-degree and the target's in-degree pooled into one
+        mean and variance, exactly, on every directed fixture (F058).
 
 assortativity_degree_networkx:
   non_numbers: [nan]

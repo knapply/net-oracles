@@ -35,6 +35,8 @@ def arcs(fx, weighted: bool, strength: bool = False):
             continue
         w = Fraction(fx.weights[i]) if weighted else Fraction(1)
         if weighted and strength:
+            if w == 0:
+                continue  # length 1/0 = +infinity: no path uses the edge
             w = 1 / w
         adj[a].append((b, w))
         if not fx.directed:

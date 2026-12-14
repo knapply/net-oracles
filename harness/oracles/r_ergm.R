@@ -32,6 +32,7 @@ root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
+source(file.path(root, "oracles", "r_lib", "declared.R"))
 
 # Every manifest entry, and the area (manifest file) each comes from.
 manifest <- list()
@@ -154,7 +155,7 @@ run_oracle <- function(oracle, version, compute) {
     fx <- load_fixture(name)
     for (variant in names(manifest)) {
       spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx)) next
+      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name, fixtures_dir)) next
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
         message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
@@ -448,6 +449,11 @@ catalog_value <- function(variant, spec, fx) {
   lapply(unlist(e$terms), function(term) {
     t1 <- Sys.time()
     on.exit({
+      # A transient limit holds until the top-level call ends, here the whole run_oracle loop:
+      # left in place, it limits every later cell that sets none of its own (the Monte Carlo
+      # fits of ergm_mcmle_*) to 20 s from the last term. ergm_mcmle_gwesp on karate came out
+      # unwritten by this loop in verify 49105757176 while the protocol wrote its golden bytes.
+      setTimeLimit(elapsed = Inf)
       d <- as.numeric(Sys.time() - t1, units = "secs")
       if (d > 3) message(sprintf("  slow: %s on %s: %s %.0f s", variant, fx$name, term, d))
     })

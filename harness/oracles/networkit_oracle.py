@@ -175,7 +175,7 @@ def compute(variant: str, spec: dict, fx):
     if fn == "strength":
         g = build(fx, weighted=True)
         if fx.directed:
-            return [g.weightedDegree(v) + g.weightedInDegree(v) for v in range(n)]
+            return [g.weightedDegree(v) + g.weightedDegreeIn(v) for v in range(n)]
         return [g.weightedDegree(v, True) for v in range(n)]
     if fn == "betweenness" and not e.get("weights_as"):
         g = build(fx, weighted=wt)

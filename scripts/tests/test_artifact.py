@@ -113,6 +113,8 @@ class FetchCase(unittest.TestCase):
         self.tmp.cleanup()
 
     def fetch(self, api, **kw):
+        if "head_sha" not in kw and not kw.get("require_main"):
+            kw["head_sha"] = api.run["head_sha"]          # every fetch names its commit
         with contextlib.redirect_stderr(io.StringIO()) as err:
             r = artifact.fetch(RUN, "pack-x", self.out, api=api, **kw)
         return r, err.getvalue()
@@ -204,6 +206,18 @@ class TestDigest(FetchCase):
 class TestOrigin(FetchCase):
     """A run binds an artifact to a commit, not to reviewed code: a caller names the commit it
     trusts, or asks for a commit on main."""
+
+    def test_a_fetch_that_names_no_commit_is_refused(self):
+        """The plant: the default fetch took a run of any branch (any commit); now it asks nothing of
+        the API and refuses."""
+        api = FakeApi(good_zip(), run={"head_branch": "unmerged"})
+        with self.assertRaises(artifact.Refused) as e:
+            artifact.fetch(RUN, "pack-x", self.out, api=api)
+        self.assertEqual(e.exception.reason, "origin")
+        self.assertEqual(api.calls, [])
+        self.assertFalse(self.out.exists())
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(artifact.main(["fetch", str(RUN), "pack-x", "--out", str(self.out)]), 2)
 
     def test_the_result_names_the_commit_and_branch(self):
         r, _ = self.fetch(FakeApi(good_zip(), run={"head_branch": "some-branch"}))

@@ -44,6 +44,9 @@ def compute(variant: str, fx) -> list[float] | None:
         d = dict(g.degree(weight="weight"))
         return [d[v] for v in nodes]
     if variant == "betweenness_weighted_strength":
+        # a zero strength has length 1/0 = +infinity: no path uses the edge
+        g.remove_edges_from([(u, v, k) for u, v, k, d in list(g.edges(keys=True, data=True))
+                             if d["weight"] == 0])
         for _, _, d in g.edges(data=True):
             d["length"] = 1.0 / d["weight"]
         b = nx.betweenness_centrality(g, normalized=False, weight="length")

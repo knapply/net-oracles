@@ -30,7 +30,8 @@ file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
 documented input (the oracle's own `undefined_on` / `undefined_when`), within a sampled
 side's tolerance (only an oracle side marked `sampled` in the manifest: twice its tolerance, the
 bound two samples within it of the reference can be apart; a deterministic or seeded side has no
-such excuse, oracle_jobs.rerun_tolerance), an input that changed (a sized
+such excuse unless it declares a `rerun` band with its measured reason, oracle_jobs.rerun_tolerance),
+an input that changed (a sized
 real network whose two packs record different source files), or unexplained. A tool
 version that moved explains nothing by itself: it is listed beside the cells, which stay
 unexplained (a difference of any size would otherwise pass for as long as two VERSION
@@ -253,7 +254,7 @@ def cause_small(path: str, outside: list) -> str:
             within = False
             break
     if within and max(tol) > 1e-9:
-        return f"within the sampled side's tolerance (abs {tol[0]:g}, rel {tol[1]:g})"
+        return f"within the side's declared rerun band (abs {tol[0]:g}, rel {tol[1]:g}; sampled or rerun)"
     return "unexplained"
 
 
@@ -342,7 +343,7 @@ def cause_sized(oracle: str, fixture: str, entry: str, outside: list,
         for _, a, b in outside)
     if within and max(tol) > 1e-9:
         n = len(outside)
-        return f"within the sampled side's tolerance (abs {tol[0]:g}, rel {tol[1]:g}; {n} summary cells)"
+        return f"within the side's declared rerun band (abs {tol[0]:g}, rel {tol[1]:g}; {n} summary cells)"
     return "unexplained"
 
 

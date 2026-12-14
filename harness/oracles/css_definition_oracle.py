@@ -25,6 +25,9 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "css"
+# The consensus rules count every informant's report of every dyad in plain Python (n^3 steps);
+# they stop at 80 nodes. The Romney-Batchelder EM works on arrays and takes about 2 s on the
+# largest network of the corpus (200 nodes), so it runs on every network.
 MAX_NODES = 80
 CELL_TIME_LIMIT = 300
 NAN = float("nan")
@@ -147,7 +150,7 @@ def version() -> str:
 def cell(variant, v, fx):
     signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
-    if fx.n > MAX_NODES:
+    if fx.n > MAX_NODES and v["params"].get("method") != "romney_batchelder":
         return None
     signal.alarm(CELL_TIME_LIMIT)
     try:

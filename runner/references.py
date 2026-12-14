@@ -250,7 +250,7 @@ def parse_golden(path, fmt=None):
     try:
         with open(path) as f:
             text = f.read()
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
     if fmt is None:
         fmt = _format_of(cells.golden_dir_of(path))

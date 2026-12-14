@@ -1,1 +1,2 @@
 fixture	variant	error
+real_small_senate_month	betweenness_weighted	Q(0): subscripts must be either integers 1 to (2^63)-1 or logicals

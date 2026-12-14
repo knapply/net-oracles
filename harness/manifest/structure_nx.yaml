@@ -53,7 +53,10 @@ st_kl:
       call: "per edge: 1 if kept by nx.kl_connected_subgraph(G_sorted, 2, l), l = 2, 3"
       undefined_on: [gnp_dir_dense]
       undefined_reason: NetworkX deep-copies the graph once per edge; the 784-arc fixture is skipped for time
-      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
+                   real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+                   real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
+                   southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
         F097: kl_connected_subgraph documents paths of length at most k but
         counts paths of any length, found one after another in the whole
@@ -61,7 +64,9 @@ st_kl:
         edges whose ends have no common neighbour (a 4-cycle is kept whole).
         Re-running that reading (has the edge's ends another path in the
         graph, and a third after removing a shortest one) reproduces
-        NetworkX on all 27 fixtures; the fixtures listed are those where
+        NetworkX on all 27 fixtures, and on the five real networks listed
+        (activsg200, borders_africa, borders_europe, go_slim, osm_village:
+        equal on every edge, measured); the fixtures listed are those where
         it differs from the definition.
 
 st_tournament:
@@ -91,7 +96,13 @@ st_perfect:
   oracles:
     definition:
       call: "no induced odd cycle of length >= 5 in G or its complement, every node subset searched (n <= 16)"
-      undefined_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
+      undefined_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
+                     les_miserables, multi_loops_und, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration,
+                     real_weights_und, southern_women,
+                     twomode_random, uniform_weights, weighted_und]
       undefined_reason: the subset search runs on graphs of at most 16 nodes
     networkx:
       call: "nx.is_perfect_graph(G)"
@@ -229,8 +240,19 @@ st_kfactor:
   oracles:
     definition:
       call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else -1"
+      undefined_on: [real_small_bea_use71]
+      undefined_reason: >-
+        bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     networkx:
       call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), -1 if NetworkX finds none"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the
+        measure is an exhaustive search (its cost grows exponentially or with a high power
+        of the size), and it did not finish within 90 s in a measured run on these networks,
+        so it is not computed here.
 
 st_kfactor_edges:
   params: {fn: st_kfactor_edges}
@@ -243,6 +265,12 @@ st_kfactor_edges:
       undefined_reason: which k-factor is returned, and its edge order, are defined by NetworkX's procedure
     networkx:
       call: "for k = 1, 2: the edges of nx.k_factor(G, k) in order, flat, with their count first (-1 if none)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges): the measure
+        is an exhaustive search (its cost grows exponentially or with a high power of the
+        size), and it did not finish within 90 s in a measured run on these networks, so it
+        is not computed here.
 
 st_edge_cover:
   params: {fn: st_edge_cover}
@@ -333,6 +361,13 @@ st_tsp:
       undefined_reason: which walk is returned is defined by NetworkX's heuristics and tie order
     networkx:
       call: "traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; [-1] if G is disconnected or has fewer than two nodes"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
 
 st_tsp_valid:
   params: {fn: st_tsp_valid}
@@ -343,6 +378,13 @@ st_tsp_valid:
       call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; [-1] if disconnected"
     networkx:
       call: "the same checks on NetworkX's walks"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
+        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
+        paths found: negative weights?' or return values that are not shortest-path lengths
+        (senate_month has 836 negative edges (on an undirected network each is a negative
+        cycle)).
 
 # Procedures that iterate Python sets (reproduced from the labels' hashes;
 # fixture labels are integers, whose hash is the value): asteroidal triples

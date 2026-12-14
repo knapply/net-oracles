@@ -963,7 +963,8 @@ def euler_circuit_order(fx):
     re-added in G.edges(keys = True) order), or for a directed graph on G.reverse() (arcs
     re-added in out-edge order); at each node the first remaining edge (first neighbour,
     lowest key) is taken and removed, and a step is reported when the walk backs out of a
-    node with no edge left."""
+    node with no edge left. An undirected graph is walked on its copy (G.copy()), whose
+    neighbours follow the order in which the copy re-adds the edges."""
     e = D.eulerian(fx)
     adj = [dict() for _ in range(e.n)]
     for a, b in zip(e.src, e.tgt):
@@ -994,6 +995,22 @@ def euler_circuit_order(fx):
                 for k in ks:
                     rev[b].setdefault(a, []).append(k)
         adj = rev
+    else:
+        # an undirected graph is walked on its copy, whose edges are re-added node by node
+        # (each edge from the first of its ends in node order), which reorders the neighbours
+        # when the edges are not listed in that order
+        cp = [dict() for _ in range(e.n)]
+        seen = set()
+        for a in range(e.n):
+            for b, ks in adj[a].items():
+                if b in seen:
+                    continue
+                for k in ks:
+                    cp[a].setdefault(b, []).append(k)
+                    if a != b:
+                        cp[b].setdefault(a, []).append(k)
+            seen.add(a)
+        adj = cp
     stack, last_v, last_k, out = [(0, None)], None, None, []
     while stack:
         v, k = stack[-1]

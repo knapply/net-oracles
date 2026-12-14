@@ -51,8 +51,22 @@ betweenness_networkx_weighted:
   oracles:
     networkx:
       call: "nx.betweenness_centrality(MultiGraph/MultiDiGraph, weight = 'weight', normalized = False), which uses the lightest parallel edge"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     pyigraph:
       call: "g.simplify(combine_edges = 'min'); g.betweenness(directed, weights = 'weight'): parallel edges merged into the lightest, as NetworkX's shortest paths use it"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        igraph refuses weights that are not positive ('Edge weights must be positive for
+        betweenness'): bea_use71 and senate_month have negative weights and all three have zero
+        weights.
 
 density:
   non_numbers: [nan]
@@ -266,12 +280,16 @@ closeness:
       differs_when: [disconnected]
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD) divided by n - 1 (NetworKit 11 returns the normalized value whatever the flag says)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
+                     two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       differs_on:
@@ -281,13 +299,21 @@ closeness:
       - multi_loops_dir
       - multi_loops_und
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
       - single_node
       - two_triangles_isolate
       - weighted_dir
-      reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
-        and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
-        a node reaching no other as undefined. Fixtures listed are those with such nodes.'
+      reason: >-
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
+        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
+        corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks a node
+        reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
+        listed were checked by re-running that reading over breadth-first distances: it gives the
+        tool's values exactly (within 1e-12).
     boost:
       call: 'Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 /
         (sum of distances) (oracles/system/boost/oracle.cpp)'
@@ -298,14 +324,21 @@ closeness:
       - multi_loops_dir
       - multi_loops_und
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
       - single_node
       - two_triangles_isolate
       - weighted_dir
-      reason: 'BGL''s closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable
-        distance, so a node that cannot reach every other node gets about 5.6e-309 (effectively
-        0), and the lone node of a one-node network gets Infinity (1/0); the candidate uses the reachable
-        nodes only (unreachable: ignore) and marks a node reaching no other as undefined. Listed
-        fixtures contain such nodes.'
+      reason: >-
+        BGL's closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable
+        distance, so a node that cannot reach every other node gets about 5.6e-309 (effectively 0),
+        and the lone node of a one-node network gets Infinity (1/0); the candidate uses the
+        reachable nodes only (unreachable: ignore) and marks a node reaching no other as undefined.
+        Listed fixtures contain such nodes. The real networks listed were checked by re-running that
+        reading over breadth-first distances: it gives the tool's values exactly (within 1e-12).
 
 closeness_normalized:
   non_numbers: [nan, NA]
@@ -315,8 +348,17 @@ closeness_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'closnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
-      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
-      reason: "Gephi's closeness is (nodes reached) / (sum of distances to them), the candidate's unreachable: ignore reading, but it gives 0 to a node that reaches no other node (isolated, or a sink in a directed network); the candidate leaves closeness undefined there (reported -1). setNormalized does not change it."
+      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair,
+                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, single_node,
+                   two_triangles_isolate, weighted_dir]
+      reason: >-
+        Gephi's closeness is (nodes reached) / (sum of distances to them), the candidate's
+        unreachable: ignore reading, but it gives 0 to a node that reaches no other node (isolated,
+        or a sink in a directed network); the candidate leaves closeness undefined there (reported
+        -1). setNormalized does not change it. The real networks listed were checked by re-running
+        that reading over breadth-first distances: it gives the tool's values exactly (within
+        1e-12).
     definition:
       call: "reached / sum of exact distances"
     igraph:
@@ -325,23 +367,31 @@ closeness_normalized:
       call: "python-igraph: g.closeness(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
+                     two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
-      differs_on: [gnp_dir_sparse, multi_loops_dir, pair, weighted_dir]
+      differs_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
+                   real_small_borders_europe, real_small_glottolog_chibchan, weighted_dir]
       reason: >-
-        Closeness() sets the score of every node that does not reach all others
-        to 0 (ranking/closeness.py); the candidate ignores unreachable nodes and
-        leaves a node that reaches none undefined.
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+        Closeness() sets the score of every node that does not reach all others to 0
+        (ranking/closeness.py); the candidate ignores unreachable nodes and leaves a node that
+        reaches none undefined. The real networks listed were checked by re-running that reading
+        over breadth-first distances: it gives the tool's values exactly (within 1e-12).
+      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa,
+                     real_small_go_slim, single_node, two_triangles_isolate]
       undefined_reason: >-
-        Closeness() requires a connected graph ('The graph is expected to be
-        connected') or rejects an empty matrix.
+        Closeness() requires a connected graph ('The graph is expected to be connected') or rejects
+        an empty matrix. scikit-network refuses a graph that is not connected ('The graph is
+        expected to be connected'): borders_africa and go_slim have several components.
     published:
       call: closeness as printed (Krackhardt 1990; Zachary karate; Florentine)
       only_on: [kite, karate, florentine]
@@ -359,12 +409,20 @@ closeness_normalized:
       - multi_loops_dir
       - multi_loops_und
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
       - two_triangles_isolate
       - weighted_dir
-      reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
-        and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
-        a node reaching no other as undefined. Fixtures listed are those with such nodes.'
+      reason: >-
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
+        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
+        corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks a node
+        reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
+        listed were checked by re-running that reading over breadth-first distances: it gives the
+        tool's values exactly (within 1e-12).
 
 closeness_in:
   non_numbers: [nan]
@@ -380,12 +438,15 @@ closeness_in:
       call: "python-igraph: g.closeness(mode=\"in\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       differs_on:
@@ -393,11 +454,19 @@ closeness_in:
       - gnp_dir_sparse
       - multi_loops_dir
       - pair
+      - real_small_bea_use71
+      - real_small_borders_africa
+      - real_small_borders_europe
+      - real_small_glottolog_chibchan
+      - real_small_go_slim
       - weighted_dir
-      reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
-        and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
-        a node reaching no other as undefined. Fixtures listed are those with such nodes.'
+      reason: >-
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
+        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
+        corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks a node
+        reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
+        listed were checked by re-running that reading over breadth-first distances: it gives the
+        tool's values exactly (within 1e-12).
 
 closeness_all:
   non_numbers: [nan]
@@ -407,8 +476,11 @@ closeness_all:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true), setDirected(false)), node column 'closnesscentrality' (oracles/system/gephi/Oracle.java)"
-      differs_on: [empty]
-      reason: "Gephi gives 0 to a node that reaches no other node; the candidate leaves closeness undefined there (reported -1)."
+      differs_on: [empty, real_small_borders_africa, real_small_go_slim]
+      reason: >-
+        Gephi gives 0 to a node that reaches no other node; the candidate leaves closeness undefined
+        there (reported -1). The real networks listed were checked by re-running that reading over
+        breadth-first distances: it gives the tool's values exactly (within 1e-12).
     definition:
       call: "reached / sum of exact distances, direction ignored"
     igraph:
@@ -417,12 +489,13 @@ closeness_all:
       call: "python-igraph: g.closeness(mode=\"all\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(undirected G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty]
+      undefined_on: [empty, real_small_borders_africa, real_small_go_slim]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
+        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
+        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
+        real small networks named here NetworKit refuses the graph as disconnected ('the standard
+        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
 
 closeness_wf:
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
@@ -489,21 +562,64 @@ closeness_weighted:
   oracles:
     definition:
       call: "reached / sum of exact weighted distances"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     igraph:
       call: "igraph::closeness(g, mode = 'out', weights = E(g)$weight, normalized = TRUE)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     pyigraph:
       call: "python-igraph: g.closeness(mode=\"out\", weights=w, normalized=True)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkit:
       call: "nk.centrality.Closeness(G_weighted, True, ClosenessVariant.STANDARD)"
-      undefined_on: [weighted_dir]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration,
+                     weighted_dir]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared; see
+        docs/drafts/convention_atlas.md. bea_use71, senate_month, state_migration: zero
+        weights taken as path lengths. Counting shortest paths (Brandes) and the closeness
+        and harmonic sums need strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number
+        of shortest paths between two nodes undefined (a zero-length cycle gives infinitely
+        many shortest walks) and put two distinct nodes at distance 0 (bea_use71 has 118,
+        senate_month has 70, state_migration has 254 zero-weight edges).
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
       differs_on:
       - weighted_dir
       reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
@@ -519,10 +635,37 @@ closeness_wf_weighted:
   oracles:
     definition:
       call: "Wasserman-Faust closeness on exact weighted distances from other nodes"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.closeness_centrality(G, distance = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 closeness_weighted_strength:
   non_numbers: [nan]
@@ -533,10 +676,26 @@ closeness_weighted_strength:
   oracles:
     definition:
       call: "reached / sum of exact distances with lengths 1/w"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
+        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
+        (igraph refuses them: 'Weight vector must be positive').
     igraph:
       call: "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
+        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
+        (igraph refuses them: 'Weight vector must be positive').
     pyigraph:
       call: "python-igraph: g.closeness( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]], normalized=True)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the
+        betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses
+        them: 'Weight vector must be positive'). On state_migration: zero weights read as strengths
+        are lengths 1/0, where the script divides by zero.
 harmonic:
   params: {fn: harmonic, mode: out, normalized: false}
   applies_to: any
@@ -582,8 +741,16 @@ harmonic_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, two_triangles_isolate]
-      reason: "Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the candidate by n - 1 (the standard normalization); the two agree when every node reaches every other. Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is proposed in docs/drafts/correctness_findings.md."
+      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und,
+                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
+      reason: >-
+        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the
+        candidate by n - 1 (the standard normalization); the two agree when every node reaches every
+        other. Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is
+        proposed in docs/drafts/correctness_findings.md. The real networks listed were checked by
+        re-running that reading over breadth-first distances: it gives the tool's values exactly
+        (within 1e-12).
     definition:
       call: "sum of 1 / distance, divided by n - 1"
     igraph:
@@ -633,16 +800,70 @@ harmonic_weighted:
   oracles:
     definition:
       call: "sum of 1 / exact weighted distance"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkx:
       call: "nx.harmonic_centrality(G.reverse(), distance = 'weight')"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     igraph:
       call: "igraph::harmonic_centrality(g, mode = 'out', weights = E(g)$weight)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     pyigraph:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=w, normalized=False)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     centiserve:
       call: "centiserve::closeness.latora(g, mode = 'out', weights = E(g)$weight, normalized = FALSE)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
     networkit:
       call: "nk.centrality.HarmonicCloseness(G_weighted, normalized = False)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
 
 eigenvector:
   params: {fn: eigenvector, mode: in, scale: max, loops: twice}
@@ -653,8 +874,20 @@ eigenvector:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
-      differs_on: [multi_loops_und]
-      reason: "Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a convergence test, and its result is not the converged eigenvector (about 1e-3 away on most of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02 (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the candidate returns the all-ones vector (any vector is an eigenvector of the zero matrix). Gephi counts an undirected self-loop once in the adjacency matrix; the candidate's default counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und)."
+      differs_on: [multi_loops_und, real_small_activsg200, real_small_borders_africa,
+                   real_small_glottolog_chibchan, real_small_osm_village]
+      reason: >-
+        Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a
+        convergence test, and its result is not the converged eigenvector (about 1e-3 away on most
+        of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02
+        (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the
+        candidate returns the all-ones vector (any vector is an eigenvector of the zero matrix).
+        Gephi counts an undirected self-loop once in the adjacency matrix; the candidate's default
+        counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und). On the real
+        networks listed Gephi's vector is 0.026 (borders_africa) to 0.5 (activsg200) from the
+        converged one that igraph, python-igraph and the definition share to 1e-14 (F014). On the
+        directed three it lies closest (0.003 to 0.15) to the power iterate from all ones after 6 to
+        14 steps, so it is an unconverged iterate; its stopping rule is not identified.
     definition:
       call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py)"
       undefined_on: [two_triangles_isolate]
@@ -711,22 +944,24 @@ eigenvector_networkx:
         eigenvector).
     rustworkx:
       call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
-      undefined_on: [pair]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted
-        power iteration x <- x + A^T x (rustworkx-core centrality.rs) converges
-        only like 1/k; at tol = 1e-14 it raises FailedToConverge after
-        max_iter = 100000 steps.
+        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted power iteration x <-
+        x + A^T x (rustworkx-core centrality.rs) converges only like 1/k; at tol = 1e-14 it raises
+        FailedToConverge after max_iter = 100000 steps. On glottolog_chibchan and go_slim
+        rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
-      undefined_on: [pair]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        On the single arc A is nilpotent and the power iteration converges only
-        like 1/k; PowerIterationFailedConvergence at tol 1e-14.
+        On the single arc A is nilpotent and the power iteration converges only like 1/k;
+        PowerIterationFailedConvergence at tol 1e-14. On glottolog_chibchan and go_slim
+        graphblas-algorithms' power iteration does not converge within 100000 iterations
+        (PowerIterationFailedConvergence).
 
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
@@ -743,6 +978,7 @@ eigenvector_weighted:
       call: "dense eigendecomposition of the weighted adjacency matrix"
     igraph:
       call: "igraph::eigen_centrality(g, directed = TRUE, weights = E(g)$weight)$vector"
+      differs_on: [real_small_osm_village]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
         When several components (strong components of a digraph) share the
@@ -750,6 +986,8 @@ eigenvector_weighted:
         split between them depends on the starting vector (all ones here,
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
+        On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph
+        returns 0 at every node (F104); python-igraph gives the Perron vector.
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)"
       differs_when: [disconnected, not_strongly_connected]
@@ -769,11 +1007,21 @@ eigenvector_weighted_networkx:
       call: "dense eigendecomposition of the weighted adjacency matrix, unit norm"
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
+      tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19
       undefined_on: [weighted_dir]
       undefined_reason: >-
         NetworkX's power iteration does not converge on this network.
+      differs_on: [real_mid_fem_mesh2d]
+      reason: >-
+        nx.eigenvector_centrality_numpy calls ARPACK from a random start vector. On this
+        mesh the leading eigenvalues lie close together, so the vector it returns varies
+        between runs by up to 1e-5 and no single reference value exists.
     rustworkx:
       call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        On bea_use71 and senate_month rustworkx refuses negative weights ('Negative weights not
+        supported').
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]
@@ -790,8 +1038,21 @@ eigenvector_undirected:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
-      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir, weighted_dir]
-      reason: "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge; the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi, a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The iteration is not converged (see eigenvector), so values are compared to 0.02; on a network without edges Gephi returns 0, the candidate the all-ones vector."
+      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_osm_village, real_weights_dir,
+                   weighted_dir]
+      reason: >-
+        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge;
+        the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi,
+        a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The
+        iteration is not converged (see eigenvector), so values are compared to 0.02; on a network
+        without edges Gephi returns 0, the candidate the all-ones vector. Real networks: on
+        bea_use71 the power iteration on the union graph with each self-loop counted once reproduces
+        Gephi exactly (the candidate counts a loop twice). On borders_africa, borders_europe,
+        glottolog_chibchan (a tree: bipartite, so the plain iteration never settles) and osm_village
+        Gephi lies 0.021 to 0.86 from the union graph's eigenvector, beyond the 0.02 allowance: an
+        unconverged iterate (F014).
     definition:
       call: "dense eigendecomposition of A + A^T"
     igraph:
@@ -966,8 +1227,18 @@ harmonic_weighted_strength:
   oracles:
     definition:
       call: "sum of 1 / exact distance, arc lengths 1 / weight (the strongest of parallel edges is the shortest)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
+        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
+        (igraph refuses them: 'Weight vector must be positive').
     networkx:
       call: "nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight set to 1 / w"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
+        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
+        (igraph refuses them: 'Weight vector must be positive').
 
 harmonic_all_undirected:
   params: {fn: harmonic, mode: all, normalized: false}

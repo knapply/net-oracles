@@ -14,6 +14,7 @@ the corpus is defined once:
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -251,6 +252,58 @@ def load_fixture(name: str) -> Fixture:
                    src, tgt, w if meta["weighted"] else None)
 
 
+def declared_undefined(spec: dict, oracle: str, fx: Fixture) -> bool:
+    """Whether the manifest declares entry `spec`'s value undefined for `oracle` on this fixture:
+    `undefined_on` names it, or `undefined_when` names one of its tags (`directed` or
+    `undirected` included). Such a pair writes no value (its `undefined_reason` says why)."""
+    o = (spec.get("oracles") or {}).get(oracle)
+    if not isinstance(o, dict):
+        return False
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    return fx.name in (o.get("undefined_on") or []) or bool(tags & set(o.get("undefined_when") or []))
+
+
+def over_size_limit(size_limit, n: int, m: int) -> bool:
+    """Whether a graph of n nodes and m edge rows is over an oracle's `size_limit` (nodes, edges,
+    nm = n * m, n_plus_m = n + m); the rule of the sized tiers (harness/sizes/sized.py admitted)."""
+    if not size_limit:
+        return False
+    inf = float("inf")
+    return (n > size_limit.get("nodes", inf) or m > size_limit.get("edges", inf)
+            or n * m > size_limit.get("nm", inf) or n + m > size_limit.get("n_plus_m", inf))
+
+
+def size_skip(spec: dict, oracle: str, fx: Fixture) -> bool:
+    """Whether the oracle's `size_limit` keeps it off this real small network (a computation the
+    runner's memory cannot hold, its measured peak in `size_reason`). The older fixtures are
+    small by construction and keep every pair."""
+    o = (spec.get("oracles") or {}).get(oracle)
+    return (fx.name.startswith("real_small_") and isinstance(o, dict)
+            and over_size_limit(o.get("size_limit"), fx.n, len(fx.src)))
+
+
+def declared_skip(spec: dict, oracle: str, fx: Fixture) -> bool:
+    """`declared_undefined`, for the real small networks only: a pair the manifest declares
+    undefined is not run on them (the computation can fail or not end), while the goldens
+    of the older fixtures stay as they are. A pair over the oracle's `size_limit` (size_skip)
+    is not run either."""
+    return fx.name.startswith("real_small_") and (declared_undefined(spec, oracle, fx)
+                                                  or size_skip(spec, oracle, fx))
+
+
+def drop_zero_strength(fx: Fixture) -> Fixture:
+    """`fx` without its edges of weight 0. A weight read as the strength of a tie gives the
+    length 1 / w, which is +infinity at w = 0 (IEEE division; the measures are then the limit
+    of the lengths going to infinity): such an edge is on no path, and igraph likewise ignores
+    edges of infinite length. Only the weighted fixtures carry weights."""
+    if fx.weights is None or 0 not in fx.weights:
+        return fx
+    keep = [i for i, w in enumerate(fx.weights) if w != 0]
+    from dataclasses import replace
+    return replace(fx, src=[fx.src[i] for i in keep], tgt=[fx.tgt[i] for i in keep],
+                   weights=[fx.weights[i] for i in keep])
+
+
 def fixture_names() -> list[str]:
     return sorted(p.name for p in FIXTURES.iterdir() if (p / "meta.json").exists())
 
@@ -347,6 +400,24 @@ def write_values(oracle: str, fixture: str, variant: str, values) -> None:
             tmp.unlink()
 
 
+def sets_digest(groups) -> list[float]:
+    """A collection of groups of node indices (cycles, cliques), as a set comparison sees it,
+    in nine exact numbers: the number of groups, then the sha256 of its canonical text as eight
+    32-bit words, most significant first. The canonical text is the `sets` form: each group's
+    nodes sorted increasing, the groups sorted lexicographically (repeats kept), one group per
+    line as decimal integers separated by one space, each line ending in a newline, ASCII. Two
+    collections get the same nine numbers exactly when a `sets` comparison finds them equal (up to
+    a sha256 collision), and every number is an integer below 2^32, so a zero-tolerance value
+    comparison judges the digest exactly."""
+    rows = sorted(tuple(sorted(int(x) for x in (g if isinstance(g, (list, tuple)) else (g,))))
+                  for g in groups)
+    h = hashlib.sha256()
+    for r in rows:
+        h.update((" ".join(str(x) for x in r) + "\n").encode("ascii"))
+    d = h.digest()
+    return [float(len(rows))] + [float(int.from_bytes(d[i:i + 4], "big")) for i in range(0, 32, 4)]
+
+
 def write_version(oracle: str, version: str) -> None:
     """Records which oracle version produced golden/<oracle>/ (shown in
     REPORT.md). Every oracle script calls this once, after writing."""
@@ -357,11 +428,29 @@ def write_version(oracle: str, version: str) -> None:
 DEFINITION_VERSION = "definition (direct evaluation, exact arithmetic)"
 
 
-def read_values(oracle: str, fixture: str, variant: str):
-    """Numbers, or tuples of numbers for lines holding several values; () for an
-    empty line; None without the file. Read by runner/cells.py in the current
-    reference format (the scripts of this tree write it)."""
-    p = GOLDEN / oracle / fixture / f"{variant}.csv"
-    if not p.exists():
+def parse_golden_text(text: str, fmt: int = cells.FORMAT):
+    """The values of a reference file's text: the first line is the header; then one value per line,
+    a number, or a tuple of numbers for a line holding several; an empty line is an empty group (e.g.
+    no members). Cells are read by runner/cells.py, the one codec, in reference format `fmt` (2: a
+    finite number or one of nan, inf, -inf, NA; 1, the packs up to 2026.12.4: NA reads as NaN). This
+    is the one reader of the harness: read_values, read_golden and sizes/sized.read_csv all read
+    through it, and scripts/tests/test_golden_readers.py holds it equal to the judge's reader
+    (runner/references.parse_golden_text) on every committed reference file and on every edge case."""
+    return cells.parse_text(text, fmt)
+
+
+def read_golden(path):
+    """The values of the reference file at `path` (parse_golden_text) in the reference format of its
+    golden/ directory (golden/FORMAT, runner/cells.py format_of), None if it does not exist."""
+    try:
+        with open(path) as fh:
+            text = fh.read()
+    except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
-    return cells.parse_text(p.read_text())
+    return parse_golden_text(text, cells.format_of(cells.golden_dir_of(path)))
+
+
+def read_values(oracle: str, fixture: str, variant: str):
+    """Numbers, or tuples of numbers for lines holding several values (read_golden), None if the
+    oracle wrote no such file."""
+    return read_golden(GOLDEN / oracle / fixture / f"{variant}.csv")

@@ -12,7 +12,8 @@
 #         reference is a known answer every oracle computes, so its rows stay value-checked; allowed
 #         only on a non-predicate whose oracles all run on one fixture (golden_audit.py constant)
 # Measures given a fixture or parameter where the reference differs (a) leave the list:
-# nxp_eigenvector_weighted_capped (its cap). The c and open lines may only shrink; a new constant
+# nxp_eigenvector_weighted_capped (its cap), tree_min_branching (the negative weights of the real
+# networks bea_use71 and senate_month). The c and open lines may only shrink; a new constant
 # measure, a line that no longer applies, a b without its `object` and an object entry not marked b
 # fail `constant`.
 measure	value	outcome	why
@@ -71,5 +72,4 @@ sbm_sample_check	1;1;1	c	Checks of the candidate's own block model MCMC chain, e
 sbm_sample_dc_check	1;1;1	c	As sbm_sample_check for the degree-corrected model: checks of the candidate's own chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
 st_coloring_valid	1;1;1;1;1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py st_coloring_valid); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
 st_junction_valid	1;1;1	open	(b) applies: the junction tree (cliques, separators, tree edges) is an object the runner can check (cliques cover the edges and are not nested, separators the intersections, running intersection), proven on nx.junction_tree; not built in this change.
-tree_min_branching	0	c	0 on every fixture: every weight of the corpus is positive, so the least-weight branching is the empty one (no arc chosen); a fixture with negative weights would make it vary, but adding a fixture to the corpus reaches every measure (left open). The weight of a branching is value-checked in tree_max_branching, tree_min_arborescence and tree_max_arborescence, which vary.
 wl_hash_iter1	3732272621 4206735431 2120557842 3827855	c	constant by definition: with one iteration and no labels the degree labels are the only iteration and the graph hash covers the histograms of the iterations after it, none, so it is the hash of the empty sequence on every graph; the definition and NetworkX agree. The discriminating rows are wl_hash, wl_hash_iter5_digest8 and the labelled variants.

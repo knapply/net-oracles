@@ -851,14 +851,14 @@ saom_sim_density:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks (r_siena.R)"
       undefined_on: [empty, pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir]
+      differs_on: [complete5_dir, real_small_state_migration]
       reason: >-
-        From a complete starting network RSiena returns a mean tie count of
-        about 5.0 (the stationary value of the model, 5.4), where the candidate
-        and the exact definition oracle relax from 20 ties to 9.3 within the
-        period. The same network with one tie removed gives 8.9 under RSiena
-        (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
-        all-ones first wave differently; the cause is not identified.
+        From a complete starting network RSiena returns a mean tie count of about 5.0 (the
+        stationary value of the model, 5.4), where the candidate and the exact definition oracle
+        relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9
+        under RSiena (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
+        all-ones first wave differently; the cause is not identified. state_migration also starts
+        complete (all 2,652 arcs): RSiena's mean is 2348 against the exact 2498.
       tolerance: {rel: 0.02, abs: 0.5}
       note: >-
         Both sides are Monte Carlo estimates (4000 and 8000 runs); the standard
@@ -888,7 +888,7 @@ saom_sim_reciprocity:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks (r_siena.R)"
       undefined_on: [empty, pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir]
+      differs_on: [complete5_dir, real_small_state_migration]
       reason: >-
         From a complete starting network RSiena returns a mean tie count of
         about 5.0, where the definition's simulation relaxes from 20 ties to
@@ -896,6 +896,10 @@ saom_sim_reciprocity:
         expectation is 9.3 and RSiena gives about 5.0). The same network with one tie removed gives 8.9 under RSiena
         (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
         all-ones first wave differently; the cause is not identified.
+        real_small_state_migration is complete too (all 2652 ordered pairs of its 52 states,
+        loops left out): RSiena gives 2347.99 ties, every one reciprocated (2347.99), and 304.01
+        changed ties, the definition 2506.60 ties, 2380.40 reciprocated and 145.40 changed
+        (measured); the other six directed real networks, none complete, agree.
       note: >-
         With reciprocity the actors' choices interact, so no exact expectation
         is available: the definition oracle simulates the model. The statistics are
@@ -1027,14 +1031,19 @@ ergm_terms_stats_undirected:
         concurrentties(by), absdiffcat and attrcov, zeros for the two
         missing nodes of sociality(nodes = 1:3), and no statistic for
         cycle(3) and cycle(3:4).
-      differs_on: [gnp_und_dense, karate, les_miserables, multi_loops_und, weighted_und]
+      differs_on: [gnp_und_dense, karate, les_miserables, multi_loops_und, real_small_activsg200, weighted_und]
       reason: &tripercent_single >-
         Every term agrees except tripercent, which ergm computes in single
         precision: its ratio T / (T + O) is rounded to a 32-bit float
         before the factor 100 (karate: 100 x float32(3/38) =
         7.8947365283966064 against 300/38 = 7.894736842105263), so ergm's
         value is off by up to about 4e-8 relative wherever the ratio is
-        not exact in binary, beyond the 1e-12 compared.
+        not exact in binary, beyond the 1e-12 compared. The statistics of
+        real_small_activsg200 differ in one more term: ergm wrote NaN for
+        hamming(sbin) where the definition counts 6720 (measured); as for
+        hamming(dbin) on real_small_go_slim (ergm_terms_stats_directed), where
+        one hosted run of ergm wrote a value and another NaN, the cause in
+        ergm is not established.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (undirected)"
 
@@ -1138,6 +1147,13 @@ ergm_terms_change_sums_undirected:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
+      undefined_on: [real_small_activsg200]
+      undefined_reason: >-
+        activsg200 (200 nodes, 19,900 dyads): r_ergm.R counts a term that takes more than 20 s
+        on one fixture as rejected (NaN), and one term here runs close to that limit: in update
+        run 48990996335 the script wrote NaN for it while the adapter protocol, run on the same
+        machine, wrote a value (the byte comparison failed on that line). The row depends on
+        the machine's speed, so no value is recorded until the term is timed apart.
 
 ergm_terms_change_sums_undirected_contested:
   non_numbers: [nan, inf]
@@ -1169,6 +1185,12 @@ ergm_terms_change_sums_undirected_contested:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
+      undefined_on: [real_small_activsg200]
+      undefined_reason: >-
+        activsg200 (200 nodes, 19,900 dyads): as for ergm_terms_change_sums_undirected, from which
+        these three terms were split; r_ergm.R counts a term that takes more than 20 s on one
+        fixture as rejected (NaN), the catalog ran close to that limit on this network (update run
+        48990996335), and no value is recorded until the terms are timed apart.
       differs_when: [undirected]
       reason: >-
         ergm's change statistics for these terms are not the differences
@@ -1303,6 +1325,12 @@ ergm_terms_stats_directed:
         pair of the two differs from dbin.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term but hamming(dbin),
+        the 94th, for which one run wrote 6409 and the other NaN (measured); the value of that term is
+        not reproducible, and the entry holds all terms of the network in one file, so the network is
+        declared undefined for it.
 
 ergm_terms_change_sums_directed:
   non_numbers: [nan]
@@ -1337,6 +1365,12 @@ ergm_terms_change_sums_directed:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (directed)
+      undefined_on: [real_small_go_slim]
+      undefined_reason: >-
+        real_small_go_slim: the committed golden and verify run 48779367813 agree on every term but
+        hamming(dbin), the 94th, which came out 6672 in one and NaN in the other (measured), as for
+        ergm_terms_stats_directed; the entry holds all terms of the network in one file, so the
+        network is declared undefined for it.
 
 ergm_terms_stats_bipartite:
   params:

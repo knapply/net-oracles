@@ -612,5 +612,5 @@ comparison attributes to each cause.
    only when the kernel is pinned (not done, item 4 above).
 
 The per-entry table comes from the two runs' `outputs-GROUP.tar.gz`
-artifacts (`scripts/artifact.py fetch RUN oracles-GROUP`), each file
+artifacts (`scripts/artifact.py fetch RUN oracles-GROUP --head-sha SHA`), each file
 compared with the other run's and with the committed one.

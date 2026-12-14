@@ -110,18 +110,23 @@ def _alarm(signum, frame):
 def emit(mod) -> int:
     """The one loop: every (fixture, entry) the manifest lists for the unit's tool, in fixture then
     manifest order. common.applies is asked just before a cell and common.write_values called just
-    after it, which is what the sized driver times."""
+    after it, which is what the sized driver times. A cell the manifest declares undefined on one of
+    the real small networks is not run (common.declared_skip: there the computation can fail or not
+    end, and the declaration carries the reason); on the older fixtures every cell runs."""
     oracle = mod.ORACLE
     limit = getattr(mod, "TIME_LIMIT", None)
     if limit and hasattr(signal, "SIGALRM"):
         signal.signal(signal.SIGALRM, _alarm)
         signal.alarm(int(limit))
     manifest = manifest_of(mod)
-    wrote, declined, refused = 0, 0, []
+    wrote, declined, skipped, refused = 0, 0, 0, []
     for name in common.fixture_names():
         fx = common.load_fixture(name)
         for variant, spec in manifest.items():
             if oracle not in spec["oracles"] or not common.applies(spec, fx):
+                continue
+            if common.declared_skip(spec, oracle, fx):
+                skipped += 1
                 continue
             try:
                 rows = mod.cell(variant, spec, fx)
@@ -139,7 +144,7 @@ def emit(mod) -> int:
     label = getattr(mod, "AREA", None)
     label = "" if label is None else f" ({label if isinstance(label, str) else ', '.join(label)})"
     print(f"{version}{label}: wrote {wrote} golden files, {declined} cells without a value, "
-          f"{len(refused)} refused")
+          f"{len(refused)} refused, {skipped} declared undefined on the real small networks (not run)")
     for variant, name, how, why in refused:
         print(f"  refused ({how}): {variant} on {name}: {why}")
     if hasattr(mod, "finish"):
@@ -153,6 +158,25 @@ def emit(mod) -> int:
     return 0
 
 
+def drop_declared(oracle: str, out: Path) -> int:
+    """A batch driver runs every pair it knows: its files of pairs the manifest declares undefined
+    on the real small networks (common.declared_skip) are removed before they are installed, as
+    `emit` does not run them, so the committed file of such a pair goes too (replace_outputs).
+    Returns the number removed."""
+    manifest = common.load_manifest()
+    gone = 0
+    for d in sorted(p for p in out.iterdir() if p.is_dir()) if out.exists() else []:
+        if not d.name.startswith("real_small_"):
+            continue
+        fx = common.load_fixture(d.name)
+        for f in sorted(d.glob("*.csv")):
+            spec = manifest.get(f.stem)
+            if spec is not None and common.declared_skip(spec, oracle, fx):
+                f.unlink()
+                gone += 1
+    return gone
+
+
 def emit_batch(mod) -> int:
     """A batch unit's loop: the driver once over the fixtures, its files installed under
     golden/<tool> (files of entries the driver wrote replace the committed ones on every fixture,
@@ -163,6 +187,7 @@ def emit_batch(mod) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "golden"
         mod.batch(common.FIXTURES, out)
+        drop_declared(mod.ORACLE, out)
         wrote = sum(1 for p in out.rglob("*.csv"))
         system_run.replace_outputs(out, common.GOLDEN / mod.ORACLE)
     version = mod.version()     # after the run: a driver that prints its version has run by now

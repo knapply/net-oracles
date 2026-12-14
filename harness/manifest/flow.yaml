@@ -30,16 +30,28 @@ flow_max_value:
     definition:
       call: "least capacity of an s-t cut over every node subset (flow_definition_oracle.py)"
       undefined_on: &large [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                            gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                            real_weights_und, southern_women, twomode_random,
+                            gnp_und_sparse, karate, les_miserables, real_small_activsg200,
+                            real_small_bea_use71, real_small_borders_africa,
+                            real_small_borders_europe, real_small_glottolog_chibchan,
+                            real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                            real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                             uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         enumerating every node subset is limited to fixtures of at most 20
         nodes
     networkx:
       call: "nx.maximum_flow_value(G, 0, n - 1, capacity = 'capacity')"
+      undefined_when: [negative_weights]
+      undefined_reason: &negcap >-
+        A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
+        bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow,
+        minimum cut or Gomory-Hu tree exists. The tools still answer and disagree (maximum flow
+        from 0 to n - 1 on senate_month: NetworkX 10, python-igraph 9; Gomory-Hu values differ on
+        4,759 of the 8,385 pairs), as bea_use71's minimum-cost flow is declared below.
     pyigraph:
       call: "g.maxflow_value(0, n - 1, capacity) on the network without self-loops (parallel capacities add)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_max_value_multi:
   params: {fn: max_flow, multi: true}
@@ -52,8 +64,12 @@ flow_max_value_multi:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.maximum_flow_value(H, 'S', 'T'), H = G plus arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T without a capacity (infinite)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "g.maxflow_value(S, T, capacity) with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_max_flow_valid:
   params: {fn: max_flow_check}
@@ -62,8 +78,12 @@ flow_max_flow_valid:
   oracles:
     networkx:
       call: "[nx.maximum_flow_value(G, 0, n - 1), 1]: the candidate's edge flows must respect capacities, conserve flow, and carry the maximum value"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "[g.maxflow_value(0, n - 1, capacity), 1] on the network without self-loops (parallel capacities add)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_max_flow_valid_multi:
   params: {fn: max_flow_check, multi: true}
@@ -72,8 +92,12 @@ flow_max_flow_valid_multi:
   oracles:
     networkx:
       call: "[nx.maximum_flow_value(H, 'S', 'T'), 1] with H as for flow_max_value_multi"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "[g.maxflow_value(S, T, capacity), 1] with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_min_cut_largest:
   params: {fn: min_cut, side: largest}
@@ -86,8 +110,12 @@ flow_min_cut_largest:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.minimum_cut(G, 0, n - 1)[1][0] as 1/0 flags"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "nodes that cannot reach n - 1 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_min_cut_smallest:
   params: {fn: min_cut, side: smallest}
@@ -100,8 +128,12 @@ flow_min_cut_smallest:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nodes reachable from 0 over arcs with flow < capacity in nx.flow.edmonds_karp(G, 0, n - 1)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "nodes reachable from 0 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_min_cut_largest_multi:
   params: {fn: min_cut, side: largest, multi: true}
@@ -114,8 +146,12 @@ flow_min_cut_largest_multi:
       undefined_reason: as for flow_max_value
     networkx:
       call: "nx.minimum_cut(H, 'S', 'T')[1][0] without S, as 1/0 flags"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "as flow_min_cut_largest from the super-source S to the super-sink T (arcs of the total capacity plus one), S left out"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
 
 flow_min_node_cut:
   params: {fn: min_node_cut}
@@ -152,15 +188,22 @@ flow_max_flow_min_cost:
   oracles:
     definition:
       call: "two linear programs (maximum flow, then least cost at that flow) solved by scipy.optimize.linprog(method = 'highs')"
+      undefined_on: [real_small_bea_use71]
+      undefined_reason: >-
+        bea_use71: a negative weight (one arc of weight -156) is read as an arc capacity,
+        and a capacity cannot be negative: NetworkX raises 'has negative capacity' and the
+        linear program of the definition oracle has no feasible flow.
     networkx:
       call: "F = nx.maximum_flow_value(G, 0, n - 1); nx.min_cost_flow_cost(M) on the multigraph M with demand -F at 0 and F at n - 1"
-      undefined_on: [real_weights_dir]
+      undefined_on: [real_small_bea_use71, real_weights_dir]
       undefined_reason: >-
-        NetworkX's network simplex reports this real-valued problem
-        infeasible (NetworkXUnfeasible): its documentation warns that it may
-        fail on floating-point capacities and suggests integers. The linear
-        program of the definition oracle confirms the candidate's value and
-        cost.
+        NetworkX's network simplex reports this real-valued problem infeasible
+        (NetworkXUnfeasible): its documentation warns that it may fail on floating-point
+        capacities and suggests integers. The linear program of the definition oracle
+        confirms the candidate's value and cost. bea_use71: a negative weight (one arc of
+        weight -156) is read as an arc capacity, and a capacity cannot be negative: NetworkX
+        raises 'has negative capacity' and the linear program of the definition oracle has
+        no feasible flow.
 
 flow_gomory_hu_tree:
   params: {fn: gomory_hu}
@@ -170,8 +213,12 @@ flow_gomory_hu_tree:
   oracles:
     networkx:
       call: "nx.gomory_hu_tree(G, capacity = 'capacity').edges(data = 'weight'), as (u, v, weight) with u < v"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "g.gomory_hu_tree(capacity = weight or 1) on the graph without self-loops: its edges (u, v, flow) with u < v"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
       note: >-
         A Gomory-Hu tree is not unique; igraph and NetworkX both build it by
         Gusfield's procedure over the nodes in order and give the same tree
@@ -192,5 +239,9 @@ flow_gomory_hu_values:
       undefined_when: [null_graph]
     networkx:
       call: "nx.minimum_cut_value(G, u, v) for every pair u < v"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
     pyigraph:
       call: "for every pair u < v, the lightest edge on the path between them in g.gomory_hu_tree(capacity)"
+      undefined_when: [negative_weights]
+      undefined_reason: *negcap
