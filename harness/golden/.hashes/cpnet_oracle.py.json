@@ -1,12 +1,6 @@
 {
- "inputs": "24fa9b974c367f186c0515559acc138b88fd7209282dce9a2ccb8bd27c01c74c",
+ "inputs": "d6d0ecf0ba09a3595435a23561d4a9976bb4030f1d6bcfe4f8fd8edea61ef88e",
  "oracles": [
-  "cpnet",
-  "definition",
-  "nauty",
-  "networkx",
-  "powerlaw",
-  "pyigraph",
-  "sknetwork"
+  "cpnet"
  ]
 }

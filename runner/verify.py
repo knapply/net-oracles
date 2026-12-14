@@ -943,8 +943,8 @@ def ordered_outcome(mode, ours, ref, tol, other=None):
 
 
 def partial_outcome(ours, ref, tol):
-    """A published table may cover only some entries (NaN = not published): compare the entries it
-    gives (the others are held by the row's pin, needs_pin)."""
+    """A published table may cover only some entries (NA, no value = not published; NaN in a
+    format-1 table): compare the entries it gives (the others are held by the row's pin, needs_pin)."""
     if len(ours) == len(ref):
         keep = [i for i, b in enumerate(ref) if b == b]
         ours, ref = [ours[i] for i in keep], [ref[i] for i in keep]

@@ -1,7 +1,6 @@
 {
- "inputs": "a468673442d8c6ccba3d210a94390bee7cf45fb8593164c70acfdd53ed4822bb",
+ "inputs": "1308ef98b3b77a41c686c38ef88d5646e2e04c882211ca008c0fe3fd7d2dcbc9",
  "oracles": [
-  "centiserve",
   "igraph"
  ]
 }

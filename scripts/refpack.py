@@ -447,6 +447,15 @@ def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | Non
                     rel in ("sizes/sources.yaml", "sizes/sources.lock.json"):
                 (h / rel).parent.mkdir(parents=True, exist_ok=True)
                 (h / rel).write_bytes(data)
+        # the codec of a reference cell (runner/cells.py, reference format 2), which the harness
+        # imports from its parent directory; commits before it have no such file
+        for rel in ("runner/__init__.py", "runner/cells.py"):
+            try:
+                data = git("show", f"{commit}:{rel}", binary=True)
+            except subprocess.CalledProcessError:
+                continue
+            (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
+            (Path(tmp) / rel).write_bytes(data)
         fx = Path(tmp) / "fixtures-sized"
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONHASHSEED": "0", "LC_ALL": "C"}
         cmd = [sys.executable, "-c", _GEN, str(h), tier, str(fx)] + ([str(Path(sources).resolve())] if with_real else [])

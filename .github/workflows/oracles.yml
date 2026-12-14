@@ -90,6 +90,7 @@ jobs:
             harness/golden
             harness/golden_orphans.tsv
             harness/golden_missing.tsv
+            harness/inband_markers.tsv
             harness/tools
             runner
       - uses: actions/setup-python@v5
