@@ -228,8 +228,12 @@ Artifacts of this repository's workflow runs are taken only through
 `scripts/artifact.py`:
 
 ```sh
-python3 scripts/artifact.py fetch RUN_ID ARTIFACT_NAME --out FRESH_DIR [--allow-failed]
+python3 scripts/artifact.py fetch RUN_ID ARTIFACT_NAME --out FRESH_DIR [--allow-failed] (--head-sha SHA | --require-main)
 ```
+
+Every fetch names the commit it trusts: `--head-sha SHA`, the reviewed commit the run must be
+of, or `--require-main`, a run of a commit on main. A fetch that names neither is refused, so an
+artifact of a dispatch on an unreviewed branch is never taken by default.
 
 It refuses a run from a fork, a run started by a pull request (or any event
 but push, schedule and workflow_dispatch), a workflow outside its list and,

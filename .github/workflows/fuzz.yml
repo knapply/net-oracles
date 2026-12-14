@@ -73,8 +73,8 @@ jobs:
       groups: ${{ steps.p.outputs.groups }}
       seed: ${{ steps.p.outputs.seed }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r packs/requirements.txt
@@ -104,7 +104,7 @@ jobs:
           python fuzz/run.py plan --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c \
             | awk -F'\t' 'NF > 1 {t[$3]++} NF == 1 {c++} END {for (k in t) printf "%s %d, ", k, t[k]; printf "cases %d\n", c}' \
             | sed 's/^/Graphs: /' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         id: upload
         with:
           name: fuzz-graphs
@@ -130,8 +130,8 @@ jobs:
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
 
@@ -152,7 +152,7 @@ jobs:
         continue-on-error: true
         uses: ./.github/actions/r-lock
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: fuzz-graphs
           path: stage
@@ -180,7 +180,7 @@ jobs:
         run: |
           echo "::error title=${{ matrix.group }}::R or an R package is not as harness/tools/locks/r.txt says (Install step)"
           exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         id: upload
         if: always()
         with:
@@ -204,12 +204,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r packs/requirements.txt
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: fuzz-graphs
           path: stage
@@ -217,7 +217,7 @@ jobs:
       # of every group at once has ended before some groups were complete, leaving
       # part of their files: a group is staged only once it arrives complete, and
       # the groups still missing are downloaded again, up to three tries in all.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           pattern: fuzz-values-*
           path: values-in/1
@@ -229,7 +229,7 @@ jobs:
           set -o pipefail
           python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups | tee r1.log
           grep '^pattern=' r1.log >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         if: ${{ steps.r1.outputs.pattern != '' }}
         with:
           pattern: ${{ steps.r1.outputs.pattern }}
@@ -243,7 +243,7 @@ jobs:
           set -o pipefail
           python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups | tee r2.log
           grep '^pattern=' r2.log >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         if: ${{ steps.r1.outputs.pattern != '' && steps.r2.outputs.pattern != '' }}
         with:
           pattern: ${{ steps.r2.outputs.pattern }}
@@ -268,7 +268,7 @@ jobs:
       - name: Coverage per family
         run: |
           python scripts/fuzzpack.py coverage dist/fuzzpack-*.tar.zst >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         id: upload
         with:
           name: fuzzpack-${{ needs.plan.outputs.seed }}
@@ -292,12 +292,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r packs/requirements.txt
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: fuzzpack-${{ needs.plan.outputs.seed }}
           path: dist
@@ -330,7 +330,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: fuzzpack-${{ needs.plan.outputs.seed }}
           path: dist

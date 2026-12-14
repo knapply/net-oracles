@@ -6,7 +6,8 @@ tolerance of each entry doubled, compare modes, documented inputs).
 
     python3 scripts/platforms.py groups SET                    # the oracle groups of a set (JSON list)
     python3 scripts/platforms.py collect --os OS --set SET --dir OUT
-    python3 scripts/platforms.py fetch RUN_ID --dir DIR         # a run's artifacts (scripts/artifact.py)
+    python3 scripts/platforms.py fetch RUN_ID --dir DIR (--head-sha SHA | --require-main)
+                                                                # a run's artifacts (scripts/artifact.py)
     python3 scripts/platforms.py merge DIR [--data DATA] [--partial]   # regenerate the recorded data
     python3 scripts/platforms.py check DIR [--data DATA] [--summary FILE]
 
@@ -429,7 +430,7 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
                      f"{c.get('differs', 0)} | {c.get('unavailable', 0) + c.get('fails', 0)} |")
     lines.append("")
     if errors:
-        lines += [f"**{len(errors)} unrecorded** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR` with DIR outside the "
+        lines += [f"**{len(errors)} unrecorded** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR --head-sha SHA` with DIR outside the "
                   "repository, `python3 scripts/platforms.py merge DIR`, then review and commit harness/platforms/):", ""]
         lines += [f"- {e}" for e in errors[:200]]
         lines.append("")
@@ -470,17 +471,18 @@ def merge(d: Path, data: Path, partial: bool = False) -> int:
     return 0
 
 
-def fetch(run_id: str, d: Path) -> int:
+def fetch(run_id: str, d: Path, origin: list[str]) -> int:
     """Each platforms-OS-SET artifact of a run, through scripts/artifact.py (the one sanctioned
     download: the run's origin and the uploading job's digest are checked), into d/NAME. d must lie
-    outside any git repository."""
+    outside any git repository. `origin` binds the run to the reviewed commit: `--head-sha SHA` and/or
+    `--require-main`, passed on to artifact.py, which refuses a fetch that names neither."""
     d.mkdir(parents=True, exist_ok=True)
     got = 0
     for p in PLATFORMS:
         for s in SETS:
             name = f"platforms-{p}-{s}"
             r = subprocess.run([sys.executable, str(ROOT / "scripts" / "artifact.py"), "fetch", run_id, name,
-                                "--out", str(d / name), "--allow-failed"])
+                                "--out", str(d / name), "--allow-failed", *origin])
             if r.returncode == 0:
                 got += 1
             else:
@@ -506,7 +508,12 @@ def main(argv: list[str]) -> int:
         collect(opt("--os"), opt("--set"), Path(opt("--dir", "out")))
         return 0
     if cmd == "fetch":
-        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")))
+        origin = (["--head-sha", opt("--head-sha")] if "--head-sha" in rest else []) \
+            + (["--require-main"] if "--require-main" in rest else [])
+        if not origin:
+            print("fetch: name the reviewed commit (--head-sha SHA) or --require-main", file=sys.stderr)
+            return 2
+        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")), origin)
     if cmd == "merge":
         return merge(Path(rest[0]), data, "--partial" in rest)
     if cmd == "check":
