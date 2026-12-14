@@ -137,7 +137,7 @@ def compute(variant: str, spec: dict, fx):
         score = nk.sparsification.MultiscaleScore(g, attribute)
         score.run()
         values = score.scores()
-        return [-999.0 if a == b else 1.0 - float(values[g.edgeId(a, b)])
+        return [math.nan if a == b else 1.0 - float(values[g.edgeId(a, b)])
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         return None  # edge ids are ambiguous for parallel edges

@@ -50,6 +50,7 @@ from networkx.algorithms.community.modularity_max import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from common import NA  # noqa: E402
 
 ORACLE = "networkx"
 AREA = None
@@ -264,7 +265,8 @@ def compute(spec: dict, fx):
         return lambda_sets(connectivity(g), fx.n)
     if fn == "girvan_newman":
         if g.number_of_edges() == 0:
-            return [math.nan]
+            # no edge to remove: no level, so no membership (NA); its modularity is 0 / 0 (nan)
+            return [NA] if e.get("output") == "membership" else [math.nan]
         parts = [list(nx.connected_components(g))] + [list(c) for c in nx.community.girvan_newman(g)]
         qs = [nx.community.modularity(g, c) for c in parts]
         if e.get("output") == "membership":

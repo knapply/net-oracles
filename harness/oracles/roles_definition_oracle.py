@@ -30,7 +30,7 @@ This oracle shares no code with the candidate and uses different methods:
   candidate uses the haversine formula), and proximity networks compare every
   pair of points (the candidate uses a k-d tree).
 
-Undefined values (NaN) are written as empty lines.
+Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/roles_definition_oracle.py
 """
@@ -672,7 +672,7 @@ def as_lines(values):
         if isinstance(v, tuple):
             out.append(v)
         elif v is None or (isinstance(v, float) and math.isnan(v)):
-            out.append(())
+            out.append(math.nan)  # undefined: written nan
         else:
             out.append(float(v))
     return out

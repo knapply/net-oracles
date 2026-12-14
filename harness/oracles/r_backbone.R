@@ -228,7 +228,7 @@ compute <- function(variant, spec, fx) {
   vapply(seq_along(fx$from), function(k) {
     a <- fx$from[k] + 1L
     b <- fx$to[k] + 1L
-    if (a == b) -999 else as.numeric(P[a, b])
+    if (a == b) NaN else as.numeric(P[a, b])  # a self-loop has no p-value: nan
   }, 0)
 }
 

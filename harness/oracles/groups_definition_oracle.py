@@ -613,6 +613,7 @@ def continuous_cp(fx, weighted):
     if fx.n < 2 or np.var(x) == 0:
         return [math.nan]
     xc = x - x.mean()
+    varies = []
 
     def neg_r(t):
         c = t * t
@@ -621,6 +622,7 @@ def continuous_cp(fx, weighted):
         den = np.sqrt((xc @ xc) * (yc @ yc))
         if den == 0:
             return 1.0, np.zeros_like(t)
+        varies.append(True)
         r = (xc @ yc) / den
         # dr/dy over the pairs, then dr/dc = (G + G') c and dr/dt = 2 t dr/dc.
         gy = xc / den - r * yc / (yc @ yc)
@@ -647,6 +649,8 @@ def continuous_cp(fx, weighted):
                 break
             value, t0 = res.fun, res.x
         best = max(best, -value)
+    if not varies:
+        return [math.nan]  # no c makes c_i c_j vary over the pairs: undefined
     return [float(best)]
 
 

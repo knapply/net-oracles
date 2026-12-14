@@ -332,7 +332,10 @@ def compute(fx, e):
     fn = e["fn"]
     md = Model(fx, e)
     if fn == "temporal_paths":
-        return [mark(v) for v in matrix(md, e["criterion"])]
+        # no walk: the latest departure is the maximum of an empty set (-inf), every other
+        # criterion the minimum of one (inf); tsna gives the same
+        none = -math.inf if e["criterion"] == "latest_departure" else UNREACHABLE
+        return [none if v is None else mark(v) for v in matrix(md, e["criterion"])]
     if fn == "temporal_reach":
         return reach_counts(md, e["direction"])
     if fn == "temporal_reachability_ratio":

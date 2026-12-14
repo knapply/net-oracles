@@ -189,7 +189,7 @@ compute <- function(variant, spec, fx) {
       clu <- node_rule(e$partition, n) + 1
       b <- blockmodeling::funByBlocks(m, clu = clu, ignore.diag = !isTRUE(e$loops),
                                       FUN = "mean")
-      b[is.nan(b) | is.na(b)] <- -1
+      # an empty block has no density: NaN, written nan
       lapply(seq_len(nrow(b)), function(i) as.numeric(b[i, ]))
     },
     structural_equivalence = if (identical(e$method, "euclidean")) {
