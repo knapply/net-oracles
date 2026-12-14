@@ -39,7 +39,9 @@ caps the rows of each waiver class (budget_problems).
 
 `cmd` is started once per (candidate, graph) with a scrubbed environment and speaks the
 adapter protocol (hello, load, call, fetch, calib) as JSON lines on stdin and stdout; `{dir}`
-in it is the candidate directory and `{python}` the runner's interpreter. The runner never
+in it is the candidate directory, written with forward slashes (cmd_arg: Windows opens a path so
+written, and a backslash would be an escape where the path sits inside a JSON or TOML string, such
+as the replay candidate's --options) and `{python}` the runner's interpreter. The runner never
 computes a reference in the candidate's process. A fetch request carries `file`, a path the runner
 offers: the adapter may write the vector there (8 bytes a value, little-endian IEEE doubles, read
 back bit for bit) and answer {ok, len, file} with that same path, or answer the values inline
@@ -65,6 +67,16 @@ from runner import schema
 PROTOCOL = 1
 
 
+
+def cmd_arg(arg, cand_dir: str, sep: str = os.sep) -> str:
+    """One element of a candidate's cmd with `{dir}` and `{python}` substituted. The directory is
+    written with forward slashes: on Windows a native path (C:\\Users\\...\\Temp\\tmpx) put inside a
+    JSON option reads as escapes (\\U, \\T), so the adapter could not parse its options and died
+    before hello (blocked:missing_tool); Windows opens a path written with forward slashes."""
+    d = cand_dir.replace(sep, "/") if sep != "/" else cand_dir
+    return str(arg).replace("{dir}", d).replace("{python}", sys.executable)
+
+
 class CandidateError(ValueError):
     pass
 
@@ -82,7 +94,7 @@ class Candidate:
         if not meta.get("name") or not meta.get("cmd"):
             raise CandidateError("candidate.toml: needs name and cmd")
         self.name = str(meta["name"])
-        self.cmd = [str(a).replace("{dir}", self.dir).replace("{python}", sys.executable) for a in meta["cmd"]]
+        self.cmd = [cmd_arg(a, self.dir) for a in meta["cmd"]]
         self.version = meta.get("version")
         self.build = meta.get("build")
         self.env = {str(k): str(v) for k, v in (meta.get("env") or {}).items()}
