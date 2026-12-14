@@ -1,0 +1,221 @@
+"""The sized tier tells a size limit, a tool's rejection and a script error apart, and a
+group fails when its scripts did not run (harness/sizes/run_sized.py, review_status B3, B7,
+B18). Each rule is checked on a planted fault: a script that fails while loading, one whose
+tool fails on one entry, one that runs out of memory, a tool that is not installed, a plan
+that admits nothing, an R file the scratch tree would not link, an R loader that builds its
+n x n matrices for every entry.
+
+    python3 -m unittest discover -s scripts/tests -p 'test_run_sized_states.py'
+
+Needs PyYAML; the R checks run where Rscript is installed.
+"""
+import gzip
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+HARNESS = ROOT / "harness"
+sys.path.insert(0, str(HARNESS / "sizes"))
+_argv, sys.argv = sys.argv, ["run_sized"]
+import run_sized  # noqa: E402
+import sized  # noqa: E402
+sys.argv = _argv
+
+ENTRIES = ["a", "b", "c", "d"]
+
+# A fake oracle script run through oracle_driver.py like a real one: it asks common.applies
+# before each entry (the driver prints STARTED the first time it says yes) and writes a value.
+LOOP = '''
+import json, os, types
+import common
+fx = types.SimpleNamespace(directed=False, weighted=False)
+admit = json.loads(open(os.environ["SIZES_ADMIT"]).read())
+for entry in admit["networkx"]:
+    if common.applies({}, fx):
+        if entry == "c":
+            raise ValueError("planted failure of the tool on entry c")
+        common.write_values("networkx", "fx_planted", entry, [1.0])
+'''
+
+
+class Planted(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.saved = (run_sized.WORK, run_sized.deadline)
+        run_sized.WORK = self.tmp / "work"
+        run_sized.deadline = float("inf")
+
+    def tearDown(self):
+        run_sized.WORK, run_sized.deadline = self.saved
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_script(self, body: str, header: str = ""):
+        script = self.tmp / "planted_oracle.py"
+        script.write_text(header + body)
+        task = run_sized.Task(script, "fx_planted", "mid", {"networkx": list(ENTRIES)}, 30, {}, 10, 10)
+        run_sized.run_chunk(task, task.wanted)
+        return task
+
+    def states(self, task):
+        return {v: sized.skip_state(why) for v, why in task.skipped["networkx"].items()}
+
+    def test_a_script_that_fails_while_loading_is_a_script_error_and_fails(self):
+        task = self.run_script("raise RuntimeError('planted load failure')\n")
+        self.assertEqual(self.states(task), {v: "script" for v in ENTRIES})
+        self.assertIn("planted load failure", task.skipped["networkx"]["a"])
+        self.assertEqual(task.n_runs, 1, "a load failure is recorded once, not split per entry")
+        self.assertEqual(len(task.script_errors), 1)
+        self.assertEqual(run_sized.verdict([task], []), 1)
+
+    def test_a_missing_file_the_script_reads_at_load_is_a_script_error(self):
+        task = self.run_script("open('fixture_edges_planted.R').read()\n")
+        self.assertEqual(set(self.states(task).values()), {"script"})
+        self.assertEqual(run_sized.verdict([task], []), 1)
+
+    def test_a_tool_failure_on_one_entry_is_the_tools_and_does_not_fail(self):
+        task = self.run_script(LOOP)
+        self.assertEqual(self.states(task), {"c": "tool"})
+        self.assertIn("planted failure of the tool on entry c", task.skipped["networkx"]["c"])
+        for v in ("a", "b", "d"):
+            self.assertTrue(run_sized.have_golden(task, "networkx", v), v)
+        self.assertEqual(task.script_errors, [])
+        self.assertEqual(run_sized.verdict([task], []), 0)
+
+    def test_running_out_of_memory_is_a_size_limit(self):
+        task = self.run_script("raise MemoryError()\n")
+        self.assertEqual(self.states(task), {v: "size" for v in ENTRIES})
+        self.assertEqual(task.n_runs, 1)
+        self.assertEqual(run_sized.verdict([task], []), 0)
+
+    def test_memory_and_signal_kill_are_size_limits_and_r_errors_keep_more_than_the_last_line(self):
+        state, why = run_sized.failure(1, "Error: cannot allocate vector of size 11.9 Gb\nExecution halted\n")
+        self.assertEqual(state, "size")
+        self.assertIn("11.9 Gb", why)
+        self.assertEqual(run_sized.failure(-9, "")[0], "size")
+        state, why = run_sized.failure(1, f"{run_sized.STARTED}\nError in f(x) : planted\n"
+                                          "Calls: f\nExecution halted\n")
+        self.assertEqual(state, "tool")
+        self.assertIn("planted", why)
+        self.assertNotIn("Execution halted", why)
+
+    def test_a_tool_that_is_not_installed_fails_the_group(self):
+        task = self.run_script("raise SystemExit(0)\n", header="#!/usr/bin/env python3\n# oracle-env: planted-missing-env\n")
+        self.assertTrue(task.unavailable)
+        self.assertEqual(run_sized.verdict([task], [f"{task.id}: {task.unavailable}"]), 1)
+
+    def test_a_plan_that_admits_nothing_fails(self):
+        ensure = run_sized.gen.ensure
+        run_sized.gen.ensure = lambda *a, **k: []
+        try:
+            self.assertEqual(run_sized.main(["--tier", "mid", "--oracle", "networkx", "--dry-run"]), 1)
+        finally:
+            run_sized.gen.ensure = ensure
+
+
+class Plan(unittest.TestCase):
+    def test_every_enabled_sized_oracle_has_an_entry_with_a_cost_class(self):
+        """A sized oracle none of whose entries has a cost class admits nothing (graph-tool
+        until 14 December 2026): its group would check nothing."""
+        import common
+        manifest = common.load_manifest()
+        for oracle in sized.limits()["oracles"]:
+            classed = [k for k, s in manifest.items()
+                       if any(o.split("/")[0] == oracle for o in s["oracles"]) and sized.cost_class(s["params"])]
+            self.assertTrue(classed, f"{oracle}: no manifest entry has a cost class in limits.yaml")
+
+    def test_every_committed_skip_has_a_known_state(self):
+        bad = []
+        for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")):
+            pack = json.loads(gzip.decompress(p.read_bytes()))
+            bad += [f"{p.parent.name}/{p.name} {k}: {why}" for k, why in pack["skipped"].items()
+                    if sized.skip_state(why) == "script"]
+        self.assertEqual(bad, [])
+        self.assertEqual(sized.skip_state("a reason of a new shape"), "script")
+
+
+def r_function(text: str, name: str) -> str:
+    start = text.find(f"\n{name} <- function")
+    if start < 0:
+        return ""
+    end = text.find("\n}\n", start)
+    return text[start:end + 2]
+
+
+def eager_matrices(body: str) -> list[str]:
+    """The n x n matrices a function body builds outside a delayedAssign(...)."""
+    bad = []
+    for m in re.finditer(r"matrix\(0,", body):
+        q = body.rfind("delayedAssign(", 0, m.start())
+        inside = q >= 0 and body.count("(", q, m.start()) > body.count(")", q, m.start())
+        if not inside:
+            bad.append(body[body.rfind("\n", 0, m.start()) + 1:body.find("\n", m.start())].strip())
+    return bad
+
+
+class RScratchTree(unittest.TestCase):
+    def test_the_tree_links_every_file_the_r_scripts_source(self):
+        links = run_sized.r_tree_links()
+        for name in ("fixture_edges.R", "unit.R", "oracles"):
+            self.assertIn(name, links)
+        for name in run_sized.R_TREE_OWN:
+            self.assertNotIn(name, links)
+
+    def test_a_new_sourced_file_is_found_without_a_hand_list(self):
+        planted = 'source(file.path(root, "planted_helper.R"))\nx <- file.path(normalizePath("."), "planted_dir", "a.R")'
+        self.assertEqual(run_sized.R_ROOT_REF.findall(planted), ["planted_helper.R", "planted_dir"])
+
+    def test_sized_igraph_loaders_build_no_dense_matrix_up_front(self):
+        """B18: a loader of a script serving sized igraph entries builds its n x n matrices
+        only when an entry reads them, so igraph entries run on large graphs."""
+        import common
+        areas = common.load_manifest_by_area()
+        served = []
+        for script in sorted((HARNESS / "oracles").glob("*.R")):
+            text = script.read_text()
+            area = run_sized.script_area(script, list(areas))
+            if 'run_oracle("igraph"' not in text or area not in areas:
+                continue
+            if not any("igraph" in s["oracles"] and sized.cost_class(s["params"]) for s in areas[area].values()):
+                continue
+            served.append(script.name)
+            self.assertEqual(eager_matrices(r_function(text, "load_fixture")), [], script.name)
+        self.assertIn("r_descriptive.R", served)
+        self.assertEqual(eager_matrices("\nload_fixture <- function(name) {\n  m <- matrix(0, n, n)\n}\n"),
+                         ["m <- matrix(0, n, n)"])
+
+    def test_no_r_script_overwrites_the_wrappers_globals(self):
+        """Every sized R run goes through sizes/r_timed.R, which evaluates the script in the
+        global environment: a script may not assign one of the wrapper's top-level names."""
+        wrapper = (HARNESS / "sizes" / "r_timed.R").read_text()
+        names = set(re.findall(r"^([A-Za-z_.][A-Za-z0-9_.]*)\s*<-", wrapper, re.M))
+        self.assertIn("said_started", names)
+        for f in [*HARNESS.glob("*.R"), *(HARNESS / "oracles").glob("*.R"), *(HARNESS / "oracles").glob("r_lib/*.R")]:
+            mine = set(re.findall(r"^([A-Za-z_.][A-Za-z0-9_.]*)\s*<-", f.read_text(), re.M))
+            self.assertEqual(mine & names, set(), f.name)
+
+    @unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+    def test_r_wrapper_marks_the_first_entry_only_after_load(self):
+        with tempfile.TemporaryDirectory() as d:
+            broken = Path(d) / "broken.R"
+            broken.write_text('source(file.path(normalizePath("."), "planted_missing.R"))\n'
+                              'applies <- function(spec, fx) TRUE\n')
+            ok = Path(d) / "ok.R"
+            ok.write_text('applies <- function(spec, fx) TRUE\nif (applies(1, 1)) cat("x\\n")\n')
+            wrapper = str(HARNESS / "sizes" / "r_timed.R")
+            p = subprocess.run(["Rscript", wrapper, str(broken)], cwd=d, capture_output=True, text=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertNotIn(run_sized.STARTED, p.stderr)
+            self.assertEqual(run_sized.failure(p.returncode, p.stderr)[0], "script")
+            p = subprocess.run(["Rscript", wrapper, str(ok)], cwd=d, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn(run_sized.STARTED, p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

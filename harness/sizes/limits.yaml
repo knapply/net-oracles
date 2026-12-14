@@ -138,6 +138,15 @@ fns:
   twomode: paths
   project: linear
   cx_load: paths
+  # graph-tool (the only sized oracle of these): the description length of a given partition
+  # and its change under one node move are read from a BlockState built from the graph and the
+  # partition, which tallies the block edge counts and degrees in one pass over the edges
+  # (oracles/graphtool_oracle.py builds the state afresh for each value). Not classed, so not
+  # run at these sizes: sbm_fit (FIT_RUNS seeded runs of minimize_blockmodel_dl, a stochastic
+  # search with merge-split sweeps, not one pass) and epidemic_simulate (runs x steps passes:
+  # 4,000 x 12 per entry).
+  sbm_description_length: linear
+  sbm_move_delta: linear
   # dense
   distances: dense
   simrank: dense

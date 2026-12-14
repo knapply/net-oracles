@@ -12,6 +12,10 @@ come from NETORACLES_FIXTURES_DIR and NETORACLES_GOLDEN_DIR.
 This file imports only the standard library and common.py (PyYAML),
 so it runs in every oracle environment.
 
+The first time common.applies says yes the driver prints STARTED to stderr,
+so run_sized.py can tell a script that failed before computing anything (a
+script error) from a tool that failed on an entry.
+
 SIZES_TIMES = FILE (run_sized.py --times): also time
 every value the script computes and append one JSON line per value to FILE:
 {"oracle", "entry", "fixture", "seconds"}. Every oracle script asks
@@ -69,6 +73,26 @@ def _time_calls(out: Path) -> None:
     atexit.register(flush)
 
 
+STARTED = "netoracles-sized: entry started"     # run_sized.STARTED
+
+
+def _mark_start() -> None:
+    """Patch common.applies to print STARTED to stderr the first time it says yes: a
+    failure before that line is the script's own (run_sized.py records a script error
+    and fails the group), one after it is the tool's."""
+    applies = common.applies
+    said = [False]
+
+    def marking_applies(variant, fx):
+        ok = applies(variant, fx)
+        if ok and not said[0]:
+            said[0] = True
+            print(STARTED, file=sys.stderr, flush=True)
+        return ok
+
+    common.applies = marking_applies
+
+
 def main() -> int:
     script = Path(sys.argv[1]).resolve()
     admit = json.loads(Path(os.environ["SIZES_ADMIT"]).read_text())
@@ -83,6 +107,7 @@ def main() -> int:
         return out
 
     common._only = narrowed
+    _mark_start()
     times = os.environ.get("SIZES_TIMES")
     if times:
         _time_calls(Path(times))
