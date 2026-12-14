@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "edge_betweenness_weighted_strength",
+ "group": "O17",
+ "tool": "igraph"
+}

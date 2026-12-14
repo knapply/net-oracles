@@ -1,0 +1,14 @@
+{
+  "n": 6,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case bb_lans_directed--backbone--88e56e6b"
+}

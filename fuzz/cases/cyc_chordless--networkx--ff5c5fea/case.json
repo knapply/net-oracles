@@ -1,6 +1,8 @@
 {
  "also": [
-  "cyc_chordless_bound5"
+  "cyc_chordless_bound5",
+  "cyc_chordless_digest",
+  "cyc_chordless_bound5_digest"
  ],
  "class": "convention",
  "entry": "cyc_chordless",

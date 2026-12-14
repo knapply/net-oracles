@@ -31,22 +31,6 @@ group = "O1"
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
-entry = "dyad_census"
-tool = "sna"
-class = "oracle_bug"
-group = "O2"
-when = ["zero_weights"]
-what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
-
-[[key]]
-entry = "krackhardt_dimensions"
-tool = "sna"
-class = "oracle_bug"
-group = "O2"
-when = ["zero_weights"]
-what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
-
-[[key]]
 entry = "symmetrize_max"
 tool = "igraph"
 class = "oracle_bug"
@@ -76,14 +60,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O4"
 what = "NetworkX breaks exact ties of edge betweenness by floating-point rounding: two edges of equal exact betweenness differ in the last bit of its sums, and it removes the one rounded up rather than the first in edge order"
-
-[[key]]
-entry = "krackhardt_lubness"
-tool = "sna"
-class = "oracle_bug"
-group = "O2"
-when = ["zero_weights"]
-what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
 
 [[key]]
 entry = "clustering_barrat"
@@ -286,3 +262,28 @@ class = "oracle_bug"
 group = "O10"
 when = ["zero_weights"]
 what = "NetworKit's Laplacian eigensolver gives different results from call to call when the smallest eigenvalue 0 is repeated because edges of weight 0 cut the weighted network into pieces: on a 106-node cycle with 24 edges of weight 0 the three smallest come out as 0, 0, 0 (right) in 21 of 30 calls and 0, 0, 0.0558 in 9"
+
+# Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).
+[[key]]
+entry = "paths_all_shortest_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O16"
+when = ["zero_weights"]
+what = "NetworkX's all_shortest_paths lists a shortest path twice when an edge of weight 0 makes two nodes each other's predecessor, though its documentation promises the shortest simple paths: edges 0-1 (weight 2) and 0-2 (weight 0) give [[0], [0]] to 0 and [[0, 1], [0, 1]] to 1"
+
+[[key]]
+entry = "paths_count_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O16"
+when = ["zero_weights"]
+what = "NetworkX's all_shortest_paths lists a shortest path twice when an edge of weight 0 makes two nodes each other's predecessor, so the length of its list counts a path twice: 2, 2, 1 against the definition's 1, 1, 1 on edges 0-1 (weight 2) and 0-2 (weight 0)"
+
+[[key]]
+entry = "edge_betweenness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O17"
+when = ["zero_weights"]
+what = "igraph's weighted edge betweenness with an infinite (or very long) length: a tie of strength 0 has length 1/0 = Inf, and igraph gives 2.5 and 1.75 on the two edges of the path 1-0-2 with lengths 0.5 and Inf, matching neither reading (edge absent: 1 and 0; length growing without bound: 2 and 2); with the finite length 1e300 it gives the same 2.5 and 1.75, with 1e6 the right 2 and 2"

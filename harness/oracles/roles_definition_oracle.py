@@ -54,6 +54,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "roles"
 MAX_NODES = 80
+ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
 EARTH_RADIUS_M = 6371008.7714
 INF = None
 
@@ -170,10 +171,64 @@ def path_counts(n, arc_list, d):
     return sigma
 
 
+def listed_edge_betweenness(n, m, al, d):
+    """Sum over ordered pairs (s, t) of the share of shortest s-t paths through each edge, the
+    paths listed one by one: from every s, a depth-first search along the arcs u -> v with
+    d(s, u) + len = d(s, v) that never revisits a node (a path, not a walk; parallel arcs are
+    distinct paths). Used where an arc has length 0: both ends of a zero-length edge then precede
+    each other, so the predecessor arcs hold a cycle and the products sigma(s, u) sigma(v, t) of
+    the formula below count walks through it (6 on edge 0-2 of the network 0-1 length 2, 0-2 length 0,
+    where an edge of three nodes is on at most 3 paths). None after ENUM_MAX_STEPS steps."""
+    out_arcs = defaultdict(list)
+    for u, v, e, length in al:
+        out_arcs[u].append((v, e, length))
+    eb = [Fraction(0)] * m
+    steps = 0
+    for s in range(n):
+        ds = d[s]
+        tight = {u: [(v, e) for v, e, length in out_arcs[u]
+                     if ds[u] is not INF and ds[v] is not INF and ds[u] + length == ds[v]]
+                 for u in range(n)}
+        count = [0] * n
+        through = [defaultdict(int) for _ in range(n)]
+        on_path = [False] * n
+        on_path[s] = True
+        edges = []
+        stack = [iter(tight[s])]
+        while stack:
+            nxt = next(stack[-1], None)
+            if nxt is None:
+                stack.pop()
+                if edges:
+                    on_path[edges.pop()[0]] = False
+                continue
+            v, e = nxt
+            if on_path[v]:
+                continue
+            steps += 1
+            if steps > ENUM_MAX_STEPS:
+                return None
+            on_path[v] = True
+            edges.append((v, e))
+            count[v] += 1
+            for _, f in edges:
+                through[v][f] += 1
+            stack.append(iter(tight[v]))
+        for t in range(n):
+            for f, c in through[t].items():
+                eb[f] += Fraction(c, count[t])
+    return eb
+
+
 def edge_betweenness(fx, weighted, strength, normalized):
     n, m = fx.n, len(fx.src)
     al = arcs(fx, "out", weighted, strength)
     d = floyd(n, al)
+    if any(length == 0 for _, _, _, length in al):
+        eb = listed_edge_betweenness(n, m, al, d)
+        if eb is None:
+            return None
+        return scaled_edge_betweenness(fx, eb, normalized)
     sigma = path_counts(n, al, d)
     eb = [Fraction(0)] * m
     for u, v, e, length in al:
@@ -185,6 +240,11 @@ def edge_betweenness(fx, weighted, strength, normalized):
                     continue
                 if d[s][u] + length + d[v][t] == d[s][t]:
                     eb[e] += Fraction(sigma[s][u] * sigma[v][t], sigma[s][t])
+    return scaled_edge_betweenness(fx, eb, normalized)
+
+
+def scaled_edge_betweenness(fx, eb, normalized):
+    n, m = fx.n, len(fx.src)
     scale = Fraction(1) if fx.directed else Fraction(1, 2)
     if normalized:
         if n < 2:
@@ -266,6 +326,10 @@ def information_centrality(fx, weighted):
     for (a, b), x in total.items():
         key = (min(a, b), max(a, b))
         ties[key] = max(ties.get(key, 0.0), x)
+    # A tie of total weight 0 joins no one: it adds nothing to the weighted Laplacian, so it is
+    # left out of the connectivity check and of the matrix as well (else a node held by weight-0
+    # ties alone passes the check while B is singular, and the inverse is rounding noise).
+    ties = {k: x for k, x in ties.items() if x != 0}
     kept = sorted({v for pair in ties for v in pair})
     out = [0.0] * n
     if not kept:

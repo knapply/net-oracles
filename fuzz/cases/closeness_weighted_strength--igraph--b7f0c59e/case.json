@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "closeness_weighted_strength",
+ "group": "C28",
+ "tool": "igraph"
+}

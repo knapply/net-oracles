@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "paths_all_shortest_weighted",
+ "group": "O16",
+ "tool": "networkx"
+}

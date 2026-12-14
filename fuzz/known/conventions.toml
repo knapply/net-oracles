@@ -44,46 +44,20 @@ when = ["zero_weights"]
 what = "backbone and zero weights"
 
 [[key]]
-entry = "bb_disparity"
-tool = "definition"
-class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
 entry = "bb_disparity_directed"
 tool = "backbone"
 class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
-entry = "bb_disparity_directed"
-tool = "definition"
-class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
-entry = "bb_disparity_kept"
-tool = "definition"
-class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
-
-[[key]]
-entry = "bb_lans"
-tool = "definition"
-class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
+group = "C1"
+when = ["zero_weights"]
+what = "backbone and zero weights"
 
 [[key]]
 entry = "bb_lans_directed"
-tool = "definition"
+tool = "backbone"
 class = "convention"
-group = "C2"
-what = "Negative weights: outside the domain of the definition and of backbone"
+group = "C1"
+when = ["zero_weights"]
+what = "backbone and zero weights"
 
 [[key]]
 entry = "blockmodel_criterion_generalized"
@@ -417,70 +391,6 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
-entry = "flow_gomory_hu_values"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "flow_max_value"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "flow_max_value_multi"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "flow_min_cut_largest"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "flow_min_cut_largest_multi"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "flow_min_cut_smallest"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "gb_maxflow"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "group_closeness_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "gt_voronoi_distance"
 tool = "*"
 class = "convention"
@@ -537,6 +447,22 @@ when = ["multi_edges"]
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
 
 [[key]]
+entry = "cyc_chordless_digest"
+tool = "networkx"
+class = "convention"
+group = "C23"
+when = ["multi_edges"]
+what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
+
+[[key]]
+entry = "cyc_chordless_bound5_digest"
+tool = "networkx"
+class = "convention"
+group = "C23"
+when = ["multi_edges"]
+what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
+
+[[key]]
 entry = "girvan_newman"
 tool = "networkx"
 class = "convention"
@@ -584,14 +510,6 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
-[[key]]
-entry = "bb_disparity"
-tool = "*"
-class = "convention"
-group = "C2"
-when = ["negative_weights"]
-what = "Negative weights: outside the domain of the disparity filter; backbone, NetworKit (-inf for a negative weight) and the definition each do their own thing"
-
 [[key]]
 entry = "cx_cfb_subset_nx"
 tool = "networkx"
@@ -655,14 +573,6 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
-entry = "walks_ppr_push_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "betweenness_weighted_strength"
 tool = "*"
 class = "convention"
@@ -710,10 +620,36 @@ group = "C26"
 when = ["one_node"]
 what = "NetworkX's Bellman-Ford returns at once on a graph of one node, so a loop of weight 0 does not make the source its own predecessor, as it does on any larger graph"
 
+# Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).
 [[key]]
-entry = "gb_stoer_wagner"
-tool = "*"
+entry = "edge_betweenness_weighted"
+tool = "networkx"
 class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+group = "C27"
+when = ["zero_weights"]
+what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2"
+
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "igraph"
+class = "convention"
+group = "C28"
+when = ["zero_weights"]
+what = "A tie of strength 0 has length 1/0 = Inf: igraph's closeness counts a node reached only through it as reached at infinite distance (closeness 0, the limit of the length growing without bound), while igraph's own distances() report it unreachable; the definition takes it as no tie, so the node is unreached and left out (2 against 0 at node 0 of edges 0-1 strength 2, 0-2 strength 0)"
+
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "convention"
+group = "C29"
+against = ["definition"]
+when = ["zero_weights"]
+what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna keeps it in its singular matrix, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
+
+[[key]]
+entry = "bb_lans_directed"
+tool = "backbone"
+class = "convention"
+group = "C7"
+when = ["multi_edges"]
+what = "Parallel edges: backbone reads the weight matrix, so parallel arcs are one arc of their summed weight, which changes the LANS share of every arc at both of its nodes (s023_clique of seed 20261214000: 1->2 of weights 1 and 2 summed, and 1->4, 3->2, 0->2 change with it)"
