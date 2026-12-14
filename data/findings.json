@@ -1342,9 +1342,9 @@
   "measure": "kpp_optimum:distance_reach",
   "kind": "defect",
   "status": "observed",
-  "title": "Distance-weighted reach is -Inf on a network without edges",
+  "title": "Distance-weighted reach has no value on a network without edges",
   "reproduction": null,
-  "observed": "-Inf for the best set of two nodes on the edgeless 5-node fixture `empty` (kpcent 'mreach.closeness', M = Inf, binary = TRUE)",
+  "observed": "no number for every set of two nodes on edgeless networks, such as the 5-node fixture `empty` and the 3-node edgeless graphs of fuzz seed 20261214000 (kpcent 'mreach.closeness', M = Inf, binary = TRUE); the -Inf first recorded here was the start value of the oracle script's search over the sets, which it returned when no set scored a number (corrected 14 December 2026)",
   "expected": "0.4: (|S| + sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5, since no other node is reachable",
   "evidence": "The definition oracle and the formula give 0.4; the tool was used as a black box and the cause is unknown.",
   "references": []

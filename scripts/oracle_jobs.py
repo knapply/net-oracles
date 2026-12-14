@@ -670,6 +670,10 @@ def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) ->
         return False
     if math.isnan(x) and math.isnan(y):
         return True
+    if x == y:
+        return True
+    if math.isinf(x) or math.isinf(y):  # an infinity matches only itself
+        return False
     return abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y))
 
 

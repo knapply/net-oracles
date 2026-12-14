@@ -11,11 +11,12 @@ Modes (manifest `compare`):
     ge, le     a bound: the subject must be at least (ge) or at most (le) the
                oracle's value, within tolerance (heuristic optimizers)
 
-NaN matches NaN only, NA (no value) NA only; equal infinities match. A tolerance admits
+NaN matches NaN only, NA (no value) NA only; an infinity matches only the same infinity. A tolerance admits
 |a - b| <= abs + rel * max(|a|, |b|).
 """
 from __future__ import annotations
 
+import math
 import os
 import sys
 from pathlib import Path
@@ -40,8 +41,10 @@ def read_values(path: Path | str):
 def close(a: float, b: float, rel: float, abs_: float) -> bool:
     if a != a or b != b:                  # NaN matches NaN only, NA (no value) NA only
         return a != a and b != b and cells.is_na(a) == cells.is_na(b)
-    if a == b:
+    if a == b:                            # also inf == inf
         return True
+    if math.isinf(a) or math.isinf(b):    # an infinity matches only itself (a relative
+        return False                      # tolerance of an infinity is infinite)
     return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
 
 
@@ -78,7 +81,7 @@ def agree(ours, theirs, rel: float, abs_: float, mode: str = "values") -> bool:
                 if not close(a, b, rel, abs_):
                     return False
                 continue
-            slack = abs_ + rel * max(abs(a), abs(b))
+            slack = abs_ if math.isinf(a) or math.isinf(b) else abs_ + rel * max(abs(a), abs(b))
             if (mode == "ge" and a < b - slack) or (mode == "le" and a > b + slack):
                 return False
         return True

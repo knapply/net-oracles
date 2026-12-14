@@ -108,7 +108,9 @@ data/reasons.json and data/imported.json.
 Defects. agreement/defects.toml lists a tool's value judged wrong under the
 definition on named fixtures, with its finding: that unit is `defect` (a
 judged difference, not an undocumented one) and the row checked-defect, with
-the reason written there. A listed fixture whose unit is anything else fails.
+the reason written there (also where a known key of class oracle_bug meets the fixture:
+both say the tool is wrong there). A listed fixture whose unit is anything
+else fails.
 
 Trace. `trace` checks the committed files alone: every checked row of
 capabilities.csv must have its row in states.csv with the same state and at
@@ -460,7 +462,8 @@ def units_of(pairs: list[dict], sides: dict, library: dict, defects: dict | None
                 continue
             oc, against = settle_unit(s, sd, mine.get((g, e, s), []))
             d = (defects or {}).get((e, t))
-            if oc == "differs" and d and g in d["fixtures"]:
+            # a fuzz key of class oracle_bug that meets the fixture says the same as the listing
+            if oc in ("differs", "known_bug") and d and g in d["fixtures"]:
                 oc = "defect"
             out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
                         "waiver": sd[s]["waiver"]})

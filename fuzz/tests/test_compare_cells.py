@@ -36,6 +36,22 @@ class Cells(unittest.TestCase):
         self.assertFalse(compare.agree(compare.canonical([0.0, 0.0], "partition"),
                                        compare.canonical([NA, NA], "partition"), 0, 0))
 
+    def test_an_infinity_matches_only_itself(self):
+        # under a relative tolerance |inf - x| <= rel * inf holds for every finite x: fuzz run
+        # 49373309628 found keyplayer's -inf "agreeing" with 0.667 that way
+        for mode in ("values", "sorted", "partition", "sets"):
+            for inf in (math.inf, -math.inf):
+                self.assertTrue(compare.agree([inf], [inf], 1e-12, 1e-14, mode), mode)
+                self.assertFalse(compare.agree([inf], [0.6666666666666666], 1e-12, 1e-14, mode), mode)
+                self.assertFalse(compare.agree([0.5], [inf], 1e-12, 1e-14, mode), mode)
+                self.assertFalse(compare.agree([inf], [-inf], 1e-12, 1e-14, mode), mode)
+        self.assertFalse(compare.agree([-math.inf], [1.0], 1e-12, 0, "ge"))
+        self.assertTrue(compare.agree([math.inf], [1.0], 1e-12, 0, "ge"))
+        self.assertFalse(compare.agree([1.0], [math.inf], 1e-12, 0, "ge"))
+        self.assertTrue(compare.agree([-math.inf], [1.0], 1e-12, 0, "le"))
+        self.assertFalse(compare.agree([math.inf], [1.0], 1e-12, 0, "le"))
+        self.assertTrue(compare.agree([math.inf], [math.inf], 1e-12, 0, "ge"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,13 +5,13 @@
   "commit": "86e9e1b97cda5f7022b6a31b0c57c36786b3c92c",
   "refpack_sha256": "b8cb405c574c82fee22eac05936d454499fcd043a97a13b92d7774e831a3745a"
  },
- "known_keys_sha256": "1417e1aeb4d299c3406842e04bddfef1584d98dc77c1696561b1f37ae7009890",
+ "known_keys_sha256": "8f20d322f15f8a3ff89cab13c877d824469834d78736ad57232d6b44f94523c7",
  "pairs": {
   "agree": 49979,
   "bound": 85,
   "constant": 944,
-  "differs": 1,
   "documented": 2612,
+  "known": 1,
   "vacuous": 1071,
   "value_vs_undefined": 11
  },
@@ -70,7 +70,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "2153ef4fdd6ad82677a7ca7c920c0fcc17e02de9dff7fc5a1e83fbf2f9bb7639",
+   "sha256": "51f684c112f232cd9f892820202c619f20e139638a9f7c4b1c1eecf1ddde4d8d",
    "lines": 54703
   },
   "units.csv": {

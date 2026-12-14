@@ -70,6 +70,13 @@ class Compare(unittest.TestCase):
         p.write_text(new)
         return oracle_jobs.classify(rel)
 
+    def test_an_infinity_matches_only_itself(self):
+        tol = (1e-12, 1e-9)
+        self.assertTrue(oracle_jobs._close("inf", "inf", tol))
+        self.assertFalse(oracle_jobs._close("-inf", "0.5", tol))
+        self.assertFalse(oracle_jobs._close("0.5", "inf", tol))
+        self.assertFalse(oracle_jobs._close("inf", "-inf", tol))
+
     def test_another_oracles_undefined_on_does_not_excuse(self):
         # networkit declares fx_undef undefined; the networkx file is a value-checked row
         self.assertEqual(self.outcome("networkx", "fx_undef", "degree_all"), "differs")
