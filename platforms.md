@@ -72,11 +72,11 @@ The workflow's last job compares the run with the recorded data and fails when a
 To record a run's differences after reviewing them:
 
 ```
-python3 scripts/platforms.py fetch RUN_ID --dir DIR      # DIR outside the repository
-python3 scripts/platforms.py merge DIR                   # writes harness/platforms/
+python3 scripts/platforms.py fetch RUN_ID --dir DIR --head-sha SHA   # DIR outside the repository
+python3 scripts/platforms.py merge DIR                                # writes harness/platforms/
 ```
 
-`fetch` downloads through `scripts/artifact.py`, which checks each artifact's origin and digest. Before committing, write the reason of every new `differs` or `removed` measure in `reasons.tsv`.
+`fetch` downloads through `scripts/artifact.py`, which checks each artifact's origin and digest. SHA is the commit whose run was reviewed (or `--require-main` for a run of a commit on main): a run of any other commit is refused. Before committing, write the reason of every new `differs` or `removed` measure in `reasons.tsv`.
 
 ## The runner on each platform
 

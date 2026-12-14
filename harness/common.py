@@ -350,22 +350,39 @@ def write_version(oracle: str, version: str) -> None:
 DEFINITION_VERSION = "definition (direct evaluation, exact arithmetic)"
 
 
-def read_values(oracle: str, fixture: str, variant: str):
-    """Numbers, or tuples of numbers for lines holding several values."""
-    p = GOLDEN / oracle / fixture / f"{variant}.csv"
-    if not p.exists():
-        return None
+def parse_golden_text(text: str):
+    """The values of a reference file's text: the first line is the header; then one value per line,
+    a number, or a tuple of numbers for a line holding several; `NA` (R's missing value) is NaN,
+    undefined; an empty line is an empty group (e.g. no members). This is the one reader of the
+    harness: read_values, read_golden and sizes/sized.read_csv all read through it, and
+    scripts/tests/test_golden_readers.py holds it equal to the judge's reader
+    (runner/references.parse_golden_text) on every committed reference file and on every edge case."""
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
     out = []
-    with open(p) as fh:
-        next(fh)
-        for line in fh:
-            # R writes missing values as NA; they are undefined, like NaN.
-            parts = ["nan" if x == "NA" else x for x in line.split()]
-            if not parts:
-                # An empty line is an empty group (e.g. no members).
-                out.append(())
-            elif len(parts) == 1:
-                out.append(float(parts[0]))
-            else:
-                out.append(tuple(float(x) for x in parts))
+    for line in lines[1:]:
+        parts = ["nan" if x == "NA" else x for x in line.split()]
+        if not parts:
+            out.append(())
+        elif len(parts) == 1:
+            out.append(float(parts[0]))
+        else:
+            out.append(tuple(float(x) for x in parts))
     return out
+
+
+def read_golden(path):
+    """The values of the reference file at `path` (parse_golden_text), None if it does not exist."""
+    try:
+        with open(path) as fh:
+            text = fh.read()
+    except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
+        return None
+    return parse_golden_text(text)
+
+
+def read_values(oracle: str, fixture: str, variant: str):
+    """Numbers, or tuples of numbers for lines holding several values (read_golden), None if the
+    oracle wrote no such file."""
+    return read_golden(GOLDEN / oracle / fixture / f"{variant}.csv")

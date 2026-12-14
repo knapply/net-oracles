@@ -479,24 +479,11 @@ def lookup(oracle: str, fixture: str, variant: str):
 
 
 def read_csv(path: Path):
-    """The values of a golden CSV file (common.read_values for any path,
-    without the module's global directory, so that threads can read their own
-    scratch directories): numbers, tuples for lines with several values, None
-    if the file does not exist."""
-    if not path.exists():
-        return None
-    out = []
-    with open(path) as fh:
-        next(fh)
-        for line in fh:
-            parts = ["nan" if x == "NA" else x for x in line.split()]
-            if not parts:
-                out.append(())
-            elif len(parts) == 1:
-                out.append(float(parts[0]))
-            else:
-                out.append(tuple(float(x) for x in parts))
-    return out
+    """The values of a golden CSV file at any path (threads read their own scratch directories):
+    numbers, tuples for lines with several values, None if the file does not exist. The harness's one
+    reader, common.read_golden."""
+    import common
+    return common.read_golden(path)
 
 
 def versions(oracles) -> dict[str, str]:
