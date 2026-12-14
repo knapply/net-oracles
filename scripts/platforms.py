@@ -9,7 +9,7 @@ platform answers beyond that is recorded here as data, with its size and its rea
 
     python3 scripts/platforms.py groups SET                    # the oracle groups of a set (JSON list)
     python3 scripts/platforms.py collect --os OS --set SET --dir OUT
-    python3 scripts/platforms.py fetch RUN_ID --dir DIR         # a run's artifacts (scripts/artifact.py)
+    python3 scripts/platforms.py fetch RUN_ID --dir DIR [--head-sha SHA]   # a run's artifacts (scripts/artifact.py)
     python3 scripts/platforms.py merge DIR [--data DATA] [--partial]   # regenerate the recorded data
     python3 scripts/platforms.py check DIR [--data DATA] [--summary FILE]
 
@@ -526,17 +526,18 @@ def merge(d: Path, data: Path, partial: bool = False) -> int:
     return 0
 
 
-def fetch(run_id: str, d: Path) -> int:
+def fetch(run_id: str, d: Path, head_sha: str | None = None) -> int:
     """Each platforms-OS-SET artifact of a run, through scripts/artifact.py (the one sanctioned
     download: the run's origin and the uploading job's digest are checked), into d/NAME. d must lie
-    outside any git repository."""
+    outside any git repository. With head_sha, a run of any other commit is refused (artifact.py)."""
     d.mkdir(parents=True, exist_ok=True)
     got = 0
     for p in PLATFORMS:
         for s in SETS:
             name = f"platforms-{p}-{s}"
             r = subprocess.run([sys.executable, str(ROOT / "scripts" / "artifact.py"), "fetch", run_id, name,
-                                "--out", str(d / name), "--allow-failed"])
+                                "--out", str(d / name), "--allow-failed"]
+                               + (["--head-sha", head_sha] if head_sha else []))
             if r.returncode == 0:
                 got += 1
             else:
@@ -562,7 +563,7 @@ def main(argv: list[str]) -> int:
         collect(opt("--os"), opt("--set"), Path(opt("--dir", "out")))
         return 0
     if cmd == "fetch":
-        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")))
+        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")), opt("--head-sha"))
     if cmd == "merge":
         return merge(Path(rest[0]), data, "--partial" in rest)
     if cmd == "check":
