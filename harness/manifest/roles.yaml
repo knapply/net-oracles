@@ -72,6 +72,7 @@ reach_inf:
       call: "igraph::ego_size(g, order = vcount(g), mode = 'out') - 1"
 
 reach_2_normalized:
+  non_numbers: [nan]
   params: {fn: reach, k: 2, mode: out, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -227,6 +228,7 @@ edge_betweenness_weighted_strength:
 # ---- Information centrality -------------------------------------------------
 
 information_centrality:
+  non_numbers: [nan]
   params: {fn: information_centrality, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -284,6 +286,7 @@ information_centrality_weighted:
 # ---- Bridging and hierarchy ------------------------------------------------
 
 bridging_coefficient:
+  non_numbers: [nan]
   params: {fn: bridging_coefficient}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -294,6 +297,7 @@ bridging_coefficient:
       call: "(1/d(v)) / sum over neighbours u of 1/d(u), d from nx.Graph(G).degree (loops dropped); NaN for isolates"
 
 bridging_centrality:
+  non_numbers: [nan]
   params: {fn: bridging_centrality}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -308,6 +312,7 @@ bridging_centrality:
         edges join them (its graph here is simple); the definition counts
         each parallel edge as a distinct shortest path.
 hierarchy:
+  non_numbers: [nan]
   params: {fn: hierarchy, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -317,6 +322,7 @@ hierarchy:
     networkx:
       call: "Coleman-Theil index of nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped); NaN for < 2 contacts"
 hierarchy_weighted:
+  non_numbers: [nan]
   params: {fn: hierarchy, weighted: true}
   applies_to: any
   requires_weights: true
@@ -330,6 +336,7 @@ hierarchy_weighted:
 # ---- Eigenvector centralization ----------------------------------------------
 
 centralization_eigenvector:
+  non_numbers: [nan]
   params: {fn: centralization_eigenvector, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -419,6 +426,7 @@ automorphic_equivalence:
 # ---- Blockmodels -----------------------------------------------------------------
 
 block_density:
+  non_numbers: [nan]
   params: {fn: block_density, partition: mod3, weighted: false, loops: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -466,6 +474,7 @@ block_density_weighted:
       call: "blockmodeling::funByBlocks(W, clu = v %% 3 + 1, ignore.diag = TRUE, FUN = 'mean')"
 
 block_density_mod2:
+  non_numbers: [nan]
   params: {fn: block_density, partition: mod2, weighted: false, loops: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -485,6 +494,7 @@ block_density_mod2:
         is no pair.
 
 block_fit:
+  non_numbers: [nan]
   params: {fn: block_fit, partition: mod3, weighted: false, loops: false}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}

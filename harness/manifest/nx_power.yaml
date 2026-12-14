@@ -9,6 +9,7 @@
 # nx_power_networkx_oracle.py.
 
 nxp_eigenvector:
+  non_numbers: [NA]
   params: {fn: nxp_eigenvector}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -21,6 +22,7 @@ nxp_eigenvector:
       undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
 
 nxp_eigenvector_weighted_capped:
+  non_numbers: [NA]
   params: {fn: nxp_eigenvector, weighted: true, max_iter: 21}
   applies_to: any
   requires_weights: true
@@ -31,15 +33,15 @@ nxp_eigenvector_weighted_capped:
     weighted_und, 26 on real_weights_und, 31 on uniform_weights, 59 on
     twomode_weighted, by the definition's iteration), at least two steps
     from each: three fixtures converge within it and four fail with the
-    marker -999, so the row tells a candidate that honours the cap from
+    no value (NA), so the row tells a candidate that honours the cap from
     one that ignores it, and from one that always reports failure. At the
-    former cap of 8 every fixture failed and the reference was -999
-    everywhere (harness/constant_references.tsv).
+    former cap of 8 every fixture failed and the reference had no value
+    anywhere (harness/constant_references.tsv).
   oracles:
     definition:
-      call: "as nxp_eigenvector with weights and at most 21 steps; -999 when it has not converged by then"
+      call: "as nxp_eigenvector with weights and at most 21 steps; NA (no value) when it has not converged by then"
     networkx:
-      call: "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight'); -999 on PowerIterationFailedConvergence"
+      call: "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight'); NA (no value) on PowerIterationFailedConvergence"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
 
@@ -56,6 +58,7 @@ nxp_katz:
       undefined_reason: NetworkX does not implement katz_centrality for multigraphs.
 
 nxp_katz_weighted_raw:
+  non_numbers: [NA]
   params: {fn: nxp_katz, alpha: 0.02, weighted: true, normalized: false}
   applies_to: any
   requires_weights: true
@@ -94,6 +97,7 @@ nxp_pagerank_personalized_weighted:
         sums to zero; the candidate rejects it.
 
 nxp_hits:
+  non_numbers: [NA]
   params: {fn: nxp_hits}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}

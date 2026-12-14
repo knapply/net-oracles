@@ -45,6 +45,7 @@
 #             result (scikit-network's embedding skips the trivial one)
 
 eig_laplacian_smallest:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: dense}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -66,6 +67,7 @@ eig_laplacian_smallest:
         three); the candidate's deflated check finds every copy.
 
 eig_laplacian_smallest_lanczos:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: lanczos}
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
@@ -106,6 +108,7 @@ eig_laplacian_weighted:
         repeat and sometimes drops it from call to call (O10).
 
 eig_adjacency_largest:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: dense}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -121,6 +124,7 @@ eig_adjacency_largest:
         parallel edge overwrites the entry); the candidate adds them.
 
 eig_adjacency_largest_lanczos:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: lanczos}
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
@@ -136,6 +140,7 @@ eig_adjacency_largest_lanczos:
         edge overwrites the entry); the candidate adds them.
 
 eig_adjacency_smallest:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 2, end: smallest, method: auto}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -151,6 +156,7 @@ eig_adjacency_smallest:
         parallel edge overwrites the entry); the candidate adds them.
 
 eig_normalized_laplacian:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -161,6 +167,7 @@ eig_normalized_laplacian:
       call: "scipy.linalg.eigh(nx.normalized_laplacian_matrix(G), driver = 'evr'): the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
 
 eig_normalized_laplacian_lanczos:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: lanczos}
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
@@ -171,6 +178,7 @@ eig_normalized_laplacian_lanczos:
       call: "as eig_normalized_laplacian's networkx side"
 
 eig_normalized_embedding:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense, skip: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -188,6 +196,7 @@ eig_normalized_embedding:
         first eigenvalue repeats); a single node has no second pair.
 
 eig_signless_largest:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: signless_laplacian, count: 2, end: largest, method: auto}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -198,6 +207,7 @@ eig_signless_largest:
       call: "scipy.linalg.eigh(nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G), driver = 'evr'): the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
 
 eig_modularity_largest:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: dense}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -210,6 +220,7 @@ eig_modularity_largest:
       undefined_reason: nx.modularity_matrix is not implemented for multigraphs.
 
 eig_modularity_largest_lanczos:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: lanczos}
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}

@@ -11,6 +11,7 @@
 # candidate adapter, the definition oracle, and the sna oracle all use it.
 
 constraint:
+  non_numbers: [nan]
   params: {fn: constraint, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -77,6 +78,7 @@ constraint_weighted:
         constraint is undefined for the candidate and the definition oracle;
         python-igraph reports 0.
 effective_size:
+  non_numbers: [nan]
   params: {fn: effective_size, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -117,6 +119,7 @@ effective_size_weighted:
         node 0 of 1-0 plus a loop at 1, against 1).
 
 efficiency:
+  non_numbers: [nan]
   params: {fn: efficiency, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

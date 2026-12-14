@@ -1,0 +1,4 @@
+# In-band markers of reference format 1 that are not migrated yet (scripts/golden_audit.py nonnumbers).
+# May only shrink: a marker found outside this list fails, and a listed line no reference holds any more fails.
+# Empty: every -999, -1000, -1001, -1e9 and -2e9 has been migrated to nan, inf, -inf or NA.
+oracle	entry	marker	meaning	why it is not migrated

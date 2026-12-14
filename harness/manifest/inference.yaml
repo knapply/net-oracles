@@ -162,6 +162,7 @@ lr_qap_y_exact:
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 network_autocorrelation_moran:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: moran, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -180,6 +181,7 @@ network_autocorrelation_moran:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_geary:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: geary, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -198,6 +200,7 @@ network_autocorrelation_geary:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_correlation:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: correlation, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -216,6 +219,7 @@ network_autocorrelation_correlation:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_covariance:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: covariance, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -234,6 +238,7 @@ network_autocorrelation_covariance:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_moran_in:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: moran, neighborhood: in, lag_max: 3}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -252,6 +257,7 @@ network_autocorrelation_moran_in:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_geary_total:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: geary, neighborhood: total, lag_max: 3}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -270,6 +276,7 @@ network_autocorrelation_geary_total:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_moran_exact:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: moran, neighborhood: out, lag_max: 3, exhaustive: true, part: p}
   applies_to: any
   tolerance: {rel: 0, abs: 1.0e-12}
@@ -284,6 +291,7 @@ network_autocorrelation_moran_exact:
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 network_autocorrelation_geary_exact:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: geary, neighborhood: out, lag_max: 3, exhaustive: true, part: p}
   applies_to: any
   tolerance: {rel: 0, abs: 1.0e-12}

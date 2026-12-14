@@ -34,6 +34,7 @@ dyad_census:
         adjacency, so an edge of weight 0 disappears (fuzz.md).
 
 degree_distribution:
+  non_numbers: [nan]
   params: {fn: degree_distribution, mode: all, loops: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -46,6 +47,7 @@ degree_distribution:
       call: "igraph::degree_distribution(g, mode = 'all', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'all', loops = TRUE) and the rank form of the Gini coefficient in base R"
 
 degree_distribution_noloops:
+  non_numbers: [nan]
   params: {fn: degree_distribution, mode: all, loops: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -58,6 +60,7 @@ degree_distribution_noloops:
       call: "igraph::degree_distribution(g, mode = 'all', loops = FALSE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'all', loops = FALSE) and the rank form of the Gini coefficient in base R"
 
 degree_distribution_in:
+  non_numbers: [nan]
   params: {fn: degree_distribution, mode: in, loops: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -70,6 +73,7 @@ degree_distribution_in:
       call: "igraph::degree_distribution(g, mode = 'in', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'in', loops = TRUE) and the rank form of the Gini coefficient in base R"
 
 degree_distribution_out:
+  non_numbers: [nan]
   params: {fn: degree_distribution, mode: out, loops: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -82,12 +86,13 @@ degree_distribution_out:
       call: "igraph::degree_distribution(g, mode = 'out', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'out', loops = TRUE) and the rank form of the Gini coefficient in base R"
 
 krackhardt_dimensions:
+  non_numbers: [nan]
   params: {fn: krackhardt_dimensions}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "connectedness = pairs in one weak component / all pairs; hierarchy = 1 - mutually reachable ordered pairs / reachable ordered pairs (Warshall closure); efficiency = 1 - (arcs - (n - c)) / (n (n - 1) - (n - c)) for c weak components, on the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where 0 / 0 (-999)"
+      call: "connectedness = pairs in one weak component / all pairs; hierarchy = 1 - mutually reachable ordered pairs / reachable ordered pairs (Warshall closure); efficiency = 1 - (arcs - (n - c)) / (n (n - 1) - (n - c)) for c weak components, on the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where 0 / 0 (nan)"
     networkx:
       call: "the same from nx.weakly_connected_components, nx.strongly_connected_components and nx.descendants (nx.connected_components for an undirected network)"
     sna:
@@ -108,12 +113,13 @@ krackhardt_dimensions:
         single node: sna gives 1, the candidate NaN (no pair to be connected). O2: the script hands sna the weight matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears (fuzz.md).
 
 krackhardt_lubness:
+  non_numbers: [nan]
   params: {fn: krackhardt_dimensions, part: lubness}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "LUBness = 1 - V / sum over weak components of c nodes of (c - 1)(c - 2) / 2, V the pairs of one component with no least upper bound: an upper bound k of i and j reaches both (a node reaches itself) and the least one is the upper bound that every other upper bound reaches; the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where no component has 3 nodes (-999)"
+      call: "LUBness = 1 - V / sum over weak components of c nodes of (c - 1)(c - 2) / 2, V the pairs of one component with no least upper bound: an upper bound k of i and j reaches both (a node reaches itself) and the least one is the upper bound that every other upper bound reaches; the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where no component has 3 nodes (nan)"
     networkx:
       call: "the same from nx.weakly_connected_components and nx.ancestors"
     sna:
@@ -135,16 +141,18 @@ krackhardt_lubness:
         (and every undirected network) are not affected.
 
 ego_composition:
+  non_numbers: [nan]
   params: {fn: ego_composition, mode: all}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "alter counts and shares by category v % 3 over the distinct neighbours other than the node; Blau 1 - sum p^2 in exact fractions; Shannon -sum p ln p; IQV = Blau / (1 - 1 / k) for the k categories present; share of alters in the ego's category; -999 where undefined"
+      call: "alter counts and shares by category v % 3 over the distinct neighbours other than the node; Blau 1 - sum p^2 in exact fractions; Shannon -sum p ln p; IQV = Blau / (1 - 1 / k) for the k categories present; share of alters in the ego's category; nan where undefined"
     networkx:
       call: "G.neighbors (successors, predecessors) for the alters, numpy for shares and Blau, scipy.stats.entropy for Shannon"
 
 ego_composition_out:
+  non_numbers: [nan]
   params: {fn: ego_composition, mode: out}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -155,6 +163,7 @@ ego_composition_out:
       call: "as ego_composition with G.successors"
 
 ego_composition_in:
+  non_numbers: [nan]
   params: {fn: ego_composition, mode: in}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -385,6 +394,7 @@ coupling:
       call: "igraph::bibcoupling(igraph::simplify(g)): the pairs i < j with a positive count"
 
 partition_quality:
+  non_numbers: [nan]
   params: {fn: partition_quality}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -399,6 +409,7 @@ partition_quality:
         on a network without edges (the candidate returns NaN).
 
 motif_census_3:
+  non_numbers: [nan]
   params: {fn: motif_census, size: 3}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -431,6 +442,7 @@ motif_census_4:
       call: "igraph::motifs(igraph::simplify(g), 4): the star, path, cycle, paw, diamond and clique classes, each class found with igraph::isomorphic against igraph::graph_from_isomorphism_class(4, id, directed = FALSE)"
 
 motif_census_3_directed:
+  non_numbers: [nan]
   params: {fn: motif_census, size: 3}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}

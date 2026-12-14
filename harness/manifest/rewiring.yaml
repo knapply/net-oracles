@@ -76,6 +76,7 @@ reference_lattice:
         candidate stops each round after 100 (m + 1) rejected draws
 
 small_world_sigma:
+  non_numbers: [nan]
   params: {fn: small_world, coefficient: sigma, niter: 20, nrand: 20, seeds: 10}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.15}

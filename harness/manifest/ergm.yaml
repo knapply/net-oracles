@@ -933,6 +933,7 @@ saom_sim_reciprocity:
 # ---------------------------------------------------------------------------
 
 ergm_terms_stats_undirected:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: stats
@@ -1038,6 +1039,7 @@ ergm_terms_stats_undirected:
       call: "summary(nw ~ <term>) for each term of the list (undirected)"
 
 ergm_terms_change_sums_undirected:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: change_sums
@@ -1138,6 +1140,7 @@ ergm_terms_change_sums_undirected:
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
 
 ergm_terms_change_sums_undirected_contested:
+  non_numbers: [nan, inf]
   params:
     fn: oracle_only
     kind: change_sums
@@ -1182,6 +1185,7 @@ ergm_terms_change_sums_undirected_contested:
         294/99).
 
 ergm_terms_stats_directed:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: stats
@@ -1301,6 +1305,7 @@ ergm_terms_stats_directed:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
 
 ergm_terms_change_sums_directed:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: change_sums

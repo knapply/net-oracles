@@ -93,6 +93,7 @@ css_consensus_or_col:
         on a network of one node.
 
 css_accuracy_central:
+  non_numbers: [nan]
   params: {fn: css_accuracy, method: central_graph, part: accuracy}
   applies_to: any
   tolerance: {rel: 1.0e-15, abs: 1.0e-15}
@@ -107,6 +108,7 @@ css_accuracy_central:
         on a network of one node.
 
 css_accuracy_las_intersection:
+  non_numbers: [nan]
   params: {fn: css_accuracy, method: las_intersection, part: accuracy}
   applies_to: any
   tolerance: {rel: 1.0e-15, abs: 1.0e-15}

@@ -122,6 +122,7 @@ gmx_incidence_oriented_weighted:
       call: "nx.incidence_matrix(G, edgelist = the fixture's edges, oriented = True, weight = 'weight').toarray()"
 
 gmx_modularity:
+  non_numbers: [nan]
   params: {fn: matrix_operators, kind: modularity}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

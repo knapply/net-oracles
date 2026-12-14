@@ -5,10 +5,10 @@ id = "prominent_group_undefined"
 title = "Prominent groups of the 2-node digraph, where no answer exists"
 area = "nx_order"
 measure = "prominent groups (nxo_prominent_group, nxo_prominent_greedy)"
-covers = ["fewer than k + 2 nodes, encoded -999"]
+covers = ["fewer than k + 2 nodes, written NA (no value)"]
 source = """Puzis, Elovici and Dolev (2007), Finding the most prominent group in complex networks, AI
 Communications 20(4): the normalized group betweenness divides by (n - k)(n - k - 1), which is zero
-when n < k + 2. The encoding -999 is nx_order.yaml's."""
+when n < k + 2. NA is nx_order.yaml's encoding."""
 method = """pair has n = 2 nodes; the entries ask for groups of k = 2 (nxo_prominent_group) and k = 3
 (nxo_prominent_greedy) nodes."""
 verified_by = ["worked by hand from the definition"]
@@ -19,8 +19,8 @@ graph = "pair"
 graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
 entry = "nxo_prominent_group"
 derivation = """k = 2, n = 2: (n - k)(n - k - 1) = 0 x (-1) = 0, and no pair lies outside the group: no
-value, -999."""
-value = -999
+value, NA."""
+value = "NA"
 [[case.plant]]
 why = "0 reported for the empty sum"
 value = [0, 0, 1]
@@ -29,8 +29,8 @@ value = [0, 0, 1]
 graph = "pair"
 graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
 entry = "nxo_prominent_greedy"
-derivation = """k = 3 exceeds n = 2: no group of three nodes, -999."""
-value = -999
+derivation = """k = 3 exceeds n = 2: no group of three nodes, NA."""
+value = "NA"
 [[case.plant]]
 why = "the whole graph given as the group"
 value = [0, 0, 1]

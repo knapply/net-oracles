@@ -6,7 +6,7 @@ id = "core_periphery_minres_small_graphs"
 title = "MINRES core-periphery residual on small graphs"
 area = "groups"
 measure = "core_periphery_minres (the least residual), core_periphery_minres_coreness (unit-norm coreness) (groups.yaml)"
-covers = ["directed", "undirected", "a proved minimum", "flat patterns reported as -1"]
+covers = ["directed", "undirected", "a proved minimum", "flat patterns reported as nan (undefined)"]
 source = """Borgatti and Everett (2000), Models of core/periphery structures, Social Networks 21 (the
 continuous model a_ij ~ c_i c_j), and Boyd, Fitzgerald and Beck (2006), Computing core/periphery structures
 and permutation tests for social relations data, Social Networks 28 (MINRES: least squares off the
@@ -59,8 +59,8 @@ graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235
 entry = "core_periphery_minres"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. Five nodes with no arcs: every ordered pair is 0."""
-value = [-1]
+entry reports nan (undefined). Five nodes with no arcs: every ordered pair is 0."""
+value = ["nan"]
 [[case.plant]]
 why = "a residual of 0 reported"
 value = [0]
@@ -71,8 +71,8 @@ graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235
 entry = "core_periphery_minres_coreness"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. Five nodes with no arcs: every ordered pair is 0: -1 for each of the 5 node(s)."""
-value = [-1, -1, -1, -1, -1]
+entry reports nan (undefined). Five nodes with no arcs: every ordered pair is 0: nan for each of the 5 node(s)."""
+value = ["nan", "nan", "nan", "nan", "nan"]
 [[case.plant]]
 why = "a unit coreness reported"
 value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]
@@ -83,8 +83,8 @@ graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235
 entry = "core_periphery_minres"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. One node: no pairs."""
-value = [-1]
+entry reports nan (undefined). One node: no pairs."""
+value = ["nan"]
 [[case.plant]]
 why = "a residual of 0 reported"
 value = [0]
@@ -95,8 +95,8 @@ graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235
 entry = "core_periphery_minres_coreness"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. One node: no pairs: -1 for each of the 1 node(s)."""
-value = [-1]
+entry reports nan (undefined). One node: no pairs: nan for each of the 1 node(s)."""
+value = ["nan"]
 [[case.plant]]
 why = "a unit coreness reported"
 value = [1]
@@ -107,8 +107,8 @@ graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
 entry = "core_periphery_minres"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. Every unordered pair is 1."""
-value = [-1]
+entry reports nan (undefined). Every unordered pair is 1."""
+value = ["nan"]
 [[case.plant]]
 why = "a residual of 0 reported"
 value = [0]
@@ -119,8 +119,8 @@ graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
 entry = "core_periphery_minres_coreness"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. Every unordered pair is 1: -1 for each of the 6 node(s)."""
-value = [-1, -1, -1, -1, -1, -1]
+entry reports nan (undefined). Every unordered pair is 1: nan for each of the 6 node(s)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan"]
 [[case.plant]]
 why = "a unit coreness reported"
 value = ["1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)"]
@@ -131,8 +131,8 @@ graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417
 entry = "core_periphery_minres"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. Every ordered pair is 1."""
-value = [-1]
+entry reports nan (undefined). Every ordered pair is 1."""
+value = ["nan"]
 [[case.plant]]
 why = "a residual of 0 reported"
 value = [0]
@@ -143,8 +143,8 @@ graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417
 entry = "core_periphery_minres_coreness"
 derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
 ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports -1, as the manifest's encoding declares. Every ordered pair is 1: -1 for each of the 5 node(s)."""
-value = [-1, -1, -1, -1, -1]
+entry reports nan (undefined). Every ordered pair is 1: nan for each of the 5 node(s)."""
+value = ["nan", "nan", "nan", "nan", "nan"]
 [[case.plant]]
 why = "a unit coreness reported"
 value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]

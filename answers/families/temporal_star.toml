@@ -33,8 +33,8 @@ DURATIONS = (0, 1, 0, 2, 3, 0, 1). Since 37 = 1 (mod 4), s_e = (e + 3) mod 4:
 
 An undirected contact can be crossed either way. Leaves 2 and 6 meet the hub at 0, leaves 3 and
 7 at 1, leaf 4 at 2, leaves 1 and 5 at 3: simultaneous contacts at the hub, which only a wait of
-zero can chain. Matrices are written row by row, row = origin, 64 numbers, -1000 for
-unreachable; -999 marks an undefined value."""
+zero can chain. Matrices are written row by row, row = origin, 64 numbers, inf for
+unreachable; nan marks an undefined value."""
 verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
 signed_by = []
 
@@ -51,25 +51,25 @@ reach 1, 3, 4, 5, 7; leaves 3 and 7 (at 1) reach 1, 4, 5; leaf 4 (at 2) reaches 
 3."""
 value = [
     0, 3, 0, 1, 2, 3, 0, 1,
-    3, 0, -1000, -1000, -1000, -1000, -1000, -1000,
-    0, 3, 0, 1, 2, 3, -1000, 1,
-    1, 3, -1000, 0, 2, 3, -1000, -1000,
-    2, 3, -1000, -1000, 0, 3, -1000, -1000,
-    3, -1000, -1000, -1000, -1000, 0, -1000, -1000,
-    0, 3, -1000, 1, 2, 3, 0, 1,
-    1, 3, -1000, -1000, 2, 3, -1000, 0,
+    3, 0, "inf", "inf", "inf", "inf", "inf", "inf",
+    0, 3, 0, 1, 2, 3, "inf", 1,
+    1, 3, "inf", 0, 2, 3, "inf", "inf",
+    2, 3, "inf", "inf", 0, 3, "inf", "inf",
+    3, "inf", "inf", "inf", "inf", 0, "inf", "inf",
+    0, 3, "inf", 1, 2, 3, 0, 1,
+    1, 3, "inf", "inf", 2, 3, "inf", 0,
 ]
 [[case.plant]]
 why = "waits of zero allowed (the default rule): simultaneous contacts chained, so leaf 2 reaches 6 at 0, 3 reaches 7 at 1, 1 reaches 5 at 3"
 value = [
     0, 3, 0, 1, 2, 3, 0, 1,
-    3, 0, -1000, -1000, -1000, 3, -1000, -1000,
+    3, 0, "inf", "inf", "inf", 3, "inf", "inf",
     0, 3, 0, 1, 2, 3, 0, 1,
-    1, 3, -1000, 0, 2, 3, -1000, 1,
-    2, 3, -1000, -1000, 0, 3, -1000, -1000,
-    3, 3, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 3, "inf", 0, 2, 3, "inf", 1,
+    2, 3, "inf", "inf", 0, 3, "inf", "inf",
+    3, 3, "inf", "inf", "inf", 0, "inf", "inf",
     0, 3, 0, 1, 2, 3, 0, 1,
-    1, 3, -1000, 1, 2, 3, -1000, 0,
+    1, 3, "inf", 1, 2, 3, "inf", 0,
 ]
 [[case.plant]]
 why = "the walk allowed to leave the hub before it arrived there (static reachability: leaf 1 reaches 2 at 0)"
@@ -86,13 +86,13 @@ then l's contact from it, which needs s_l > s_k: two contacts at one time cannot
 hub one, a leaf to a leaf two (the reach sets of temporal_earliest_arrival_strict). Diagonal 0."""
 value = [
     0, 1, 1, 1, 1, 1, 1, 1,
-    1, 0, -1000, -1000, -1000, -1000, -1000, -1000,
-    1, 2, 0, 2, 2, 2, -1000, 2,
-    1, 2, -1000, 0, 2, 2, -1000, -1000,
-    1, 2, -1000, -1000, 0, 2, -1000, -1000,
-    1, -1000, -1000, -1000, -1000, 0, -1000, -1000,
-    1, 2, -1000, 2, 2, 2, 0, 2,
-    1, 2, -1000, -1000, 2, 2, -1000, 0,
+    1, 0, "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 2, 0, 2, 2, 2, "inf", 2,
+    1, 2, "inf", 0, 2, 2, "inf", "inf",
+    1, 2, "inf", "inf", 0, 2, "inf", "inf",
+    1, "inf", "inf", "inf", "inf", 0, "inf", "inf",
+    1, 2, "inf", 2, 2, 2, 0, 2,
+    1, 2, "inf", "inf", 2, 2, "inf", 0,
 ]
 [[case.plant]]
 why = "waits of zero allowed: leaf 2 reaches 6 in two contacts at time 0"
@@ -107,22 +107,22 @@ derivation = """The graph is harness/fixtures/star8: undirected edges 0-1, ..., 
 the hub to leaf k. harness/derived/temporal.py gives m = 7 contacts, p = max(3, floor(7/3) + 2) = 4,
 s_e = (37 e + 11) mod 4 = (e + 3) mod 4 and durations (0, 1, 0, 2, 3, 0, 1): 0-1 [3, 3], 0-2
 [0, 1], 0-3 [1, 1], 0-4 [2, 4], 0-5 [3, 6], 0-6 [0, 0], 0-7 [1, 2]. Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times, sigma
-the population standard deviation (undefined, -999, with fewer than two), and the memory
+the population standard deviation (undefined, nan, with fewer than two), and the memory
 coefficient M, the correlation of consecutive inter-event times (undefined with fewer than three).
 The hub's events are the seven starts, sorted 0, 0,
 1, 1, 2, 3, 3: inter-event times 0, 1, 0, 1, 1, 0, mean 1/2, every deviation 1/2, so sigma = 1/2
 and B = 0. M: x = (0, 1, 0, 1, 1), y = (1, 0, 1, 1, 0), both of mean 3/5 and variance 6/25; the
 products of deviations are -6/25, -6/25, -6/25, 4/25, -6/25, summing to -4/5, over k - 1 = 5:
-covariance -4/25, so M = (-4/25) / (6/25) = -2/3. Every leaf has one event: (1, -999, -999)."""
+covariance -4/25, so M = (-4/25) / (6/25) = -2/3. Every leaf has one event: (1, nan, nan)."""
 value = [
     [7, 0, "-2/3"],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
 ]
 [[case.plant]]
 why = "B with the sample standard deviation (sum of squared deviations 3/2 over k - 1 = 5: sigma = sqrt(3/10))"
@@ -131,7 +131,7 @@ value = [7, '(sqrt(3/10) - 1/2) / (sqrt(3/10) + 1/2)', '-2/3']
 [[case.plant]]
 why = "the hub's simultaneous events merged (times 0, 1, 2, 3: gaps 1, 1, 1, B = -1)"
 at = 0
-value = [4, -1, -999]
+value = [4, -1, "nan"]
 
 [[case]]
 graph = "star8"
@@ -141,29 +141,29 @@ derivation = """The graph is harness/fixtures/star8: undirected edges 0-1, ..., 
 the hub to leaf k. harness/derived/temporal.py gives m = 7 contacts, p = max(3, floor(7/3) + 2) = 4,
 s_e = (37 e + 11) mod 4 = (e + 3) mod 4 and durations (0, 1, 0, 2, 3, 0, 1): 0-1 [3, 3], 0-2
 [0, 1], 0-3 [1, 1], 0-4 [2, 4], 0-5 [3, 6], 0-6 [0, 0], 0-7 [1, 2]. Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times, sigma
-the population standard deviation (undefined, -999, with fewer than two), and the memory
+the population standard deviation (undefined, nan, with fewer than two), and the memory
 coefficient M, the correlation of consecutive inter-event times (undefined with fewer than three).
 One line per pair in order of first contact (from,
 to, events, B, M): each pair has one contact."""
 value = [
-    [0, 1, 1, -999, -999],
-    [0, 2, 1, -999, -999],
-    [0, 3, 1, -999, -999],
-    [0, 4, 1, -999, -999],
-    [0, 5, 1, -999, -999],
-    [0, 6, 1, -999, -999],
-    [0, 7, 1, -999, -999],
+    [0, 1, 1, "nan", "nan"],
+    [0, 2, 1, "nan", "nan"],
+    [0, 3, 1, "nan", "nan"],
+    [0, 4, 1, "nan", "nan"],
+    [0, 5, 1, "nan", "nan"],
+    [0, 6, 1, "nan", "nan"],
+    [0, 7, 1, "nan", "nan"],
 ]
 [[case.plant]]
 why = "pairs in order of first start instead of first contact (0-2 and 0-6 at 0 first)"
 value = [
-    [0, 2, 1, -999, -999],
-    [0, 6, 1, -999, -999],
-    [0, 3, 1, -999, -999],
-    [0, 7, 1, -999, -999],
-    [0, 4, 1, -999, -999],
-    [0, 1, 1, -999, -999],
-    [0, 5, 1, -999, -999],
+    [0, 2, 1, "nan", "nan"],
+    [0, 6, 1, "nan", "nan"],
+    [0, 3, 1, "nan", "nan"],
+    [0, 7, 1, "nan", "nan"],
+    [0, 4, 1, "nan", "nan"],
+    [0, 1, 1, "nan", "nan"],
+    [0, 5, 1, "nan", "nan"],
 ]
 
 [[case]]
@@ -202,13 +202,13 @@ when s_l >= s_k. Contacts: hub to leaf 1, leaf to hub 1, leaf k to leaf l 2 when
 (starts: leaves 2, 6 at 0; 3, 7 at 1; 4 at 2; 1, 5 at 3). Diagonal 0."""
 value = [
     0, 1, 1, 1, 1, 1, 1, 1,
-    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    1, 0, "inf", "inf", "inf", 2, "inf", "inf",
     1, 2, 0, 2, 2, 2, 2, 2,
-    1, 2, -1000, 0, 2, 2, -1000, 2,
-    1, 2, -1000, -1000, 0, 2, -1000, -1000,
-    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 2, "inf", 0, 2, 2, "inf", 2,
+    1, 2, "inf", "inf", 0, 2, "inf", "inf",
+    1, 2, "inf", "inf", "inf", 0, "inf", "inf",
     1, 2, 2, 2, 2, 2, 0, 2,
-    1, 2, -1000, 2, 2, 2, -1000, 0,
+    1, 2, "inf", 2, 2, 2, "inf", 0,
 ]
 [[case.plant]]
 why = "the static distance (every leaf reaches every leaf in 2)"
@@ -217,7 +217,7 @@ value = 2
 [[case.plant]]
 why = "strict waits (simultaneous contacts not chained): leaf 2 does not reach 6"
 at = 22
-value = -1000
+value = "inf"
 
 [[case]]
 graph = "star8"
@@ -230,25 +230,25 @@ when s_l >= s_k. Contacts: hub to leaf 1, leaf
 to hub 1, leaf k to leaf l 2 when s_l >= s_k. Diagonal 0."""
 value = [
     0, 1, 1, 1, 1, 1, 1, 1,
-    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    1, 0, "inf", "inf", "inf", 2, "inf", "inf",
     1, 2, 0, 2, 2, 2, 2, 2,
-    1, 2, -1000, 0, 2, 2, -1000, 2,
-    1, 2, -1000, -1000, 0, 2, -1000, -1000,
-    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 2, "inf", 0, 2, 2, "inf", 2,
+    1, 2, "inf", "inf", 0, 2, "inf", "inf",
+    1, 2, "inf", "inf", "inf", 0, "inf", "inf",
     1, 2, 2, 2, 2, 2, 0, 2,
-    1, 2, -1000, 2, 2, 2, -1000, 0,
+    1, 2, "inf", 2, 2, 2, "inf", 0,
 ]
 [[case.plant]]
 why = "the matrix transposed (row = destination)"
 value = [
     0, 1, 1, 1, 1, 1, 1, 1,
     1, 0, 2, 2, 2, 2, 2, 2,
-    1, -1000, 0, -1000, -1000, -1000, 2, -1000,
-    1, -1000, 2, 0, -1000, -1000, 2, 2,
-    1, -1000, 2, 2, 0, -1000, 2, 2,
+    1, "inf", 0, "inf", "inf", "inf", 2, "inf",
+    1, "inf", 2, 0, "inf", "inf", 2, 2,
+    1, "inf", 2, 2, 0, "inf", 2, 2,
     1, 2, 2, 2, 2, 0, 2, 2,
-    1, -1000, 2, -1000, -1000, -1000, 0, -1000,
-    1, -1000, 2, 2, -1000, -1000, 2, 0,
+    1, "inf", 2, "inf", "inf", "inf", 0, "inf",
+    1, "inf", 2, 2, "inf", "inf", 2, 0,
 ]
 
 [[case]]
@@ -266,13 +266,13 @@ and 4 in 2, back from 4 at 2 (3), 1 and 5 in 4; 7 likewise. From 4 (at 2): the h
 and 5 (at 3): the hub and the other in 2. The hub reaches every leaf in 1."""
 value = [
     0, 1, 1, 1, 1, 1, 1, 1,
-    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
+    1, 0, "inf", "inf", "inf", 2, "inf", "inf",
     1, 6, 0, 2, 4, 6, 2, 2,
-    1, 4, -1000, 0, 2, 4, -1000, 2,
-    1, 2, -1000, -1000, 0, 2, -1000, -1000,
-    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 4, "inf", 0, 2, 4, "inf", 2,
+    1, 2, "inf", "inf", 0, 2, "inf", "inf",
+    1, 2, "inf", "inf", "inf", 0, "inf", "inf",
     1, 6, 2, 2, 4, 6, 0, 2,
-    1, 4, -1000, 2, 2, 4, -1000, 0,
+    1, 4, "inf", 2, 2, 4, "inf", 0,
 ]
 [[case.plant]]
 why = "the wait bound ignored (leaf 2 reaches 1 in 2 contacts)"
@@ -281,7 +281,7 @@ value = 2
 [[case.plant]]
 why = "walks that revisit a node left out: leaf 2 cannot climb past the leaves at 1, so 1 is unreached"
 at = 17
-value = -1000
+value = "inf"
 
 [[case]]
 graph = "star8"
@@ -294,14 +294,14 @@ contact at 2 or later. The hub's contacts at 2 and 3 reach leaves 4, 1, 5 (1 con
 reach the hub (1) and the leaves among 4, 1, 5 at or after their own start (2): 4 reaches 1 and 5, 1
 reaches 5, 5 reaches 1. Leaves 2, 3, 6, 7 (contacts at 0 and 1) reach nothing. Diagonal 0."""
 value = [
-    0, 1, -1000, -1000, 1, 1, -1000, -1000,
-    1, 0, -1000, -1000, -1000, 2, -1000, -1000,
-    -1000, -1000, 0, -1000, -1000, -1000, -1000, -1000,
-    -1000, -1000, -1000, 0, -1000, -1000, -1000, -1000,
-    1, 2, -1000, -1000, 0, 2, -1000, -1000,
-    1, 2, -1000, -1000, -1000, 0, -1000, -1000,
-    -1000, -1000, -1000, -1000, -1000, -1000, 0, -1000,
-    -1000, -1000, -1000, -1000, -1000, -1000, -1000, 0,
+    0, 1, "inf", "inf", 1, 1, "inf", "inf",
+    1, 0, "inf", "inf", "inf", 2, "inf", "inf",
+    "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf",
+    1, 2, "inf", "inf", 0, 2, "inf", "inf",
+    1, 2, "inf", "inf", "inf", 0, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the window start ignored (the hub reaches leaf 2 by its contact at 0)"
@@ -357,18 +357,18 @@ at 1, 4 at 2, and 1, 5 at 3 by way of 3, 7 or 4; the hub reaches every leaf at i
 the default earliest arrival. Diagonal 0."""
 value = [
     0, 3, 0, 1, 2, 3, 0, 1,
-    3, 0, -1000, -1000, -1000, 3, -1000, -1000,
+    3, 0, "inf", "inf", "inf", 3, "inf", "inf",
     0, 3, 0, 1, 2, 3, 0, 1,
-    1, 3, -1000, 0, 2, 3, -1000, 1,
-    2, 3, -1000, -1000, 0, 3, -1000, -1000,
-    3, 3, -1000, -1000, -1000, 0, -1000, -1000,
+    1, 3, "inf", 0, 2, 3, "inf", 1,
+    2, 3, "inf", "inf", 0, 3, "inf", "inf",
+    3, 3, "inf", "inf", "inf", 0, "inf", "inf",
     0, 3, 0, 1, 2, 3, 0, 1,
-    1, 3, -1000, 1, 2, 3, -1000, 0,
+    1, 3, "inf", 1, 2, 3, "inf", 0,
 ]
 [[case.plant]]
 why = "walks that revisit a node left out: from the hub at 0, leaf 1 at 3 is a wait of 3"
 at = 17
-value = -1000
+value = "inf"
 
 [[case]]
 graph = "star8"
@@ -382,14 +382,14 @@ reaches leaves 3, 7 at 1, 4 at 2, 1, 5 at 3 (not 2, 6, at 0); leaves 3 and 7 (at
 and 4 at 2, 1 and 5 at 3 (not each other: a wait of 0); 4 reaches the hub at 2, 1 and 5 at 3; 1 and 5
 reach only the hub (a wait of 0 to each other); 2 and 6 start too early. Diagonal: the window start 1."""
 value = [
-    1, 3, -1000, 1, 2, 3, -1000, 1,
-    3, 1, -1000, -1000, -1000, -1000, -1000, -1000,
-    -1000, -1000, 1, -1000, -1000, -1000, -1000, -1000,
-    1, 3, -1000, 1, 2, 3, -1000, -1000,
-    2, 3, -1000, -1000, 1, 3, -1000, -1000,
-    3, -1000, -1000, -1000, -1000, 1, -1000, -1000,
-    -1000, -1000, -1000, -1000, -1000, -1000, 1, -1000,
-    1, 3, -1000, -1000, 2, 3, -1000, 1,
+    1, 3, "inf", 1, 2, 3, "inf", 1,
+    3, 1, "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", 1, "inf", "inf", "inf", "inf", "inf",
+    1, 3, "inf", 1, 2, 3, "inf", "inf",
+    2, 3, "inf", "inf", 1, 3, "inf", "inf",
+    3, "inf", "inf", "inf", "inf", 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, "inf",
+    1, 3, "inf", "inf", 2, 3, "inf", 1,
 ]
 [[case.plant]]
 why = "the minimum wait ignored: leaf 3 reaches 7 at 1"
@@ -413,13 +413,13 @@ temporal_shortest_max_wait. A leaf has one contact, so every walk from it leaves
 hub's latest walk to leaf l is l's own contact, at s_l. Diagonal: the window end, the last start 3."""
 value = [
     3, 3, 0, 1, 2, 3, 0, 1,
-    3, 3, -1000, -1000, -1000, 3, -1000, -1000,
+    3, 3, "-inf", "-inf", "-inf", 3, "-inf", "-inf",
     0, 0, 3, 0, 0, 0, 0, 0,
-    1, 1, -1000, 3, 1, 1, -1000, 1,
-    2, 2, -1000, -1000, 3, 2, -1000, -1000,
-    3, 3, -1000, -1000, -1000, 3, -1000, -1000,
+    1, 1, "-inf", 3, 1, 1, "-inf", 1,
+    2, 2, "-inf", "-inf", 3, 2, "-inf", "-inf",
+    3, 3, "-inf", "-inf", "-inf", 3, "-inf", "-inf",
     0, 0, 0, 0, 0, 0, 3, 0,
-    1, 1, -1000, 1, 1, 1, -1000, 3,
+    1, 1, "-inf", 1, 1, 1, "-inf", 3,
 ]
 [[case.plant]]
 why = "the latest arrival instead of the departure (leaf 2 to 7: 1)"
@@ -440,13 +440,13 @@ leaf directly. The window ends at the last end, 6. Latest departure: s_k from le
 node it reaches, s_l from the hub to leaf l. Diagonal: the window end 6."""
 value = [
     6, 3, 0, 1, 2, 3, 0, 1,
-    3, 6, -1000, -1000, -1000, -1000, -1000, -1000,
-    0, 0, 6, -1000, 0, 0, -1000, -1000,
-    1, 1, -1000, 6, 1, 1, -1000, -1000,
-    2, -1000, -1000, -1000, 6, -1000, -1000, -1000,
-    3, -1000, -1000, -1000, -1000, 6, -1000, -1000,
-    0, 0, -1000, 0, 0, 0, 6, 0,
-    1, 1, -1000, -1000, -1000, 1, -1000, 6,
+    3, 6, "-inf", "-inf", "-inf", "-inf", "-inf", "-inf",
+    0, 0, 6, "-inf", 0, 0, "-inf", "-inf",
+    1, 1, "-inf", 6, 1, 1, "-inf", "-inf",
+    2, "-inf", "-inf", "-inf", 6, "-inf", "-inf", "-inf",
+    3, "-inf", "-inf", "-inf", "-inf", 6, "-inf", "-inf",
+    0, 0, "-inf", 0, 0, 0, 6, 0,
+    1, 1, "-inf", "-inf", "-inf", 1, "-inf", 6,
 ]
 [[case.plant]]
 why = "the window end of traversal zero (3) on the diagonal"
@@ -465,13 +465,13 @@ and 6 (at 0): 3, 7 in 1, 4 in 2; from 3 and 7 (at 1): 4 in 1, 1 and 5 in 2; from
 and 5: no leaf (waits of 0 and more than 2)."""
 value = [
     0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, -1000, -1000, -1000, -1000, -1000, -1000,
-    0, -1000, 0, 1, 2, -1000, -1000, 1,
-    0, 2, -1000, 0, 1, 2, -1000, -1000,
-    0, 1, -1000, -1000, 0, 1, -1000, -1000,
-    0, -1000, -1000, -1000, -1000, 0, -1000, -1000,
-    0, -1000, -1000, 1, 2, -1000, 0, 1,
-    0, 2, -1000, -1000, 1, 2, -1000, 0,
+    0, 0, "inf", "inf", "inf", "inf", "inf", "inf",
+    0, "inf", 0, 1, 2, "inf", "inf", 1,
+    0, 2, "inf", 0, 1, 2, "inf", "inf",
+    0, 1, "inf", "inf", 0, 1, "inf", "inf",
+    0, "inf", "inf", "inf", "inf", 0, "inf", "inf",
+    0, "inf", "inf", 1, 2, "inf", 0, 1,
+    0, 2, "inf", "inf", 1, 2, "inf", 0,
 ]
 [[case.plant]]
 why = "a wait of 0 allowed (min_wait ignored): leaf 2 reaches 6 in 0"
@@ -494,13 +494,13 @@ takes l's duration (0, 1, 0, 2, 3, 0, 1); leaf k to the hub its own; leaf k to l
 4, 1 in 3, 5 in 6; from 7 (s 1): 1 in 2, 5 in 5."""
 value = [
     0, 0, 1, 0, 2, 3, 0, 1,
-    0, 0, -1000, -1000, -1000, -1000, -1000, -1000,
-    1, 3, 0, -1000, 4, 6, -1000, -1000,
-    0, 2, -1000, 0, 3, 5, -1000, -1000,
-    2, -1000, -1000, -1000, 0, -1000, -1000, -1000,
-    3, -1000, -1000, -1000, -1000, 0, -1000, -1000,
-    0, 3, -1000, 1, 4, 6, 0, 2,
-    1, 2, -1000, -1000, -1000, 5, -1000, 0,
+    0, 0, "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 3, 0, "inf", 4, 6, "inf", "inf",
+    0, 2, "inf", 0, 3, 5, "inf", "inf",
+    2, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    3, "inf", "inf", "inf", "inf", 0, "inf", "inf",
+    0, 3, "inf", 1, 4, 6, 0, 2,
+    1, 2, "inf", "inf", "inf", 5, "inf", 0,
 ]
 [[case.plant]]
 why = "traversal zero kept (duration s_l - s_k): leaf 2 to 4 in 2"
@@ -522,13 +522,13 @@ the direct contact, which leaves last). Default rule: S = 3 (the last start), du
 from and to the hub and s_l - s_k from leaf k to leaf l (s_l >= s_k), each plus 3/2."""
 value = [
     0, "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2",
-    "3/2", 0, -1000, -1000, -1000, "3/2", -1000, -1000,
+    "3/2", 0, "inf", "inf", "inf", "3/2", "inf", "inf",
     "3/2", "9/2", 0, "5/2", "7/2", "9/2", "3/2", "5/2",
-    "3/2", "7/2", -1000, 0, "5/2", "7/2", -1000, "3/2",
-    "3/2", "5/2", -1000, -1000, 0, "5/2", -1000, -1000,
-    "3/2", "3/2", -1000, -1000, -1000, 0, -1000, -1000,
+    "3/2", "7/2", "inf", 0, "5/2", "7/2", "inf", "3/2",
+    "3/2", "5/2", "inf", "inf", 0, "5/2", "inf", "inf",
+    "3/2", "3/2", "inf", "inf", "inf", 0, "inf", "inf",
     "3/2", "9/2", "3/2", "5/2", "7/2", "9/2", 0, "5/2",
-    "3/2", "7/2", -1000, "3/2", "5/2", "7/2", -1000, 0,
+    "3/2", "7/2", "inf", "3/2", "5/2", "7/2", "inf", 0,
 ]
 [[case.plant]]
 why = "the fastest duration alone"
@@ -681,18 +681,18 @@ starting at 1 or later (3 or 2, 7, 4, 1, 5); 7 (e 2) 4, 1, 5; 1 (e 3) only 5; 4 
 ends at the last end 6; the diagonal is the window start 0."""
 value = [
     0, 3, 1, 1, 4, 6, 0, 2,
-    3, 0, -1000, -1000, -1000, 6, -1000, -1000,
-    1, 3, 0, 1, 4, 6, -1000, 2,
-    1, 3, -1000, 0, 4, 6, -1000, 2,
-    4, -1000, -1000, -1000, 0, -1000, -1000, -1000,
-    6, -1000, -1000, -1000, -1000, 0, -1000, -1000,
+    3, 0, "inf", "inf", "inf", 6, "inf", "inf",
+    1, 3, 0, 1, 4, 6, "inf", 2,
+    1, 3, "inf", 0, 4, 6, "inf", 2,
+    4, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    6, "inf", "inf", "inf", "inf", 0, "inf", "inf",
     0, 3, 1, 1, 4, 6, 0, 2,
-    2, 3, -1000, -1000, 4, 6, -1000, 0,
+    2, 3, "inf", "inf", 4, 6, "inf", 0,
 ]
 [[case.plant]]
 why = "strict waits (s_l > e_k): leaf 2 no longer reaches 3"
 at = 19
-value = -1000
+value = "inf"
 [[case.plant]]
 why = "the traversal-zero arrival (leaf 7 to 4 at 2)"
 at = 60

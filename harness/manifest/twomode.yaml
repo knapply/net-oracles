@@ -129,6 +129,7 @@ ego_ties_order2:
       call: "igraph::ecount(induced_subgraph(simplify(g), ego(g, 2, v, 'all', mindist = 1)))"
 
 ego_density:
+  non_numbers: [nan]
   params: {fn: ego_summary, measure: density, order: 1, mode: all}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -143,6 +144,7 @@ ego_density:
       call: "egor::ego_density(egor object, directed = 'directed' | 'undirected')"
 
 ego_density_out:
+  non_numbers: [nan]
   params: {fn: ego_summary, measure: density, order: 1, mode: out}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}

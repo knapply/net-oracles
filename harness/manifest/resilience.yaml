@@ -21,6 +21,7 @@
 # integer arithmetic) to n <= 25.
 
 kpp_fragmentation_single:
+  non_numbers: [nan]
   params: {fn: kpp_single, measure: fragmentation}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -31,6 +32,7 @@ kpp_fragmentation_single:
       call: "1 - (sum of sna::reachability(m[-v, -v]) off the diagonal) / (n'(n' - 1)) for each node v, n' = n - 1"
 
 kpp_fragmentation_single_all:
+  non_numbers: [nan]
   params: {fn: kpp_single, measure: fragmentation, mode: all}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -41,6 +43,7 @@ kpp_fragmentation_single_all:
       call: "as kpp_fragmentation_single on pmax(m, t(m))"
 
 kpp_distance_fragmentation_single:
+  non_numbers: [nan]
   params: {fn: kpp_single, measure: distance_fragmentation}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -154,6 +157,7 @@ kpp_m_reach_single:
       call: "keyplayer::mreach.degree(adjacency, v, M = 2, binary = TRUE, cmode = 'outdegree')"
 
 kpp_fragmentation_optimum_k2:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: fragmentation, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -170,6 +174,7 @@ kpp_fragmentation_optimum_k2:
       undefined_reason: Run where the definition oracle runs (networks of at most 40 nodes).
 
 kpp_distance_fragmentation_optimum_k2:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: distance_fragmentation, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -191,6 +196,7 @@ kpp_distance_fragmentation_optimum_k2:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_optimum_k2:
+  non_numbers: [nan, -inf]
   params: {fn: kpp_optimum, measure: distance_reach, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -205,6 +211,7 @@ kpp_distance_reach_optimum_k2:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_m_reach_optimum_k3:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: m_reach, m: 1, k: 3}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -219,6 +226,7 @@ kpp_m_reach_optimum_k3:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 group_degree:
+  non_numbers: [nan]
   params: {fn: group, measure: degree, mode: out, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -306,6 +314,7 @@ group_closeness_weighted:
       call: "nk.centrality.GroupCloseness(G_weighted, k = 3).scoreOfGroup(S)"
 
 group_betweenness:
+  non_numbers: [nan]
   params: {fn: group, measure: betweenness, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -391,6 +400,7 @@ flow_betweenness:
       call: "sum over pairs of other nodes of g.maxflow_value(s, t, capacity) less the value with v's edges at capacity 0, parallel edges adding (pyigraph_oracle.py)"
 
 flow_betweenness_normalized:
+  non_numbers: [nan]
   params: {fn: flow_betweenness, scale: normalized}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

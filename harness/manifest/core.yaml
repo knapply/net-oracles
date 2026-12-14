@@ -6,6 +6,7 @@
 # core_networkx_oracle.py, and `igraph` and `sna` r_core.R.
 
 degree_all:
+  non_numbers: [NA]
   params: {fn: degree, mode: all, loops: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -239,6 +240,7 @@ betweenness:
         edge (multi_loops_dir).'
 
 betweenness_normalized:
+  non_numbers: [nan, NA]
   params: {fn: betweenness, weighted: false, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -386,6 +388,7 @@ betweenness_weighted_strength:
         oracle, NetworkX and igraph do, and the four agree on the multigraph.
 
 triad_census:
+  non_numbers: [nan]
   params: {fn: triad_census}
   applies_to: any
   tolerance: {rel: 0, abs: 0}

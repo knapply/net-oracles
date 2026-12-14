@@ -260,6 +260,7 @@ gt_match_upper_bound:
       call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
 gt_diversity:
+  non_numbers: [nan]
   params: {fn: gt_diversity}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -272,6 +273,7 @@ gt_diversity:
       undefined_reason: igraph's diversity is documented for simple graphs (it rejects parallel edges)
 
 gt_diversity_weighted:
+  non_numbers: [nan]
   params: {fn: gt_diversity, weighted: true}
   applies_to: undirected
   requires_weights: true

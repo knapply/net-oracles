@@ -620,6 +620,7 @@ rem_recency_dyad_ties:
         point, so the omission is specific to recency with ties; findings F092.
 
 rem_fit_basic:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in, transitive]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -650,6 +651,7 @@ rem_fit_basic:
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_closure:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [reciprocity, transitive, cyclic, shared_in]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -680,6 +682,7 @@ rem_fit_closure:
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_activity:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, sender_out, receiver_out, shared_out]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -710,6 +713,7 @@ rem_fit_activity:
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_recency:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [recency_dyad, reciprocity, recency_receiver_in]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -731,6 +735,7 @@ rem_fit_recency:
       undefined_reason: remify rejects a stream this short (one edge).
 
 rem_fit_decay:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, transitive], memory: decay, param: 5}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -753,6 +758,7 @@ rem_fit_decay:
         returns its last iterate.
 
 rem_fit_window:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in], memory: window, param: 6}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -778,6 +784,7 @@ rem_fit_window:
         returns its last iterate.
 
 rem_fit_ties:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, transitive], ties: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}

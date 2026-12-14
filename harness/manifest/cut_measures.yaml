@@ -12,6 +12,7 @@
 # passes the complement of S explicitly.
 
 cut_measures:
+  non_numbers: [nan, inf]
   params: {fn: cut_measures, t: complement}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -22,6 +23,7 @@ cut_measures:
       call: "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion, mixing_expansion, node_expansion, boundary_expansion with S = even nodes, T = the rest"
 
 cut_measures_overlap:
+  non_numbers: [nan, inf]
   params: {fn: cut_measures, t: mod3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

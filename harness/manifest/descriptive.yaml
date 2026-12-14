@@ -20,6 +20,7 @@
 # adjacency matrix (parallel edges once, loops ignored); the calls say so.
 
 reciprocity:
+  non_numbers: [nan]
   params: {fn: reciprocity, mode: default}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -55,6 +56,7 @@ reciprocity:
         graphs'.
 
 reciprocity_ratio:
+  non_numbers: [nan]
   params: {fn: reciprocity, mode: ratio}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -85,6 +87,7 @@ reciprocity_dyadic:
       call: "sna::grecip(m with its diagonal set to 0, measure = 'dyadic')"
 
 reciprocity_correlation:
+  non_numbers: [nan]
   params: {fn: reciprocity, mode: correlation}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -105,6 +108,7 @@ reciprocity_correlation:
         is -1, as the definition oracle confirms; sna reports 0.
 
 transitivity:
+  non_numbers: [nan]
   params: {fn: transitivity, undefined: nan}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -165,6 +169,7 @@ transitivity:
         the candidate takes the undirected neighbourhood. Undirected simple networks agree.
 
 transitivity_networkx:
+  non_numbers: [nan]
   params: {fn: transitivity, undefined: zero}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -199,6 +204,7 @@ transitivity_networkx:
         where this variant (NetworkX's convention) is 0.
 
 clustering:
+  non_numbers: [nan]
   params: {fn: clustering, weighting: none, undefined: nan}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -277,6 +283,7 @@ clustering_zero:
         the candidate takes the undirected neighbourhood. Undirected simple networks agree.
 
 average_clustering:
+  non_numbers: [nan]
   params: {fn: average_clustering, weighting: none, undefined: nan}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -354,6 +361,7 @@ average_clustering_zero:
         the candidate takes the undirected neighbourhood. Undirected simple networks agree.
 
 clustering_barrat:
+  non_numbers: [nan]
   params: {fn: clustering, weighting: barrat, undefined: nan}
   applies_to: undirected
   requires_weights: true
@@ -410,6 +418,7 @@ average_clustering_onnela:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
 
 distances:
+  non_numbers: [inf]
   params: {fn: distances, mode: out}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -447,6 +456,7 @@ distances:
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
 
 distances_in:
+  non_numbers: [inf]
   params: {fn: distances, mode: in}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -461,6 +471,7 @@ distances_in:
       call: "python-igraph: flat(gu.distances(mode=\"in\"))"
 
 distances_all:
+  non_numbers: [inf]
   params: {fn: distances, mode: all}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -485,6 +496,7 @@ distances_all:
         matrix is empty').
 
 distances_weighted:
+  non_numbers: [inf]
   params: {fn: distances, mode: out, weighted: true}
   applies_to: any
   requires_weights: true
@@ -511,6 +523,7 @@ distances_weighted:
       call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map) (oracles/system/boost/oracle.cpp)
 
 distances_weighted_strength:
+  non_numbers: [inf]
   params: {fn: distances, mode: out, weighted: true, weights_as: strength}
   applies_to: any
   requires_weights: true
@@ -523,6 +536,7 @@ distances_weighted_strength:
     pyigraph:
       call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
 mean_distance:
+  non_numbers: [nan]
   params: {fn: mean_distance, mode: out, unconnected: true}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -546,6 +560,7 @@ mean_distance:
       call: "bct.charpath(D, include_diagonal = False, include_infinite = False)[0]"
 
 mean_distance_all:
+  non_numbers: [nan]
   params: {fn: mean_distance, mode: all, unconnected: true}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -560,6 +575,7 @@ mean_distance_all:
       call: "python-igraph: [gu.average_path_length(directed=False, unconn=True)]"
 
 mean_distance_connected:
+  non_numbers: [nan, inf]
   params: {fn: mean_distance, mode: out, unconnected: false}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -589,6 +605,7 @@ mean_distance_weighted:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
 
 diameter:
+  non_numbers: [nan, inf]
   params: {fn: diameter, mode: out, unconnected: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -662,6 +679,7 @@ diameter:
         the candidate returns 0.
 
 diameter_connected:
+  non_numbers: [inf]
   params: {fn: diameter, mode: out, unconnected: false}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -719,6 +737,7 @@ diameter_weighted:
         ignores unreachable pairs.
 
 eccentricity:
+  non_numbers: [nan, inf]
   params: {fn: eccentricity, mode: all}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -805,6 +824,7 @@ eccentricity:
         mode here ignores it).
 
 eccentricity_out:
+  non_numbers: [inf]
   params: {fn: eccentricity, mode: out}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -846,6 +866,7 @@ eccentricity_weighted:
       call: "nx.eccentricity(G, weight = 'weight') on (strongly) connected networks; elsewhere the largest value of nx.single_source_dijkstra_path_length"
 
 radius:
+  non_numbers: [nan, inf]
   params: {fn: radius, mode: all}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -1021,6 +1042,7 @@ bridges:
 # (`weights_as: strength`) for the summaries of the distance matrix.
 
 mean_distance_in:
+  non_numbers: [nan]
   params: {fn: mean_distance, mode: in, unconnected: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 0}

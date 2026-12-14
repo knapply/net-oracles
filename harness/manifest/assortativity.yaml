@@ -72,6 +72,7 @@ mixing_attribute_subset:
       call: "nx.attribute_mixing_dict(G, 'label', nodes = even nodes)"
 
 assort_degree:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: degree}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -100,6 +101,7 @@ assort_degree:
         fixtures are left to the definition and NetworkX oracles.
 
 assort_degree_in_in:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: degree, x: in, y: in}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -118,6 +120,7 @@ assort_degree_in_in:
         this tool only.
 
 assort_degree_out_out:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: degree, x: out, y: out}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -161,6 +164,7 @@ assort_degree_weighted:
         fixtures are not passed to it.
 
 assort_degree_subset:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: degree, subset: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -179,6 +183,7 @@ assort_degree_subset:
         this tool only.
 
 assort_degree_pearson:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: degree}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -215,6 +220,7 @@ assort_attribute_subset:
       call: "nx.attribute_assortativity_coefficient(G, 'label', nodes = even nodes)"
 
 assort_numeric:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: numeric}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -225,6 +231,7 @@ assort_numeric:
       call: "nx.numeric_assortativity_coefficient(G, 'value')"
 
 assort_numeric_subset:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: numeric, subset: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}

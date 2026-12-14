@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3363,
+  "uncorroborated_rows": 3364,
   "unexplained_entries": 4,
   "constant_entries": 53
  },
  "pin": {
   "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3363,
+  "uncorroborated_rows": 3364,
   "unexplained_entries": 4,
   "constant_entries": 53
  },
@@ -24,16 +24,16 @@
  },
  "rows": {
   "constant": 1115,
-  "corroborated": 24317,
+  "corroborated": 24316,
   "single": 2963,
-  "split": 400,
+  "split": 401,
   "unchecked": 4286
  },
  "vectors": {
   "value": 61363,
-  "uncorroborated": 3408,
+  "uncorroborated": 3409,
   "uncorroborated_by_oracle": {
-   "definition": 2138,
+   "definition": 2139,
    "networkx": 1149,
    "igraph": 43,
    "ergm": 37,
@@ -5907,51 +5907,11 @@
    "fixture": "complete5_dir",
    "entry": "core_periphery_minres",
    "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete5_dir",
-   "entry": "core_periphery_minres",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete5_dir",
-   "entry": "core_periphery_minres",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a residual of 0 reported"
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete5_dir",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete5_dir",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -6527,26 +6487,6 @@
    "fixture": "complete6",
    "entry": "core_periphery_correlation",
    "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "kplex_and_coreness_small_graphs",
-   "fixture": "complete6",
-   "entry": "core_periphery_correlation",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "kplex_and_coreness_small_graphs",
-   "fixture": "complete6",
-   "entry": "core_periphery_correlation",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -6558,51 +6498,11 @@
    "fixture": "complete6",
    "entry": "core_periphery_minres",
    "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete6",
-   "entry": "core_periphery_minres",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete6",
-   "entry": "core_periphery_minres",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a residual of 0 reported"
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete6",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "complete6",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -9188,51 +9088,11 @@
    "fixture": "empty",
    "entry": "core_periphery_minres",
    "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "empty",
-   "entry": "core_periphery_minres",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "empty",
-   "entry": "core_periphery_minres",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a residual of 0 reported"
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "empty",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "empty",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -10275,26 +10135,6 @@
    "fixture": "pair",
    "entry": "core_periphery_correlation",
    "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "kplex_and_coreness_small_graphs",
-   "fixture": "pair",
-   "entry": "core_periphery_correlation",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "kplex_and_coreness_small_graphs",
-   "fixture": "pair",
-   "entry": "core_periphery_correlation",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10849,31 +10689,11 @@
    "fixture": "pair",
    "entry": "nxo_prominent_greedy",
    "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_greedy",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "the whole graph given as the group"
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_group",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "prominent_group_undefined",
@@ -13503,51 +13323,11 @@
    "fixture": "single_node",
    "entry": "core_periphery_minres",
    "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "single_node",
-   "entry": "core_periphery_minres",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "single_node",
-   "entry": "core_periphery_minres",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a residual of 0 reported"
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "single_node",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "single_node",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -17875,7 +17655,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "6ec3733e02e97be122ad75c9c27ab16348502c585295862681eee52cee67beff",
+   "sha256": "2520d4daaf004a157dea42a3aff6a507defd353815da2065b328fd6c1406315d",
    "lines": 33081
   }
  }

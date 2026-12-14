@@ -57,6 +57,7 @@
 # undefined for them.
 
 gb_topo_levels:
+  non_numbers: [NA]
   params: {fn: gb_topo_levels}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -67,6 +68,7 @@ gb_topo_levels:
       call: "nx.topological_generations(M)"
 
 gb_lex_topo:
+  non_numbers: [NA]
   params: {fn: gb_lex_topo}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -77,6 +79,7 @@ gb_lex_topo:
       call: "nx.lexicographical_topological_sort(M)"
 
 gb_longest_path_len:
+  non_numbers: [NA]
   params: {fn: gb_longest_path_len}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -87,6 +90,7 @@ gb_longest_path_len:
       call: "len(nx.dag_longest_path(M, weight=None)) - 1"
 
 gb_aperiodic:
+  non_numbers: [NA]
   params: {fn: gb_aperiodic}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -102,6 +106,7 @@ gb_aperiodic:
       call: "nx.is_aperiodic(M)"
 
 gb_antichain_width:
+  non_numbers: [NA]
   params: {fn: gb_antichain_width}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -161,6 +166,7 @@ gb_branching_weight:
       call: "nx.maximum_branching(M, preserve_attrs=True)"
 
 gb_maxflow:
+  non_numbers: [NA]
   params: {fn: gb_maxflow, flow: edmonds_karp}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -181,6 +187,7 @@ gb_maxflow:
       call: "g.maxflow_value(0, n - 1, capacity = weight) on the simple digraph (parallel edges keep the last weight, an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
 
 gb_mincost:
+  non_numbers: [NA]
   params: {fn: gb_mincost}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -191,6 +198,7 @@ gb_mincost:
       call: "nx.network_simplex(M) with demand -1 at 0 and 1 at n - 1"
 
 gb_cycle_count:
+  non_numbers: [NA]
   params: {fn: gb_cycle_count, max_nodes: 12}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -203,6 +211,7 @@ gb_cycle_count:
       call: "sum(summary(nw ~ cycle(2:n))) directed, cycle(3:n) undirected"
 
 gb_mcb_weight:
+  non_numbers: [NA]
   params: {fn: gb_mcb_weight}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -223,6 +232,7 @@ gb_mcb_weight:
       undefined_reason: igraph's minimum cycle basis counts edges and ignores weights; NetworkX refuses parallel edges
 
 gb_edge_disjoint:
+  non_numbers: [NA]
   params: {fn: gb_disjoint_paths, nodes: false}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -239,6 +249,7 @@ gb_edge_disjoint:
       call: "g.maxflow_value(0, n - 1) with unit capacities on the simple graph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
 
 gb_node_disjoint:
+  non_numbers: [NA]
   params: {fn: gb_disjoint_paths, nodes: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -255,6 +266,7 @@ gb_node_disjoint:
       call: "g.maxflow_value(0B, (n - 1)A) with unit capacities on the node-split digraph (vA -> vB per node, uB -> vA per edge, both ways when undirected), so an edge between 0 and n - 1 is one path (traversal_b_pyigraph_oracle.py)"
 
 gb_stoer_wagner:
+  non_numbers: [NA]
   params: {fn: gb_stoer_wagner}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -271,6 +283,7 @@ gb_stoer_wagner:
       call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); -1 if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
 
 gb_d_separated:
+  non_numbers: [NA]
   params: {fn: gb_d_separated}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -301,6 +314,7 @@ gb_isolates:
       call: "list(nx.isolates(M))"
 
 gb_walks:
+  non_numbers: [NA]
   params: {fn: gb_walks, k: 2}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -323,6 +337,7 @@ gb_chain_count:
       undefined_reason: NetworkX's chain_decomposition rejects multigraphs.
 
 gb_broadcast_time:
+  non_numbers: [NA]
   params: {fn: gb_broadcast_time}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -376,6 +391,7 @@ gb_snap_groups:
       call: "nx.snap_aggregation(M, node_attributes=('parity',)).number_of_nodes()"
 
 gb_spanner_ok:
+  non_numbers: [NA]
   params: {fn: gb_spanner_ok, stretch: 3}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -388,6 +404,7 @@ gb_spanner_ok:
       undefined_reason: NetworkX's spanner rejects multigraphs.
 
 gb_k_edge_subgraphs:
+  non_numbers: [NA]
   params: {fn: gb_k_edge_subgraphs, k: 2}
   applies_to: undirected
   compare: partition
