@@ -156,6 +156,13 @@ def planned(spec: dict, ospec: dict, fixture: str, meta: dict) -> bool:
         return False
     if "only_on" in ospec and fixture not in ospec["only_on"]:
         return False
+    sl = ospec.get("size_limit")
+    if sl and fixture.startswith("real_small_") and "m" in meta:
+        # over the oracle's size_limit on a real small network: not run (harness/common.py size_skip)
+        n, m, inf = meta["n"], meta["m"], float("inf")
+        if (n > sl.get("nodes", inf) or m > sl.get("edges", inf) or n * m > sl.get("nm", inf)
+                or n + m > sl.get("n_plus_m", inf)):
+            return False
     return fixture not in (ospec.get("pending_on") or [])
 
 
@@ -198,8 +205,15 @@ def check_missing(root: Path, entries: dict, metas: dict[str, dict], allow: dict
 def small_metas(root: Path) -> dict[str, dict]:
     """meta.json of every fixture of the small corpus (harness/fixtures)."""
     import json
-    return {p.parent.name: json.loads(p.read_text())
-            for p in sorted((root / "harness" / "fixtures").glob("*/meta.json"))}
+    out = {}
+    for p in sorted((root / "harness" / "fixtures").glob("*/meta.json")):
+        meta = json.loads(p.read_text())
+        edges = p.parent / "edges.csv"
+        if edges.exists():
+            with open(edges) as fh:
+                meta["m"] = sum(1 for _ in fh) - 1          # edge rows, below the header
+        out[p.parent.name] = meta
+    return out
 
 
 CONSTANT = "harness/constant_references.tsv"

@@ -19,6 +19,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import drop_zero_strength  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -96,8 +97,8 @@ def compute(variant: str, spec: dict, fx):
             # lengths 1/w; the shortest of parallel edges is the one of largest weight
             if not (e.get("weighted") and fx.weighted):
                 return None
-            pfx = copy.copy(fx)
-            pfx.weights = [1.0 / w for w in fx.weights]
+            pfx = copy.copy(drop_zero_strength(fx))  # 1/0 = +infinity: on no path
+            pfx.weights = [1.0 / w for w in pfx.weights]
         g = oriented(path_graph(pfx), mode)
         dist = "weight" if e.get("weighted") else None
         if fn == "harmonic":

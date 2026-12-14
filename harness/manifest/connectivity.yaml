@@ -24,8 +24,11 @@ conn_local_node:
     definition:
       call: "smallest node set separating 0 from n - 1, plus 1 if 0 -> n - 1 is an arc (connectivity_definition_oracle.py)"
       undefined_on: &large [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                            gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                            real_weights_und, southern_women, twomode_random,
+                            gnp_und_sparse, karate, les_miserables, real_small_activsg200,
+                            real_small_bea_use71, real_small_borders_africa,
+                            real_small_borders_europe, real_small_glottolog_chibchan,
+                            real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                            real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                             uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the brute-force search over node subsets is limited to fixtures of
@@ -84,11 +87,13 @@ conn_all_pairs_node:
   oracles:
     definition:
       call: "local node connectivity of every ordered pair by brute force (n <= 12)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                     real_weights_und, southern_women, twomode_random,
-                     uniform_weights, weighted_dir, weighted_und, florentine,
-                     multi_loops_dir, multi_loops_und, twomode_weighted]
+      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+                     karate, les_miserables, real_weights_dir, real_weights_und, southern_women,
+                     twomode_random, uniform_weights, weighted_dir, weighted_und, florentine,
+                     multi_loops_dir, multi_loops_und, twomode_weighted, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         the brute-force search for every pair is limited to fixtures of at
         most 12 nodes
@@ -104,16 +109,17 @@ conn_average_node:
   oracles:
     definition:
       call: "mean of the brute-force local node connectivities over pairs (n <= 12)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, les_miserables, real_weights_dir,
-                     real_weights_und, southern_women, twomode_random,
-                     uniform_weights, weighted_dir, weighted_und, florentine,
-                     multi_loops_dir, multi_loops_und, twomode_weighted]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: as for conn_all_pairs_node
     networkx:
       call: "nx.average_node_connectivity(G)"
     pyigraph:
       call: "mean local node connectivity (as for conn_local_node) over ordered pairs (unordered when undirected)"
+      undefined_on: [single_node]
+      undefined_reason: >-
+        single_node has no pair of nodes, so the mean over pairs is a mean over the empty set; the
+        pyigraph script writes nothing there, while NetworkX and the definition report 0 (NetworkX's
+        convention for a graph without pairs).
 
 conn_st_edge_cut:
   params: {fn: st_edge_cut}
@@ -236,16 +242,34 @@ conn_k_components:
       call: "maximal node sets of more than k nodes whose induced subgraph has node connectivity >= k, over every subset (n <= 10)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                      real_weights_und, southern_women, twomode_random, uniform_weights,
-                     weighted_und, florentine, multi_loops_und, twomode_weighted]
+                     weighted_und, florentine, multi_loops_und, twomode_weighted,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
         the search over every node subset is limited to fixtures of at most
         10 nodes
     networkx:
       call: "nx.k_components(G), each component of k as k * 1000 + node"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
+        grows exponentially or with a high power of the size), and it did not finish within
+        90 s in a measured run on this network, so it is not computed here.
     pyigraph:
       call: "g.cohesive_blocks() on the simple graph: for each k, the blocks of cohesion at least k with more than k nodes that lie in no larger such block, each as k * 1000 + node"
-      differs_on: [florentine, gnp_und_sparse, karate, les_miserables, weighted_und]
-      reason: "igraph's cohesive blocks are not always maximal (finding F096): on these five fixtures every set igraph gives and NetworkX does not lies strictly inside a NetworkX set of the same k whose induced subgraph has node connectivity at least k, so igraph's set is not a maximal k-connected set; on florentine an exhaustive search over all 2^15 node sets confirms NetworkX's single 2-component {1, ..., 8, 11, 12}, where igraph leaves out node 8. Both agree on the other 14 fixtures, the definition oracle's included."
+      differs_on: [florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200,
+                   weighted_und]
+      reason: >-
+        igraph's cohesive blocks are not always maximal (finding F096): on these five fixtures every
+        set igraph gives and NetworkX does not lies strictly inside a NetworkX set of the same k
+        whose induced subgraph has node connectivity at least k, so igraph's set is not a maximal
+        k-connected set; on florentine an exhaustive search over all 2^15 node sets confirms
+        NetworkX's single 2-component {1, ..., 8, 11, 12}, where igraph leaves out node 8. Both
+        agree on the other 14 fixtures, the definition oracle's included. On activsg200 the same
+        holds: igraph's seven 2-blocks (3 to 42 nodes) each lie inside NetworkX's 2-component of 128
+        nodes, whose node connectivity is 2.
 
 conn_k_edge_components_2:
   params: {fn: k_edge_components, k: 2}

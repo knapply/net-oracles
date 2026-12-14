@@ -70,3 +70,69 @@ class Planted(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Ceiling(unittest.TestCase):
+    def _run(self, n_rows, pin):
+        import os
+        import tempfile
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "unanswerable.json"), "w") as f:
+            json.dump([{"id": f"g/e{i}/t", "kind": "no_golden", "reason": "r"} for i in range(n_rows)], f)
+        with open(os.path.join(d, "pin.toml"), "w") as f:
+            f.write(f"unanswerable_rows = {pin}\n")
+        out = []
+        return replay.ceiling(d, os.path.join(d, "pin.toml"), emit=out.append), out
+
+    def test_a_rise_fails(self):
+        rc, out = self._run(3, 2)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(x.startswith("FAIL ceiling: unanswerable rows rose to 3") for x in out), out)
+
+    def test_a_fall_asks_for_the_pin_to_follow(self):
+        rc, out = self._run(1, 2)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any("fell to 1" in x for x in out), out)
+
+    def test_the_pinned_count_passes(self):
+        self.assertEqual(self._run(2, 2)[0], 0)
+
+
+class Choose(unittest.TestCase):
+    """prepare's pick per cell (replay.choose) on a cell of three rows."""
+
+    def _b(self, golden, decls):
+        from types import SimpleNamespace
+        rows, meta, flats, recs = [], {}, {}, {}
+        for tool, decl in decls.items():
+            rid = f"g/e/{tool}"
+            rows.append({"id": rid, "tol": {"abs": 0.0, "rel": 0.0}})
+            has = tool in golden
+            rk = f"ref-{tool}"
+            if has:
+                flats[rk] = golden[tool]
+                recs[rk] = {"subject": {"tool": tool}, "measure": {"entry": "e", "settings": {"lines": None}}}
+            meta[rid] = {"fixture": "g", "entry": "e", "oracle": tool, "decl": decl, "has_golden": has,
+                         "ref": {"cell": rk}, "special": None, "mode": "sets"}
+        return SimpleNamespace(spec={"rows": rows, "graphs": {"g": {"n": 5}}}, meta=meta, flats=flats, refs=recs)
+
+    def test_an_empty_answer_does_not_hide_a_missing_golden(self):
+        # igraph's empty set of cliques equals the empty vector a missing golden reads as: the
+        # oracle with no golden is still blocked by verify (input_unavailable), so it is listed
+        _picks, _info, bad, _ = replay.choose(self._b({"igraph": []}, {"igraph": None, "networkx": None}))
+        self.assertEqual([(x["id"], x["kind"]) for x in bad], [("g/e/networkx", "no_golden")])
+
+    def test_a_cell_without_goldens_answers_the_refusal(self):
+        # the declared rows pass on the refusal; the undeclared one has no reference and is listed
+        picks, _info, bad, _ = replay.choose(self._b({}, {"definition": "undefined", "stats": None}))
+        self.assertEqual(picks["g/e"], {"nan": True})
+        self.assertEqual([(x["id"], x["kind"]) for x in bad], [("g/e/stats", "no_reference")])
+
+    def test_a_value_inside_the_tolerance_is_drift_on_a_long_pin(self):
+        # a declared row whose vector is pinned by its digest (verify.pin_is_long) fails on any change
+        meta = {"mode": "values", "special": None}
+        row = {"tol": {"abs": 1e-9, "rel": 0.0}}
+        short, long_ = [0.5] * 10, [0.5] * 5000
+        self.assertEqual(replay.fault_options("IN", meta, row, short, short, None, True)[1], "pass")
+        self.assertEqual(replay.fault_options("IN", meta, row, long_, long_, None, True)[1], "fail")
+        self.assertEqual(replay.fault_options("IN", meta, row, long_, long_, None, False)[1], "pass")

@@ -478,6 +478,12 @@ rem_shared_in_binary_decay:
       call: remstats::remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = "decay", memory_value = 5)
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
+      differs_on: [real_small_bea_use71, real_small_senate_month]
+      reason: >-
+        remstats counts a past event only while its decay weight, evaluated one time unit
+        early, is positive in double precision, so events more than about 5,370 time units old
+        drop out (F107); that rule reproduces remstats exactly on bea_use71 and senate_month,
+        whose streams span longer than that.
       note: >-
         The binary statistic counts shared partners with any past event, which the
         decay weights (all positive) do not change, so no decay scale applies.
@@ -493,6 +499,17 @@ rem_inertia_type1:
       call: remstats::remstats(reh, tie_effects = ~ inertia(consider_type = TRUE), memory = "full")[, type 1]
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
+      size_limit: {nm: 300000}
+      size_reason: >-
+        On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's
+        resident memory reached 14,000 MB during this call and crossed the 13,934 MB limit of a
+        15,982 MB runner (verify 49086689994, emit report of the r group). The figure is the
+        child's whole resident memory, which includes what it held from earlier cells (4,704 MB
+        just before this cell in verify 49105757176), so the cell's own need lies between about
+        9,300 MB and 14,000 MB; it has not been measured in a fresh child, and a fresh child may
+        stay under the limit (runner/JUDGE_FINDINGS.md R3 item 7). On bea_use71 (n * m = 275,551)
+        it peaked at 6,222 MB, and at 3,100 MB or less on every other fixture. The typed risk
+        set holds the statistic for every (sender, receiver, type) at every event.
       note: >-
         Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
         states the statistic per type over a risk set of (sender, receiver, type),
@@ -510,6 +527,18 @@ rem_transitive_type1:
       call: remstats::remstats(reh, tie_effects = ~ otp(consider_type = TRUE), memory = "full")[, type 1]
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
+      size_limit: {nm: 300000}
+      size_reason: >-
+        On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's
+        resident memory reached 13,944 MB during this call and crossed the 13,934 MB limit of a
+        15,982 MB runner (verify 49105757176, emit report of the r group). The figure is the
+        child's whole resident memory, which includes what it held from earlier cells (4,705 MB
+        just before the type-1 cells in verify 49130980308), so the cell's own need lies between
+        about 9,200 MB and 13,944 MB; it has not been measured in a fresh child, and a fresh
+        child may stay under the limit (runner/JUDGE_FINDINGS.md R3 item 7). On bea_use71
+        (n * m = 275,551) it peaked at 6,470 MB, and at 3,250 MB or less on every other fixture.
+        The typed risk set holds the statistic for every (sender, receiver, type) at every
+        event, as rem_inertia_type1's.
       note: >-
         Events carry their type (e + j) mod 2; with consider_type = TRUE remstats
         states the statistic per type over a risk set of (sender, receiver, type),
@@ -609,15 +638,23 @@ rem_recency_dyad_ties:
         Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
         the statistics once per time point, and both events of a time point take its
         row.
-      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, path10, real_weights_dir, real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
+                   gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+                   multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
+                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                   real_small_senate_month, real_small_state_migration, real_weights_dir,
+                   real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
+                   twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
-        remstats leaves the events of the first time point out of the recency
-        history: on every fixture its values equal the definition's computed with
-        the events at time 1 left out of the history (checked line by line on all 25
-        fixtures with more than one time point, hosted run 48789087007). Without
-        simultaneous events (rem_recency_dyad) and for the counts with them
-        (rem_reciprocity_ties, rem_transitive_ties) remstats keeps the first time
-        point, so the omission is specific to recency with ties; findings F092.
+        remstats leaves the events of the first time point out of the recency history: on every
+        fixture its values equal the definition's computed with the events at time 1 left out of the
+        history (checked line by line on all 25 fixtures with more than one time point, hosted run
+        48789087007). Without simultaneous events (rem_recency_dyad) and for the counts with them
+        (rem_reciprocity_ties, rem_transitive_ties) remstats keeps the first time point, so the
+        omission is specific to recency with ties; findings F092. The nine real networks listed were
+        checked the same way: the definition with the first time point left out of the recency
+        history equals remstats on every event row within 4e-16 relative.
 
 rem_fit_basic:
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in, transitive]}
@@ -637,12 +674,19 @@ rem_fit_basic:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
+                     real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, southern_women, star8, twomode_random,
+                     twomode_weighted]
       undefined_reason: >-
-        On pair, remify rejects a stream this short. On the others the maximum
-        partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
-        returns its last iterate.
+        On pair, remify rejects a stream this short. On the others the maximum partial likelihood
+        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
+        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
+        in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
+        over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
+        one process. The definition oracle writes -999 (no estimate) on the real networks added here
+        as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -667,12 +711,18 @@ rem_fit_closure:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
+                     real_small_glottolog_chibchan, real_small_senate_month,
+                     real_small_state_migration, southern_women, star8, twomode_random,
+                     twomode_weighted]
       undefined_reason: >-
-        On pair, remify rejects a stream this short. On the others the maximum
-        partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
-        returns its last iterate.
+        On pair, remify rejects a stream this short. On the others the maximum partial likelihood
+        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
+        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        bea_use71, senate_month, state_migration the entry did not finish within 150 s in a measured
+        hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets
+        of 2 652 to 16 770 ordered pairs); to be measured again on a runner running one process. The
+        definition oracle writes -999 (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -697,12 +747,19 @@ rem_fit_activity:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [cycle7_dir, davis_twomode, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, pair, path10, real_small_bea_use71,
+                     real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, southern_women, star8, twomode_random,
+                     twomode_weighted]
       undefined_reason: >-
-        On pair, remify rejects a stream this short. On the others the maximum
-        partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
-        returns its last iterate.
+        On pair, remify rejects a stream this short. On the others the maximum partial likelihood
+        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
+        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
+        in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
+        over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
+        one process. The definition oracle writes -999 (no estimate) on the real networks added here
+        as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -745,12 +802,17 @@ rem_fit_decay:
         Coefficients only, as rem_fit_window; the decayed statistics are
         remstats' scaled by c (see rem_inertia_decay), so its coefficients are
         divided by c.
-      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, southern_women, star8, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
+                     real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
+                     twomode_random, twomode_weighted]
       undefined_reason: >-
-        On pair, remify rejects a stream this short. On the others the maximum
-        partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
-        returns its last iterate.
+        On pair, remify rejects a stream this short. On the others the maximum partial likelihood
+        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
+        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        senate_month the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten
+        R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
+        pairs); to be measured again on a runner running one process. The definition oracle writes
+        -999 (no estimate) on the real networks added here as well.
 
 rem_fit_window:
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in], memory: window, param: 6}
@@ -770,12 +832,16 @@ rem_fit_window:
         candidate's Newton iteration, so coefficients agree to at most 3e-4
         absolute or 0.4% relative (largest seen; the definition oracle and the
         candidate agree to 1e-11).
-      undefined_on: [davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, pair, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate,
+                     les_miserables, pair, real_small_activsg200, real_small_glottolog_chibchan,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
-        On pair, remify rejects a stream this short. On the others the maximum
-        partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
-        returns its last iterate.
+        On pair, remify rejects a stream this short. On the others the maximum partial likelihood
+        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
+        report it as -999) and remstimate returns its last iterate. The definition oracle writes
+        -999 (no estimate) on the real networks added here as well.
 
 rem_fit_ties:
   params: {fn: rem_fit, stats: [inertia, reciprocity, transitive], ties: true}
@@ -792,21 +858,32 @@ rem_fit_ties:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN), at
         the tolerance of rem_fit_basic. Events come in simultaneous pairs.
-      undefined_on: [cycle7_dir, davis_twomode, florentine, path10, southern_women, star8, twomode_random, twomode_weighted, pair]
+      undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
+                     real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
+                     twomode_random, twomode_weighted]
       undefined_reason: >-
-        On pair, remify rejects a stream this short. On the others the maximum
-        partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
-        returns its last iterate.
-      differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+        On pair, remify rejects a stream this short. On the others the maximum partial likelihood
+        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
+        report it as -999) and remstimate returns its last iterate. The definition oracle writes
+        -999 (no estimate) on the real networks added here as well.
+      differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                   gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
+                   real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                   real_small_borders_europe, real_small_go_slim, real_small_osm_village,
+                   real_small_state_migration, real_weights_dir, real_weights_und,
+                   two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       reason: >-
-        Tied events enter the likelihood differently. The definition (and the
-        candidate) give each event of a time point its own term, its linear
-        predictor minus the log of the sum over the shared risk set (Breslow's
-        handling of ties); remstimate gives the time point one term, the sum of its
-        events' predictors minus a single log-sum. remstimate's coefficients are a
-        stationary point of that one-normalizer likelihood (largest gradient
-        component 0.014 or less on the 15 fixtures where it converges, hosted run
-        48789087007) and not of the definition's (largest component 5.0 to 1108 on
-        the same fixtures). On complete5_dir and gnp_dir_dense remstimate also stops
-        far from either optimum, as in rem_fit_basic. Findings F093.
+        Tied events enter the likelihood differently. The definition (and the candidate) give each
+        event of a time point its own term, its linear predictor minus the log of the sum over the
+        shared risk set (Breslow's handling of ties); remstimate gives the time point one term, the
+        sum of its events' predictors minus a single log-sum. remstimate's coefficients are a
+        stationary point of that one-normalizer likelihood (largest gradient component 0.014 or less
+        on the 15 fixtures where it converges, hosted run 48789087007) and not of the definition's
+        (largest component 5.0 to 1108 on the same fixtures). On complete5_dir and gnp_dir_dense
+        remstimate also stops far from either optimum, as in rem_fit_basic. Findings F093. Checked
+        on the real networks listed with the definition's design: at remstimate's coefficients the
+        largest gradient component of the one-normalizer likelihood is 0.0061 or less on activsg200,
+        borders_africa, borders_europe, go_slim and osm_village (of the definition's Breslow
+        likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient is below
+        2e-10; on bea_use71 and state_migration remstimate stops far from either optimum (largest
+        components 5.8e4 and 3.8e4 of the one-normalizer gradient).

@@ -115,6 +115,8 @@ def arcs(fx, mode="out", weighted=False, strength=False):
             continue
         if weighted:
             w = Fraction(fx.weights[e])
+            if strength and w == 0:
+                continue  # length 1/0 = +infinity: no path uses the edge
             length = 1 / w if strength else w
         else:
             length = Fraction(1)

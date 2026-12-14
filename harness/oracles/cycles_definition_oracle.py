@@ -10,7 +10,9 @@ modulo 2), with every edge of the multigraph counted; simple cycles are
 enumerated by depth-first search over paths whose first node is the
 cycle's lowest (unbounded: small fixtures only; bounded in length: every
 fixture), and chordless cycles are those among
-them whose nodes induce exactly as many edges as the cycle is long; the
+them whose nodes induce exactly as many edges as the cycle is long (found by
+the same search extending only induced paths, which lists the same cycles
+without enumerating the others, and so ends on every fixture, unbounded too); the
 girth is the least, over all edges u-v, of one plus the distance from v
 back to u without that edge. Encodings follow
 the candidate's adapter.
@@ -27,7 +29,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, applies, sets_digest  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -151,6 +153,57 @@ def all_cycles(fx, bound=None):
                             out.append(tuple(path))
                 elif w > s and w not in path and (bound is None or len(path) < bound):
                     stack.append((w, path + [w]))
+    return out
+
+
+def chordless_cycles(fx, bound=None):
+    """The cycles of all_cycles(fx, bound) that are chordless, found without listing the others:
+    every proper prefix of a chordless cycle, read from its first node, is an induced path (its
+    nodes carry exactly its own edges; the closing edge has an end outside it), so the same
+    depth-first search is cut wherever the nodes of the path carry an edge more than the path's.
+    Edges are counted as `chordless` counts them: every edge of the fixture with both ends in the
+    node set, parallel edges, loops and both directions included. The equality with filtering
+    all_cycles is held by scripts/tests/test_compact_goldens.py on every fixture it can enumerate."""
+    n = fx.n
+    succ = [set() for _ in range(n)]
+    loops = [0] * n
+    between = {}
+    mult = {}
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            loops[a] += 1
+            continue
+        succ[a].add(b)
+        if not fx.directed:
+            succ[b].add(a)
+        key = (min(a, b), max(a, b))
+        between[key] = between.get(key, 0) + 1
+        mkey = (a, b) if fx.directed else key
+        mult[mkey] = mult.get(mkey, 0) + 1
+    out = [(v,) for v in range(n) if loops[v] == 1]
+    if bound == 1:
+        return out
+    if not fx.directed:
+        out += [k for k, c in mult.items() if c == 2 and loops[k[0]] == 0 and loops[k[1]] == 0]
+    for s in range(n):
+        if loops[s]:
+            continue  # a loop at s is a chord of every longer cycle through s
+        stack = [(s, [s], 0)]
+        while stack:
+            v, path, count = stack.pop()
+            if bound is not None and len(path) >= bound:
+                continue
+            for w in succ[v]:
+                if w <= s or w in path:
+                    continue
+                add = loops[w] + sum(between.get((min(w, u), max(w, u)), 0) for u in path)
+                k = len(path)
+                if count + add == k:
+                    stack.append((w, path + [w], count + add))
+                elif count + add == k + 1 and s in succ[w]:
+                    # the one edge more is the closing edge: path + [w] is a chordless cycle
+                    if fx.directed or (k + 1 >= 3 and path[1] < w):
+                        out.append(tuple(path + [w]))
     return out
 
 
@@ -385,11 +438,15 @@ def compute(spec, fx):
     if fn == "girth":
         return [girth(fx)]
     bound = e.get("length_bound")
-    if fx.n > ENUM_MAX_NODES and bound is None:
-        return None  # unbounded enumeration on small fixtures only
-    cycles = all_cycles(fx, bound)
+    if fx.n > ENUM_MAX_NODES and bound is None and fn != "chordless_cycles":
+        return None  # unbounded enumeration of every cycle on small fixtures only; the induced-path
+        # search for chordless cycles ends on every fixture (1,831,654 cycles of senate_month in 5 s)
     if fn == "chordless_cycles":
-        cycles = [c for c in cycles if chordless(fx, c)]
+        cycles = chordless_cycles(fx, bound)
+    else:
+        cycles = all_cycles(fx, bound)
+    if e.get("form") == "sets_digest":
+        return sets_digest(cycles)
     return [canonical(c, fx.directed) for c in cycles]
 
 

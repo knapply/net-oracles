@@ -14,6 +14,16 @@
 # registers its units and does not loop: the host asks for one cell at a
 # time through the same functions.
 
+# The real small networks: a cell the manifest declares undefined for the oracle is not run
+# (declared_skip), and with NETORACLES_PAIR_MAX_SECONDS set every cell runs under that wall-clock
+# limit (pair_call), so a tool that does not end stops and is reported instead of holding the job.
+# The scripts run from harness/ (their `root`, which is not global when the adapter host sources
+# a script into an environment of its own).
+local({
+  lib <- file.path(normalizePath("."), "oracles", "r_lib")
+  for (f in c("declared.R", "pair.R")) sys.source(file.path(lib, f), envir = globalenv())
+})
+
 run_oracle <- function(oracle, version, compute) {
   if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
   env <- parent.frame()
@@ -27,11 +37,13 @@ run_oracle <- function(oracle, version, compute) {
     for (variant in names(manifest)) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !get("applies", envir = env)(spec, fx)) next
-      v <- tryCatch(compute(variant, spec, fx), error = function(err) {
-        errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
-        NULL
-      })
+      if (declared_skip(spec, oracle, name, fixtures_dir)) next
+      v <- pair_call(sprintf("%s %s on %s", oracle, variant, name), function() tryCatch(
+        compute(variant, spec, fx), error = function(err) {
+          errors <<- errors + 1L
+          message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+          NULL
+        }))
       if (is.null(v)) next
       get("write_values", envir = env)(oracle, name, variant, v)
       count <- count + 1L

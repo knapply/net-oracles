@@ -36,6 +36,8 @@ root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
+source(file.path(root, "oracles", "r_lib", "declared.R"))
+source(file.path(root, "oracles", "r_lib", "pair.R"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "rem.yaml"))
 ORACLE <- "remstats"

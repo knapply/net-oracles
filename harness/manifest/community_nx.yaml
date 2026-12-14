@@ -43,6 +43,13 @@ nx_k_clique_communities:
   oracles:
     definition:
       call: "unions of maximal cliques of at least 3 nodes chained by sharing 2 nodes, cliques enumerated by growth"
+      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (71 nodes; 94% of all pairs are tied) and state_migration (52 nodes, every pair
+        tied: a complete graph): the definition enumerates every clique, not only the maximal
+        ones, and compares the maximal cliques of size k or more in pairs. A complete graph
+        on 52 nodes has 2^52 cliques, and bea_use71 is nearly as dense: the enumeration used
+        up 3 GB of memory without finishing in a measured run.
     networkx:
       call: "nx.community.k_clique_communities(G, 3) on the simple undirected graph"
 
@@ -142,6 +149,12 @@ nx_naive_greedy_modularity:
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Size skip: NetworkX recomputes the whole partition's modularity for every pair of
+        communities at every merge; measured 361 s on senate_month and more than 600 s on activsg200
+        (the protocol's cell limit; the runner workflow's emit stopped there), against 152 s on
+        go_slim, the next largest.
       reason: >-
         Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the candidate compares gains and takes the first pair.
       differs_when: [directed, undirected]
@@ -177,13 +190,17 @@ nx_edge_current_flow_partition:
         is the only one (known answers: current_flow_partition_forced).
       differs_on: [complete5_dir, complete6, davis_twomode, gnp_und_sparse, karate, kite, les_miserables,
         path10, southern_women, star8, twomode_random]
-      undefined_on: [cycle7_dir]
+      undefined_on: [cycle7_dir, real_small_state_migration]
       undefined_reason: >-
-        on cycle7_dir the partition is not unique: as a simple undirected graph it is the 7-cycle,
-        whose 7 edges tie exactly in current-flow betweenness, and the path left after the first
-        removal has two middle edges that tie exactly again; the computed values differ only in the
-        last bits (a spread of 1.1e-16 on Linux), so which edge is removed follows the platform's
-        linear algebra rounding (macOS removes another edge than Linux with the same NetworkX)
+        The partition is not unique where current-flow betweenness ties exactly. On cycle7_dir: as a
+        simple undirected graph it is the 7-cycle, whose 7 edges tie exactly in current-flow
+        betweenness, and the path left after the first removal has two middle edges that tie exactly
+        again; the computed values differ only in the last bits (a spread of 1.1e-16 on Linux), so
+        which edge is removed follows the platform's linear algebra rounding (macOS removes another
+        edge than Linux with the same NetworkX). On state_migration: read as a simple undirected
+        graph it is complete (52 nodes), so every edge has the same current-flow betweenness and the
+        edges removed first are picked by rounding and dict order: the committed golden splits off
+        nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
 
 nx_seeded_labels:
   params: {fn: cnx_seeded_labels}
@@ -262,3 +279,10 @@ nx_naive_greedy_exact:
       undefined_reason: which tied merge NetworkX makes follows its whole-partition modularity sums in Python set order; nx_naive_greedy_modularity checks the candidate's own greedy merging
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; -1 without edges"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
+                     real_small_senate_month]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), bea_use71 (71 nodes, 3881 edges), osm_village
+        (106 nodes, 220 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows
+        exponentially or with a high power of the size), and it did not finish within 90 s
+        in a measured run on these networks, so it is not computed here.

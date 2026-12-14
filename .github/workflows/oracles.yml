@@ -45,6 +45,24 @@ on:
       groups:
         description: "Groups (JSON list, empty for all), from scripts/oracle_jobs.py matrix"
         default: ""
+      script_max_minutes:
+        description: "Minutes after which one oracle script is stopped and reported as FAILED (default 150)"
+        default: "150"
+      time_scripts:
+        description: "Timing only: R scripts (comma list of names, e.g. r_rem,r_latentnet) to time instead of running the group"
+        default: ""
+      time_fixtures:
+        description: "Timing only: fixtures to time them on (comma list); one process per script and fixture"
+        default: ""
+      pair_max_seconds:
+        description: "Timing only: seconds after which one entry on one fixture is stopped"
+        default: "150"
+      run_pair_max_seconds:
+        description: "R scripts of a normal run: seconds after which one entry on one fixture is stopped and reported (0 = no limit)"
+        default: "0"
+      only_scripts:
+        description: "Run only these scripts of the chosen groups (comma list of names, e.g. r_css,r_groups); empty for all"
+        default: ""
       reference:
         description: "reproduce: the release whose reference pack is compared"
         default: "2026.12.2"
@@ -212,12 +230,44 @@ jobs:
             echo "OPENBLAS_CORETYPE=${OPENBLAS_CORETYPE:-unset}"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # Timing only: one process per script and fixture, each entry on a fixture under a wall-clock
+      # limit, every entry's seconds printed; nothing is written to the tree.
+      - name: Time scripts
+        if: ${{ github.event.inputs.time_scripts != '' }}
+        env:
+          SCRIPTS: ${{ github.event.inputs.time_scripts }}
+          FIXTURES: ${{ github.event.inputs.time_fixtures }}
+          NETORACLES_PAIR_MAX_SECONDS: ${{ github.event.inputs.pair_max_seconds || '150' }}
+        run: |
+          nproc; free -g | head -n 2
+          cd harness
+          for s in ${SCRIPTS//,/ }; do
+            for f in ${FIXTURES//,/ }; do
+              (
+                d="$RUNNER_TEMP/fx-$f"; mkdir -p "$d"; ln -sfn "$PWD/fixtures/$f" "$d/$f"
+                for o in $(ls golden); do mkdir -p "$RUNNER_TEMP/g-$s-$f/$o"; done
+                NETORACLES_FIXTURES_DIR="$d" NETORACLES_GOLDEN_DIR="$RUNNER_TEMP/g-$s-$f" \
+                  timeout 6000 Rscript "oracles/$s.R" 2>&1 | sed -u "s/^/[$s $f] /"
+              ) &
+            done
+          done
+          wait
+
       - name: Run
         id: run
+        if: ${{ github.event.inputs.time_scripts == '' }}
         continue-on-error: true
         env:
           GROUP: ${{ matrix.group }}
           ORACLE_BOOTSTRAP: "1"
+          NETORACLES_PAIR_MAX_SECONDS: ${{ github.event.inputs.run_pair_max_seconds || '0' }}
+          NETORACLES_SCRIPT_MAX_MINUTES: ${{ github.event.inputs.script_max_minutes || '150' }}
+          NETORACLES_ONLY_SCRIPTS: ${{ github.event.inputs.only_scripts || '' }}
+          # The R adapter protocol below runs its children on one BLAS thread (runner/config.toml
+          # thread_vars); the scripts it must match byte for byte run on one thread too. On the
+          # real networks (activsg200, senate_month) threaded OpenBLAS changed the last digits of
+          # netrankr's resistance, communicability and current-flow values (run 48831756557).
+          OPENBLAS_NUM_THREADS: ${{ matrix.group == 'r' && '1' || '' }}
         run: |
           all=--all
           if [ "$MODE" = update ] && [ "${{ github.event.inputs.all }}" != "true" ]; then all=; fi
@@ -244,8 +294,18 @@ jobs:
         run: |
           set -eo pipefail
           mkdir -p out
+          # This step checks bytes, not resources: the scripts' own loop above already ran every
+          # cell on this machine with no memory limit but the machine's, so the protocol may use
+          # what the machine has, less 2 GB for the system and the driver. Every other use of the
+          # protocol keeps [limits] mem_mb of runner/config.toml. Each cell's peak resident memory
+          # is in out/emit-<tool>.json; the cells at or over 1 GB are printed here.
+          free -m | tee -a "$GITHUB_STEP_SUMMARY"
+          total=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
+          limit=$(( total - 2048 ))
+          echo "protocol memory limit: ${limit} MB of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
           for t in $(python3 harness/unit.py list | awk '$2 ~ /[.]R$/ {print $1}'); do
             python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" \
+              --mem-mb "$limit" --print-peak-mb 1024 \
               2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
             # every file the protocol wrote is the file the scripts wrote; a tool that also has
             # scripts with their own loop (not units yet) has more files than the protocol serves
@@ -285,7 +345,7 @@ jobs:
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Result
-        if: ${{ steps.run.outcome != 'success' || (steps.compare.outcome != 'success' && steps.compare.outcome != 'skipped') || steps.rinstall.outcome == 'failure' || steps.protocol.outcome == 'failure' || steps.pinned.outcome == 'failure' }}
+        if: ${{ (steps.run.outcome != 'success' && steps.run.outcome != 'skipped') || (steps.compare.outcome != 'success' && steps.compare.outcome != 'skipped') || steps.rinstall.outcome == 'failure' || steps.protocol.outcome == 'failure' || steps.pinned.outcome == 'failure' }}
         run: |
           echo "::error title=${{ matrix.group }}::run ${{ steps.run.outcome }}, compare ${{ steps.compare.outcome }}, R install ${{ steps.rinstall.outcome }}, protocol ${{ steps.protocol.outcome }}, pinned downloads ${{ steps.pinned.outcome }}"
           exit 1

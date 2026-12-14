@@ -44,15 +44,16 @@ steiner_mehlhorn:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'mehlhorn'), edge positions"
     rustworkx:
       call: "rx.steiner_tree(G, terminals, weight_fn = float) (Mehlhorn's algorithm), edge positions"
-      differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables, real_weights_und,
-                   southern_women, twomode_random, uniform_weights, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables,
+                   real_small_activsg200, real_weights_und, southern_women, twomode_random,
+                   uniform_weights, weighted_und]
       reason: >-
-        Mehlhorn's construction is fixed only up to ties in the Voronoi
-        regions, the shortest paths and the spanning trees; the candidate
-        follows NetworkX's tie rules and rustworkx breaks them its own way,
-        so on these networks its tree is another tree of the construction
-        (of equal weight, except on les_miserables, rustworkx's 32 edges
-        against NetworkX's 30, and uniform_weights, 17 against 18).
+        Mehlhorn's construction is fixed only up to ties in the Voronoi regions, the shortest paths
+        and the spanning trees; the candidate follows NetworkX's tie rules and rustworkx breaks them
+        its own way, so on these networks its tree is another tree of the construction (of equal
+        weight, except on les_miserables, rustworkx's 32 edges against NetworkX's 30, and
+        uniform_weights, 17 against 18). On activsg200 (unit weights here) both trees have 112
+        edges.
 
 steiner_mehlhorn_weighted:
   params: {fn: steiner_tree, method: mehlhorn, stat: edges, terminals: third, weighted: true}
@@ -80,12 +81,13 @@ steiner_kou:
   oracles:
     definition:
       call: "Kou, Markowsky and Berman's four steps with every open choice followed (equal closure trees, equal shortest paths, equal spanning trees; exact path lengths): the edge positions of the tree when every choice gives the same one"
-      undefined_on: [davis_twomode, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
+      undefined_on: [davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
       undefined_reason: &kou_ties >-
         Kou's construction leaves ties open, and on these networks the
         choices give different trees (unweighted: 48 on davis_twomode and
         southern_women, 2 on real_weights_und and twomode_weighted, 13 on
-        twomode_random, 31 on uniform_weights; weighted: 31 on
+        twomode_random, 31 on uniform_weights, 2 on real_small_activsg200,
+        2296 on real_small_senate_month; weighted: 31 on
         uniform_weights, 5 on weighted_und), every one a tree of the
         construction; the tree is then fixed only by a tie rule (the
         candidate's and NetworkX's), which the definition does not choose.

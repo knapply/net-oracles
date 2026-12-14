@@ -491,8 +491,12 @@ def main(argv: list[str]) -> int:
                         timed_out[(pack["oracle"], pack["fixture"], v)] = why
     shutil.rmtree(WORK, ignore_errors=True)
 
+    unstarted: list[Task] = []
+
     def work(task: Task) -> None:
         if time.monotonic() > deadline:
+            with lock:
+                unstarted.append(task)
             return
         for o in list(task.wanted):
             keep = []
@@ -516,6 +520,18 @@ def main(argv: list[str]) -> int:
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         list(pool.map(work, tasks))
+    # A task the time budget ended before it started ran nothing, so nothing it was to compute has
+    # failed: each of its pairs is recorded as "not attempted", never left to look lost
+    # (oracle_jobs.carry_over keeps the committed value of such a pair).
+    for task in unstarted:
+        for o, vs in task.wanted.items():
+            for v in vs:
+                task.skipped[o][v] = (f"not attempted: the job's time budget of {max_minutes:g} min "
+                                      f"ended before {task.script.name} ran on this fixture")
+        if not times_file:
+            pack_task(task, modes, {})
+    if unstarted:
+        log(f"{len(unstarted)} script run(s) not started: time budget of {max_minutes:g} min used up")
     shutil.rmtree(WORK, ignore_errors=True)
     agg: dict[tuple[str, str], list] = {}
     for o, f, e, k, reasons in report:

@@ -154,6 +154,12 @@ assort_degree_weighted:
         this tool only.
     bctpy:
       call: "bct.assortativity_wei(W summed, flag = 0)"
+      differs_on: [real_small_senate_month]
+      reason: >-
+        On a signed network BCT pairs strengths only along the ties of positive weight, while
+        the definition and NetworkX take every tie: on senate_month (836 ties of -1, 70 of 0)
+        Newman's coefficient of the summed strengths over the positive ties alone gives
+        -0.388159, BCT's value to 1e-15, against -0.250436 over every tie.
       undefined_when: [directed]
       undefined_reason: >-
         assortativity_wei(flag = 0) is the undirected coefficient; directed

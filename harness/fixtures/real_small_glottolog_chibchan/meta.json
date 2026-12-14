@@ -1,0 +1,16 @@
+{
+  "n": 59,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "Glottolog classification of the Chibchan family; Hammarstr\u00f6m, Harald, Forkel, Robert, Haspelmath, Martin and Bank, Sebastian. Glottolog 5.4 (CLDF dataset glottolog/glottolog-cldf v5.4); licence: CC BY 4.0 (Glottolog CLDF metadata, dc:license); built from https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv and 1 more files (catalogue real_small_glottolog_chibchan@v1)",
+  "catalogue": "real_small_glottolog_chibchan@v1",
+  "fixture_sha256": "45e932e0733e80ed6854baa5c0613b57d47123879551529e2cb8366c67a85b30",
+  "licence": "CC-BY-4.0",
+  "source_sha256": "e78276a90a7017bcfd43fc3b8d3981b330bfd0702269917def1d2a3a8bc6e9d3"
+}

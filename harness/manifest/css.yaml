@@ -132,9 +132,10 @@ css_consensus_romney_batchelder:
       call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant), fitted by EM from the informants' report shares to convergence (css_definition_oracle.py)"
       undefined_when: [one_node]
       undefined_reason: One informant reports no dyads, as for sna.
-      differs_on: [complete6, cycle7_dir]
+      differs_on: [complete6, cycle7_dir, real_small_activsg200, real_small_glottolog_chibchan,
+                   real_small_go_slim, real_small_osm_village, real_small_state_migration]
       reason: >-
-        Not unique: on these two small networks the model's likelihood has
+        Not unique: on complete6 and cycle7_dir the model's likelihood has
         more than one maximum. EM from the report shares reaches a
         log-likelihood of -69.00 on complete6 and -152.79 on cycle7_dir;
         started from sna's consensus it stays at sna's answer with
@@ -144,6 +145,18 @@ css_consensus_romney_batchelder:
         and keeps the majority structure there; the definition's answer
         is the higher maximum it reaches (6 and 8 dyads differ). On the
         other 25 networks the two agree.
+        On five real networks the same holds for another reason: the script's
+        informant k misreports dyad (i, j) when i + 2j + 3k (undirected i + j + 3k)
+        is a multiple of 5, so its errors are shared by every informant of one residue
+        class of the dyad, not independent as the model assumes. EM from the report shares
+        stops (in 3 to 5 steps) at a fit that reverses two of the five residue classes of
+        dyads, of higher log-likelihood than the network itself, which is sna's answer and
+        also a fixed point (EM started from it stays): activsg200 -2,934,498.85 against
+        -3,985,410.63 (15,832 dyads differ), glottolog_chibchan -76,969.92 against
+        -101,321.45 (1,368), go_slim -958,666.37 against -1,363,612.52 (11,687),
+        osm_village -465,961.20 against -591,424.39 (2,226), state_migration -48,345.15
+        against -69,007.76 (1,061; measured). On bea_use71, borders_africa, borders_europe
+        and senate_month the two agree.
     sna:
       call: "sna::consensus(dat, mode = 'digraph', diag = FALSE, method = 'romney.batchelder', maxiter = 30)"
       undefined_when: [one_node]

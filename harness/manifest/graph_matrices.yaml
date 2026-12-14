@@ -78,10 +78,25 @@ gm_normalized_laplacian_weighted:
   oracles:
     definition:
       call: "D^-1/2 (D - A) D^-1/2 with weights"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: negative weights. The normalized Laplacian takes D^(-1/2) of the
+        weighted degrees, and the weighted degree of some node is not positive, so the
+        matrix has no real value.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
+        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
+        entries instead.
     graspologic:
       call: "graspologic.utils.to_laplacian(W, form = 'I-DAD')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
+        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
+        entries instead.
       differs_when: [directed]
       reason: >-
         For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)

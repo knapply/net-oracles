@@ -39,7 +39,8 @@ def edge_lengths(fx, kind):
     if kind == "weights":
         return list(w)
     if kind == "strength":
-        return [1.0 / x for x in w]
+        # a zero strength has length 1/0 = +infinity: no path uses the edge (None)
+        return [1.0 / x if x != 0 else None for x in w]
     if kind == "potential":
         return [w[e] + fx.src[e] % 5 - fx.tgt[e] % 5 for e in range(m)]
     if kind == "shift":
@@ -53,7 +54,8 @@ def build(fx, e):
     g = nx.MultiDiGraph() if fx.directed else nx.MultiGraph()
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        g.add_edge(a, b, len=lens[i])
+        if lens[i] is not None:
+            g.add_edge(a, b, len=lens[i])
     mode = e.get("mode", "out")
     if fx.directed and mode == "in":
         g = g.reverse(copy=True)

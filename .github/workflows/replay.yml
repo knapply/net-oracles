@@ -11,6 +11,8 @@ name: replay
 #   tolerance class) group, through runner/adapters/fault_proxy.py or the replay adapter's raw
 #   faults; the matrix group x fault is printed, and a fault the judge lets through (MISSED) or an
 #   equivalent answer it fails (FALSE) fails the job: a judge finding (runner/JUDGE_FINDINGS.md);
+# - ceiling: the count of rows no single answer can satisfy (runner.replay ceiling) may not rise
+#   above runner/unanswerable_pin.toml, and a planted pin one below the count must fail;
 # - example: examples/candidate-networkx through the verify path a real candidate uses (its
 #   pin.toml, entries.toml, overlay.yaml and expect/) on the small tier of the pack it pins, with
 #   the candidate-agnosticism test (runner/tests/test_candidate_agnostic.py).
@@ -88,6 +90,28 @@ jobs:
           merge-multiple: false
       - name: The replay candidate
         run: python -m runner.replay prepare --out cand
+      # The rows no single answer can satisfy are open work (a script that skips silently, a cell
+      # with no reference, a disagreement nothing declares): their count may not rise, and a change
+      # that lowers it lowers runner/unanswerable_pin.toml with it. Proved on a pin one below the count.
+      - name: The unanswerable rows under their ceiling
+        run: |
+          set -o pipefail
+          python -m runner.replay ceiling --candidate cand | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: A count above the ceiling is caught
+        run: |
+          pin=$(mktemp)
+          python3 - runner/unanswerable_pin.toml "$pin" <<'PY'
+          import sys, tomllib
+          with open(sys.argv[1], "rb") as f:
+              n = tomllib.load(f)["unanswerable_rows"]
+          with open(sys.argv[2], "w") as f:
+              f.write(f"unanswerable_rows = {n - 1}\n")
+          PY
+          if python -m runner.replay ceiling --candidate cand --pin "$pin" > planted.txt; then
+            echo "::error title=replay::a count above the ceiling passed"; exit 1
+          fi
+          grep -q '^FAIL ceiling: unanswerable rows rose to' planted.txt
+          echo "count above the ceiling caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Coverage of the whole small tier
         run: |
           set -o pipefail

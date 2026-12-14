@@ -95,6 +95,19 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(stale), 1)
         self.assertIn("remove the line", stale[0])
 
+    def test_a_real_small_network_over_an_oracle_size_limit_is_not_planned(self):
+        """size_limit keeps an oracle off a real small network over it (harness/common.py
+        size_skip); a network under it, and an older fixture of any size, stay planned."""
+        spec = {"applies_to": "any"}
+        o = {"size_limit": {"nm": 1000}}
+        big = {"n": 50, "m": 30, "directed": True, "tags": []}
+        small = {"n": 10, "m": 30, "directed": True, "tags": []}
+        self.assertFalse(ga.planned(spec, o, "real_small_x", big))
+        self.assertTrue(ga.planned(spec, o, "real_small_x", small))
+        self.assertTrue(ga.planned(spec, o, "karate", big))
+        metas = ga.small_metas(ROOT)
+        self.assertEqual(metas["real_small_senate_month"]["m"], 2791)
+
     def test_the_repository_has_no_unlisted_missing_row(self):
         oj, entries, _ = ga._live()
         if not entries:

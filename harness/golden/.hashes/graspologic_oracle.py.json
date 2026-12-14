@@ -1,11 +1,6 @@
 {
- "inputs": "796bad5ed1ecd2be719a6eb83710129f4cb68a689687e91689b8713570db1ec8",
+ "inputs": "feab092b753029eebfc7a7095d9625589e74b6c87b0d2848065ac0045c989ab0",
  "oracles": [
-  "boost",
-  "definition",
-  "graspologic",
-  "jgrapht",
-  "networkx",
-  "pyigraph"
+  "graspologic"
  ]
 }

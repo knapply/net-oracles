@@ -98,6 +98,8 @@ def path_arcs(fx, mode, weighted, strength):
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if weighted:
             w = Fraction(fx.weights[i])
+            if strength and w == 0:
+                continue  # length 1/0 = +infinity: no path uses the edge
             length = 1 / w if strength else w
         else:
             length = Fraction(1)

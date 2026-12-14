@@ -4,8 +4,8 @@
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
 # must be zero at the lock. constant_entries counts the entries whose every reference output is one
 # constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
-uncorroborated_entries = 11
+uncorroborated_entries = 12
 no_reference_entries = 37
-uncorroborated_rows = 3363
-unexplained_entries = 4
-constant_entries = 53
+uncorroborated_rows = 5571
+unexplained_entries = 5
+constant_entries = 52

@@ -78,6 +78,8 @@ def distances(n, arc_list, weighted, strength=False):
     for a, b, w in arc_list:
         if a == b:
             continue
+        if weighted and strength and w == 0:
+            continue  # length 1/0 = +infinity: no path uses the edge
         length = (1 / w if strength else w) if weighted else Fraction(1)
         if d[a][b] is INF or length < d[a][b]:
             d[a][b] = length
