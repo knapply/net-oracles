@@ -1,5 +1,5 @@
 {
- "inputs": "01c1e4a4a63b71e6d9495847c2782c75c5aea74f1cc4081375da1310ee6cafe3",
+ "inputs": "9b4620acf4cfa51b1b733dbf504a62c7b93022a0d8fc80713b0a77f7c945fc7d",
  "oracles": [
   "blockmodeling",
   "egor",
@@ -10,9 +10,7 @@
   "manynet",
   "netrankr",
   "remstats",
-  "rsiena",
   "signnet",
-  "sna",
-  "tsna"
+  "sna"
  ]
 }

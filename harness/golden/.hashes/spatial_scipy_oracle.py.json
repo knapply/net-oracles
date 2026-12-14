@@ -1,7 +1,6 @@
 {
- "inputs": "71119a82b7c65803a5d3282abecbbb5696130dbc807ea4066c9eeee3393d1cee",
+ "inputs": "1f0d303c989340cdc6fb0af08582842ae40ab1f01f5b5d9d62104b71c5aeae40",
  "oracles": [
-  "definition",
   "scipy"
  ]
 }

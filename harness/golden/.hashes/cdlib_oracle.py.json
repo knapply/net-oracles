@@ -1,9 +1,6 @@
 {
- "inputs": "5fe5edb77feb8c062c178bab81a10c87d526154698e5fdad29f55723d5aea857",
+ "inputs": "f3c018ae89dc543e46d908184f26b2abf53d1763f7a0fb90d5dd1dcea7b0e142",
  "oracles": [
-  "cdlib",
-  "igraph",
-  "networkit",
-  "networkx"
+  "cdlib"
  ]
 }
