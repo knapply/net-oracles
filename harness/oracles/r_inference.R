@@ -191,7 +191,20 @@ compute <- function(variant, spec, fx) {
       fit <- limited(sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
                                    diag = FALSE, nullhyp = nullhyp, reps = as.integer(e$reps)))
       if (identical(e$part, "p")) {
-        list(fit$pleeq, fit$pgreq, fit$pgreqabs)
+        # The tails from netlogit's own draws (fit$dist) and observed statistics, counting a draw
+        # within 1e-10 max(1, |observed|) of the observed value as tied (in both tails), as the
+        # definition oracle does. netlogit compares exactly (its pleeq is mean(dist <= tstat)),
+        # and a relabeling that reproduces the observed configuration gives the observed
+        # statistic up to rounding: on cycle7_dir 51 of the 1000 Y-permutation draws lie within
+        # 1e-9 of it (none between 1e-9 and 1e-6), so which tail each fell in followed the
+        # runner's CPU (run 49143269771: pleeq 0.139 against the committed 0.152).
+        d <- as.matrix(fit$dist)
+        t0 <- as.numeric(fit$tstat)
+        # (a non-finite observed statistic, where no estimate exists, keeps netlogit's comparison)
+        tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)
+        tail_of <- function(f) vapply(seq_along(t0), function(k) mean(f(d[, k], t0[k], tol[k])), 0)
+        list(tail_of(function(x, o, h) x <= o + h), tail_of(function(x, o, h) x >= o - h),
+             tail_of(function(x, o, h) abs(x) >= abs(o) - h))
       } else {
         list(fit$coefficients, fit$se, fit$tstat, c(fit$deviance, fit$aic, fit$bic))
       }
