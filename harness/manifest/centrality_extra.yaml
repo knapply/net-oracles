@@ -1087,6 +1087,7 @@ cx_reaching_global:
       call: "nx.global_reaching_centrality(G)"
 
 cx_reaching_local_weighted:
+  non_numbers: [nan]
   params: {fn: cx_reaching, weighted: true}
   applies_to: any
   requires_weights: true
@@ -1107,6 +1108,7 @@ cx_reaching_local_weighted:
       differs_when: [multi_edges, integer_weights]
 
 cx_reaching_global_weighted:
+  non_numbers: [nan]
   params: {fn: cx_reaching, what: global, weighted: true}
   applies_to: any
   requires_weights: true

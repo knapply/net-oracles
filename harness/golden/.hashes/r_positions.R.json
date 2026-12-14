@@ -1,7 +1,8 @@
 {
- "inputs": "9631b6e6c34ba0eb2ffc4208a4dcf6f01a5f50e5346b2ac42f9b5a38109c18e9",
+ "inputs": "4ef799995dbfeebf711ca2ccefec352ba76c5f724d511e0892951b8d4f113e78",
  "oracles": [
   "igraph",
+  "latentnet",
   "sna"
  ]
 }

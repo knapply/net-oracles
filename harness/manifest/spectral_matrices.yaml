@@ -90,6 +90,7 @@ gmx_normalized_laplacian:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
 
 gmx_normalized_laplacian_weighted:
+  non_numbers: [nan]
   params: {fn: matrix_operators, kind: normalized_laplacian, weighted: true}
   applies_to: any
   requires_weights: true

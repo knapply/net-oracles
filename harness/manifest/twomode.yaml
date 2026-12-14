@@ -574,6 +574,7 @@ project_first_covariance:
       undefined_reason: *onemode_reason
 
 project_first_correlation:
+  non_numbers: [nan]
   params: {fn: project, second: false, weight: correlation}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}  # exact zeros: numpy float cancellation leaves about 1e-17

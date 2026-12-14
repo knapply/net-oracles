@@ -46,6 +46,7 @@ nxp_eigenvector_weighted_capped:
       undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
 
 nxp_katz:
+  non_numbers: [NA]
   params: {fn: nxp_katz, alpha: 0.05}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -82,6 +83,7 @@ nxp_pagerank:
       call: "nx.pagerank(G, weight = None)"
 
 nxp_pagerank_personalized_weighted:
+  non_numbers: [NA]
   params: {fn: nxp_pagerank, weighted: true, personalization: mod3, alpha: 0.7}
   applies_to: any
   requires_weights: true
@@ -108,6 +110,7 @@ nxp_hits:
       call: "nx.hits(G) (power iteration; graph read without weights)"
 
 nxp_hits_raw_weighted:
+  non_numbers: [NA]
   params: {fn: nxp_hits, weighted: true, normalized: false}
   applies_to: any
   requires_weights: true

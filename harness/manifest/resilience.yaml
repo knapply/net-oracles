@@ -223,7 +223,7 @@ kpp_distance_fragmentation_optimum_k2:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_optimum_k2:
-  non_numbers: [nan, -inf]
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: distance_reach, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}

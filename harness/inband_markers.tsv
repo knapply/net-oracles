@@ -1,4 +1,21 @@
 # In-band markers of reference format 1 that are not migrated yet (scripts/golden_audit.py nonnumbers).
 # May only shrink: a marker found outside this list fails, and a listed line no reference holds any more fails.
-# Empty: every -999, -1000, -1001, -1e9 and -2e9 has been migrated to nan, inf, -inf or NA.
+# Every -999, -1000, -1001, -1e9 and -2e9 written as a marker has been migrated to nan, inf, -inf or NA;
+# the lines below are genuine values that equal an old marker (a real network's edge weights).
 oracle	entry	marker	meaning	why it is not migrated
+definition	gm_incidence_oriented_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+definition	gm_incidence_oriented_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+definition	gm_laplacian_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+definition	gm_laplacian_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+definition	gmx_incidence_oriented_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+definition	gmx_incidence_oriented_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+definition	gmx_laplacian_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+definition	gmx_laplacian_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+networkx	gm_incidence_oriented_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+networkx	gm_incidence_oriented_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+networkx	gm_laplacian_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+networkx	gm_laplacian_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+networkx	gmx_incidence_oriented_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+networkx	gmx_incidence_oriented_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+networkx	gmx_laplacian_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
+networkx	gmx_laplacian_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)

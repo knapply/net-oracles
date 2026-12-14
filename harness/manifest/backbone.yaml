@@ -93,6 +93,7 @@ bb_disparity_kept:
         are summed into one entry.
 
 bb_disparity_directed:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: disparity}
   applies_to: directed
   requires_weights: true
@@ -144,6 +145,7 @@ bb_lans:
         are summed into one entry.
 
 bb_lans_directed:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: lans}
   applies_to: directed
   requires_weights: true
@@ -195,6 +197,7 @@ bb_mlf:
         are summed into one entry.
 
 bb_mlf_directed:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: mlf}
   applies_to: directed
   requires_weights: true
