@@ -329,6 +329,8 @@ network_lag_model:
         fits exactly or is not identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W, control = list(maxit = 30))"
+      rerun: {abs: 1.0e-7, rel: 1.0e-7}
+      rerun_reason: as network_error_model
       differs_on: [gnp_dir_dense]
       reason: >-
         The likelihood still rises at rho = -1, the end of the parameter
@@ -354,6 +356,16 @@ network_error_model:
         fits exactly or is not identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W2 = W, control = list(maxit = 30))"
+      rerun: {abs: 1.0e-7, rel: 1.0e-7}
+      rerun_reason: >-
+        lnam locates rho by optimizing the likelihood, which is flat at its
+        maximum, so rho is found only to about the square root of the
+        rounding of the likelihood, and the rounding follows the runner's CPU:
+        verify run 49143269771 moved rho on gnp_und_sparse (error model) by
+        1.9e-8 (3.3e-7 relative) and beta by 1.2e-9 relative; seven earlier
+        runs moved these files by at most 1.3e-10 relative. sna is a black
+        box here (its optimizer cannot be changed), and polishing its rho
+        would replace sna's answer with the definition oracle's.
       differs_on: [gnp_dir_dense, two_triangles_isolate]
       reason: >-
         The likelihood still rises at an end of the parameter space
@@ -376,3 +388,5 @@ network_lag_model_weighted:
       call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r) as for network_lag_model, W of summed weights (inference_definition_oracle.py)"
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W) with W the row-normalized summed weights"
+      rerun: {abs: 1.0e-7, rel: 1.0e-7}
+      rerun_reason: as network_error_model
