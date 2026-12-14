@@ -498,7 +498,7 @@ def block_model(fx, spec):
     dens = [[sums[r][s] / cnt[r][s] if cnt[r][s] else None for s in range(k)]
             for r in range(k)]
     if spec["fn"] == "block_density":
-        return [tuple(-1.0 if x is None else float(x) for x in row) for row in dens]
+        return [tuple(math.nan if x is None else float(x) for x in row) for row in dens]
     total = sum(cnt[r][s] for r in range(k) for s in range(k))
     overall = math.nan if total == 0 else float(
         sum(sums[r][s] for r in range(k) for s in range(k)) / total)

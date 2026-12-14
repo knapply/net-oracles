@@ -7,7 +7,7 @@
 # Requires the igraph, sna, and yaml packages. Run from the repository root.
 #
 # Golden-file conventions (see the candidate's adapter): an
-# undefined value (NaN) is an empty line, brokerage writes six counts per
+# undefined value (NaN) is nan, brokerage writes six counts per
 # node, and structural equivalence writes one matrix row per line. The
 # fixtures have no group attribute, so brokerage uses node index modulo 3
 # (`groups: mod3` in the manifest), 0-based as in the candidate.
@@ -24,17 +24,17 @@ fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "positions.yaml"))
 
-fmt <- function(x) formatC(as.numeric(x), digits = 17, format = "g")
+fmt <- format_cells                  # unit.R: reference format 2, no in-band markers
 
-# `values` is a numeric vector (one value per line, NaN as an empty line)
-# or a matrix (one row per line).
+# `values` is a numeric vector (one value per line, NaN as nan) or a matrix
+# (one row per line).
 write_values <- function(oracle, fixture, variant, values) {
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   lines <- if (is.matrix(values)) {
     apply(values, 1, function(r) paste(fmt(r), collapse = " "))
   } else {
-    ifelse(is.nan(values) | is.na(values), "", fmt(values))
+    fmt(values)
   }
   writeLines(c("value", lines), file.path(d, paste0(variant, ".csv")))
 }

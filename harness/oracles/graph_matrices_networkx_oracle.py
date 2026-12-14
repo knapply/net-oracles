@@ -18,6 +18,7 @@ import networkx as nx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 from common import applies  # noqa: E402
 import unit  # noqa: E402
 
@@ -67,7 +68,7 @@ def build(fx, weighted=True, edge_out=None):
 
 
 def enc(M):
-    return [-999.0 if np.isnan(x) else float(x) for x in np.asarray(M, dtype=float).ravel()]
+    return [float(x) for x in np.asarray(M, dtype=float).ravel()]      # NaN written nan
 
 
 def compute(fx, e):
@@ -86,7 +87,7 @@ def compute(fx, e):
                                        weight=w).toarray())
     if fn == "gm_bethe_hessian":
         if G.number_of_edges() == 0:
-            return [-999.0]
+            return [NA]
         return enc(nx.bethe_hessian_matrix(G).toarray())
     if fn == "gm_modularity":
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -94,7 +95,7 @@ def compute(fx, e):
             return enc(f(G, weight=w))
     if fn == "gm_fiedler":
         if fx.n < 2:
-            return [-999.0]
+            return [NA]
         norm = bool(e.get("normalized"))
         # algebraic_connectivity and fiedler_vector are not implemented for
         # directed graphs; NetworkX's own preprocessing (which
@@ -109,14 +110,14 @@ def compute(fx, e):
                                               method="tracemin_lu", seed=SEED)]
         P = prep(G, w)
         if not nx.is_connected(P):
-            return [-999.0]
+            return [NA]
         L = nx.laplacian_matrix(P).toarray()
         if norm:
             h = 1 / np.sqrt(np.diag(L))
             L = h[:, None] * L * h[None, :]
         vals, vecs = np.linalg.eigh(L)
         if fx.n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
-            return [-999.0]
+            return [NA]
         x = np.asarray(nx.fiedler_vector(G, weight=w, normalized=norm, tol=FIEDLER_TOL,
                                          method=FIEDLER_METHOD, seed=SEED))
         # The vector is defined up to sign. NetworkX makes its first entry
@@ -132,7 +133,7 @@ def compute(fx, e):
                                   node_attr=lambda v: v % 3, rc_order=[0, 1, 2]))
     if fn == "gm_aperiodic":
         if fx.n == 0 or not nx.is_strongly_connected(G):
-            return [-999.0]
+            return [NA]
         return [1.0 if nx.is_aperiodic(G) else 0.0]
     raise ValueError(fn)
 

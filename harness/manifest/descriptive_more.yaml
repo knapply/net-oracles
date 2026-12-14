@@ -3,7 +3,7 @@
 # bibliographic coupling, partition quality (coverage, performance), and the
 # motif census. Format: see ../README.md; runners, encodings and derived
 # inputs (the attribute of node v is v % 3, the block of node v is v % 3) in
-# the candidate's adapter. Undefined values are -999.
+# the candidate's adapter. Undefined values are nan (reference format 2: ../../README.md, "Reference files").
 #
 # Where NetworkX has the measure (partition quality, the triad census behind
 # the directed motif sizes) its function is the reference. Elsewhere the

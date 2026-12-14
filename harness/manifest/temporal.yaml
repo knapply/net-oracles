@@ -20,10 +20,9 @@
 # is.active() on the contacts' spells. Every entry has a known-answer second
 # source in answers/families/ (temporal_contacts, temporal_star).
 #
-# Non-finite results are written as markers by the runner and the oracle:
-# -1000 for an infinity (no walk) and -999 for NaN (undefined). Times,
-# durations, counts, and the burstiness and memory coefficients (in
-# [-1, 1]) never take those values.
+# Non-finite results are written as inf (no walk) and nan (undefined) by
+# the runner and the oracle (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate options:
 #   fn          temporal_paths | temporal_reach | temporal_reachability_ratio |

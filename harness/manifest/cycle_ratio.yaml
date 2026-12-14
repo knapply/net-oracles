@@ -21,7 +21,7 @@
 #               fixtures), where it is exact to rounding;
 #   boost       Howard's policy iteration from the Boost Graph
 #               Library, howard_cycle_ratio.hpp, on every directed fixture.
-# A network without a directed cycle gives NaN, encoded -999. Undirected
+# A network without a directed cycle has no value, written NA. Undirected
 # fixtures are not applicable (the measure rejects them).
 #
 # Candidate options:

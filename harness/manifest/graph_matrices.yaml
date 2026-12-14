@@ -6,8 +6,8 @@
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
 # pair, matrix powers for aperiodicity); `networkx` is
-# graph_matrices_networkx_oracle.py. A single -999 marks an undefined
-# result (see the binding).
+# graph_matrices_networkx_oracle.py. A single NA (no value) marks a result
+# that does not exist, and a NaN entry (0 / 0) is nan (reference format 2: ../../README.md, "Reference files").
 
 gm_adjacency:
   params: {fn: gm_adjacency}

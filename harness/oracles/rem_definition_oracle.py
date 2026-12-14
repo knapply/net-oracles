@@ -17,8 +17,8 @@ The fit maximizes the Cox partial likelihood of the ordinal model (Butts
 dyads x statistics), with the information matrix inverted by numpy. When
 the iteration does not converge in 200 steps or a coefficient passes 1e4
 (the estimate does not exist: the likelihood is monotone, and the
-iterates keep growing), every value is written as -999, as the candidate
-runner does.
+iterates keep growing), every value is NA (no value: reference format 2,
+runner/cells.py).
 
     python3 oracles/rem_definition_oracle.py
 """
@@ -32,13 +32,13 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 from derived.rem import event_stream  # noqa: E402
 
 ORACLE = "definition"
 AREA = "rem"
-UNDEFINED = -999.0
+UNDEFINED = NA          # the estimate does not exist: no value
 
 
 def history(ev, t, spec):

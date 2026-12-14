@@ -42,3 +42,15 @@ run_oracle <- function(oracle, version, compute) {
   writeLines(version, file.path(golden_dir, oracle, "VERSION"))
   cat(sprintf("%s: wrote %d golden files (%d inputs rejected by the tool)\n", version, count, errors))
 }
+
+# The cells of one row as runner/cells.py reads them (reference format 2): a
+# number at 17 significant digits, or nan (R's NaN and NA alike: which of the
+# two a computation gives is not fixed in R), inf or -inf. No in-band markers.
+format_cells <- function(x) {
+  x <- as.numeric(x)
+  out <- formatC(x, digits = 17, format = "g")
+  out[is.na(x)] <- "nan"
+  out[is.infinite(x) & x > 0] <- "inf"
+  out[is.infinite(x) & x < 0] <- "-inf"
+  out
+}

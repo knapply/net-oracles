@@ -20,13 +20,14 @@ search. Encodings follow the candidate's adapter.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -34,7 +35,7 @@ AREA = "connectivity"
 MAX_NODES = 20
 PAIRS_MAX_NODES = 12
 KCOMP_MAX_NODES = 10
-MISSING = -1.0
+MISSING = NA             # a result that does not exist: no value (written NA)
 
 
 def adjacency(n, directed, edges):
@@ -195,7 +196,7 @@ def compute(spec, fx):
         out = []
         for a, b in zip(fx.src, fx.tgt):
             if a == b or und[a] & und[b]:
-                out.append(-1.0)
+                out.append(MISSING)          # not a local bridge: no span
                 continue
             # Distance from a to b without the edge a-b.
             dist = {a: 0}
@@ -212,7 +213,7 @@ def compute(spec, fx):
                             found = float(dist[w])
                         nxt.append(w)
                 frontier = nxt
-            out.append(found)
+            out.append(math.inf if found == -2.0 else found)     # no other path: infinite span
         return out
     if fn == "semiconnected":
         if n == 0:

@@ -19,6 +19,7 @@ Undefined values (NaN) are written as -1, as the candidate adapter does.
 
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -32,7 +33,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "topography"
 MAX_NODES = 80
-UNDEFINED = -1.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None  # no path
 
 

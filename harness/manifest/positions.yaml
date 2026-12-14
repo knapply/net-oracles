@@ -3,7 +3,8 @@
 # ../README.md.
 #
 # Undefined values (NaN, such as the constraint of an isolate) are written
-# to golden files as empty lines, so undefined only matches undefined.
+# as nan, so undefined only matches undefined (reference format 2:
+# ../../README.md, "Reference files").
 #
 # The fixtures have no group attribute, so brokerage uses a deterministic
 # grouping: `groups: mod3` puts node index v (0-based) in group v % 3. The

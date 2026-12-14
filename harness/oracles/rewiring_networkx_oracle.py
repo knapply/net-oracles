@@ -72,7 +72,7 @@ def compute(fx, e):
                 vals = [f(g, niter=e["niter"], nrand=e["nrand"], seed=s)
                         for s in range(e.get("seeds", 1))]
                 r = sum(vals) / len(vals)
-                return [-999.0 if math.isnan(r) else r]
+                return [r]                   # NaN written nan
             if fn == "rich_club":
                 rc = nx.rich_club_coefficient(g, normalized=bool(e.get("normalized")),
                                               Q=e.get("q", 100), n_samples=e.get("n_samples", 1),

@@ -30,12 +30,12 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import applies  # noqa: E402
+from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "traversal_b"
-NONE = [-1.0]
+NONE = [NA]             # no value (written NA): reference format 2, runner/cells.py
 
 
 def merged(fx):

@@ -21,7 +21,7 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "assortativity"
-UNDEFINED = -999.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 
 
 def build(fx):

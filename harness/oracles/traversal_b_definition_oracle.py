@@ -17,12 +17,12 @@ from math import gcd
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "traversal_b"
-NONE = [-1.0]
+NONE = [NA]             # no value (written NA): reference format 2, runner/cells.py
 
 
 def weights(fx):

@@ -26,7 +26,7 @@ import org.jgrapht.alg.shortestpath.FloydWarshallShortestPaths;
 import org.jgrapht.alg.tour.HeldKarpTSP;
 
 public class Oracle {
-    static final double NAN = -999.0, INF = -1000.0;
+    static final double NAN = Double.NaN, INF = Double.POSITIVE_INFINITY;   // written nan and inf
     static Path out;
     static PrintWriter errors;
 
@@ -68,9 +68,12 @@ public class Oracle {
         return g;
     }
 
-    static double mark(double x) { return Double.isNaN(x) ? NAN : Double.isInfinite(x) ? INF : x; }
+    // Non-numbers stay out of band (reference format 2, runner/cells.py): NaN as nan, infinities as inf / -inf.
+    static double mark(double x) { return x; }
 
-    static String fmt(double x) { return Double.toString(x); }
+    static String fmt(double x) {
+        return Double.isNaN(x) ? "nan" : x == Double.POSITIVE_INFINITY ? "inf" : x == Double.NEGATIVE_INFINITY ? "-inf" : Double.toString(x);
+    }
 
     static void put(Fx f, String variant, List<?> rows) throws IOException {
         Path d = out.resolve(f.name); Files.createDirectories(d);
@@ -91,7 +94,7 @@ public class Oracle {
         Map<Integer, Double> s = a.getScores();
         for (int v = 0; v < n; v++) {
             double x = s.get(v);
-            r.add(Double.isNaN(x) ? nanMark : Double.isInfinite(x) ? INF : x);
+            r.add(x);
         }
         return r;
     }
@@ -160,12 +163,12 @@ public class Oracle {
             tryRun(f, "diameter", () -> {
                 GraphMeasurer<Integer, DefaultWeightedEdge> gm = new GraphMeasurer<>(g);
                 double dmt = gm.getDiameter();
-                put(f, "diameter", List.of(Double.isInfinite(dmt) ? INF : dmt));
+                put(f, "diameter", List.of(dmt));
                 double rad = gm.getRadius();
-                put(f, "radius", List.of(Double.isInfinite(rad) ? INF : rad));
+                put(f, "radius", List.of(rad));
                 Map<Integer, Double> ecc = gm.getVertexEccentricityMap();
                 List<Double> r = new ArrayList<>();
-                for (int v = 0; v < n; v++) r.add(Double.isInfinite(ecc.get(v)) ? INF : ecc.get(v));
+                for (int v = 0; v < n; v++) r.add(ecc.get(v));
                 put(f, "eccentricity", r);
                 if (f.directed) put(f, "eccentricity_out", r);
             });
@@ -350,7 +353,7 @@ public class Oracle {
             double[] r = new double[n];
             for (int j = 0; j < n; j++) {
                 double x = i == j ? 0.0 : sp.getPathWeight(i, j);
-                r[j] = Double.isInfinite(x) ? INF : x;
+                r[j] = x;
             }
             rows.add(r);
         }

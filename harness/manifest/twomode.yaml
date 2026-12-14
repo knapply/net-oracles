@@ -1,8 +1,9 @@
 # Ego networks and two-mode (bipartite) networks. Format: see
 # ../README.md.
 #
-# Undefined results (NaN) are written as -1 by the candidate adapter and by
-# every oracle, since none of these measures can be negative.
+# Undefined results (NaN) are written as nan by every oracle
+# (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate adapters (the candidate's adapter):
 #   ego_size      neighborhood sizes (igraph's ego_size), ego counted when

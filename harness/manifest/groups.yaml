@@ -5,8 +5,8 @@
 #
 # Undefined results (NaN, or a candidate error for an input the method does
 # not accept, such as a core-periphery fit of a network whose ties are all
-# equal) are written as -1 by the candidate adapter and every oracle; none of
-# these measures can be -1 otherwise (modularity lies in [-1/2, 1]).
+# equal) are written as nan by every oracle (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Random graph generators and the null models of cug_test() are checked
 # separately by cug_check.py.

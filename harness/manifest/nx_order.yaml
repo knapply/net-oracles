@@ -190,7 +190,7 @@ nxo_node_reciprocity:
 
 # The prominent group (Puzis, Elovici, and Dolev 2007) of k = 2 nodes:
 # NetworkX's value (rounded to two decimals as NetworkX reports it), then
-# the group in the order found. -999 where NetworkX has no answer: fewer
+# the group in the order found. NA (no value) where NetworkX has no answer: fewer
 # than k + 2 nodes (it divides by zero) or a directed graph that is not
 # strongly connected (it looks up distances that do not exist).
 nxo_prominent_value:

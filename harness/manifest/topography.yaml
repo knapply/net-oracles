@@ -1,8 +1,9 @@
 # Density, components, fragmentation, centralization, closeness, harmonic
 # centrality, and eigenvector centrality. Format: see ../README.md.
 #
-# Undefined results (NaN) are written as -1 by the candidate adapter and by
-# every oracle, since none of these measures can be negative.
+# Undefined results (NaN) are written as nan by every oracle
+# (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate options beyond the common keys:
 #   simple: true      run on the adjacency-matrix reading of the network

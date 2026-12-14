@@ -38,6 +38,7 @@ which uses directed distances on directed fixtures.
 
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -177,7 +178,7 @@ def membership_of(groups, n):
 
 def mean_reciprocal(fx, weighted: bool) -> float:
     if fx.n < 2:
-        return -1.0
+        return math.nan
     if fx.directed:
         g = nx.DiGraph()
     else:
@@ -263,7 +264,7 @@ def compute(spec: dict, fx):
         return lambda_sets(connectivity(g), fx.n)
     if fn == "girvan_newman":
         if g.number_of_edges() == 0:
-            return [-1.0]
+            return [math.nan]
         parts = [list(nx.connected_components(g))] + [list(c) for c in nx.community.girvan_newman(g)]
         qs = [nx.community.modularity(g, c) for c in parts]
         if e.get("output") == "membership":
@@ -274,7 +275,7 @@ def compute(spec: dict, fx):
         weight = "weight" if e.get("weighted", False) else None
         mg = multigraph(fx, e.get("weighted", False))
         if mg.number_of_edges() == 0:
-            return list(range(fx.n)) if e.get("output") == "membership" else [-1.0]
+            return list(range(fx.n)) if e.get("output") == "membership" else [math.nan]
         gamma = e.get("resolution", 1.0)
         groups, consistent = greedy_with_tie_check(fx, e.get("weighted", False), gamma)
         if e.get("output") == "membership":
@@ -289,20 +290,20 @@ def compute(spec: dict, fx):
         return [mean_reciprocal(fx, e.get("weighted", False))]
     if fn == "small_world_observed":
         if e.get("local", False):
-            c = nx.average_clustering(g) if fx.n else -1.0
+            c = nx.average_clustering(g) if fx.n else math.nan
         else:
             c = nx.transitivity(g)
             # NetworkX reports 0 when there are no connected triples; the
             # candidate reports the value as undefined.
             if sum(d * (d - 1) for _, d in g.degree()) == 0:
-                c = -1.0
+                c = math.nan
         total, pairs = 0, 0
         for v, dist in nx.shortest_path_length(g):
             for u, d in dist.items():
                 if u != v:
                     total += d
                     pairs += 1
-        return [c, total / pairs if pairs else -1.0]
+        return [c, total / pairs if pairs else math.nan]
     return None
 
 

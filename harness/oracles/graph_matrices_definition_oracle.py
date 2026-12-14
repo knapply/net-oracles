@@ -28,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 
@@ -78,7 +79,7 @@ def incidence(fx, weighted, oriented):
 
 def bethe(fx, weighted):
     if not fx.src:
-        return [-999.0]
+        return [NA]
     deg = [0] * fx.n
     for a, b in zip(fx.src, fx.tgt):
         deg[a] += 1
@@ -104,14 +105,14 @@ def modularity(fx, weighted):
     out = []
     for i in range(n):
         for j in range(n):
-            out.append(-999.0 if den == 0 else float(A[i][j] - left[i] * right[j] / den))
+            out.append(math.nan if den == 0 else float(A[i][j] - left[i] * right[j] / den))
     return out
 
 
 def fiedler(fx, weighted, normalized, output):
     n = fx.n
     if n < 2:
-        return [-999.0]
+        return [NA]
     W = np.zeros((n, n))
     for (a, b), w in zip(zip(fx.src, fx.tgt), weights(fx, weighted)):
         if a != b:
@@ -127,7 +128,7 @@ def fiedler(fx, weighted, normalized, output):
                 seen.add(int(u))
                 stack.append(int(u))
     if len(seen) < n:
-        return [0.0] if output == "value" else [-999.0]
+        return [0.0] if output == "value" else [NA]
     L = np.diag(d) - W
     if normalized:
         h = 1 / np.sqrt(d)
@@ -136,7 +137,7 @@ def fiedler(fx, weighted, normalized, output):
     if output == "value":
         return [vals[1]]
     if n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
-        return [-999.0]
+        return [NA]
     return list(signed(vecs[:, 1]))
 
 
@@ -174,7 +175,7 @@ def aperiodic(fx):
         return lev
 
     if n == 0 or len(levels(adj)) < n or len(levels(radj)) < n:
-        return [-999.0]
+        return [NA]
     # Aperiodic iff some power of the adjacency matrix is positive
     # (primitive); Wielandt's bound n^2 - 2n + 2 on the exponent.
     A = np.zeros((n, n), dtype=bool)

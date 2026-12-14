@@ -10,6 +10,15 @@ end
 function varargout = nanmin(varargin)
   [varargout{1:max(nargout, 1)}] = min(varargin{:});
 end
+% One cell of a golden file (reference format 2, runner/cells.py): nan, inf
+% and -inf are out of band; a number at 17 significant digits.
+function s = fmtcell(x)
+  if isnan(x), s = 'nan';
+  elseif isinf(x) && x > 0, s = 'inf';
+  elseif isinf(x), s = '-inf';
+  else, s = sprintf('%.17g', x);
+  end
+end
 function r = diam(A, which)
   D = distance_bin(A);
   [~, ~, ecc, rad, dia] = charpath(D, 0, 0);
@@ -19,7 +28,6 @@ function r = diam(A, which)
 end
 
 fixtures = getenv('FIXTURES'); out = getenv('OUT'); addpath(genpath(getenv('BCT')));
-NANV = -999; INFV = -1000;
 system(['mkdir -p ' out]);
 errf = fopen(fullfile(out, 'ERRORS.tsv'), 'w'); fprintf(errf, 'fixture\tvariant\terror\n');
 d = dir(fixtures); names = {};
@@ -80,14 +88,13 @@ for k = 1:numel(names)
     v = jobs{j, 1};
     try
       r = jobs{j, 2}();
-      r(isnan(r)) = NANV; r(isinf(r)) = INFV;
       if strcmp(v, 'distances'), r(1:n+1:end) = 0; end
       fs = fullfile(out, nm); system(['mkdir -p ' fs]);
       fid = fopen(fullfile(fs, [v '.csv']), 'w'); fprintf(fid, 'value\n');
       if isvector(r) || isscalar(r)
-        fprintf(fid, '%.17g\n', r(:));
+        for x = r(:)', fprintf(fid, '%s\n', fmtcell(x)); end
       else
-        for i = 1:size(r, 1), fprintf(fid, '%s\n', strjoin(arrayfun(@(x) sprintf('%.17g', x), r(i, :), 'UniformOutput', false), ' ')); end
+        for i = 1:size(r, 1), fprintf(fid, '%s\n', strjoin(arrayfun(@fmtcell, r(i, :), 'UniformOutput', false), ' ')); end
       end
       fclose(fid);
     catch err

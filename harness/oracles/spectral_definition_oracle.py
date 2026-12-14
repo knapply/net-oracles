@@ -33,7 +33,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "spectral"
 MAX_NODES = 80
-UNDEFINED = ()
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 
 
 def rule(name, n):

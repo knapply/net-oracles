@@ -11,7 +11,8 @@
 #
 # Encoding: one value per input edge, in edge order: its p-value (stat
 # pvalues) or 1 when it is kept at alpha, else 0 (stat kept); -999 for a
-# self-loop's p-value (none). Nothing when the candidate reports an error
+# self-loop's p-value (none): an in-band marker not migrated yet
+# (harness/inband_markers.tsv). Nothing when the candidate reports an error
 # (MLF on weights that are not whole numbers).
 #
 # Conventions. Self-loops are not part of any node's strength or degree

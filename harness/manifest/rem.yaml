@@ -20,7 +20,7 @@
 # rem_fit results: the coefficients, then their standard errors. When the
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
-# are no events, every value is written as -999; the candidate reports this
+# are no events, every value is written as NA (no value); the candidate reports this
 # as non-convergence and the definition oracle by no convergence in 200
 # iterations.
 #
@@ -641,7 +641,7 @@ rem_fit_basic:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as NA, no value) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
@@ -671,7 +671,7 @@ rem_fit_closure:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as NA, no value) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir]
       reason: >-
@@ -701,7 +701,7 @@ rem_fit_activity:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as NA, no value) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
@@ -749,7 +749,7 @@ rem_fit_decay:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as NA, no value) and remstimate
         returns its last iterate.
 
 rem_fit_window:
@@ -774,7 +774,7 @@ rem_fit_window:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as NA, no value) and remstimate
         returns its last iterate.
 
 rem_fit_ties:
@@ -796,7 +796,7 @@ rem_fit_ties:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum
         partial likelihood estimate does not exist (the likelihood is monotone;
-        the candidate and the definition oracle report it as -999) and remstimate
+        the candidate and the definition oracle report it as NA, no value) and remstimate
         returns its last iterate.
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_weights_dir, real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       reason: >-

@@ -21,11 +21,9 @@ golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "resilience.yaml"))
 
 write_values <- function(oracle, fixture, variant, values) {
-  values <- as.numeric(values)
-  values[is.na(values)] <- -1
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  writeLines(c("value", formatC(values, digits = 17, format = "g")),
+  writeLines(c("value", format_cells(values)),
              file.path(d, paste0(variant, ".csv")))
 }
 

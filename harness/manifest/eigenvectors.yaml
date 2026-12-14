@@ -15,7 +15,7 @@
 # eigenpair for a simple eigenvalue (apart from every other eigenvalue by
 # more than 1e-8 max(1, scale)), then each eigenvector in turn: n entries,
 # unit length, signed so that the entry of largest magnitude (the first of
-# those within a relative 1e-6 of it) is positive; -999 entries for an
+# those within a relative 1e-6 of it) is positive; NA (no value) for an
 # eigenvector whose eigenvalue is repeated (any orthonormal basis of the
 # eigenspace is right, so only the eigenvalues are compared there).
 # Nothing for the modularity matrix of a network without edges (0 / 0).

@@ -6,8 +6,8 @@ vitality.
 
 Networks are MultiGraph or MultiDiGraph objects with the fixture weights in
 "weight". A NetworkX error on a node set means the network is not
-connected and is written as an empty set; on a number, as -999 (NaN).
-Infinity is -1000 and minus infinity -1001.
+connected and is written as an empty set; on a number, as nan.
+Infinity is inf and minus infinity -inf (reference format 2).
 
     python3 oracles/distance_measures_networkx_oracle.py
 """
@@ -25,9 +25,9 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "distance_measures"
-UNDEFINED = -999.0
-INFINITE = -1000.0
-NEG_INFINITE = -1001.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
+INFINITE = math.inf      # written inf
+NEG_INFINITE = -math.inf  # written -inf
 
 
 def mark(x):

@@ -15,19 +15,21 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - k shortest simple paths come from enumerating every simple path
   (networks with at most 10 nodes).
 
-The edge lengths repeat the candidate's adapter. Markers:
-unreachable -1e9, negative cycle -2e9.
+The edge lengths repeat the candidate's adapter. Non-numbers (reference
+format 2): an unreachable node is inf, a negative cycle NA (no value).
 
     python3 oracles/paths_definition_oracle.py
 """
 
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 
@@ -35,8 +37,8 @@ ORACLE = "definition"
 AREA = "paths"
 MAX_NODES = 80
 MAX_NODES_ENUMERATION = 10
-INFINITE = -1e9
-NEGATIVE_CYCLE = -2e9
+INFINITE = math.inf      # unreachable: written inf (reference format 2)
+NEGATIVE_CYCLE = NA      # a negative cycle: shortest paths do not exist, no value (written NA)
 
 
 def edge_lengths(fx, kind):

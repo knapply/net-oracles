@@ -19,7 +19,7 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - cut points and bridges are found by deleting each node or edge and
   counting components (the candidate uses one depth-first search).
 
-NaN is written as -999 and infinity as -1000, as the candidate adapter does.
+NaN is written as nan and infinity as inf (reference format 2).
 
     python3 oracles/descriptive_definition_oracle.py
 """
@@ -40,8 +40,8 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "descriptive"
 MAX_NODES = 80
-UNDEFINED = -999.0
-INFINITE = -1000.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
+INFINITE = math.inf      # written inf
 INF = None  # no path
 
 
@@ -51,9 +51,7 @@ def mark(x):
     x = float(x)
     if math.isnan(x):
         return UNDEFINED
-    if math.isinf(x):
-        return INFINITE
-    return x
+    return x                 # an infinity keeps its sign (written inf or -inf)
 
 
 # ---- Readings of a fixture ---------------------------------------------------

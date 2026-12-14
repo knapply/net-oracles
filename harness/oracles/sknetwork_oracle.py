@@ -25,6 +25,7 @@ from sknetwork.topology import get_connected_components, get_core_decomposition
 
 from tool_common import adjacency, cell_of, node_rule
 import unit  # noqa: E402
+from common import NA  # noqa: E402  (no value: written NA)
 
 ORACLE = "sknetwork"
 AREA = None
@@ -60,7 +61,7 @@ def spectral_pairs(e: dict, fx):
     out = values + [float(f) for f in simple]
     for j in range(k):
         if not simple[j]:
-            out += [-999.0] * n
+            out += [NA] * n
             continue
         v = emb[:, j] * np.sqrt(d)
         v = v / np.linalg.norm(v)

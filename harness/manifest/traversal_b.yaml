@@ -10,11 +10,11 @@
 # candidate reads the same adjacency order. Unweighted fixtures use weight 1.
 #
 # Encodings (one value per line):
-#   gb_topo_levels       topological generation index per node; -1 if the
+#   gb_topo_levels       topological generation index per node; NA if the
 #                        graph has a cycle (also for the other DAG measures)
 #   gb_lex_topo          the lexicographic topological order (key = node)
 #   gb_longest_path_len  edges on a longest path (unit lengths)
-#   gb_aperiodic         1 or 0; -1 when NetworkX rejects the graph (not
+#   gb_aperiodic         1 or 0; NA when NetworkX rejects the graph (not
 #                        strongly connected, or empty)
 #   gb_antichain_width   size of a largest antichain
 #   gb_is_eulerian       1 or 0
@@ -24,24 +24,24 @@
 #   gb_maxflow           maximum flow from node 0 to node n - 1 (capacities
 #                        are the weights; edmonds_karp's residual network)
 #   gb_mincost           cost of sending one unit from 0 to n - 1 (network
-#                        simplex, infinite capacities); -1 if infeasible and
+#                        simplex, infinite capacities); NA if infeasible and
 #                        on fixtures with non-integer weights, where
 #                        NetworkX's network simplex never stops (rounding
 #                        keeps reduced costs below zero; the candidate stops
 #                        with an error after a pivot limit)
 #   gb_cycle_count       number of simple cycles (fixtures of at most 12
-#                        nodes; -1 beyond)
+#                        nodes; NA beyond)
 #   gb_mcb_weight        total weight of a minimum cycle basis
 #   gb_edge_disjoint     number of edge-disjoint paths from 0 to n - 1
 #   gb_node_disjoint     number of node-disjoint paths from 0 to n - 1
-#   gb_stoer_wagner      weight of a global minimum cut; -1 if disconnected
+#   gb_stoer_wagner      weight of a global minimum cut; NA if disconnected
 #   gb_d_separated       whether {1} d-separates {0} and {n - 1}
 #   gb_quotient_internal edges inside each block of the partition by
 #                        node mod 3 (blocks in order)
 #   gb_isolates          isolated nodes in order
-#   gb_walks             walks of length 2, row-major (n <= 40; -1 beyond)
+#   gb_walks             walks of length 2, row-major (n <= 40; NA beyond)
 #   gb_chain_count       number of chains of a chain decomposition
-#   gb_broadcast_time    broadcast time of a tree; -1 if not a tree
+#   gb_broadcast_time    broadcast time of a tree; NA if not a tree
 #   gb_moral_edges       edges of the moral graph (distinct pairs)
 #   gb_node_boundary     node boundary of {0, 1, 2}, sorted
 #   gb_dedensify         groups compressed by dedensify with threshold 2
@@ -50,7 +50,8 @@
 #   gb_k_edge_subgraphs  part of each node among the maximal 2-edge-connected
 #                        node sets (compared as a partition)
 #
-# Undefined values are -1 (all these measures are otherwise non-negative).
+# A value that does not exist is NA, no value (reference format 2:
+# ../../README.md, "Reference files").
 # Definition oracles that enumerate (cuts, subsets, cycles) run on fixtures
 # of up to 12 nodes and 16 edges; the larger fixtures are listed as
 # undefined for them.

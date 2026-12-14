@@ -4,8 +4,8 @@
 # the candidate's adapter.
 #
 # Node sets are compared as sorted node indices (empty when a measure needs
-# a strongly connected network). NaN is written as -999, infinity as -1000,
-# and minus infinity as -1001, by the runner and every oracle.
+# a strongly connected network). NaN is written as nan, infinity as inf,
+# and minus infinity as -inf, by the runner and every oracle (reference format 2: ../../README.md, "Reference files").
 #
 # Oracles: `definition` is distance_measures_definition_oracle.py (exact
 # distances by Floyd-Warshall in rational arithmetic); `networkx` is

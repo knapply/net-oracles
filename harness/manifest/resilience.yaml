@@ -2,8 +2,9 @@
 # 1999), and flow betweenness (Freeman, Borgatti, and White 1991). Format: see
 # ../README.md; candidate adapters in the candidate's adapter.
 #
-# Undefined results (NaN) are written as -1 by the candidate adapter and by
-# every oracle, since none of these measures can be negative.
+# Undefined results (NaN) are written as nan by every oracle
+# (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate functions:
 #   kpp_single        the criterion for every single-node set {v}, as a

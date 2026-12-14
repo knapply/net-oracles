@@ -2,8 +2,9 @@
 # authorities, assortativity, mixing matrices, the E-I index, and
 # within-group tie shares. Format: see ../README.md.
 #
-# Undefined values (NaN) are written as empty lines, so they match only
-# undefined values. Fixtures have no node attributes, so attributes come
+# Undefined values (NaN) are written as nan, so they match only undefined
+# values (reference format 2:
+# ../../README.md, "Reference files"). Fixtures have no node attributes, so attributes come
 # from deterministic rules named in oracles/tool_common.py
 # (`node_rule`): mod3 = v mod 3, id = v, mod3plus1 =
 # (v mod 3) + 1, num7 = 7v mod 11, num3 = 3v mod 5, for 0-based node v.

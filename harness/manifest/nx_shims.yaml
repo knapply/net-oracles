@@ -329,7 +329,7 @@ nxs_find_cycle_check_ignore_source:
 # entries, an undirected edge as (smaller, larger)).
 #
 # cd_index: node times (7 v mod 11) and weights (1 + 3 v mod 5), delta as
-# given; -999 where the index is undefined. The candidate follows Funk and
+# given; nan where the index is undefined (0 / 0). The candidate follows Funk and
 # Owen-Smith: the papers published after the focal paper and at most delta
 # after it, in the sum and in the pool n. NetworkX sums over every citer up
 # to the end of the window (earlier ones too) and pools every citer of a

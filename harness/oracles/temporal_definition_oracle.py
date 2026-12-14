@@ -18,7 +18,7 @@ starting times piece by piece between consecutive departures, rather than
 through the candidate's fastest-path profile and Eq. 1. Burstiness and memory
 (Goh and Barabasi 2008) use exact rational moments.
 
-Infinities are written as -1000 and NaN as -999, as the candidate adapter does.
+Infinities are written as inf and NaN as nan (reference format 2).
 
     python3 oracles/temporal_definition_oracle.py
 """
@@ -39,8 +39,8 @@ from derived.temporal import contact_times  # noqa: E402
 
 ORACLE = "definition"
 AREA = "temporal"
-UNREACHABLE = -1000.0
-UNDEFINED = -999.0
+UNREACHABLE = math.inf   # written inf
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 
 
 def mark(v) -> float:

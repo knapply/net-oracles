@@ -11,8 +11,8 @@ Networks are MultiGraph or MultiDiGraph objects with the fixture weights in
 "weight" (simple Graph objects for the functions NetworkX defines only for
 graphs; the manifest marks multigraph fixtures there). Node sets, states,
 dispersion pairs, and sampled sources repeat the definition
-oracle's rules. A NetworkX error is written as -999, like NaN; Inf is
--1000.
+oracle's rules. A NetworkX error is written as nan, like NaN; Inf is
+inf (reference format 2).
 
     python3 oracles/centrality_extra_networkx_oracle.py
 """
@@ -31,8 +31,8 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "centrality_extra"
-UNDEFINED = -999.0
-INFINITE = -1000.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
+INFINITE = math.inf      # written inf
 
 
 def node_subset(n, kind):
@@ -53,9 +53,7 @@ def mark(x):
     x = float(x)
     if math.isnan(x):
         return UNDEFINED
-    if math.isinf(x):
-        return INFINITE
-    return x
+    return x                 # an infinity keeps its sign (written inf or -inf)
 
 
 def multi(fx, weighted=True):

@@ -17,7 +17,7 @@
 #
 # Simulated means and MCMC-MLE are Monte Carlo estimates on both sides;
 # their tolerances allow several standard errors of the difference. A fit
-# that does not converge is -999 per coefficient (none expected on the
+# that does not converge is NA per coefficient (none expected on the
 # fixtures listed).
 
 ergm_stats_undirected:

@@ -15,6 +15,7 @@ throughout). Encodings follow the candidate's adapter.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -23,10 +24,11 @@ from networkx.algorithms import connectivity as nxc
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from common import NA  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "connectivity"
-MISSING = -1.0
+MISSING = NA             # a result that does not exist: no value (written NA)
 
 
 def simple(fx, loops=False, order="input"):
@@ -105,8 +107,8 @@ def compute(spec, fx):
         g = simple(fx)
         span = {}
         for u, v, s in nx.local_bridges(g, with_span=True):
-            span[(u, v)] = span[(v, u)] = -2.0 if s == float("inf") else float(s)
-        return [span.get((a, b), -1.0) if a != b else -1.0 for a, b in zip(fx.src, fx.tgt)]
+            span[(u, v)] = span[(v, u)] = float(s)          # inf where no other path joins them
+        return [span.get((a, b), MISSING) if a != b else MISSING for a, b in zip(fx.src, fx.tgt)]
     if fn == "condensation":
         mapping = nx.condensation(simple(fx, loops=True, order=e["order"])).graph["mapping"]
         return [mapping[v] for v in range(n)]

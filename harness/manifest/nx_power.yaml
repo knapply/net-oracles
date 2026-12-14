@@ -1,7 +1,7 @@
 # NetworkX's power iterations (eigenvector_centrality, katz_centrality,
 # pagerank, hits) reproduced step for step, and NetworkX's Google matrix.
 # Format: see ../README.md; runners and encodings in the candidate's adapter.
-# A single -999 means the iteration did not converge within max_iter
+# A single NA (no value) means the iteration did not converge within max_iter
 # (NetworkX raises PowerIterationFailedConvergence).
 #
 # Oracles: `definition` is nx_power_definition_oracle.py (each iteration

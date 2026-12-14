@@ -9,7 +9,8 @@ Networks are built as MultiGraph or MultiDiGraph with each edge's length
 in the attribute "len" (NetworkX takes the lightest of parallel edges).
 The edge lengths repeat the candidate's adapter: unit, the weights,
 strengths 1/w, potential w + (u mod 5) - (v mod 5), and shift w - 1.5 on
-every third edge. Markers: unreachable -1e9, negative cycle -2e9.
+every third edge. Non-numbers (reference format 2): an unreachable node is
+inf, a negative cycle NA (no value).
 
     python3 oracles/paths_networkx_oracle.py
 """
@@ -23,12 +24,13 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "paths"
-INFINITE = -1e9
-NEGATIVE_CYCLE = -2e9
+INFINITE = math.inf      # unreachable: written inf (reference format 2)
+NEGATIVE_CYCLE = NA      # a negative cycle: shortest paths do not exist, no value (written NA)
 
 
 def edge_lengths(fx, kind):

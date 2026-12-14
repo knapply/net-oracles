@@ -36,7 +36,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "twomode"
 MAX_NODES = 80
-UNDEFINED = -1.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None
 
 

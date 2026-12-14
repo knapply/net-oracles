@@ -24,6 +24,7 @@ import numpy as np
 from tool_common import (adjacency, groups_of, has_loops, node_rule, cell_of, simple_edges,
                          weights)
 import unit  # noqa: E402
+from common import NA  # noqa: E402  (no value: written NA)
 
 ORACLE = "networkit"
 AREA = None
@@ -107,7 +108,7 @@ def eigenpairs(e: dict, fx):
     simple = [0 if sum(abs(spectrum - x) <= tol) > 1 else 1 for x in values]
     out = values + [float(x) for x in simple]
     for (value, index), flag in zip(pairs, simple):
-        out += signed(vecs[index]) if flag else [-999.0] * n
+        out += signed(vecs[index]) if flag else [NA] * n
     return out
 
 

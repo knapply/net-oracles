@@ -51,6 +51,7 @@ Results that are undefined are written as -1.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -281,7 +282,7 @@ def factions_best(fx, k, fit):
         if best is None or v > best:
             best = v
     if best is None:
-        return -1.0
+        return math.nan
     return -best if fit == "errors" else best
 
 
@@ -384,7 +385,7 @@ def girvan_newman(fx, output):
             best_q, best = q, labels
     if output == "membership":
         return best
-    return [-1.0 if best_q is None else float(best_q)]
+    return [math.nan if best_q is None else float(best_q)]
 
 
 class Degenerate(Exception):
@@ -455,7 +456,7 @@ def leading_eigen(fx, weighted, output):
     if output == "membership":
         return labels
     q = modularity(modularity_matrix(fx, weighted, False), labels)
-    return [-1.0 if q is None else float(q)]
+    return [math.nan if q is None else float(q)]
 
 
 def fast_greedy(fx, weighted, gamma, output):
@@ -464,7 +465,7 @@ def fast_greedy(fx, weighted, gamma, output):
     k = [sum(r) for r in a]
     two_m = sum(k)
     if two_m == 0:
-        return list(range(n)) if output == "membership" else [-1.0]
+        return list(range(n)) if output == "membership" else [math.nan]
     groups = {v: {v} for v in range(n)}
     merges = []
     total, best_total, best_step = Fraction(0), Fraction(0), 0
@@ -527,7 +528,7 @@ def discrete_cp(fx, links, weighted):
     a, mask = value_matrix(fx, weighted)
     x_all = a[mask]
     if fx.n < 2 or np.var(x_all) == 0:
-        return [-1.0]
+        return [math.nan]
     if 2 ** fx.n > MAX_PARTITIONS:
         return None
     best = -np.inf
@@ -550,7 +551,7 @@ def discrete_cp(fx, links, weighted):
         r = np.corrcoef(x, d)[0, 1]
         best = max(best, r)
     # No core gives a pattern with both tied and untied pairs: undefined.
-    return [-1.0 if best == -np.inf else float(best)]
+    return [math.nan if best == -np.inf else float(best)]
 
 
 def minres_cp(fx, weighted, output):
@@ -560,7 +561,7 @@ def minres_cp(fx, weighted, output):
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
     if fx.n < 2 or np.var(x) == 0:
-        return [-1.0] if output == "residual" else [-1.0] * fx.n
+        return [math.nan] if output == "residual" else [math.nan] * fx.n
 
     def objective(c):
         y = np.outer(c, c)[mask]
@@ -603,14 +604,14 @@ def minres_cp(fx, weighted, output):
     if output == "residual":
         return [float(objective(c)[0])]
     norm = np.linalg.norm(c)
-    return list(c / norm) if norm > 0 else [-1.0] * fx.n
+    return list(c / norm) if norm > 0 else [math.nan] * fx.n
 
 
 def continuous_cp(fx, weighted):
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
     if fx.n < 2 or np.var(x) == 0:
-        return [-1.0]
+        return [math.nan]
     xc = x - x.mean()
 
     def neg_r(t):
@@ -654,7 +655,7 @@ def continuous_cp(fx, weighted):
 def compactness(fx, weighted):
     n = fx.n
     if n < 2:
-        return [-1.0]
+        return [math.nan]
     inf = None
     d = [[Fraction(0) if i == j else inf for j in range(n)] for i in range(n)]
     for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
@@ -695,7 +696,7 @@ def small_world_observed(fx, local):
             if u != v:
                 total += dd
                 pairs += 1
-    return [-1.0 if c is None else float(c), total / pairs if pairs else -1.0]
+    return [math.nan if c is None else float(c), total / pairs if pairs else math.nan]
 
 
 def compute(spec: dict, fx):

@@ -39,14 +39,18 @@ fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "rem.yaml"))
 ORACLE <- "remstats"
-UNDEFINED <- -999
+UNDEFINED <- NA_real_   # no value: the estimate does not exist (written NA)
 
 write_rows <- function(fixture, variant, rows, oracle = ORACLE) {
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  # reference format 2 (runner/cells.py): R's NA (this script's UNDEFINED, and
+  # a tool's NA) is no value, NA; NaN is nan
   fmt <- function(v) {
-    v[is.na(v) & !is.nan(v)] <- UNDEFINED
-    paste(formatC(v, digits = 17, format = "g"), collapse = " ")
+    v <- as.numeric(v)
+    out <- format_cells(v)
+    out[is.na(v) & !is.nan(v)] <- "NA"
+    paste(out, collapse = " ")
   }
   lines <- if (is.list(rows)) vapply(rows, fmt, "") else vapply(rows, fmt, "")
   writeLines(c("value", lines), file.path(d, paste0(variant, ".csv")))

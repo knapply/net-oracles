@@ -3,11 +3,11 @@
 # automorphic equivalence, blockmodels, classical scaling, and geospatial
 # networks. Format: see ../README.md.
 #
-# Undefined values (NaN) are written as empty lines by the candidate adapter
-# (the candidate's adapter) and by every oracle, except inside a block
-# density row, where an undefined density is -1 (densities are never
-# negative). Proximity prestige runs through the `closeness` runner of
-# the candidate's adapter, which writes NaN as -1; the measure is never NaN.
+# Undefined values (NaN), including an undefined density inside a block
+# density row, are written as nan by every oracle (reference format 2:
+# ../../README.md, "Reference files").
+# Proximity prestige runs through the `closeness` runner of the candidate's
+# adapter; the measure is never NaN.
 #
 # The fixtures carry no partitions or coordinates, so the oracles and the
 # runner derive them from the fixture by shared rules (see the docstring of

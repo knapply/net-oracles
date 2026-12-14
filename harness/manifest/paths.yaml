@@ -6,8 +6,8 @@
 #
 # Every runner checks each returned path (each step is an arc, the path
 # length equals the reported distance) before reducing it to numbers.
-# Distances can be negative here, so an unreachable node is written as
-# -1e9 and a negative cycle as -2e9 by the runner and every oracle.
+# An unreachable node is written as inf, and a negative cycle (shortest
+# paths do not exist) as NA, by the runner and every oracle (reference format 2: ../../README.md, "Reference files").
 # Predecessor lists and sets of paths are compared as `sets` of groups
 # encoded so that sorting within a group keeps their meaning: node v's
 # predecessor u as v (n + 1) + u (an empty list as v (n + 1) + n), and the

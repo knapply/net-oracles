@@ -26,7 +26,7 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "descriptive_more"
-UNDEF = -999.0
+UNDEF = math.nan         # written nan (reference format 2, runner/cells.py)
 SIZE4_MAX_NODES = 40
 
 

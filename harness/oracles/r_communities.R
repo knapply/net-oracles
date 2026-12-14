@@ -19,7 +19,7 @@ fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "communities.yaml"))
 
-fmt <- function(x) formatC(as.numeric(x), digits = 17, format = "g")
+fmt <- format_cells                  # unit.R: reference format 2, no in-band markers
 
 write_values <- function(oracle, fixture, variant, values) {
   d <- file.path(golden_dir, oracle, fixture)
@@ -55,7 +55,7 @@ blocks <- function(n) (3L * (seq_len(n) - 1L)) %/% n + 1L
 stripes <- function(n) (7L * (seq_len(n) - 1L)) %% 4L + 1L
 
 # NaN (modularity without edges) is written as -1, as the candidate does.
-q0 <- function(x) ifelse(is.nan(x) | is.na(x), -1, x)
+q0 <- function(x) x                   # NaN stays NaN (written nan)
 
 # Modularity of a membership on graph h with weights w (NULL = unweighted
 # graph h without a weight attribute).
@@ -75,7 +75,7 @@ seeded_mean <- function(seeds, f) {
 # unweighted graph h (a loop adds 2 to A_ii).
 cpm_quality <- function(h, memb, gamma) {
   m <- igraph::ecount(h)
-  if (m == 0) return(-1)
+  if (m == 0) return(NaN)              # 0 / 0 (written nan)
   ends <- igraph::ends(h, igraph::E(h), names = FALSE)
   inside <- sum(memb[ends[, 1]] == memb[ends[, 2]])
   sizes <- tabulate(memb)
