@@ -395,7 +395,7 @@ leading_eigen_weighted:
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g, weights = E(g)$weight)"
-      differs_when: [disconnected]
+      differs_when: [disconnected, loops]
       differs_on: [les_miserables, real_small_activsg200]
       reason: >-
         On a disconnected network the leading eigenvector of a division's modularity matrix can be
@@ -407,6 +407,15 @@ leading_eigen_weighted:
         agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3
         and 188 in one community although its leading eigenvalue is positive (F110): 0.8243233898
         against 0.8243234091.
+        Loops: the definition oracle puts 2w on the diagonal for a loop of weight w, so that a
+        node's row sums to its strength, the convention of igraph's own modularity(). igraph's
+        leading eigenvector division can differ: on two nodes with loops of weight 2 at both and an
+        edge of weight 2 (fuzz seed 20261214000, graph s010_power_law; igraph 1.6.0 locally gives
+        the same) the modularity matrix with 2w on the diagonal is [[1, -1], [-1, 1]], whose leading
+        eigenvalue 2 splits the two nodes (modularity 1/6, the definition oracle's value), and
+        igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
+        (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
+        split gains.
 
 fast_greedy:
   params: {fn: fast_greedy, resolution: 1.0, weighted: false}
