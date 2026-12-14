@@ -1,7 +1,4 @@
 {
- "also": [
-  "paths_all_shortest_weighted"
- ],
  "class": "oracle_bug",
  "entry": "paths_count_weighted",
  "group": "O16",
