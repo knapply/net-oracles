@@ -1,8 +1,5 @@
 {
  "also": [
-  "flow_max_value",
-  "gb_maxflow",
-  "group_closeness_weighted",
   "gt_voronoi_distance",
   "proximity_prestige_weighted"
  ],

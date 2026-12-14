@@ -201,7 +201,7 @@ N11c,paths,paths_bellman_ford_shift,paths_negative,partial,36,32,definition;netw
 N11c,paths,paths_bidirectional_unweighted,paths_bidirectional,partial,37,33,definition;networkx,documented: networkit
 N11c,paths,paths_bidirectional_weighted,paths_bidirectional,partial,11,8,definition;networkx,documented: networkit
 N11c,paths,paths_count_unweighted,paths_count,partial,37,33,definition;networkx,documented: graphtool
-N11c,paths,paths_count_weighted,paths_count,partial,11,7,definition;networkx,documented: graphtool
+N11c,paths,paths_count_weighted,paths_count,partial,10,7,definition;networkx,documented: graphtool
 N11c,paths,paths_floyd_warshall_potential,paths_floyd_warshall,partial,16,13,definition;networkx,documented: boost jgrapht rustworkx
 N11c,paths,paths_floyd_warshall_shift,paths_floyd_warshall,partial,36,32,definition;networkx,documented: boost jgrapht rustworkx
 N11c,paths,paths_floyd_warshall_weighted,paths_floyd_warshall,partial,11,8,definition;networkx,documented: boost jgrapht rustworkx

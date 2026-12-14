@@ -539,5 +539,92 @@ class BackboneSymmetricDirected(unittest.TestCase):
         self.assertEqual(r.stdout.split(), ["TRUE", "TRUE"])
 
 
+def weighted(n, edges, w, directed=False):
+    g = graph(n, edges, directed)
+    g.weighted, g.weights = True, [float(x) for x in w]
+    return g
+
+
+class ZeroLengthShortestPaths(unittest.TestCase):
+    """With the weights as lengths, an edge of weight 0 makes each end precede the other, so the
+    predecessor arcs hold a cycle. The definition oracles summed sigma(u) over predecessors in
+    order of distance (paths_count) or multiplied sigma(s, u) sigma(v, t) (edge betweenness),
+    which counts walks round that cycle in an order-dependent way (fuzz run 49260102437: 6 on an
+    edge of a 3-node network). Shortest paths are paths, no node twice: the fixed oracles count
+    them exactly, checked here against every simple path listed by NetworkX."""
+
+    def test_paths_count_triangle(self):
+        import paths_definition_oracle as pd
+        spec = {"params": {"fn": "paths_count", "lengths": "weights"}}
+        # 0-1 and 0-2 of length 1, 1-2 of length 0: two shortest paths to 1 (0-1, 0-2-1) and to 2
+        self.assertEqual(pd.compute(spec, weighted(3, [(0, 1), (0, 2), (1, 2)], [1, 1, 0])),
+                         [1.0, 2.0, 2.0])
+
+    def test_paths_count_zero_arc_against_index_order(self):
+        import paths_definition_oracle as pd
+        spec = {"params": {"fn": "paths_count", "lengths": "weights"}}
+        # 0->2 and 0->1 of length 1, 2->1 of length 0: node 1 is reached by 0-1 and 0-2-1
+        g = weighted(3, [(0, 2), (0, 1), (2, 1)], [1, 1, 0], directed=True)
+        self.assertEqual(pd.compute(spec, g), [1.0, 2.0, 1.0])
+
+    def test_edge_betweenness_star_with_zero_edge(self):
+        import roles_definition_oracle as ro
+        g = weighted(3, [(0, 1), (0, 2)], [2, 0])
+        self.assertEqual(ro.edge_betweenness(g, True, False, False), [2.0, 2.0])
+
+    def test_edge_betweenness_against_listed_paths(self):
+        import random
+        from collections import defaultdict
+        from fractions import Fraction
+        import networkx as nx
+        import roles_definition_oracle as ro
+        rng = random.Random(7)
+        for _ in range(60):
+            n, m, directed = rng.randint(2, 6), rng.randint(1, 9), rng.random() < 0.5
+            edges = [(rng.randrange(n), rng.randrange(n)) for _ in range(m)]
+            w = [rng.choice((0, 1, 2, 3)) for _ in range(m)]
+            h = nx.MultiDiGraph()
+            h.add_nodes_from(range(n))
+            for i, (a, b) in enumerate(edges):
+                if a != b:
+                    h.add_edge(a, b, key=i, w=w[i])
+                    if not directed:
+                        h.add_edge(b, a, key=i, w=w[i])
+            eb = defaultdict(Fraction)
+            for s in range(n):
+                for t in range(n):
+                    paths = list(nx.all_simple_edge_paths(h, s, t)) if s != t else []
+                    if not paths:
+                        continue
+                    lengths = [sum(h.edges[e]["w"] for e in p) for p in paths]
+                    best = [p for p, x in zip(paths, lengths) if x == min(lengths)]
+                    for p in best:
+                        for e in p:
+                            eb[e[2]] += Fraction(1, len(best))
+            scale = 1 if directed else Fraction(1, 2)
+            want = [float(eb[i] * scale) for i in range(m)]
+            self.assertEqual(ro.edge_betweenness(weighted(n, edges, w, directed), True, False, False),
+                             want, (edges, w, directed))
+
+    def test_zero_loop_precedes_its_node(self):
+        import paths_definition_oracle as pd
+        spec = {"params": {"fn": "paths_predecessors", "lengths": "weights"}}
+        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says
+        self.assertEqual(pd.compute(spec, weighted(1, [(0, 0), (0, 0)], [0, 0])), [(0,)])
+
+
+class ZeroWeightTieInInformationCentrality(unittest.TestCase):
+    """A tie of weight 0 passed the definition oracle's connectivity check while adding nothing to
+    L + J, which was then singular, and every value came out as rounding noise (-8.3e-17; fuzz run
+    49260102437). Such a tie is no tie: the node it held is left out as an isolate, and the rest
+    gives sna's values for the network without it (2, 1.5, 1.2 for the star 0-1 weight 2, 0-3)."""
+
+    def test_star_with_zero_tie(self):
+        import roles_definition_oracle as ro
+        got = ro.information_centrality(weighted(4, [(0, 3), (0, 1), (0, 2)], [1, 2, 0]), True)
+        for a, b in zip(got, [2.0, 1.5, 0.0, 1.2]):
+            self.assertAlmostEqual(a, b, places=12)
+
+
 if __name__ == "__main__":
     unittest.main()

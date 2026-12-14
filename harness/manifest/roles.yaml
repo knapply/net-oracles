@@ -433,13 +433,15 @@ hierarchy_weighted:
         network; the definition oracle and NetworkX both raise ZeroDivisionError here.
     networkx:
       call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
-      differs_on: [real_small_bea_use71, real_small_state_migration]
+      differs_when: [zero_weights]
       reason: >-
         Whether a neighbour joined only by ties of weight 0 is a contact is not fixed by Burt's
         definition (its p_ij is 0). The candidate and the definition leave it out; the oracle
         takes NetworkX's neighbours, which keep it (a constraint term of the indirect paths
         alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces the
-        definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0).
+        definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0),
+        and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927
+        against 0.33058 with the weight-0 arc 4 -> 2 kept).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie

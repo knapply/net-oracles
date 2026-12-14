@@ -1086,7 +1086,7 @@ paths_bellman_ford_shift,paths,N11c,partial,36,32,4,0,0,definition;networkx,defi
 paths_bidirectional_unweighted,paths,N11c,partial,37,33,4,0,0,definition;networkx,definition;networkx,-,-
 paths_bidirectional_weighted,paths,N11c,partial,11,8,3,0,0,definition;networkx,definition;networkx,-,-
 paths_count_unweighted,paths,N11c,partial,37,33,4,0,0,definition;networkx,definition;networkx,-,-
-paths_count_weighted,paths,N11c,partial,11,7,4,0,0,definition;networkx,definition;networkx,-,-
+paths_count_weighted,paths,N11c,partial,10,7,3,0,0,definition;networkx,definition;networkx,-,-
 paths_floyd_warshall_potential,paths,N11c,partial,16,13,3,0,0,definition;networkx,definition;networkx,-,-
 paths_floyd_warshall_shift,paths,N11c,partial,36,32,4,0,0,definition;networkx,definition;networkx,-,-
 paths_floyd_warshall_weighted,paths,N11c,partial,11,8,3,0,0,definition;networkx,definition;networkx,-,-

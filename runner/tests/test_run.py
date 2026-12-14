@@ -330,5 +330,21 @@ class SelftestTests(unittest.TestCase):
         self.assertRegex(last, r"^plants (\d+), flagged \1\b")
 
 
+class EmitWallOverride(unittest.TestCase):
+    def test_wall_s_replaces_the_config_limit_for_one_run(self):
+        from runner import emit
+        seen = {}
+        orig = emit.run
+        emit.run = lambda ap, args, cfg, scratch: seen.setdefault("wall", cfg["limits"]["wall_s"]) and 0
+        try:
+            emit.main(["--tool", "networkx", "--out", "x", "--wall-s", "1800"])
+            self.assertEqual(seen["wall"], 1800.0)
+            seen.clear()
+            emit.main(["--tool", "networkx", "--out", "x"])
+            self.assertEqual(seen["wall"], 600.0)
+        finally:
+            emit.run = orig
+
+
 if __name__ == "__main__":
     unittest.main()
