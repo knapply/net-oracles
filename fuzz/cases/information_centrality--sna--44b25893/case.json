@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "information_centrality",
+ "group": "H12",
+ "tool": "sna"
+}

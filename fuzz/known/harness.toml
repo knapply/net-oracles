@@ -111,3 +111,11 @@ group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
 what = "On a network whose only edges are loops keyplayer's fragmentation divides by the largest inverse distance, 0, and the oracle writes its no-value -1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
+
+[[key]]
+entry = "information_centrality"
+tool = "sna"
+class = "harness"
+group = "H12"
+within = {rel = 5.0e-11, abs = 1.0e-14}
+what = "On a 427-node path L + J has condition number 7.9e6 (its smallest eigenvalue, lambda_2 = 5.4e-5); sna's values lie up to 1.07e-11 from the exact ones, NetworkX's 7e-14, netrankr's 2.7e-12, all within cond * eps, over the pair tolerance of 2e-12 set from the fixtures"

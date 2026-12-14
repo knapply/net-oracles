@@ -1,0 +1,12 @@
+{
+  "n": 427,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case information_centrality--sna--44b25893"
+}
