@@ -10,7 +10,7 @@ import math
 import random
 import statistics
 
-from runner import schema
+from runner import cells, schema
 from runner.schema import Outcome, Status, blocked, no_verdict
 
 DEFAULT_TOL = {"abs": 0.0, "rel": 1e-9}
@@ -71,8 +71,10 @@ class Verdict:
 # ------------------------------------------------------------- comparison
 
 def _eq(a, b, tol):
+    # a non-number (NaN, NA: runner/cells.py) never matches a number, and NaN only NaN, NA only NA;
+    # whether NaN may be a reference's answer at all is the entry's declaration (`non_numbers`)
     if a != a or b != b:
-        return a != a and b != b
+        return a != a and b != b and cells.is_na(a) == cells.is_na(b)
     if a == b:                                  # also inf == inf and -0.0 == 0.0
         return True
     if math.isinf(a) or math.isinf(b):
@@ -109,7 +111,7 @@ def _same(a, b, tol):
 
 
 def _sort_key(v):
-    return (1, 0.0) if v != v else (0, v)
+    return ((2, 0.0) if cells.is_na(v) else (1, 0.0)) if v != v else (0, v)
 
 
 def compare(ours, ref, others, tol):
@@ -126,10 +128,14 @@ def compare(ours, ref, others, tol):
     worst, wi = -1.0, 0
     for i, (x, y) in enumerate(zip(ours, ref)):
         if not _eq(x, y, tol):
-            d = float("inf") if (x != x or y != y) else abs(x - y)
+            d = float("inf") if (x != x or y != y or math.isinf(x) or math.isinf(y)) else abs(x - y)
             if d > worst:
                 worst, wi = d, i
-    return Outcome.mismatch_value, f"index {wi}: {ours[wi]!r} against {ref[wi]!r}"
+    return Outcome.mismatch_value, f"index {wi}: {_cell(ours[wi])} against {_cell(ref[wi])}"
+
+
+def _cell(x):
+    return "NA" if cells.is_na(x) else repr(x)
 
 
 def _tol(j):
@@ -301,7 +307,7 @@ def _judge_one(j, by_key, blobs, cfg):
     # NaN of the reference's length; a reference with no vector at all (a verify row declared
     # undefined with no golden: an empty vector) leaves the row to verify's pins
     if j.undefined and ours and all(v != v for v in ours) and (len(ours) == len(ref_vals) or not ref_vals):
-        return mk(Outcome.undefined, "the reference gives no answer here and the tool agrees (NaN)")
+        return mk(Outcome.undefined, "the reference gives no answer here and the tool agrees (NaN or NA)")
     outcome, detail = compare(ours, ref_vals, others, _tol(j))
     if j.kind == "known" and j.documented and not j.canary:
         return _held(j, mk, ours, outcome, detail)
@@ -328,5 +334,5 @@ def _held(j, mk, ours, outcome, detail):
 
 def _preview(vals, n=6):
     vals = list(vals)
-    s = ", ".join(repr(float(v)) for v in vals[:n])
+    s = ", ".join("NA" if cells.is_na(float(v)) else repr(float(v)) for v in vals[:n])
     return "[" + s + (f", ... {len(vals)} values" if len(vals) > n else "") + "]"

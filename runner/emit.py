@@ -31,7 +31,7 @@ import sys
 import tempfile
 import time
 
-from runner import candidate as candmod, config, references as refs, run as runmod, verify
+from runner import candidate as candmod, cells, config, references as refs, run as runmod, verify
 from runner.schema import Status
 
 
@@ -61,14 +61,9 @@ def unflatten(flat):
 
 
 def text_of(rows):
-    """One row per line at 17 significant digits (the form harness/common.py write_values writes)."""
-    out = ["value\n"]
-    for v in rows:
-        if isinstance(v, tuple):
-            out.append(" ".join(f"{float(x):.17g}" for x in v) + "\n")
-        else:
-            out.append(f"{float(v):.17g}\n")
-    return "".join(out)
+    """One row per line, cells as runner/cells.py writes them (the form harness/common.py write_values
+    writes: 17 significant digits, nan, inf, -inf, NA)."""
+    return "value\n" + "".join(cells.format_line(v) + "\n" for v in rows)
 
 
 def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=False):

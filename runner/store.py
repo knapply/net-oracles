@@ -63,7 +63,7 @@ def read_blob_file(path, name):
     if schema.sha256_text(raw.decode("utf-8", "replace")) != name:
         return None, "blob checksum differs"
     try:
-        return json.loads(raw), None
+        return schema.values_from_text(raw), None
     except ValueError as e:
         return None, f"not a blob: {e}"
 

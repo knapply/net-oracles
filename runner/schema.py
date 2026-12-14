@@ -8,6 +8,8 @@ import hashlib
 import json
 import re
 
+from runner import cells
+
 SCHEMA_VERSION = 1
 PROTOCOL_VERSION = 1
 
@@ -118,20 +120,29 @@ VALUES_CHUNK = 1 << 16       # values written out per piece of the canonical tex
 
 def values_pieces(values):
     """The canonical text of a flat value vector in pieces: json.dumps of the list of its floats
-    (NaN and infinities spelt out), written VALUES_CHUNK values at a time so a vector of tens of
+    (NaN and infinities spelt out, NA as null: runner/cells.py), written VALUES_CHUNK values at a time so a vector of tens of
     millions of values never exists as one string. The pieces join to exactly that text."""
     n = len(values)
     if n == 0:
         yield "[]"
         return
     for i in range(0, n, VALUES_CHUNK):
-        part = json.dumps([float(v) for v in values[i:i + VALUES_CHUNK]], separators=(",", ":"), allow_nan=True)
+        part = json.dumps([cells.to_json(float(v)) for v in values[i:i + VALUES_CHUNK]], separators=(",", ":"),
+                          allow_nan=True)
         yield ("[" if i == 0 else ",") + part[1:-1] + ("]" if i + VALUES_CHUNK >= n else "")
 
 
 def values_text(values):
-    """Canonical text of a flat value vector (all floats, NaN and inf spelt out)."""
+    """Canonical text of a flat value vector (all floats, NaN and inf spelt out, NA as null)."""
     return "".join(values_pieces(values))
+
+
+def values_from_text(raw):
+    """A flat value vector from its canonical text (values_text): `null` is NA (runner/cells.py)."""
+    values = json.loads(raw)
+    if not isinstance(values, list):
+        raise ValueError("a value vector is a JSON list")
+    return [cells.from_json(x) for x in values]
 
 
 def values_digest(values):

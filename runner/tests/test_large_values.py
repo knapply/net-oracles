@@ -27,7 +27,7 @@ import textwrap
 import time
 import unittest
 
-from runner import config, run as rm, schema, verify
+from runner import cells, config, run as rm, schema, verify
 from runner.schema import Status
 
 NAN_PAYLOAD = struct.unpack("<d", struct.pack("<Q", 0x7FF8_0000_0000_0123))[0]
@@ -107,11 +107,15 @@ class MemBlobTests(Tmp):
         ex = self.executor()
         name = ex.keep_blob([3, 2 ** 53, -7])
         self.assertEqual(bits(ex.blob_getter()(name)), bits([3.0, 2.0 ** 53, -7.0]))
-        for bad, what in (([1.0, None], "index 1"), ([2 ** 53 + 1], "index 0"), ([True], "index 0"),
+        for bad, what in (([2 ** 53 + 1], "index 0"), ([True], "index 0"),
                           (["1.0"], "index 0"), ([1.0, 2.0, 10 ** 400], "index 2")):
             with self.assertRaises(TypeError) as cm:
                 ex.keep_blob(bad)
             self.assertIn(what, str(cm.exception))
+        # None is no value (NA, runner/cells.py): held as its own bits, never as a number or a plain NaN
+        got = ex.blob_getter()(ex.keep_blob([1.0, None]))
+        self.assertEqual(bits(got), bits([1.0, cells.NA]))
+        self.assertNotEqual(ex.keep_blob([1.0, None]), ex.keep_blob([1.0, float("nan")]))
 
     def test_empty_vector(self):
         ex = self.executor()
@@ -378,11 +382,13 @@ class SideFileTests(Tmp):
     def test_inline_values_typed(self):
         ex = self.executor()
         self.assertEqual(bits(ex._values({"ok": True, "len": 3, "values": [1, -0.0, 2.5]}, "")), bits([1.0, -0.0, 2.5]))
-        for vals, what in (([1.0, None], "index 1"), ([2 ** 60 + 1], "index 0"), ([True], "index 0")):
+        for vals, what in (([2 ** 60 + 1], "index 0"), ([True], "index 0"), (["NA"], "index 0")):
             with self.assertRaises(rm.CellFail) as cm:
                 ex._values({"ok": True, "len": len(vals), "values": vals}, "")
             self.assertEqual(cm.exception.status, Status.garbage)
             self.assertIn(what, cm.exception.detail)
+        # an inline null is no value (NA), told from NaN by its bits
+        self.assertEqual(bits(ex._values({"ok": True, "len": 2, "values": [1.0, None]}, "")), bits([1.0, cells.NA]))
 
     def test_session_executor_offers_the_side_file(self):
         """verify's executor offers a side file in fetch (protocol 1 has always carried the field), so

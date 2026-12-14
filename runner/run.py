@@ -26,7 +26,7 @@ import threading
 import time
 from array import array
 
-from runner import config, graphio, plan as planmod, portable, schema
+from runner import cells, config, graphio, plan as planmod, portable, schema
 from runner.schema import Status
 
 CLK = portable.CLK
@@ -395,13 +395,16 @@ def doubles(values):
     """A value vector as array('d') (8 bytes a value), bit for bit: NaN payloads, -0.0, subnormals
     and infinities kept. An array('d') is taken as it is. A float is held as it is; an int only
     where a double holds it exactly (protocol 1, clarified: an integer value above 2^53 that a double
-    does not hold must be sent as a double, or the cell is garbage). Anything else (None, a bool, a string, an int a double would
+    does not hold must be sent as a double, or the cell is garbage). None (JSON null) is no value, NA
+    (runner/cells.py; reference format 2). Anything else (a bool, a string, an int a double would
     round) is refused by its index, never converted."""
     if isinstance(values, array) and values.typecode == "d":
         return values
     kinds = set(map(type, values))
     if kinds <= {float}:
         return array("d", values)
+    if None in values:
+        values = [cells.NA if v is None else v for v in values]
     for i, v in enumerate(values):
         if isinstance(v, float):
             continue
@@ -799,7 +802,7 @@ class Executor:
             try:
                 with open(os.path.join(self.out_dir, "blobs", name + ".json"), "rb") as f:
                     raw = f.read()
-                values = json.loads(raw)
+                values = schema.values_from_text(raw)
             except (OSError, ValueError):
                 return None
             if not isinstance(values, list) or schema.values_digest(values) != name:

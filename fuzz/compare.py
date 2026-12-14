@@ -11,55 +11,61 @@ Modes (manifest `compare`):
     ge, le     a bound: the subject must be at least (ge) or at most (le) the
                oracle's value, within tolerance (heuristic optimizers)
 
-NaN matches NaN only; equal infinities match. A tolerance admits
+NaN matches NaN only, NA (no value) NA only; equal infinities match. A tolerance admits
 |a - b| <= abs + rel * max(|a|, |b|).
 """
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
+
+if str(Path(__file__).resolve().parents[1]) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parents[1]))
+from runner import cells  # noqa: E402
 
 BOUNDS = ("ge", "le")
 
 
 def read_values(path: Path | str):
     """Numbers, or tuples of numbers for lines holding several values; None when
-    the file does not exist. `NA` is NaN; an empty line is an empty group."""
+    the file does not exist; () for an empty line. Read by runner/cells.py (the
+    one parser) in the current reference format: nan, inf, -inf and NA (no value)."""
     if not os.path.exists(path):
         return None
-    out = []
     with open(path) as fh:
-        next(fh, None)
-        for line in fh:
-            parts = ["nan" if x == "NA" else x for x in line.split()]
-            if not parts:
-                out.append(())
-            elif len(parts) == 1:
-                out.append(float(parts[0]))
-            else:
-                out.append(tuple(float(x) for x in parts))
-    return out
+        return cells.parse_text(fh.read())
 
 
 def close(a: float, b: float, rel: float, abs_: float) -> bool:
-    if a != a or b != b:
-        return a != a and b != b
+    if a != a or b != b:                  # NaN matches NaN only, NA (no value) NA only
+        return a != a and b != b and cells.is_na(a) == cells.is_na(b)
     if a == b:
         return True
     return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
+
+
+def _key(x):
+    """Numbers in order, then NaN, then NA (sorted() is not a total order with NaN in it)."""
+    return ((2, 0.0) if cells.is_na(x) else (1, 0.0)) if x != x else (0, x)
+
+
+def _gkey(g):
+    return tuple(_key(x) for x in g) if isinstance(g, tuple) else (_key(g),)
 
 
 def canonical(values, mode: str):
     if mode in ("values", "ge", "le"):
         return list(values)
     if mode == "sorted":
-        return sorted(values)
+        return sorted(values, key=_key)
     if mode == "partition":
         seen: dict = {}
-        return [float(seen.setdefault(v, len(seen))) for v in values]
+        # a NaN or NA label is no label: kept as it is (it matches only the same non-number)
+        return [v if v != v else float(seen.setdefault(v, len(seen))) for v in values]
     if mode == "sets":
         groups = [v if isinstance(v, tuple) else (v,) for v in values]
-        return sorted(tuple(sorted(g)) for g in groups)
+        return sorted((tuple(sorted(g, key=_key)) for g in groups), key=_gkey)
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
@@ -69,7 +75,7 @@ def agree(ours, theirs, rel: float, abs_: float, mode: str = "values") -> bool:
     if mode in BOUNDS:
         for a, b in zip(ours, theirs):
             if a != a or b != b:
-                if not (a != a and b != b):
+                if not close(a, b, rel, abs_):
                     return False
                 continue
             slack = abs_ + rel * max(abs(a), abs(b))

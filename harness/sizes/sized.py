@@ -63,6 +63,9 @@ import yaml
 HERE = Path(__file__).resolve().parent
 HARNESS = HERE.parent
 sys.path.insert(0, str(HARNESS))
+if str(HARNESS.parent) not in sys.path:
+    sys.path.append(str(HARNESS.parent))
+from runner import cells  # noqa: E402
 
 FIXTURES_SIZED = HARNESS / "fixtures-sized"
 GOLDEN_SIZED = Path(os.environ.get("NETORACLES_GOLDEN_SIZED_DIR") or HARNESS / "golden-sized")
@@ -482,21 +485,12 @@ def read_csv(path: Path):
     """The values of a golden CSV file (common.read_values for any path,
     without the module's global directory, so that threads can read their own
     scratch directories): numbers, tuples for lines with several values, None
-    if the file does not exist."""
+    if the file does not exist. Read by runner/cells.py, the one parser. A pack
+    stores every non-number as null (_enc), so NA and NaN are not told apart in
+    the sized tier until its packs carry the tokens."""
     if not path.exists():
         return None
-    out = []
-    with open(path) as fh:
-        next(fh)
-        for line in fh:
-            parts = ["nan" if x == "NA" else x for x in line.split()]
-            if not parts:
-                out.append(())
-            elif len(parts) == 1:
-                out.append(float(parts[0]))
-            else:
-                out.append(tuple(float(x) for x in parts))
-    return out
+    return cells.parse_text(path.read_text())
 
 
 def versions(oracles) -> dict[str, str]:

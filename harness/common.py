@@ -7,6 +7,8 @@ the corpus is defined once:
     manifest/<area>.yaml                 what is compared, and how
     golden/<oracle>/<fixture>/<variant>.csv  one oracle's answers
     golden/<oracle>/VERSION                the oracle version that wrote them
+    golden/FORMAT                          the reference format (runner/cells.py): how a cell
+                                           spells a number, NaN, an infinity and no value
 """
 
 from __future__ import annotations
@@ -20,6 +22,12 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
+import sys  # noqa: E402
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
+from runner import cells  # noqa: E402  (stdlib only: the one codec of a reference cell)
+
+NA = cells.NA            # no value: written as NA (an oracle returns it where the measure has none)
 # The differential fuzzer (fuzz/) points the oracles at generated
 # graphs and a scratch golden directory with these variables; unset, the
 # committed corpus and golden files are used.
@@ -317,7 +325,9 @@ def applies(variant: dict, fx: Fixture) -> bool:
 
 def write_values(oracle: str, fixture: str, variant: str, values) -> None:
     """Writes one value per line. A value may be a number or a sequence of
-    numbers (written space-separated, e.g. one clique per line). The file is
+    numbers (written space-separated, e.g. one clique per line). Cells are
+    written by runner/cells.py (reference format 2): a finite number at 17
+    significant digits, or nan, inf, -inf, or NA (no value: common.NA). The file is
     written whole or not at all: every line is formed first (`values` may be a
     generator that fails part way), written beside the file and renamed over
     it, so a run that fails or is killed never leaves the first rows of a
@@ -326,10 +336,7 @@ def write_values(oracle: str, fixture: str, variant: str, values) -> None:
     d.mkdir(parents=True, exist_ok=True)
     lines = ["value\n"]
     for v in values:
-        if isinstance(v, (list, tuple)):
-            lines.append(" ".join(f"{float(x):.17g}" for x in v) + "\n")
-        else:
-            lines.append(f"{float(v):.17g}\n")
+        lines.append(cells.format_line(v) + "\n")
     tmp = d / f".{variant}.csv.{os.getpid()}.tmp"
     try:
         with open(tmp, "w", newline="") as fh:
@@ -351,21 +358,10 @@ DEFINITION_VERSION = "definition (direct evaluation, exact arithmetic)"
 
 
 def read_values(oracle: str, fixture: str, variant: str):
-    """Numbers, or tuples of numbers for lines holding several values."""
+    """Numbers, or tuples of numbers for lines holding several values; () for an
+    empty line; None without the file. Read by runner/cells.py in the current
+    reference format (the scripts of this tree write it)."""
     p = GOLDEN / oracle / fixture / f"{variant}.csv"
     if not p.exists():
         return None
-    out = []
-    with open(p) as fh:
-        next(fh)
-        for line in fh:
-            # R writes missing values as NA; they are undefined, like NaN.
-            parts = ["nan" if x == "NA" else x for x in line.split()]
-            if not parts:
-                # An empty line is an empty group (e.g. no members).
-                out.append(())
-            elif len(parts) == 1:
-                out.append(float(parts[0]))
-            else:
-                out.append(tuple(float(x) for x in parts))
-    return out
+    return cells.parse_text(p.read_text())
