@@ -341,22 +341,33 @@ load_fixture <- function(name) {
     g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
     if (meta$weighted) igraph::E(g)$weight <- e$weight
   }
-  binary <- matrix(0, n, n)
-  valued <- matrix(0, n, n)
-  if (nrow(e)) {
-    i <- e$from + 1L
-    j <- e$to + 1L
-    w <- if (meta$weighted) e$weight else rep(1, nrow(e))
-    binary[cbind(i, j)] <- 1
-    if (!meta$directed) binary[cbind(j, i)] <- 1
-    for (k in seq_along(i)) {
-      valued[i[k], j[k]] <- valued[i[k], j[k]] + w[k]
-      if (!meta$directed && i[k] != j[k]) valued[j[k], i[k]] <- valued[j[k], i[k]] + w[k]
+  fx <- list2env(list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+                       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+                       meta = meta, g = g, e = e), parent = environment())
+  # The n x n matrices (8 n^2 bytes each) are built on first use (by sna), never for an igraph
+  # entry.
+  delayedAssign("binary", {
+    binary <- matrix(0, n, n)
+    if (nrow(e)) {
+      binary[cbind(e$from + 1L, e$to + 1L)] <- 1
+      if (!meta$directed) binary[cbind(e$to + 1L, e$from + 1L)] <- 1
     }
-  }
-  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
-       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
-       meta = meta, g = g, e = e, binary = binary, valued = valued)
+    binary
+  }, eval.env = fx, assign.env = fx)
+  delayedAssign("valued", {
+    valued <- matrix(0, n, n)
+    if (nrow(e)) {
+      i <- e$from + 1L
+      j <- e$to + 1L
+      w <- if (meta$weighted) e$weight else rep(1, nrow(e))
+      for (k in seq_along(i)) {
+        valued[i[k], j[k]] <- valued[i[k], j[k]] + w[k]
+        if (!meta$directed && i[k] != j[k]) valued[j[k], i[k]] <- valued[j[k], i[k]] + w[k]
+      }
+    }
+    valued
+  }, eval.env = fx, assign.env = fx)
+  fx
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {

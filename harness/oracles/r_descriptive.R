@@ -169,17 +169,22 @@ load_fixture <- function(name) {
   # The same network without weights, for unweighted measures, so that no
   # igraph function picks up the weight attribute on its own.
   gu <- if (meta$weighted) igraph::delete_edge_attr(g, "weight") else g
-  # The adjacency matrix without its diagonal, and its symmetrization.
-  m0 <- matrix(0, meta$n, meta$n)
-  if (nrow(e)) {
-    m0[cbind(e$from + 1L, e$to + 1L)] <- 1
-    if (!meta$directed) m0[cbind(e$to + 1L, e$from + 1L)] <- 1
-  }
-  diag(m0) <- 0
-  msym <- (m0 + t(m0) > 0) * 1
-  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
-       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
-       meta = meta, g = g, gu = gu, m0 = m0, msym = msym)
+  fx <- list2env(list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+                       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+                       meta = meta, g = g, gu = gu), parent = environment())
+  # The adjacency matrix without its diagonal, and its symmetrization: 8 n^2 bytes each, so they
+  # are built on first use (by sna), never for an igraph entry (5.9 GB at n = 10,000).
+  delayedAssign("m0", {
+    m0 <- matrix(0, meta$n, meta$n)
+    if (nrow(e)) {
+      m0[cbind(e$from + 1L, e$to + 1L)] <- 1
+      if (!meta$directed) m0[cbind(e$to + 1L, e$from + 1L)] <- 1
+    }
+    diag(m0) <- 0
+    m0
+  }, eval.env = fx, assign.env = fx)
+  delayedAssign("msym", (m0 + t(m0) > 0) * 1, eval.env = fx, assign.env = fx)
+  fx
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),

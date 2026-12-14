@@ -75,6 +75,34 @@ ROW_CAP = 32     # members of a sampled group kept in a summary
 _limits = None
 
 
+# The state of a skipped (entry, oracle) pair in a pack, from its recorded reason
+# (run_sized.py writes them): `size`, the fixture is past what the tool finishes within
+# the time or memory given (a size limit); `tool`, the tool or its script declined or
+# rejected the input; `script`, the oracle script itself failed before it computed any
+# entry (a script error: a run_sized.py group that records one fails); `plan`, the pair
+# was not run by this job (time budget) or is no longer planned. A reason of no known
+# shape is a script error, so a new kind of failure cannot pass unclassified.
+SKIP_STATES = (
+    ("no result within", "size"),
+    ("out of memory", "size"),
+    ("rejected by the tool", "tool"),
+    ("declined", "tool"),
+    ("tool error", "tool"),
+    ("script error", "script"),
+    ("not attempted", "plan"),
+    ("not planned", "plan"),
+    ("not computed on the pinned source file", "plan"),
+)
+
+
+def skip_state(why: str) -> str:
+    """size, tool, script or plan: the state of a skipped pair (SKIP_STATES)."""
+    for prefix, state in SKIP_STATES:
+        if why.startswith(prefix):
+            return state
+    return "script"
+
+
 def limits() -> dict:
     global _limits
     if _limits is None:
