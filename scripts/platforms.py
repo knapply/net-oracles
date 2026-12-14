@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Platform differences of the oracle outputs: each oracle script rerun on Linux, macOS and Windows
 (the `platforms` workflow) and every output compared with the committed reference outputs (written
-on Linux) by the oracle workflow's own rules (scripts/oracle_jobs.py: classify, the manifest
-tolerance of each entry doubled, compare modes, documented inputs).
+on Linux) by the oracle workflow's own rules (scripts/oracle_jobs.py: classify; a rerun is held to
+1e-9 and an integer to equality, twice the tolerance only for an oracle side the manifest marks
+`sampled`, the declared band of a side with `rerun` (rerun_tolerance); compare modes, documented
+inputs). No tolerance is added for a platform: what another
+platform answers beyond that is recorded here as data, with its size and its reason.
 
     python3 scripts/platforms.py groups SET                    # the oracle groups of a set (JSON list)
     python3 scripts/platforms.py collect --os OS --set SET --dir OUT
-    python3 scripts/platforms.py fetch RUN_ID --dir DIR         # a run's artifacts (scripts/artifact.py)
+    python3 scripts/platforms.py fetch RUN_ID --dir DIR [--head-sha SHA]   # a run's artifacts (scripts/artifact.py)
     python3 scripts/platforms.py merge DIR [--data DATA] [--partial]   # regenerate the recorded data
     python3 scripts/platforms.py check DIR [--data DATA] [--summary FILE]
 
@@ -24,6 +27,7 @@ identical.
 `merge` writes the data (DATA, default harness/platforms/) from the collected files of one run:
 - differences.tsv: one row per output of a strict kind (below) on a platform, and per script that
   could not run there: platform, tool, measure, input, kind, max_abs, max_rel, detail.
+- reasons.tsv is not written by merge: it is the reviewer's record of why (below).
 - summary.tsv: per platform and tool, the count of outputs of each kind.
 Both are tab-separated with a header line, sorted, and hold no time or run id. Outputs within the
 tolerance are counted, not listed: which of them differ in the last bits, and by how much, changes
@@ -39,12 +43,20 @@ within the tolerance, every other cell equal); bound (a one-sided heuristic entr
 removed; version (the tool reports another version); unavailable (the script was skipped: its tool
 is not installed on that platform; detail says why); fails (the script ran and failed).
 
+reasons.tsv (platform, tool, measure, reason) says why a measure of a tool answers differently on
+a platform: every row of kind differs or removed in differences.tsv needs the reason of its
+(platform, tool, measure), written by whoever records it after understanding it; `merge` names the
+rows that have none.
+
 `check` compares a run's collected files with the recorded data and fails (exit 1) when a row of
 kind differs, new, removed, version, unavailable or fails appears that the data does not record,
+when a recorded differs row comes back larger than recorded (its max_abs above the recorded one
+beyond the rounding of its three significant digits: a recorded difference holds its measured
+size, it is not a licence for any value), when a recorded differs or removed row has no reason,
 or when a platform and set of the run left no collected file. Recorded rows the run no longer
 shows are listed as notes. A script that did not run on Linux in the same run
 (the control) is not compared on the other platforms: its rows are listed as uncontrolled. Rows
-match on (platform, tool, measure, input, kind); the numbers and the detail are not compared.
+match on (platform, tool, measure, input, kind); the detail is not compared.
 """
 from __future__ import annotations
 
@@ -68,6 +80,11 @@ KINDS = ("identical", "equal_values", "within_tolerance", "bound", "documented_i
          "version", "unavailable", "fails")
 STRICT = {"differs", "new", "removed", "version", "unavailable", "fails"}
 COLUMNS = ("platform", "tool", "measure", "input", "kind", "max_abs", "max_rel", "detail")
+REASON_COLUMNS = ("platform", "tool", "measure", "reason")
+NEEDS_REASON = {"differs", "removed"}
+# a recorded size is written to three significant digits (_fmt), so a rerun of the same size can
+# read up to half a unit of the third digit above it: 0.5 % of the recorded value
+SIZE_SLACK = 0.005
 
 
 def set_groups(name: str) -> list[str]:
@@ -399,6 +416,34 @@ def key(x: dict) -> tuple:
     return (x["platform"], x["tool"], x["measure"], x["input"], x["kind"])
 
 
+def read_reasons(data: Path) -> dict[tuple[str, str, str], str]:
+    """(platform, tool, measure) -> why that measure of that tool differs on that platform."""
+    f = data / "reasons.tsv"
+    if not f.exists():
+        return {}
+    rows = csv.DictReader(io.StringIO(f.read_text(encoding="utf-8")), delimiter="\t")
+    return {(r["platform"], r["tool"], r["measure"]): (r.get("reason") or "").strip() for r in rows}
+
+
+def without_reason(recorded: list[dict], reasons: dict) -> list[tuple]:
+    """Keys of the recorded rows of a kind that needs a reason (differs, removed) and has none."""
+    return [key(x) for x in recorded
+            if x["kind"] in NEEDS_REASON and not reasons.get((x["platform"], x["tool"], x["measure"]))]
+
+
+def grew(run_abs: float | None, recorded_abs: str) -> bool:
+    """True when a run's largest absolute difference exceeds the recorded one (a recorded difference
+    holds its measured size). No recorded number, or an infinite one, holds nothing to compare."""
+    if run_abs is None or not (recorded_abs or "").strip():
+        return False
+    rec = float(recorded_abs)
+    if math.isinf(rec) or math.isnan(rec):
+        return False
+    if math.isnan(run_abs):
+        return True
+    return run_abs > rec * (1 + SIZE_SLACK)
+
+
 def missing_jobs(runs: dict) -> list[str]:
     return [f"{p} {s}" for p in PLATFORMS for s in SETS if (p, s) not in runs]
 
@@ -406,7 +451,9 @@ def missing_jobs(runs: dict) -> list[str]:
 def check(d: Path, data: Path, summary: Path | None) -> int:
     runs = load_run(d)
     rows, counts, notes = rows_of(runs)
-    recorded = {key(x) for x in read_data(data)}
+    data_rows = read_data(data)
+    by_key = {key(x): x for x in data_rows}
+    recorded = set(by_key)
     seen = {key(x) for x in rows}
     errors = [f"no collected results for {m} (the job failed before collect, or its artifact is missing)"
               for m in missing_jobs(runs)]
@@ -415,6 +462,12 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
     gone = [g for g in gone if any(p == g[0] for p, _ in runs)]
     for x in new_strict:
         errors.append("unrecorded " + " ".join(key(x)) + (f": {x['detail']}" if x["detail"] else ""))
+    for x in rows:
+        if x["kind"] == "differs" and key(x) in recorded and grew(x["max_abs"], by_key[key(x)]["max_abs"]):
+            errors.append("larger than recorded " + " ".join(key(x))
+                          + f": max_abs {_fmt(x['max_abs'])}, recorded {by_key[key(x)]['max_abs']}")
+    for k in without_reason(data_rows, read_reasons(data)):
+        errors.append("no reason recorded " + " ".join(k) + " (harness/platforms/reasons.tsv)")
     lines = ["## Platform differences", "",
              "| Platform | Tool outputs | identical | within tolerance | differs | unavailable or failing scripts |",
              "|---|---|---|---|---|---|"]
@@ -429,7 +482,7 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
                      f"{c.get('differs', 0)} | {c.get('unavailable', 0) + c.get('fails', 0)} |")
     lines.append("")
     if errors:
-        lines += [f"**{len(errors)} unrecorded** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR` with DIR outside the "
+        lines += [f"**{len(errors)} unrecorded, larger than recorded or without a reason** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR` with DIR outside the "
                   "repository, `python3 scripts/platforms.py merge DIR`, then review and commit harness/platforms/):", ""]
         lines += [f"- {e}" for e in errors[:200]]
         lines.append("")
@@ -462,6 +515,9 @@ def merge(d: Path, data: Path, partial: bool = False) -> int:
     write_data(rows, counts, data)
     for n in notes:
         print(n)
+    lacking = sorted({k[:3] for k in without_reason(read_data(data), read_reasons(data))})
+    for platform, tool, measure in lacking:
+        print(f"no reason in reasons.tsv for {platform} {tool} {measure}: understand it, then write it")
     k = {}
     for x in rows:
         k[(x["platform"], x["kind"])] = k.get((x["platform"], x["kind"]), 0) + 1
@@ -470,17 +526,18 @@ def merge(d: Path, data: Path, partial: bool = False) -> int:
     return 0
 
 
-def fetch(run_id: str, d: Path) -> int:
+def fetch(run_id: str, d: Path, head_sha: str | None = None) -> int:
     """Each platforms-OS-SET artifact of a run, through scripts/artifact.py (the one sanctioned
     download: the run's origin and the uploading job's digest are checked), into d/NAME. d must lie
-    outside any git repository."""
+    outside any git repository. With head_sha, a run of any other commit is refused (artifact.py)."""
     d.mkdir(parents=True, exist_ok=True)
     got = 0
     for p in PLATFORMS:
         for s in SETS:
             name = f"platforms-{p}-{s}"
             r = subprocess.run([sys.executable, str(ROOT / "scripts" / "artifact.py"), "fetch", run_id, name,
-                                "--out", str(d / name), "--allow-failed"])
+                                "--out", str(d / name), "--allow-failed"]
+                               + (["--head-sha", head_sha] if head_sha else []))
             if r.returncode == 0:
                 got += 1
             else:
@@ -506,7 +563,7 @@ def main(argv: list[str]) -> int:
         collect(opt("--os"), opt("--set"), Path(opt("--dir", "out")))
         return 0
     if cmd == "fetch":
-        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")))
+        return fetch(rest[0], Path(opt("--dir", "platform-artifacts")), opt("--head-sha"))
     if cmd == "merge":
         return merge(Path(rest[0]), data, "--partial" in rest)
     if cmd == "check":
