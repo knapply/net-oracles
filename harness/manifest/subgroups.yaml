@@ -303,18 +303,24 @@ modularity_weighted:
     igraph:
       call: "igraph::modularity(g, blocks, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71 has one arc of weight -156 and senate_month has 836 negative edges:
         negative weights. igraph's modularity and its community algorithms that maximize it
         refuse a network with a negative weight ('Weights must not be negative' / 'Negative
         weight in weight vector'): the modularity of a signed network is not defined by this
-        formula.
+        formula. The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     pyigraph:
       call: "python-igraph: [g.modularity(blocks, weights=w, resolution=1.0, directed=True)],"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         On bea_use71 and senate_month igraph refuses negative weights ('Negative weight in weight
-        vector').
+        vector'). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
       undefined_on: [real_weights_dir, weighted_dir]
@@ -446,12 +452,15 @@ louvain_quality_weighted:
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = E(g)$weight), weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71 has one arc of weight -156 and senate_month has 836 negative edges:
         negative weights. igraph's modularity and its community algorithms that maximize it
         refuse a network with a negative weight ('Weights must not be negative' / 'Negative
         weight in weight vector'): the modularity of a signed network is not defined by this
-        formula.
+        formula. The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [directed, undirected]
       reason: >-
         Two different randomized procedures: the mean modularity over the

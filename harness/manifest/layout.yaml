@@ -58,6 +58,7 @@ layout_stress_value_weighted:
     networkx:
       call: "the stress sum with nx.all_pairs_dijkstra_path_length on the skeleton"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
@@ -66,7 +67,9 @@ layout_stress_value_weighted:
         negative edges (on an undirected network each is a negative cycle)).
         state_migration: 254 weights are zero. With the weights as distances two distinct
         nodes are at distance 0, and the stress sum divides by the squared distance of every
-        pair: undefined.
+        pair: undefined. The tag negative_weights declares the same on every input with a negative
+        weight (both small networks that have one are listed), so the real networks of the sized
+        tier are covered too.
 
 layout_stress_vs_kamada_kawai:
   params: {fn: layout_stress_quality, weighted: false}
@@ -91,12 +94,15 @@ layout_stress_vs_kamada_kawai_weighted:
       # open side: stress is a sum of squares, never negative
       other_side: {abs: 0, rel: 1}
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 layout_stress_properties:
   params: {fn: layout_properties, method: stress, weighted: false}

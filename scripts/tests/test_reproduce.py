@@ -84,5 +84,32 @@ class Causes(unittest.TestCase):
         self.assertIn("input changed", rep["outside_files"][0]["cause"])
 
 
+    def pack(self, root, entries, skipped, source="a" * 64):
+        d = root / "golden-sized" / "pyigraph"            # pyigraph's density is planned on the large tier
+        d.mkdir(parents=True, exist_ok=True)
+        pk = {"oracle": "pyigraph", "fixture": REPINNED, "version": "igraph 1.0", "source_sha256": source,
+              "entries": entries, "skipped": skipped}
+        (d / f"{REPINNED}.json.gz").write_bytes(gzip.compress(json.dumps(pk).encode(), mtime=0))
+
+    def test_a_committed_value_not_recomputed_fails(self):
+        """The plant (review B7): the committed pack has density; the rerun on the same file
+        records it as timed out, or as a tool error, or leaves it out: each fails."""
+        for skipped in ({"density": "no result within 660 s"}, {"density": "tool error: boom"}, {}):
+            with self.subTest(skipped=skipped), tempfile.TemporaryDirectory() as d:
+                ref, new = Path(d, "ref"), Path(d, "new")
+                self.pack(ref, {"density": {"full": [0.25]}}, {})
+                self.pack(new, {}, skipped)
+                rc, rep = run(ref, new, "sized")
+                self.assertEqual(rc, 1)
+                self.assertEqual([x["entry"] for x in rep["lost_values"]], ["density"])
+                self.assertIn("committed value not recomputed", rep["failing"][-1]["what"])
+
+    def test_a_value_lost_on_another_source_file_does_not_fail(self):
+        self.pack(self.ref, {"density": {"full": [0.25]}}, {})
+        self.pack(self.new, {}, {"density": "tool error: boom"}, source="b" * 64)
+        rc, rep = run(self.ref, self.new, "sized")
+        self.assertEqual((rc, rep["lost_values"]), (0, []))
+        self.assertEqual(len(rep["skipped_in_regeneration"]), 1)
+
 if __name__ == "__main__":
     unittest.main()

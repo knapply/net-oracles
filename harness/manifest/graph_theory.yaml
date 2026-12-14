@@ -325,12 +325,15 @@ gt_voronoi_distance:
     networkx:
       call: "nx.voronoi_cells(G, centers, weight='weight') on the MultiGraph or MultiDiGraph of the fixture, then the distance from each node to its cell's center; -1 for the 'unreachable' cell"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 gt_voronoi_cells:
   params: {fn: gt_voronoi_cells}
@@ -348,10 +351,13 @@ gt_voronoi_cells:
     networkx:
       call: "networkx.voronoi_cells(G, [0, n // 2], weight) (each node's cell checked to hold a nearest center), with equally near centers resolved by the smallest (distance, index) from single_source_dijkstra_path_length"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. nx.voronoi_cells is
         Dijkstra-based and raises 'Contradictory paths found: negative weights?' on both (measured;
-        as for gt_voronoi_distance).
+        as for gt_voronoi_distance). The tag negative_weights declares the same on every input with
+        a negative weight (both small networks that have one are listed), so the real networks of
+        the sized tier are covered too.
 
 gt_tsp_exact_length:
   params: {fn: gt_tsp_exact_length}

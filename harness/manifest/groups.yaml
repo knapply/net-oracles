@@ -498,6 +498,7 @@ fast_greedy_weighted:
         Tied mergers as for fast_greedy; and self-loops, which igraph drops
         (one node with a loop: igraph -1, the candidate 0).
       undefined_on: [real_small_bea_use71, real_small_senate_month, uniform_weights, weighted_und]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         the weighted greedy path has tied mergers on these fixtures (verified in exact
         arithmetic), which igraph breaks by its own order (the oracle script skips these
@@ -505,7 +506,9 @@ fast_greedy_weighted:
         weight -156 and senate_month has 836 negative edges: negative weights. igraph's
         modularity and its community algorithms that maximize it refuse a network with a
         negative weight ('Weights must not be negative' / 'Negative weight in weight
-        vector'): the modularity of a signed network is not defined by this formula.
+        vector'): the modularity of a signed network is not defined by this formula. The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 fast_greedy_resolution:
   params: {fn: fast_greedy, resolution: 0.5, weighted: false}
@@ -814,6 +817,7 @@ compactness_weighted:
     networkx:
       call: "mean of 1/d from nx.shortest_path_length(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71: negative weights taken as path lengths. NetworkX's shortest-path routines
         are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
@@ -825,7 +829,9 @@ compactness_weighted:
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (senate_month has 836 negative edges (on an undirected network
-        each is a negative cycle)).
+        each is a negative cycle)). The tag negative_weights declares the same on every input with a
+        negative weight (both small networks that have one are listed), so the real networks of the
+        sized tier are covered too.
     igraph:
       call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
