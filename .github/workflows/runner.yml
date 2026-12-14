@@ -255,7 +255,7 @@ jobs:
 
   tools:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -272,7 +272,9 @@ jobs:
           TOOL: ${{ matrix.tool }}
         run: |
           set -o pipefail
-          python -m runner emit --tool "$TOOL" --out harness/golden --jobs 4 --report "emit-$TOOL.json" \
+          # --wall-s: this step checks bytes, not speed; networkx's converged SimRank on
+          # real_small_senate_month (130 nodes) takes 8 min on a 2-core machine, past the 600 s cell limit
+          python -m runner emit --tool "$TOOL" --out harness/golden --jobs 4 --wall-s 1800 --report "emit-$TOOL.json" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Compared with the committed ones
         run: python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"

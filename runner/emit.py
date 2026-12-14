@@ -194,13 +194,17 @@ def main(argv=None):
     ap.add_argument("--mem-mb", type=int,
                     help="this run's limit of a child's resident memory, in place of [limits] mem_mb of the "
                          "config (a run that checks bytes, not resources, on a machine with more memory)")
+    ap.add_argument("--wall-s", type=float,
+                    help="this run's wall limit of one cell, in place of [limits] wall_s of the config (a run "
+                         "that checks bytes, not speed, on references a slow scripted oracle wrote)")
     ap.add_argument("--print-peak-mb", type=int,
                     help="print every cell whose highest sampled resident memory reached this many MB "
                          "(the report lists every cell's peak)")
     args = ap.parse_args(argv)
     if bool(args.tool) == bool(args.candidate):
         ap.error("one of --tool NAME and --candidate DIR")
-    cfg = config.load(args.config, {"limits": {"mem_mb": args.mem_mb}} if args.mem_mb else None)
+    over = {k: v for k, v in (("mem_mb", args.mem_mb), ("wall_s", args.wall_s)) if v}
+    cfg = config.load(args.config, {"limits": over} if over else None)
     with tempfile.TemporaryDirectory() as scratch:
         return run(ap, args, cfg, scratch)
 
