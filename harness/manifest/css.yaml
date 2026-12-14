@@ -129,21 +129,21 @@ css_consensus_romney_batchelder:
     (maxiter capped at 30).
   oracles:
     definition:
-      call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant with false alarm <= hit, from a competence and a bias in [0, 1]), fitted by EM to convergence from the informants' report shares and from the majority structure, the fit of higher likelihood kept (css_definition_oracle.py)"
+      call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant), fitted by EM from the informants' report shares to convergence (css_definition_oracle.py)"
       undefined_when: [one_node]
       undefined_reason: One informant reports no dyads, as for sna.
       differs_on: [complete6, cycle7_dir]
       reason: >-
         Not unique: on these two small networks the model's likelihood has
         more than one maximum. EM from the report shares reaches a
-        log-likelihood of -75.06 on complete6 and -152.79 on cycle7_dir;
-        started from the majority structure, sna's answer, it stays there
-        with -90.07 and -164.68 (on complete6 every hit and false alarm
-        rate 0.8 and a tie probability of 0.99, an uninformative fit). sna's
-        fit (IPF in its documentation, 30 iterations here) keeps the
-        majority structure; the definition's answer is the higher of the
-        two maxima (6 and 8 dyads differ). On the other 25 networks the two
-        agree. On generated networks the same holds (fuzz.md, C27).
+        log-likelihood of -69.00 on complete6 and -152.79 on cycle7_dir;
+        started from sna's consensus it stays at sna's answer with
+        -90.07 and -164.68 (the fixed point nearest it: on complete6 every
+        hit and false alarm rate 0.8 and a tie probability of 0.99, an
+        uninformative fit). sna stops its fit at 30 iterations (maxiter)
+        and keeps the majority structure there; the definition's answer
+        is the higher maximum it reaches (6 and 8 dyads differ). On the
+        other 25 networks the two agree.
     sna:
       call: "sna::consensus(dat, mode = 'digraph', diag = FALSE, method = 'romney.batchelder', maxiter = 30)"
       undefined_when: [one_node]

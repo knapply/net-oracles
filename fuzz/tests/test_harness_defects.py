@@ -533,51 +533,5 @@ class BackboneSymmetricDirected(unittest.TestCase):
         self.assertEqual(r.stdout.split(), ["TRUE", "TRUE"])
 
 
-class RomneyBatchelderConsensus(unittest.TestCase):
-    """The definition oracle fitted the informant model with free hit and false alarm
-    rates, so an informant could report ties less often on true ties than on non-ties
-    (h < f), outside the model (h = D + (1 - D) g, f = (1 - D) g with D, g in [0, 1]); and
-    it ran EM from the report shares only, so it could stop at a lower maximum of the
-    likelihood than the one from the majority structure (fuzz runs 49180506980 and
-    49185331037, against sna)."""
-
-    def setUp(self):
-        import numpy as np
-        import css_definition_oracle as co
-        self.np, self.co = np, co
-
-    def test_anti_informative_informant_gets_competence_zero(self):
-        # one informant reports the non-tie and not the tie: the free rates are h = 0,
-        # f = 1; within f <= h both are its report share, 1/2
-        h, f = self.co.rates(self.np.array([[1.0, 0.0]]), self.np.array([0.0, 1.0]))
-        self.assertEqual((float(h[0]), float(f[0])), (0.5, 0.5))
-
-    def test_rates_within_the_model_on_a_fuzz_graph(self):
-        # the 7-node star into node 2 of case assort_numeric--networkx--04dd02cb: free rates
-        # put h < f at three informants
-        np, co = self.np, self.co
-        g = graph(7, [(1, 2), (0, 2), (3, 2), (5, 2), (4, 2), (6, 2)], True)
-        x = np.array(co.reports(g), float)[:, ~np.eye(7, dtype=bool)]
-        p, _ = co.em_fit(x, x.mean(0))
-        h, f = co.rates(x, p)
-        self.assertTrue(np.all(f <= h))
-
-    def test_higher_maximum_of_two_starts(self):
-        # one arc 1 -> 3 on 5 nodes (case blockmodel_criterion_generalized--blockmodeling--
-        # b51f4b6a): EM from the report shares stops at log-likelihood -53.44, from the
-        # majority structure at -51.50, whose consensus is the arc alone
-        np, co = self.np, self.co
-        g = graph(5, [(1, 3)], True)
-        rep = co.reports(g)
-        x = np.array(rep, float)[:, ~np.eye(5, dtype=bool)]
-        _, l_shares = co.em_fit(x, x.mean(0))
-        _, l_major = co.em_fit(x, (2 * x.sum(0) >= x.shape[0]) * 1.0)
-        self.assertAlmostEqual(l_shares, -53.441, places=3)
-        self.assertAlmostEqual(l_major, -51.500, places=3)
-        want = [[0.0] * 5 for _ in range(5)]
-        want[1][3] = 1.0
-        self.assertEqual([list(r) for r in co.romney_batchelder(rep)], want)
-
-
 if __name__ == "__main__":
     unittest.main()

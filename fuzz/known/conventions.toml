@@ -717,10 +717,3 @@ class = "convention"
 group = "C21"
 when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "css_consensus_romney_batchelder"
-tool = "sna"
-class = "convention"
-group = "C27"
-what = "The informant model's likelihood has several maxima on these reports: the definition oracle keeps the higher of its two EM fits (from the report shares and from the majority structure), sna's IPF fit stays at the majority structure, and on two- and three-node networks the maxima are equally likely"

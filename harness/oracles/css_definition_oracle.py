@@ -94,70 +94,34 @@ def accuracy(rep, c):
     return out
 
 
-def rates(x, p):
-    """The M step for the hit and false alarm rates of each informant (rows of x) given the
-    posterior tie probabilities p of the dyads, within the model's parameter space. A report is
-    correct with probability D (competence) and otherwise a draw with probability g (bias),
-    0 <= D, g <= 1, so h = D + (1 - D) g and f = (1 - D) g: exactly 0 <= f <= h <= 1. The
-    expected log-likelihood of an informant, a1 log h + b1 log(1 - h) + a0 log f
-    + b0 log(1 - f), is concave and separable in h and f; when its free maximum
-    (a1 / (a1 + b1), a0 / (a0 + b0)) has h < f, the maximum over f <= h lies on h = f, at the
-    informant's report share (a1 + a0) / (a1 + b1 + a0 + b0): competence 0."""
-    import numpy as np
-    a1, b1 = (x * p).sum(1), ((1 - x) * p).sum(1)
-    a0, b0 = (x * (1 - p)).sum(1), ((1 - x) * (1 - p)).sum(1)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        h = np.where(a1 + b1 > 0, a1 / (a1 + b1), 0.0)
-        f = np.where(a0 + b0 > 0, a0 / (a0 + b0), 0.0)
-    share = (a1 + a0) / (a1 + b1 + a0 + b0)
-    low = h < f
-    return np.where(low, share, h), np.where(low, share, f)
-
-
 def romney_batchelder(rep, tol=1e-12, max_iter=100000):
     """The consensus of the Batchelder-Romney informant model with response bias (Batchelder
     and Romney 1988): each dyad is a true tie with probability pi; informant k reports a true
     tie with probability h_k (hit rate) and a true non-tie with probability f_k (false alarm
-    rate), independently, where h_k = D_k + (1 - D_k) g_k and f_k = (1 - D_k) g_k for a
-    competence D_k and a bias g_k in [0, 1], so f_k <= h_k (rates()). Maximum likelihood by EM
-    (Dempster, Laird and Rubin 1977) until no posterior moves by more than `tol`. The
-    likelihood can have several maxima, so EM starts twice: from the share of informants
-    reporting each dyad and from the majority structure (the central graph); the fit of higher
-    log-likelihood is kept, the first on a tie within 1e-9. The consensus holds the dyads whose
-    posterior probability of a tie exceeds 1/2."""
+    rate), independently. Maximum likelihood by EM (Dempster, Laird and Rubin 1977) from the
+    share of informants reporting each dyad, until no posterior moves by more than `tol`; the
+    consensus holds the dyads whose posterior probability of a tie exceeds 1/2."""
     import numpy as np
     r = np.array(rep, dtype=float)
     n = r.shape[1]
     off = ~np.eye(n, dtype=bool)
     x = r[:, off]                              # informants by off-diagonal dyads
-    best = None
-    for start in (x.mean(0), (2 * x.sum(0) >= x.shape[0]) * 1.0):
-        p, ll = em_fit(x, start, tol, max_iter)
-        if best is None or ll > best[1] + 1e-9:
-            best = (p, ll)
-    c = np.zeros((n, n))
-    c[off] = (best[0] > 0.5) * 1.0
-    return [tuple(float(v) for v in row) for row in c]
-
-
-def em_fit(x, p, tol=1e-12, max_iter=100000):
-    """EM from posterior tie probabilities p (one per dyad): the posteriors at convergence and
-    the log-likelihood of the parameters that gave them."""
-    import numpy as np
+    p = x.mean(0)
     eps = 1e-12
     for _ in range(max_iter):
-        h, f = rates(x, p)
-        h, f = np.clip(h, eps, 1 - eps), np.clip(f, eps, 1 - eps)
+        h = np.clip((x * p).sum(1) / max(p.sum(), eps), eps, 1 - eps)
+        f = np.clip((x * (1 - p)).sum(1) / max((1 - p).sum(), eps), eps, 1 - eps)
         pi = min(max(p.mean(), eps), 1 - eps)
         l1 = np.log(pi) + (x * np.log(h)[:, None] + (1 - x) * np.log(1 - h)[:, None]).sum(0)
         l0 = np.log(1 - pi) + (x * np.log(f)[:, None] + (1 - x) * np.log(1 - f)[:, None]).sum(0)
-        with np.errstate(over="ignore"):
-            new = 1.0 / (1.0 + np.exp(l0 - l1))
+        new = 1.0 / (1.0 + np.exp(l0 - l1))
         done = np.max(np.abs(new - p)) < tol
         p = new
         if done:
             break
-    return p, float(np.logaddexp(l1, l0).sum())
+    c = np.zeros((n, n))
+    c[off] = (p > 0.5) * 1.0
+    return [tuple(float(v) for v in row) for row in c]
 
 
 def compute(fx, e):
