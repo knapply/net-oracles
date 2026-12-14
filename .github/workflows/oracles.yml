@@ -104,6 +104,10 @@ jobs:
           python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         run: python scripts/golden_audit.py orphans
+      # verify only: an update run is how migrated reference outputs come to exist
+      - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
+        if: ${{ env.MODE == 'verify' }}
+        run: python scripts/golden_audit.py nonnumbers
       # verify only: an update run is how a new measure's reference outputs come to exist
       - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
         if: ${{ env.MODE == 'verify' }}

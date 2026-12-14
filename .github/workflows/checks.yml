@@ -22,6 +22,7 @@ on:
       - "harness/golden_missing.tsv"
       - "harness/one_sided_open.tsv"
       - "harness/constant_references.tsv"
+      - "harness/inband_markers.tsv"
       - "harness/golden/**"
       - "fuzz/known/**"
       - "runner/**"
@@ -53,6 +54,8 @@ jobs:
         run: python scripts/known_bugs.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
         run: python scripts/golden_audit.py constant
+      - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
+        run: python scripts/golden_audit.py nonnumbers
       - name: Catalogue tests (readers, schema, tags, graph, boundary)
         working-directory: harness
         run: python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40

@@ -195,5 +195,84 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.check(ga.ROOT, entries, fixtures, ga.load_allow(ga.ROOT / ga.ALLOW)), [])
 
 
+NN_ENTRIES = {
+    "assort": {"oracles": {"networkx": {}, "definition": {}}, "non_numbers": ["nan"]},
+    "walks": {"oracles": {"networkx": {}}, "non_numbers": ["NA"]},
+    "plain": {"oracles": {"networkx": {}}},
+}
+
+
+class NonNumbers(unittest.TestCase):
+    """golden_audit.py nonnumbers: non-numbers are written out of band (reference format 2) and only
+    where the entry declares them; an in-band marker of format 1 fails unless listed as not migrated."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        g = self.root / "harness" / "golden"
+        g.mkdir(parents=True)
+        (g / "FORMAT").write_text("2\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def put(self, oracle, name, body):
+        p = self.root / "harness" / "golden" / oracle / "karate" / f"{name}.csv"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("value\n" + body)
+        return p.relative_to(self.root).as_posix()
+
+    def problems(self, inband=None):
+        return ga.nonnumber_problems(self.root, NN_ENTRIES, inband or {})
+
+    def test_clean_tree_passes(self):
+        self.put("networkx", "assort", "-1\nnan\n0.5\n")      # a genuine -1 is a number, not a marker
+        self.put("networkx", "walks", "NA\n")
+        self.put("networkx", "plain", "-1\n3\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_script_writing_an_old_marker_fails(self):
+        """The plant: a script that still writes NaN as -999 (or infinity as -1000, -1001, -1e9)."""
+        for m in ("-999", "-1000", "-1001", "-1000000000", "-2000000000"):
+            p = self.put("networkx", "plain", f"1\n{m}\n")
+            bad = self.problems()
+            self.assertEqual(len(bad), 1, m)
+            self.assertIn(p, bad[0])
+            self.assertIn("in-band marker", bad[0])
+
+    def test_a_listed_marker_passes_and_a_stale_line_fails(self):
+        self.put("networkx", "plain", "-999\n")
+        listed = {("networkx", "plain", -999.0): ("NaN", "not migrated")}
+        self.assertEqual(self.problems(listed), [])
+        self.put("networkx", "plain", "nan\n")
+        bad = self.problems(listed)
+        self.assertTrue(any("remove the line" in b for b in bad), bad)
+
+    def test_an_undeclared_non_number_fails(self):
+        """NaN is an answer only where the entry says so: nan in an entry declaring none, NA where only
+        nan is declared."""
+        self.put("networkx", "plain", "nan\n")
+        self.put("definition", "assort", "NA\n")
+        bad = self.problems()
+        self.assertEqual(len(bad), 2, bad)
+        self.assertTrue(any("plain" in b and "nan" in b for b in bad))
+        self.assertTrue(any("assort" in b and "NA" in b for b in bad))
+
+    def test_a_spelling_format_2_does_not_take_fails(self):
+        for tok in ("NaN", "Inf", "-nan"):
+            self.put("networkx", "assort", f"{tok}\n")
+            bad = self.problems()
+            self.assertEqual(len(bad), 1, tok)
+            self.assertIn(tok, bad[0])
+
+    def test_the_format_must_be_2(self):
+        (self.root / "harness" / "golden" / "FORMAT").unlink()
+        self.assertEqual(len(self.problems()), 1)
+
+    def test_the_committed_tree_passes(self):
+        entries, fixtures = ga._live()[1:]
+        self.assertEqual(ga.nonnumber_problems(ga.ROOT, entries, ga.load_inband(ga.ROOT / ga.INBAND)), [])
+
+
 if __name__ == "__main__":
     unittest.main()
