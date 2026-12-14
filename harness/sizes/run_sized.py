@@ -19,7 +19,8 @@ limit (no result within the time, or out of memory), the tool's rejection
 (the tool or the script declined, rejected or failed on the entry), or a
 script error: the script failed before it computed any entry (it could not
 load, a file it sources is missing, ...), recorded once for the whole chunk.
-The run ends 1 on a script error, on a script whose tool or environment is
+A failure that escaped the script after an entry started (`tool error`) is
+recorded too, and ends the run 1 like on the small corpus. The run ends 1 on a script error, on a script whose tool or environment is
 not installed, and when limits.yaml admits no pair at all, so that a group
 that checked nothing cannot pass. Results are packed per (oracle,
 fixture) in golden-sized/ (see sized.py for the format). The
@@ -224,6 +225,7 @@ class Task:
         self.skipped: dict[str, dict[str, str]] = {o: {} for o in wanted}
         self.unavailable = ""
         self.script_errors: list[str] = []  # reasons of the script errors (sized.skip_state)
+        self.tool_failures: list[str] = []  # entries whose failure escaped the script (`tool error`)
         self.n_runs = 0
         self.source_sha = None              # real networks: sha256 of the pinned source file
 
@@ -401,6 +403,8 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
                     learned[(o, v)] = min(learned.get((o, v), here), here)
             else:
                 task.skipped[o][v] = why
+                if why.startswith("tool error"):
+                    task.tool_failures.append(f"{o} {v}: {why}")
         return
     flat = [(o, v) for o, vs in todo.items() for v in vs if not have_golden(task, o, v)
             and v not in task.skipped[o]]
@@ -659,15 +663,26 @@ def main(argv: list[str]) -> int:
 
 def verdict(tasks: list[Task], unavailable: list[str]) -> int:
     """1 when a script did not run: it failed before computing any entry (a script
-    error, sized.skip_state) or its tool or environment is not installed. A size limit
-    (time, memory) or the tool's rejection of an input is recorded and does not fail."""
+    error, sized.skip_state) or its tool or environment is not installed; and 1 when a
+    failure escaped the script after an entry started (`tool error`): on the small corpus
+    such a failure fails the script and its group, and here it does too, so that every one is
+    explained (the input declared undefined for the tool in the manifest, or the tool's
+    refusal caught by the script and printed as a rejection) instead of passing as the
+    tool's (review B7: 17 NetworkX entries on real_mid_copenhagen raised on negative
+    lengths because the plan admitted an input the manifest declared undefined by fixture
+    name only). The skip is recorded either way. A size limit (time, memory) or a
+    rejection the script reports is recorded and does not fail."""
     errors = [(t.id, why) for t in tasks for why in t.script_errors]
     for tid, why in errors:
         log(f"FAILED script error {tid}: {why}")
+    uncaught = [(t.id, why) for t in tasks for why in t.tool_failures]
+    for tid, why in uncaught:
+        log(f"FAILED uncaught tool failure {tid}: {why}")
     for line in unavailable:
         log(f"FAILED not installed {line}")
-    if errors or unavailable:
-        log(f"FAILED: {len(errors)} script error(s), {len(unavailable)} script(s) not installed")
+    if errors or unavailable or uncaught:
+        log(f"FAILED: {len(errors)} script error(s), {len(uncaught)} uncaught tool failure(s), "
+            f"{len(unavailable)} script(s) not installed")
         return 1
     return 0
 

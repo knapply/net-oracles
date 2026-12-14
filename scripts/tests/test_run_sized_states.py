@@ -78,13 +78,25 @@ class Planted(unittest.TestCase):
         self.assertEqual(set(self.states(task).values()), {"script"})
         self.assertEqual(run_sized.verdict([task], []), 1)
 
-    def test_a_tool_failure_on_one_entry_is_the_tools_and_does_not_fail(self):
+    def test_an_uncaught_tool_failure_on_one_entry_is_recorded_and_fails(self):
+        """Review B7: a failure that escapes the script after an entry started fails the run (as
+        it fails a group on the small corpus); the other entries keep their values."""
         task = self.run_script(LOOP)
         self.assertEqual(self.states(task), {"c": "tool"})
         self.assertIn("planted failure of the tool on entry c", task.skipped["networkx"]["c"])
         for v in ("a", "b", "d"):
             self.assertTrue(run_sized.have_golden(task, "networkx", v), v)
         self.assertEqual(task.script_errors, [])
+        self.assertEqual(len(task.tool_failures), 1)
+        self.assertEqual(run_sized.verdict([task], []), 1)
+
+    def test_a_rejection_the_script_reports_is_the_tools_and_does_not_fail(self):
+        caught = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
+                              'print("  c on fx_planted: planted refusal of the tool"); continue')
+        task = self.run_script(caught)
+        self.assertEqual(self.states(task), {"c": "tool"})
+        self.assertTrue(task.skipped["networkx"]["c"].startswith("rejected by the tool: planted refusal"))
+        self.assertEqual(task.tool_failures, [])
         self.assertEqual(run_sized.verdict([task], []), 0)
 
     def test_running_out_of_memory_is_a_size_limit(self):
