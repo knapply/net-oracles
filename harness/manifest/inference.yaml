@@ -97,18 +97,10 @@ lr_qap_p:
   oracles:
     sna:
       call: "sna::netlogit(..., nullhyp = 'qapspp', reps = 1000): pleeq, pgreq, pgreqabs"
-      undefined_on: [complete5_dir, complete6, empty, pair, single_node, cycle7_dir, two_triangles_isolate]
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of
-        freedom. On cycle7_dir and two_triangles_isolate some of the 1000
-        drawn relabelings give a statistic equal to the observed one in exact
-        arithmetic but computed from the dyads in another order, so it lands
-        a few units in the last place above or below it (2 draws of the first
-        coefficient on each, 1 of the third on cycle7_dir: within 1e-8 and not
-        bit-equal), and sna counts them in a tail by an exact comparison: the
-        rounding of the platform's linear algebra decides the count, so the
-        p-value is not unique (0.002 apart between Linux machines and macOS).
-        The definition oracle counts a tie within 1e-10 in both tails.
+        freedom.
     definition:
       call: "Monte Carlo double semi-partialling: 1000 relabelings from numpy.random.default_rng(1).permutation, z of the permuted residual column, pleeq, pgreq, pgreqabs over the draws (inference_definition_oracle.py)"
       undefined_on: [complete5_dir, complete6, empty, pair, single_node]
@@ -126,21 +118,10 @@ lr_qap_y_p:
   oracles:
     sna:
       call: "sna::netlogit(..., nullhyp = 'qapy', reps = 1000): pleeq, pgreq, pgreqabs"
-      undefined_on: [complete5_dir, complete6, empty, pair, single_node, cycle7_dir, davis_twomode, kite,
-                     multi_loops_dir, path10, southern_women, two_triangles_isolate, twomode_random]
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of
-        freedom. On the other eight fixtures named some of the 1000 drawn
-        relabelings of y give a z-value equal to the observed one in exact
-        arithmetic but computed from the dyads in another order, so it lands
-        a few units in the last place above or below it (draws within 1e-8
-        and not bit-equal: 43 to 48 per coefficient on cycle7_dir, 22 to 34
-        on two_triangles_isolate, 1 to 3 on the others), and sna counts them in a tail by an exact
-        comparison: the rounding of the platform's linear algebra decides the
-        count, so the p-value is not unique (up to 0.031 apart between Linux
-        machines, macOS and Windows). Where a relabeling leaves y unchanged
-        (star8: 120 draws) the tie is bit-equal and counted on every platform.
-        The definition oracle counts a tie within 1e-10 in both tails.
+        freedom.
     definition:
       call: "Monte Carlo Y-permutation: 1000 relabelings of y from numpy.random.default_rng(1).permutation, z of every column, pleeq, pgreq, pgreqabs over the draws (inference_definition_oracle.py)"
       undefined_on: [complete5_dir, complete6, empty, pair, single_node]
@@ -348,6 +329,8 @@ network_lag_model:
         fits exactly or is not identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W, control = list(maxit = 30))"
+      rerun: {abs: 1.0e-7, rel: 1.0e-7}
+      rerun_reason: as network_error_model
       differs_on: [gnp_dir_dense]
       reason: >-
         The likelihood still rises at rho = -1, the end of the parameter
@@ -373,6 +356,16 @@ network_error_model:
         fits exactly or is not identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W2 = W, control = list(maxit = 30))"
+      rerun: {abs: 1.0e-7, rel: 1.0e-7}
+      rerun_reason: >-
+        lnam locates rho by optimizing the likelihood, which is flat at its
+        maximum, so rho is found only to about the square root of the
+        rounding of the likelihood, and the rounding follows the runner's CPU:
+        verify run 49143269771 moved rho on gnp_und_sparse (error model) by
+        1.9e-8 (3.3e-7 relative) and beta by 1.2e-9 relative; seven earlier
+        runs moved these files by at most 1.3e-10 relative. sna is a black
+        box here (its optimizer cannot be changed), and polishing its rho
+        would replace sna's answer with the definition oracle's.
       differs_on: [gnp_dir_dense, two_triangles_isolate]
       reason: >-
         The likelihood still rises at an end of the parameter space
@@ -395,3 +388,5 @@ network_lag_model_weighted:
       call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r) as for network_lag_model, W of summed weights (inference_definition_oracle.py)"
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W) with W the row-normalized summed weights"
+      rerun: {abs: 1.0e-7, rel: 1.0e-7}
+      rerun_reason: as network_error_model

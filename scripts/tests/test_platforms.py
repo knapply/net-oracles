@@ -94,5 +94,21 @@ class CommittedData(unittest.TestCase):
         self.assertEqual(stale, [])
 
 
+class RerunBand(unittest.TestCase):
+    """The comparison is oracle_jobs.classify's, so a side's declared `rerun` band holds on every
+    platform: sna's lnam (rerun abs 1e-7, rel 1e-7) passes the 8.9e-8 Windows and 1.9e-8 Linux
+    moves, and a move past the band still differs."""
+
+    def test_lnam_band(self):
+        path = "harness/golden/sna/karate/network_error_model.csv"
+        tol, mode, _, _ = platforms.oj.entry_rules(path)
+        self.assertEqual(tol, (1e-7, 1e-7))
+        self.assertTrue(platforms.oj._same([["0.1086"]], [[repr(0.1086 + 8.9e-8)]], tol))
+        self.assertFalse(platforms.oj._same([["0.1086"]], [[repr(0.1086 + 1e-6)]], tol))
+        # a side without a band keeps 1e-9
+        tol2, _, _, _ = platforms.oj.entry_rules("harness/golden/sna/karate/lr_qap_y_p.csv")
+        self.assertEqual(tol2, (1e-9, 1e-9))
+
+
 if __name__ == "__main__":
     unittest.main()

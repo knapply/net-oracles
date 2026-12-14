@@ -1,64 +1,75 @@
 # Measures whose every reference output is the same bytes on every fixture and from every oracle
-# (scripts/golden_audit.py constant): a property the candidate evaluates itself and reports as 1, or a
-# count that never varies. Their rows match a candidate that returns the constant without computing
-# anything, and still count as value-checked. The list may only shrink: give the measure a fixture
-# where it differs, or have the runner evaluate the property, and remove the line.
-measure	value	why
-ap_clique_removal_valid	1;1	not reviewed: the same on all 28 reference outputs
-ap_nx_ramsey_valid	1;1;1;1;1;1	not reviewed: the same on all 56 reference outputs
-ap_nx_random_valid	1;1;1;1;1	not reviewed: the same on all 38 reference outputs
-ap_tw_min_degree_valid	1;1;1	not reviewed: the same on all 56 reference outputs
-bcapprox_threads	1;1	not reviewed: the same on all 28 reference outputs
-bmatching_valid	1;1;1	not reviewed: the same on all 28 reference outputs
-canonical_relabelings	8	not reviewed: the same on all 112 reference outputs
-canonical_relabelings_colored	8	not reviewed: the same on all 112 reference outputs
-canonical_relabelings_multi	8	not reviewed: the same on all 103 reference outputs
-cat_binomial_tree	1 0;2 1;0 1;4 3;0 1;0 2;2 3;8 7;0 1;0 2;	not reviewed: the same on all 3 reference outputs
-color_independent_set_valid	1;1	not reviewed: the same on all 38 reference outputs
-color_smallest_last_valid	1;1	not reviewed: the same on all 38 reference outputs
-could_be_iso_d_rev	1	not reviewed: the same on all 56 reference outputs
-could_be_iso_dt_rev	1	not reviewed: the same on all 38 reference outputs
-could_be_iso_dtc_rev	1	not reviewed: the same on all 38 reference outputs
-cr_cycle_valid	1	not reviewed: the same on all 9 reference outputs
-cr_cycle_valid_karp	1	not reviewed: the same on all 9 reference outputs
-epi_valid	1;1;1;1	not reviewed: the same on all 28 reference outputs
-gt_fas_eades_bound	1	not reviewed: the same on all 18 reference outputs
-gt_fas_eades_valid	1	not reviewed: the same on all 56 reference outputs
-gt_fas_valid	1	not reviewed: the same on all 48 reference outputs
-gt_fvs_valid	1	not reviewed: the same on all 30 reference outputs
-io_edgelist_int	0 4 3;0 1 0 0;1 2 0 0;2 3 0 0;0 3 3;0 1 	not reviewed: the same on all 3 reference outputs
-io_leda_igraph	1 3 3;0 1 1 2.5;1 2 1 -1;2 0 1 0.125;0 4	not reviewed: the same on all 3 reference outputs
-io_mtx_coordinate	1 3 2;0 1 1 2.5;2 2 1 1;0 3 2;0 1 0 0;1 	not reviewed: the same on all 3 reference outputs
-label_prop_fixed_point	1	not reviewed: the same on all 38 reference outputs
-label_prop_fixed_point_fast	1	not reviewed: the same on all 38 reference outputs
-label_prop_fixed_point_retention	1	not reviewed: the same on all 38 reference outputs
-label_prop_fixed_point_semisync	1	not reviewed: the same on all 38 reference outputs
-label_prop_fixed_point_weighted	1	not reviewed: the same on all 10 reference outputs
-latent_fit_d1_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-latent_fit_d2_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-latent_fit_d3_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-latent_sample_check	1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-layout_fr_barnes_hut_properties	1 1 1 1	not reviewed: the same on all 28 reference outputs
-layout_fr_properties	1 1 1 1	not reviewed: the same on all 28 reference outputs
-layout_fr_properties_weighted	1 1 1 1	not reviewed: the same on all 7 reference outputs
-layout_random_distribution	1 1 1 1 1	not reviewed: the same on all 4 reference outputs
-layout_random_properties	1 1 1 1	not reviewed: the same on all 112 reference outputs
-layout_stress_properties	1 1 1 1	not reviewed: the same on all 28 reference outputs
-layout_stress_properties_weighted	1 1 1 1	not reviewed: the same on all 7 reference outputs
-mis_check	1 1 1	not reviewed: the same on all 38 reference outputs
-nxp_eigenvector_weighted_capped	-999	not reviewed: the same on all 14 reference outputs
-nxs_euler_valid	1;1;1	not reviewed: the same on all 54 reference outputs
-paths_negative_cycle_potential	0	not reviewed: the same on all 18 reference outputs
-rst_valid_weighted	1;1	not reviewed: the same on all 10 reference outputs
-rw_valid	1;1;1;1	not reviewed: the same on all 47 reference outputs
-rw_valid_weighted	1;1;1;1	not reviewed: the same on all 13 reference outputs
-rws_nodes_weighted	1;5	not reviewed: the same on all 13 reference outputs
-sbm_fit_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-sbm_fit_dc_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-sbm_fit_merge_split_check	1;1;1;1;1;1	not reviewed: the same on all 28 reference outputs
-sbm_sample_check	1;1;1	not reviewed: the same on all 28 reference outputs
-sbm_sample_dc_check	1;1;1	not reviewed: the same on all 28 reference outputs
-st_coloring_valid	1;1;1;1;1	not reviewed: the same on all 56 reference outputs
-st_junction_valid	1;1;1	not reviewed: the same on all 38 reference outputs
-tree_min_branching	0	not reviewed: the same on all 18 reference outputs
-wl_hash_iter1	3732272621 4206735431 2120557842 3827855	not reviewed: the same on all 56 reference outputs
+# (scripts/golden_audit.py constant; runner/references.py constant_references): a property the candidate
+# evaluates itself and reports as 1, or a count that never varies. A candidate that returns the
+# constant without computing anything matches each of their rows, so the verify lane classes those
+# rows match_constant, not value-checked, and the corroboration lane counts them apart. The outcome
+# of each (B27, harness/review_status.md):
+#   b     the candidate answers with its object and the runner computes the checks from it
+#         (manifest `object`, runner/objects.py): its rows are object_checked, not match_constant
+#   c     neither a fixture where the value differs nor a returned object the runner can check: why
+#   open  (b) applies but is not built yet: what it needs; classed match_constant meanwhile
+#   input_independent  the measure takes no graph input (fixed cases on one fixture): its one
+#         reference is a known answer every oracle computes, so its rows stay value-checked; allowed
+#         only on a non-predicate whose oracles all run on one fixture (golden_audit.py constant)
+# Measures given a fixture or parameter where the reference differs (a) leave the list:
+# nxp_eigenvector_weighted_capped (its cap). The c and open lines may only shrink; a new constant
+# measure, a line that no longer applies, a b without its `object` and an object entry not marked b
+# fail `constant`.
+measure	value	outcome	why
+ap_clique_removal_valid	1;1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py clique_removal_valid); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+ap_nx_ramsey_valid	1;1;1;1;1;1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py nx_ramsey_valid); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+ap_nx_random_valid	1;1;1;1;1	open	(b) applies in part: the maximal independent set and the cuts are objects the runner could check, but the estimate in [0, 1] and the diameter bound are NetworkX's randomized values, so the object would be the whole ap_nx_random answer with each check redone; not built in this change.
+ap_tw_min_degree_valid	1;1;1	open	(b) applies: the decomposition (width, bags, tree edges) is an object the runner can check (every node and edge in a bag, the bags of each node a subtree, width = largest bag - 1), proven on NetworkX's treewidth_min_degree; not built in this change.
+bcapprox_threads	1;1	c	The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4 threads for one seed and differs for another seed. The property is of the candidate's own seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say nothing about it. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+bmatching_valid	1;1;1	open	(b) applies: the three b-matchings (edge positions) are objects the runner can check (distinct, no loop, positive weight, no node above 1 + v % 3), but validity alone passes the empty set; tying each to its optimum (bmatching_cardinality, bmatching_weight) needs the check to read another entry's reference. Not built in this change.
+canonical_relabelings	8	c	8 by theorem on every graph: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs, which compare canonical forms of distinct graphs.
+canonical_relabelings_colored	8	c	8 by theorem on every graph with node colours: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs_colored, which compare canonical forms of distinct graphs.
+canonical_relabelings_multi	8	c	8 by theorem on every graph counting parallel edges: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs_multi, which compare canonical forms of distinct graphs.
+cat_binomial_tree	1 0;2 1;0 1;4 3;0 1;0 2;2 3;8 7;0 1;0 2;	input_independent	a generator's output for one fixed order, run on one fixture (pair) only: the input is the order, not the fixture, so the value is a known answer three oracles compute (definition, NetworkX, rustworkx), not a property. A candidate that returns it is right, so its rows stay value-checked.
+color_independent_set_valid	1;1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py greedy_color_valid); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+color_smallest_last_valid	1;1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py greedy_color_valid); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+could_be_iso_d_rev	1	c	true by theorem on every graph: reversing every arc keeps each node's total degree, so G and its reverse always pass the degree test; NetworkX agrees. The discriminating rows are could_be_iso_d_perturbed (the same test against a perturbed graph), which varies.
+could_be_iso_dt_rev	1	c	true by theorem on every undirected graph (the only graphs it applies to): the reverse of an undirected graph is the graph itself. The discriminating rows are could_be_iso_dt_perturbed.
+could_be_iso_dtc_rev	1	c	true by theorem on every undirected graph (the only graphs it applies to): the reverse of an undirected graph is the graph itself. The discriminating rows are could_be_iso_dtc_perturbed.
+cr_cycle_valid	1	open	(b) applies: the cycle and its ratio are an object the runner can check (a simple closed walk whose cost over time is the ratio, or empty when acyclic), given the entry's time pattern; not built in this change.
+cr_cycle_valid_karp	1	open	(b) applies: as cr_cycle_valid for Karp's cycle (unit times, maximum); not built in this change.
+epi_valid	1;1;1;1	c	Four checks of the candidate's own simulated SIRS trajectories (counts add up to n, steps + 1 rows per discrete run, increasing event times, 1 and 4 threads agree), each 1 by construction. Another simulator's trajectories are other random draws, so it cannot check these. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+gt_fas_eades_bound	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py fas_eades_bound); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+gt_fas_eades_valid	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py feedback_arc_set); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+gt_fas_valid	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py feedback_arc_set); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+gt_fvs_valid	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py feedback_vertex_set); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+io_edgelist_int	0 4 3;0 1 0 0;1 2 0 0;2 3 0 0;0 3 3;0 1 	input_independent	fixed hand-made texts (an edge list) parsed, run on one fixture (pair) only: the input is the texts, not the fixture, so the value is a known answer three oracles compute, not a property. A candidate that returns it is right, so its rows stay value-checked; the fixture-driven sibling io_edgelist varies.
+io_leda_igraph	1 3 3;0 1 1 2.5;1 2 1 -1;2 0 1 0.125;0 4	input_independent	fixed hand-made texts (a LEDA file) parsed, run on one fixture (pair) only: the input is the texts, not the fixture, so the value is a known answer three oracles compute, not a property. A candidate that returns it is right, so its rows stay value-checked; the fixture-driven sibling io_leda varies.
+io_mtx_coordinate	1 3 2;0 1 1 2.5;2 2 1 1;0 3 2;0 1 0 0;1 	input_independent	fixed hand-made texts (a Matrix Market file) parsed, run on one fixture (pair) only: the input is the texts, not the fixture, so the value is a known answer three oracles compute, not a property. A candidate that returns it is right, so its rows stay value-checked; the fixture-driven sibling io_mtx varies.
+label_prop_fixed_point	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py label_prop_fixed_point); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+label_prop_fixed_point_fast	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py label_prop_fixed_point); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+label_prop_fixed_point_retention	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py label_prop_fixed_point); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+label_prop_fixed_point_semisync	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py label_prop_fixed_point); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+label_prop_fixed_point_weighted	1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py label_prop_fixed_point); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+latent_fit_d1_check	1;1;1;1;1;1	c	Checks of the candidate's own one-dimensional latent space fit, each 1 by construction: its reported log-likelihood equals the definition's at its returned positions, positions centred, a repeated fit identical, a small gradient where it reports convergence, no gain from L-BFGS-B started at it. The fit is a local optimum of a non-convex likelihood, so no other tool's fit is the same object; the value of the likelihood is corroborated in latent_loglik_d1 (latentnet). A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+latent_fit_d2_check	1;1;1;1;1;1	c	As latent_fit_d1_check in two dimensions, with the check that the fit is not below the one-dimensional fit: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d2 (latentnet). A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+latent_fit_d3_check	1;1;1;1;1;1	c	As latent_fit_d2_check in three dimensions: checks of the candidate's own local optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d3 (latentnet). A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+latent_sample_check	1;1;1;1;1	c	Checks of the candidate's own latent space MCMC chain, each 1 by construction: the trace's last log-likelihood equals the definition's at the returned state, the last alpha is the returned alpha, the same seed gives the same chain, an acceptance rate in (0, 1), everything finite. Another sampler's chain is other draws; the posterior itself is checked in latent_posterior_d1 and latent_posterior_d2. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+layout_fr_barnes_hut_properties	1 1 1 1	c	Four properties of the candidate's own Barnes-Hut Fruchterman-Reingold layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these properties of its own output, so there is no common value. Two of the four (the same coordinates on a repeated call and on 3 threads) are about repeated runs, which a single answer cannot show; the other two are checkable on the coordinates, but the entry answers the four together, so it stays here until it is split. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+layout_fr_properties	1 1 1 1	c	Four properties of the candidate's own Fruchterman-Reingold layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these properties of its own output, so there is no common value. Two of the four (the same coordinates on a repeated call and on 3 threads) are about repeated runs, which a single answer cannot show; the other two are checkable on the coordinates, but the entry answers the four together, so it stays here until it is split. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+layout_fr_properties_weighted	1 1 1 1	c	As layout_fr_properties on the weighted fixtures: four properties of the candidate's own weighted Fruchterman-Reingold layout, each 1 by construction; layouts are not unique and no reference tool promises these properties of its own output. Two of the four (the same coordinates on a repeated call and on 3 threads) are about repeated runs, which a single answer cannot show; the other two are checkable on the coordinates, but the entry answers the four together, so it stays here until it is split. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+layout_random_distribution	1 1 1 1 1	c	five statistical tests of 20000 uniform draws, run on one fixture (pair): the input is the sampler, not the fixture, and every correct sampler passes them; a single answer of passed tests cannot be checked without the draws, which the entry does not return.
+layout_random_properties	1 1 1 1	c	four properties of the candidate's own random layout (coordinates in the box, finite, reproducible for a seed, distinct across seeds), 1 on every fixture for every correct sampler; two of them are about repeated runs, which a single answer cannot show. Four lineages agree.
+layout_stress_properties	1 1 1 1	c	Four properties of the candidate's own stress-majorization layout (finite coordinates, the same coordinates on a repeated call and on 3 threads, components at least the gap apart), each 1 by construction. Stress minima are not unique (the stress itself is compared with NetworkX's Kamada-Kawai as a bound elsewhere), so these properties have no common value. Two of the four (the same coordinates on a repeated call and on 3 threads) are about repeated runs, which a single answer cannot show; the other two are checkable on the coordinates, but the entry answers the four together, so it stays here until it is split. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+layout_stress_properties_weighted	1 1 1 1	c	As layout_stress_properties on the weighted fixtures: four properties of the candidate's own weighted stress layout, each 1 by construction; stress minima are not unique and no reference tool promises these properties of its own output. Two of the four (the same coordinates on a repeated call and on 3 threads) are about repeated runs, which a single answer cannot show; the other two are checkable on the coordinates, but the entry answers the four together, so it stays here until it is split. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+mis_check	1 1 1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py mis_check); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+nxs_euler_valid	1;1;1	open	(b) applies: the circuit (edge keys in order) is an object the runner can check, but on the Eulerian multigraph the entry derives from the fixture (harness/derived/nx_shims.py), which the runner would have to rebuild; not built in this change.
+paths_negative_cycle_potential	0	c	0 by construction on every graph: the lengths are reweighted by a potential (Johnson's reweighting), which never leaves a negative cycle; the value states that. The discriminating rows are paths_negative_cycle_shift, which varies.
+rst_valid_weighted	1;1	c	[each of 50 draws a spanning tree, the same seeds redraw the same trees]: the second is about repeated runs, which a single answer cannot show, and the 2000 draws are not returned. The tree frequencies are value-checked in rst_edge_freq_weighted and rst_pair_freq_weighted.
+rw_valid	1;1;1;1	c	[every step follows an arc, every walk of length 7 or stuck, every walk starts at its start, equal seeds give equal walks on 1 and 4 threads]: the last is about repeated runs, which a single answer cannot show; the first three are checkable on returned walks, but the entry answers the four together and does not return the walks. rw_end varies.
+rw_valid_weighted	1;1;1;1	c	as rw_valid on the weighted fixtures (arcs of weight 0 never followed); rw_end_weighted varies.
+rws_nodes_weighted	1;5	c	[1, min(5, reach)]: the first value is a check of the candidate's own sample across threads, which a single answer cannot show, and every weighted fixture reaches at least five nodes from node 0 along arcs of positive weight, so the second is 5 everywhere; the unweighted twin rws_nodes varies (reach 1 to 5).
+sbm_fit_check	1;1;1;1;1;1	c	Checks of the candidate's own stochastic block model fit, each 1 by construction: its reported description length equals the definition's for its partition, the parts sum to the total, labels canonical, no worse than one block, reproducible for a seed and across threads. The fit is a heuristic's partition, not unique, so no other tool's fit is the same object; the description length is compared with graph-tool's as a bound in sbm_fit_vs_graphtool. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+sbm_fit_dc_check	1;1;1;1;1;1	c	As sbm_fit_check for the degree-corrected model: checks of the candidate's own heuristic partition, each 1 by construction; the description length is compared with graph-tool's as a bound in sbm_fit_dc_vs_graphtool. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+sbm_fit_merge_split_check	1;1;1;1;1;1	c	As sbm_fit_check with merge-split moves: checks of the candidate's own heuristic partition (description length, parts, labels, reproducibility), each 1 by construction; no other tool's fit is the same object. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+sbm_sample_check	1;1;1	c	Checks of the candidate's own block model MCMC chain, each 1 by construction: the last trace entry equals the definition's description length of the returned partition, labels canonical, the same seed gives the same chain. Another sampler's chain is other draws; the posterior itself is checked in sbm_posterior. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+sbm_sample_dc_check	1;1;1	c	As sbm_sample_check for the degree-corrected model: checks of the candidate's own chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object.
+st_coloring_valid	1;1;1;1;1	b	the candidate answers with its object and the runner computes the checks from it (manifest `object`, runner/objects.py st_coloring_valid); proven on other lineages' objects on every fixture and on planted faults (runner/tests/test_objects.py)
+st_junction_valid	1;1;1	open	(b) applies: the junction tree (cliques, separators, tree edges) is an object the runner can check (cliques cover the edges and are not nested, separators the intersections, running intersection), proven on nx.junction_tree; not built in this change.
+tree_min_branching	0	c	0 on every fixture: every weight of the corpus is positive, so the least-weight branching is the empty one (no arc chosen); a fixture with negative weights would make it vary, but adding a fixture to the corpus reaches every measure (left open). The weight of a branching is value-checked in tree_max_branching, tree_min_arborescence and tree_max_arborescence, which vary.
+wl_hash_iter1	3732272621 4206735431 2120557842 3827855	c	constant by definition: with one iteration and no labels the degree labels are the only iteration and the graph hash covers the histograms of the iterations after it, none, so it is the hash of the empty sequence on every graph; the definition and NetworkX agree. The discriminating rows are wl_hash, wl_hash_iter5_digest8 and the labelled variants.

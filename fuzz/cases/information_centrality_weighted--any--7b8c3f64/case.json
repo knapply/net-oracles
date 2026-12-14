@@ -1,8 +1,6 @@
 {
  "also": [
-  "flow_betweenness_capacity",
-  "rst_edge_freq_weighted",
-  "rst_pair_freq_weighted"
+  "flow_betweenness_capacity"
  ],
  "class": "convention",
  "entry": "information_centrality_weighted",

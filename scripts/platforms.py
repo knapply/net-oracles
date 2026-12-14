@@ -3,7 +3,8 @@
 (the `platforms` workflow) and every output compared with the committed reference outputs (written
 on Linux) by the oracle workflow's own rules (scripts/oracle_jobs.py: classify; a rerun is held to
 1e-9 and an integer to equality, twice the tolerance only for an oracle side the manifest marks
-`sampled`; compare modes, documented inputs). No tolerance is added for a platform: what another
+`sampled`, the declared band of a side with `rerun` (rerun_tolerance); compare modes, documented
+inputs). No tolerance is added for a platform: what another
 platform answers beyond that is recorded here as data, with its size and its reason.
 
     python3 scripts/platforms.py groups SET                    # the oracle groups of a set (JSON list)

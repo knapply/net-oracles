@@ -878,6 +878,12 @@ saom_sim_reciprocity:
   applies_to: directed
   tolerance: {rel: 0.02, abs: 0.5}
   oracles:
+    definition:
+      call: "means over 20000 simulated periods from the fixture's network (outdegree -1, reciprocity 1, rate 3 per actor; numpy PCG64 with seed 1; ergm_definition_oracle.py)"
+      note: >-
+        A Monte Carlo definition: no exact expectation is available with
+        reciprocity. Its standard errors are under 0.1 (tie count and
+        changed ties) on every fixture, well inside the tolerance.
     rsiena:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks (r_siena.R)"
       undefined_on: [empty, pair, single_node]
@@ -885,14 +891,14 @@ saom_sim_reciprocity:
       differs_on: [complete5_dir]
       reason: >-
         From a complete starting network RSiena returns a mean tie count of
-        about 5.0 (the stationary value of the model, 5.4), where the candidate
-        and the exact definition oracle relax from 20 ties to 9.3 within the
-        period. The same network with one tie removed gives 8.9 under RSiena
+        about 5.0, where the definition's simulation relaxes from 20 ties to
+        11.8 within the period (as for saom_sim_density, where the exact
+        expectation is 9.3 and RSiena gives about 5.0). The same network with one tie removed gives 8.9 under RSiena
         (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
         all-ones first wave differently; the cause is not identified.
       note: >-
         With reciprocity the actors' choices interact, so no exact expectation
-        is available: the entry has the reference tool only. The statistics are
+        is available: the definition oracle simulates the model. The statistics are
         the mean tie count, the mean number of reciprocated ties (twice the
         number of mutual pairs), and the mean number of changed ties.
 
@@ -1009,8 +1015,25 @@ ergm_terms_stats_undirected:
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
     Oracle-only: the candidate has none of these terms yet; the definition
-    oracle arrives with each candidate term.
+    oracle counts each term from its published definition.
   oracles:
+    definition:
+      call: each term counted from its published definition (ergm_definition_oracle.py)
+      undefined_on: [single_node]
+      undefined_reason: >-
+        On one node several terms have no statistic or an undefined one,
+        which ergm writes in its own ways: density 0 (no pair), NaN for
+        concurrentties(by), absdiffcat and attrcov, zeros for the two
+        missing nodes of sociality(nodes = 1:3), and no statistic for
+        cycle(3) and cycle(3:4).
+      differs_on: [gnp_und_dense, karate, les_miserables, multi_loops_und, weighted_und]
+      reason: &tripercent_single >-
+        Every term agrees except tripercent, which ergm computes in single
+        precision: its ratio T / (T + O) is rounded to a 32-bit float
+        before the factor 100 (karate: 100 x float32(3/38) =
+        7.8947365283966064 against 300/38 = 7.894736842105263), so ergm's
+        value is off by up to about 4e-8 relative wherever the ratio is
+        not exact in binary, beyond the 1e-12 compared.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (undirected)"
 
@@ -1018,17 +1041,145 @@ ergm_terms_change_sums_undirected:
   params:
     fn: oracle_only
     kind: change_sums
-    terms: *undirected_terms
+    terms:
+      - edges
+      - density
+      - meandeg
+      - isolates
+      - 'degree(1)'
+      - 'degree(0:3)'
+      - 'degree(1, by = "mod2")'
+      - degree1.5
+      - 'degrange(2)'
+      - 'degrange(2, 4)'
+      - concurrent
+      - 'concurrent(by = "mod2")'
+      - concurrentties
+      - 'concurrentties(by = "mod2")'
+      - 'kstar(2)'
+      - 'kstar(2:3)'
+      - 'kstar(2, attr = "mod2")'
+      - 'altkstar(0.5, fixed = TRUE)'
+      - 'altkstar(1, fixed = TRUE)'
+      - 'gwdegree(0.5, fixed = TRUE, cutoff = 100)'
+      - 'gwdegree(1, fixed = TRUE, cutoff = 100)'
+      - sociality
+      - 'sociality(nodes = 1:3)'
+      - twopath
+      - threetrail
+      - 'threetrail(keep = 2:3)'
+      - 'cycle(3)'
+      - 'cycle(3:4)'
+      - triangle
+      - 'triangle(attr = "mod3")'
+      - 'triangle(attr = "mod3", diff = TRUE)'
+      - 'tripercent("mod3")'
+      - 'tripercent("mod3", diff = TRUE)'
+      - 'localtriangle(sbin)'
+      - transitiveties
+      - 'transitiveties(attr = "mod3")'
+      - cyclicalties
+      - balance
+      - 'esp(0:3)'
+      - 'esp(2)'
+      - 'dsp(0:3)'
+      - 'dsp(2)'
+      - 'nsp(0:3)'
+      - 'nsp(2)'
+      - 'gwesp(0.5, fixed = TRUE, cutoff = 100)'
+      - 'gwesp(1, fixed = TRUE, cutoff = 100)'
+      - 'gwdsp(0.5, fixed = TRUE, cutoff = 100)'
+      - 'gwdsp(1, fixed = TRUE, cutoff = 100)'
+      - 'gwnsp(0.5, fixed = TRUE, cutoff = 100)'
+      - 'gwnsp(1, fixed = TRUE, cutoff = 100)'
+      - 'triadcensus(0:3)'
+      - 'nodecov("num7")'
+      - 'nodecov("num3")'
+      - 'nodecovrange("num7")'
+      - 'nodefactor("mod3")'
+      - 'nodefactor("mod3", levels = TRUE)'
+      - 'nodefactordistinct("mod3")'
+      - 'nodematch("mod3")'
+      - 'nodematch("mod3", diff = TRUE)'
+      - 'nodemix("mod3")'
+      - 'absdiff("num7")'
+      - 'absdiff("num7", pow = 2)'
+      - 'absdiffcat("num7")'
+      - 'smalldiff("num7", 2)'
+      - 'diff("num7", sign.action = "abs")'
+      - 'mm("mod3")'
+      - 'edgecov(smat)'
+      - 'dyadcov(smat)'
+      - 'attrcov("mod3", amats)'
+      - 'hamming(sbin)'
+      - 'Label(~edges, "x")'
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   note: >-
     Oracle-only, as the statistics entry of this family;
-    the sums are the pooled change statistics MPLE regresses on.
+    the sums are the pooled change statistics MPLE regresses on. The list
+    is the statistics entry's less degcor, degcrossprod and opentriad,
+    whose change statistics in ergm are not the differences of its own
+    statistics (ergm_terms_change_sums_undirected_contested).
   oracles:
+    definition:
+      call: >-
+        sum over unordered pairs of g(x with the tie) - g(x without it),
+        each side counted from the term's definition (ergm_definition_oracle.py)
+      only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      undefined_reason: >-
+        Counted only on the undirected fixtures of at most 20 nodes, as
+        for the directed catalog: each pair needs two counts of every term.
+      differs_on: [multi_loops_und, twomode_weighted]
+      reason: *tripercent_single
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
+
+ergm_terms_change_sums_undirected_contested:
+  params:
+    fn: oracle_only
+    kind: change_sums
+    terms:
+      - degcor
+      - degcrossprod
+      - opentriad
+  applies_to: undirected
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  note: >-
+    The three undirected terms whose summed change statistics ergm and
+    the definition give differently: the definition's are the sums of
+    g(x with the tie) - g(x without it) for the statistic summary() gives;
+    ergm's are not (reason below). The known answers of
+    answers/families/ergm_change_sums_contested.toml decide between them.
+  oracles:
+    definition:
+      call: >-
+        sum over unordered pairs of g(x with the tie) - g(x without it),
+        each side counted from the term's definition (ergm_definition_oracle.py)
+      only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      undefined_reason: >-
+        Counted only on the undirected fixtures of at most 20 nodes, as
+        for the other change sums of the catalog.
+    ergm:
+      call: >-
+        mple <- ergmMPLE(nw ~ <term>, output = "matrix");
+        colSums(mple$predictor * mple$weights), for each term of the list (undirected)
+      differs_when: [undirected]
+      reason: >-
+        ergm's change statistics for these terms are not the differences
+        of its own statistics. opentriad: each change statistic of a pair
+        that the toggle moves carries an offset of -2^32 (complete6: -15 x
+        2^32 - 60 over its 15 pairs, the definition's -60; an unsigned
+        32-bit count wrapping below zero). degcrossprod: the change is the
+        new sum of d_i d_j over the edges divided by twice the old edge
+        count (complete6: each removal changes summary()'s 25/2 to 155/14,
+        a change of 10/7, but ergmMPLE reports 13/6 = 25/2 - 310/30).
+        degcor: summary() is undefined on regular graphs (zero variance)
+        and ergm's change sums are finite or infinite where the
+        definition's are NaN, and differ elsewhere (star8: 7.444 against
+        294/99).
 
 ergm_terms_stats_directed:
   params:

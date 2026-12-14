@@ -7,132 +7,9 @@
 # which must reach zero at the lock.
 
 # ---- contract: checks of the candidate's own output ----------------------------------------
-
-[[entry]]
-entry = "bcapprox_threads"
-kind = "contract"
-reason = """The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4
-threads for one seed and differs for another seed. The property is of the candidate's own
-seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say
-nothing about it."""
-
-[[entry]]
-entry = "epi_valid"
-kind = "contract"
-reason = """Four checks of the candidate's own simulated SIRS trajectories (counts add up to n,
-steps + 1 rows per discrete run, increasing event times, 1 and 4 threads agree), each 1 by
-construction. Another simulator's trajectories are other random draws, so it cannot check
-these."""
-
-[[entry]]
-entry = "layout_fr_barnes_hut_properties"
-kind = "contract"
-reason = """Four properties of the candidate's own Barnes-Hut Fruchterman-Reingold layout
-(finite coordinates, the same coordinates on a repeated call and on 3 threads,
-components at least the gap apart), each 1 by construction. Layouts are not unique and no reference tool promises these
-properties of its own output, so there is no common value."""
-
-[[entry]]
-entry = "layout_fr_properties"
-kind = "contract"
-reason = """Four properties of the candidate's own Fruchterman-Reingold layout (finite
-coordinates, the same coordinates on a repeated call and on 3 threads, components at least the
-gap apart),
-each 1 by construction. Layouts are not unique and no reference tool promises these properties
-of its own output, so there is no common value."""
-
-[[entry]]
-entry = "layout_fr_properties_weighted"
-kind = "contract"
-reason = """As layout_fr_properties on the weighted fixtures: four properties of the candidate's
-own weighted Fruchterman-Reingold layout, each 1 by construction; layouts are not unique and no
-reference tool promises these properties of its own output."""
-
-[[entry]]
-entry = "layout_stress_properties"
-kind = "contract"
-reason = """Four properties of the candidate's own stress-majorization layout (finite
-coordinates, the same coordinates on a repeated call and on 3 threads, components at least the
-gap apart), each 1 by
-construction. Stress minima are not unique (the stress itself is compared with NetworkX's
-Kamada-Kawai as a bound elsewhere), so these properties have no common value."""
-
-[[entry]]
-entry = "layout_stress_properties_weighted"
-kind = "contract"
-reason = """As layout_stress_properties on the weighted fixtures: four properties of the
-candidate's own weighted stress layout, each 1 by construction; stress minima are not unique and
-no reference tool promises these properties of its own output."""
-
-[[entry]]
-entry = "latent_fit_d1_check"
-kind = "contract"
-reason = """Checks of the candidate's own one-dimensional latent space fit, each 1 by
-construction: its reported log-likelihood equals the definition's at its returned positions,
-positions centred, a repeated fit identical, a small gradient where it reports convergence, no
-gain from L-BFGS-B started at it. The fit is a local optimum of a non-convex likelihood, so no
-other tool's fit is the same object; the value of the likelihood is corroborated in
-latent_loglik_d1 (latentnet)."""
-
-[[entry]]
-entry = "latent_fit_d2_check"
-kind = "contract"
-reason = """As latent_fit_d1_check in two dimensions, with the check that the fit is not below
-the one-dimensional fit: checks of the candidate's own local optimum, each 1 by construction;
-the likelihood itself is corroborated in latent_loglik_d2 (latentnet)."""
-
-[[entry]]
-entry = "latent_fit_d3_check"
-kind = "contract"
-reason = """As latent_fit_d2_check in three dimensions: checks of the candidate's own local
-optimum, each 1 by construction; the likelihood itself is corroborated in latent_loglik_d3
-(latentnet)."""
-
-[[entry]]
-entry = "latent_sample_check"
-kind = "contract"
-reason = """Checks of the candidate's own latent space MCMC chain, each 1 by construction: the
-trace's last log-likelihood equals the definition's at the returned state, the last alpha is the
-returned alpha, the same seed gives the same chain, an acceptance rate in (0, 1), everything
-finite. Another sampler's chain is other draws; the posterior itself is checked in
-latent_posterior_d1 and latent_posterior_d2."""
-
-[[entry]]
-entry = "sbm_fit_check"
-kind = "contract"
-reason = """Checks of the candidate's own stochastic block model fit, each 1 by construction: its
-reported description length equals the definition's for its partition, the parts sum to the
-total, labels canonical, no worse than one block, reproducible for a seed and across threads.
-The fit is a heuristic's partition, not unique, so no other tool's fit is the same object; the
-description length is compared with graph-tool's as a bound in sbm_fit_vs_graphtool."""
-
-[[entry]]
-entry = "sbm_fit_dc_check"
-kind = "contract"
-reason = """As sbm_fit_check for the degree-corrected model: checks of the candidate's own
-heuristic partition, each 1 by construction; the description length is compared with
-graph-tool's as a bound in sbm_fit_dc_vs_graphtool."""
-
-[[entry]]
-entry = "sbm_fit_merge_split_check"
-kind = "contract"
-reason = """As sbm_fit_check with merge-split moves: checks of the candidate's own heuristic
-partition (description length, parts, labels, reproducibility), each 1 by construction; no other
-tool's fit is the same object."""
-
-[[entry]]
-entry = "sbm_sample_check"
-kind = "contract"
-reason = """Checks of the candidate's own block model MCMC chain, each 1 by construction: the
-last trace entry equals the definition's description length of the returned partition, labels
-canonical, the same seed gives the same chain. Another sampler's chain is other draws; the
-posterior itself is checked in sbm_posterior."""
-
-[[entry]]
-entry = "sbm_sample_dc_check"
-kind = "contract"
-reason = """As sbm_sample_check for the degree-corrected model: checks of the candidate's own
-chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc."""
+# None: an entry whose every reference output is one constant (a check of the candidate's own
+# output, 1 everywhere) is a `constant` entry, counted apart, and its reason is the `why` of
+# harness/constant_references.tsv.
 
 # ---- refusal: the candidate's own domain and caps ---------------------------------------------
 
@@ -400,3 +277,48 @@ whole-partition modularities summed in set order, so rounding decides exactly ti
 the candidate compares gains and takes the first pair. The definition has no value for a
 heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against
 NetworkX and on forced graphs (nx_communities_forced)."""
+
+# ---- seeded: fixed by one tool's own draws or randomized procedure ------------------------------
+
+[[entry]]
+entry = "ap_nx_random"
+kind = "seeded"
+reason = """Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set,
+average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start,
+randomized_partitioning, one_exchange), each a function of the draws of Python's generator in
+the order NetworkX makes them; even on one node the randomized partition is a draw. igraph,
+NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a
+reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second
+source. The properties every such result must have are checked by ap_nx_random_valid against
+both the definition and NetworkX."""
+
+[[entry]]
+entry = "cx_cfb_approx"
+kind = "seeded"
+reason = """NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it
+averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the
+value is a function of those draws. Given the drawn pairs the throughput is recomputed by the
+definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml,
+shared), so it is not independent. No other tool samples current-flow betweenness (igraph,
+NetworKit and graph-tool have only the exact measure or other approximations); the exact value
+is corroborated under cx_cfb."""
+
+# ---- tool_domain: the exact value lies outside every tool's domain ---------------------------
+
+[[entry]]
+entry = "latent_posterior_d1"
+kind = "tool_domain"
+reason = """Posterior moments of the one-dimensional latent space model on the two-node network, by
+quadrature over (distance, intercept): the only input on which the exact posterior can be
+computed. latentnet, the one tool that samples this posterior, requires at least three nodes
+(manifest/latent_space.yaml records its refusal), and on three or more nodes the posterior is a
+high-dimensional integral with no exact value. The moments are numerical integrals with no closed
+form to derive by hand, and a second quadrature written here would be the definition again."""
+
+[[entry]]
+entry = "latent_posterior_d2"
+kind = "tool_domain"
+reason = """As latent_posterior_d1 in two dimensions (the distance of two Gaussian positions is
+Rayleigh): the exact posterior exists only on the two-node network, which latentnet refuses
+(at least three nodes), and its moments are numerical integrals with no closed form; a second
+quadrature written here would be the definition again."""

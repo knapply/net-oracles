@@ -20,7 +20,9 @@ row that gained one (or is gone) leaves the list.
 An oracle side marked `sampled: <why>` (a non-empty reason: it draws without a seed it controls)
 keeps twice its tolerance when the `oracles` workflow reruns it; every other side is held to 1e-9
 (scripts/oracle_jobs.py rerun_tolerance). A sampled side is not exact, so it declares no
-`precision`.
+`precision`. A deterministic side whose tool's last digits follow the CPU declares `rerun: {abs,
+rel}` (both keys, at most the side's tolerance) with `rerun_reason`, the measured cause; not with
+`sampled`.
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -39,10 +41,12 @@ APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
-               "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled"}
+               "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
+               "rerun", "rerun_reason"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
-              "oracles", "note", "other_side"}
+              "oracles", "note", "other_side", "object"}
+OBJECT_KEYS = {"check", "lines"}
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 
@@ -128,6 +132,27 @@ def duplicate_keys() -> list[str]:
     return found
 
 
+def object_problems(p: str, spec: dict) -> list[str]:
+    """An `object` declaration (the candidate answers with its object, the runner computes the
+    entry's checks from it: runner/objects.py) names a check the runner has and describes the
+    lines; the object is read as given, so the entry compares by `values` on every side."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from runner import objects
+    o = spec["object"]
+    if not isinstance(o, dict) or set(o) != OBJECT_KEYS:
+        return [f"{p}: object takes {sorted(OBJECT_KEYS)}"]
+    out = []
+    if o["check"] not in objects.CHECKS:
+        out.append(f"{p}: object check {o['check']!r} is not one of runner/objects.py CHECKS")
+    if not isinstance(o["lines"], str) or len(o["lines"].split()) < 3:
+        out.append(f"{p}: object lines must describe the candidate's lines")
+    modes = {spec.get("compare", "values")} | {(s or {}).get("compare", spec.get("compare", "values"))
+                                                for s in (spec.get("oracles") or {}).values()}
+    if modes != {"values"}:
+        out.append(f"{p}: an object entry compares by values (the object is read as given), not {sorted(modes)}")
+    return out
+
+
 def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems = duplicate_keys()
     fixtures = set(fixture_names()) | sized_names()
@@ -153,6 +178,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
             params = spec.get("params")
             if not isinstance(params, dict) or "fn" not in params:
                 problems.append(f"{p}: needs params: {{fn: ...}}")
+            if "object" in spec:
+                problems += object_problems(p, spec)
             if spec.get("applies_to") not in APPLIES:
                 problems.append(f"{p}: applies_to must be one of {sorted(APPLIES)}")
             tol = spec.get("tolerance")
@@ -190,6 +217,17 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         problems.append(f"{q}: sampled must say why the side cannot reproduce (a non-empty reason)")
                     elif "precision" in ospec:
                         problems.append(f"{q}: a sampled side declares no precision (precision is an exact side's)")
+                if "rerun" in ospec or "rerun_reason" in ospec:
+                    why = bound_problem(ospec.get("rerun"), {"rel", "abs"}, True)
+                    side = ospec.get("tolerance") or spec.get("tolerance") or {}
+                    if why:
+                        problems.append(f"{q}: rerun {why}")
+                    elif not isinstance(ospec.get("rerun_reason"), str) or not ospec["rerun_reason"].strip():
+                        problems.append(f"{q}: rerun needs rerun_reason (the measured cause)")
+                    elif "sampled" in ospec:
+                        problems.append(f"{q}: rerun and sampled together (a sampled side keeps its tolerance)")
+                    elif any(float(ospec["rerun"][k]) > float(side.get(k, 0)) for k in ("abs", "rel")):
+                        problems.append(f"{q}: rerun is wider than the side's tolerance")
                 if "tolerance" in ospec:
                     why = bound_problem(ospec["tolerance"], {"rel", "abs"}, True)
                     if why:

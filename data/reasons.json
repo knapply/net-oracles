@@ -101,6 +101,19 @@
   }
  },
  {
+  "measure": "ap_nx_ramsey",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/ap_nx_ramsey, complete6/ap_nx_ramsey, cycle7_dir/ap_nx_ramsey, davis_twomode/ap_nx_ramsey, empty/ap_nx_ramsey, florentine/ap_nx_ramsey and 22 more; its value equals the others' on complete5_dir/ap_nx_ramsey_valid, complete6/ap_nx_ramsey_valid, cycle7_dir/ap_nx_ramsey_valid, davis_twomode/ap_nx_ramsey_valid, empty/ap_nx_ramsey_valid, florentine/ap_nx_ramsey_valid and 22 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "ap_nx_random",
   "tool": "graphtool",
   "state": "reported-in-docs",
@@ -111,11 +124,37 @@
   "documentation": "graph-tool public classes and functions"
  },
  {
+  "measure": "ap_nx_random",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete6/ap_nx_random, davis_twomode/ap_nx_random, florentine/ap_nx_random, gnp_und_dense/ap_nx_random, gnp_und_sparse/ap_nx_random, karate/ap_nx_random and 13 more; its value equals the others' on complete6/ap_nx_random_valid, davis_twomode/ap_nx_random_valid, florentine/ap_nx_random_valid, gnp_und_dense/ap_nx_random_valid, gnp_und_sparse/ap_nx_random_valid, karate/ap_nx_random_valid and 13 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "ap_treewidth",
   "tool": "networkx",
   "state": "not-judged",
   "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/ap_treewidth, complete6/ap_treewidth, cycle7_dir/ap_treewidth, davis_twomode/ap_treewidth, empty/ap_treewidth, florentine/ap_treewidth and 22 more.",
   "short": "Not judged: no independent value to agree with on the pack's fixtures.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ap_tw_min_degree",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/ap_tw_min_degree, complete6/ap_tw_min_degree, cycle7_dir/ap_tw_min_degree, davis_twomode/ap_tw_min_degree, empty/ap_tw_min_degree, florentine/ap_tw_min_degree and 22 more; its value equals the others' on complete5_dir/ap_tw_min_degree_valid, complete6/ap_tw_min_degree_valid, cycle7_dir/ap_tw_min_degree_valid, davis_twomode/ap_tw_min_degree_valid, empty/ap_tw_min_degree_valid, florentine/ap_tw_min_degree_valid and 22 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
@@ -21239,7 +21278,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 130,
+   "agreeing": 92,
    "differing": 2
   },
   "variants": [
@@ -23981,6 +24020,19 @@
  },
  {
   "measure": "layout_random",
+  "tool": "boost",
+  "state": "not-judged",
+  "reason": "No checked state for Boost Graph Library: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on complete5_dir/layout_random_properties, complete6/layout_random_properties, cycle7_dir/layout_random_properties, davis_twomode/layout_random_properties, empty/layout_random_properties, florentine/layout_random_properties and 23 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "1.90",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "layout_random",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (R) 2.3.4 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package igraph: exported functions and help titles); API names: layout_randomly.",
@@ -23988,6 +24040,32 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "layout_random",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on complete5_dir/layout_random_properties, complete6/layout_random_properties, cycle7_dir/layout_random_properties, davis_twomode/layout_random_properties, empty/layout_random_properties, florentine/layout_random_properties and 23 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "layout_random",
+  "tool": "rustworkx",
+  "state": "not-judged",
+  "reason": "No checked state for rustworkx: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on complete5_dir/layout_random_properties, complete6/layout_random_properties, cycle7_dir/layout_random_properties, davis_twomode/layout_random_properties, empty/layout_random_properties, florentine/layout_random_properties and 23 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "0.18.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "layout_simple",
@@ -25486,6 +25564,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "mis",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. Its value equals the others' on complete6/mis_check, davis_twomode/mis_check, florentine/mis_check, gnp_und_dense/mis_check, gnp_und_sparse/mis_check, karate/mis_check and 13 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "mis",
@@ -30053,6 +30144,19 @@
   }
  },
  {
+  "measure": "st_coloring",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/st_coloring, complete6/st_coloring, cycle7_dir/st_coloring, davis_twomode/st_coloring, empty/st_coloring, florentine/st_coloring and 22 more; its value equals the others' on complete5_dir/st_coloring_valid, complete6/st_coloring_valid, cycle7_dir/st_coloring_valid, davis_twomode/st_coloring_valid, empty/st_coloring_valid, florentine/st_coloring_valid and 22 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "st_counterexample",
   "tool": "networkx",
   "state": "not-judged",
@@ -30110,6 +30214,19 @@
   "state": "not-judged",
   "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/st_hampath, cycle7_dir/st_hampath, empty/st_hampath, gnp_dir_dense/st_hampath, gnp_dir_sparse/st_hampath, multi_loops_dir/st_hampath and 3 more.",
   "short": "Not judged: no independent value to agree with on the pack's fixtures.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "st_junction",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete6/st_junction, davis_twomode/st_junction, florentine/st_junction, gnp_und_dense/st_junction, gnp_und_sparse/st_junction, karate/st_junction and 13 more; its value equals the others' on complete6/st_junction_valid, davis_twomode/st_junction_valid, florentine/st_junction_valid, gnp_und_dense/st_junction_valid, gnp_und_sparse/st_junction_valid, karate/st_junction_valid and 13 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {

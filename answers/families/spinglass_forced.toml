@@ -1,0 +1,60 @@
+# Known answers: the modularity of spinglass communities on graphs whose Potts Hamiltonian has a single
+# local minimum under the move of one node, so the annealing ends in the same partition for every seed.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "spinglass_forced"
+title = "Spinglass communities on K6 and a 7-leaf star: one community, modularity 0"
+area = "communities"
+measure = "spinglass_quality: the mean over seeds of the modularity of the spinglass partition (communities.yaml)"
+covers = ["undirected", "every seed alike", "the configuration null model (gamma 1)"]
+source = """Reichardt and Bornholdt (2006), Statistical mechanics of community detection, Physical Review E 74
+(reichardt2006statistical): the partition is found by simulated annealing of the Potts Hamiltonian
+H = -sum over pairs i < j in one community of (A_ij - gamma k_i k_j / 2m), with gamma = 1 here, and
+each single-node move is accepted with the heat-bath probability at the current temperature; Newman
+and Girvan (2004) modularity (newman2004finding). No published example uses these graphs; the values
+are worked here."""
+method = """On each graph the derivation shows that from every partition with two or more communities
+some single-node move lowers H by at least a fixed amount (1/6 on K6, 1/14 on the star), so the only
+local minimum of H is one community. The value is the modularity of the partition the annealing
+ends in; with a single local minimum that is the one community for every seed (the run ends at
+temperature 0.01, where a move raising H by 1/14 or more is accepted with probability below e^-7
+per attempt). Its modularity is 0 (one community holding all m edges: m/m - (2m/2m)^2)."""
+verified_by = ["worked by hand from the Hamiltonian; every local minimum checked over all partitions of the eight and six nodes"]
+signed_by = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spinglass_quality"
+derivation = """K6: m = 15, every degree 5, so each pair has A_ij - k_i k_j / 2m = 1 - 25/30 = 1/6 and
+H = -(1/6) x (pairs inside communities). Take any partition with two or more communities, the
+smallest of size b and the largest of size a >= b. Moving one node from the smallest to the
+largest loses its b - 1 partners and gains a >= b of them, so the pairs inside rise by at least
+1 and H falls by at least 1/6. Hence the only local minimum is one community, every seed ends
+there, and its modularity is 15/15 - (30/30)^2 = 0. The mean over seeds is 0."""
+value = 0
+[[case.plant]]
+why = "two triangles, each 3/15 - (15/30)^2 = -1/20"
+value = "-1/10"
+[[case.plant]]
+why = "the singletons: -6 (5/30)^2"
+value = "-1/6"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "spinglass_quality"
+derivation = """star8: centre 0 of degree 7, leaves 1..7 of degree 1, m = 7, 2m = 14. A centre-leaf pair
+in one community contributes -(1 - 7/14) = -1/2 to H, two leaves in one community +1/14. Take a
+partition in which some leaf is not in the centre's community: its community holds s - 1 >= 0
+other leaves and the centre's holds L <= 6 leaves. Moving the leaf to the centre's community
+changes H by -1/2 + L/14 - (s - 1)/14 <= -1/2 + 6/14 = -1/14 < 0. So the only local minimum puts
+every leaf with the centre: one community, modularity 7/7 - (14/14)^2 = 0, for every seed."""
+value = 0
+[[case.plant]]
+why = "the singletons: -(7^2 + 7 x 1^2) / 14^2"
+value = "-2/7"
+[[case.plant]]
+why = "the centre with three leaves and the other four leaves alone: 3/7 - (10/14)^2 - 4 (1/14)^2"
+value = "3/7 - 100/196 - 4/196"

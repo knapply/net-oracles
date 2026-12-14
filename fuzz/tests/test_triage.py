@@ -84,5 +84,51 @@ class WhenAgainstChanged(unittest.TestCase):
         self.assertEqual(st[("x", "y")], "known")
 
 
+
+class CaseOfADeclaredKey(unittest.TestCase):
+    """A case passes when its tool still differs there and the tool's own manifest block
+    documents it (a key that the manifest declares too, as scripts/known_bugs.py asks), and
+    fails when the documentation is the other side's or the tool agrees."""
+
+    def case(self, values, blocks):
+        manifest = {"e": {"tolerance": {"rel": 1e-12, "abs": 0.0},
+                          "oracles": {o: dict({"call": "-"}, **b) for o, b in blocks.items()}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            g = root / "graphs" / "case-c"
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps(
+                {"n": 2, "directed": False, "weighted": True, "tags": ["zero_weights"]}))
+            for o, v in values.items():
+                d = root / "values" / o / "case-c"
+                d.mkdir(parents=True)
+                (d / "e.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+            cases = root / "cases" / "c"
+            cases.mkdir(parents=True)
+            (cases / "case.json").write_text(json.dumps(
+                {"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O0"}))
+            saved, triage.CASES = triage.CASES, root / "cases"
+            try:
+                key = {"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O0", "when": ["zero_weights"]}
+                res = triage.triage(root, manifest, {("e", "x"): [key]})
+            finally:
+                triage.CASES = saved
+        return [c["result"] for c in res["cases"]]
+
+    def test_documented_by_the_tool(self):
+        self.assertEqual(self.case({"definition": [1.0], "x": [2.0]},
+                                   {"definition": {}, "x": {"differs_when": ["zero_weights"]}}), ["reproduced"])
+
+    def test_documented_by_the_other_side(self):
+        res = self.case({"definition": [1.0], "x": [2.0]},
+                        {"definition": {"differs_when": ["zero_weights"]}, "x": {}})
+        self.assertTrue(res[0].startswith("not reproduced"), res)
+
+    def test_tool_agrees(self):
+        res = self.case({"definition": [1.0], "x": [1.0]},
+                        {"definition": {}, "x": {"differs_when": ["zero_weights"]}})
+        self.assertTrue(res[0].startswith("not reproduced"), res)
+
+
 if __name__ == "__main__":
     unittest.main()

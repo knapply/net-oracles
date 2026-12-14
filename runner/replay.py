@@ -33,7 +33,9 @@ mutants   plants each fault of FAULTS in one row of every (output kind, toleranc
 
 Output kinds: refusal (the reference declares the cell undefined), side_file (a vector longer than
 the host's inline limit), partition, sets, multiset (`sorted`), object (a vector of groups), matrix
-(n x n values), scalar, vector, empty. Tolerance classes: exact, rel, abs, abs+rel (two-sided, no
+(n x n values), scalar, vector, empty, object_check (an entry that declares an `object` check: its
+goldens are the oracles' checks, not an object, so the replay cannot answer it: listed as
+unanswerable, and the mutant matrix leaves it to runner/tests/test_objects.py). Tolerance classes: exact, rel, abs, abs+rel (two-sided, no
 declaration), ge, le (one-sided), partial, declared (a waived difference held by its pin).
 """
 import argparse
@@ -92,6 +94,8 @@ def value_positions(flat):
 
 
 def kind_of(meta, flat, n):
+    if meta.get("object"):
+        return "object_check"
     if meta["decl"] == "undefined":
         return "refusal"
     if len(flat) > hostmod.INLINE_VALUES:
@@ -185,6 +189,13 @@ def choose(b):
                 raw, detail = verify.row_raw(m, answers[ck], ref, r["tol"])
                 bad.append({"id": r["id"], "reason": f"replayed {rec['subject']['tool']}'s golden; {m['oracle']}'s "
                                                      f"differs: {raw} {detail}"})
+            if rows[0][1].get("object"):
+                # the references of an object entry are the oracles' checks of their own objects, not
+                # an object: the runner computes the checks from the candidate's object, so no golden
+                # is an answer (runner/objects.py proves the checks on other lineages' objects)
+                bad += [{"id": r["id"], "reason": "an object entry: the goldens hold the oracles' checks of their "
+                                                  "own objects, not an object to answer with"}
+                        for r, _m in rows if r["id"] not in {x["id"] for x in bad}]
         for r, m in rows:
             n = b.spec["graphs"][m["fixture"]]["n"]
             info[r["id"]] = [kind_of(m, answers[ck], n), tol_of(m, r["tol"])]
@@ -431,7 +442,7 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
         for r in b.spec["rows"]:
             k, t = info[r["id"]]
             by_group.setdefault((k, t), []).append(r)
-        keys = sorted(by_group)
+        keys = sorted(k for k in by_group if k[0] != "object_check")   # no golden is an object to plant in
         if groups:
             keys = [k for k in keys if re.search(groups, "/".join(k))]
         if shard:
