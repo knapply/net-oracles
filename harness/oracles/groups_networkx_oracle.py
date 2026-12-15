@@ -139,6 +139,8 @@ def greedy_with_tie_check(fx, weighted: bool, gamma: float):
             a[s][t] += w
             a[t][s] += w
     two_m = sum(k)
+    edge = {(s, t) for s, t in zip(fx.src, fx.tgt) if s != t}
+    edge |= {(t, s) for s, t in edge}
     gen = greedy_generator(mg, weight="weight" if weighted else None,
                            resolution=float(gamma))
     groups = [frozenset(c) for c in next(gen)]
@@ -159,7 +161,7 @@ def greedy_with_tie_check(fx, weighted: bool, gamma: float):
         for i, x in enumerate(groups):
             for y in groups[i + 1:]:
                 w = sum(a[u][v] for u in x for v in y)
-                if w:
+                if any((u, v) in edge for u in x for v in y):
                     gains[(x, y)] = two_m * w - gamma * sum(k[u] for u in x) * sum(k[v] for v in y)
         best = max(gains.values())
         made = gains.get((parts[0], parts[1]), gains.get((parts[1], parts[0])))
@@ -218,6 +220,8 @@ def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
             a[t][s] += w
     k = [sum(r) for r in a]
     two_m = sum(k)
+    edge = {(s, t) for s, t in zip(fx.src, fx.tgt) if s != t}
+    edge |= {(t, s) for s, t in edge}
     groups = {v: {v} for v in range(n)}
     total, best_total, best_groups = Fraction(0), Fraction(0), {v: {v} for v in range(n)}
     while True:
@@ -225,9 +229,9 @@ def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
         names = sorted(groups)
         for i, x in enumerate(names):
             for y in names[i + 1:]:
-                w = sum(a[u][v] for u in groups[x] for v in groups[y])
-                if w == 0:
+                if not any((u, v) in edge for u in groups[x] for v in groups[y]):
                     continue
+                w = sum(a[u][v] for u in groups[x] for v in groups[y])
                 score = two_m * w - gamma * sum(k[u] for u in groups[x]) * \
                     sum(k[v] for v in groups[y])
                 if best is None or score > best[0]:

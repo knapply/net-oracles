@@ -126,3 +126,36 @@ tool = "sna"
 class = "harness"
 group = "H13"
 what = "The informant reports the harness builds flip dyads by residue class mod 5, so informants k and k + 5 report alike and share their errors; the likelihood then has a higher maximum at such a shared report (those informants fitted as perfect) than at the network, which the definition oracle's EM reaches and sna's IPF fit, staying at the majority structure, does not"
+
+[[key]]
+entry = "eigenvector_networkx"
+tool = "*"
+class = "harness"
+group = "H14"
+when = ["multi_edges", "loops"]
+what = "The leading eigenvalue is simple but separated from the next by less than double precision resolves: on a 165-node path whose doubled edges (at positions 38-39 and 106-107) each hold a state of eigenvalue 2.5, the two largest eigenvalues differ by 1.6e-17 (mpmath, 60 digits), so every double-precision tool returns a mixture of the two set by its start and stopping rule; for HITS (A^T A = A^2) the two states of eigenvalue -2.5 join them, four eigenvalues of A^2 within double precision of 6.25; NetworkX and rustworkx differ by 4% on eigenvector (node 3: 1.99e-7 and 2.07e-7, the exact value 2.92e-7) and by 2.5e-10 relative on HITS (node 61: 0.031249999996 and 0.031250000004), and neither eigenvector is the exact one"
+
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "*"
+class = "harness"
+group = "H14"
+when = ["multi_edges", "loops"]
+what = "The leading eigenvalue is simple but separated from the next by less than double precision resolves: on a 165-node path whose doubled edges (at positions 38-39 and 106-107) each hold a state of eigenvalue 2.5, the two largest eigenvalues differ by 1.6e-17 (mpmath, 60 digits), so every double-precision tool returns a mixture of the two set by its start and stopping rule; for HITS (A^T A = A^2) the two states of eigenvalue -2.5 join them, four eigenvalues of A^2 within double precision of 6.25; NetworkX and rustworkx differ by 4% on eigenvector (node 3: 1.99e-7 and 2.07e-7, the exact value 2.92e-7) and by 2.5e-10 relative on HITS (node 61: 0.031249999996 and 0.031250000004), and neither eigenvector is the exact one"
+
+[[key]]
+entry = "hits_hubs_networkx"
+tool = "*"
+class = "harness"
+group = "H14"
+when = ["multi_edges", "loops"]
+what = "The leading eigenvalue is simple but separated from the next by less than double precision resolves: on a 165-node path whose doubled edges (at positions 38-39 and 106-107) each hold a state of eigenvalue 2.5, the two largest eigenvalues differ by 1.6e-17 (mpmath, 60 digits), so every double-precision tool returns a mixture of the two set by its start and stopping rule; for HITS (A^T A = A^2) the two states of eigenvalue -2.5 join them, four eigenvalues of A^2 within double precision of 6.25; NetworkX and rustworkx differ by 4% on eigenvector (node 3: 1.99e-7 and 2.07e-7, the exact value 2.92e-7) and by 2.5e-10 relative on HITS (node 61: 0.031249999996 and 0.031250000004), and neither eigenvector is the exact one"
+
+[[key]]
+entry = "kpp_distance_fragmentation_optimum_k2"
+tool = "keyplayer"
+class = "harness"
+group = "H11"
+against = ["definition", "pyigraph"]
+when = ["loops"]
+what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"

@@ -649,15 +649,26 @@ cx_cfc_weighted:
   oracles:
     definition:
       call: "as cx_cfc with conductances w"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Current flow needs conductances that are not negative: with a negative weight the
+        weighted Laplacian is indefinite and its "effective resistances" can be negative or sum
+        to 0. On the 6-node fuzz case information_centrality_weighted--any--7b8c3f64 (edges
+        0-2 1, 0-4 1, 1-2 -1, 1-3 3, 2-3 1, 2-5 -2, 3-4 -1, 3-5 1; Laplacian eigenvalues -3.24,
+        -0.82, 0, 0.62, 2.73, 6.71) the resistances from node 3 are 0, 3/5, 2/5, -8/5, 3/5 in
+        exact arithmetic and sum to 0, so its closeness (n - 1) / 0 has no value; the definition
+        gave 1.13e15 and NetworkX -3.00e15, rounding of that 0 (main's fuzz run 49480355110).
+        No current-flow value is defined on such a network.
     networkx:
       call: "nx.current_flow_closeness_centrality(G, weight = 'weight')"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        or forms a random walk without steps. Negative weights: no current-flow value is
+        defined (the definition's reason above).
 cx_second_order:
   non_numbers: [nan]
   params: {fn: cx_second_order}
@@ -827,8 +838,16 @@ cx_effective_resistance_weighted:
   oracles:
     definition:
       call: "as cx_effective_resistance with resistances w"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights read as conductances leave the Laplacian indefinite, so resistance
+        distances are not defined. On the fuzz graph s026_gnm of seed 20261215505 (9 nodes, 12
+        edges of weights 3 to -2, the parallel edges 6-2 of weights -2 and 2 summing to 0) the
+        weighted Laplacian has eigenvalues -5.68, -3.87, -2, -0.96, 0, 1.41, 1.81, 4.81, 12.47:
+        the definition gave 12.8 and NetworkX 1.18e17.
     networkx:
       call: "nx.effective_graph_resistance(G, weight = 'weight')"
+      undefined_when: [negative_weights]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights read as conductances. The Laplacian is then not
@@ -1016,8 +1035,30 @@ cx_laplacian_weighted:
   oracles:
     definition:
       call: "as cx_laplacian with weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Laplacian centrality (Qi et al. 2012) is the share of the Laplacian energy, sum of x_i^2
+        plus 2 sum of w_ij^2 with x_i the strength, lost when node i is removed, defined for tie
+        strengths that are not negative. With a negative weight the two readings of the
+        neighbours' new strengths part: x_j - w_ij (the energy of the network without i) and
+        x_j - |w_ij| (NetworkX's code, followed by the definition oracle), which agree only for
+        w_ij >= 0. On the fuzz graph s075_gnp_sparse of seed 20261215303 (edges 1-3 weight 3, 2-6
+        and 2-7 weight -2, 3-6 weight 1; energy 82) node 6 has 30/82 = 0.366 by the first and
+        -2/82 = -0.024 by the second, and NetworkX itself raises ZeroDivisionError, since the
+        weights sum to 0 and it reads that as a network without edges. No value is unique.
     networkx:
       call: "nx.laplacian_centrality(G, weight = 'weight')"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Laplacian centrality (Qi et al. 2012) is the share of the Laplacian energy, sum of x_i^2
+        plus 2 sum of w_ij^2 with x_i the strength, lost when node i is removed, defined for tie
+        strengths that are not negative. With a negative weight the two readings of the
+        neighbours' new strengths part: x_j - w_ij (the energy of the network without i) and
+        x_j - |w_ij| (NetworkX's code, followed by the definition oracle), which agree only for
+        w_ij >= 0. On the fuzz graph s075_gnp_sparse of seed 20261215303 (edges 1-3 weight 3, 2-6
+        and 2-7 weight -2, 3-6 weight 1; energy 82) node 6 has 30/82 = 0.366 by the first and
+        -2/82 = -0.024 by the second, and NetworkX itself raises ZeroDivisionError, since the
+        weights sum to 0 and it reads that as a network without edges. No value is unique.
     networkit:
       call: "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)"
       undefined_on: [les_miserables, real_weights_und, twomode_weighted, uniform_weights, weighted_und]

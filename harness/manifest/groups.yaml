@@ -494,8 +494,30 @@ fast_greedy_weighted:
   oracles:
     definition:
       call: "greedy merges in exact arithmetic with weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Newman's modularity is not defined by this formula on a signed network (igraph refuses
+        it, below): with negative weights strengths can be negative and Q leaves its range
+        [-1/2, 1]. On the fuzz graph m009_sbm of seed 20261215505 (95 nodes, 297 edges) the
+        greedy partitions reach Q = 1.2056 (the definition) and 1.2050 (NetworkX, which stops
+        at the first merger that lowers Q while the definition takes the best level of the
+        dendrogram), and on s036_isolates of seed 20261215303 two groups joined by edges whose
+        weights cancel raise Q although the weight between them is 0. The method's readings part
+        and no value is the modularity of the network; senate_month's agreeing values (836
+        negative edges) are withdrawn with it.
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(G, weight = 'weight')"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Newman's modularity is not defined by this formula on a signed network (igraph refuses
+        it, below): with negative weights strengths can be negative and Q leaves its range
+        [-1/2, 1]. On the fuzz graph m009_sbm of seed 20261215505 (95 nodes, 297 edges) the
+        greedy partitions reach Q = 1.2056 (the definition) and 1.2050 (NetworkX, which stops
+        at the first merger that lowers Q while the definition takes the best level of the
+        dendrogram), and on s036_isolates of seed 20261215303 two groups joined by edges whose
+        weights cancel raise Q although the weight between them is 0. The method's readings part
+        and no value is the modularity of the network; senate_month's agreeing values (836
+        negative edges) are withdrawn with it.
     igraph:
       call: "modularity of igraph::cluster_fast_greedy(g, weights = E(g)$weight)"
       differs_when: [directed, undirected]

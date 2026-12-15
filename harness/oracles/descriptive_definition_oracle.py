@@ -231,8 +231,16 @@ def floyd_warshall(n, arcs):
 
 
 def distance_matrix(fx, e):
-    return floyd_warshall(fx.n, path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
-                                          e.get("weights_as") == "strength"))
+    """All-pairs shortest distances, or None when a cycle of negative length exists: a walk
+    round it can be repeated without end, so no shortest distance is defined (an undirected
+    edge of negative weight is such a cycle, walked along and back; so is a negative loop).
+    Floyd-Warshall itself would return finite numbers that depend on its order of updates."""
+    arcs = path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
+                     e.get("weights_as") == "strength")
+    d = floyd_warshall(fx.n, arcs)
+    if any(a == b and length < 0 for a, b, length in arcs) or any(d[v][v] < 0 for v in range(fx.n)):
+        return None
+    return d
 
 
 def finite_pairs(d):
@@ -354,16 +362,22 @@ def compute(fx, e):
         return clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))
     if fn == "average_clustering":
         return [average_clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))]
+    if fn in ("distances", "mean_distance", "diameter", "eccentricity", "radius"):
+        d = distance_matrix(fx, e)
+        if d is None:  # a negative cycle: no shortest distance exists
+            if fn == "distances":
+                return [tuple(UNDEFINED for _ in range(fx.n)) for _ in range(fx.n)]
+            return [UNDEFINED] * (fx.n if fn == "eccentricity" else 1)
     if fn == "distances":
-        return [tuple(mark(x) for x in row) for row in distance_matrix(fx, e)]
+        return [tuple(mark(x) for x in row) for row in d]
     if fn == "mean_distance":
-        return [mean_distance(distance_matrix(fx, e), e.get("unconnected", True))]
+        return [mean_distance(d, e.get("unconnected", True))]
     if fn == "diameter":
-        return [diameter(distance_matrix(fx, e), e.get("unconnected", True))]
+        return [diameter(d, e.get("unconnected", True))]
     if fn == "eccentricity":
-        return [float(x) for x in eccentricity(distance_matrix(fx, e))]
+        return [float(x) for x in eccentricity(d)]
     if fn == "radius":
-        ecc = eccentricity(distance_matrix(fx, e))
+        ecc = eccentricity(d)
         return [float(min(ecc)) if ecc else UNDEFINED]
     if fn == "reachability":
         return reachability(fx, e["mode"])

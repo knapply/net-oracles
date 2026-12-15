@@ -620,6 +620,17 @@ distances_weighted:
         NetworKit's all-pairs search does not terminate on it (stopped after 60 s).
     rustworkx:
       call: "rx.floyd_warshall_numpy(G, weight_fn = float)"
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
+      undefined_reason: >-
+        A cycle of negative length: senate_month and house_session are undirected with
+        negative edges (each is a cycle walked along and back) and copenhagen has a directed
+        negative cycle (igraph: 'Negative cycle detected'), so no shortest distance exists. The
+        script's floyd_warshall_numpy raises nothing and returns finite numbers that depend on
+        its order of updates (-1.6e21 to -3.1e21 on every pair of senate_month off the
+        diagonal, which the script sets to 0; -3 for the pair 0, 1 of the path 0-1 weight -1,
+        1-2 weight 2), which were committed as reference values until 15 December 2026
+        (fuzz.md, O19). On bea_use71, whose one negative arc closes no negative cycle,
+        Floyd-Warshall's distances are the shortest ones and stay.
     bctpy:
       call: "bct.distance_wei(L)[0]"
       differs_on: [real_small_state_migration]

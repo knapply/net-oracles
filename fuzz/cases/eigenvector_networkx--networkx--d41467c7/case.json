@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "eigenvector_networkx",
+ "group": "O20",
+ "tool": "networkx"
+}

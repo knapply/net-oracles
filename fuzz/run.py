@@ -412,11 +412,19 @@ LISTING = "FILES.sha256"
 
 
 def listing_ok(d: Path) -> bool:
-    """d holds exactly the files its FILES.sha256 lists, with those digests."""
+    """d holds exactly the files its FILES.sha256 lists, with those digests. A listing cut short
+    in transfer (a line without its two-space separator, or not text) is an incomplete download,
+    not an error: the caller downloads the group again."""
     lst = d / LISTING
     if not lst.is_file():
         return False
-    want = dict(reversed(line.split("  ", 1)) for line in lst.read_text().splitlines() if line.strip())
+    try:
+        lines = [line.split("  ", 1) for line in lst.read_text().splitlines() if line.strip()]
+    except UnicodeDecodeError:
+        return False
+    if any(len(parts) != 2 for parts in lines):
+        return False
+    want = {path: digest for digest, path in lines}
     have = {f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file() and f.name != LISTING}
     return have == set(want) and all(hashlib.sha256((d / r).read_bytes()).hexdigest() == h
                                      for r, h in want.items())

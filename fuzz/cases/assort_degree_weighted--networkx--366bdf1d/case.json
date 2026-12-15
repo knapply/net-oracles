@@ -1,0 +1,9 @@
+{
+ "also": [
+  "assortativity_degree_weighted"
+ ],
+ "class": "oracle_bug",
+ "entry": "assort_degree_weighted",
+ "group": "O11",
+ "tool": "networkx"
+}

@@ -8,6 +8,9 @@ uncorroborated_entries = 12
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
-uncorroborated_rows = 5571
+# 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
+# cx_cfc_weighted (NetworkX) and distances_weighted (rustworkx) are now declared undefined
+# (negative weights; a negative cycle).
+uncorroborated_rows = 5568
 unexplained_entries = 5
 constant_entries = 52

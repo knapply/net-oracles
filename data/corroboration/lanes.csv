@@ -308,7 +308,7 @@ N11d,centrality_extra,cx_cfb_subset,cx_current_flow_subset,partial,19,3,answers:
 N11d,centrality_extra,cx_cfb_subset_nx,cx_current_flow_subset,partial,17,15,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_cfb_weighted,cx_current_flow,partial,7,5,definition;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_cfc,cx_current_flow_closeness,partial,21,17,definition;netrankr;networkx,documented: centiserve
-N11d,centrality_extra,cx_cfc_weighted,cx_current_flow_closeness,partial,7,5,definition;networkx,run: netrankr (already an oracle of this measure on other entries); documented: centiserve
+N11d,centrality_extra,cx_cfc_weighted,cx_current_flow_closeness,partial,6,5,definition;networkx,run: netrankr (already an oracle of this measure on other entries); documented: centiserve
 N11d,centrality_extra,cx_communicability,cx_communicability,partial,21,20,definition;netrankr;networkx,documented: bct igraph
 N11d,centrality_extra,cx_dispersion,cx_dispersion,partial,20,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_dispersion_params,cx_dispersion,partial,20,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -328,7 +328,7 @@ N11d,centrality_extra,cx_effective_resistance,cx_effective_resistance,partial,21
 N11d,centrality_extra,cx_effective_resistance_weighted,cx_effective_resistance,partial,6,5,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_kemeny,cx_kemeny,partial,21,16,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_kemeny_weighted,cx_kemeny,partial,6,5,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,centrality_extra,cx_laplacian_weighted,cx_laplacian,partial,7,5,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,centrality_extra,cx_laplacian_weighted,cx_laplacian,partial,6,5,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_load,cx_load,partial,37,33,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_cutoff,cx_load,partial,37,33,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_normalized,cx_load,partial,37,33,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
@@ -371,7 +371,6 @@ N11d,descriptive,diameter_connected,diameter,partial,37,33,definition;igraph,run
 N11d,descriptive,diameter_in,diameter,partial,16,14,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit published pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,descriptive,diameter_weighted,diameter,partial,11,10,bct;definition;igraph;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,descriptive,diameter_weighted_strength,diameter,partial,11,8,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit published pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
-N11d,descriptive,distances_weighted,distances,partial,12,11,bct;boost;definition;igraph;jgrapht;networkit;networkx;rustworkx,run: graphblas sknetwork sna (already an oracle of this measure on other entries); documented: gephi tnet ucinet
 N11d,descriptive,distances_weighted_strength,distances,partial,11,9,definition;igraph,run: bct bctpy boost graphblas jgrapht networkit networkx rustworkx sknetwork sna (already an oracle of this measure on other entries); documented: gephi tnet ucinet
 N11d,descriptive,eccentricity_in,eccentricity,partial,16,14,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,eccentricity_weighted,eccentricity,partial,11,8,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet

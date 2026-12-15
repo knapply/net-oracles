@@ -294,7 +294,7 @@ cx_cfb_subset,centrality_extra,N11d,partial,19,3,16,0,0,answers:current_flow_sub
 cx_cfb_subset_nx,centrality_extra,N11d,partial,17,15,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cfb_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cfc,centrality_extra,N11d,partial,21,17,4,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
-cx_cfc_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
+cx_cfc_weighted,centrality_extra,N11d,partial,6,5,1,0,0,definition;networkx,definition;networkx,-,-
 cx_communicability,centrality_extra,N11d,partial,21,20,0,1,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
 cx_dispersion,centrality_extra,N11d,partial,20,18,2,0,0,definition;networkx,definition;networkx,-,-
 cx_dispersion_params,centrality_extra,N11d,partial,20,18,2,0,0,definition;networkx,definition;networkx,-,-
@@ -316,7 +316,7 @@ cx_kemeny,centrality_extra,N11d,partial,21,16,5,0,0,definition;networkx,definiti
 cx_kemeny_weighted,centrality_extra,N11d,partial,6,5,1,0,0,definition;networkx,definition;networkx,-,-
 cx_laplacian,centrality_extra,N11d,corroborated,21,21,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
 cx_laplacian_raw,centrality_extra,N11d,corroborated,21,21,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
-cx_laplacian_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
+cx_laplacian_weighted,centrality_extra,N11d,partial,6,5,1,0,0,definition;networkx,definition;networkx,-,-
 cx_load,centrality_extra,N11d,partial,37,33,4,0,0,definition;networkx,definition;networkx,-,-
 cx_load_cutoff,centrality_extra,N11d,partial,37,33,4,0,0,definition;networkx,definition;networkx,-,-
 cx_load_normalized,centrality_extra,N11d,partial,37,33,4,0,0,definition;networkx,definition;networkx,-,-
@@ -397,7 +397,7 @@ dichotomize_ne,descriptive_more,N11d,partial,37,3,34,0,0,answers:dichotomize_sma
 distances,descriptive,N11d,corroborated,37,37,0,0,0,bct;boost;definition;graphblas;igraph;jgrapht;networkit;networkx;rustworkx;sknetwork;sna,bct;boost;definition;graphblas;igraph;jgrapht;networkit;networkx;rustworkx;sknetwork;sna,-,-
 distances_all,descriptive,N11d,corroborated,16,16,0,0,0,definition;igraph;networkit;networkx;rustworkx;sknetwork,definition;igraph;networkit;networkx;rustworkx;sknetwork,-,-
 distances_in,descriptive,N11d,corroborated,16,16,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-distances_weighted,descriptive,N11d,partial,12,11,1,0,0,bct;boost;definition;igraph;jgrapht;networkit;networkx;rustworkx,bct;boost;definition;igraph;jgrapht;networkit;networkx;rustworkx,-,-
+distances_weighted,descriptive,N11d,corroborated,11,11,0,0,0,bct;boost;definition;igraph;jgrapht;networkit;networkx;rustworkx,bct;boost;definition;igraph;jgrapht;networkit;networkx;rustworkx,-,-
 distances_weighted_strength,descriptive,N11d,partial,11,9,2,0,0,definition;igraph,definition;igraph,-,-
 dm_barycenter,distance_measures,N11d,partial,37,33,4,0,0,definition;networkx,definition;networkx,-,-
 dm_barycenter_weighted,distance_measures,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
@@ -536,7 +536,7 @@ factions_errors_k3,groups,N11d,corroborated,8,8,0,0,0,definition;r-stats,definit
 fast_greedy,groups,N11d,partial,21,16,4,1,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 fast_greedy_membership,groups,N11d,partial,21,15,4,2,0,definition;networkx,definition;networkx,-,-
 fast_greedy_resolution,groups,N11d,partial,21,18,3,0,0,definition;networkx,definition;networkx,-,-
-fast_greedy_weighted,groups,N11d,corroborated,7,7,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
+fast_greedy_weighted,groups,N11d,corroborated,6,6,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 flow_betweenness,resilience,N11d,partial,37,34,3,0,0,definition;igraph;sna,definition;igraph;sna,-,-
 flow_betweenness_all_pairs,resilience,N11d,partial,37,15,22,0,0,definition;igraph;sna,definition;igraph;sna,-,-
 flow_betweenness_capacity,resilience,N11d,partial,12,9,3,0,0,definition;igraph;sna,definition;igraph;sna,-,-

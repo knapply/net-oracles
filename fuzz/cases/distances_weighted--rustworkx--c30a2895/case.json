@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "distances_weighted",
+ "group": "O19",
+ "tool": "rustworkx"
+}

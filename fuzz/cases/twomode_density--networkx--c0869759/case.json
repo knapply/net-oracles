@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "twomode_density",
+ "group": "C30",
+ "tool": "networkx"
+}

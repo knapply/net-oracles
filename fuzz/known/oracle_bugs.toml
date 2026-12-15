@@ -62,6 +62,14 @@ group = "O4"
 what = "NetworkX breaks exact ties of edge betweenness by floating-point rounding: two edges of equal exact betweenness differ in the last bit of its sums, and it removes the one rounded up rather than the first in edge order"
 
 [[key]]
+entry = "nx_edge_betweenness_partition"
+tool = "networkx"
+class = "oracle_bug"
+group = "O4"
+against = ["definition"]
+what = "NetworkX breaks exact ties of edge betweenness by floating-point rounding (as in nx_girvan_newman): on a 7-node graph ten edges tie at 12/5, NetworkX's sums give 0.05714285714285715 for 0-3 and 0.057142857142857134 for 0-4, the first tied edge in its own edge order, and it removes 0-3; its partition is {0}, {3}, the rest, against {0}, {4}, the rest"
+
+[[key]]
 entry = "clustering_barrat"
 tool = "tnet"
 class = "oracle_bug"
@@ -204,6 +212,22 @@ class = "oracle_bug"
 group = "O11"
 what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
 
+[[key]]
+entry = "assort_degree_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O11"
+when = ["symmetric_nodes"]
+what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8; where its variance comes out exactly 0 and the covariance does not, inf (in-star of 4 arcs, target strength 4.241218)"
+
+[[key]]
+entry = "assortativity_degree_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O11"
+when = ["symmetric_nodes"]
+what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8; where its variance comes out exactly 0 and the covariance does not, inf (in-star of 4 arcs, target strength 4.241218)"
+
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
 [[key]]
 entry = "cx_ebc_subset_nx_weighted"
@@ -295,3 +319,18 @@ class = "oracle_bug"
 group = "O18"
 when = ["edgeless", "loops"]
 what = "keyplayer's distance-weighted reach has no value on a network without edges (F091): on 3 nodes and no edges it gives no number for any set of two nodes, where each member counts 1 and an unreached node 1 / infinity = 0, so the best set has (2 + 0) / 3 = 0.667 (the definition oracle and python-igraph)"
+
+[[key]]
+entry = "distances_weighted"
+tool = "rustworkx"
+class = "oracle_bug"
+group = "O19"
+when = ["negative_weights"]
+what = "rustworkx's floyd_warshall_numpy returns finite distances on a network with a cycle of negative length, where no shortest distance exists, and raises nothing: -3, -5 and -6 on the path 0-1 (weight -1), 1-2 (weight 2), a value set by its order of updates (with a negative diagonal the script overwrites with 0); igraph refuses ('Negative cycle detected'), the definition gives no value"
+
+[[key]]
+entry = "eigenvector_networkx"
+tool = "networkx"
+class = "oracle_bug"
+group = "O20"
+what = "NetworkX's eigenvector_centrality_numpy on a strongly connected digraph of period d: the d eigenvalues rho e^(2 pi i k / d) share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') from a random start returns one of the complex ones (1.00500 - 0.06387i, 0.99892 - 0.12748i against the Perron root 1.0070261 on a 99-node digraph of period 99), whose eigenvector's real part NetworkX reports: 0.1216, -0.1196 or 0.0338 at node 0 from call to call, where the unique Perron vector (rustworkx, a dense eigendecomposition) gives 0.0913567454"

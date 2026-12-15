@@ -1,0 +1,18 @@
+{
+  "n": 7,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "fractional_weights",
+    "isolates",
+    "loops",
+    "multi_edges",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66"
+}
