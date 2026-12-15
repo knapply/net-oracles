@@ -46,34 +46,32 @@ for (f in sort(list.files(file.path(root, "manifest"), "\\.yaml$",
   }
 }
 
-# How each area writes values that are not finite (its manifest header):
-# NaN and +Inf markers; "" is an empty line; NA leaves the value.
-encoding <- list(
-  assortativity = c(-999, NA), centrality_extra = c(-999, -1000),
-  descriptive = c(-999, -1000), distance_measures = c(-999, -1000),
-  temporal = c(-999, -1000), topography = c(-1, NA), groups = c(-1, NA),
-  resilience = c(-1, NA), twomode = c(-1, NA), connectivity = c(-1, NA),
-  spectral = c("", NA), roles = c("", NA), positions = c("", NA))
-
+# Cells as runner/cells.py reads them (reference format 2): a number at 17
+# significant digits, or nan (R's NaN and NA alike: which of the two a
+# computation gives is not fixed in R), inf or -inf. No area writes an in-band
+# marker; an empty vector is an empty line (an empty group).
+NO_VALUE <- "NA"
 format_row <- function(x, area) {
-  code <- encoding[[area]]
+  # NO_VALUE ("NA", a string, never a number) is no value: written NA
+  if (is.character(x)) {
+    if (!all(x == NO_VALUE)) stop("a character cell other than NO_VALUE: ", x[x != NO_VALUE][1])
+    return(paste(x, collapse = " "))
+  }
   x <- as.numeric(x)
   out <- formatC(x, digits = 17, format = "g")
-  out[is.na(x)] <- "NaN"
-  if (!is.null(code)) {
-    if (!is.na(code[1])) out[is.nan(x) | is.na(x)] <- code[1]
-    if (!is.na(code[2])) out[is.infinite(x) & x > 0] <- code[2]
-  }
-  if (area == "distance_measures") out[is.infinite(x) & x < 0] <- "-1001"
-  if (length(out) == 1L && out == "") return("")
+  out[is.na(x)] <- "nan"
+  out[is.infinite(x) & x > 0] <- "inf"
+  out[is.infinite(x) & x < 0] <- "-inf"
   paste(out, collapse = " ")
 }
+
 
 # values: a numeric vector (one value per line) or a list of numeric
 # vectors (one group per line).
 write_values <- function(oracle, fixture, variant, values) {
   area <- area_of[[variant]]
   lines <- if (is.list(values)) vapply(values, format_row, "", area = area)
+           else if (is.character(values)) vapply(values, format_row, "", area = area)
            else vapply(as.numeric(values), format_row, "", area = area)
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
@@ -232,7 +230,7 @@ compute <- function(variant, spec, fx) {
   vapply(seq_along(fx$from), function(k) {
     a <- fx$from[k] + 1L
     b <- fx$to[k] + 1L
-    if (a == b) -999 else as.numeric(P[a, b])
+    if (a == b) NaN else as.numeric(P[a, b])  # a self-loop has no p-value: nan
   }, 0)
 }
 

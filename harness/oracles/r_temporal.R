@@ -33,8 +33,8 @@
 # (temporal_windows) are decided by networkDynamic::is.active() on one edge
 # per contact with its spell [start, end) (see nd_slices).
 #
-# Infinities are written as -1000 and NaN as -999, as the candidate adapter
-# does.
+# Infinities are written as inf and NaN as nan (reference format 2,
+# runner/cells.py).
 
 if (!requireNamespace("tsna", quietly = TRUE) ||
     !requireNamespace("networkDynamic", quietly = TRUE)) {
@@ -54,17 +54,12 @@ fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "temporal.yaml"))
 
-UNREACHABLE <- -1000
-UNDEFINED <- -999
 
 write_values <- function(oracle, fixture, variant, values) {
   if (is.character(values)) return(write_lines(oracle, fixture, variant, values))
-  values <- as.numeric(values)
-  values[is.nan(values) | is.na(values)] <- UNDEFINED
-  values[is.infinite(values)] <- UNREACHABLE
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  writeLines(c("value", formatC(values, digits = 17, format = "g")),
+  writeLines(c("value", format_cells(values)),
              file.path(d, paste0(variant, ".csv")))
 }
 

@@ -116,6 +116,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as agr  # noqa: E402
 import refpack  # noqa: E402
+from runner import cells  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
@@ -253,6 +254,8 @@ def _num(x) -> float:
     s = str(x).strip()
     if s in ("inf", "+inf", "-inf", "nan"):
         return float(s)
+    if s == "NA":  # no value (reference format 2, runner/cells.py)
+        return cells.NA
     try:
         return float(Fraction(s))
     except ValueError:
@@ -296,7 +299,8 @@ def closed_form(expr: str) -> float:
 
 
 CASE_KEYS = ("graph", "graph_sha256", "entry", "value", "derivation")
-# A value is a number, a fraction "p/q", "inf", "nan", or a closed form evaluated by closed_form().
+# A value is a number, a fraction "p/q", "inf", "-inf", "nan", "NA" (no value), or a closed form evaluated
+# by closed_form().
 FAMILY_KEYS = ("id", "title", "area", "measure", "covers", "method", "source", "verified_by")
 
 

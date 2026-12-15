@@ -17,7 +17,7 @@ Each fixture is read as a Graph, or a MultiGraph when it has parallel edges
 candidate). Encoding as in the manifest: eigenvalues, a 1 or 0 per
 eigenpair for a simple eigenvalue (judged on the full spectrum of the same
 matrix), then each eigenvector, unit length and signed by its largest entry,
-or -999 entries for a repeated eigenvalue.
+or NA entries (no value) for a repeated eigenvalue.
 
     python3 oracles/eigenvectors_networkx_oracle.py
 """
@@ -33,6 +33,7 @@ import scipy
 import scipy.linalg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -91,7 +92,7 @@ def eigenpairs(fx, e):
               for i in chosen]
     out = values + [float(s) for s in simple]
     for i, flag in zip(chosen, simple):
-        out += [float(x) for x in signed(vecs[:, i])] if flag else [-999.0] * n
+        out += [float(x) for x in signed(vecs[:, i])] if flag else [NA] * n
     return out
 
 

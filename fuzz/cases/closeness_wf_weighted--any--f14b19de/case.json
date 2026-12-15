@@ -1,5 +1,6 @@
 {
  "also": [
+  "cut_measures_weighted",
   "gt_voronoi_distance",
   "proximity_prestige_weighted"
  ],

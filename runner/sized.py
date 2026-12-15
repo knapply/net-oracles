@@ -306,6 +306,10 @@ def proj_agree(ours, theirs, rel, abs_):
 def _close(a, b, rel, abs_):
     if a is None or b is None:
         return a is None and b is None
+    if a == b:
+        return True
+    if math.isinf(a) or math.isinf(b):  # an infinity matches only itself
+        return False
     return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
 
 
@@ -343,7 +347,7 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
             a = ours[i]
             if a != a or b is None:
                 continue
-            slack = abs_ + rel * max(abs(a), abs(b))
+            slack = abs_ if math.isinf(a) or math.isinf(b) else abs_ + rel * max(abs(a), abs(b))
             if (mode == "ge" and a < b - slack) or (mode == "le" and a > b + slack):
                 return False, f"index {i}: {a!r} is not {mode} {b!r} (summary sample)", False
         return True, "", False

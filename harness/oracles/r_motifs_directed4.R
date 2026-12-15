@@ -49,7 +49,7 @@ load_fixture <- function(name) {
 write_values <- function(oracle, fixture, variant, values) {
   out <- file.path(golden_dir, oracle, fixture)
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
-  writeLines(c("value", formatC(as.numeric(values), digits = 17, format = "g")),
+  writeLines(c("value", format_cells(values)),
              file.path(out, paste0(variant, ".csv")))
 }
 

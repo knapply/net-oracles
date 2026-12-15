@@ -37,6 +37,7 @@
 # F-SIZES-1, replayed with sizes/walktrap_replay.R).
 
 walktrap:
+  non_numbers: [nan]
   params: {fn: walktrap, steps: 4}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -103,6 +104,7 @@ walktrap_merges:
         between platforms (macOS merges another order than Linux with the same igraph)
 
 walktrap_steps2:
+  non_numbers: [nan]
   params: {fn: walktrap, steps: 2}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -307,6 +309,7 @@ label_prop_fixed_point_weighted:
 # are compared with NetworkX only: igraph's C library has them, but its R
 # package (2.3.4, the current CRAN release) has no lpa_variant argument.
 label_prop_quality:
+  non_numbers: [nan]
   params: {fn: label_propagation, variant: dominance, output: quality, seeds: 100}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.05}
@@ -322,6 +325,7 @@ label_prop_quality:
         ignored), as NetworkX does
 
 label_prop_quality_retention:
+  non_numbers: [nan]
   params: {fn: label_propagation, variant: retention, output: quality, seeds: 100}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.05}
@@ -335,6 +339,7 @@ label_prop_quality_retention:
         is undefined (the candidate reports -1, NetworkX 0)
 
 label_prop_quality_fast:
+  non_numbers: [nan]
   params: {fn: label_propagation, variant: fast, output: quality, seeds: 100}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.05}
@@ -599,6 +604,7 @@ leiden_connected_cpm:
 # Against NetworkX 3.7 the largest gap is 0.023 (twomode_random, the
 # candidate ahead).
 leiden_quality:
+  non_numbers: [nan]
   params: {fn: leiden, objective: modularity, output: mean_quality, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.03}
@@ -621,6 +627,7 @@ leiden_quality:
       undefined_reason: igraph's cluster_leiden() raises an error for a single node.
 
 leiden_cpm_quality:
+  non_numbers: [nan]
   params: {fn: leiden, objective: cpm, resolution: 0.1, output: mean_quality, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.015}
@@ -691,6 +698,7 @@ spinglass_energy_simple:
         -74.814).
 
 spinglass_quality:
+  non_numbers: [nan]
   params: {fn: spinglass, output: quality, seeds: 10}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.02}
@@ -711,6 +719,7 @@ spinglass_quality:
 # oracles).
 
 optimal_modularity:
+  non_numbers: [nan]
   params:
     fn: optimal_modularity
     skip: &optimal_skip [gnp_und_dense, gnp_und_sparse, les_miserables, real_weights_und,
@@ -774,6 +783,7 @@ fluid_groups:
       call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); -1 where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
 
 fluid_quality:
+  non_numbers: [nan]
   params: {fn: fluid_communities, k: 3, output: quality, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.05}
@@ -831,6 +841,7 @@ voronoi_membership:
         stops with "Optimizer did not converge while maximizing modularity"
 
 voronoi_modularity:
+  non_numbers: [nan]
   params: {fn: voronoi, mode: out, output: modularity}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -1011,12 +1022,13 @@ compare_split_join:
         value.
 
 compare_rand:
+  non_numbers: [nan]
   params: {fn: compare_partitions, method: rand}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "fraction of agreeing pairs; -1 (undefined) for fewer than two nodes"
+      call: "fraction of agreeing pairs; nan (undefined, 0 / 0) for fewer than two nodes"
     igraph:
       call: "compare(a, b, method = 'rand')"
       undefined_on: [single_node]
@@ -1025,6 +1037,7 @@ compare_rand:
       call: "cdlib.evaluation.rand_index(blocks, stripes)"
 
 compare_adjusted_rand:
+  non_numbers: [nan]
   params: {fn: compare_partitions, method: adjusted_rand}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}

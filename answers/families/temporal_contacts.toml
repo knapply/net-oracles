@@ -41,8 +41,8 @@ leaves along a contact at its start time and arrives at the same time (traversal
 contact of the walk must start no earlier than the arrival (wait >= 0). With traversal = duration
 the walk arrives at the contact's end instead. The observation window runs from the first start
 (0) to the last arrival (3 with traversal zero: the largest start). A matrix is written row by
-row, row = origin, column = destination, 49 numbers; -1000 is the manifest's marker for
-unreachable. The diagonal is the window start (earliest arrival, fastest and shortest give 0)
+row, row = origin, column = destination, 49 numbers; inf marks an unreachable pair (-inf for a
+latest departure, the maximum over no walk). The diagonal is the window start (earliest arrival, fastest and shortest give 0)
 or the window end (latest departure gives 3).
 
 Every node has one outgoing contact, so from each origin there is exactly one walk to follow:
@@ -71,29 +71,29 @@ entry = "temporal_earliest_arrival"
 derivation = """Arrival time of the walk at each node it reaches (the time printed after the node in
 the walk table); the origin is reached at the window start 0."""
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "a tool that arrives at the contact's end (traversal = duration) under the default: c3 then arrives at 4, after c4 has started, so 5 is lost from origins 1 to 3"
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 1, 4, -1000, -1000,
-    -1000, -1000, 0, 1, 4, -1000, -1000,
-    -1000, -1000, -1000, 0, 4, -1000, -1000,
-    -1000, -1000, -1000, -1000, 0, 6, -1000,
-    2, 3, -1000, -1000, -1000, 0, 0,
-    2, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 1, 4, "inf", "inf",
+    "inf", "inf", 0, 1, 4, "inf", "inf",
+    "inf", "inf", "inf", 0, 4, "inf", "inf",
+    "inf", "inf", "inf", "inf", 0, 6, "inf",
+    2, 3, "inf", "inf", "inf", 0, 0,
+    2, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the origin written as unreachable instead of reached at the window start (row 1, column 1)"
 at = 8
-value = -1000
+value = "inf"
 [[case.plant]]
 why = "time order ignored from origin 5 (static reachability): 1 -> 2 taken at 0 although 1 is reached at 3"
 at = 37
@@ -108,24 +108,24 @@ c2 starts at 1 >= 1 -> 3 at 1; c3 (2, ends 4) -> 4 at 4; c4 starts at 3 < 4: sto
 3 likewise up to 4 at 4. From 4: c4 ends at 6. From 5: c5 -> 6 at 0, c6 (1, ends 2) -> 0 at 2,
 c0 (3, ends 3) -> 1 at 3. From 6: 0 at 2, 1 at 3. From 0: 1 at 3."""
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 1, 4, -1000, -1000,
-    -1000, -1000, 0, 1, 4, -1000, -1000,
-    -1000, -1000, -1000, 0, 4, -1000, -1000,
-    -1000, -1000, -1000, -1000, 0, 6, -1000,
-    2, 3, -1000, -1000, -1000, 0, 0,
-    2, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 1, 4, "inf", "inf",
+    "inf", "inf", 0, 1, 4, "inf", "inf",
+    "inf", "inf", "inf", 0, 4, "inf", "inf",
+    "inf", "inf", "inf", "inf", 0, 6, "inf",
+    2, 3, "inf", "inf", "inf", 0, 0,
+    2, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the traversal-zero answer, as a tool that ignores the traversal option gives"
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 
 [[case]]
@@ -136,13 +136,13 @@ derivation = """The walk to every node reached from an origin starts with the or
 latest departure is that contact's start: 3 from 0, 0 from 1, 1 from 2, 2 from 3, 3 from 4, 0
 from 5, 1 from 6. The origin itself: the window end, 3."""
 value = [
-    3, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 3, 0, 0, 0, 0, -1000,
-    -1000, -1000, 3, 1, 1, 1, -1000,
-    -1000, -1000, -1000, 3, 2, 2, -1000,
-    -1000, -1000, -1000, -1000, 3, 3, -1000,
-    0, 0, -1000, -1000, -1000, 3, 0,
-    1, 1, -1000, -1000, -1000, -1000, 3,
+    3, 3, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 3, 0, 0, 0, 0, "-inf",
+    "-inf", "-inf", 3, 1, 1, 1, "-inf",
+    "-inf", "-inf", "-inf", 3, 2, 2, "-inf",
+    "-inf", "-inf", "-inf", "-inf", 3, 3, "-inf",
+    0, 0, "-inf", "-inf", "-inf", 3, 0,
+    1, 1, "-inf", "-inf", "-inf", "-inf", 3,
 ]
 [[case.plant]]
 why = "the departure from the last intermediate node instead of the origin (origin 1 to 5: c4 at 3)"
@@ -158,13 +158,13 @@ arrival times 0, 1, 2, 3 at 2, 3, 4, 5; from 2, departure 1: 0, 1, 2; from 3, de
 0, 1; from 4: 0; from 5, departure 0: 6 at 0, 0 at 1, 1 at 3; from 6, departure 1: 0 at 0,
 1 at 2; from 0, departure 3: 0. Diagonal 0."""
 value = [
-    0, 0, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 0, 1, 2, -1000,
-    -1000, -1000, -1000, 0, 0, 1, -1000,
-    -1000, -1000, -1000, -1000, 0, 0, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    0, 2, -1000, -1000, -1000, -1000, 0,
+    0, 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 0, 1, 2, "inf",
+    "inf", "inf", "inf", 0, 0, 1, "inf",
+    "inf", "inf", "inf", "inf", 0, 0, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    0, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the arrival time given for the duration (origin 6 to 1: arrival 3, duration 2)"
@@ -178,13 +178,13 @@ entry = "temporal_shortest"
 derivation = """Number of contacts on the unique walk: the position of the node in the walk table (1 for
 the first node reached, 2 for the second, ...); diagonal 0."""
 value = [
-    0, 1, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 2, 3, 4, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 1, 2, -1000,
-    -1000, -1000, -1000, -1000, 0, 1, -1000,
-    2, 3, -1000, -1000, -1000, 0, 1,
-    1, 2, -1000, -1000, -1000, -1000, 0,
+    0, 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 2, 3, 4, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf",
+    "inf", "inf", "inf", "inf", 0, 1, "inf",
+    2, 3, "inf", "inf", "inf", 0, 1,
+    1, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the static shortest path, which ignores time (origin 5 to 2: three arcs 5->6->0->1 then 1->2, so 4, where the temporal walk cannot reach 2)"
@@ -223,24 +223,24 @@ entry = "temporal_earliest_arrival_in"
 derivation = """direction = in computes the same matrix by sweeps into the destinations: the earliest
 arrival matrix of temporal_earliest_arrival, row = origin."""
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the matrix transposed (row = destination), as a tool returning in-sweeps by destination gives"
 value = [
-    0, -1000, -1000, -1000, -1000, 1, 1,
-    3, 0, -1000, -1000, -1000, 3, 3,
-    -1000, 0, 0, -1000, -1000, -1000, -1000,
-    -1000, 1, 1, 0, -1000, -1000, -1000,
-    -1000, 2, 2, 2, 0, -1000, -1000,
-    -1000, 3, 3, 3, 3, 0, -1000,
-    -1000, -1000, -1000, -1000, -1000, 0, 0,
+    0, "inf", "inf", "inf", "inf", 1, 1,
+    3, 0, "inf", "inf", "inf", 3, 3,
+    "inf", 0, 0, "inf", "inf", "inf", "inf",
+    "inf", 1, 1, 0, "inf", "inf", "inf",
+    "inf", 2, 2, 2, 0, "inf", "inf",
+    "inf", 3, 3, 3, 3, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", 0, 0,
 ]
 
 [[case]]
@@ -253,13 +253,13 @@ derivation = """The waits along the walk table (the next contact's start minus t
 of these. Every wait is at least 1, so requiring waits > 0 (strict) removes no
 walk: the earliest arrival matrix of temporal_earliest_arrival."""
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the origin's own contact time written on the diagonal instead of the window start (origin 1: c1 at 0 is also the window start, so origin 2 is used: 1)"
@@ -276,18 +276,18 @@ derivation = """The waits along the walk table (the next contact's start minus t
 of these. Every wait is at most 2, so max_wait = 2 removes no
 walk: the earliest arrival matrix of temporal_earliest_arrival."""
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the bound applied strictly (wait < 2): the wait of 2 at node 0 is refused, so 1 is lost from origins 5 and 6"
 at = 36
-value = -1000
+value = "inf"
 
 [[case]]
 graph = "cycle7_dir"
@@ -299,13 +299,13 @@ at 3 -> 1. From 2: c2 at 1 -> 3, c3 at 2 (wait 1) -> 4, c4 at 3 (wait 1) -> 5, c
 From 3: 4 at 2, 5 at 3. From 4: 5 at 3. From 6: c6 at 1 -> 0, c0 at 3 (wait 2) -> 1. The
 diagonal is the window start, 1."""
 value = [
-    1, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 1, -1000, -1000, -1000, -1000, -1000,
-    -1000, -1000, 1, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 1, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 1, 3, -1000,
-    -1000, -1000, -1000, -1000, -1000, 1, -1000,
-    1, 3, -1000, -1000, -1000, -1000, 1,
+    1, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", 1, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 1, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 1, 3, "inf",
+    "inf", "inf", "inf", "inf", "inf", 1, "inf",
+    1, 3, "inf", "inf", "inf", "inf", 1,
 ]
 [[case.plant]]
 why = "the window start ignored for the first contact: origin 1 reaches 2 at 0 by c1"
@@ -329,24 +329,24 @@ table survives, each arrival one unit later than with traversal zero: the earlie
 plus 1 off the diagonal (from 1: 2 at 1, 3 at 2, 4 at 3, 5 at 4; from 5: 6 at 1, 0 at 2, 1 at
 4). The diagonal is the window start 0. The contacts' end times play no part."""
 value = [
-    0, 4, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 2, 3, 4, -1000,
-    -1000, -1000, 0, 2, 3, 4, -1000,
-    -1000, -1000, -1000, 0, 3, 4, -1000,
-    -1000, -1000, -1000, -1000, 0, 4, -1000,
-    2, 4, -1000, -1000, -1000, 0, 1,
-    2, 4, -1000, -1000, -1000, -1000, 0,
+    0, 4, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 2, 3, 4, "inf",
+    "inf", "inf", 0, 2, 3, 4, "inf",
+    "inf", "inf", "inf", 0, 3, 4, "inf",
+    "inf", "inf", "inf", "inf", 0, 4, "inf",
+    2, 4, "inf", "inf", "inf", 0, 1,
+    2, 4, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the traversal-zero answer, as a tool that ignores the traversal time gives"
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "arrival at the contact's end plus 1 (c3 ends at 4: 4 reached at 5 from origin 3)"
@@ -366,24 +366,24 @@ table survives, each arrival one unit later than with traversal zero: the earlie
 plus 1 off the diagonal (from 1: 2 at 1, 3 at 2, 4 at 3, 5 at 4; from 5: 6 at 1, 0 at 2, 1 at
 4). The diagonal is the window start 0. The contacts' end times play no part. With every contact instantaneous the matrix is the same."""
 value = [
-    0, 4, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 2, 3, 4, -1000,
-    -1000, -1000, 0, 2, 3, 4, -1000,
-    -1000, -1000, -1000, 0, 3, 4, -1000,
-    -1000, -1000, -1000, -1000, 0, 4, -1000,
-    2, 4, -1000, -1000, -1000, 0, 1,
-    2, 4, -1000, -1000, -1000, -1000, 0,
+    0, 4, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 2, 3, 4, "inf",
+    "inf", "inf", 0, 2, 3, 4, "inf",
+    "inf", "inf", "inf", 0, 3, 4, "inf",
+    "inf", "inf", "inf", "inf", 0, 4, "inf",
+    2, 4, "inf", "inf", "inf", 0, 1,
+    2, 4, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the traversal-zero answer"
 value = [
-    0, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 2, 3, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    1, 3, -1000, -1000, -1000, -1000, 0,
+    0, 3, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 3, "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    1, 3, "inf", "inf", "inf", "inf", 0,
 ]
 
 [[case]]
@@ -393,13 +393,13 @@ entry = "temporal_latest_departure_out"
 derivation = """direction = out computes the same matrix by sweeps from the origins: the latest
 departure matrix of temporal_latest_departure."""
 value = [
-    3, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 3, 0, 0, 0, 0, -1000,
-    -1000, -1000, 3, 1, 1, 1, -1000,
-    -1000, -1000, -1000, 3, 2, 2, -1000,
-    -1000, -1000, -1000, -1000, 3, 3, -1000,
-    0, 0, -1000, -1000, -1000, 3, 0,
-    1, 1, -1000, -1000, -1000, -1000, 3,
+    3, 3, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 3, 0, 0, 0, 0, "-inf",
+    "-inf", "-inf", 3, 1, 1, 1, "-inf",
+    "-inf", "-inf", "-inf", 3, 2, 2, "-inf",
+    "-inf", "-inf", "-inf", "-inf", 3, 3, "-inf",
+    0, 0, "-inf", "-inf", "-inf", 3, 0,
+    1, 1, "-inf", "-inf", "-inf", "-inf", 3,
 ]
 [[case.plant]]
 why = "the latest arrival instead of the latest departure (origin 1 to 5: arrival 3)"
@@ -419,13 +419,13 @@ at 3, c1 starts at 0: stop. From 1, c1 [0, 1] -> 2 at 1; c2 starts at 1, not aft
 window runs from 0 to the last arrival, c4's end 6. Every walk is again unique. The latest departure to
 every node reached is the start of the origin's own contact; the diagonal is the window end 6."""
 value = [
-    6, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 6, 0, -1000, -1000, -1000, -1000,
-    -1000, -1000, 6, 1, 1, -1000, -1000,
-    -1000, -1000, -1000, 6, 2, -1000, -1000,
-    -1000, -1000, -1000, -1000, 6, 3, -1000,
-    0, 0, -1000, -1000, -1000, 6, 0,
-    1, 1, -1000, -1000, -1000, -1000, 6,
+    6, 3, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 6, 0, "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", 6, 1, 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 6, 2, "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", 6, 3, "-inf",
+    0, 0, "-inf", "-inf", "-inf", 6, 0,
+    1, 1, "-inf", "-inf", "-inf", "-inf", 6,
 ]
 [[case.plant]]
 why = "the non-strict walk kept (c2 joined at c1's end 1): origin 1 reaches 3 and 4, departing at 0"
@@ -447,13 +447,13 @@ of these. With max_wait = 1 the wait of 2 at node 0 is refused: from 5 the walk
 stops at 0 (reaching 6 and 0), from 6 at 0. The latest departure to every node reached is the
 start of the origin's own contact; the diagonal is the window end 3."""
 value = [
-    3, 3, -1000, -1000, -1000, -1000, -1000,
-    -1000, 3, 0, 0, 0, 0, -1000,
-    -1000, -1000, 3, 1, 1, 1, -1000,
-    -1000, -1000, -1000, 3, 2, 2, -1000,
-    -1000, -1000, -1000, -1000, 3, 3, -1000,
-    0, -1000, -1000, -1000, -1000, 3, 0,
-    1, -1000, -1000, -1000, -1000, -1000, 3,
+    3, 3, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 3, 0, 0, 0, 0, "-inf",
+    "-inf", "-inf", 3, 1, 1, 1, "-inf",
+    "-inf", "-inf", "-inf", 3, 2, 2, "-inf",
+    "-inf", "-inf", "-inf", "-inf", 3, 3, "-inf",
+    0, "-inf", "-inf", "-inf", "-inf", 3, 0,
+    1, "-inf", "-inf", "-inf", "-inf", "-inf", 3,
 ]
 [[case.plant]]
 why = "the wait bound ignored: 1 reached from 5 departing at 0"
@@ -466,13 +466,13 @@ graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e
 entry = "temporal_fastest_in"
 derivation = """direction = in computes the same matrix: the fastest matrix of temporal_fastest."""
 value = [
-    0, 0, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 0, 1, 2, -1000,
-    -1000, -1000, -1000, 0, 0, 1, -1000,
-    -1000, -1000, -1000, -1000, 0, 0, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    0, 2, -1000, -1000, -1000, -1000, 0,
+    0, 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 0, 1, 2, "inf",
+    "inf", "inf", "inf", 0, 0, 1, "inf",
+    "inf", "inf", "inf", "inf", 0, 0, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    0, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the arrival time given for the duration (origin 6 to 1: arrival 3)"
@@ -493,13 +493,13 @@ window runs from 0 to the last arrival, c4's end 6. Every walk is again unique. 
 unique walk: 0 -> 1: 3 - 3 = 0; 1 -> 2: 1 - 0 = 1; 2 -> 3: 0, 2 -> 4: 4 - 1 = 3; 3 -> 4: 2;
 4 -> 5: 3; 5 -> 6: 0, 5 -> 0: 2, 5 -> 1: 3; 6 -> 0: 1, 6 -> 1: 2. Diagonal 0."""
 value = [
-    0, 0, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, -1000, -1000, -1000, -1000,
-    -1000, -1000, 0, 0, 3, -1000, -1000,
-    -1000, -1000, -1000, 0, 2, -1000, -1000,
-    -1000, -1000, -1000, -1000, 0, 3, -1000,
-    2, 3, -1000, -1000, -1000, 0, 0,
-    1, 2, -1000, -1000, -1000, -1000, 0,
+    0, 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", 0, 0, 3, "inf", "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf",
+    "inf", "inf", "inf", "inf", 0, 3, "inf",
+    2, 3, "inf", "inf", "inf", 0, 0,
+    1, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "traversal zero kept (arrival at the start): 2 -> 4 would take 2 - 1 = 1"
@@ -516,18 +516,18 @@ derivation = """The waits along the walk table (the next contact's start minus t
 of these. Every wait lies between 1 and 2, so min_wait = 1 and max_wait = 2 remove
 no walk: the fastest matrix of temporal_fastest."""
 value = [
-    0, 0, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 0, 1, 2, 3, -1000,
-    -1000, -1000, 0, 0, 1, 2, -1000,
-    -1000, -1000, -1000, 0, 0, 1, -1000,
-    -1000, -1000, -1000, -1000, 0, 0, -1000,
-    1, 3, -1000, -1000, -1000, 0, 0,
-    0, 2, -1000, -1000, -1000, -1000, 0,
+    0, 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 1, 2, 3, "inf",
+    "inf", "inf", 0, 0, 1, 2, "inf",
+    "inf", "inf", "inf", 0, 0, 1, "inf",
+    "inf", "inf", "inf", "inf", 0, 0, "inf",
+    1, 3, "inf", "inf", "inf", 0, 0,
+    0, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the upper bound applied strictly (wait < 2): 1 lost from origin 6"
 at = 43
-value = -1000
+value = "inf"
 
 [[case]]
 graph = "cycle7_dir"
@@ -535,13 +535,13 @@ graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e
 entry = "temporal_shortest_in"
 derivation = """direction = in computes the same matrix: the shortest matrix of temporal_shortest."""
 value = [
-    0, 1, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 2, 3, 4, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 1, 2, -1000,
-    -1000, -1000, -1000, -1000, 0, 1, -1000,
-    2, 3, -1000, -1000, -1000, 0, 1,
-    1, 2, -1000, -1000, -1000, -1000, 0,
+    0, 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 2, 3, 4, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf",
+    "inf", "inf", "inf", "inf", 0, 1, "inf",
+    2, 3, "inf", "inf", "inf", 0, 1,
+    1, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the static shortest path (origin 5 to 2: 5 -> 6 -> 0 -> 1 -> 2, 4 arcs)"
@@ -558,13 +558,13 @@ derivation = """The waits along the walk table (the next contact's start minus t
 of these. Every wait is at least 1, so strict waits remove no walk: the shortest
 matrix of temporal_shortest."""
 value = [
-    0, 1, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 2, 3, 4, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 1, 2, -1000,
-    -1000, -1000, -1000, -1000, 0, 1, -1000,
-    2, 3, -1000, -1000, -1000, 0, 1,
-    1, 2, -1000, -1000, -1000, -1000, 0,
+    0, 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 2, 3, 4, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf",
+    "inf", "inf", "inf", "inf", 0, 1, "inf",
+    2, 3, "inf", "inf", "inf", 0, 1,
+    1, 2, "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the origin counted as one hop on the diagonal"
@@ -581,13 +581,13 @@ derivation = """The waits along the walk table (the next contact's start minus t
 of these. With max_wait = 1 the wait of 2 at node 0 is refused: 1 is no longer
 reached from 5 or 6; every other walk keeps its hops."""
 value = [
-    0, 1, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, 1, 2, 3, 4, -1000,
-    -1000, -1000, 0, 1, 2, 3, -1000,
-    -1000, -1000, -1000, 0, 1, 2, -1000,
-    -1000, -1000, -1000, -1000, 0, 1, -1000,
-    2, -1000, -1000, -1000, -1000, 0, 1,
-    1, -1000, -1000, -1000, -1000, -1000, 0,
+    0, 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, 2, 3, 4, "inf",
+    "inf", "inf", 0, 1, 2, 3, "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf",
+    "inf", "inf", "inf", "inf", 0, 1, "inf",
+    2, "inf", "inf", "inf", "inf", 0, 1,
+    1, "inf", "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the wait bound ignored: 1 reached from 5 in 3 hops"
@@ -603,13 +603,13 @@ open a walk: c0 at 3, c3 at 2, c4 at 3. From 0: c0 -> 1 (1 hop); c1 at 0 is too 
 at 2 -> 4, c4 at 3 -> 5 (2 hops). From 4: c4 -> 5. Origins 1, 2, 5, 6 (first contacts at 0, 1, 0,
 1) reach nothing. Diagonal 0."""
 value = [
-    0, 1, -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, -1000, -1000, -1000, -1000, -1000,
-    -1000, -1000, 0, -1000, -1000, -1000, -1000,
-    -1000, -1000, -1000, 0, 1, 2, -1000,
-    -1000, -1000, -1000, -1000, 0, 1, -1000,
-    -1000, -1000, -1000, -1000, -1000, 0, -1000,
-    -1000, -1000, -1000, -1000, -1000, -1000, 0,
+    0, 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf",
+    "inf", "inf", "inf", "inf", 0, 1, "inf",
+    "inf", "inf", "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the window start ignored: origin 2 reaches 3 in one hop by c2 at 1"
@@ -685,15 +685,15 @@ the window is d (a - d/2) + (S - d)(a + S/2 - d/2) = S a + S^2/2 - S d, so the a
 limit): window [0, 3], S = 3, so the distance is the duration of temporal_fastest plus 3/2:
 from 1, durations 0, 1, 2, 3 to 2, 3, 4, 5; from 2, 0, 1, 2; from 3, 0, 1; from 4, 0; from 5,
 0 to 6, 1 to 0, 3 to 1; from 6, 0 to 0, 2 to 1; from 0, 0 to 1. Diagonal 0; unreachable pairs
--1000."""
+inf."""
 value = [
-    0, "3/2", -1000, -1000, -1000, -1000, -1000,
-    -1000, 0, "3/2", "5/2", "7/2", "9/2", -1000,
-    -1000, -1000, 0, "3/2", "5/2", "7/2", -1000,
-    -1000, -1000, -1000, 0, "3/2", "5/2", -1000,
-    -1000, -1000, -1000, -1000, 0, "3/2", -1000,
-    "5/2", "9/2", -1000, -1000, -1000, 0, "3/2",
-    "3/2", "7/2", -1000, -1000, -1000, -1000, 0,
+    0, "3/2", "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, "3/2", "5/2", "7/2", "9/2", "inf",
+    "inf", "inf", 0, "3/2", "5/2", "7/2", "inf",
+    "inf", "inf", "inf", 0, "3/2", "5/2", "inf",
+    "inf", "inf", "inf", "inf", 0, "3/2", "inf",
+    "5/2", "9/2", "inf", "inf", "inf", 0, "3/2",
+    "3/2", "7/2", "inf", "inf", "inf", "inf", 0,
 ]
 [[case.plant]]
 why = "the fastest duration alone (no waiting for the first departure)"
@@ -894,50 +894,50 @@ graph = "cycle7_dir"
 graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
 entry = "temporal_burstiness_nodes"
 derivation = """Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times
-(undefined, -999, with fewer than two of them) and the memory coefficient M (undefined with
+(undefined, nan, with fewer than two of them) and the memory coefficient M (undefined with
 fewer than three). Every node of the cycle takes part in two contacts (the one it
-sends and the one it receives), so it has one inter-event time: (2, -999, -999) for each node."""
+sends and the one it receives), so it has one inter-event time: (2, nan, nan) for each node."""
 value = [
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
 ]
 [[case.plant]]
 why = "B of a single inter-event time taken as -1 (sigma = 0)"
 at = 0
-value = [2, -1, -999]
+value = [2, -1, "nan"]
 
 [[case]]
 graph = "cycle7_dir"
 graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
 entry = "temporal_burstiness_nodes_out"
 derivation = """Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times
-(undefined, -999, with fewer than two of them) and the memory coefficient M (undefined with
+(undefined, nan, with fewer than two of them) and the memory coefficient M (undefined with
 fewer than three). With mode out a node's events are the contacts it
-sends: one each, so no inter-event time: (1, -999, -999) for each node."""
+sends: one each, so no inter-event time: (1, nan, nan) for each node."""
 value = [
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
-    [1, -999, -999],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
+    [1, "nan", "nan"],
 ]
 [[case.plant]]
 why = "the contacts a node receives counted as well (mode all)"
 value = [
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
-    [2, -999, -999],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
 ]
 
 [[case]]
@@ -945,28 +945,28 @@ graph = "cycle7_dir"
 graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
 entry = "temporal_burstiness_pairs"
 derivation = """Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of a node's inter-event times
-(undefined, -999, with fewer than two of them) and the memory coefficient M (undefined with
+(undefined, nan, with fewer than two of them) and the memory coefficient M (undefined with
 fewer than three). One line per ordered pair in order of first contact
 (from, to, events, B, M): each arc carries one contact."""
 value = [
-    [0, 1, 1, -999, -999],
-    [1, 2, 1, -999, -999],
-    [2, 3, 1, -999, -999],
-    [3, 4, 1, -999, -999],
-    [4, 5, 1, -999, -999],
-    [5, 6, 1, -999, -999],
-    [6, 0, 1, -999, -999],
+    [0, 1, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [2, 3, 1, "nan", "nan"],
+    [3, 4, 1, "nan", "nan"],
+    [4, 5, 1, "nan", "nan"],
+    [5, 6, 1, "nan", "nan"],
+    [6, 0, 1, "nan", "nan"],
 ]
 [[case.plant]]
 why = "pairs in node order instead of order of first contact (6 -> 0 first)"
 value = [
-    [6, 0, 1, -999, -999],
-    [0, 1, 1, -999, -999],
-    [1, 2, 1, -999, -999],
-    [2, 3, 1, -999, -999],
-    [3, 4, 1, -999, -999],
-    [4, 5, 1, -999, -999],
-    [5, 6, 1, -999, -999],
+    [6, 0, 1, "nan", "nan"],
+    [0, 1, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [2, 3, 1, "nan", "nan"],
+    [3, 4, 1, "nan", "nan"],
+    [4, 5, 1, "nan", "nan"],
+    [5, 6, 1, "nan", "nan"],
 ]
 
 [[case]]

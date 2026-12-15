@@ -45,7 +45,10 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "rerun", "rerun_reason"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
-              "oracles", "note", "other_side", "object"}
+              "oracles", "note", "other_side", "object", "non_numbers"}
+# The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
+# without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
+NON_NUMBERS = ("nan", "inf", "-inf", "NA")
 OBJECT_KEYS = {"check", "lines"}
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
@@ -192,6 +195,13 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                             problems.append(f"{p}: tolerance.{k} is negative")
                     except (TypeError, ValueError):
                         problems.append(f"{p}: tolerance.{k} is not a number")
+            if "non_numbers" in spec:
+                nn = spec["non_numbers"]
+                if (not isinstance(nn, list) or not nn or len(set(map(str, nn))) != len(nn)
+                        or any(x not in NON_NUMBERS for x in nn)):
+                    problems.append(f"{p}: non_numbers is a non-empty list of distinct tokens of {list(NON_NUMBERS)}")
+                elif nn != [x for x in NON_NUMBERS if x in nn]:
+                    problems.append(f"{p}: non_numbers in the order {list(NON_NUMBERS)}")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:

@@ -329,7 +329,7 @@ nxs_find_cycle_check_ignore_source:
 # entries, an undirected edge as (smaller, larger)).
 #
 # cd_index: node times (7 v mod 11) and weights (1 + 3 v mod 5), delta as
-# given; -999 where the index is undefined. The candidate follows Funk and
+# given; nan where the index is undefined (0 / 0). The candidate follows Funk and
 # Owen-Smith: the papers published after the focal paper and at most delta
 # after it, in the sum and in the pool n. NetworkX sums over every citer up
 # to the end of the window (earlier ones too) and pools every citer of a
@@ -394,6 +394,7 @@ nxs_contracted_noloops_order:
       call: "as nxs_contracted_loops_order, the edge between 0 and n - 1 dropped (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_cd_index_delta1:
+  non_numbers: [nan]
   params: {fn: nxs_cd_index, delta: 1}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -401,7 +402,7 @@ nxs_cd_index_delta1:
     definition:
       call: "mean over the papers published after the node and at most delta after it that cite the node or a reference of it: -1 (cites the node and a reference), +1 (the node only), 0 (a reference only)"
     networkx:
-      call: "nx.cd_index(G, v, time_delta = 1, time = 'time'), -999 if it raises"
+      call: "nx.cd_index(G, v, time_delta = 1, time = 'time'), nan if it raises (0 / 0)"
       differs_when: [directed]
       reason: >-
         NetworkX sums over every citer published up to the end of the window,
@@ -419,6 +420,7 @@ nxs_cd_index_delta1:
       tolerance: {rel: 0, abs: 0.0050001}
 
 nxs_cd_index_delta3_weighted:
+  non_numbers: [nan]
   params: {fn: nxs_cd_index, delta: 3, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -444,6 +446,7 @@ nxs_cd_index_delta3_weighted:
       tolerance: {rel: 0, abs: 0.0050001}
 
 nxs_cd_index_delta0:
+  non_numbers: [nan]
   params: {fn: nxs_cd_index, delta: 0}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}

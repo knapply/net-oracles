@@ -438,7 +438,7 @@ N11d,groups,core_periphery_zeros_vs_cpnet,core_periphery,no-reference,0,0,-,run:
 N11d,groups,fast_greedy,fast_greedy,partial,21,16,definition;igraph;networkx,documented: ucinet
 N11d,groups,fast_greedy_membership,fast_greedy,partial,21,15,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
 N11d,groups,fast_greedy_resolution,fast_greedy,partial,21,18,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
-N11d,groups,girvan_newman_membership,girvan_newman,partial,20,15,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht pyigraph ucinet
+N11d,groups,girvan_newman_membership,girvan_newman,partial,20,14,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht pyigraph ucinet
 N11d,groups,k_plexes_2,k_plexes,partial,33,6,answers:kplex_and_coreness_small_graphs;definition,documented: ucinet
 N11d,groups,k_plexes_3_min5,k_plexes,partial,30,5,answers:kplex_and_coreness_small_graphs;definition,documented: ucinet
 N11d,groups,lambda_sets,lambda_sets,partial,37,36,definition;networkx,documented: ucinet

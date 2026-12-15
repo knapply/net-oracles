@@ -31,6 +31,11 @@ import math
 import struct
 import subprocess
 import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parents[2]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from runner import cells  # noqa: E402
 
 
 _FETCHES = [0]
@@ -92,7 +97,8 @@ def transform(fault, req, line):
         resp = {"ok": False, "unsupported": "planted refusal"}
     elif op == "fetch" and fault["fault"] in ("P1", "P3", "SET", "MUT", "MUT1", "EXTRA", "PERM"):
         if isinstance(resp.get("values"), list):
-            resp["values"] = perturb(fault, [float(v) for v in resp["values"]])
+            # null is NA (no value, runner/cells.py): planted on as the NaN it is, sent back as null
+            resp["values"] = [cells.to_json(v) for v in perturb(fault, [float(cells.from_json(v)) for v in resp["values"]])]
             resp["len"] = len(resp["values"])
         elif resp.get("file"):
             with open(resp["file"], "rb") as fh:

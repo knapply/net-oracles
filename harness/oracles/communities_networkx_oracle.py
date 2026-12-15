@@ -39,6 +39,7 @@ and Swart 2008).
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -88,7 +89,7 @@ def mean_modularity(fx, run, seeds, weighted):
     g = multigraph(fx)
     weight = "weight" if weighted else None
     if g.number_of_edges() == 0:
-        return [-1.0]
+        return [math.nan]  # modularity of a network without edges is 0 / 0
     qs = []
     for s in range(1, seeds + 1):
         groups = [set(c) for c in run(s)]
@@ -113,7 +114,7 @@ def cpm_quality(fx, groups, gamma):
     """(1/2m) sum_ij (A_ij - gamma) delta on the fixture's edges (a loop adds 2 to A_ii)."""
     m = len(fx.src)
     if m == 0:
-        return -1.0
+        return math.nan  # (1/2m) of an empty sum: 0 / 0
     lab = labels_of(groups, fx.n)
     inside = sum(lab[a] == lab[b] for a, b in zip(fx.src, fx.tgt))
     sizes = [len(c) for c in groups]
@@ -170,7 +171,9 @@ def compute(spec: dict, fx):
         return [len(list(nx.community.asyn_fluidc(g, e["k"], seed=1)))]
     if fn == "fluid_communities" and e.get("output") == "quality":
         g = simple(fx)
-        if fx.n < 2 or not nx.is_connected(g) or e["k"] > fx.n:
+        if fx.n < 2:
+            return [math.nan]  # no edge: modularity is 0 / 0
+        if not nx.is_connected(g) or e["k"] > fx.n:
             return [-1.0]
 
         def run(s):
@@ -188,7 +191,7 @@ def compute(spec: dict, fx):
     if fn == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "cpm":
         g = simple(fx)
         if not fx.src:
-            return [-1.0]
+            return [math.nan]  # no edge: the quality is 0 / 0
         gamma = e["resolution"]
         qs = [cpm_quality(fx, [set(c) for c in nx.community.leiden_communities(
             g, weight=None, seed=s, metric="cpm", resolution=gamma)], gamma)

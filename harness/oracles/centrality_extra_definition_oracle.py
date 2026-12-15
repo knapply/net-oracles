@@ -39,8 +39,8 @@ This oracle shares no code or algorithmic strategy with the candidate:
   to the first node in node order.
 
 Node sets, states, and sampled sources and pairs repeat
-the candidate's adapter. NaN is written as -999 and
-infinity as -1000.
+the candidate's adapter. NaN is written as nan and
+infinity as inf (reference format 2).
 
     python3 oracles/centrality_extra_definition_oracle.py
 """
@@ -64,8 +64,8 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "centrality_extra"
 MAX_NODES = 80
-UNDEFINED = -999.0
-INFINITE = -1000.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
+INFINITE = math.inf      # written inf
 
 
 def mark(x):
@@ -74,9 +74,7 @@ def mark(x):
     x = float(x)
     if math.isnan(x):
         return UNDEFINED
-    if math.isinf(x):
-        return INFINITE
-    return x
+    return x                 # an infinity keeps its sign (written inf or -inf)
 
 
 def node_subset(n, kind):

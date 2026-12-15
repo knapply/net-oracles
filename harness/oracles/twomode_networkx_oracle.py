@@ -12,6 +12,7 @@ candidate adapter does.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "twomode"
-UNDEFINED = -1.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 
 
 def manifest() -> dict:

@@ -19,7 +19,8 @@ and may supply:
                                       A module with neither is refused at load: a proof the host
                                       computed from the fixture file would prove nothing about
                                       what the tool loaded.
-    to_values(result) -> flat numbers     conversion, outside the clock
+    to_values(result) -> flat numbers     conversion, outside the clock; NaN, inf and -inf as floats,
+                                          no value (reference token NA) as None
     golden(entry, result, handle) -> str  the body of the golden file for the cell (a `value`
                                           header, one line per row); answered when a fetch offers
                                           `golden`, which is how a reference value is written
@@ -39,7 +40,7 @@ import sys
 import time
 import traceback
 
-from runner import graphio, portable
+from runner import cells, graphio, portable
 
 _proto_fd = None
 INLINE_VALUES = 10000      # a fetched vector longer than this goes in the side file the runner offers
@@ -112,7 +113,7 @@ def _calib(kind):
 def _default_values(result):
     if isinstance(result, (int, float)):
         return [float(result)]
-    return [float(v) for v in result]
+    return [cells.NA if v is None else float(v) for v in result]
 
 
 def serve(mod, options, name):
@@ -191,13 +192,15 @@ def serve(mod, options, name):
                     values = mod.to_values(result)
                 else:
                     values = _default_values(result)
-                values = [float(v) for v in values]
+                # None is no value: NA (runner/cells.py), sent as its bits in a side file and as
+                # null inline, so it never reads as NaN
+                values = [cells.NA if v is None else float(v) for v in values]
                 if req.get("file") and len(values) > INLINE_VALUES:
                     with open(req["file"], "wb") as f:
                         f.write(struct.pack(f"<{len(values)}d", *values))
                     _send({"ok": True, "len": len(values), "file": req["file"]})
                 else:
-                    _send({"ok": True, "len": len(values), "values": values})
+                    _send({"ok": True, "len": len(values), "values": [cells.to_json(v) for v in values]})
             elif op == "calib":
                 dt, extra = _calib(req["kind"])
                 counter[0] += 1

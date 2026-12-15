@@ -108,6 +108,7 @@ jobs:
             harness/golden
             harness/golden_orphans.tsv
             harness/golden_missing.tsv
+            harness/inband_markers.tsv
             harness/golden-sized
             harness/version_stale.tsv
             harness/tools
@@ -124,6 +125,10 @@ jobs:
           python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         run: python scripts/golden_audit.py orphans
+      # verify only: an update run is how migrated reference outputs come to exist
+      - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
+        if: ${{ env.MODE == 'verify' }}
+        run: python scripts/golden_audit.py nonnumbers
       - name: Every recorded tool version is the version its lock installs
         run: python scripts/version_lock.py check
       # verify only: an update run is how a new measure's reference outputs come to exist

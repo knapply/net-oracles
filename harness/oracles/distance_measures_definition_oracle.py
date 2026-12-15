@@ -6,7 +6,7 @@ Dijkstra's algorithm), then each measure as a sum over pairs; closeness
 vitality recomputes the distances of the network without each node; local
 efficiency recomputes the distances inside each neighborhood.
 
-Markers: NaN -999, infinity -1000, minus infinity -1001; node sets are
+Non-numbers (reference format 2): nan, inf, -inf; node sets are
 sorted node indices (empty when the network is not strongly connected).
 
     python3 oracles/distance_measures_definition_oracle.py
@@ -14,6 +14,7 @@ sorted node indices (empty when the network is not strongly connected).
 
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -25,9 +26,9 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "distance_measures"
 MAX_NODES = 80
-UNDEFINED = -999.0
-INFINITE = -1000.0
-NEG_INFINITE = -1001.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
+INFINITE = math.inf      # written inf
+NEG_INFINITE = -math.inf  # written -inf
 
 
 def lengths(fx, e):

@@ -287,3 +287,11 @@ class = "oracle_bug"
 group = "O17"
 when = ["zero_weights"]
 what = "igraph's weighted edge betweenness with an infinite (or very long) length: a tie of strength 0 has length 1/0 = Inf, and igraph gives 2.5 and 1.75 on the two edges of the path 1-0-2 with lengths 0.5 and Inf, matching neither reading (edge absent: 1 and 0; length growing without bound: 2 and 2); with the finite length 1e300 it gives the same 2.5 and 1.75, with 1e6 the right 2 and 2"
+
+[[key]]
+entry = "kpp_distance_reach_optimum_k2"
+tool = "keyplayer"
+class = "oracle_bug"
+group = "O18"
+when = ["edgeless", "loops"]
+what = "keyplayer's distance-weighted reach has no value on a network without edges (F091): on 3 nodes and no edges it gives no number for any set of two nodes, where each member counts 1 and an unreached node 1 / infinity = 0, so the best set has (2 + 0) / 3 = 0.667 (the definition oracle and python-igraph)"

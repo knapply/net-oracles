@@ -6,8 +6,8 @@ diameter, eccentricity, reachability, cut points, and bridges.
 NetworkX defines several of these only on (strongly) connected graphs.
 Where it does, the oracle checks that its own function agrees with the
 value computed from NetworkX's shortest-path lengths, which are what it
-writes, so disconnected fixtures are covered too. NaN is written as -999
-and infinity as -1000, as the candidate adapter does.
+writes, so disconnected fixtures are covered too. NaN is written as nan
+and infinity as inf (reference format 2).
 
     python3 oracles/descriptive_networkx_oracle.py
 """
@@ -27,8 +27,8 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "descriptive"
-UNDEFINED = -999.0
-INFINITE = -1000.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
+INFINITE = math.inf      # written inf
 
 
 def multigraph(fx):

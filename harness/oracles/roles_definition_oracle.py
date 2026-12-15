@@ -30,7 +30,7 @@ This oracle shares no code with the candidate and uses different methods:
   candidate uses the haversine formula), and proximity networks compare every
   pair of points (the candidate uses a k-d tree).
 
-Undefined values (NaN) are written as empty lines.
+Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/roles_definition_oracle.py
 """
@@ -564,7 +564,7 @@ def block_model(fx, spec):
     dens = [[sums[r][s] / cnt[r][s] if cnt[r][s] else None for s in range(k)]
             for r in range(k)]
     if spec["fn"] == "block_density":
-        return [tuple(-1.0 if x is None else float(x) for x in row) for row in dens]
+        return [tuple(math.nan if x is None else float(x) for x in row) for row in dens]
     total = sum(cnt[r][s] for r in range(k) for s in range(k))
     overall = math.nan if total == 0 else float(
         sum(sums[r][s] for r in range(k) for s in range(k)) / total)
@@ -738,7 +738,7 @@ def as_lines(values):
         if isinstance(v, tuple):
             out.append(v)
         elif v is None or (isinstance(v, float) and math.isnan(v)):
-            out.append(())
+            out.append(math.nan)  # undefined: written nan
         else:
             out.append(float(v))
     return out

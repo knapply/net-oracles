@@ -10,6 +10,7 @@ sharing no code with the candidate.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -199,7 +200,7 @@ def cd_index(fx, delta, weighted):
     `delta` after it (citations in years T + 1 to T + t) that cite it or one
     of its references of -1 (j cites the focal paper and a reference), +1
     (j cites the focal paper only) or 0 (a reference only), each divided by
-    the paper's weight; n counts those papers. -999 where n = 0."""
+    the paper's weight; n counts those papers. NaN (0 / 0) where n = 0."""
     s = D.simple_graph(fx)
     times, wts = D.node_times(s.n), D.node_weights(s.n)
     refs = [set() for _ in range(s.n)]
@@ -215,7 +216,7 @@ def cd_index(fx, delta, weighted):
         for r in refs[i]:
             pool |= {j for j in cites[r] if within(j)}
         if not pool:
-            out.append(-999.0)
+            out.append(math.nan)
             continue
         total = 0.0
         for j in citers:

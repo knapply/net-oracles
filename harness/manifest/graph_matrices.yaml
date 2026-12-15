@@ -6,8 +6,8 @@
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
 # pair, matrix powers for aperiodicity); `networkx` is
-# graph_matrices_networkx_oracle.py. A single -999 marks an undefined
-# result (see the binding).
+# graph_matrices_networkx_oracle.py. A single NA (no value) marks a result
+# that does not exist, and a NaN entry (0 / 0) is nan (reference format 2: ../../README.md, "Reference files").
 
 gm_adjacency:
   params: {fn: gm_adjacency}
@@ -127,6 +127,7 @@ gm_incidence_oriented_weighted:
       call: "nx.incidence_matrix(G, edgelist = the fixture's edges, oriented = True, weight = 'weight').toarray()"
 
 gm_bethe_hessian:
+  non_numbers: [NA]
   params: {fn: gm_bethe_hessian}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -152,6 +153,7 @@ gm_bethe_hessian_weighted:
       undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
 
 gm_modularity:
+  non_numbers: [nan]
   params: {fn: gm_modularity}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -177,6 +179,7 @@ gm_modularity_weighted:
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
 
 gm_fiedler_value:
+  non_numbers: [NA]
   params: {fn: gm_fiedler, output: value}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -198,6 +201,7 @@ gm_fiedler_value_normalized_weighted:
       call: "nx.algebraic_connectivity(G, weight = 'weight', normalized = True, tol = 1e-10, method = 'tracemin_lu', seed = 1)"
 
 gm_fiedler_vector:
+  non_numbers: [NA]
   params: {fn: gm_fiedler, output: vector}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -222,6 +226,7 @@ gm_fiedler_vector:
       differs_when: [two_nodes]
 
 gm_fiedler_vector_normalized:
+  non_numbers: [NA]
   params: {fn: gm_fiedler, output: vector, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -243,6 +248,7 @@ gm_fiedler_vector_normalized:
       differs_when: [two_nodes]
 
 gm_aperiodic:
+  non_numbers: [NA]
   params: {fn: gm_aperiodic}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}

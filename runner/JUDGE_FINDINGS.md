@@ -43,6 +43,11 @@ Resolved: the keyplayer oracle declares `empty` in `undefined_on` with the F091 
 definition's 0.4 is the value: each member counts 1, an unreachable node 1 / infinity = 0), and its
 -Inf golden is removed.
 
+Corrected 14 December 2026: the -Inf was not keyplayer's. keyplayer gives no number for every set
+of two nodes on an edgeless network, and the oracle script's search (best_set in
+harness/oracles/r_resilience.R) returned its start value, -Inf, when no set scored a number. The
+search now returns the tool's own value there (written nan); F091 stands as "no value".
+
 Reproduce: `python3 -m runner.replay prepare --out cand` lists it in `cand/unanswerable.json`; a
 verify run of the replay on `--fixtures empty` fails on that row alone.
 

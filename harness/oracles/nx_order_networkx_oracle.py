@@ -9,12 +9,14 @@ it has parallel edges), so NetworkX's adjacency order is the edge order.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -107,7 +109,7 @@ def compute(fx, e):
                 for c in nx.biconnected_component_edges(G)]
     if fn == "nxo_flow_hierarchy":
         if G.number_of_edges() == 0:
-            return [-999.0]
+            return [NA]
         return [nx.flow_hierarchy(G, weight="weight" if e.get("weighted") else None)]
     if fn == "nxo_directed_clustering":
         c = nx.clustering(nx.DiGraph(G), weight="weight" if e.get("weighted") else None)
@@ -116,11 +118,11 @@ def compute(fx, e):
         return [float(nx.transitivity(nx.DiGraph(G)))]
     if fn == "nxo_node_reciprocity":
         r = nx.reciprocity(nx.DiGraph(G), nodes=list(range(fx.n)))
-        return [-999.0 if r[v] is None else float(r[v]) for v in range(fx.n)]
+        return [math.nan if r[v] is None else float(r[v]) for v in range(fx.n)]
     if fn == "nxo_prominent":
         k = e.get("k", 2)
         if prominent_undefined(fx, k):
-            return [-999.0]
+            return [NA]
         H = G
         if not e.get("weighted"):
             H = G.copy()

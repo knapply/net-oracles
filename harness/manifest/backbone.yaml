@@ -10,7 +10,7 @@
 # backbone_from_weighted with each model, its p-values).
 #
 # Encoding: one value per input edge, in edge order: its p-value (stat
-# pvalues) or 1 when it is kept at alpha, else 0 (stat kept); -999 for a
+# pvalues) or 1 when it is kept at alpha, else 0 (stat kept); nan for a
 # self-loop's p-value (none). Nothing when the candidate reports an error
 # (MLF on weights that are not whole numbers).
 #
@@ -93,6 +93,7 @@ bb_disparity_kept:
         are summed into one entry.
 
 bb_disparity_directed:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: disparity}
   applies_to: directed
   requires_weights: true
@@ -144,6 +145,7 @@ bb_lans:
         are summed into one entry.
 
 bb_lans_directed:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: lans}
   applies_to: directed
   requires_weights: true
@@ -195,6 +197,7 @@ bb_mlf:
         are summed into one entry.
 
 bb_mlf_directed:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: mlf}
   applies_to: directed
   requires_weights: true

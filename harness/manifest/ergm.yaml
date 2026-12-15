@@ -17,7 +17,7 @@
 #
 # Simulated means and MCMC-MLE are Monte Carlo estimates on both sides;
 # their tolerances allow several standard errors of the difference. A fit
-# that does not converge is -999 per coefficient (none expected on the
+# that does not converge is NA per coefficient (none expected on the
 # fixtures listed).
 
 ergm_stats_undirected:
@@ -937,6 +937,7 @@ saom_sim_reciprocity:
 # ---------------------------------------------------------------------------
 
 ergm_terms_stats_undirected:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: stats
@@ -1047,6 +1048,7 @@ ergm_terms_stats_undirected:
       call: "summary(nw ~ <term>) for each term of the list (undirected)"
 
 ergm_terms_change_sums_undirected:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: change_sums
@@ -1154,6 +1156,7 @@ ergm_terms_change_sums_undirected:
         the machine's speed, so no value is recorded until the term is timed apart.
 
 ergm_terms_change_sums_undirected_contested:
+  non_numbers: [nan, inf]
   params:
     fn: oracle_only
     kind: change_sums
@@ -1204,6 +1207,7 @@ ergm_terms_change_sums_undirected_contested:
         294/99).
 
 ergm_terms_stats_directed:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: stats
@@ -1329,6 +1333,7 @@ ergm_terms_stats_directed:
         declared undefined for it.
 
 ergm_terms_change_sums_directed:
+  non_numbers: [nan]
   params:
     fn: oracle_only
     kind: change_sums

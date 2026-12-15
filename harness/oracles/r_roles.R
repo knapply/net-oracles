@@ -11,7 +11,7 @@
 # repository root.
 #
 # Golden-file conventions (see the candidate's adapter): an undefined
-# value is an empty line, block densities are written one block row per
+# value (NaN) is nan, block densities are written one block row per
 # line, classical scaling writes one point per line, and partitions are
 # written as class numbers (compared up to relabelling). The fixtures carry
 # no partitions, so block and seed partitions put node v (0-based) in class
@@ -36,18 +36,17 @@ golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "roles.yaml"))
 source(file.path(root, "oracles", "r_lib", "declared.R"))
 
-fmt <- function(x) formatC(as.numeric(x), digits = 17, format = "g")
+fmt <- format_cells                  # unit.R: reference format 2, no in-band markers
 
-# `values` is a numeric vector (one value per line, NaN or NA as an empty
-# line) or a matrix (one row per line).
+# `values` is a numeric vector (one value per line, NaN or NA as nan)
+# or a matrix (one row per line).
 write_values <- function(oracle, fixture, variant, values) {
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   lines <- if (is.matrix(values)) {
     if (nrow(values)) apply(values, 1, function(r) paste(fmt(r), collapse = " ")) else character(0)
   } else {
-    values <- as.numeric(values)
-    ifelse(is.na(values), "", fmt(values))
+    fmt(values)
   }
   writeLines(c("value", lines), file.path(d, paste0(variant, ".csv")))
 }
@@ -155,8 +154,7 @@ sna_values <- function(variant, spec, binary, valued, meta) {
       classes <- partition_for(e$partition, meta$n) + 1L
       bm <- sna::blockmodel(m, classes, block.content = "density", mode = gmode, diag = FALSE)
       out <- unname(as.matrix(bm$block.model))
-      out[is.na(out)] <- -1
-      out
+      out                               # an empty block's density is NaN (written nan)
     },
     block_fit = {
       # Overall density from sna::gden; the fit is the squared Pearson

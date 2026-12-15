@@ -3,13 +3,15 @@
 # ../README.md.
 #
 # Undefined values (NaN, such as the constraint of an isolate) are written
-# to golden files as empty lines, so undefined only matches undefined.
+# as nan, so undefined only matches undefined (reference format 2:
+# ../../README.md, "Reference files").
 #
 # The fixtures have no group attribute, so brokerage uses a deterministic
 # grouping: `groups: mod3` puts node index v (0-based) in group v % 3. The
 # candidate adapter, the definition oracle, and the sna oracle all use it.
 
 constraint:
+  non_numbers: [nan]
   params: {fn: constraint, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -95,6 +97,7 @@ constraint_weighted:
         constraint is undefined for the candidate and the definition oracle;
         python-igraph reports 0.
 effective_size:
+  non_numbers: [nan]
   params: {fn: effective_size, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -135,6 +138,7 @@ effective_size_weighted:
         node 0 of 1-0 plus a loop at 1, against 1).
 
 efficiency:
+  non_numbers: [nan]
   params: {fn: efficiency, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

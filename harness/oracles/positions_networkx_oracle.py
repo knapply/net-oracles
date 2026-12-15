@@ -19,7 +19,7 @@ NetworkX's own redundancy formula on exactly the ties it is defined on.
 NetworkX has no efficiency function; its documentation defines efficiency
 as effective size divided by degree, which is computed here with the
 number of distinct contacts (in- or out-neighbors other than the node).
-Undefined values (NaN) are written as empty lines.
+Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/positions_networkx_oracle.py
 """
@@ -71,7 +71,7 @@ def compute(fn: str, fx, weighted: bool) -> list:
         if fn == "efficiency":
             k = {v: len(set(g[v]) - {v}) for v in g}
             d = {v: d[v] / k[v] if k[v] else math.nan for v in d}
-    return [() if math.isnan(d[v]) else d[v] for v in range(fx.n)]
+    return [d[v] for v in range(fx.n)]  # NaN (undefined) is written nan
 
 
 def version() -> str:

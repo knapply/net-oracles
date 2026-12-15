@@ -19,7 +19,7 @@ way on a dense matrix:
   after the first iteration, rounding decides the partition, so no golden
   file is written for that fixture (it is reported as skipped).
 
-Undefined values (NaN) are written as empty lines.
+Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/positions_definition_oracle.py
 """
@@ -93,7 +93,7 @@ def holes(fx, weighted: bool, which: str) -> list:
     for i in range(n):
         c = contacts[i]
         if not c:
-            out.append(())
+            out.append(math.nan)  # undefined: written nan
             continue
         if which == "constraint":
             val = Fraction(0)

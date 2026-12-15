@@ -16,6 +16,8 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
+sys.path.insert(0, str(ROOT))
+from runner.cells import is_na  # noqa: E402
 
 
 def graph(n, edges, directed):
@@ -112,10 +114,12 @@ class MinCostWithNegativeCycle(unittest.TestCase):
         return self.tb.compute(self.spec, g)
 
     def test_negative_two_cycle(self):
-        self.assertEqual(self.run_on([(0, 1), (1, 0)], [1.0, -2.0]), [-1.0])
+        got = self.run_on([(0, 1), (1, 0)], [1.0, -2.0])
+        self.assertTrue(len(got) == 1 and is_na(got[0]), got)  # unbounded: no value
 
     def test_negative_loop(self):
-        self.assertEqual(self.run_on([(0, 1), (1, 1)], [1.0, -1.0]), [-1.0])
+        got = self.run_on([(0, 1), (1, 1)], [1.0, -1.0])
+        self.assertTrue(len(got) == 1 and is_na(got[0]), got)
 
     def test_negative_arc_without_negative_cycle(self):
         self.assertEqual(self.run_on([(0, 1), (1, 0)], [-2.0, 3.0]), [-2.0])
@@ -476,10 +480,12 @@ class GroupSharesFromMixing(unittest.TestCase):
 
     def test_row_keeps_its_columns(self):
         code = textwrap.dedent(r"""
-            exprs <- parse(file.path(Sys.getenv("SRC"), "harness", "oracles", "r_spectral.R"))
-            for (e in exprs) {
-              if (is.call(e) && identical(e[[1]], as.name("<-")) &&
-                  as.character(e[[2]]) %in% c("fmt", "write_values", "shares_from_mixing")) eval(e)
+            for (f in c("unit.R", file.path("oracles", "r_spectral.R"))) {
+              exprs <- parse(file.path(Sys.getenv("SRC"), "harness", f))
+              for (e in exprs) {
+                if (is.call(e) && identical(e[[1]], as.name("<-")) &&
+                    as.character(e[[2]]) %in% c("format_cells", "fmt", "write_values", "shares_from_mixing")) eval(e)
+              }
             }
             golden_dir <- Sys.getenv("OUT")
             m <- matrix(c(2, 0, 0, 0, 0, 0, 0, 0, 0), 3, 3)

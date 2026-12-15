@@ -71,6 +71,7 @@ nxo_biconnected:
       undefined_reason: as for NetworkX, whose multigraph adjacency order is not the edge order
 
 nxo_flow_hierarchy:
+  non_numbers: [NA]
   params: {fn: nxo_flow_hierarchy}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -198,6 +199,7 @@ nxo_successor_transitivity:
       call: "nx.transitivity(nx.DiGraph(G)) (triangles over successors)"
 
 nxo_node_reciprocity:
+  non_numbers: [nan]
   params: {fn: nxo_node_reciprocity}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -215,10 +217,11 @@ nxo_node_reciprocity:
 
 # The prominent group (Puzis, Elovici, and Dolev 2007) of k = 2 nodes:
 # NetworkX's value (rounded to two decimals as NetworkX reports it), then
-# the group in the order found. -999 where NetworkX has no answer: fewer
+# the group in the order found. NA (no value) where NetworkX has no answer: fewer
 # than k + 2 nodes (it divides by zero) or a directed graph that is not
 # strongly connected (it looks up distances that do not exist).
 nxo_prominent_value:
+  non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2, value_only: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -248,6 +251,7 @@ nxo_prominent_value:
         checks it.
 
 nxo_prominent_group:
+  non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -271,6 +275,7 @@ nxo_prominent_group:
         checks it.
 
 nxo_prominent_group_options:
+  non_numbers: [NA]
   params: {fn: nxo_prominent, k: 3, endpoints: true, normalized: false, weighted: true}
   applies_to: any
   requires_weights: true
@@ -292,6 +297,7 @@ nxo_prominent_group_options:
       undefined_when: [multi_edges]
 
 nxo_prominent_greedy:
+  non_numbers: [NA]
   params: {fn: nxo_prominent, k: 3, greedy: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}

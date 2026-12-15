@@ -21,7 +21,7 @@ manifest <- yaml::read_yaml(file.path(root, "manifest", "core.yaml"))
 write_values <- function(oracle, fixture, variant, values) {
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  writeLines(c("value", formatC(as.numeric(values), digits = 17, format = "g")),
+  writeLines(c("value", format_cells(values)),
              file.path(d, paste0(variant, ".csv")))
 }
 

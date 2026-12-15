@@ -15,6 +15,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -65,9 +66,9 @@ def compute(fx, e):
         if fn == "nxp_google":
             return list(nx.google_matrix(G, alpha=e.get("alpha", 0.85), weight=w).ravel())
     except nx.PowerIterationFailedConvergence:
-        return [-999.0]
+        return [NA]
     except ZeroDivisionError:
-        return [-999.0]
+        return [NA]
     raise ValueError(fn)
 
 

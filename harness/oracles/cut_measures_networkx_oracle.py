@@ -45,7 +45,7 @@ def ieee(f, num_den):
 
 
 def encode(x):
-    return -999.0 if math.isnan(x) else (-1000.0 if math.isinf(x) else x)
+    return float(x)          # NaN and the infinities as they are (written nan, inf, -inf)
 
 
 def compute(fx, e):

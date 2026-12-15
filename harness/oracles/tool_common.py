@@ -21,34 +21,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import load_manifest_by_area  # noqa: E402
 import unit  # noqa: E402
 
-import math  # noqa: E402
-
-# How each area writes values that are not finite (its manifest header):
-# (NaN, +infinity). None leaves the value as it is; () is an empty line.
-ENCODING = {
-    "assortativity": (-999, None), "centrality_extra": (-999, -1000),
-    "descriptive": (-999, -1000), "distance_measures": (-999, -1000),
-    "temporal": (-999, -1000), "topography": (-1, None), "groups": (-1, None),
-    "resilience": (-1, None), "twomode": (-1, None), "connectivity": (-1, None),
-    "communities": (-1, None),
-    "spectral": ((), None), "roles": ((), None), "positions": ((), None),
-}
-
 
 def encode(area: str, values):
-    nan, inf = ENCODING.get(area, (None, None))
-
+    """The values as floats, NaN and the infinities kept as they are: common.write_values writes
+    them as nan, inf and -inf (reference format 2, runner/cells.py), never as an in-band number.
+    `area` is kept for the callers; no area has an encoding of its own any more."""
     def one(x):
         if isinstance(x, (list, tuple)):
             return tuple(one(y) for y in x)
-        x = float(x)
-        if math.isnan(x) and nan is not None:
-            return nan
-        if math.isinf(x) and x > 0 and inf is not None:
-            return inf
-        if math.isinf(x) and x < 0 and area == "distance_measures":
-            return -1001
-        return x
+        return float(x)
     return [one(x) for x in values]
 
 
@@ -150,10 +131,10 @@ def groups_of(labels) -> list[list[int]]:
 
 def cell_of(compute, *, raw: bool = False):
     """The `cell` of a unit (harness/unit.py) from a tool script's `compute(variant, spec, fx)`:
-    the values in the area's encoding, None where compute gives none, and unit.Refused where the
-    tool raised on this input (reported by the loop, nothing written, so the comparison shows the
-    cell as not run until the manifest records it as undefined). raw: the values as the tool
-    returns them (NaN, inf), as the R oracles write them, instead of the area's markers."""
+    the values as floats (NaN and infinities as they are), None where compute gives none, and
+    unit.Refused where the tool raised on this input (reported by the loop, nothing written, so the
+    comparison shows the cell as not run until the manifest records it as undefined). raw: the
+    values exactly as compute returns them."""
     area_of = {}
 
     def cell(variant, spec, fx):

@@ -18,12 +18,12 @@ than adjusted. Re-verify each against the cited page before quoting it.
 
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from common import NA  # noqa: E402
 
 ORACLE = "published"
 AREA = None
@@ -101,8 +101,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     vals = TABLES.get((fx.name, variant))
-    # None (not printed in the source) is written as nan and skipped by `partial`.
-    return None if vals is None else [math.nan if x is None else x for x in vals]
+    # None (not printed in the source) is no value: written NA and skipped by `partial`.
+    return None if vals is None else [NA if x is None else x for x in vals]
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ proximity prestige, edge betweenness, and information centrality
   `betweenness_centrality(normalized = False)` of the simple graph (directed
   kept).
 
-Undefined values are written as empty lines.
+Undefined values are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/roles_networkx_oracle.py
 """
@@ -217,7 +217,7 @@ def cell(variant, spec, fx):
     values = compute(fx, spec["params"])
     if values is None:
         return None
-    return [() if isinstance(x, float) and math.isnan(x) else x for x in values]
+    return values  # NaN (undefined) is written nan
 
 
 if __name__ == "__main__":

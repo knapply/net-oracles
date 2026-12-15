@@ -1,8 +1,9 @@
 # Density, components, fragmentation, centralization, closeness, harmonic
 # centrality, and eigenvector centrality. Format: see ../README.md.
 #
-# Undefined results (NaN) are written as -1 by the candidate adapter and by
-# every oracle, since none of these measures can be negative.
+# Undefined results (NaN) are written as nan by every oracle
+# (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate options beyond the common keys:
 #   simple: true      run on the adjacency-matrix reading of the network
@@ -74,6 +75,7 @@ betweenness_networkx_weighted:
         covered too.
 
 density:
+  non_numbers: [nan]
   params: {fn: density, loops: false}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -131,6 +133,7 @@ density_loops:
       call: "python-igraph: [g.density(loops=True)]"
 
 density_simple:
+  non_numbers: [nan]
   params: {fn: density, loops: false, simple: true}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -225,6 +228,7 @@ components_strong:
         matrix is empty').
 
 fragmentation:
+  non_numbers: [nan]
   params: {fn: fragmentation, kind: weak}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -255,6 +259,7 @@ fragmentation_strong:
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'strong')$csize"
 
 closeness:
+  non_numbers: [nan, inf]
   params: {fn: closeness, mode: out, normalized: false, unreachable: ignore}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -342,6 +347,7 @@ closeness:
         reading over breadth-first distances: it gives the tool's values exactly (within 1e-12).
 
 closeness_normalized:
+  non_numbers: [nan, NA]
   params: {fn: closeness, mode: out, normalized: true, unreachable: ignore}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -425,6 +431,7 @@ closeness_normalized:
         tool's values exactly (within 1e-12).
 
 closeness_in:
+  non_numbers: [nan]
   params: {fn: closeness, mode: in, normalized: true, unreachable: ignore}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -468,6 +475,7 @@ closeness_in:
         tool's values exactly (within 1e-12).
 
 closeness_all:
+  non_numbers: [nan]
   params: {fn: closeness, mode: all, normalized: true, unreachable: ignore}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -516,6 +524,7 @@ closeness_wf:
       call: "rx.closeness_centrality(G, wf_improved = True)"
 
 closeness_sna:
+  non_numbers: [nan]
   params: {fn: closeness, mode: out, normalized: true, unreachable: zero, simple: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -526,6 +535,7 @@ closeness_sna:
       call: "sna::closeness(m, gmode, cmode = 'directed' | 'undirected')"
 
 closeness_ucinet:
+  non_numbers: [nan]
   params: {fn: closeness, mode: out, normalized: true, unreachable: max_plus_one, simple: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -550,6 +560,7 @@ closeness_ucinet_in:
       undefined_reason: The oracle script does not compute it on a network of one node.
 
 closeness_weighted:
+  non_numbers: [nan]
   params: {fn: closeness, mode: out, weighted: true, normalized: true, unreachable: ignore}
   applies_to: any
   requires_weights: true
@@ -687,6 +698,7 @@ closeness_wf_weighted:
         real networks of the sized tier are covered too.
 
 closeness_weighted_strength:
+  non_numbers: [nan]
   params: {fn: closeness, mode: out, weighted: true, weights_as: strength, normalized: true, unreachable: ignore}
   applies_to: any
   requires_weights: true
@@ -761,6 +773,7 @@ harmonic:
       call: 'JGraphT 1.5.2: new HarmonicCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
 
 harmonic_normalized:
+  non_numbers: [nan]
   params: {fn: harmonic, mode: out, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -1157,6 +1170,7 @@ eigenvector_ucinet:
         a basis vector), so there is no unique leading eigenvector.
 
 centralization_degree:
+  non_numbers: [nan]
   params: {fn: centralization, measure: degree, mode: all, loops: true, convention: igraph}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -1177,6 +1191,7 @@ centralization_degree_in:
       call: "igraph::centr_degree(g, mode = 'in', loops = TRUE, normalized = TRUE)$centralization"
 
 centralization_degree_sna:
+  non_numbers: [nan]
   params: {fn: centralization, measure: degree, mode: all, convention: sna}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -1192,6 +1207,7 @@ centralization_degree_sna:
       undefined_reason: Freeman's extreme cases are the star and the complete graph
 
 centralization_degree_ucinet:
+  non_numbers: [nan]
   params: {fn: centralization, measure: degree, mode: out, convention: ucinet}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -1202,6 +1218,7 @@ centralization_degree_ucinet:
       call: "sna::centralization(m, sna::degree, mode = gmode, cmode = 'outdegree' | 'indegree') (out-degree in a digraph; an undirected tie once)"
 
 centralization_betweenness:
+  non_numbers: [nan]
   params: {fn: centralization, measure: betweenness, convention: igraph}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1221,6 +1238,7 @@ centralization_betweenness:
       undefined_reason: Freeman's extreme cases are the star and the complete graph
 
 centralization_closeness:
+  non_numbers: [nan]
   params: {fn: centralization, measure: closeness, mode: out, convention: igraph}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1236,6 +1254,7 @@ centralization_closeness:
       undefined_reason: Freeman's extreme cases are the star and the complete graph
 
 centralization_closeness_sna:
+  non_numbers: [nan]
   params: {fn: centralization, measure: closeness, mode: out, convention: sna}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1246,6 +1265,7 @@ centralization_closeness_sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode)"
 
 centralization_closeness_ucinet:
+  non_numbers: [nan, inf]
   params: {fn: centralization, measure: closeness, mode: out, convention: ucinet}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}

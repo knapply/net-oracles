@@ -21,7 +21,7 @@
 #               fixtures), where it is exact to rounding;
 #   boost       Howard's policy iteration from the Boost Graph
 #               Library, howard_cycle_ratio.hpp, on every directed fixture.
-# A network without a directed cycle gives NaN, encoded -999. Undirected
+# A network without a directed cycle has no value, written NA. Undirected
 # fixtures are not applicable (the measure rejects them).
 #
 # Candidate options:
@@ -32,20 +32,22 @@
 #   stat     ratio (default) | valid
 
 cr_mean_min:
+  non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: minimum}
   applies_to: directed
   tolerance: {rel: 1.0e-08, abs: 1.0e-08}
   oracles:
     definition:
-      call: "least lambda with no negative cycle of c - lambda (bisection, Bellman-Ford), -999 if acyclic"
+      call: "least lambda with no negative cycle of c - lambda (bisection, Bellman-Ford), NA (no value) if acyclic"
     networkx:
       call: "min over nx.simple_cycles of the mean cost"
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
     boost:
-      call: "boost::minimum_cycle_mean (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
+      call: "boost::minimum_cycle_mean (Howard), NA (no value) if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_mean_max:
+  non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: maximum}
   applies_to: directed
   tolerance: {rel: 1.0e-08, abs: 1.0e-08}
@@ -57,9 +59,10 @@ cr_mean_max:
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
     boost:
-      call: "boost::maximum_cycle_mean (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
+      call: "boost::maximum_cycle_mean (Howard), NA (no value) if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_ratio_min:
+  non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: minimum, times: pattern}
   applies_to: directed
   tolerance: {rel: 1.0e-08, abs: 1.0e-08}
@@ -71,9 +74,10 @@ cr_ratio_min:
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
     boost:
-      call: "boost::minimum_cycle_ratio (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
+      call: "boost::minimum_cycle_ratio (Howard), NA (no value) if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_ratio_max:
+  non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: maximum, times: pattern}
   applies_to: directed
   tolerance: {rel: 1.0e-08, abs: 1.0e-08}
@@ -85,7 +89,7 @@ cr_ratio_max:
       only_on: [complete5_dir, cycle7_dir, pair, empty]
       undefined_reason: "enumeration oracle on the small fixtures only"
     boost:
-      call: "boost::maximum_cycle_ratio (Howard), -999 if acyclic (oracles/system/boost/oracle.cpp)"
+      call: "boost::maximum_cycle_ratio (Howard), NA (no value) if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_mean_weighted_min:
   params: {fn: cycle_ratio, extreme: minimum, costs: fixture}
@@ -96,7 +100,7 @@ cr_mean_weighted_min:
     definition:
       call: "as cr_mean_min with the fixture's weights as costs"
     boost:
-      call: "boost::minimum_cycle_mean (Howard) with the fixture's weights as costs, -999 if acyclic (oracles/system/boost/oracle.cpp)"
+      call: "boost::minimum_cycle_mean (Howard) with the fixture's weights as costs, NA (no value) if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_mean_weighted_max:
   params: {fn: cycle_ratio, extreme: maximum, costs: fixture}
@@ -107,7 +111,7 @@ cr_mean_weighted_max:
     definition:
       call: "as cr_mean_max with the fixture's weights as costs"
     boost:
-      call: "boost::maximum_cycle_mean (Howard) with the fixture's weights as costs, -999 if acyclic (oracles/system/boost/oracle.cpp)"
+      call: "boost::maximum_cycle_mean (Howard) with the fixture's weights as costs, NA (no value) if acyclic (oracles/system/boost/oracle.cpp)"
 
 cr_cycle_valid:
   params: {fn: cycle_ratio, extreme: minimum, times: pattern, stat: valid}

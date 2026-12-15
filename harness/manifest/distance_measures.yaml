@@ -4,8 +4,8 @@
 # the candidate's adapter.
 #
 # Node sets are compared as sorted node indices (empty when a measure needs
-# a strongly connected network). NaN is written as -999, infinity as -1000,
-# and minus infinity as -1001, by the runner and every oracle.
+# a strongly connected network). NaN is written as nan, infinity as inf,
+# and minus infinity as -inf, by the runner and every oracle (reference format 2: ../../README.md, "Reference files").
 #
 # Oracles: `definition` is distance_measures_definition_oracle.py (exact
 # distances by Floyd-Warshall in rational arithmetic); `networkx` is
@@ -157,6 +157,7 @@ dm_barycenter_weighted:
         real arithmetic can hold in one tool and not the other.
 
 dm_wiener:
+  non_numbers: [inf]
   params: {fn: dm_index, index: wiener}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -167,6 +168,7 @@ dm_wiener:
       call: "nx.wiener_index(G)"
 
 dm_wiener_weighted:
+  non_numbers: [inf]
   params: {fn: dm_index, index: wiener, weighted: true}
   applies_to: any
   requires_weights: true
@@ -190,6 +192,7 @@ dm_wiener_weighted:
         cycle)).
 
 dm_wiener_strength:
+  non_numbers: [inf]
   params: {fn: dm_index, index: wiener, weighted: true, weights_as: strength}
   applies_to: any
   requires_weights: true
@@ -217,6 +220,7 @@ dm_wiener_strength:
         cycle)).
 
 dm_schultz:
+  non_numbers: [inf]
   params: {fn: dm_index, index: schultz}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -256,6 +260,7 @@ dm_schultz_weighted:
       undefined_when: [multi_edges]
 
 dm_gutman:
+  non_numbers: [inf]
   params: {fn: dm_index, index: gutman}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -295,6 +300,7 @@ dm_gutman_weighted:
       undefined_when: [multi_edges]
 
 dm_hyper_wiener:
+  non_numbers: [inf]
   params: {fn: dm_index, index: hyper_wiener}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -311,6 +317,7 @@ dm_hyper_wiener:
       # value as NetworkX defines it); the call halves it.
 
 dm_hyper_wiener_networkx:
+  non_numbers: [inf]
   params: {fn: dm_index, index: hyper_wiener_networkx}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -325,6 +332,7 @@ dm_hyper_wiener_networkx:
         not implemented for multigraphs.
 
 dm_harmonic_diameter:
+  non_numbers: [nan, inf]
   params: {fn: dm_index, index: harmonic_diameter}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -361,6 +369,7 @@ dm_harmonic_diameter_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 dm_global_efficiency:
+  non_numbers: [nan]
   params: {fn: dm_index, index: global_efficiency}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -437,6 +446,7 @@ dm_local_efficiency_definition:
       call: "bct.efficiency_bin(A binary, local = True)"
 
 dm_closeness_vitality:
+  non_numbers: [nan, inf, -inf]
   params: {fn: dm_closeness_vitality}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -446,6 +456,7 @@ dm_closeness_vitality:
     networkx:
       call: "nx.closeness_vitality(G) (an error is undefined)"
 dm_closeness_vitality_weighted:
+  non_numbers: [nan, inf, -inf]
   params: {fn: dm_closeness_vitality, weighted: true}
   applies_to: any
   requires_weights: true

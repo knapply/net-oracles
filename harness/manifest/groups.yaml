@@ -5,8 +5,8 @@
 #
 # Undefined results (NaN, or a candidate error for an input the method does
 # not accept, such as a core-periphery fit of a network whose ties are all
-# equal) are written as -1 by the candidate adapter and every oracle; none of
-# these measures can be -1 otherwise (modularity lies in [-1/2, 1]).
+# equal) are written as nan by every oracle (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Random graph generators and the null models of cug_test() are checked
 # separately by cug_check.py.
@@ -227,6 +227,7 @@ factions_errors_k3:
 
 
 factions_correlation_k2:
+  non_numbers: [nan]
   params: {fn: factions_correlation, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -258,6 +259,7 @@ factions_correlation_k2:
 
 
 girvan_newman:
+  non_numbers: [nan]
   params: {fn: girvan_newman}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -285,6 +287,7 @@ girvan_newman:
         index, so the dendrograms and their best levels can differ.
 
 girvan_newman_membership:
+  non_numbers: [NA]
   params: {fn: girvan_newman, output: membership}
   applies_to: undirected
   compare: partition
@@ -307,11 +310,12 @@ girvan_newman_membership:
       differs_when: [edgeless]
       reason: >-
         Without edges: the candidate returns no membership level for the null
-        graph and the singletons otherwise, the NetworkX oracle one value for
+        graph and the singletons otherwise, the NetworkX oracle no value (NA) for
         the empty level.
 
 
 leading_eigen:
+  non_numbers: [nan]
   params: {fn: leading_eigen, weighted: false}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -418,6 +422,7 @@ leading_eigen_weighted:
         split gains.
 
 fast_greedy:
+  non_numbers: [nan]
   params: {fn: fast_greedy, resolution: 1.0, weighted: false}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -511,6 +516,7 @@ fast_greedy_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 fast_greedy_resolution:
+  non_numbers: [nan]
   params: {fn: fast_greedy, resolution: 0.5, weighted: false}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -527,6 +533,7 @@ fast_greedy_resolution:
 
 
 core_periphery:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: missing}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -557,6 +564,7 @@ core_periphery:
 
 
 core_periphery_ones:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: ones}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -587,6 +595,7 @@ core_periphery_ones:
 
 
 core_periphery_zeros:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: zeros}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -650,6 +659,7 @@ core_periphery_weighted:
 
 
 core_periphery_minres:
+  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: residual}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -675,6 +685,7 @@ core_periphery_minres:
         networks, so it is not computed here.
 
 core_periphery_minres_coreness:
+  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: coreness}
   applies_to: any
   tolerance: {rel: 0, abs: 2.0e-9}
@@ -708,6 +719,7 @@ core_periphery_minres_coreness:
         here.
 
 core_periphery_correlation:
+  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: correlation, output: fit}
   applies_to: any
   tolerance: {rel: 0, abs: 1.0e-9}
@@ -789,6 +801,7 @@ core_periphery_minres_vs_cpnet:
       other_side: {abs: 0, rel: 1}
 
 compactness:
+  non_numbers: [nan]
   params: {fn: compactness, mode: out, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
@@ -844,6 +857,7 @@ compactness_weighted:
         state_migration has 254 zero-weight edges): undefined.
 
 small_world_observed:
+  non_numbers: [nan]
   params: {fn: small_world_observed, local: false}
   applies_to: any
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
@@ -856,6 +870,7 @@ small_world_observed:
       call: "igraph::transitivity(type = 'global') and mean_distance(unconnected = TRUE) on simplify(as_undirected(g))"
 
 small_world_observed_local:
+  non_numbers: [nan]
   params: {fn: small_world_observed, local: true}
   applies_to: any
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}

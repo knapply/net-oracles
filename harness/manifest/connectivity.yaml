@@ -7,7 +7,7 @@
 # Every function reads the simple graph (parallel edges once, self-loops
 # ignored, directions kept); the NetworkX oracle builds NetworkX's simple
 # graph from the fixture (nodes 0..n - 1, then the edges in file order).
-# Pairs are source 0 and target n - 1. Results that do not exist are -1.
+# Pairs are source 0 and target n - 1. Results that do not exist are NA (no value).
 # Minimum cuts and disjoint paths are not unique: where the candidate and
 # NetworkX may choose differently, both are compared through [size, valid],
 # the candidate's validity being checked by the runner itself.
@@ -17,6 +17,7 @@
 # k-components at most 10).
 
 conn_local_node:
+  non_numbers: [NA]
   params: {fn: local_connectivity, kind: node}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -39,6 +40,7 @@ conn_local_node:
       call: "g.vertex_connectivity(source = 0, target = n - 1) on the simple graph, the arc 0 -> n - 1 (if any) removed first and counted as one path"
 
 conn_local_edge:
+  non_numbers: [NA]
   params: {fn: local_connectivity, kind: edge}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -133,6 +135,7 @@ conn_st_edge_cut:
       call: "g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads"
 
 conn_st_node_cut_networkx:
+  non_numbers: [NA]
   params: {fn: st_node_cut, convention: networkx}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -143,6 +146,7 @@ conn_st_node_cut_networkx:
       call: "g.maxflow(0B, (n - 1)A) with unit capacities on NetworkX's documented auxiliary digraph (each node v split into the arc vA -> vB, each edge u -> v as uB -> vA, both ways when undirected); the nodes touched by the arcs leaving the largest source side of a minimum cut, other than 0 and n - 1, sorted; empty if 0 -> n - 1 is an edge"
 
 conn_st_node_cut:
+  non_numbers: [NA]
   params: {fn: st_node_cut_check, convention: engine}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -205,6 +209,7 @@ conn_edge_cut:
       call: "[g.edge_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
 
 conn_node_disjoint_paths:
+  non_numbers: [NA]
   params: {fn: disjoint_paths_check, kind: node}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -219,6 +224,7 @@ conn_node_disjoint_paths:
       call: "[local node connectivity of 0 and n - 1 as for conn_local_node, 1]"
 
 conn_edge_disjoint_paths:
+  non_numbers: [NA]
   params: {fn: disjoint_paths_check, kind: edge}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -302,6 +308,7 @@ conn_k_edge_components_3:
       call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 3 over all pairs, on the simple graph"
 
 conn_local_bridges:
+  non_numbers: [inf, NA]
   params: {fn: local_bridges}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -346,6 +353,7 @@ conn_strong_partition:
       call: Boost Graph Library strong_components (oracles/system/boost/oracle.cpp)
 
 conn_attracting:
+  non_numbers: [NA]
   params: {fn: attracting, order: input}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}

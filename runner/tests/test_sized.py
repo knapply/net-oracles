@@ -75,6 +75,14 @@ class SameAsHarness(unittest.TestCase):
             self.assertEqual(sized.summary_agree(ours, s, rel, abs_, mode, exact)[0],
                              self.h.summary_agree(ours, s, rel, abs_, mode, exact)[0], (mode, exact))
 
+    def test_an_infinity_matches_only_itself(self):
+        # a relative tolerance of an infinity is infinite: |inf - x| <= rel * inf for every x
+        for mod in (sized, self.h):
+            self.assertTrue(mod._close(math.inf, math.inf, 1e-9, 0))
+            self.assertFalse(mod._close(-math.inf, 0.5, 1e-9, 1e-12))
+            self.assertFalse(mod._close(0.5, math.inf, 1e-9, 1e-12))
+            self.assertFalse(mod._close(math.inf, -math.inf, 1e-9, 1e-12))
+
 
 class FloatVectorsElementwise(unittest.TestCase):
     """A floating-point vector above FULL_MAX is held to its golden element by element (seeded block

@@ -18,6 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 
@@ -65,7 +66,7 @@ def triangles(fx):
 
 def flow_hierarchy(fx, weighted):
     if not fx.src:
-        return [-999.0]
+        return [NA]
     n = fx.n
     reach = [[False] * n for _ in range(n)]
     for i in range(n):
@@ -140,7 +141,7 @@ def node_reciprocity(fx):
     out = []
     for v in range(fx.n):
         tot = len(succ[v]) + len(pred[v])
-        out.append(-999.0 if tot == 0 else float(Fraction(2 * len(succ[v] & pred[v]), tot)))
+        out.append(math.nan if tot == 0 else float(Fraction(2 * len(succ[v] & pred[v]), tot)))
     return out
 
 
@@ -149,7 +150,7 @@ def prominent_value(fx, k):
     shortest-path counts (breadth-first; parallel arcs and loops do not
     change them) with exact fractions."""
     if prominent_undefined(fx, k):
-        return [-999.0]
+        return [NA]
     n = fx.n
     adj = [[] for _ in range(n)]
     for a, b in zip(fx.src, fx.tgt):

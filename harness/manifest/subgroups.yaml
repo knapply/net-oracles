@@ -190,6 +190,7 @@ clique_number:
 # no edges: this candidate, igraph, and the definition oracle return NaN and
 # NetworkX returns 0 (compare.py matches NaN with NaN only).
 modularity:
+  non_numbers: [nan]
   params: {fn: modularity, partition: blocks3, resolution: 1.0, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -253,6 +254,7 @@ modularity:
       undefined_on: [single_node]
 
 modularity_resolution:
+  non_numbers: [nan]
   params: {fn: modularity, partition: blocks3, resolution: 0.5, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -356,6 +358,7 @@ modularity_weighted:
 # partition. Partition quality relative to NetworkX and igraph is checked
 # by the louvain_quality measures below.
 louvain_modularity:
+  non_numbers: [nan]
   params: {fn: louvain_modularity, resolution: 1.0, weighted: false, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -382,6 +385,7 @@ louvain_modularity_weighted:
         Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN.
 
 louvain_modularity_resolution:
+  non_numbers: [nan]
   params: {fn: louvain_modularity, resolution: 0.5, weighted: false, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -402,6 +406,7 @@ louvain_modularity_resolution:
 # largest observed gap is 0.007 (real_weights_und, unweighted), with the
 # candidate ahead on some fixtures and behind on others.
 louvain_quality:
+  non_numbers: [nan]
   params: {fn: louvain_quality, resolution: 1.0, weighted: false, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.02}
@@ -469,6 +474,7 @@ louvain_quality_weighted:
         modularity is 0 / 0: the candidate NaN, the tools 0).
 
 louvain_quality_resolution:
+  non_numbers: [nan]
   params: {fn: louvain_quality, resolution: 0.5, weighted: false, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.01}

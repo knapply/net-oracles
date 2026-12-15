@@ -7,8 +7,8 @@
 # which documents the options, the node sets (`even`, `thirds`), the
 # percolation states, and the sampled sources and pairs.
 #
-# NaN (and a NetworkX error) is written as -999 and infinity as -1000 by
-# the runner and every oracle.
+# NaN (and a NetworkX error) is written as nan and infinity as inf or -inf
+# by the runner and every oracle (reference format 2: ../../README.md, "Reference files").
 #
 # Oracles: `definition` is centrality_extra_definition_oracle.py;
 # `networkx` is centrality_extra_networkx_oracle.py; `sna` is
@@ -286,6 +286,7 @@ cx_ebc_sampled:
       call: "nx.edge_betweenness_centrality(G, k = 7, seed = 3)"
 
 cx_percolation:
+  non_numbers: [nan]
   params: {fn: cx_percolation, parallel: collapse, tie: exact}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -436,6 +437,7 @@ cx_edge_load_cutoff:
       call: "nx.edge_load_centrality(G, cutoff = 2)"
 
 cx_cfb:
+  non_numbers: [nan]
   params: {fn: cx_current_flow}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -457,6 +459,7 @@ cx_cfb:
         or forms a random walk without steps.
 
 cx_cfb_raw:
+  non_numbers: [nan]
   params: {fn: cx_current_flow, normalized: false}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-11}
@@ -510,6 +513,7 @@ cx_cfb_weighted:
         or forms a random walk without steps.
 
 cx_ecfb:
+  non_numbers: [nan]
   params: {fn: cx_current_flow, output: edges}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -527,6 +531,7 @@ cx_ecfb:
         or forms a random walk without steps.
 
 cx_ecfb_raw:
+  non_numbers: [nan]
   params: {fn: cx_current_flow, output: edges, normalized: false}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -588,6 +593,7 @@ cx_ecfb_subset_nx:
         graphs), the scope of this NetworkX-convention entry.
 
 cx_cfb_approx:
+  non_numbers: [nan]
   params: {fn: cx_current_flow_approx, seed: 1, epsilon: 0.5}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -605,6 +611,7 @@ cx_cfb_approx:
         or forms a random walk without steps.
 
 cx_cfc:
+  non_numbers: [nan]
   params: {fn: cx_current_flow_closeness}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -652,6 +659,7 @@ cx_cfc_weighted:
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
 cx_second_order:
+  non_numbers: [nan]
   params: {fn: cx_second_order}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -697,6 +705,7 @@ cx_second_order_weighted:
         cycle)).
 
 cx_cbc:
+  non_numbers: [nan]
   params: {fn: cx_communicability_betweenness}
   applies_to: undirected
   tolerance: {rel: 5.0e-9, abs: 1.0e-11}
@@ -740,6 +749,7 @@ cx_cbc:
         and the definition oracle's agreement (1e-8).
 
 cx_resistance:
+  non_numbers: [inf]
   params: {fn: cx_resistance}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -799,6 +809,7 @@ cx_resistance_weighted:
       undefined_when: [disconnected]
 
 cx_effective_resistance:
+  non_numbers: [inf]
   params: {fn: cx_effective_resistance}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -825,6 +836,7 @@ cx_effective_resistance_weighted:
         order centrality are undefined (NetworkX raises or divides by zero).
 
 cx_kemeny:
+  non_numbers: [nan]
   params: {fn: cx_kemeny}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -960,6 +972,7 @@ cx_voterank:
       call: "the voting rounds of Zhang et al. (2016) in rational arithmetic over the edges as given, <k> the mean (out-)degree, ties to the first node"
 
 cx_laplacian:
+  non_numbers: [nan]
   params: {fn: cx_laplacian}
   applies_to: undirected
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1015,6 +1028,7 @@ cx_laplacian_weighted:
         value is compared; see docs/drafts/convention_atlas.md.
 
 cx_trophic_levels:
+  non_numbers: [nan]
   params: {fn: cx_trophic, what: levels}
   applies_to: directed
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1025,6 +1039,7 @@ cx_trophic_levels:
       call: "nx.trophic_levels(G) (an error is undefined)"
 
 cx_trophic_levels_weighted:
+  non_numbers: [nan]
   params: {fn: cx_trophic, what: levels, weighted: true}
   applies_to: directed
   requires_weights: true
@@ -1036,6 +1051,7 @@ cx_trophic_levels_weighted:
       call: "nx.trophic_levels(G, weight = 'weight')"
 
 cx_trophic_differences:
+  non_numbers: [nan]
   params: {fn: cx_trophic, what: differences}
   applies_to: directed
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1050,6 +1066,7 @@ cx_trophic_differences:
         and fails on multigraphs.
 
 cx_trophic_incoherence:
+  non_numbers: [nan]
   params: {fn: cx_trophic, what: incoherence}
   applies_to: directed
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1064,6 +1081,7 @@ cx_trophic_incoherence:
         and fails on multigraphs.
 
 cx_trophic_incoherence_cannibalism:
+  non_numbers: [nan]
   params: {fn: cx_trophic, what: incoherence, cannibalism: true}
   applies_to: directed
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1078,6 +1096,7 @@ cx_trophic_incoherence_cannibalism:
         and fails on multigraphs.
 
 cx_reaching_local:
+  non_numbers: [nan]
   params: {fn: cx_reaching}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1088,6 +1107,7 @@ cx_reaching_local:
       call: "nx.local_reaching_centrality(G, v) for every v (an error is undefined)"
 
 cx_reaching_global:
+  non_numbers: [nan]
   params: {fn: cx_reaching, what: global}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -1098,6 +1118,7 @@ cx_reaching_global:
       call: "nx.global_reaching_centrality(G)"
 
 cx_reaching_local_weighted:
+  non_numbers: [nan]
   params: {fn: cx_reaching, weighted: true}
   applies_to: any
   requires_weights: true
@@ -1118,6 +1139,7 @@ cx_reaching_local_weighted:
       differs_when: [multi_edges, integer_weights]
 
 cx_reaching_global_weighted:
+  non_numbers: [nan]
   params: {fn: cx_reaching, what: global, weighted: true}
   applies_to: any
   requires_weights: true
@@ -1194,6 +1216,7 @@ cx_load_weighted_definition:
         are listed), so the real networks of the sized tier are covered too.
 
 cx_cfb_subset:
+  non_numbers: [nan]
   params: {fn: cx_current_flow_subset}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -1202,6 +1225,7 @@ cx_cfb_subset:
       call: "throughput over ordered pairs s in even, t in thirds, s != t, endpoints excluded, / (n - 1)(n - 2)"
 
 cx_ecfb_subset:
+  non_numbers: [nan]
   params: {fn: cx_current_flow_subset, output: edges}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}

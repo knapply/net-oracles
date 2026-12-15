@@ -82,6 +82,40 @@ python3 run_oracles.py --all        # every script
 python3 run_oracles.py networkx     # scripts matching a word
 ```
 
+### Reference files
+
+A reference output, `golden/<tool>/<fixture>/<entry>.csv`, is a `value` header
+and one line per row; a line holds one cell, or a group of cells separated by
+single spaces, or nothing (an empty group). Since reference format 2
+(`golden/FORMAT`; the packs up to 2026.12.4 are format 1) a cell is either a
+finite decimal number or one of four tokens, and nothing else:
+
+| cell | meaning |
+|---|---|
+| a number | `-1`, `0.5`, `3.0000000000000004`: 17 significant digits |
+| `nan` | NaN: the measure's formula has no number here (0 / 0, a variance of zero) |
+| `inf`, `-inf` | an infinity (the distance to a node that cannot be reached) |
+| `NA` | no value: the measure has none for this element or input (a precondition fails: not a DAG, no cycle, an eigenvector that is not unique, a size the oracle refuses) |
+
+So no number ever stands for a non-number: the area markers of format 1
+(-999 for NaN, -1000 and -1001 for the infinities, -1 for NaN in some areas,
+-1e9 and -2e9 for an unreachable node and a negative cycle, an empty line for
+NaN) are gone, and a genuine -1
+or -999 is a number. One codec reads and writes every cell
+(`runner/cells.py`): the runner, the harness, the fuzzer and the sized tier
+parse with it, and a format-1 pack is still read as it was. A manifest entry
+lists the non-numbers its references may hold (`non_numbers: [nan, inf, -inf,
+NA]`, none without the key); `scripts/golden_audit.py nonnumbers` fails a
+reference that holds an undeclared token, a spelling format 2 does not take
+(`NaN`, `Inf`, `-nan`), or a format-1 marker that
+`harness/inband_markers.tsv` does not list as not migrated yet (that list may
+only shrink). The judge matches a non-number only with the same non-number: NaN
+only NaN, NA only NA, an infinity only the same infinity, never a number. A
+candidate answers NaN and the infinities as doubles, and no value as `null` in
+an inline vector (or as the NA bits, a quiet NaN whose low word is 1954, in a
+side file); `scripts/marker_migration.py BASE` proves that a rewrite of the
+reference outputs changed only the cells that spelt a non-number.
+
 An oracle script is being turned into a unit (`harness/unify.md`): it names
 its tool and computes one (entry, fixture), and the loop, the file writing
 and the refusals are shared (`harness/unit.py`). A tool with units is also

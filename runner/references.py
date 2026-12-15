@@ -33,7 +33,7 @@ import json
 import math
 import os
 
-from runner import schema
+from runner import cells, schema
 
 MODES = ("values", "sorted", "partition", "sets", "ge", "le")
 PACK_SCHEMA = 1
@@ -243,33 +243,53 @@ def golden_path(refs, oracle, fixture, variant):
     return os.path.join(refs, "golden", oracle, fixture, variant + ".csv")
 
 
-def parse_golden(path):
+def parse_golden(path, fmt=None):
     """Numbers, or tuples of numbers for lines holding several values; None
-    when the file does not exist. `NA` is NaN; an empty line is an empty group."""
+    when the file does not exist. Cells are read by runner/cells.py in the reference format of the
+    file's golden/ directory (`fmt`, else golden/FORMAT); an empty line is an empty group."""
     try:
         with open(path) as f:
             text = f.read()
     except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
-    return parse_golden_text(text)
+    if fmt is None:
+        fmt = _format_of(cells.golden_dir_of(path))
+    return parse_golden_text(text, fmt)
 
 
-def parse_golden_text(text):
+_FORMATS = {}
+
+
+def read_reference(path, spec=None):
+    """(values, None), (None, None) without the file, or (None, why) for a reference that is refused:
+    a cell its format does not spell, or, from reference format 2 on, a non-number (nan, inf, -inf,
+    NA) that the manifest entry `spec` does not list in `non_numbers` (NaN is an answer only where
+    the entry says so). A format-1 directory predates the declarations and is read as it is."""
+    try:
+        fmt = _format_of(cells.golden_dir_of(path))
+        values = parse_golden(path, fmt)
+    except cells.CellError as e:
+        return None, str(e)
+    if values is None or fmt < 2 or spec is None:
+        return values, None
+    extra = cells.tokens_in(values) - set(spec.get("non_numbers") or ())
+    if extra:
+        return None, ("holds " + ", ".join(sorted(extra)) + ", which the entry does not declare "
+                      "(manifest non_numbers)")
+    return values, None
+
+
+def _format_of(golden_dir):
+    if golden_dir not in _FORMATS:
+        _FORMATS[golden_dir] = cells.format_of(golden_dir)
+    return _FORMATS[golden_dir]
+
+
+def parse_golden_text(text, fmt=cells.FORMAT):
     """The body of a golden file as parse_golden reads it (the one parser: a stored golden and the
-    golden text an adapter answers a fetch with are read here)."""
-    lines = text.split("\n")
-    if lines and lines[-1] == "":
-        lines.pop()
-    out = []
-    for line in lines[1:]:                           # the first line is the header
-        parts = ["nan" if x == "NA" else x for x in line.split()]
-        if not parts:
-            out.append(())
-        elif len(parts) == 1:
-            out.append(float(parts[0]))
-        else:
-            out.append(tuple(float(x) for x in parts))
-    return out
+    golden text an adapter answers a fetch with are read here, by runner/cells.py). An adapter's
+    golden text is always of the current format: it is what the oracle script writes today."""
+    return cells.parse_text(text, fmt)
 
 
 # A measure whose every reference output is the same bytes (after the header line) on every fixture
@@ -369,9 +389,10 @@ def independence(oracle):
 # --------------------------------------------------------------- modes
 
 def _nanlast(v):
+    """Sort key: numbers in order, then NaN, then NA (two non-numbers of one kind tie)."""
     if isinstance(v, tuple):
         return (1,) + tuple(_nanlast(x) for x in v) if any(x != x for x in v) else (0,) + v
-    return (1, 0.0) if v != v else (0, v)
+    return ((2, 0.0) if cells.is_na(v) else (1, 0.0)) if v != v else (0, v)
 
 
 def canonical(values, mode):
@@ -385,9 +406,8 @@ def canonical(values, mode):
         seen = {}
         out = []
         for v in values:
-            if v != v:                               # an undefined label is its own group
-                out.append(float(len(seen)))
-                seen[object()] = 0
+            if v != v:                               # NaN or NA: no label, kept as it is, so it
+                out.append(v)                        # matches only the same non-number
             else:
                 out.append(float(seen.setdefault(v, len(seen))))
         return out

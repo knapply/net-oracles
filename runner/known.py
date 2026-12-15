@@ -575,7 +575,7 @@ def within(got: float, want, tol: float) -> bool:
     w = float(want)
     if w != w:
         return got != got
-    if tol == 0:
+    if tol == 0 or math.isinf(w) or math.isinf(got):
         return got == w
     return abs(got - w) <= tol * max(1.0, abs(w))
 

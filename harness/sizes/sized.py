@@ -63,6 +63,9 @@ import yaml
 HERE = Path(__file__).resolve().parent
 HARNESS = HERE.parent
 sys.path.insert(0, str(HARNESS))
+if str(HARNESS.parent) not in sys.path:
+    sys.path.append(str(HARNESS.parent))
+from runner import cells  # noqa: E402
 
 FIXTURES_SIZED = HARNESS / "fixtures-sized"
 GOLDEN_SIZED = Path(os.environ.get("NETORACLES_GOLDEN_SIZED_DIR") or HARNESS / "golden-sized")
@@ -323,6 +326,10 @@ def proj_agree(ours, theirs, rel, abs_):
 def _close(a, b, rel: float, abs_: float) -> bool:
     if a is None or b is None:
         return a is None and b is None
+    if a == b:
+        return True
+    if math.isinf(a) or math.isinf(b):  # an infinity matches only itself
+        return False
     return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
 
 
@@ -363,7 +370,7 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
         for i, a, b in zip(idx, [ours[i] for i in idx], theirs["val"]):
             if a != a or b is None:
                 continue
-            slack = abs_ + rel * max(abs(a), abs(b))
+            slack = abs_ if math.isinf(a) or math.isinf(b) else abs_ + rel * max(abs(a), abs(b))
             if (mode == "ge" and a < b - slack) or (mode == "le" and a > b + slack):
                 return False, f"index {i}: ours {a!r}, oracle {b!r}"
         return True, ""

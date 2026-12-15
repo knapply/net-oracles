@@ -81,7 +81,7 @@ import sys
 import time
 import tomllib
 
-from runner import candidate as candmod, config, judge as judgemod, objects as objmod, plan as planmod, \
+from runner import candidate as candmod, cells, config, judge as judgemod, objects as objmod, plan as planmod, \
     references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
@@ -356,6 +356,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     # the whole reference directory whatever the filters: their rows are no value check
     b.constant = refs.classed_constant(refs_dir, sorted({refs.golden_source(o, k)[1] for _a, k, sp in manifest
                                                            for o in (sp.get("oracles") or {})}))
+    manifest_entries = {key: spec for _area, key, spec in manifest}
     for area, key, spec in manifest:
         if sel and not sel.search(key):
             continue
@@ -382,8 +383,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 src, gvar = refs.golden_source(oracle, key)
                 path = refs.golden_path(refs_dir, src, gid, gvar)
                 if path not in golden_cache:
-                    golden_cache[path] = refs.parse_golden(path)
-                raw = golden_cache[path]
+                    golden_cache[path] = refs.read_reference(path, manifest_entries.get(gvar))
+                raw, refused = golden_cache[path]
                 omode = os_.get("compare", mode)
                 otol = os_.get("tolerance", tol)
                 rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
@@ -408,7 +409,13 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     decl, documented = "differs", "convention difference (" + ", ".join(sorted(known_tags)) + ")"
                     waiver = "cell" if "listed" in known_tags else "tag"
                 ref = None
-                if raw is None:
+                if refused:
+                    rk = schema.digest_of(["ref-refused", pin, src, gid, gvar])
+                    if rk not in b.refs:
+                        b.refs[rk] = unavailable_record(rk, src, gid, gvar, b.spec["graphs"][gid], pin, host, run, path,
+                                                        refs_dir, status="garbage", detail=refused)
+                    ref = {"cell": rk}
+                elif raw is None:
                     if decl == "undefined":
                         ref = {"value": []}
                     else:
@@ -604,10 +611,15 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
     return n_unavail
 
 
-def unavailable_record(key, oracle, gid, variant, graph, pin, host, run, path, refs_dir):
+def unavailable_record(key, oracle, gid, variant, graph, pin, host, run, path, refs_dir, status="input_unavailable",
+                       detail=None):
+    """The record of a reference that cannot be judged against: absent, or refused (`status`
+    garbage, `detail` the reason: a cell no reference format spells, or a non-number the entry does
+    not declare)."""
+    rel = os.path.relpath(path, refs_dir).replace(os.sep, "/")
     return {
-        "v": schema.SCHEMA_VERSION, "key": key, "lane": "golden", "status": "input_unavailable",
-        "detail": ("golden file absent: " + os.path.relpath(path, refs_dir).replace(os.sep, "/"))[:300],
+        "v": schema.SCHEMA_VERSION, "key": key, "lane": "golden", "status": status,
+        "detail": (f"{rel}: {detail}" if detail else "golden file absent: " + rel)[:300],
         "subject": {"tool": oracle, "version": None, "adapter_rev": pin[:40]},
         "graph": {"id": gid, "sha256": graph["sha256"], "n": graph["n"], "m": graph["m"],
                   "loaded_n": None, "loaded_m": None, "loaded_proof": None},
@@ -935,8 +947,8 @@ def ordered_outcome(mode, ours, ref, tol, other=None):
 
 
 def partial_outcome(ours, ref, tol):
-    """A published table may cover only some entries (NaN = not published): compare the entries it
-    gives (the others are held by the row's pin, needs_pin)."""
+    """A published table may cover only some entries (NA, no value = not published; NaN in a
+    format-1 table): compare the entries it gives (the others are held by the row's pin, needs_pin)."""
     if len(ours) == len(ref):
         keep = [i for i, b in enumerate(ref) if b == b]
         ours, ref = [ours[i] for i in keep], [ref[i] for i in keep]
@@ -1004,12 +1016,12 @@ STALE_REASON = "stale_reason"  # a reason for a declared-undefined cell that no 
 
 def exact_digest(vals):
     """sha256 (64 hex digits) of the canonical encoding of a vector: its length, then each value's
-    exact bits as float.hex, NaN, inf and -inf spelt out and -0.0 written as 0 (the judge holds
-    -0.0 equal to 0 and every NaN equal to NaN), separated by spaces. A long pin is this digest."""
+    exact bits as float.hex, NaN, NA (no value), inf and -inf spelt out and -0.0 written as 0 (the
+    judge holds -0.0 equal to 0 and every NaN equal to NaN, NA to NA), separated by spaces. A long pin is this digest."""
     parts = [str(len(vals))]
     for v in vals:
         if v != v:
-            parts.append("nan")
+            parts.append("NA" if cells.is_na(v) else "nan")
         elif math.isinf(v):
             parts.append("inf" if v > 0 else "-inf")
         elif v == 0:
@@ -1026,7 +1038,7 @@ def value_digest(vals, tol):
     parts = [str(len(vals))]
     for v in vals:
         if v != v:
-            parts.append("nan")
+            parts.append("NA" if cells.is_na(v) else "nan")
         elif math.isinf(v):
             parts.append("inf" if v > 0 else "-inf")
         elif v == 0:
@@ -1084,7 +1096,7 @@ PIN_MAX_BYTES = 64 * 1024
 
 
 def _pin_values_text(vals):
-    return " ".join(repr(float(v)) for v in vals)
+    return " ".join("NA" if cells.is_na(float(v)) else repr(float(v)) for v in vals)
 
 
 def pin_is_long(vals):
@@ -1138,7 +1150,7 @@ def load_pins(path):
                 parts = line.rstrip("\n").split("\t")
                 if len(parts) == 4 and parts[2] == "values":
                     rid, rel, _tag, text = parts
-                    out[rid] = {"relation": rel, "values": [float(x) for x in text.split()]}
+                    out[rid] = {"relation": rel, "values": [cells.NA if x == "NA" else float(x) for x in text.split()]}
                 elif len(parts) == 4 and parts[2] == "sha256":
                     rid, rel, _tag, text = parts
                     n, digest = text.split(":", 1)

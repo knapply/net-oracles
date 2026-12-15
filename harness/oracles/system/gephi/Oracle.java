@@ -13,7 +13,7 @@ import org.gephi.graph.api.Node;
 import org.gephi.statistics.plugin.*;
 
 public class Oracle {
-    static final double NAN = -999.0, INF = -1000.0;   // descriptive / core markers
+    static final double NAN = Double.NaN, INF = Double.POSITIVE_INFINITY;   // written nan and inf
     static Path out;
     static PrintWriter errors;
 
@@ -69,14 +69,17 @@ public class Oracle {
         for (Node v : gm.getGraph().getNodes()) r[Integer.parseInt((String) v.getId())] = attr(v, col);
         return r;
     }
-    static double mark(double x, double nan, double inf) { return Double.isNaN(x) ? nan : Double.isInfinite(x) ? inf : x; }
+    // Non-numbers stay out of band (reference format 2, runner/cells.py): NaN as nan, infinities as inf / -inf.
+    static double mark(double x, double nan, double inf) { return x; }
     static double[] marked(double[] x, double nan, double inf) {
         double[] r = new double[x.length];
         for (int i = 0; i < x.length; i++) r[i] = mark(x[i], nan, inf);
         return r;
     }
 
-    static String fmt(double x) { return Double.isNaN(x) ? "NaN" : Double.toString(x); }
+    static String fmt(double x) {
+        return Double.isNaN(x) ? "nan" : x == Double.POSITIVE_INFINITY ? "inf" : x == Double.NEGATIVE_INFINITY ? "-inf" : Double.toString(x);
+    }
 
     static void put(Fx f, String variant, double[] vals) throws IOException {
         Path d = out.resolve(f.name); Files.createDirectories(d);
@@ -308,7 +311,7 @@ public class Oracle {
             GraphDensity gd = new GraphDensity();
             gd.setDirected(dir);
             gd.execute(gm);
-            put1(f, "density", mark(gd.getDensity(), -1, -1));
+            put1(f, "density", mark(gd.getDensity(), NAN, INF));
         });
         // Louvain modularity: resolution 1, no randomization. Repeated runs of the
         // statistic differ (see docs/drafts/correctness_findings.md), so the golden

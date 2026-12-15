@@ -206,6 +206,7 @@ st_embedding_euler:
 # undirected graph on the sorted pairs (u < v), each pair weighted by its
 # first occurrence in the fixture (one without weights).
 st_mwm:
+  non_numbers: [nan]
   params: {fn: st_mwm}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}

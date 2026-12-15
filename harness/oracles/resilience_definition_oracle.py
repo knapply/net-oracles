@@ -22,6 +22,7 @@ Undefined values (NaN) are written as -1, as the candidate adapter does.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -34,7 +35,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "resilience"
-UNDEFINED = -1.0
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None
 
 
@@ -167,7 +168,7 @@ def kpp_optimum(fx, spec):
     best = None
     for s in itertools.combinations(range(fx.n), k):
         x = kpp(fx, spec, list(s), cache)
-        if x == UNDEFINED:
+        if math.isnan(x):
             continue
         best = x if best is None else max(best, x)
     return [UNDEFINED if best is None else best]

@@ -22,11 +22,9 @@ source(file.path(root, "oracles", "r_lib", "pair.R"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "resilience.yaml"))
 
 write_values <- function(oracle, fixture, variant, values) {
-  values <- as.numeric(values)
-  values[is.na(values)] <- -1
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  writeLines(c("value", formatC(values, digits = 17, format = "g")),
+  writeLines(c("value", format_cells(values)),
              file.path(d, paste0(variant, ".csv")))
 }
 
@@ -109,16 +107,20 @@ sna_values <- function(variant, m, mw, meta) {
 # from keyplayer's M-reach closeness, which divides the sum by n - |S|.
 reach_from_keyplayer <- function(score, size, n) (size + (n - size) * score) / n
 
-# The best score over every set of k nodes (the tool's measure of each set).
+# The best score over every set of k nodes (the tool's measure of each set). When no
+# set has a finite score, the tool's own value of the first set is returned (NaN where
+# nothing is left to score, written nan), not the -Inf this search starts from.
 best_set <- function(n, k, score) {
   if (n < k) return(NULL)
   best <- -Inf
+  first <- NULL
   sets <- matrix(utils::combn(n, k), nrow = k)
   for (j in seq_len(ncol(sets))) {
     s <- score(sets[, j])
+    if (is.null(first)) first <- s
     if (is.finite(s) && s > best) best <- s
   }
-  best
+  if (is.finite(best) || is.null(first)) best else first
 }
 
 # One node at a time: a vector of nodes would score them as one set.

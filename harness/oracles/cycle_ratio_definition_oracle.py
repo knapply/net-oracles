@@ -8,7 +8,7 @@ lambda exceeds the optimum). The oracle bisects lambda to 1e-13 and tests
 for a negative cycle by Bellman-Ford with a slack of 1e-12: an algorithm
 independent of Karp's table and of Dinkelbach's iteration, with a result
 good to about 1e-9. The maximum is the negated minimum of the negated
-costs. A network without a directed cycle (Kahn's test) gives -999.
+costs. A network without a directed cycle (Kahn's test) has no value: NA.
 
     python3 oracles/cycle_ratio_definition_oracle.py
 """
@@ -20,6 +20,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 
@@ -89,7 +90,7 @@ def compute(fx, spec):
     if spec.get("stat", "ratio") == "valid":
         return [1]
     if acyclic(fx):
-        return [-999.0]
+        return [NA]
     c = [cost(e) for e in range(m)] if spec.get("costs", "pattern") == "pattern" else list(fx.weights)
     t = [time(e) for e in range(m)] if spec.get("times", "none") == "pattern" else [1.0] * m
     if spec.get("extreme", "minimum") == "maximum":

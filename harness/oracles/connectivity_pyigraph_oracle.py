@@ -27,12 +27,12 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import applies  # noqa: E402
+from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "connectivity"
-MISSING = -1.0
+MISSING = NA             # a result that does not exist: no value (written NA)
 
 
 def simple(fx):

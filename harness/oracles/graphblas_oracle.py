@@ -18,6 +18,7 @@ manifest records where that matters.
 
 from __future__ import annotations
 
+import math
 import sys
 import importlib.metadata
 
@@ -103,7 +104,7 @@ def compute(variant: str, spec: dict, fx):
         return ordered(nx.clustering(simple(fx), weight=w, **B), n)
     if fn == "nxo_node_reciprocity" and fx.directed:
         r = nx.reciprocity(simple(fx), nodes=list(range(n)), **B)
-        return [-999.0 if r.get(v) is None else float(r[v]) for v in range(n)]
+        return [math.nan if r.get(v) is None else float(r[v]) for v in range(n)]
     if fn == "reciprocity" and e.get("mode") == "default" and fx.directed:
         return [float(nx.overall_reciprocity(simple(fx, loops=False), **B))]
     if fn == "square_clustering":

@@ -1,8 +1,9 @@
 # Ego networks and two-mode (bipartite) networks. Format: see
 # ../README.md.
 #
-# Undefined results (NaN) are written as -1 by the candidate adapter and by
-# every oracle, since none of these measures can be negative.
+# Undefined results (NaN) are written as nan by every oracle
+# (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate adapters (the candidate's adapter):
 #   ego_size      neighborhood sizes (igraph's ego_size), ego counted when
@@ -128,6 +129,7 @@ ego_ties_order2:
       call: "igraph::ecount(induced_subgraph(simplify(g), ego(g, 2, v, 'all', mindist = 1)))"
 
 ego_density:
+  non_numbers: [nan]
   params: {fn: ego_summary, measure: density, order: 1, mode: all}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -142,6 +144,7 @@ ego_density:
       call: "egor::ego_density(egor object, directed = 'directed' | 'undirected')"
 
 ego_density_out:
+  non_numbers: [nan]
   params: {fn: ego_summary, measure: density, order: 1, mode: out}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -571,6 +574,7 @@ project_first_covariance:
       undefined_reason: *onemode_reason
 
 project_first_correlation:
+  non_numbers: [nan]
   params: {fn: project, second: false, weight: correlation}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}  # exact zeros: numpy float cancellation leaves about 1e-17

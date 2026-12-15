@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 
@@ -52,7 +53,7 @@ def eigenvector(fx, e):
         if sum(abs(y[i] - x[i]) for i in range(n)) < n * e.get("tol", 1e-6):
             return y
         x = y
-    return [-999.0]
+    return [NA]
 
 
 def katz(fx, e):
@@ -69,7 +70,7 @@ def katz(fx, e):
                     y = [t / norm for t in y]
             return y
         x = y
-    return [-999.0]
+    return [NA]
 
 
 def pagerank(fx, e):
@@ -92,7 +93,7 @@ def pagerank(fx, e):
         if sum(abs(y[i] - x[i]) for i in range(n)) < n * e.get("tol", 1e-6):
             return y
         x = y
-    return [-999.0]
+    return [NA]
 
 
 def hits(fx, e):
@@ -104,7 +105,7 @@ def hits(fx, e):
         hn = [sum(A[u][v] * a[v] for v in range(n)) for u in range(n)]
         top = max(hn)
         if top == 0:
-            return [-999.0]
+            return [NA]
         hn = [t / top for t in hn]
         done = sum(abs(hn[i] - h[i]) for i in range(n)) < e.get("tol", 1e-8)
         h = hn
@@ -114,7 +115,7 @@ def hits(fx, e):
                 return [t / sh for t in h] + [t / sa for t in a]
             ma = max(a)
             return h + [t / ma for t in a]
-    return [-999.0]
+    return [NA]
 
 
 def google(fx, e):

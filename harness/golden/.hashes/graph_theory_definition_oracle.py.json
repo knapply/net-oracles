@@ -1,8 +1,6 @@
 {
- "inputs": "920ca3bdbf57cf391942a7dfdb045323969cab86c846a3c8bab42185c839eae4",
+ "inputs": "1518a921e61c1133c1dfd14ab92835f545de1dbdb028af1efc201da4a4aaf963",
  "oracles": [
-  "definition",
-  "networkx",
-  "scipy"
+  "definition"
  ]
 }

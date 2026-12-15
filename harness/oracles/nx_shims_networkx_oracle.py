@@ -12,6 +12,7 @@ as a MultiGraph/MultiDiGraph where the function accepts one.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -161,7 +162,7 @@ def cd_index(fx, delta, weighted):
         try:
             val = nx.cd_index(g, v, time_delta=delta, weight="w" if weighted else None)
         except (ZeroDivisionError, nx.NetworkXError):
-            val = -999.0
+            val = math.nan
         out.append(float(val))
     return out
 

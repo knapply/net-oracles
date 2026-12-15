@@ -20,10 +20,10 @@
 # is.active() on the contacts' spells. Every entry has a known-answer second
 # source in answers/families/ (temporal_contacts, temporal_star).
 #
-# Non-finite results are written as markers by the runner and the oracle:
-# -1000 for an infinity (no walk) and -999 for NaN (undefined). Times,
-# durations, counts, and the burstiness and memory coefficients (in
-# [-1, 1]) never take those values.
+# Non-finite results are written as inf (no walk; -inf for a latest
+# departure, the maximum over no walk) and nan (undefined) by
+# the runner and the oracle (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate options:
 #   fn          temporal_paths | temporal_reach | temporal_reachability_ratio |
@@ -49,6 +49,7 @@
 #   scope, mode node (mode out | in | all) or pair.
 
 temporal_earliest_arrival:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -63,6 +64,7 @@ temporal_earliest_arrival:
         (oracles/r_temporal.R).
 
 temporal_earliest_arrival_in:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, direction: in}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -77,6 +79,7 @@ temporal_earliest_arrival_in:
         (oracles/r_temporal.R).
 
 temporal_earliest_arrival_strict:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, strict: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -92,6 +95,7 @@ temporal_earliest_arrival_strict:
         at tsna's arrival minus 1/2 (oracles/r_temporal.R).
 
 temporal_earliest_arrival_duration:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, traversal: duration}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -100,6 +104,7 @@ temporal_earliest_arrival_duration:
       call: "earliest arrival, each contact taking its duration to traverse"
 
 temporal_earliest_arrival_delay:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, traversal: 1}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -116,6 +121,7 @@ temporal_earliest_arrival_delay:
         (oracles/r_temporal.R).
 
 temporal_earliest_arrival_max_wait:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, max_wait: 2}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -124,6 +130,7 @@ temporal_earliest_arrival_max_wait:
       call: "earliest arrival over walks waiting at most 2 at each node"
 
 temporal_earliest_arrival_window:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, start: 1, end: 6, min_wait: 1, max_wait: 3}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -132,6 +139,7 @@ temporal_earliest_arrival_window:
       call: "earliest arrival in [1, 6] over walks waiting between 1 and 3"
 
 temporal_earliest_arrival_instantaneous:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, instantaneous: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -142,6 +150,7 @@ temporal_earliest_arrival_instantaneous:
       call: "start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0)$tdist for every v"
 
 temporal_latest_departure:
+  non_numbers: [-inf]
   params: {fn: temporal_paths, criterion: latest_departure}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -157,6 +166,7 @@ temporal_latest_departure:
         latest walk is found from its own departure time.
 
 temporal_latest_departure_out:
+  non_numbers: [-inf]
   params: {fn: temporal_paths, criterion: latest_departure, direction: out}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -171,6 +181,7 @@ temporal_latest_departure_out:
         (oracles/r_temporal.R).
 
 temporal_latest_departure_duration_strict:
+  non_numbers: [-inf]
   params: {fn: temporal_paths, criterion: latest_departure, traversal: duration, strict: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -179,6 +190,7 @@ temporal_latest_departure_duration_strict:
       call: "latest departure, each contact starting after the previous one ends (Pan and Saramaki 2011)"
 
 temporal_latest_departure_max_wait:
+  non_numbers: [-inf]
   params: {fn: temporal_paths, criterion: latest_departure, max_wait: 1}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -187,6 +199,7 @@ temporal_latest_departure_max_wait:
       call: "latest departure over walks waiting at most 1 at each node"
 
 temporal_fastest:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: fastest}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -203,6 +216,7 @@ temporal_fastest:
         minimum over the departure times of v is the fastest walk's duration.
 
 temporal_fastest_in:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: fastest, direction: in}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -217,6 +231,7 @@ temporal_fastest_in:
         (oracles/r_temporal.R).
 
 temporal_fastest_duration_strict:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: fastest, traversal: duration, strict: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -225,6 +240,7 @@ temporal_fastest_duration_strict:
       call: "fastest walks, each contact starting after the previous one ends"
 
 temporal_fastest_max_wait:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: fastest, min_wait: 1, max_wait: 2}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -233,6 +249,7 @@ temporal_fastest_max_wait:
       call: "fastest walks waiting between 1 and 2 at each node"
 
 temporal_shortest:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: shortest}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -241,6 +258,7 @@ temporal_shortest:
       call: "fewest contacts over all walks (breadth-first search over arcs)"
 
 temporal_shortest_in:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: shortest, direction: in}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -249,6 +267,7 @@ temporal_shortest_in:
       call: "fewest contacts over all walks"
 
 temporal_shortest_strict:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: shortest, strict: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -257,6 +276,7 @@ temporal_shortest_strict:
       call: "fewest contacts over walks with strictly increasing times"
 
 temporal_shortest_max_wait:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: shortest, max_wait: 1}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -265,6 +285,7 @@ temporal_shortest_max_wait:
       call: "fewest contacts over walks waiting at most 1 at each node"
 
 temporal_shortest_window:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: shortest, instantaneous: true, start: 2, end: 8}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -307,6 +328,7 @@ temporal_reach_in_instantaneous:
       call: "number of other origins whose tPath(nd, v, 'fwd', 'earliest.arrive', ...) reaches the node"
 
 temporal_earliest_arrival_instantaneous_traversal1:
+  non_numbers: [inf]
   params: {fn: temporal_paths, criterion: earliest_arrival, instantaneous: true, traversal: 1}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -351,6 +373,7 @@ temporal_reach_in_duration_strict:
       call: "source set over walks in which each contact starts after the previous one ends"
 
 temporal_reachability_ratio:
+  non_numbers: [nan]
   params: {fn: temporal_reachability_ratio}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -365,6 +388,7 @@ temporal_reachability_ratio:
         (oracles/r_temporal.R).
 
 temporal_closeness:
+  non_numbers: [nan]
   params: {fn: temporal_closeness}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -373,6 +397,7 @@ temporal_closeness:
       call: "Pan and Saramaki's Eq. 2 with the latency integrated exactly piece by piece over starting times"
 
 temporal_closeness_pan_saramaki:
+  non_numbers: [nan]
   params: {fn: temporal_closeness, traversal: duration, strict: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -381,6 +406,7 @@ temporal_closeness_pan_saramaki:
       call: "temporal closeness with Pan and Saramaki's path rule (each contact starts after the previous one ends)"
 
 temporal_closeness_max_wait:
+  non_numbers: [nan]
   params: {fn: temporal_closeness, max_wait: 2, start: 0, end: 12}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -389,6 +415,7 @@ temporal_closeness_max_wait:
       call: "temporal closeness in [0, 12] over walks waiting at most 2"
 
 temporal_average_distance:
+  non_numbers: [nan, inf]
   params: {fn: temporal_average_distance}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -457,6 +484,7 @@ temporal_aggregate_window:
       call: "as temporal_aggregate, for contacts active in [1, 4) with durations clipped to it"
 
 temporal_burstiness_nodes:
+  non_numbers: [nan]
   params: {fn: temporal_burstiness, scope: node, mode: all}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -465,6 +493,7 @@ temporal_burstiness_nodes:
       call: "(events, B, M) per node from Goh and Barabasi's (2008) Eqs. 1 and 4, in exact arithmetic"
 
 temporal_burstiness_nodes_out:
+  non_numbers: [nan]
   params: {fn: temporal_burstiness, scope: node, mode: out}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -473,6 +502,7 @@ temporal_burstiness_nodes_out:
       call: "(events, B, M) per node, events the contacts it sends"
 
 temporal_burstiness_pairs:
+  non_numbers: [nan]
   params: {fn: temporal_burstiness, scope: pair}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

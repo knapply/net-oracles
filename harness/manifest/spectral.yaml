@@ -2,8 +2,9 @@
 # authorities, assortativity, mixing matrices, the E-I index, and
 # within-group tie shares. Format: see ../README.md.
 #
-# Undefined values (NaN) are written as empty lines, so they match only
-# undefined values. Fixtures have no node attributes, so attributes come
+# Undefined values (NaN) are written as nan, so they match only undefined
+# values (reference format 2:
+# ../../README.md, "Reference files"). Fixtures have no node attributes, so attributes come
 # from deterministic rules named in oracles/tool_common.py
 # (`node_rule`): mod3 = v mod 3, id = v, mod3plus1 =
 # (v mod 3) + 1, num7 = 7v mod 11, num3 = 3v mod 5, for 0-based node v.
@@ -558,6 +559,7 @@ katz_exogenous:
         vector of size 5.5 Gb"). Within 10,000 nodes every committed value stays.
 
 bonacich:
+  non_numbers: [nan]
   params: {fn: bonacich, exponent_fraction: 0.5, mode: out, loops: ignore}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -572,6 +574,7 @@ bonacich:
       undefined_reason: Without ties A 1 = 0 and the scaling constant is 0 / 0.
 
 bonacich_negative:
+  non_numbers: [nan]
   params: {fn: bonacich, exponent_fraction: -0.5, mode: out, loops: ignore}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -586,6 +589,7 @@ bonacich_negative:
       undefined_reason: Without ties A 1 = 0 and the scaling constant is 0 / 0.
 
 bonacich_unit:
+  non_numbers: [nan]
   params: {fn: bonacich, exponent: 1.0, mode: out, loops: ignore}
   applies_to: any
   tolerance: {rel: 2.0e-12, abs: 1.0e-14}
@@ -604,6 +608,7 @@ bonacich_unit:
         undefined; without ties the scaling constant is 0 / 0.
 
 bonacich_sna:
+  non_numbers: [nan]
   params: {fn: bonacich, exponent: 1.0, mode: out, loops: ignore, simple: true}
   applies_to: any
   tolerance: {rel: 5.0e-12, abs: 1.0e-14}
@@ -630,6 +635,7 @@ bonacich_sna:
         absolute tolerance for this tool is 1e-12.
 
 bonacich_rescale:
+  non_numbers: [nan]
   params: {fn: bonacich, exponent_fraction: 0.5, mode: out, loops: ignore, rescale: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -734,6 +740,7 @@ bonacich_weighted_rescale:
         the oracle computes numbers from them.
 
 hits_authorities:
+  non_numbers: [nan]
   params: {fn: hits, which: authorities, loops: twice, scale: max}
   applies_to: any
   tolerance: {rel: 5.0e-11, abs: 2.0e-12}
@@ -808,6 +815,7 @@ hits_authorities:
         hits() does.
 
 hits_hubs:
+  non_numbers: [nan]
   params: {fn: hits, which: hubs, loops: twice, scale: max}
   applies_to: any
   tolerance: {rel: 5.0e-11, abs: 2.0e-12}
@@ -882,6 +890,7 @@ hits_hubs:
         hits() does.
 
 hits_authorities_networkx:
+  non_numbers: [nan]
   params: {fn: hits, which: authorities, loops: once, scale: sum}
   applies_to: any
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
@@ -959,6 +968,7 @@ hits_authorities_networkx:
         are undefined (0/0).
 
 hits_hubs_networkx:
+  non_numbers: [nan]
   params: {fn: hits, which: hubs, loops: once, scale: sum}
   applies_to: any
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
@@ -1035,6 +1045,7 @@ hits_hubs_networkx:
         are undefined (0/0).
 
 assortativity_degree:
+  non_numbers: [nan]
   params: {fn: assortativity_degree, directed: true, loops: twice}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1109,6 +1120,7 @@ assortativity_degree:
         mean and variance, exactly, on every directed fixture (F058).
 
 assortativity_degree_networkx:
+  non_numbers: [nan]
   params: {fn: assortativity_degree, directed: true, loops: once}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1127,6 +1139,7 @@ assortativity_degree_networkx:
         this tool only.
 
 assortativity_degree_undirected:
+  non_numbers: [nan]
   params: {fn: assortativity_degree, directed: false, loops: twice}
   applies_to: directed
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1174,6 +1187,7 @@ assortativity_degree_weighted:
         this tool only.
 
 assortativity_nominal:
+  non_numbers: [nan]
   params: {fn: assortativity_nominal, types: mod3, directed: true, loops: twice}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1186,6 +1200,7 @@ assortativity_nominal:
       call: "python-igraph: [g.assortativity_nominal( [v % 3 for v in v0], directed=True)]"
 
 assortativity_nominal_undirected:
+  non_numbers: [nan]
   params: {fn: assortativity_nominal, types: mod3, directed: false, loops: twice}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1203,6 +1218,7 @@ assortativity_nominal_undirected:
       call: "python-igraph: [g.assortativity_nominal( [v % 3 for v in v0], directed=False)]"
 
 assortativity_nominal_networkx:
+  non_numbers: [nan]
   params: {fn: assortativity_nominal, types: mod3, directed: true, loops: once}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1217,6 +1233,7 @@ assortativity_nominal_networkx:
         NetworkX returns 0, the candidate and igraph return NaN.
 
 assortativity_modularity:
+  non_numbers: [nan]
   params: {fn: assortativity_nominal, types: mod3, directed: true, loops: twice, normalized: false}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1227,6 +1244,7 @@ assortativity_modularity:
       call: "igraph::assortativity_nominal(g, types, directed = TRUE, normalized = FALSE)"
 
 assortativity_values:
+  non_numbers: [nan]
   params: {fn: assortativity_values, values: num7, directed: true, loops: twice}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1244,6 +1262,7 @@ assortativity_values:
       call: "python-igraph: [g.assortativity([(7 * v) % 11 for v in v0], directed=True)]"
 
 assortativity_values_in:
+  non_numbers: [nan]
   params: {fn: assortativity_values, values: num7, values_in: num3, directed: true, loops: twice}
   applies_to: directed
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1261,6 +1280,7 @@ assortativity_values_in:
       call: "python-igraph: [g.assortativity( [(7 * v) % 11 for v in v0], [(3 * v) % 5 for v in v0], directed=True)]"
 
 assortativity_values_networkx:
+  non_numbers: [nan]
   params: {fn: assortativity_values, values: num7, directed: true, loops: once}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1271,6 +1291,7 @@ assortativity_values_networkx:
       call: "nx.numeric_assortativity_coefficient(MultiGraph/MultiDiGraph, 'value')"
 
 assortativity_covariance:
+  non_numbers: [nan]
   params: {fn: assortativity_values, values: num7, directed: true, loops: twice, normalized: false}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -1356,6 +1377,7 @@ mixing_matrix_nodes_in:
         homophily fails on networks without ties or with a single node.
 
 ei_index:
+  non_numbers: [nan]
   params: {fn: ei_index, groups: mod3, scope: global}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
@@ -1369,6 +1391,7 @@ ei_index:
         homophily fails on networks without ties or with a single node.
 
 ei_index_group:
+  non_numbers: [nan]
   params: {fn: ei_index, groups: mod3, scope: group, counting: standard}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
@@ -1382,6 +1405,7 @@ ei_index_group:
         homophily fails on networks without ties or with a single node.
 
 ei_index_group_out:
+  non_numbers: [nan]
   params: {fn: ei_index, groups: mod3, scope: group, direction: out, counting: standard}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
@@ -1395,6 +1419,7 @@ ei_index_group_out:
         homophily fails on networks without ties or with a single node.
 
 ei_index_group_homophily:
+  non_numbers: [nan]
   params: {fn: ei_index, groups: mod3, scope: group, counting: homophily}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
@@ -1408,6 +1433,7 @@ ei_index_group_homophily:
         homophily fails on networks without ties or with a single node.
 
 ei_index_node:
+  non_numbers: [nan]
   params: {fn: ei_index, groups: mod3, scope: node, counting: standard}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
@@ -1426,6 +1452,7 @@ ei_index_node:
         Undirected fixtures without parallel edges or loops agree.
 
 ei_index_node_homophily:
+  non_numbers: [nan]
   params: {fn: ei_index, groups: mod3, scope: node, counting: homophily}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}

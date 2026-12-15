@@ -7,7 +7,7 @@ a formula divides), sharing no code with the candidate.
 
     python3 oracles/descriptive_more_definition_oracle.py
 
-Encodings: see the candidate's adapter (NaN is -999).
+Encodings: reference format 2 (NaN is nan).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "descriptive_more"
-UNDEF = -999.0
+UNDEF = math.nan         # written nan (reference format 2, runner/cells.py)
 
 
 def f(x):

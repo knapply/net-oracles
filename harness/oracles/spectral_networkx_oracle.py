@@ -6,7 +6,7 @@ PageRank, Katz centrality, hubs and authorities, and assortativity
 Networks are built as MultiGraph or MultiDiGraph, so parallel edges add
 up as they do in NetworkX's adjacency matrices. Node attributes come from
 the rules described in the candidate's adapter (restated here).
-Undefined values are written as empty lines.
+Undefined values are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/spectral_networkx_oracle.py
 """
@@ -60,7 +60,7 @@ def summed(fx, weighted):
 
 
 def defined(values):
-    return [() if math.isnan(v) else v for v in values]
+    return list(values)  # NaN (undefined) is written nan
 
 
 def loops_matter(fx):
@@ -125,7 +125,7 @@ def compute(spec, fx):
             r = nx.numeric_assortativity_coefficient(g, "value")
         # When the values at one end of the arcs do not vary, NetworkX
         # divides by a zero standard deviation and returns inf or NaN; the
-        # coefficient is undefined (NaN, written as an empty value).
+        # coefficient is undefined (NaN, written nan).
         return [r if math.isfinite(r) else float("nan")]
     return None
 

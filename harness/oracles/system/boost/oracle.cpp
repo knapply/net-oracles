@@ -16,6 +16,8 @@
 #include <boost/version.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -30,7 +32,13 @@
 
 namespace fs = std::filesystem;
 using namespace boost;
-static const double NANV = -999.0, INFV = -1000.0;
+// Reference format 2 (runner/cells.py): non-numbers are out of band. NaN is written nan,
+// an infinity inf or -inf, and no value NA: a quiet NaN whose low word is 1954 in memory.
+static const double INFV = std::numeric_limits<double>::infinity();
+static const std::uint64_t NA_BITS = 0x7FF80000000007A2ULL;
+static double na_value() { double d; std::memcpy(&d, &NA_BITS, 8); return d; }
+static bool is_na(double x) { std::uint64_t b; std::memcpy(&b, &x, 8); return b == NA_BITS; }
+static const double NAV = na_value();
 static fs::path outdir;
 static std::ofstream errors;
 
@@ -54,8 +62,13 @@ static Fx load(const fs::path& d) {
   return f;
 }
 
-static std::string fmt(double x) { std::ostringstream o; o << std::setprecision(17) << x; return o.str(); }
-static double mark(double x) { return std::isnan(x) ? NANV : (std::isinf(x) || x >= std::numeric_limits<double>::max() / 2) ? INFV : x; }
+static std::string fmt(double x) {
+  if (std::isnan(x)) return is_na(x) ? "NA" : "nan";
+  if (std::isinf(x)) return x > 0 ? "inf" : "-inf";
+  std::ostringstream o; o << std::setprecision(17) << x; return o.str();
+}
+// Boost's distance algorithms use the largest double as infinity: written inf.
+static double mark(double x) { return (!std::isinf(x) && x >= std::numeric_limits<double>::max() / 2) ? INFV : x; }
 
 static void put(const Fx& f, const std::string& v, const std::vector<std::vector<double>>& rows) {
   fs::path d = outdir / f.name; fs::create_directories(d);
@@ -186,7 +199,7 @@ template <class Graph> static void directed_only(const Fx& f) {
 // Cycle ratio and cycle mean by Howard's policy iteration, on
 // the costs and times of manifest/cycle_ratio.yaml: costs ((7e + 3) mod 11) - 3
 // or the fixture's weights, times 1 + (e mod 3) or unit, by edge position.
-// An acyclic network gives -999.
+// An acyclic network has no value (NA).
 typedef adjacency_list<vecS, vecS, directedS, no_property,
     property<edge_weight_t, double, property<edge_weight2_t, double, property<edge_index_t, int>>>> CRG;
 
@@ -205,7 +218,7 @@ static void cycle_ratios(const Fx& f) {
                              : minimum_cycle_ratio(g, get(vertex_index, g), get(edge_weight, g), get(edge_weight2, g));
       else r = maximum ? maximum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g))
                        : minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));
-      put1(f, v, {std::isinf(r) || std::isnan(r) ? NANV : r});
+      put1(f, v, {std::isinf(r) || std::isnan(r) ? NAV : r});
     });
   };
   one("cr_mean_min", false, false, false); one("cr_mean_max", true, false, false);

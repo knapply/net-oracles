@@ -11,6 +11,7 @@ manifest/backbone.yaml.
 
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from math import comb
@@ -85,7 +86,7 @@ def compute(fx, e):
     if e.get("stat", "pvalues") == "kept":
         alpha = Fraction(e.get("alpha", 0.05))
         return [0.0 if x is None else float(x < alpha) for x in p]
-    return [-999.0 if x is None else float(x) for x in p]
+    return [math.nan if x is None else float(x) for x in p]  # a self-loop has no p-value: nan
 
 
 def _rows(values):

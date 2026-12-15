@@ -2,8 +2,9 @@
 # 1999), and flow betweenness (Freeman, Borgatti, and White 1991). Format: see
 # ../README.md; candidate adapters in the candidate's adapter.
 #
-# Undefined results (NaN) are written as -1 by the candidate adapter and by
-# every oracle, since none of these measures can be negative.
+# Undefined results (NaN) are written as nan by every oracle
+# (reference format 2:
+# ../../README.md, "Reference files").
 #
 # Candidate functions:
 #   kpp_single        the criterion for every single-node set {v}, as a
@@ -20,6 +21,7 @@
 # integer arithmetic) to n <= 25.
 
 kpp_fragmentation_single:
+  non_numbers: [nan]
   params: {fn: kpp_single, measure: fragmentation}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -30,6 +32,7 @@ kpp_fragmentation_single:
       call: "1 - (sum of sna::reachability(m[-v, -v]) off the diagonal) / (n'(n' - 1)) for each node v, n' = n - 1"
 
 kpp_fragmentation_single_all:
+  non_numbers: [nan]
   params: {fn: kpp_single, measure: fragmentation, mode: all}
   applies_to: directed
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -40,6 +43,7 @@ kpp_fragmentation_single_all:
       call: "as kpp_fragmentation_single on pmax(m, t(m))"
 
 kpp_distance_fragmentation_single:
+  non_numbers: [nan]
   params: {fn: kpp_single, measure: distance_fragmentation}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -174,6 +178,7 @@ kpp_m_reach_single:
       call: "keyplayer::mreach.degree(adjacency, v, M = 2, binary = TRUE, cmode = 'outdegree')"
 
 kpp_fragmentation_optimum_k2:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: fragmentation, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -196,6 +201,7 @@ kpp_fragmentation_optimum_k2:
       undefined_reason: Run where the definition oracle runs (networks of at most 40 nodes).
 
 kpp_distance_fragmentation_optimum_k2:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: distance_fragmentation, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -223,6 +229,7 @@ kpp_distance_fragmentation_optimum_k2:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_distance_reach_optimum_k2:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: distance_reach, k: 2}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -234,8 +241,9 @@ kpp_distance_reach_optimum_k2:
       undefined_on: [empty, pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_go_slim, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
         no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
-        On empty (five nodes, no edges) keyplayer returns -Inf (its golden committed in 2647c55c and reproduced by every verify since; findings F091),
-        which is not a reach. By the definition every member counts 1 and every node the set cannot reach counts
+        On empty (five nodes, no edges) keyplayer gives no number for any set (findings F091; its golden
+        committed in 2647c55c held -Inf, the start value of the oracle script's search over the sets,
+        returned when no set scored a number), which is not a reach. By the definition every member counts 1 and every node the set cannot reach counts
         1 / infinity = 0, so DR = (2 + 0) / 5 = 0.4, the definition oracle's value. The tool's value is a defect of
         the tool on edgeless input, not a convention, so it is not kept as a reference.
         Provisional cost skip. On activsg200, bea_use71, go_slim, osm_village, senate_month the
@@ -246,6 +254,7 @@ kpp_distance_reach_optimum_k2:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 kpp_m_reach_optimum_k3:
+  non_numbers: [nan]
   params: {fn: kpp_optimum, measure: m_reach, m: 1, k: 3}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -270,6 +279,7 @@ kpp_m_reach_optimum_k3:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
 group_degree:
+  non_numbers: [nan]
   params: {fn: group, measure: degree, mode: out, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 0}
@@ -364,6 +374,7 @@ group_closeness_weighted:
       undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
 
 group_betweenness:
+  non_numbers: [nan]
   params: {fn: group, measure: betweenness, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -468,6 +479,7 @@ flow_betweenness:
       call: "sum over pairs of other nodes of g.maxflow_value(s, t, capacity) less the value with v's edges at capacity 0, parallel edges adding (pyigraph_oracle.py)"
 
 flow_betweenness_normalized:
+  non_numbers: [nan]
   params: {fn: flow_betweenness, scale: normalized}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

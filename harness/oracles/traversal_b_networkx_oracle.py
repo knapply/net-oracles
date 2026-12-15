@@ -16,10 +16,11 @@ from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from common import NA  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "traversal_b"
-NONE = [-1.0]
+NONE = [NA]             # no value (written NA): reference format 2, runner/cells.py
 
 
 def multigraph(fx):

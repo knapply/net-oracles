@@ -8,7 +8,7 @@
 #
 # Requires igraph, sna, and yaml; homophily is optional
 # (remotes::install_github("knapply/homophily")). Run from the repository
-# root. Undefined values (NaN or NA) are written as empty lines; a call that
+# root. Undefined values (NaN or NA) are written as nan; a call that
 # fails writes no golden file. Node attributes follow the rules in
 # the candidate's adapter: group = v %% 3, value = 7 v %% 11,
 # value_in = 3 v %% 5 for 0-based v; nodes are named "n1", "n2", ...
@@ -26,14 +26,13 @@ fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "spectral.yaml"))
 
-fmt <- function(v) ifelse(is.na(v), "", formatC(v, digits = 17, format = "g"))
+fmt <- format_cells                  # unit.R: NaN and NA as nan; no in-band markers
 
-# A vector is written one value per line (NaN as an empty line); a matrix one
-# row per line, NaN as NA: an empty field would vanish from the row and shift
-# the values after it.
+# A vector is written one value per line; a matrix one row per line; NaN as
+# nan (unit.R format_cells).
 write_values <- function(oracle, fixture, variant, values) {
   if (is.matrix(values)) {
-    lines <- apply(values, 1L, function(r) paste(ifelse(is.na(r), "NA", fmt(as.numeric(r))), collapse = " "))
+    lines <- apply(values, 1L, function(r) paste(fmt(r), collapse = " "))
     if (!nrow(values)) lines <- character(0)
   } else {
     lines <- fmt(as.numeric(values))

@@ -20,7 +20,7 @@
 # rem_fit results: the coefficients, then their standard errors. When the
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
-# are no events, every value is written as -999; the candidate reports this
+# are no events, every value is written as NA (no value); the candidate reports this
 # as non-convergence and the definition oracle by no convergence in 200
 # iterations.
 #
@@ -657,6 +657,7 @@ rem_recency_dyad_ties:
         history equals remstats on every event row within 4e-16 relative.
 
 rem_fit_basic:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in, transitive]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -681,11 +682,11 @@ rem_fit_basic:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
         bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
         in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
         over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
-        one process. The definition oracle writes -999 (no estimate) on the real networks added here
+        one process. The definition oracle writes NA (no estimate) on the real networks added here
         as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
@@ -694,6 +695,7 @@ rem_fit_basic:
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_closure:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [reciprocity, transitive, cyclic, shared_in]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -718,11 +720,11 @@ rem_fit_closure:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
         bea_use71, senate_month, state_migration the entry did not finish within 150 s in a measured
         hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets
         of 2 652 to 16 770 ordered pairs); to be measured again on a runner running one process. The
-        definition oracle writes -999 (no estimate) on the real networks added here as well.
+        definition oracle writes NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir]
       reason: >-
         remstimate's coefficients differ by up to a few percent on these
@@ -730,6 +732,7 @@ rem_fit_closure:
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_activity:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, sender_out, receiver_out, shared_out]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -754,11 +757,11 @@ rem_fit_activity:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
         bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
         in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
         over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
-        one process. The definition oracle writes -999 (no estimate) on the real networks added here
+        one process. The definition oracle writes NA (no estimate) on the real networks added here
         as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
@@ -767,6 +770,7 @@ rem_fit_activity:
         iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
 
 rem_fit_recency:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [recency_dyad, reciprocity, recency_receiver_in]}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -788,6 +792,7 @@ rem_fit_recency:
       undefined_reason: remify rejects a stream this short (one edge).
 
 rem_fit_decay:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, transitive], memory: decay, param: 5}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -808,13 +813,14 @@ rem_fit_decay:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as -999) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
         senate_month the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten
         R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
         pairs); to be measured again on a runner running one process. The definition oracle writes
-        -999 (no estimate) on the real networks added here as well.
+        NA (no estimate) on the real networks added here as well.
 
 rem_fit_window:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in], memory: window, param: 6}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -840,10 +846,11 @@ rem_fit_window:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as -999) and remstimate returns its last iterate. The definition oracle writes
-        -999 (no estimate) on the real networks added here as well.
+        report it as NA, no value) and remstimate returns its last iterate. The definition oracle writes
+        NA (no estimate) on the real networks added here as well.
 
 rem_fit_ties:
+  non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, transitive], ties: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -864,8 +871,8 @@ rem_fit_ties:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as -999) and remstimate returns its last iterate. The definition oracle writes
-        -999 (no estimate) on the real networks added here as well.
+        report it as NA, no value) and remstimate returns its last iterate. The definition oracle writes
+        NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                    gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
                    real_small_activsg200, real_small_bea_use71, real_small_borders_africa,

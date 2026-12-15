@@ -17,6 +17,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -45,7 +46,7 @@ def compute(fx, spec):
         pairs = list(zip(cycle, cycle[1:] + cycle[:1]))
         values.append(sum(g[a][b]["c"] for a, b in pairs) / sum(g[a][b]["t"] for a, b in pairs))
     if not values:
-        return [-999.0]
+        return [NA]
     return [max(values) if spec.get("extreme") == "maximum" else min(values)]
 
 

@@ -613,7 +613,7 @@ gen_windmill,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,defi
 generalized_degree,matching,N11c,corroborated,21,21,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 girvan_newman,groups,N11d,corroborated,20,20,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 girvan_newman_cut3,communities,N11b,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
-girvan_newman_membership,groups,N11d,partial,20,15,5,0,0,definition;networkx,definition;networkx,-,-
+girvan_newman_membership,groups,N11d,partial,20,14,5,1,0,definition;networkx,definition;networkx,-,-
 gm_adjacency,graph_matrices,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 gm_adjacency_weighted,graph_matrices,N11c,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-
 gm_aperiodic,graph_matrices,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-

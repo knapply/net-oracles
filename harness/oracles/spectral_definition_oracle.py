@@ -11,7 +11,7 @@ system or eigenproblem on the dense adjacency matrix, found with numpy
 matrices, the E-I index, and tie shares are counted pair by pair in exact
 rational arithmetic.
 
-Undefined values are written as empty lines. Node attributes come from the
+Undefined values are written as nan. Node attributes come from the
 rules in the candidate's adapter (restated here, not imported).
 
     python3 oracles/spectral_definition_oracle.py
@@ -33,7 +33,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "spectral"
 MAX_NODES = 80
-UNDEFINED = ()
+UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 
 
 def rule(name, n):

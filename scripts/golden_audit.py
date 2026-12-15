@@ -4,6 +4,8 @@
     python3 scripts/golden_audit.py orphans            # fail on a golden no manifest row reads, unless allowed
     python3 scripts/golden_audit.py missing            # fail on a planned row without its golden, unless listed
     python3 scripts/golden_audit.py constant           # fail on a measure whose every golden is one constant, unless listed
+    python3 scripts/golden_audit.py nonnumbers         # fail on a cell format 2 does not spell, an undeclared
+                                                       # non-number, or an in-band marker not listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
     python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
                                                        # after a full run: fail on a read golden no script wrote
@@ -43,6 +45,18 @@ not match the manifest's object declarations fail `constant`. The verify lane cl
 every constant measure without an object check match_constant (not value-checked), and the
 corroboration and agreement lanes count them apart; input_independent rows stay value-checked
 (runner.references.classed_constant).
+
+`nonnumbers` holds every reference output that a manifest row reads to the one encoding of the
+values that are not numbers (reference format 2, runner/cells.py; golden/FORMAT must say 2): each
+cell is a finite number or one of the tokens nan, inf, -inf and NA (no value), so that no number
+stands for a non-number. A cell that is neither (NaN, Inf, -nan, NA spelt otherwise) fails; a token
+that the file's manifest entry does not list in `non_numbers` fails (NaN, an infinity or no value is
+an answer only where the entry says so); and a cell holding one of the in-band markers of format 1
+that no committed reference holds as a genuine value (-999, -1000, -1001, -1e9, -2e9: LEGACY below) fails
+unless harness/inband_markers.tsv lists the (oracle, entry, marker) as not migrated yet. That list
+may only shrink: a line whose marker no reference of the pair holds any more fails. A marker -1 is
+listed there too where a script still writes it for a non-number: -1 is a genuine value of many
+measures, so it cannot be found by its value, and its lines are checked only for being stale.
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -300,6 +314,72 @@ def left_out(asked: list[str], every: list[str]) -> list[str]:
     return sorted(g for g in every if not g.startswith("sized-") and g not in asked)
 
 
+# ------------------------------------------------------------------ non-numbers
+
+INBAND = "harness/inband_markers.tsv"
+INBAND_HEADER = "oracle\tentry\tmarker\tmeaning\twhy it is not migrated"
+LEGACY = (-999.0, -1000.0, -1001.0, -1e9, -2e9)  # runner/cells.LEGACY_MARKERS: never a genuine value here
+
+
+def load_inband(path: Path) -> dict[tuple[str, str, float], tuple[str, str]]:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if not line.strip() or line.startswith("#") or line == INBAND_HEADER:
+                continue
+            parts = line.split("\t")
+            if len(parts) != 5 or not all(x.strip() for x in parts):
+                out[("?", line, 0.0)] = ("", "a line needs five non-empty tab-separated fields")
+                continue
+            out[(parts[0], parts[1], float(parts[2]))] = (parts[3], parts[4])
+    return out
+
+
+def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
+    """Problems of the non-number cells of every reference output a manifest row reads."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import cells
+    problems = []
+    gdir = root / "harness" / "golden"
+    try:
+        fmt = cells.format_of(str(gdir))
+    except cells.CellError as e:
+        return [str(e)]
+    if fmt != cells.FORMAT:
+        return [f"harness/golden/{cells.FORMAT_FILE}: reference format {fmt}, not {cells.FORMAT}"]
+    read = read_pairs(entries)
+    seen: set[tuple[str, str, float]] = set()
+    for path, oracle, _fixture, name in golden_files(root):
+        if (oracle, name) not in read or not path.endswith(".csv"):
+            continue
+        try:
+            rows = cells.parse_text((root / path).read_text(), cells.FORMAT)
+        except cells.CellError as e:
+            problems.append(f"{path}: {e}")
+            continue
+        declared = set((entries.get(name) or {}).get("non_numbers") or ())
+        extra = cells.tokens_in(rows) - declared
+        if extra:
+            problems.append(f"{path}: holds {', '.join(sorted(extra))}, which {name} does not declare "
+                            f"(non_numbers: {sorted(declared) or 'none'})")
+        flat = {x for v in rows for x in (v if isinstance(v, tuple) else (v,))}
+        for m in (*LEGACY, -1.0):
+            if m in flat:
+                seen.add((oracle, name, m))
+                if m != -1.0 and (oracle, name, m) not in inband:
+                    problems.append(f"{path}: holds {m:g}, an in-band marker of reference format 1; write "
+                                    f"the non-number as nan, inf, -inf or NA (runner/cells.py), or list "
+                                    f"({oracle}, {name}, {m:g}) in {INBAND}")
+    for key, (meaning, why) in sorted(inband.items()):
+        if key[0] == "?":
+            problems.append(f"{INBAND}: {key[1]!r}: {why}")
+        elif key not in seen:
+            problems.append(f"{INBAND}: ({key[0]}, {key[1]}, {key[2]:g}) is listed but no reference of the "
+                            f"pair holds the marker any more; remove the line")
+    return problems
+
+
 def _live():
     sys.path.insert(0, str(ROOT / "scripts"))
     import oracle_jobs
@@ -350,6 +430,13 @@ def main(argv: list[str]) -> int:
               f"the candidate's object, {by['c'] + by['open']} classed match_constant: {by['c']} c, "
               f"{by['open']} open; {by['input_independent']} input_independent, value-checked), "
               f"{len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "nonnumbers":
+        inband = load_inband(ROOT / INBAND)
+        bad = nonnumber_problems(ROOT, entries, inband)
+        for b in bad:
+            print(b)
+        print(f"{len(inband)} listed in-band markers not migrated, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

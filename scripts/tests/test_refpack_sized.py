@@ -89,7 +89,9 @@ class RealSized(unittest.TestCase):
         self.src.mkdir()
         self._hf, self._git = refpack.harness_files, refpack.git
         self.addCleanup(lambda: (setattr(refpack, "harness_files", self._hf), setattr(refpack, "git", self._git)))
-        refpack.git = lambda *a, **k: "1700000000"
+        # `git show <commit>:runner/...` serves the working tree's codec; anything else is a timestamp
+        refpack.git = lambda *a, **k: ((ROOT / a[-1].split(":", 1)[1]).read_bytes()
+                                       if a[:1] == ("show",) and ":runner/" in a[-1] else "1700000000")
         self.tree = harness_tree()
         refpack.harness_files = lambda commit: self.tree
 

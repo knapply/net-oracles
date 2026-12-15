@@ -358,7 +358,7 @@ def small_world_sigma(fx, e):
         lr = sum(h.average_path_length() for h in refs) / len(refs)
         vals.append(math.nan if cr == 0 else (c / cr) / (ell / lr))
     r = sum(vals) / len(vals)
-    return [-999.0 if math.isnan(r) else r]
+    return [r]                               # NaN written nan
 
 
 def relational_compose(fx):

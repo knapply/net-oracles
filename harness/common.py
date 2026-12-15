@@ -7,6 +7,8 @@ the corpus is defined once:
     manifest/<area>.yaml                 what is compared, and how
     golden/<oracle>/<fixture>/<variant>.csv  one oracle's answers
     golden/<oracle>/VERSION                the oracle version that wrote them
+    golden/FORMAT                          the reference format (runner/cells.py): how a cell
+                                           spells a number, NaN, an infinity and no value
 """
 
 from __future__ import annotations
@@ -21,6 +23,12 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
+import sys  # noqa: E402
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
+from runner import cells  # noqa: E402  (stdlib only: the one codec of a reference cell)
+
+NA = cells.NA            # no value: written as NA (an oracle returns it where the measure has none)
 # The differential fuzzer (fuzz/) points the oracles at generated
 # graphs and a scratch golden directory with these variables; unset, the
 # committed corpus and golden files are used.
@@ -370,7 +378,9 @@ def applies(variant: dict, fx: Fixture) -> bool:
 
 def write_values(oracle: str, fixture: str, variant: str, values) -> None:
     """Writes one value per line. A value may be a number or a sequence of
-    numbers (written space-separated, e.g. one clique per line). The file is
+    numbers (written space-separated, e.g. one clique per line). Cells are
+    written by runner/cells.py (reference format 2): a finite number at 17
+    significant digits, or nan, inf, -inf, or NA (no value: common.NA). The file is
     written whole or not at all: every line is formed first (`values` may be a
     generator that fails part way), written beside the file and renamed over
     it, so a run that fails or is killed never leaves the first rows of a
@@ -379,10 +389,7 @@ def write_values(oracle: str, fixture: str, variant: str, values) -> None:
     d.mkdir(parents=True, exist_ok=True)
     lines = ["value\n"]
     for v in values:
-        if isinstance(v, (list, tuple)):
-            lines.append(" ".join(f"{float(x):.17g}" for x in v) + "\n")
-        else:
-            lines.append(f"{float(v):.17g}\n")
+        lines.append(cells.format_line(v) + "\n")
     tmp = d / f".{variant}.csv.{os.getpid()}.tmp"
     try:
         with open(tmp, "w", newline="") as fh:
@@ -421,36 +428,26 @@ def write_version(oracle: str, version: str) -> None:
 DEFINITION_VERSION = "definition (direct evaluation, exact arithmetic)"
 
 
-def parse_golden_text(text: str):
+def parse_golden_text(text: str, fmt: int = cells.FORMAT):
     """The values of a reference file's text: the first line is the header; then one value per line,
-    a number, or a tuple of numbers for a line holding several; `NA` (R's missing value) is NaN,
-    undefined; an empty line is an empty group (e.g. no members). This is the one reader of the
-    harness: read_values, read_golden and sizes/sized.read_csv all read through it, and
-    scripts/tests/test_golden_readers.py holds it equal to the judge's reader
+    a number, or a tuple of numbers for a line holding several; an empty line is an empty group (e.g.
+    no members). Cells are read by runner/cells.py, the one codec, in reference format `fmt` (2: a
+    finite number or one of nan, inf, -inf, NA; 1, the packs up to 2026.12.4: NA reads as NaN). This
+    is the one reader of the harness: read_values, read_golden and sizes/sized.read_csv all read
+    through it, and scripts/tests/test_golden_readers.py holds it equal to the judge's reader
     (runner/references.parse_golden_text) on every committed reference file and on every edge case."""
-    lines = text.split("\n")
-    if lines and lines[-1] == "":
-        lines.pop()
-    out = []
-    for line in lines[1:]:
-        parts = ["nan" if x == "NA" else x for x in line.split()]
-        if not parts:
-            out.append(())
-        elif len(parts) == 1:
-            out.append(float(parts[0]))
-        else:
-            out.append(tuple(float(x) for x in parts))
-    return out
+    return cells.parse_text(text, fmt)
 
 
 def read_golden(path):
-    """The values of the reference file at `path` (parse_golden_text), None if it does not exist."""
+    """The values of the reference file at `path` (parse_golden_text) in the reference format of its
+    golden/ directory (golden/FORMAT, runner/cells.py format_of), None if it does not exist."""
     try:
         with open(path) as fh:
             text = fh.read()
     except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
-    return parse_golden_text(text)
+    return parse_golden_text(text, cells.format_of(cells.golden_dir_of(path)))
 
 
 def read_values(oracle: str, fixture: str, variant: str):

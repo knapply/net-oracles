@@ -6,8 +6,8 @@
 #
 # Every runner checks each returned path (each step is an arc, the path
 # length equals the reported distance) before reducing it to numbers.
-# Distances can be negative here, so an unreachable node is written as
-# -1e9 and a negative cycle as -2e9 by the runner and every oracle.
+# An unreachable node is written as inf, and a negative cycle (shortest
+# paths do not exist) as NA, by the runner and every oracle (reference format 2: ../../README.md, "Reference files").
 # Predecessor lists and sets of paths are compared as `sets` of groups
 # encoded so that sorting within a group keeps their meaning: node v's
 # predecessor u as v (n + 1) + u (an empty list as v (n + 1) + n), and the
@@ -19,6 +19,7 @@
 # `networkx` is paths_networkx_oracle.py.
 
 paths_sssp_unweighted:
+  non_numbers: [inf]
   params: {fn: paths_sssp}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -29,6 +30,7 @@ paths_sssp_unweighted:
       call: "nx.single_source_shortest_path_length(G, s) for every s"
 
 paths_sssp_unweighted_in:
+  non_numbers: [inf]
   params: {fn: paths_sssp, mode: in}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -39,6 +41,7 @@ paths_sssp_unweighted_in:
       call: "nx.single_target_shortest_path_length(G, s) for every s"
 
 paths_sssp_unweighted_all:
+  non_numbers: [inf]
   params: {fn: paths_sssp, mode: all}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -49,6 +52,7 @@ paths_sssp_unweighted_all:
       call: "nx.single_source_shortest_path_length(G.to_undirected(), s) for every s"
 
 paths_sssp_weighted:
+  non_numbers: [inf]
   params: {fn: paths_sssp, lengths: weights, via_weights: true}
   applies_to: any
   requires_weights: true
@@ -75,6 +79,7 @@ paths_sssp_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_sssp_strength:
+  non_numbers: [inf]
   params: {fn: paths_sssp, lengths: strength, via_weights: true}
   applies_to: any
   requires_weights: true
@@ -101,6 +106,7 @@ paths_sssp_strength:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_sssp_cutoff_unweighted:
+  non_numbers: [inf]
   params: {fn: paths_sssp, cutoff: 2}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -111,6 +117,7 @@ paths_sssp_cutoff_unweighted:
       call: "nx.single_source_shortest_path_length(G, s, cutoff = 2) for every s"
 
 paths_sssp_cutoff_weighted:
+  non_numbers: [inf]
   params: {fn: paths_sssp, lengths: weights, cutoff: 2.5}
   applies_to: any
   requires_weights: true
@@ -137,6 +144,7 @@ paths_sssp_cutoff_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_multi_source_unweighted:
+  non_numbers: [inf]
   params: {fn: paths_multi_source}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -211,6 +219,7 @@ paths_predecessors_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_all_pairs_unweighted:
+  non_numbers: [inf]
   params: {fn: paths_all_pairs}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -221,6 +230,7 @@ paths_all_pairs_unweighted:
       call: "dict(nx.all_pairs_shortest_path_length(G))"
 
 paths_all_pairs_weighted:
+  non_numbers: [inf]
   params: {fn: paths_all_pairs, lengths: weights}
   applies_to: any
   requires_weights: true
@@ -247,6 +257,7 @@ paths_all_pairs_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_bidirectional_unweighted:
+  non_numbers: [inf]
   params: {fn: paths_bidirectional}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -257,6 +268,7 @@ paths_bidirectional_unweighted:
       call: "len(nx.bidirectional_shortest_path(G, s, t)) - 1 for every pair (no path: unreachable)"
 
 paths_bidirectional_weighted:
+  non_numbers: [inf]
   params: {fn: paths_bidirectional, lengths: weights}
   applies_to: any
   requires_weights: true
@@ -283,6 +295,7 @@ paths_bidirectional_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_astar_half:
+  non_numbers: [inf]
   params: {fn: paths_astar, lengths: weights, factor: 0.5}
   applies_to: any
   requires_weights: true
@@ -309,6 +322,7 @@ paths_astar_half:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_astar_exact:
+  non_numbers: [inf]
   params: {fn: paths_astar, factor: 1.0}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -319,6 +333,7 @@ paths_astar_exact:
       call: "nx.astar_path_length(G, s, t, heuristic = lambda u, v: d(u, t)) for every pair"
 
 paths_bellman_ford_potential:
+  non_numbers: [inf]
   params: {fn: paths_negative, lengths: potential, method: bellman_ford}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -335,6 +350,7 @@ paths_bellman_ford_potential:
         (bea_use71 has one arc of weight -156).
 
 paths_goldberg_radzik_potential:
+  non_numbers: [inf]
   params: {fn: paths_negative, lengths: potential, method: goldberg_radzik}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -351,6 +367,7 @@ paths_goldberg_radzik_potential:
         (bea_use71 has one arc of weight -156).
 
 paths_bellman_ford_shift:
+  non_numbers: [inf, NA]
   params: {fn: paths_negative, lengths: shift, method: bellman_ford}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -376,6 +393,7 @@ paths_bellman_ford_shift:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_goldberg_radzik_shift:
+  non_numbers: [inf, NA]
   params: {fn: paths_negative, lengths: shift, method: goldberg_radzik}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -448,6 +466,7 @@ paths_negative_cycle_potential:
         (bea_use71 has one arc of weight -156).
 
 paths_johnson_potential:
+  non_numbers: [inf]
   params: {fn: paths_johnson, lengths: potential}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -464,6 +483,7 @@ paths_johnson_potential:
         (bea_use71 has one arc of weight -156).
 
 paths_johnson_shift:
+  non_numbers: [inf, NA]
   params: {fn: paths_johnson, lengths: shift}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -489,6 +509,7 @@ paths_johnson_shift:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_floyd_warshall_weighted:
+  non_numbers: [inf]
   params: {fn: paths_floyd_warshall, lengths: weights}
   applies_to: any
   requires_weights: true
@@ -515,6 +536,7 @@ paths_floyd_warshall_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_floyd_warshall_shift:
+  non_numbers: [inf, NA]
   params: {fn: paths_floyd_warshall, lengths: shift}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -540,6 +562,7 @@ paths_floyd_warshall_shift:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 paths_floyd_warshall_potential:
+  non_numbers: [inf]
   params: {fn: paths_floyd_warshall, lengths: potential}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}

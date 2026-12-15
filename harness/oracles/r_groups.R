@@ -8,7 +8,7 @@
 #
 # Requires the igraph and yaml packages. Run from the repository root.
 # Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
-# Node sets and partitions use 0-based node positions.
+# Undefined values (NaN or NA) are written as nan (reference format 2).
 
 suppressPackageStartupMessages(library(igraph))
 
@@ -19,11 +19,7 @@ fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "groups.yaml"))
 
-fmt <- function(x) {
-  x <- as.numeric(x)
-  x[is.na(x)] <- -1
-  formatC(x, digits = 17, format = "g")
-}
+fmt <- format_cells                  # unit.R: NaN and NA as nan; no in-band markers
 
 write_values <- function(oracle, fixture, variant, values) {
   d <- file.path(golden_dir, oracle, fixture)
@@ -163,7 +159,7 @@ igraph_values <- function(spec, g, meta) {
 # a digraph) are correlated by stats::cor with the ideal pattern: 1 inside
 # the core and 0 inside the periphery, core-periphery pairs left out
 # (links: missing), ideal 1 (ones) or ideal 0 (zeros). The largest
-# correlation over cores with both patterns non-constant; -1 when the ties
+# correlation over cores with both patterns non-constant; NaN when the ties
 # are constant or no core qualifies. Weighted (core_periphery_weighted): the
 # tie values are the edge weights, parallel edges summed, loops dropped.
 stats_core_periphery <- function(spec, g, meta) {
@@ -190,7 +186,7 @@ stats_core_periphery <- function(spec, g, meta) {
   I <- row(a)[keep]
   J <- col(a)[keep]
   x <- a[keep]
-  if (n < 2 || length(x) < 2 || stats::var(x) == 0) return(-1)
+  if (n < 2 || length(x) < 2 || stats::var(x) == 0) return(NaN)
   best <- -Inf
   for (k in 0:(2^n - 1)) {
     core <- bitwAnd(k, 2^(0:(n - 1))) > 0
@@ -207,19 +203,19 @@ stats_core_periphery <- function(spec, g, meta) {
     if (length(y) < 2 || stats::var(y) == 0 || stats::var(d) == 0) next
     best <- max(best, stats::cor(y, d))
   }
-  if (is.infinite(best)) -1 else best
+  if (is.infinite(best)) NaN else best
 }
 
 # UCINET's factions by exhaustive search: every labelling of the nodes
 # with k labels (the first node's label fixed), kept when all k groups are
 # non-empty; the 0/1 ties (as above) against the ideal pattern 1 within a
 # group, 0 between. errors: the fewest mismatches; correlation: the largest
-# stats::cor, over partitions where both patterns vary. -1 when none.
+# stats::cor, over partitions where both patterns vary. NaN when none.
 stats_factions <- function(spec, g, meta) {
   e <- spec$params
   k <- as.integer(e$k)
   n <- meta$n
-  if (k > n) return(-1)
+  if (k > n) return(NaN)
   a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
   a[a > 0] <- 1
   if (!meta$directed) a <- pmax(a, t(a))
@@ -239,7 +235,7 @@ stats_factions <- function(spec, g, meta) {
       best <- max(best, stats::cor(x, y))
     }
   }
-  if (is.infinite(best)) -1 else best
+  if (is.infinite(best)) NaN else best
 }
 
 stats_values <- function(spec, g, meta) {
