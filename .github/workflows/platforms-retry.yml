@@ -1,0 +1,30 @@
+name: platforms-retry
+
+# When a platforms run fails because GitHub gave one of its jobs no machine (macOS arm64 runners
+# are short at times: the job waits, then is cancelled before its first step with "The job was not
+# acquired by Runner of type hosted even after multiple attempts"), its failed and cancelled jobs
+# are rerun, and the jobs that need them, up to attempt 3 (scripts/platforms.py retry). The jobs
+# that passed keep their artifacts, which the rerun's differences job reads with the new ones. A
+# run that failed on its own (an unrecorded difference, a script error) is not rerun.
+on:
+  workflow_run:
+    workflows: [platforms]
+    types: [completed]
+
+permissions:
+  actions: write      # rerun the failed jobs of the run
+  checks: read        # the annotations that say a job had no machine
+  contents: read
+
+jobs:
+  retry:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: Rerun the jobs that had no machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/platforms.py retry "$RUN_ID" --repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"

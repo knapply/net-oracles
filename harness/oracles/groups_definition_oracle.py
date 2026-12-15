@@ -34,7 +34,11 @@ strategy:
 - Core-periphery (Borgatti and Everett 1999): exhaustive search over every
   core (small networks only) for the discrete model; for the continuous
   model, scipy's BFGS from many random starts maximizing the correlation
-  with c_i c_j over c = t^2, and scipy's bounded L-BFGS-B from many starts
+  with c_i c_j over c = t^2 (each end point scored again without
+  cancellation where c is nearly constant), together with the limit of a
+  constant c (the multiple correlation of a_ij with the node indicators by
+  least squares), which is the supremum where the correlation grows
+  towards a constant c and is never attained; and scipy's bounded L-BFGS-B from many starts
   minimizing the MINRES residual sum_{i != j} (a_ij - c_i c_j)^2 over
   c >= 0.
 - Compactness (Borgatti 2006): all-pairs distances by Floyd-Warshall in
@@ -607,6 +611,29 @@ def minres_cp(fx, weighted, output):
     return list(c / norm) if norm > 0 else [math.nan] * fx.n
 
 
+def limit_correlation(x, mask, n):
+    """The correlation of a_ij with c_i c_j in the limit of a constant c. With c = 1 + e v and e
+    going to 0, c_i c_j = 1 + e (v_i + v_j) + e^2 v_i v_j, so the correlation tends to the
+    correlation of a_ij with v_i + v_j, and the largest over v is the multiple correlation of a_ij
+    with the node indicators (each pair has a 1 at both its ends): the least-squares fit, from the
+    normal equations over the n nodes (D'D and D'x without forming the pairs-by-nodes D)."""
+    m = mask.astype(float)
+    xc = np.zeros((n, n))
+    xc[mask] = x - x.mean()
+    count = m.sum(axis=0) + m.sum(axis=1)
+    mu = count / len(x)
+    gram = np.diag(count) + m + m.T - len(x) * np.outer(mu, mu)
+    rhs = xc.sum(axis=0) + xc.sum(axis=1)
+    if not np.any(gram):
+        # every pair has both ends' indicators alike (the directed pair: c_0 c_1 on both of its
+        # pairs), so c_i c_j is the same on every pair and has no correlation
+        return -1.0
+    beta = np.linalg.lstsq(gram, rhs, rcond=None)[0]
+    explained = float(rhs @ beta)
+    total = float(xc[mask] @ xc[mask])
+    return math.sqrt(min(1.0, max(0.0, explained / total)))
+
+
 def continuous_cp(fx, weighted):
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
@@ -631,6 +658,26 @@ def continuous_cp(fx, weighted):
         dc = (gm + gm.T) @ c
         return -r, -2.0 * t * dc
 
+    def rescored(t):
+        """The correlation at the point t where c = t^2 is nearly constant, without the
+        cancellation of neg_r there. neg_r centres the products c_i c_j, which for a nearly
+        constant c agree in their leading digits, so its correlation holds only the digits left
+        (about 8 on real_small_senate_month, where BFGS climbed that rounding noise and reported
+        0.6979981200 at a point whose correlation, in exact arithmetic, is 0.6979981171). With c
+        scaled to mean 1, c = 1 + d and c_i c_j - 1 = d_i + d_j + d_i d_j, which loses nothing
+        while every |d_i| is small; elsewhere (c far from constant: d_i near -1 would cancel
+        instead) neg_r is the accurate one. Checked against exact rational arithmetic at the
+        search's end points on karate, florentine, path10 and real_small_senate_month: within
+        1e-15 either way."""
+        c = t * t
+        d = c / c.mean() - 1.0
+        if np.abs(d).max() >= 0.5:
+            return float(-neg_r(t)[0])
+        y = (np.add.outer(d, d) + np.outer(d, d))[mask]
+        yc = y - y.mean()
+        den = np.sqrt((xc @ xc) * (yc @ yc))
+        return -1.0 if den == 0 else float((xc @ yc) / den)
+
     rng = np.random.default_rng(12345)
     deg = a.sum(axis=0) + a.sum(axis=1) + 1.0
     starts = [np.sqrt(deg / np.linalg.norm(deg))]
@@ -648,10 +695,13 @@ def continuous_cp(fx, weighted):
             if res.fun >= value - 1e-13:
                 break
             value, t0 = res.fun, res.x
-        best = max(best, -value)
+        best = max(best, rescored(t0))
     if not varies:
         return [math.nan]  # no c makes c_i c_j vary over the pairs: undefined
-    return [float(best)]
+    # Where the correlation grows towards a constant c, the supremum is not attained (a constant
+    # c has no correlation) and every search only approaches it from below: the supremum is then
+    # the limit (real_small_senate_month: 0.69799811895514; karate, gnp_dir_dense).
+    return [float(max(best, limit_correlation(x, mask, fx.n)))]
 
 
 # ---- Compactness and small worlds ------------------------------------------

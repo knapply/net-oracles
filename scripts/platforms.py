@@ -13,6 +13,13 @@ platform answers beyond that is recorded here as data, with its size and its rea
                                                                 # a run's artifacts (scripts/artifact.py)
     python3 scripts/platforms.py merge DIR [--data DATA] [--partial]   # regenerate the recorded data
     python3 scripts/platforms.py check DIR [--data DATA] [--summary FILE]
+    python3 scripts/platforms.py retry RUN_ID [--dry-run]    # rerun a run's jobs that had no machine
+
+`retry` (the platforms-retry workflow, when a platforms run ends) reruns the failed and cancelled
+jobs of a failed run, and the jobs that need them, when one of its jobs never had a machine (GitHub's
+message in the job's annotations: macOS arm64 runners are short at times, and a job that waits
+too long is cancelled before its first step), at most up to attempt 3. A run that failed on its
+own is left as it is.
 
 Sets (one CI job each per platform): base (base-1..4: the main interpreter), envs (the isolated
 Python environments but graph-tool), graph-tool, system (native tools) and r. Only the pinned small
@@ -24,6 +31,9 @@ status, log file) written by the install steps. It writes OUT/platform-OS-SET.js
 with its status, every changed output classified and measured (largest absolute and relative
 difference over the numbers compared), and per oracle the count of outputs written byte for byte
 identical.
+
+Each output of kind differs or new (up to 1 MB) is also copied to OUT/outputs/ under its
+repository path, so the artifact holds the platform's values beside their measured sizes.
 
 `merge` writes the data (DATA, default harness/platforms/) from the collected files of one run:
 - differences.tsv: one row per output of a strict kind (below) on a platform, and per script that
@@ -66,6 +76,7 @@ import io
 import json
 import math
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -83,6 +94,8 @@ STRICT = {"differs", "new", "removed", "version", "unavailable", "fails"}
 COLUMNS = ("platform", "tool", "measure", "input", "kind", "max_abs", "max_rel", "detail")
 REASON_COLUMNS = ("platform", "tool", "measure", "reason")
 NEEDS_REASON = {"differs", "removed"}
+KEPT = {"differs", "new"}          # kinds whose output collect keeps in the artifact (OUT/outputs/)
+KEPT_MAX_BYTES = 1 << 20
 # a recorded size is written to three significant digits (_fmt), so a rerun of the same size can
 # read up to half a unit of the third digit above it: 0.5 % of the recorded value
 SIZE_SLACK = 0.005
@@ -288,6 +301,11 @@ def collect(os_name: str, set_name: str, out: Path) -> dict:
         if kind in ("within_tolerance", "differs", "documented_input", "bound") and old is not None and p.exists():
             mabs, mrel, detail = measure(path, old, p.read_bytes())
         files.append({"path": path, "kind": kind, "max_abs": mabs, "max_rel": mrel, "detail": detail})
+        if kind in KEPT and p.is_file() and p.stat().st_size <= KEPT_MAX_BYTES:
+            # the platform's own output, so the reason of a difference can be checked against its values
+            dest = out / "outputs" / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, dest)
     changed = {f["path"] for f in files}
     identical: dict[str, int] = {}
     for path in written - changed:
@@ -547,6 +565,76 @@ def fetch(run_id: str, d: Path, origin: list[str]) -> int:
     return 0 if got == len(PLATFORMS) * len(SETS) else 1
 
 
+# A hosted job that never ran: GitHub could not give it a machine (macOS arm64 capacity: "The job
+# was not acquired by Runner of type hosted even after multiple attempts", with the job cancelled
+# before its first step), or lost the machine under it. Nothing of the job's own failed, so
+# rerunning it is the only way to collect its platform and set.
+INFRA_MESSAGES = (
+    "was not acquired by Runner",
+    "The runner has received a shutdown signal",
+    "lost communication with the server",
+)
+MAX_ATTEMPTS = 3
+
+
+def infra_jobs(jobs: list[dict], annotations: dict[int, list[dict]]) -> list[str]:
+    """The names of the jobs that ended (cancelled or failed) for want of a machine: a check-run
+    annotation of theirs says so (annotations: job id -> its annotations)."""
+    out = []
+    for job in jobs:
+        if job.get("conclusion") not in ("cancelled", "failure"):
+            continue
+        texts = [str(a.get("message", "")) for a in annotations.get(job["id"], [])]
+        if any(m in t for t in texts for m in INFRA_MESSAGES):
+            out.append(str(job.get("name", job["id"])))
+    return out
+
+
+def retry_decision(run: dict, jobs: list[dict], annotations: dict[int, list[dict]]) -> tuple[bool, str]:
+    """Whether a failed platforms run is rerun (its failed and cancelled jobs, then the jobs that
+    need them): only when a job of it never had a machine, and at most MAX_ATTEMPTS attempts in
+    all. A run that failed on its own (an unrecorded difference, a script error) is not rerun."""
+    if run.get("status") != "completed" or run.get("conclusion") != "failure":
+        return False, f"run {run.get('id')}: {run.get('status')} {run.get('conclusion')}, nothing to rerun"
+    names = infra_jobs(jobs, annotations)
+    if not names:
+        return False, f"run {run.get('id')}: no job lacked a machine; not rerun"
+    attempt = int(run.get("run_attempt") or 1)
+    if attempt >= MAX_ATTEMPTS:
+        return False, (f"run {run.get('id')}: attempt {attempt} of {MAX_ATTEMPTS}; "
+                       f"{', '.join(names)} lacked a machine again, not rerun")
+    return True, (f"run {run.get('id')} attempt {attempt}: {', '.join(names)} lacked a machine; "
+                  f"rerunning its failed jobs (attempt {attempt + 1})")
+
+
+def _gh(path: str, method: str = "GET"):
+    r = subprocess.run(["gh", "api", "-X", method, path], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"gh api {method} {path}: {r.stderr.strip()[:300]}")
+    return json.loads(r.stdout) if r.stdout.strip() else None
+
+
+def retry(run_id: str, repo: str, dry_run: bool) -> int:
+    run = _gh(f"repos/{repo}/actions/runs/{run_id}")
+    if not str(run.get("path", "")).startswith(".github/workflows/platforms.yml"):
+        print(f"run {run_id} is not a platforms run ({run.get('path')})", file=sys.stderr)
+        return 2
+    jobs, page = [], 1
+    while True:
+        batch = _gh(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100&page={page}")["jobs"]
+        jobs += batch
+        if len(batch) < 100:
+            break
+        page += 1
+    annotations = {j["id"]: _gh(f"repos/{repo}/check-runs/{j['id']}/annotations") or []
+                   for j in jobs if j.get("conclusion") in ("cancelled", "failure")}
+    rerun, why = retry_decision(run, jobs, annotations)
+    print(why)
+    if rerun and not dry_run:
+        _gh(f"repos/{repo}/actions/runs/{run_id}/rerun-failed-jobs", "POST")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__.strip())
@@ -575,6 +663,8 @@ def main(argv: list[str]) -> int:
     if cmd == "check":
         s = opt("--summary")
         return check(Path(rest[0]), data, Path(s) if s else None)
+    if cmd == "retry":
+        return retry(rest[0], opt("--repo", "knapply/net-oracles"), "--dry-run" in rest)
     print(f"unknown command {cmd!r}", file=sys.stderr)
     return 2
 
