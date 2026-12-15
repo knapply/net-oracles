@@ -461,6 +461,13 @@ clustering_onnela:
       call: "Onnela et al. (2005): sum over ordered neighbor pairs of the cube root of the product of the three normalized weights, over k_i (k_i - 1); 0 below two neighbors"
     networkx:
       call: "nx.clustering(G, weight = 'weight')"
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
+        tool would use whichever weight came last; the oracle script refuses such input
+        (descriptive_networkx_oracle.weighted_undirected raises) rather than pick one. Seen on
+        real_mid_activsg2000 and real_mid_activsg10k (hosted run 49399974428); no small fixture
+        is weighted, undirected and has parallel edges.
     bctpy:
       call: "bct.clustering_coef_wu(W / max(W))"
 
@@ -474,6 +481,13 @@ average_clustering_onnela:
       call: "mean of the Onnela coefficients, 0 below two neighbors"
     networkx:
       call: "nx.average_clustering(G, weight = 'weight')"
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
+        tool would use whichever weight came last; the oracle script refuses such input
+        (descriptive_networkx_oracle.weighted_undirected raises) rather than pick one. Seen on
+        real_mid_activsg2000 and real_mid_activsg10k (hosted run 49399974428); no small fixture
+        is weighted, undirected and has parallel edges.
     bctpy:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
 
