@@ -565,3 +565,11 @@ class = "convention"
 group = "C30"
 when = ["null_graph", "one_node"]
 what = "NetworkX's bipartite density is 0.0 on any graph without edges, the null graph and one node included (its code: if m == 0: d = 0.0  # includes cases n==0 and n==1), where ties / (n1 n2) = 0/0 is undefined for the definition (a mode without nodes)"
+
+[[key]]
+entry = "lr_qap_y_p"
+tool = "sna"
+class = "convention"
+group = "C31"
+against = ["definition"]
+what = "Relabelings without a finite estimate (perfect separation): the definition leaves them out of the permutation distribution, sna keeps the statistic glm stops at (an estimate of -62 with standard error 1.2e5, z = -5e-4), so its one-sided p-values count those draws against a z near 0"

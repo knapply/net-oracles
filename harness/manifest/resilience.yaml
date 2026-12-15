@@ -217,11 +217,14 @@ kpp_distance_fragmentation_optimum_k2:
     keyplayer:
       call: "maximum over every pair S of keyplayer::fragment(adjacency, S, binary = TRUE)"
       undefined_on: [single_node, real_small_activsg200, real_small_senate_month]
-      undefined_when: [directed]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
         single_node has fewer nodes than the set size, so there is no set to
         score; keyplayer's fragmentation is not directional, so it is
-        compared on undirected networks only.
+        compared on undirected networks only. Its formula divides by the
+        largest inverse distance in the residual network, so on an edgeless
+        network every pair leaves no tie and keyplayer gives no number
+        (as for kpp_distance_fragmentation_single).
         Provisional cost skip. On activsg200, senate_month the exhaustive search over every set of the
         given size did not finish within 150 s in a measured hosted run (four vCPUs, nine R processes
         running at once); to be measured again on a runner running one process.
