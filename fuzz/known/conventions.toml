@@ -319,55 +319,7 @@ group = "C20"
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
-entry = "betweenness_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "closeness_wf_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "constraint_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "cx_bc_all_distinct_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "cx_bc_sampled_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "cx_bc_subset_nx_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "cx_percolation_weighted"
 tool = "*"
 class = "convention"
 group = "C21"
@@ -391,23 +343,7 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
-entry = "gt_voronoi_distance"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "nxo_directed_clustering_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "proximity_prestige_weighted"
 tool = "*"
 class = "convention"
 group = "C21"
@@ -468,30 +404,6 @@ tool = "networkx"
 class = "convention"
 group = "C24"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
-
-[[key]]
-entry = "closeness_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "edge_betweenness_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "paths_count_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
 entry = "cut_measures_weighted"
@@ -555,22 +467,6 @@ tool = "rustworkx"
 class = "convention"
 group = "C9"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
-
-[[key]]
-entry = "cx_ebc_subset_nx_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "cx_load_weighted_definition"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
 entry = "flow_betweenness_capacity"

@@ -2,4 +2,6 @@
 # number of rows in cand/unanswerable.json may not rise above this, and a change that lowers
 # it lowers it here too. It may only fall; it reaches zero when every row of the nine real
 # small networks has an answer or a declared reason.
-unanswerable_rows = 1847
+# 1847 to 1845 (fuzz-triage-6): the definition's rows of cx_laplacian_weighted and cx_cfc_weighted
+# on senate_month are now declared undefined (negative weights).
+unanswerable_rows = 1845

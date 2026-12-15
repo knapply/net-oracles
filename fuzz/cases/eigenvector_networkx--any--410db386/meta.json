@@ -1,0 +1,12 @@
+{
+  "n": 165,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "multi_edges",
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "case eigenvector_networkx--any--410db386"
+}

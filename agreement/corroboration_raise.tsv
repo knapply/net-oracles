@@ -1759,7 +1759,6 @@ row	real_small_senate_month	cx_cfb
 row	real_small_senate_month	cx_cfb_approx
 row	real_small_senate_month	cx_cfb_subset_nx
 row	real_small_senate_month	cx_cfb_weighted
-row	real_small_senate_month	cx_cfc_weighted
 row	real_small_senate_month	cx_dispersion
 row	real_small_senate_month	cx_dispersion_params
 row	real_small_senate_month	cx_dispersion_raw

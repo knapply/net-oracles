@@ -294,7 +294,7 @@ cx_cfb_subset,centrality_extra,N11d,partial,19,3,16,0,0,answers:current_flow_sub
 cx_cfb_subset_nx,centrality_extra,N11d,partial,17,15,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cfb_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cfc,centrality_extra,N11d,partial,21,17,4,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
-cx_cfc_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
+cx_cfc_weighted,centrality_extra,N11d,partial,6,5,1,0,0,definition;networkx,definition;networkx,-,-
 cx_communicability,centrality_extra,N11d,partial,21,20,0,1,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
 cx_dispersion,centrality_extra,N11d,partial,20,18,2,0,0,definition;networkx,definition;networkx,-,-
 cx_dispersion_params,centrality_extra,N11d,partial,20,18,2,0,0,definition;networkx,definition;networkx,-,-
