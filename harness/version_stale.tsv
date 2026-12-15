@@ -2,26 +2,3 @@
 # (scripts/version_lock.py check). Their values were computed by that other version; regenerating
 # the sized groups removes them. The list may only shrink: a stale pack not listed fails the check.
 pack	recorded	locked
-networkit/large_gnm_dir_int_1m.json.gz	networkit 11.2.2	networkit 11.3
-networkit/large_gnm_dir_real_250k.json.gz	networkit 11.2.2	networkit 11.3
-networkit/large_gnm_und_300k.json.gz	networkit 11.2.2	networkit 11.3
-networkit/large_messy_und_int_200k.json.gz	networkit 11.2.2	networkit 11.3
-networkit/large_plc_dir_400k.json.gz	networkit 11.2.2	networkit 11.3
-networkit/large_plc_und_300k.json.gz	networkit 11.2.2	networkit 11.3
-networkit/large_sbm_und_500k.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_dense_und_1000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_gnm_dir_3000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_gnm_dir_real_2500.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_gnm_und_2000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_gnm_und_int_2500.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_islands_3000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_messy_dir_int_2000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_messy_und_2000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_plc_dir_4000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_plc_und_5000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_plc_und_real_3000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_sbm_dir_3000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_sbm_und_4000.json.gz	networkit 11.2.2	networkit 11.3
-networkit/mid_twomode_2500.json.gz	networkit 11.2.2	networkit 11.3
-networkit/real_mid_openflights_routes.json.gz	networkit 11.2.2	networkit 11.3
-networkit/real_mid_us_counties.json.gz	networkit 11.2.2	networkit 11.3

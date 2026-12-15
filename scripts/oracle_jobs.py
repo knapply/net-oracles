@@ -122,12 +122,6 @@ _SNA_SLOW = ("slow on hosted runners: sna's triad census on a directed network o
 SLOW_ON_HOSTED = {
     ("sna", "mid_plc_dir_4000", "triad_census"): _SNA_SLOW,
     ("sna", "mid_sbm_dir_3000", "triad_census"): _SNA_SLOW,
-    # measured 14 December 2026: sna::triad.census on the 3,425 x 3,425 matrix of
-    # real_mid_openflights_routes took 1,081 s on one core of a 4-core machine; hosted run
-    # 49399974428 did not try it after the two fixtures above timed out
-    ("sna", "real_mid_openflights_routes", "triad_census"): (
-        "slow on hosted runners: sna's triad census on real_mid_openflights_routes (3,425 nodes) "
-        "took 1,081 s measured, past the mid tier's 180 s; the reference value (longer limit) stays"),
 }
 _ENTRIES: dict[str, dict] | None = None
 _TAGS: dict[str, set[str]] = {}
