@@ -710,7 +710,7 @@ core_periphery_correlation:
   tolerance: {rel: 0, abs: 1.0e-9}
   oracles:
     definition:
-      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2"
+      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, and the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares), the larger"
       undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106

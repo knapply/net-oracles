@@ -110,5 +110,47 @@ class RerunBand(unittest.TestCase):
         self.assertEqual(tol2, (1e-9, 1e-9))
 
 
+class Retry(unittest.TestCase):
+    """platforms-retry reruns a failed run only when a job of it never had a machine (the
+    annotation GitHub writes on such a job, as on r (macos-latest) of run 49397793588), and stops
+    at attempt 3; a run that failed on its own is not rerun."""
+
+    NO_MACHINE = [{"annotation_level": "failure",
+                   "message": "The job was not acquired by Runner of type hosted even after multiple attempts"},
+                  {"annotation_level": "notice",
+                   "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}]
+    UNRECORDED = [{"annotation_level": "failure", "message": "unrecorded macos gephi louvain_quality karate differs"}]
+
+    def run_of(self, attempt=1, conclusion="failure"):
+        return {"id": 7, "status": "completed", "conclusion": conclusion, "run_attempt": attempt}
+
+    def jobs(self):
+        return [{"id": 1, "name": "r (macos-latest)", "conclusion": "cancelled"},
+                {"id": 2, "name": "differences", "conclusion": "failure"},
+                {"id": 3, "name": "base (macos-latest)", "conclusion": "success"}]
+
+    def test_no_machine_reruns(self):
+        rerun, why = platforms.retry_decision(self.run_of(), self.jobs(), {1: self.NO_MACHINE, 2: self.UNRECORDED})
+        self.assertTrue(rerun)
+        self.assertIn("r (macos-latest)", why)
+
+    def test_own_failure_not_rerun(self):
+        rerun, _ = platforms.retry_decision(self.run_of(), self.jobs(), {1: [], 2: self.UNRECORDED})
+        self.assertFalse(rerun)
+
+    def test_third_attempt_not_rerun(self):
+        rerun, _ = platforms.retry_decision(self.run_of(attempt=3), self.jobs(), {1: self.NO_MACHINE})
+        self.assertFalse(rerun)
+
+    def test_success_not_rerun(self):
+        rerun, _ = platforms.retry_decision(self.run_of(conclusion="success"), self.jobs(), {1: self.NO_MACHINE})
+        self.assertFalse(rerun)
+
+    def test_passed_job_with_notice_not_counted(self):
+        # a job that ran and passed keeps its capacity notice; it is not one that had no machine
+        jobs = [{"id": 3, "name": "base (macos-latest)", "conclusion": "success"}]
+        self.assertEqual(platforms.infra_jobs(jobs, {3: self.NO_MACHINE}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
