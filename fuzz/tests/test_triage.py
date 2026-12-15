@@ -130,5 +130,24 @@ class CaseOfADeclaredKey(unittest.TestCase):
         self.assertTrue(res[0].startswith("not reproduced"), res)
 
 
+class ListingCutShort(unittest.TestCase):
+    """A group's FILES.sha256 cut short in transfer (seed 20261215303 on the branch fuzz-triage-6,
+    run 49539760040: a last line without its two-space separator) made run.py receive raise
+    ValueError and fail the pack job, where an incomplete download is meant to be fetched again."""
+
+    def test_truncated_listing_is_incomplete_not_an_error(self):
+        import hashlib
+        import importlib
+        run = importlib.import_module("run")
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "a.csv").write_text("value\n1\n")
+            h = hashlib.sha256((d / "a.csv").read_bytes()).hexdigest()
+            (d / run.LISTING).write_text(f"{h}  a.csv\n")
+            self.assertTrue(run.listing_ok(d))
+            (d / run.LISTING).write_text(f"{h}  a.csv\n{h[:20]}")
+            self.assertFalse(run.listing_ok(d))
+
+
 if __name__ == "__main__":
     unittest.main()
