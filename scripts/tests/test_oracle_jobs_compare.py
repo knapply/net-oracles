@@ -70,6 +70,40 @@ class Compare(unittest.TestCase):
         p.write_text(new)
         return oracle_jobs.classify(rel)
 
+    def test_keep_committed_restores_only_rounding_noise(self):
+        # An update run commits real changes and fresh records, never last digits within the
+        # rerun tolerance: those files get their committed bytes back; a real change stays.
+        g = self.root / "harness/golden/networkx/fx_plain"
+        g.mkdir(parents=True)
+        h = self.root / "harness/golden/.hashes"
+        h.mkdir(parents=True)
+        (g / "degree_all.csv").write_text(OLD)
+        (g / "wide.csv").write_text("value\n0.30000000000000004\n")
+        (h / "x_oracle.py.json").write_text('{"inputs": "old"}\n')
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        (g / "degree_all.csv").write_text(CHANGED)
+        (g / "wide.csv").write_text("value\n0.3\n")
+        (h / "x_oracle.py.json").write_text('{"inputs": "new"}\n')
+        rep = self.root / "compare.json"
+        self.assertEqual(oracle_jobs.cmd_compare(rep, None, keep=True), 1)
+        self.assertEqual((g / "wide.csv").read_text(), "value\n0.30000000000000004\n")
+        self.assertEqual((g / "degree_all.csv").read_text(), CHANGED)
+        self.assertEqual((h / "x_oracle.py.json").read_text(), '{"inputs": "new"}\n')
+        import json
+        got = {f["path"].rsplit("/", 1)[-1]: f["outcome"] for f in json.loads(rep.read_text())["files"]}
+        self.assertEqual(got, {"degree_all.csv": "differs", "wide.csv": "within tolerance"})
+
+    def test_without_keep_committed_nothing_is_restored(self):
+        g = self.root / "harness/golden/networkx/fx_plain"
+        g.mkdir(parents=True)
+        (g / "wide.csv").write_text("value\n0.30000000000000004\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        (g / "wide.csv").write_text("value\n0.3\n")
+        self.assertEqual(oracle_jobs.cmd_compare(None, None), 0)
+        self.assertEqual((g / "wide.csv").read_text(), "value\n0.3\n")
+
     def test_an_infinity_matches_only_itself(self):
         tol = (1e-12, 1e-9)
         self.assertTrue(oracle_jobs._close("inf", "inf", tol))

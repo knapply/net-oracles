@@ -18,7 +18,8 @@ name: oracles
 #   fails. Nothing is committed. Tool versions that moved are listed.
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch
-#   oracles/<run id> for review; main is never written.
+#   oracles/<run id> for review; main is never written. An output within the
+#   rerun tolerance keeps its committed bytes (compare --keep-committed).
 # reproduce (dispatch only): as verify, then cut a reference pack from this
 #   commit with every regenerated output in place and compare it cell by cell
 #   (scripts/reproduce.py) with the published pack `reference` (checked
@@ -285,9 +286,12 @@ jobs:
         continue-on-error: true
         env:
           GROUP: ${{ matrix.group }}
+        # update: a file within the rerun tolerance keeps its committed bytes, so an update commits
+        # fresh input records and real changes, never rounding noise (oracle_jobs.py compare).
         run: |
           echo "### $GROUP" >> "$GITHUB_STEP_SUMMARY"
-          python scripts/oracle_jobs.py compare --report "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"
+          keep=; [ "$MODE" = update ] && keep=--keep-committed
+          python scripts/oracle_jobs.py compare --report "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY" $keep
 
       # The R tools whose scripts register with the R adapter host (harness/unit.py list): the same
       # values written through the adapter protocol must be, byte for byte, what the scripts wrote

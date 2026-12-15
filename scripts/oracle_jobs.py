@@ -8,7 +8,7 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
     python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
     python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE] [--no-skips]
-    python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
+    python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE] [--keep-committed]
 
 Groups follow what a script needs installed:
 - base-1..base-4: Python scripts that run in the main interpreter
@@ -80,6 +80,14 @@ longer install (or the run installed another one), whatever the values did, so i
 like a difference; a lock change comes with the update that rewrites VERSION. Exit 1 when
 anything differs, so a scheduled run that cannot reproduce the committed outputs shows up
 as a failure.
+
+`compare --keep-committed` (the update runs) then puts the committed bytes back in every file
+classified `within tolerance`: a rerun that only moves last digits within the rerun tolerance
+reproduced the committed value by the same rule a verify run applies, so it is no change to
+commit. Without this an update run on a new CPU or BLAS kernel rewrote hundreds of files of
+rounding noise (run 49449714678: 976 files), and taking its fresh input records (.hashes)
+meant taking that churn too, so the records were left stale instead. The records themselves
+are never restored: they state the inputs this run computed from, which these outputs reproduce.
 
 Standard library only, plus PyYAML for the tolerances (without it every
 file is compared at 1e-9).
@@ -776,7 +784,14 @@ def changed_outputs() -> list[str]:
     return sorted(paths)
 
 
-def cmd_compare(report: Path | None, summary: Path | None) -> int:
+def keep_committed(paths: list[str]) -> None:
+    """Puts the committed bytes back in these reference outputs (compare --keep-committed)."""
+    for i in range(0, len(paths), 200):
+        subprocess.run(["git", "checkout", "HEAD", "--", *paths[i:i + 200]], cwd=ROOT, check=True,
+                       capture_output=True)
+
+
+def cmd_compare(report: Path | None, summary: Path | None, keep: bool = False) -> int:
     rows = [(p, classify(p)) for p in changed_outputs()]
     versions = [p for p, _ in rows if p.endswith("/VERSION")]
     data = [(p, c) for p, c in rows if not p.endswith("/VERSION")]
@@ -800,13 +815,18 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     if bad:
         lines += ["", f"Outputs that differ ({len(bad)}, first 50):", ""]
         lines += [f"- `{p}` ({c})" for p, c in bad[:50]]
+    if keep:
+        kept = [p for p, c in data if c == "within tolerance"]
+        keep_committed(kept)
+        lines += ["", f"Kept the committed bytes of {len(kept)} file(s) within the rerun tolerance "
+                  "(--keep-committed: rounding noise is not committed)."]
     text = "\n".join(lines) + "\n"
     print(text)
     if summary:
         with summary.open("a") as f:
             f.write(text)
     if report:
-        report.write_text(json.dumps({"counts": counts, "versions": versions,
+        report.write_text(json.dumps({"counts": counts, "versions": versions, "kept_committed": keep,
                                       "files": [{"path": p, "outcome": c} for p, c in rows]}, indent=1))
     return 1 if bad or versions else 0
 
@@ -841,7 +861,8 @@ def main(argv: list[str]) -> int:
                        Path(wr) if wr else None, "--no-skips" in rest)
     if cmd == "compare":
         rep, summ = opt("--report"), opt("--summary")
-        return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None)
+        return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None,
+                           "--keep-committed" in rest)
     print(f"unknown command {cmd!r}", file=sys.stderr)
     return 2
 
