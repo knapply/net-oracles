@@ -8,7 +8,8 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
     python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
     python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE] [--no-skips]
-    python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE] [--keep-committed]
+    python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
+    python3 scripts/oracle_jobs.py keep-committed REPORT [--summary FILE]
 
 Groups follow what a script needs installed:
 - base-1..base-4: Python scripts that run in the main interpreter
@@ -81,8 +82,8 @@ like a difference; a lock change comes with the update that rewrites VERSION. Ex
 anything differs, so a scheduled run that cannot reproduce the committed outputs shows up
 as a failure.
 
-`compare --keep-committed` (the update runs) then puts the committed bytes back in every file
-classified `within tolerance`: a rerun that only moves last digits within the rerun tolerance
+`keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
+committed bytes back in every file that compare's REPORT classified `within tolerance`: a rerun that only moves last digits within the rerun tolerance
 reproduced the committed value by the same rule a verify run applies, so it is no change to
 commit. Without this an update run on a new CPU or BLAS kernel rewrote hundreds of files of
 rounding noise (run 49449714678: 976 files), and taking its fresh input records (.hashes)
@@ -791,7 +792,21 @@ def keep_committed(paths: list[str]) -> None:
                        capture_output=True)
 
 
-def cmd_compare(report: Path | None, summary: Path | None, keep: bool = False) -> int:
+def cmd_keep_committed(report: Path, summary: Path | None) -> int:
+    """Restores the files compare's report classified within tolerance; the rest stay as written."""
+    files = json.loads(report.read_text())["files"]
+    kept = [f["path"] for f in files if f["outcome"] == "within tolerance"]
+    keep_committed(kept)
+    text = (f"Kept the committed bytes of {len(kept)} file(s) within the rerun tolerance "
+            "(rounding noise is not committed).\n")
+    print(text)
+    if summary:
+        with summary.open("a") as f:
+            f.write(text)
+    return 0
+
+
+def cmd_compare(report: Path | None, summary: Path | None) -> int:
     rows = [(p, classify(p)) for p in changed_outputs()]
     versions = [p for p, _ in rows if p.endswith("/VERSION")]
     data = [(p, c) for p, c in rows if not p.endswith("/VERSION")]
@@ -815,18 +830,13 @@ def cmd_compare(report: Path | None, summary: Path | None, keep: bool = False) -
     if bad:
         lines += ["", f"Outputs that differ ({len(bad)}, first 50):", ""]
         lines += [f"- `{p}` ({c})" for p, c in bad[:50]]
-    if keep:
-        kept = [p for p, c in data if c == "within tolerance"]
-        keep_committed(kept)
-        lines += ["", f"Kept the committed bytes of {len(kept)} file(s) within the rerun tolerance "
-                  "(--keep-committed: rounding noise is not committed)."]
     text = "\n".join(lines) + "\n"
     print(text)
     if summary:
         with summary.open("a") as f:
             f.write(text)
     if report:
-        report.write_text(json.dumps({"counts": counts, "versions": versions, "kept_committed": keep,
+        report.write_text(json.dumps({"counts": counts, "versions": versions,
                                       "files": [{"path": p, "outcome": c} for p, c in rows]}, indent=1))
     return 1 if bad or versions else 0
 
@@ -861,8 +871,10 @@ def main(argv: list[str]) -> int:
                        Path(wr) if wr else None, "--no-skips" in rest)
     if cmd == "compare":
         rep, summ = opt("--report"), opt("--summary")
-        return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None,
-                           "--keep-committed" in rest)
+        return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None)
+    if cmd == "keep-committed":
+        summ = opt("--summary")
+        return cmd_keep_committed(Path(rest[0]), Path(summ) if summ else None)
     print(f"unknown command {cmd!r}", file=sys.stderr)
     return 2
 

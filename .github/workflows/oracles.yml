@@ -19,7 +19,7 @@ name: oracles
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch
 #   oracles/<run id> for review; main is never written. An output within the
-#   rerun tolerance keeps its committed bytes (compare --keep-committed).
+#   rerun tolerance keeps its committed bytes (oracle_jobs.py keep-committed).
 # reproduce (dispatch only): as verify, then cut a reference pack from this
 #   commit with every regenerated output in place and compare it cell by cell
 #   (scripts/reproduce.py) with the published pack `reference` (checked
@@ -286,12 +286,9 @@ jobs:
         continue-on-error: true
         env:
           GROUP: ${{ matrix.group }}
-        # update: a file within the rerun tolerance keeps its committed bytes, so an update commits
-        # fresh input records and real changes, never rounding noise (oracle_jobs.py compare).
         run: |
           echo "### $GROUP" >> "$GITHUB_STEP_SUMMARY"
-          keep=; [ "$MODE" = update ] && keep=--keep-committed
-          python scripts/oracle_jobs.py compare --report "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY" $keep
+          python scripts/oracle_jobs.py compare --report "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"
 
       # The R tools whose scripts register with the R adapter host (harness/unit.py list): the same
       # values written through the adapter protocol must be, byte for byte, what the scripts wrote
@@ -323,6 +320,15 @@ jobs:
             echo "$t: the protocol wrote $(wc -l < "out/emit-$t.files") files, the same bytes as the scripts" \
               "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+
+      # update: a file within the rerun tolerance gets its committed bytes back, so an update commits
+      # fresh input records and real changes, never rounding noise (oracle_jobs.py keep-committed).
+      # After the protocol step, which checks the bytes this run's scripts wrote.
+      - name: Keep the committed bytes of outputs within the rerun tolerance
+        if: ${{ always() && env.MODE == 'update' && steps.compare.outcome != 'skipped' }}
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python scripts/oracle_jobs.py keep-committed "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Collect the changed outputs
         if: always()
