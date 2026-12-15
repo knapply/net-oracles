@@ -199,8 +199,10 @@ the entry at fault is isolated. The run resumes: pairs already in a pack are
 not computed again unless `--force`.
 
 On GitHub-hosted runners the `oracles` workflow runs the tier in groups
-`sized-ORACLE-TIER` (scripts/oracle_jobs.py lists them): each builds the
-fixtures of its tier, regenerates every value the committed packs hold into
+`sized-ORACLE-TIER` (scripts/oracle_jobs.py lists them; a group that
+`hosted_shards` in limits.yaml names runs as N jobs `sized-ORACLE-TIER-KofN`,
+each on its share of the tier's fixtures, `run_sized.py --shard K/N`, with the
+measured reason there): each builds the fixtures of its tier, regenerates every value the committed packs hold into
 an empty directory (`NETORACLES_GOLDEN_SIZED_DIR`, `--known golden-sized`:
 pairs that timed out before are not retried) and compares the new packs with
 the committed ones (`scripts/reproduce.py`). In update mode the new packs are

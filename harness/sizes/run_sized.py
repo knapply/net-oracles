@@ -4,7 +4,7 @@
     python3 sizes/run_sized.py [--tier mid,large|all] [--fixture NAME ...]
         [--oracle NAME ...] [--area NAME ...] [--script WORD ...] [--jobs N]
         [--max-minutes M] [--timeout S] [--force] [--dry-run] [--times FILE]
-        [--cpus LIST] [--known DIR]
+        [--cpus LIST] [--known DIR] [--shard K/N]
 
 For every sized fixture (gen.py builds them) and every oracle script of
 oracles/ whose oracle limits.yaml enables for the fixture's tier,
@@ -19,7 +19,8 @@ limit (no result within the time, or out of memory), the tool's rejection
 (the tool or the script declined, rejected or failed on the entry), or a
 script error: the script failed before it computed any entry (it could not
 load, a file it sources is missing, ...), recorded once for the whole chunk.
-The run ends 1 on a script error, on a script whose tool or environment is
+A failure that escaped the script after an entry started (`tool error`) is
+recorded too, and ends the run 1 like on the small corpus. The run ends 1 on a script error, on a script whose tool or environment is
 not installed, and when limits.yaml admits no pair at all, so that a group
 that checked nothing cannot pass. Results are packed per (oracle,
 fixture) in golden-sized/ (see sized.py for the format). The
@@ -32,6 +33,10 @@ earlier reason; its time limit also stops larger fixtures, as in a resumed
 run. With NETORACLES_GOLDEN_SIZED_DIR pointing at an empty directory this
 regenerates every value an earlier run computed without retrying its
 timeouts (the `oracles` workflow does this).
+--shard K/N: only the tier's fixtures K, K + N, K + 2N, ... of their names in order
+(gen.tier_names), so that N jobs together cover the tier once (limits.yaml
+`hosted_shards`, the `oracles` workflow's split groups). A shard none of whose
+fixtures can be built admits no pair and fails.
 --show-output also prints the end of every script's output.
 --verbose logs every chunk (default: failures and chunks over a minute).
 --timeout is the time allowed per entry (default 120 s mid, 600 s large).
@@ -220,8 +225,10 @@ class Task:
         self.skipped: dict[str, dict[str, str]] = {o: {} for o in wanted}
         self.unavailable = ""
         self.script_errors: list[str] = []  # reasons of the script errors (sized.skip_state)
+        self.tool_failures: list[str] = []  # entries whose failure escaped the script (`tool error`)
         self.n_runs = 0
         self.source_sha = None              # real networks: sha256 of the pinned source file
+        self.tags: set[str] = set()         # the fixture's structure tags (meta.json)
 
 
 def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str], dict, Path]:
@@ -392,11 +399,14 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         if not have_golden(task, o, v):
             if status == "timeout":
                 task.skipped[o][v] = f"no result within {limit:.0f} s"
-                with lock:
-                    here = metric(v, task.n, task.m)
-                    learned[(o, v)] = min(learned.get((o, v), here), here)
+                if teaches_size(task.tags):
+                    with lock:
+                        here = metric(v, task.n, task.m)
+                        learned[(o, v)] = min(learned.get((o, v), here), here)
             else:
                 task.skipped[o][v] = why
+                if why.startswith("tool error"):
+                    task.tool_failures.append(f"{o} {v}: {why}")
         return
     flat = [(o, v) for o, vs in todo.items() for v in vs if not have_golden(task, o, v)
             and v not in task.skipped[o]]
@@ -408,6 +418,30 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         for o, v in part:
             sub.setdefault(o, []).append(v)
         run_chunk(task, sub, depth + 1)
+
+
+# Inputs on which a search can run forever whatever their size: with negative lengths a
+# shortest-path search need not settle (NetworKit's all-pairs search did not end on
+# real_small_senate_month in 60 s, nor on four 1,000 to 10,000 node real networks with
+# negative weights in 180 s, while it finished on larger networks without them). A timeout
+# there says nothing about larger inputs, so it is recorded for its pair only.
+NOT_A_SIZE_EFFECT = {"negative_weights"}
+
+
+def teaches_size(tags: set[str]) -> bool:
+    """Whether a timeout on a fixture with these tags may stop the entry on larger fixtures."""
+    return not (tags & NOT_A_SIZE_EFFECT)
+
+
+def still_planned(oracle: str, entry: str, name: str, meta: dict) -> bool:
+    """Whether the current manifest still asks `oracle` for `entry` on the fixture of `meta`
+    (not declared undefined for it by name or by tag, not left out by only_on)."""
+    ospec = (MANIFEST.get(entry, {}).get("oracles") or {}).get(oracle)
+    if not isinstance(ospec, dict):
+        return False
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    return not (name in (ospec.get("undefined_on") or []) or tags & set(ospec.get("undefined_when") or [])
+                or ("only_on" in ospec and name not in ospec["only_on"]))
 
 
 def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
@@ -454,6 +488,7 @@ def main(argv: list[str]) -> int:
     jobs, max_minutes, timeout, force, dry = os.cpu_count() or 2, None, None, False, False
     cpus: list[int] = []
     known: Path | None = None
+    shard: tuple[int, int] | None = None
     it = iter(argv)
     for a in it:
         if a == "--tier":
@@ -480,6 +515,12 @@ def main(argv: list[str]) -> int:
             cpus = [int(c) for c in next(it).split(",") if c.strip()]
         elif a == "--known":
             known = Path(next(it))
+        elif a == "--shard":
+            k, _, n = next(it).partition("/")
+            shard = (int(k), int(n))
+            if not 1 <= shard[0] <= shard[1]:
+                log(f"--shard {k}/{n}: K must be 1 to N")
+                return 2
         elif a == "--dry-run":
             dry = True
         elif a == "--verbose":
@@ -497,6 +538,13 @@ def main(argv: list[str]) -> int:
     if max_minutes:
         deadline = time.monotonic() + max_minutes * 60
     t0 = time.monotonic()
+    if shard:
+        share = gen.tier_names(tier)[shard[0] - 1::shard[1]]
+        fixtures = [f for f in share if not fixtures or f in fixtures]
+        log(f"shard {shard[0]}/{shard[1]}: {', '.join(fixtures) or 'no fixture'}")
+        if not fixtures:
+            log("FAILED: the shard holds no fixture of the tier")
+            return 1
     names = gen.ensure(tier, only=fixtures or None)
     log(f"fixtures: {len(names)}")
     manifests = common.load_manifest_by_area()
@@ -504,6 +552,7 @@ def main(argv: list[str]) -> int:
     MANIFEST.update(manifest)
     fixture_dims: dict[str, tuple[int, int]] = {}
     fixture_sha: dict[str, str | None] = {}
+    fixture_meta: dict[str, dict] = {}
     areas_of = {k: a for a, entries in manifests.items() for k in entries}
     area_names = list(manifests)
     modes = {k: v.get("compare", "values") for k, v in manifest.items()}
@@ -514,6 +563,7 @@ def main(argv: list[str]) -> int:
     for name in names:
         meta = json.loads((gen.OUT / name / "meta.json").read_text())
         fixture_dims[name] = (meta["n"], meta["m"])
+        fixture_meta[name] = meta
         fixture_sha[name] = meta.get("source_sha256")
         fx = common.Fixture(name, meta["n"], meta["directed"], meta["weighted"],
                             meta["tags"], [], [], [0.0] if meta["weighted"] else None)
@@ -540,6 +590,7 @@ def main(argv: list[str]) -> int:
             ms = {a: e for a, e in manifests.items() if not area or a == area}
             tasks.append(Task(script, name, meta["size"], wanted, per, ms, meta["n"], meta["m"]))
             tasks[-1].source_sha = meta.get("source_sha256")
+            tasks[-1].tags = set(meta.get("tags", []))
     total = sum(len(v) for t in tasks for v in t.wanted.values())
     log(f"{len(tasks)} script runs, {total} (entry, oracle, fixture) pairs")
     if not admitted:
@@ -569,6 +620,12 @@ def main(argv: list[str]) -> int:
             dims = fixture_dims.get(pack["fixture"])
             for v, why in pack["skipped"].items():
                 if why.startswith("no result within") and dims and v in MANIFEST:
+                    if (not teaches_size(set(fixture_meta[pack["fixture"]].get("tags", [])))
+                            or not still_planned(pack["oracle"], v, pack["fixture"], fixture_meta[pack["fixture"]])):
+                        # the manifest now declares the input undefined for this tool (a search
+                        # that never ends on negative lengths is no size limit): it teaches nothing
+                        # about larger inputs, and the pair is not run again
+                        continue
                     key = (pack["oracle"], v)
                     learned[key] = min(learned.get(key, float("inf")), metric(v, *dims))
                     if root == known:
@@ -641,15 +698,26 @@ def main(argv: list[str]) -> int:
 
 def verdict(tasks: list[Task], unavailable: list[str]) -> int:
     """1 when a script did not run: it failed before computing any entry (a script
-    error, sized.skip_state) or its tool or environment is not installed. A size limit
-    (time, memory) or the tool's rejection of an input is recorded and does not fail."""
+    error, sized.skip_state) or its tool or environment is not installed; and 1 when a
+    failure escaped the script after an entry started (`tool error`): on the small corpus
+    such a failure fails the script and its group, and here it does too, so that every one is
+    explained (the input declared undefined for the tool in the manifest, or the tool's
+    refusal caught by the script and printed as a rejection) instead of passing as the
+    tool's (review B7: 17 NetworkX entries on real_mid_copenhagen raised on negative
+    lengths because the plan admitted an input the manifest declared undefined by fixture
+    name only). The skip is recorded either way. A size limit (time, memory) or a
+    rejection the script reports is recorded and does not fail."""
     errors = [(t.id, why) for t in tasks for why in t.script_errors]
     for tid, why in errors:
         log(f"FAILED script error {tid}: {why}")
+    uncaught = [(t.id, why) for t in tasks for why in t.tool_failures]
+    for tid, why in uncaught:
+        log(f"FAILED uncaught tool failure {tid}: {why}")
     for line in unavailable:
         log(f"FAILED not installed {line}")
-    if errors or unavailable:
-        log(f"FAILED: {len(errors)} script error(s), {len(unavailable)} script(s) not installed")
+    if errors or unavailable or uncaught:
+        log(f"FAILED: {len(errors)} script error(s), {len(uncaught)} uncaught tool failure(s), "
+            f"{len(unavailable)} script(s) not installed")
         return 1
     return 0
 

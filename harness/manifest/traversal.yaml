@@ -147,12 +147,15 @@ ord_dijkstra_weighted:
     networkx:
       call: "nx.single_source_dijkstra(M, 0)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 ord_dijkstra_preds:
   params: {fn: ord_dijkstra, weighted: true, preds: true}
@@ -169,12 +172,15 @@ ord_dijkstra_preds:
     networkx:
       call: "nx.dijkstra_predecessor_and_distance(M, 0)[0]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 ord_bfs_preds:
   params: {fn: ord_dijkstra, weighted: false, preds: true}
@@ -201,12 +207,15 @@ ord_bellman_ford:
     networkx:
       call: "nx.bellman_ford_predecessor_and_distance(M, 0)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 ord_bidir_bfs:
   params: {fn: ord_bidir_bfs}
@@ -233,12 +242,15 @@ ord_bidir_dijkstra:
     networkx:
       call: "nx.bidirectional_dijkstra(M, 0, n - 1): path, then length"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
 
 ord_astar:
   params: {fn: ord_astar}
@@ -255,9 +267,12 @@ ord_astar:
     networkx:
       call: "nx.astar_path(M, 0, n - 1)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
-        negative edges (on an undirected network each is a negative cycle)).
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.

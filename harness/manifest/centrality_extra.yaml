@@ -38,6 +38,7 @@ cx_bc_all_distinct_weighted:
     definition:
       call: "as cx_bc_all_distinct with weighted lengths"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -45,7 +46,9 @@ cx_bc_all_distinct_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -55,6 +58,7 @@ cx_bc_all_distinct_weighted:
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -62,7 +66,9 @@ cx_bc_all_distinct_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
       differs_when: [multi_edges, zero_weights]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many
@@ -113,6 +119,7 @@ cx_bc_subset_nx_weighted:
     definition:
       call: "as cx_bc_subset_nx with weighted lengths"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -120,7 +127,9 @@ cx_bc_subset_nx_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -130,6 +139,7 @@ cx_bc_subset_nx_weighted:
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -137,7 +147,9 @@ cx_bc_subset_nx_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
 
 cx_ebc_subset_nx:
   params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact}
@@ -165,6 +177,7 @@ cx_ebc_subset_nx_weighted:
         by an edge of weight 0, sources and targets {0}: 0.25 where 0 is
         right; 0 with weight 1). The fuzz lane keys it as O7 (fuzz.md).
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -172,7 +185,9 @@ cx_ebc_subset_nx_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
     definition:
       call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -223,6 +238,7 @@ cx_bc_sampled_weighted:
     definition:
       call: "as cx_bc_sampled with weighted lengths"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -230,7 +246,9 @@ cx_bc_sampled_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -240,6 +258,7 @@ cx_bc_sampled_weighted:
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, weight = 'weight', seed = 3)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -247,7 +266,9 @@ cx_bc_sampled_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the tool counts paths at tied
@@ -289,6 +310,7 @@ cx_percolation_weighted:
     definition:
       call: "as cx_percolation with weighted lengths"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -296,7 +318,9 @@ cx_percolation_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -317,7 +341,9 @@ cx_percolation_weighted:
         length cycle gives infinitely many shortest walks) and put two distinct nodes at
         distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-
         weight edges).
-      undefined_when: [one_node]
+        The tag negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
+      undefined_when: [one_node, negative_weights]
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: NetworkX counts paths at tied
@@ -363,6 +389,7 @@ cx_load_weighted:
     networkx:
       call: "nx.load_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -370,7 +397,9 @@ cx_load_weighted:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
     definition/cx_load_weighted_definition:
       call: "as cx_load with weighted lengths, every predecessor receiving its share: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
       only_on: [real_weights_dir, real_weights_und, uniform_weights]
@@ -386,7 +415,9 @@ cx_load_weighted:
         neighbour of s has the direct arc as its only shortest path), so the
         values are the definition's; it fires for 50, 2, 10 and 44 (source,
         node) pairs of les_miserables, twomode_weighted, weighted_dir and
-        weighted_und.
+        weighted_und. The tag negative_weights declares the same on every input with a negative
+        weight (both small networks that have one are listed), so the real networks of the sized
+        tier are covered too.
 
 cx_edge_load:
   params: {fn: cx_edge_load}
@@ -1127,6 +1158,7 @@ cx_load_weighted_definition:
     definition:
       call: "as cx_load with weighted lengths; every predecessor receives its share"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -1134,7 +1166,9 @@ cx_load_weighted_definition:
         positive'): zero-length arcs make the number of shortest paths between two nodes
         undefined (a zero-length cycle gives infinitely many shortest walks) and put two
         distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
+        every input with a negative weight (both small networks that have one are listed), so the
+        real networks of the sized tier are covered too.
     sna:
       call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
       differs_on: [real_weights_dir, real_weights_und]
@@ -1148,13 +1182,16 @@ cx_load_weighted_definition:
         from 1 to 2 where the only one of length 4 is 1-0-3-2. On the other
         weighted fixtures sna agrees with the definition oracle.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero (and on bea_use71 and senate_month
         negative) weights taken as path lengths, as for the definition oracle: the number of
         shortest paths is not defined. On senate_month, whose negative edges are negative cycles,
         sna::geodist did not end and held more than 15 GB of memory within 90 s (measured, sna
         2.7.2 locally; on the hosted runner a part of the r group holding this script was
-        stopped by a shutdown signal within two minutes, run 48990503927).
+        stopped by a shutdown signal within two minutes, run 48990503927). The tag negative_weights
+        declares the same on every input with a negative weight (both small networks that have one
+        are listed), so the real networks of the sized tier are covered too.
 
 cx_cfb_subset:
   params: {fn: cx_current_flow_subset}

@@ -44,7 +44,12 @@ compute, is listed with its reason: written by a script kept with candidate
 implementations (KEPT_WITH_CANDIDATES: it evaluates a candidate's own
 partitions, so no reference run can write it; expected), an orphan (no row of
 the pack's rows.tsv reads it), a value the regeneration recorded as skipped
-(its reason), or not written on this run.
+(its reason), or not written on this run. A committed sized value that the regeneration,
+computed on the same input (the same source file of a real network), did not compute again fails
+the comparison whatever its recorded reason (a time limit, a tool error, a job budget that ran
+out), unless the value is expected to stay unrecomputed: kept with the candidates,
+SLOW_ON_HOSTED, or a pair the current manifest or limits.yaml no longer asks for. A rerun that
+loses a value has not reproduced it.
 """
 from __future__ import annotations
 
@@ -80,6 +85,7 @@ DECLINED = {
         "stale in the old pack: graphtool_oracle.py writes no SBM value for a graph without edges",
 }
 SLOW_ON_HOSTED = oracle_jobs.SLOW_ON_HOSTED
+NOT_PLANNED = oracle_jobs.NOT_PLANNED
 
 
 # ------------------------------------------------------------------ input
@@ -405,6 +411,7 @@ def main(argv=None) -> int:
     missing: list[str] = []
     not_regen: dict[tuple[str, str, str], dict] = {}
     skipped_now: list[dict] = []
+    lost: list[dict] = []          # committed sized values not recomputed on the same input
     new_values: dict[str, int] = {}
 
     read_by_rows = None
@@ -475,6 +482,7 @@ def main(argv=None) -> int:
                 where = f"{path} {e}"
                 if e not in pb["entries"]:
                     a_ = area_of(e)
+                    expected = True
                     if (oracle, a_) in KEPT_WITH_CANDIDATES:
                         reason = "kept with the candidates (expected)"
                     elif (oracle, fixture, e) in SLOW_ON_HOSTED:
@@ -483,7 +491,11 @@ def main(argv=None) -> int:
                         drop = manifest_drop("sized", oracle, fixture, e)
                         reason = (f"stale in the old pack: the current manifest does not ask for it ({drop})"
                                   if drop else pb["skipped"].get(e, "not computed"))
+                        same_input = pa.get("source_sha256") == pb.get("source_sha256")
+                        expected = bool(drop) or not same_input or reason.startswith(NOT_PLANNED + ":")
                     skipped_now.append({"file": path, "entry": e, "area": a_, "reason": reason})
+                    if not expected:
+                        lost.append({"file": path, "entry": e, "reason": reason})
                     continue
                 out = compare_record(rec, pb["entries"][e], sized, where)
                 if out:
@@ -523,11 +535,14 @@ def main(argv=None) -> int:
                      "what": f"{f['cells']} cells, {f['cause']}"} for f in unexplained]
                    + [{"file": s["file"], "entry": "", "tier": "?", "what": s["problem"]} for s in shape]
                    + [{"file": m, "entry": "", "tier": "?", "what": "missing from the candidate"} for m in missing]
-                   + [{"file": p, "entry": "", "tier": "?", "what": "not written on this run"} for p in unwritten],
+                   + [{"file": p, "entry": "", "tier": "?", "what": "not written on this run"} for p in unwritten]
+                   + [{"file": x["file"], "entry": x["entry"], "tier": "sized",
+                       "what": f"committed value not recomputed: {x['reason'][:200]}"} for x in lost],
         "shape_problems": shape, "missing_in_candidate": missing,
         "not_regenerated": [{"tier": k[0], "oracle": k[1], "area": k[2], "reason": k[3], **v}
                             for k, v in sorted(not_regen.items())],
         "skipped_in_regeneration": skipped_now,
+        "lost_values": lost,
         "new_values": new_values,
         "versions_moved": {o: [vr[o], vn[o]] for o in sorted(moved)},
         "outside_files": outside_files,
@@ -546,7 +561,8 @@ def main(argv=None) -> int:
          "", f"Unexplained cells: {rep['unexplained_cells']}. Shape problems: {len(shape)}. "
          f"Reference files missing from the candidate: {len(missing)}. "
          f"Sized values not computed in the regeneration: {len(skipped_now)} "
-         f"({sum(1 for x in skipped_now if x['reason'].startswith('kept with'))} kept with the candidates).", ""]
+         f"({sum(1 for x in skipped_now if x['reason'].startswith('kept with'))} kept with the candidates; "
+         f"{len(lost)} committed on the same input and not recomputed, which fail).", ""]
     if by_cause:
         L += ["| cause of a cell outside the tolerance | files | cells |", "|---|---|---|"]
         L += [f"| {k} | {v[0]} | {v[1]} |" for k, v in sorted(by_cause.items())]
@@ -589,7 +605,7 @@ def main(argv=None) -> int:
             fh.write(text)
     if a.report:
         a.report.write_text(json.dumps(rep, indent=1, default=str) + "\n")
-    return 1 if (unexplained or shape or missing or unwritten) else 0
+    return 1 if (unexplained or shape or missing or unwritten or lost) else 0
 
 
 if __name__ == "__main__":

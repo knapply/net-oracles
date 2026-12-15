@@ -215,5 +215,70 @@ class GuardAfterUpdate(unittest.TestCase):
         self.assertEqual(self.run_guard(True), 0)
 
 
+
+class HostedShards(unittest.TestCase):
+    """A sized group split in hosted jobs (limits.yaml `hosted_shards`) covers every fixture of
+    its tier exactly once, and its jobs run the split, not the whole tier."""
+
+    def test_the_split_groups_are_in_the_matrix_and_the_whole_group_is_not(self):
+        shards = oracle_jobs.hosted_shards()
+        self.assertIn("r-large", shards)
+        g = oracle_jobs.groups()
+        n = shards["r-large"]
+        self.assertNotIn("sized-r-large", g)
+        self.assertEqual(sorted(x for x in g if x.startswith("sized-r-large-")),
+                         sorted(f"sized-r-large-{k}of{n}" for k in range(1, n + 1)))
+        self.assertEqual(oracle_jobs.sized_group(f"sized-r-large-3of{n}"), ("r", "large", (3, n)))
+        self.assertEqual(oracle_jobs.sized_group("sized-graphtool-mid"), ("graphtool", "mid", None))
+        self.assertEqual(oracle_jobs.needs(f"sized-r-large-1of{n}"), "r")
+        for bad in ("sized-r-large-0of10", "sized-r-large-11of10", "sized-r-huge"):
+            with self.assertRaises(ValueError):
+                oracle_jobs.sized_group(bad)
+
+    def test_every_fixture_of_the_tier_is_in_exactly_one_shard(self):
+        sys.path.insert(0, str(ROOT / "harness"))
+        sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+        import gen
+        for base, n in oracle_jobs.hosted_shards().items():
+            tier = base.rsplit("-", 1)[1]
+            names = gen.tier_names(tier)
+            self.assertTrue(names)
+            shares = [names[k - 1::n] for k in range(1, n + 1)]
+            flat = [f for s in shares for f in s]
+            self.assertEqual(sorted(flat), names)                  # none missing, none twice
+            self.assertTrue(all(shares), f"{base}: a shard with no fixture fails its job")
+            # planted: a split that skips a share leaves fixtures out
+            self.assertNotEqual(sorted(f for s in shares[1:] for f in s), names)
+
+    def test_a_shard_runs_run_sized_with_its_share(self):
+        n = oracle_jobs.hosted_shards()["r-large"]
+        seen = []
+        saved_run = oracle_jobs.subprocess.run
+
+        class Done:
+            returncode = 0
+
+        def fake(cmd, *a, **k):
+            seen.append(cmd)
+            return Done()
+        oracle_jobs.subprocess.run = fake
+        try:
+            oracle_jobs.run_sized(f"sized-r-large-2of{n}", 4, None, None)
+        finally:
+            oracle_jobs.subprocess.run = saved_run
+        cmd = seen[0]
+        self.assertIn("--shard", cmd)
+        self.assertEqual(cmd[cmd.index("--shard") + 1], f"2/{n}")
+        self.assertEqual(cmd[cmd.index("--jobs") + 1], "2")          # large tier: two scripts at a time
+        self.assertEqual([cmd[i + 1] for i, c in enumerate(cmd) if c == "--oracle"], ["igraph", "sna"])
+
+    def test_run_sized_refuses_an_impossible_or_empty_shard(self):
+        harness = ROOT / "harness"
+        for arg, want in (("11/10", 2), ("0/10", 2), ("40/40", 1)):
+            p = subprocess.run([sys.executable, "sizes/run_sized.py", "--tier", "large", "--shard", arg,
+                                "--dry-run"], cwd=harness, capture_output=True, text=True)
+            self.assertEqual(p.returncode, want, arg + p.stdout + p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -99,7 +99,8 @@ UNLOCKED = {
 # sized packs name their tool by its oracle directory, and the version in their own words
 SIZED = {"igraph": ("igraph", "r", "igraph"), "networkit": ("networkit", "env:networkit", "networkit"),
          "networkx": ("networkx", "main", "networkx"), "pyigraph": ("python-igraph", "env:pyigraph", "igraph"),
-         "rustworkx": ("rustworkx", "env:rustworkx", "rustworkx"), "sna": ("sna", "r", "sna")}
+         "rustworkx": ("rustworkx", "env:rustworkx", "rustworkx"), "sna": ("sna", "r", "sna"),
+         "graphtool": ("graph-tool", "conda:graph-tool", "graph-tool")}
 
 
 def _pip(path: Path) -> dict[str, str]:
