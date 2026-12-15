@@ -1,6 +1,10 @@
 {
- "inputs": "b11744afcd7f53eec383e14afc9951a4eeddb45f56d5c410545f2952914ca5c4",
+ "inputs": "b320eed5ce818e19cc4b9031b814ded360c9aa7c8ccb0ef5bf78cc3c2c0ae19e",
  "oracles": [
-  "centiserve"
+  "backbone",
+  "centiserve",
+  "igraph",
+  "sf",
+  "sna"
  ]
 }
