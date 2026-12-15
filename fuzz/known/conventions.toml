@@ -563,5 +563,5 @@ entry = "twomode_density"
 tool = "networkx"
 class = "convention"
 group = "C30"
-when = ["null_graph"]
-what = "NetworkX's bipartite density is 0.0 on any graph without edges, the null graph included (its code: if m == 0: d = 0.0), where ties / (n1 n2) = 0/0 is undefined for the definition"
+when = ["null_graph", "one_node"]
+what = "NetworkX's bipartite density is 0.0 on any graph without edges, the null graph and one node included (its code: if m == 0: d = 0.0  # includes cases n==0 and n==1), where ties / (n1 n2) = 0/0 is undefined for the definition (a mode without nodes)"

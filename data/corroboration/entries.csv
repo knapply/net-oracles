@@ -536,7 +536,7 @@ factions_errors_k3,groups,N11d,corroborated,8,8,0,0,0,definition;r-stats,definit
 fast_greedy,groups,N11d,partial,21,16,4,1,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 fast_greedy_membership,groups,N11d,partial,21,15,4,2,0,definition;networkx,definition;networkx,-,-
 fast_greedy_resolution,groups,N11d,partial,21,18,3,0,0,definition;networkx,definition;networkx,-,-
-fast_greedy_weighted,groups,N11d,corroborated,7,7,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
+fast_greedy_weighted,groups,N11d,corroborated,6,6,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 flow_betweenness,resilience,N11d,partial,37,34,3,0,0,definition;igraph;sna,definition;igraph;sna,-,-
 flow_betweenness_all_pairs,resilience,N11d,partial,37,15,22,0,0,definition;igraph;sna,definition;igraph;sna,-,-
 flow_betweenness_capacity,resilience,N11d,partial,12,9,3,0,0,definition;igraph;sna,definition;igraph;sna,-,-

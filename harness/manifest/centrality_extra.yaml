@@ -838,8 +838,16 @@ cx_effective_resistance_weighted:
   oracles:
     definition:
       call: "as cx_effective_resistance with resistances w"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights read as conductances leave the Laplacian indefinite, so resistance
+        distances are not defined. On the fuzz graph s026_gnm of seed 20261215505 (9 nodes, 12
+        edges of weights 3 to -2, the parallel edges 6-2 of weights -2 and 2 summing to 0) the
+        weighted Laplacian has eigenvalues -5.68, -3.87, -2, -0.96, 0, 1.41, 1.81, 4.81, 12.47:
+        the definition gave 12.8 and NetworkX 1.18e17.
     networkx:
       call: "nx.effective_graph_resistance(G, weight = 'weight')"
+      undefined_when: [negative_weights]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights read as conductances. The Laplacian is then not
