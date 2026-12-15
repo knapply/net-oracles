@@ -99,6 +99,33 @@ class Planted(unittest.TestCase):
         self.assertEqual(task.tool_failures, [])
         self.assertEqual(run_sized.verdict([task], []), 0)
 
+    def test_a_timeout_on_negative_weights_stops_no_larger_fixture(self):
+        """Run 49399974428: NetworKit's all-pairs search, which need not end on negative lengths,
+        timed out on four real networks with negative weights, and the run then skipped the
+        entry on larger fixtures where it had committed values (25 values lost). A timeout
+        there is no size limit; elsewhere it still is."""
+        saved, saved_run = dict(run_sized.learned), run_sized.subprocess.run
+
+        def times_out(cmd, *a, **k):
+            raise subprocess.TimeoutExpired(cmd, k.get("timeout", 0))
+        run_sized.subprocess.run = times_out
+        run_sized.MANIFEST["a"] = {"params": {"fn": "distances"}}
+        try:
+            for tags, learns in (({"weighted", "negative_weights"}, False), ({"weighted"}, True)):
+                run_sized.learned.clear()
+                script = self.tmp / "planted_oracle.py"
+                script.write_text("pass\n")
+                task = run_sized.Task(script, "fx_planted", "mid", {"networkx": ["a"]}, 30, {}, 10, 10)
+                task.tags = tags
+                run_sized.run_chunk(task, task.wanted)
+                self.assertTrue(task.skipped["networkx"]["a"].startswith("no result within"))
+                self.assertEqual(("networkx", "a") in run_sized.learned, learns, tags)
+        finally:
+            run_sized.subprocess.run = saved_run
+            run_sized.MANIFEST.pop("a", None)
+            run_sized.learned.clear()
+            run_sized.learned.update(saved)
+
     def test_running_out_of_memory_is_a_size_limit(self):
         task = self.run_script("raise MemoryError()\n")
         self.assertEqual(self.states(task), {v: "size" for v in ENTRIES})
