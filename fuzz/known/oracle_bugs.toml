@@ -218,7 +218,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O11"
 when = ["symmetric_nodes"]
-what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8"
+what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8; where its variance comes out exactly 0 and the covariance does not, inf (in-star of 4 arcs, target strength 4.241218)"
 
 [[key]]
 entry = "assortativity_degree_weighted"
@@ -226,7 +226,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O11"
 when = ["symmetric_nodes"]
-what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8"
+what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8; where its variance comes out exactly 0 and the covariance does not, inf (in-star of 4 arcs, target strength 4.241218)"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
 [[key]]
@@ -327,3 +327,10 @@ class = "oracle_bug"
 group = "O19"
 when = ["negative_weights"]
 what = "rustworkx's floyd_warshall_numpy returns finite distances on a network with a cycle of negative length, where no shortest distance exists, and raises nothing: -3, -5 and -6 on the path 0-1 (weight -1), 1-2 (weight 2), a value set by its order of updates (with a negative diagonal the script overwrites with 0); igraph refuses ('Negative cycle detected'), the definition gives no value"
+
+[[key]]
+entry = "eigenvector_networkx"
+tool = "networkx"
+class = "oracle_bug"
+group = "O20"
+what = "NetworkX's eigenvector_centrality_numpy on a strongly connected digraph of period d: the d eigenvalues rho e^(2 pi i k / d) share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') from a random start returns one of the complex ones (1.00500 - 0.06387i, 0.99892 - 0.12748i against the Perron root 1.0070261 on a 99-node digraph of period 99), whose eigenvector's real part NetworkX reports: 0.1216, -0.1196 or 0.0338 at node 0 from call to call, where the unique Perron vector (rustworkx, a dense eigendecomposition) gives 0.0913567454"
