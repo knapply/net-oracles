@@ -1,0 +1,16 @@
+{
+  "n": 0,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "edge_case",
+    "edgeless",
+    "integer_weights",
+    "no_two_paths",
+    "null_graph",
+    "twomode",
+    "weighted"
+  ],
+  "source": "case twomode_density--networkx--c0869759",
+  "type": []
+}

@@ -466,6 +466,11 @@ def fast_greedy(fx, weighted, gamma, output):
     two_m = sum(k)
     if two_m == 0:
         return list(range(n)) if output == "membership" else [math.nan]
+    # Candidates are the pairs of groups joined by at least one edge (Clauset, Newman and
+    # Moore 2004), whatever the edges' weights sum to: with negative weights the edges
+    # between two groups can cancel (w = 0) while the merger still raises Q.
+    edge = {(s, t) for s, t in zip(fx.src, fx.tgt) if s != t}
+    edge |= {(t, s) for s, t in edge}
     groups = {v: {v} for v in range(n)}
     merges = []
     total, best_total, best_step = Fraction(0), Fraction(0), 0
@@ -474,9 +479,9 @@ def fast_greedy(fx, weighted, gamma, output):
         names = sorted(groups)
         for i, x in enumerate(names):
             for y in names[i + 1:]:
-                w = sum(a[u][v] for u in groups[x] for v in groups[y])
-                if w == 0:
+                if not any((u, v) in edge for u in groups[x] for v in groups[y]):
                     continue
+                w = sum(a[u][v] for u in groups[x] for v in groups[y])
                 kx = sum(k[u] for u in groups[x])
                 ky = sum(k[v] for v in groups[y])
                 score = two_m * w - gamma * kx * ky

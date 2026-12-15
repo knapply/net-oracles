@@ -236,6 +236,12 @@ twomode_density:
       call: "nx.bipartite.density(G, first_mode_nodes)"
       undefined_on: *onemode
       undefined_reason: *onemode_reason
+      differs_when: [null_graph]
+      reason: >-
+        The density is ties / (n1 n2), which is 0/0 when a mode has no nodes; the candidate and
+        the definition report it undefined. NetworkX returns 0.0 whenever the graph has no
+        edges (its code: "if m == 0: d = 0.0  # includes cases n==0 and n==1"), so 0.0 on the
+        null graph (fuzz seeds 20261215101 and 20261215202, s047_bipartite and s064_bipartite).
 
 twomode_degree:
   params: {fn: twomode, measure: degree, normalized: true}

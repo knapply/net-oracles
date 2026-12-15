@@ -1775,7 +1775,6 @@ row	real_small_senate_month	cx_edge_load
 row	real_small_senate_month	cx_edge_load_cutoff
 row	real_small_senate_month	cx_effective_resistance
 row	real_small_senate_month	cx_kemeny
-row	real_small_senate_month	cx_laplacian_weighted
 row	real_small_senate_month	cx_load
 row	real_small_senate_month	cx_load_cutoff
 row	real_small_senate_month	cx_load_normalized
@@ -1791,7 +1790,6 @@ row	real_small_senate_month	diameter_connected
 row	real_small_senate_month	dichotomize_density
 row	real_small_senate_month	dichotomize_lt
 row	real_small_senate_month	dichotomize_ne
-row	real_small_senate_month	distances_weighted
 row	real_small_senate_month	dm_barycenter
 row	real_small_senate_month	dm_center
 row	real_small_senate_month	dm_center_reachable

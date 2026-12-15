@@ -4,6 +4,7 @@ was and passes on the fixed one.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import math
 import shutil
 import subprocess
 import sys
@@ -624,6 +625,63 @@ class ZeroWeightTieInInformationCentrality(unittest.TestCase):
         got = ro.information_centrality(weighted(4, [(0, 3), (0, 1), (0, 2)], [1, 2, 0]), True)
         for a, b in zip(got, [2.0, 1.5, 0.0, 1.2]):
             self.assertAlmostEqual(a, b, places=12)
+
+
+class GreedyMergersAcrossCancellingEdges(unittest.TestCase):
+    """The definition's fast greedy took two groups as joined only when the weights between
+    them summed to something other than 0, so with negative weights it passed over a merger
+    of groups joined by edges that cancel (3-8 weight -1, 3-6 weight 1) although it raised Q
+    by 2 (0 - (-1)(31)) / 50^2 = 0.0248 (fuzz seed 20261215303, s036_isolates: 0.2152 against
+    NetworkX's 0.24). Clauset, Newman and Moore merge groups joined by an edge, as NetworkX
+    does; the definition now does the same, and its value is NetworkX's 6/25."""
+
+    EDGES = [(7, 8), (7, 2), (7, 9), (7, 4), (7, 5), (7, 6), (7, 0), (8, 4), (8, 6), (8, 3), (2, 5),
+             (9, 4), (9, 5), (9, 6), (9, 3), (4, 6), (4, 0), (5, 6), (5, 0), (6, 0), (6, 3)]
+    W = [-2, 1, 3, 2, 3, 3, 1, 2, 1, -1, -1, 2, 1, 1, -1, 3, 3, -2, 2, 3, 1]
+
+    def test_cancelling_edges_still_join(self):
+        from fractions import Fraction
+        import groups_definition_oracle as gd
+        g = weighted(11, self.EDGES, self.W)
+        self.assertEqual(gd.fast_greedy(g, True, Fraction(1), "value"), [0.24])
+        labels = gd.fast_greedy(g, True, Fraction(1), "membership")
+        groups = sorted(sorted(v for v in range(11) if labels[v] == c) for c in set(labels))
+        # NetworkX also merges node 2 (strength 0) into 5, 7, 9 at a gain of exactly 0
+        self.assertEqual(groups, [[0, 3, 4, 6, 8], [1], [2], [5, 7, 9], [10]])
+
+    def test_networkx_check_takes_the_same_pairs(self):
+        import groups_networkx_oracle as gn
+        groups, consistent = gn.greedy_with_tie_check(weighted(11, self.EDGES, self.W), True, 1.0)
+        self.assertTrue(consistent)  # every merger NetworkX makes is a best one of joined groups
+        self.assertAlmostEqual(gn.engine_rule_modularity(weighted(11, self.EDGES, self.W), True, 1.0),
+                               0.24, places=15)
+
+
+class DistancesOnANegativeCycle(unittest.TestCase):
+    """Floyd-Warshall on a network with a cycle of negative length returns finite numbers that
+    depend on its order of updates (rustworkx's floyd_warshall_numpy gives -3 for the pair 0, 1 of
+    the path 0-1 (weight -1), 1-2 (weight 2), and the definition oracle did the same); a walk
+    round the cycle can be repeated without end, so no shortest distance exists. The definition
+    now writes no value (nan) there, and keeps its values where a negative arc closes no
+    negative cycle."""
+
+    def run_on(self, fn, n, edges, w, directed):
+        import descriptive_definition_oracle as dd
+        return dd.compute(weighted(n, edges, w, directed), {"fn": fn, "mode": "out", "weighted": True})
+
+    def test_undirected_negative_edge(self):
+        for fn in ("distances", "mean_distance", "diameter", "eccentricity", "radius"):
+            got = self.run_on(fn, 3, [(0, 1), (1, 2)], [-1, 2], False)
+            flat = [x for r in got for x in (r if isinstance(r, tuple) else (r,))]
+            self.assertTrue(flat and all(math.isnan(x) for x in flat), (fn, got))
+
+    def test_negative_loop(self):
+        got = self.run_on("distances", 2, [(0, 1), (1, 1)], [1, -1], True)
+        self.assertTrue(all(math.isnan(x) for r in got for x in r), got)
+
+    def test_negative_arc_without_negative_cycle(self):
+        got = self.run_on("distances", 3, [(0, 1), (1, 2), (0, 2)], [1, -2, 5], True)
+        self.assertEqual([list(r) for r in got][0][:3], [0.0, 1.0, -1.0])
 
 
 if __name__ == "__main__":

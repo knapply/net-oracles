@@ -661,3 +661,11 @@ class = "convention"
 group = "C7"
 when = ["multi_edges"]
 what = "Parallel edges: backbone reads the weight matrix, so parallel arcs are one arc of their summed weight, which changes the LANS share of every arc at both of its nodes (s023_clique of seed 20261214000: 1->2 of weights 1 and 2 summed, and 1->4, 3->2, 0->2 change with it)"
+
+[[key]]
+entry = "twomode_density"
+tool = "networkx"
+class = "convention"
+group = "C30"
+when = ["null_graph"]
+what = "NetworkX's bipartite density is 0.0 on any graph without edges, the null graph included (its code: if m == 0: d = 0.0), where ties / (n1 n2) = 0/0 is undefined for the definition"
