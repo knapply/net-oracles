@@ -321,10 +321,11 @@ jobs:
               "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
-      # update: a file within the rerun tolerance gets its committed bytes back, so an update commits
-      # fresh input records and real changes, never rounding noise (oracle_jobs.py keep-committed).
+      # update: a file within the rerun tolerance (or a bound of the same shape) gets its committed
+      # bytes back, so an update commits fresh input records and real changes, never rerun noise
+      # (oracle_jobs.py keep-committed).
       # After the protocol step, which checks the bytes this run's scripts wrote.
-      - name: Keep the committed bytes of outputs within the rerun tolerance
+      - name: Keep the committed bytes of outputs this run reproduced
         if: ${{ always() && env.MODE == 'update' && steps.compare.outcome != 'skipped' }}
         env:
           GROUP: ${{ matrix.group }}

@@ -83,12 +83,16 @@ anything differs, so a scheduled run that cannot reproduce the committed outputs
 as a failure.
 
 `keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
-committed bytes back in every file that compare's REPORT classified `within tolerance`: a rerun that only moves last digits within the rerun tolerance
-reproduced the committed value by the same rule a verify run applies, so it is no change to
-commit. Without this an update run on a new CPU or BLAS kernel rewrote hundreds of files of
-rounding noise (run 49449714678: 976 files), and taking its fresh input records (.hashes)
-meant taking that churn too, so the records were left stale instead. The records themselves
-are never restored: they state the inputs this run computed from, which these outputs reproduce.
+committed bytes back in every file that compare's REPORT classified `within tolerance` or
+`bound`: the rerun reproduced the committed output by the rule a verify run applies (last
+digits within the rerun tolerance; a heuristic's bound of the same shape), so it is no change to
+commit. Without this an update run on another CPU or BLAS kernel rewrote hundreds of files of
+rounding noise (run 49449714678: 976 files), and taking its fresh input records (.hashes) meant
+taking that churn too, so the records were left stale instead. A `documented input` (a value the
+manifest declares undefined for that oracle there) is left as written for review: a rerun may move
+an arbitrary value, or carry a real change of the script's output (homophily's group shares on
+`empty`, run 49651038359). The records are never restored: they state the inputs this run
+computed from, which the kept outputs reproduce.
 
 Standard library only, plus PyYAML for the tolerances (without it every
 file is compared at 1e-9).
@@ -785,6 +789,9 @@ def changed_outputs() -> list[str]:
     return sorted(paths)
 
 
+KEEP_COMMITTED = ("within tolerance", "bound")   # what a verify run accepts as reproduced
+
+
 def keep_committed(paths: list[str]) -> None:
     """Puts the committed bytes back in these reference outputs (compare --keep-committed)."""
     for i in range(0, len(paths), 200):
@@ -795,10 +802,10 @@ def keep_committed(paths: list[str]) -> None:
 def cmd_keep_committed(report: Path, summary: Path | None) -> int:
     """Restores the files compare's report classified within tolerance; the rest stay as written."""
     files = json.loads(report.read_text())["files"]
-    kept = [f["path"] for f in files if f["outcome"] == "within tolerance"]
+    kept = [f["path"] for f in files if f["outcome"] in KEEP_COMMITTED]
     keep_committed(kept)
-    text = (f"Kept the committed bytes of {len(kept)} file(s) within the rerun tolerance "
-            "(rounding noise is not committed).\n")
+    text = (f"Kept the committed bytes of {len(kept)} file(s) that this run reproduced "
+            "(within the rerun tolerance, or a bound of the same shape): rerun noise is not committed.\n")
     print(text)
     if summary:
         with summary.open("a") as f:
