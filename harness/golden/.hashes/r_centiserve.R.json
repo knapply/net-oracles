@@ -1,7 +1,6 @@
 {
- "inputs": "8c1901fee2789dfeea0c91c7da630be71dd3488b8f69d81967304e0de5e0184d",
+ "inputs": "e938994efec29ad54a90b323e96e846581b77d2a5bf413e8ada45b8c7a5ef853",
  "oracles": [
-  "centiserve",
-  "tnet"
+  "centiserve"
  ]
 }

@@ -1,10 +1,24 @@
 {
- "inputs": "20d6e0682ed1631030c79a24d05e91ab421bd4e7073ea9033cb07f16fe5426f2",
+ "inputs": "d72947fade8f634c9295f8e0c9d65d326a8d4f688d92ed19749bc834d640df8e",
  "oracles": [
+  "backbone",
+  "blockmodeling",
+  "centiserve",
+  "egor",
+  "ergm",
+  "homophily",
   "igraph",
+  "influencer",
+  "latentnet",
+  "manynet",
+  "netrankr",
+  "rsiena",
   "s2",
   "sf",
+  "signnet",
   "sna",
-  "stats"
+  "stats",
+  "tnet",
+  "tsna"
  ]
 }

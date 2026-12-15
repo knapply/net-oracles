@@ -1,6 +1,7 @@
 {
- "inputs": "e8ae24d4cab378c2eb086cc3b9f1a2d0f5f23d287e7f66429521da1202e07f4b",
+ "inputs": "84e152b6e3918c44666386bf1c366f0237184b30be04ef124134ad079ed90626",
  "oracles": [
-  "igraph"
+  "igraph",
+  "sna"
  ]
 }
