@@ -8,6 +8,11 @@ efficiency recomputes the distances inside each neighborhood.
 
 Non-numbers (reference format 2): nan, inf, -inf; node sets are
 sorted node indices (empty when the network is not strongly connected).
+With a cycle of negative length (a negative loop, or a node whose distance to
+itself comes out negative; an undirected edge of negative length is one, walked
+along and back) no shortest distance exists, and Floyd-Warshall's numbers then
+depend on its order of updates: the numeric measures give nan, and the node
+sets (center, periphery, barycenter) no value.
 
     python3 oracles/distance_measures_definition_oracle.py
 """
@@ -105,6 +110,10 @@ def compute(spec, fx):
     if key not in _CACHE:
         _CACHE[key] = distances(n, arcs)
     d = _CACHE[key]
+    if any(a == b and L < 0 for a, b, L in arcs) or any(d[v][v] < 0 for v in range(n)):
+        if fn in ("dm_center", "dm_periphery", "dm_barycenter"):
+            return None
+        return [UNDEFINED] * (n if fn == "dm_closeness_vitality" else 1)
     connected = all(d[i][j] is not None for i in range(n) for j in range(n))
     undirected_reading = not fx.directed or e.get("mode", "out") == "all"
     if fn in ("dm_center", "dm_periphery"):

@@ -9,5 +9,5 @@
     "symmetric_nodes",
     "weighted"
   ],
-  "source": "case information_centrality_weighted--any--7b8c3f64"
+  "source": "case flow_betweenness_capacity--any--7b8c3f64"
 }

@@ -4,4 +4,7 @@
 # small networks has an answer or a declared reason.
 # 1847 to 1844 (fuzz-triage-6): the definition's rows of cx_laplacian_weighted, cx_cfc_weighted and
 # cx_effective_resistance_weighted on senate_month are now declared undefined (negative weights).
-unanswerable_rows = 1844
+# 1844 to 1839 (nonunique-rows): the definition's rows of cx_cfb_weighted, cx_kemeny_weighted,
+# cx_resistance_weighted, cx_second_order_weighted and information_centrality_weighted on senate_month
+# are now declared undefined (negative weights: an indefinite Laplacian, no random walk).
+unanswerable_rows = 1839

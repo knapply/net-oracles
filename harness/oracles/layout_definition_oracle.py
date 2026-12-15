@@ -9,6 +9,7 @@ Shares no code with the candidate.
 
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -22,7 +23,14 @@ AREA = "layout"
 
 
 def stress_value(fx, weighted):
+    """The stress sum of the probe layout, or nan when the distances it divides by are not
+    defined: a cycle of negative length (on the undirected skeleton any negative edge is one,
+    walked along and back, and so is a negative loop) leaves shortest distances undefined,
+    Floyd-Warshall's numbers then depending on its order of updates, and two distinct nodes
+    at distance 0 make the stress term divide by 0."""
     n = fx.n
+    if weighted and any(s == t and w < 0 for s, t, w in zip(fx.src, fx.tgt, fx.weights)):
+        return math.nan
     d = [[None] * n for _ in range(n)]
     for i in range(n):
         d[i][i] = Fraction(0)
@@ -42,6 +50,9 @@ def stress_value(fx, weighted):
                 s = d[i][k] + d[k][j]
                 if d[i][j] is None or s < d[i][j]:
                     d[i][j] = s
+    if any(d[v][v] < 0 for v in range(n)) or any(
+            d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
+        return math.nan
     xs = [Fraction((7 * i) % 13, 4) for i in range(n)]
     ys = [Fraction((5 * i * i + 3 * i) % 11, 3) for i in range(n)]
     total = 0.0

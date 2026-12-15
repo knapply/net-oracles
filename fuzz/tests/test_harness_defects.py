@@ -684,5 +684,72 @@ class DistancesOnANegativeCycle(unittest.TestCase):
         self.assertEqual([list(r) for r in got][0][:3], [0.0, 1.0, -1.0])
 
 
+class AllPairsOnANegativeCycle(unittest.TestCase):
+    """The other definition oracles that run Floyd-Warshall (centrality_extra, distance_measures,
+    groups, layout) asked no more than descriptive did whether a cycle of negative length exists,
+    and returned the numbers its order of updates left: on the path 0-1 (weight -1), 1-2 (weight 2)
+    a Wiener index of -14, a global efficiency of -0.233, a compactness of -0.233 (the committed
+    value on senate_month was -6.1e-22), a stress sum of 7.65, betweenness 0 everywhere. Each now
+    gives nan there (a node set no value), as descriptive does, and keeps its values where a
+    negative arc closes no negative cycle. Shortest-path counts on such an arc follow the
+    shortest-path arcs in topological order: by distance, a node was counted before its
+    predecessor across the negative arc, and betweenness divided by 0."""
+
+    PATH = (3, [(0, 1), (1, 2)], [-1, 2], False)          # an undirected negative edge
+    LOOP = (3, [(0, 1), (1, 2), (2, 0), (1, 1)], [1, 1, 1, -1], True)   # a negative loop
+    ARC = (3, [(0, 1), (1, 2), (0, 2)], [1, -2, 5], True)  # a negative arc, no negative cycle
+
+    def setUp(self):
+        import common
+        self.manifest = common.load_manifest()
+
+    def numbers(self, oracle, entry, case):
+        import importlib
+        mod = importlib.import_module(oracle)
+        if hasattr(mod, "_CACHE"):
+            mod._CACHE.clear()
+        g = weighted(*case)
+        g.name = repr(case)          # distance_measures caches its distances by network name
+        return mod.compute(self.manifest[entry], g)
+
+    ENTRIES = [("distance_measures_definition_oracle", k) for k in (
+        "dm_wiener_weighted", "dm_wiener_strength", "dm_schultz_weighted", "dm_gutman_weighted",
+        "dm_harmonic_diameter_weighted", "dm_global_efficiency_weighted",
+        "dm_closeness_vitality_weighted")] + [("centrality_extra_definition_oracle", k) for k in (
+        "cx_bc_all_distinct_weighted", "cx_bc_subset_nx_weighted", "cx_ebc_subset_nx_weighted",
+        "cx_bc_sampled_weighted", "cx_percolation_weighted", "cx_load_weighted_definition")]
+
+    def test_no_value_on_a_negative_cycle(self):
+        for case in (self.PATH, self.LOOP):
+            for oracle, entry in self.ENTRIES:
+                got = self.numbers(oracle, entry, case)
+                self.assertTrue(got and all(math.isnan(x) for x in got), (entry, case, got))
+            for entry in ("dm_center_weighted", "dm_periphery_weighted", "dm_barycenter_weighted"):
+                self.assertIsNone(self.numbers("distance_measures_definition_oracle", entry, case),
+                                  (entry, case))
+            import groups_definition_oracle as gd
+            import layout_definition_oracle as lo
+            self.assertTrue(math.isnan(gd.compactness(weighted(*case), True)[0]), case)
+            self.assertTrue(math.isnan(lo.stress_value(weighted(*case), True)), case)
+
+    def test_values_kept_without_a_negative_cycle(self):
+        import groups_definition_oracle as gd
+        self.assertEqual(self.numbers("distance_measures_definition_oracle",
+                                      "dm_global_efficiency_weighted", self.ARC), [-1 / 12])
+        self.assertEqual(gd.compactness(weighted(*self.ARC), True), [-1 / 12])
+        # the shortest path 0 -> 2 runs through 1 (1 - 2 = -1 < 5)
+        self.assertEqual(self.numbers("centrality_extra_definition_oracle",
+                                      "cx_bc_all_distinct_weighted", self.ARC), [0.0, 1.0, 0.0])
+        self.assertEqual(self.numbers("centrality_extra_definition_oracle",
+                                      "cx_load_weighted_definition", self.ARC), [0.0, 1.0, 0.0])
+
+    def test_distance_zero_has_no_reciprocal(self):
+        import groups_definition_oracle as gd
+        import layout_definition_oracle as lo
+        case = (3, [(0, 1), (1, 2)], [0, 2], False)
+        self.assertTrue(math.isnan(gd.compactness(weighted(*case), True)[0]))
+        self.assertTrue(math.isnan(lo.stress_value(weighted(*case), True)))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,7 @@ infinity as inf (reference format 2).
 
 from __future__ import annotations
 
+import heapq
 import itertools
 import math
 import random
@@ -123,17 +124,24 @@ def approximation_pairs(fx, seed, epsilon):
 class Paths:
     """Exact all-pairs distances (Floyd-Warshall in rationals), the shortest
     length and number of shortest parallel arcs of every ordered pair, and
-    path counts."""
+    path counts. `negative_cycle` is True when a cycle of negative length exists
+    (a negative loop, or a distance from a node to itself that comes out
+    negative; an undirected edge of negative length is such a cycle, walked along
+    and back): a walk round it can be repeated without end, so no shortest path
+    exists, and Floyd-Warshall's numbers then depend on its order of updates.
+    The measures built on these paths give no value (nan) there."""
 
     def __init__(self, fx, weighted, distinct):
         n = fx.n
         self.n = n
         lens = [Fraction(fx.weights[e]) if weighted else Fraction(1) for e in range(len(fx.src))]
         self.edge_len = lens
+        negative_loop = False
         arcs = {}
         for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             pairs = [(a, b)] if fx.directed else [(a, b), (b, a)]
             if a == b:
+                negative_loop = negative_loop or lens[e] < 0
                 continue
             for p in set(pairs):
                 L = lens[e]
@@ -162,9 +170,14 @@ class Paths:
                     if d[i][j] is None or alt < d[i][j]:
                         d[i][j] = alt
         self.d = d
+        self.negative_cycle = negative_loop or any(d[v][v] < 0 for v in range(n))
         self.sigma = []
+        self.order = []
+        if self.negative_cycle:
+            return
         for s in range(n):
-            order = sorted((v for v in range(n) if d[s][v] is not None), key=lambda v: d[s][v])
+            order = self.dag_order(s)
+            self.order.append(order)
             sig = [0] * n
             sig[s] = 1
             for v in order:
@@ -173,6 +186,35 @@ class Paths:
                 sig[v] = sum(sig[u] * m for (u, w), (L, m) in arcs.items()
                              if w == v and d[s][u] is not None and d[s][u] + L == d[s][v])
             self.sigma.append(sig)
+
+    def dag_order(self, s):
+        """The nodes s reaches, in an order where every shortest-path predecessor comes before
+        its successor: by distance from s (then node), which is such an order when every length
+        is positive, and otherwise the topological order of the shortest-path arcs taken in
+        that preference (an arc of negative length leads to a nearer node; Kahn's algorithm).
+        Where the shortest-path arcs close a cycle (of length 0) no such order exists, and the
+        order by distance is kept."""
+        d = self.d[s]
+        reach = [v for v in range(self.n) if d[v] is not None]
+        succ = {v: [] for v in reach}
+        indeg = {v: 0 for v in reach}
+        for (u, w), (L, _) in self.arcs.items():
+            if u in succ and w in succ and w != s and d[u] + L == d[w]:
+                succ[u].append(w)
+                indeg[w] += 1
+        heap = [(d[v], v) for v in reach if indeg[v] == 0]
+        heapq.heapify(heap)
+        order = []
+        while heap:
+            _, u = heapq.heappop(heap)
+            order.append(u)
+            for w in succ[u]:
+                indeg[w] -= 1
+                if indeg[w] == 0:
+                    heapq.heappush(heap, (d[w], w))
+        if len(order) < len(reach):
+            return sorted(reach, key=lambda v: (d[v], v))
+        return order
 
     def on_path(self, s, v, t):
         d = self.d
@@ -251,7 +293,7 @@ def equal_split_edges(p, sources, targets):
     out = {arc: Fraction(0) for arc in p.arcs}
     for s in sources:
         d = p.d[s]
-        reach = sorted((v for v in range(p.n) if d[v] is not None), key=lambda v: d[v])
+        reach = p.order[s]
         pred = {w: [v for v in reach if (v, w) in p.arcs and d[v] + p.arcs[(v, w)][0] == d[w]]
                 for w in reach if w != s}
         delta = {v: Fraction(0) for v in reach}
@@ -274,6 +316,8 @@ def betweenness(fx, e):
     weighted = bool(e.get("weighted"))
     distinct = e.get("parallel", "distinct") == "distinct"
     p = Paths(fx, weighted, distinct)
+    if p.negative_cycle:
+        return [UNDEFINED] * (len(fx.src) if e.get("output", "nodes") == "edges" else n)
     sampled = None
     if "sample" in e:
         k = min(int(e["sample"]), n)
@@ -337,6 +381,8 @@ def percolation(fx, e):
     if n <= 2:
         return [UNDEFINED] * n
     p = Paths(fx, bool(e.get("weighted")), e.get("parallel", "collapse") == "distinct")
+    if p.negative_cycle:
+        return [UNDEFINED] * n
     x = [Fraction(v).limit_denominator(1000) for v in states(n)]
     total = sum(x)
     out = []
@@ -360,6 +406,8 @@ def percolation(fx, e):
 def load(fx, e):
     n = fx.n
     p = Paths(fx, bool(e.get("weighted")), False)
+    if p.negative_cycle:
+        return [UNDEFINED] * n
     cutoff = e.get("cutoff")
     lim = None if cutoff is None else Fraction(cutoff)
     vals = [Fraction(0)] * n
@@ -371,7 +419,7 @@ def load(fx, e):
             if t == s:
                 continue
             flow = {t: Fraction(1)}
-            for w in sorted((v for v in reach if p.on_path(s, v, t)), key=lambda v: -p.d[s][v]):
+            for w in reversed([v for v in p.order[s] if p.on_path(s, v, t)]):
                 f = flow.get(w, Fraction(0))
                 if w == s or f == 0:
                     continue

@@ -414,14 +414,6 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
-entry = "information_centrality_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "eigenvector_weighted"
 tool = "*"
 class = "convention"
