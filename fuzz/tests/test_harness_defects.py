@@ -751,5 +751,27 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
         self.assertTrue(math.isnan(lo.stress_value(weighted(*case), True)))
 
 
+class ArpackWithoutConvergence(unittest.TestCase):
+    """On a periodic digraph (O20, seed 20261215404's m002_cycle with its weights) ARPACK fails to
+    converge in some calls of nx.eigenvector_centrality_numpy and raises ArpackNoConvergence, which
+    the NetworkX oracle did not catch, so the exception ended the script's run. It now gives no
+    value for that cell."""
+
+    def test_no_value_when_arpack_does_not_converge(self):
+        from unittest import mock
+        import networkx as nx
+        from scipy.sparse.linalg import ArpackNoConvergence
+        import common
+        import topography_networkx_oracle as tn
+        spec = common.load_manifest()["eigenvector_weighted_networkx"]
+        g = weighted(3, [(0, 1), (1, 2), (2, 0)], [1, 2, 1], True)
+        g.tags = ["weighted"]
+
+        def fails(*args, **kwargs):
+            raise ArpackNoConvergence("ARPACK error -1: No convergence", [], [])
+        with mock.patch.object(nx, "eigenvector_centrality_numpy", fails):
+            self.assertIsNone(tn.compute("eigenvector_weighted_networkx", spec, g))
+
+
 if __name__ == "__main__":
     unittest.main()
