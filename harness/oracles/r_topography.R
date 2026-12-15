@@ -169,14 +169,19 @@ load_fixture <- function(name) {
     g <- igraph::add_edges(g, as.vector(t(as.matrix(e[, c("from", "to")]))) + 1L)
     if (meta$weighted) igraph::E(g)$weight <- e$weight
   }
-  m <- matrix(0, meta$n, meta$n)
-  if (nrow(e)) {
-    m[cbind(e$from + 1L, e$to + 1L)] <- 1
-    if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
-  }
-  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
-       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
-       meta = meta, g = g, m = m)
+  fx <- list2env(list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+                       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+                       meta = meta, g = g), parent = environment())
+  # The 0/1 matrix (8 n^2 bytes) is built on first use (by sna), never for an igraph entry.
+  delayedAssign("m", {
+    m <- matrix(0, meta$n, meta$n)
+    if (nrow(e)) {
+      m[cbind(e$from + 1L, e$to + 1L)] <- 1
+      if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
+    }
+    m
+  }, eval.env = fx, assign.env = fx)
+  fx
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),

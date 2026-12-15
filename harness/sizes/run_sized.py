@@ -13,8 +13,15 @@ the existing script runs unchanged on that one fixture, restricted to the
 oracle_driver.py, R scripts in a scratch tree whose manifests hold only
 those pairs. A chunk that fails or exceeds its time limit is split in
 halves until the culprit entry is isolated; the entry is then recorded as
-skipped with the reason (timeout, tool error): a comparison reports it as
-"size-limited" instead of "not run". Results are packed per (oracle,
+skipped with the reason: a comparison reports it as "size-limited" instead
+of "not run". A skip is in one of three states (sized.skip_state): a size
+limit (no result within the time, or out of memory), the tool's rejection
+(the tool or the script declined, rejected or failed on the entry), or a
+script error: the script failed before it computed any entry (it could not
+load, a file it sources is missing, ...), recorded once for the whole chunk.
+The run ends 1 on a script error, on a script whose tool or environment is
+not installed, and when limits.yaml admits no pair at all, so that a group
+that checked nothing cannot pass. Results are packed per (oracle,
 fixture) in golden-sized/ (see sized.py for the format). The
 run resumes: pairs already in a pack are not computed again unless --force.
 
@@ -68,6 +75,59 @@ ORACLES = HARNESS / "oracles"
 WORK = HARNESS / "golden-sized-work"
 REJECT = re.compile(r"^\s+(\S+) on (\S+): (.*)$")
 MEM_GB = float(os.environ.get("SIZES_MEM_GB", "10"))
+# oracle_driver.py and r_timed.R print this line to stderr when the script first asks
+# applies() and gets TRUE, that is when it starts computing an entry. A failure
+# before it is the script's (a script error), unless memory ran out; after it, the tool's.
+STARTED = "netoracles-sized: entry started"
+# The process ran out of the memory it is given (ulimit -v MEM_GB, or the kernel's OOM
+# killer: SIGKILL): a size limit, not an error of the tool or the script.
+OUT_OF_MEMORY = re.compile(r"cannot allocate (vector|memory|buffer)|std::bad_alloc|MemoryError|"
+                           r"Unable to allocate|out of memory", re.I)
+# Lines of stderr that say nothing about the failure.
+NOISE = re.compile(r"^(Execution halted|In addition: .*|Warning messages?:.*|Calls: .*)$")
+# The names under harness/ that R scripts reach as file.path(root, "NAME", ...) (their `root`
+# is the working directory: harness/ in the small tier, the scratch tree here); the tree
+# provides its own manifest/, and the fixtures and golden directories come from the
+# environment (NETORACLES_FIXTURES_DIR, NETORACLES_GOLDEN_DIR).
+R_ROOT_REF = re.compile(r'file\.path\(\s*(?:root|normalizePath\("\."\))\s*,\s*"([^"/]+)"')
+R_TREE_OWN = {"manifest", "fixtures", "golden"}
+
+
+def r_tree_links() -> list[str]:
+    """Every name under harness/ that an R oracle script, or a file it sources, reads
+    through its root, found in the scripts' text (not a hand-kept list): the scratch
+    tree links each, so a script that sources a new helper file still runs here."""
+    names = {"derived", "oracles"}
+    for f in sorted([*HARNESS.glob("*.R"), *ORACLES.glob("*.R"), *ORACLES.glob("r_lib/*.R")]):
+        names |= set(R_ROOT_REF.findall(f.read_text()))
+    names -= R_TREE_OWN
+    missing = sorted(n for n in names if not (HARNESS / n).exists())
+    if missing:
+        raise SystemExit(f"run_sized: R scripts read {missing} under harness/, which do not exist")
+    return sorted(names)
+
+
+def stderr_tail(err: str, lines: int = 3, width: int = 300) -> str:
+    """The last lines of stderr that say something (more than the last line, which for R
+    is mostly "Execution halted"), joined with " / "."""
+    keep = [x.strip() for x in err.strip().splitlines()
+            if x.strip() and x.strip() != STARTED and not NOISE.match(x.strip())]
+    # Paths in the scratch tree are the machine's: keep them relative to the work directory.
+    return (" / ".join(keep[-lines:]) or "?").replace(str(WORK), "golden-sized-work")[:width]
+
+
+def failure(status, err: str) -> tuple[str, str]:
+    """(state, reason) of a failed run (not a timeout): `size` when memory ran out,
+    `script` when the script failed before it computed any entry, `tool` otherwise.
+    The states are sized.skip_state's."""
+    oom = [x.strip() for x in err.splitlines() if OUT_OF_MEMORY.search(x)]
+    if oom or status in (-9, 137):
+        what = oom[-1][:200] if oom else "killed by SIGKILL (the kernel's out-of-memory killer)"
+        return "size", f"out of memory (process limit {MEM_GB:g} GB): {what}"
+    if STARTED not in err:
+        return "script", ("script error: the script failed before it computed any entry "
+                          f"(exit {status}): {stderr_tail(err)}")
+    return "tool", f"tool error: {stderr_tail(err)}"
 
 lock = threading.Lock()
 cpu_pool: "queue.Queue[int] | None" = None    # --times: one CPU per running script
@@ -159,6 +219,7 @@ class Task:
         self.dir = WORK / fixture / script.stem
         self.skipped: dict[str, dict[str, str]] = {o: {} for o in wanted}
         self.unavailable = ""
+        self.script_errors: list[str] = []  # reasons of the script errors (sized.skip_state)
         self.n_runs = 0
         self.source_sha = None              # real networks: sha256 of the pinned source file
 
@@ -183,8 +244,8 @@ def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str
     if task.script.suffix == ".R":
         tree = d / "tree"
         (tree / "manifest").mkdir(parents=True)
-        os.symlink(HARNESS / "derived", tree / "derived")
-        os.symlink(HARNESS / "oracles", tree / "oracles")
+        for name in r_tree_links():
+            os.symlink(HARNESS / name, tree / name)
         for stem, entries in task.manifests.items():
             kept = {}
             for key, spec in entries.items():
@@ -194,9 +255,9 @@ def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str
                     kept[key] = dict(spec, oracles=oracles)
             (tree / "manifest" / f"{stem}.yaml").write_text(
                 yaml.safe_dump(kept, sort_keys=False) if kept else "{}\n")
-        if times_file:
-            return cmd + [str(HERE / "r_timed.R"), str(task.script)], env, tree
-        return cmd + [str(task.script)], env, tree
+        # r_timed.R runs the script unchanged and prints STARTED (and times its calls
+        # with SIZES_TIMES set).
+        return cmd + [str(HERE / "r_timed.R"), str(task.script)], env, tree
     (d / "admit.json").write_text(json.dumps(admit))
     env["SIZES_ADMIT"] = str(d / "admit.json")
     return cmd + [str(HERE / "oracle_driver.py"), str(task.script)], env, HARNESS
@@ -285,7 +346,8 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         task.unavailable = "tool not installed"
         return
     rejected = {}
-    for line in out.splitlines():
+    # The R scripts' loop reports a tool's error on stderr ("  entry on fixture: message").
+    for line in (out + err if task.script.suffix == ".R" else out).splitlines():
         m = REJECT.match(line)
         if m and m.group(2) == task.fixture:
             rejected[m.group(1)] = m.group(3)[:160]
@@ -294,7 +356,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         for line in (out + err).splitlines()[-40:]:
             log(f"      | {line[:200]}")
     elif failed and err.strip():
-        for line in err.strip().splitlines()[-2:]:
+        for line in err.strip().splitlines()[-12:]:
             log(f"      | {line[:200]}")
     if failed or verbose or secs > 60:
         log(f"  {task.id}: {count} pairs, {secs:.0f}s, "
@@ -303,12 +365,27 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     for o, vs in todo.items():
         for v in vs:
             if v in rejected and not have_golden(task, o, v):
-                task.skipped[o][v] = f"rejected by the tool: {rejected[v]}"
+                task.skipped[o][v] = (
+                    f"out of memory (process limit {MEM_GB:g} GB): {rejected[v]}"
+                    if OUT_OF_MEMORY.search(rejected[v]) else f"rejected by the tool: {rejected[v]}")
     if not failed:
         for o, vs in todo.items():
             for v in vs:
                 if not have_golden(task, o, v) and v not in task.skipped[o]:
                     task.skipped[o][v] = "declined: the oracle script wrote no value for this input"
+        return
+    state, why = failure(status, err) if status != "timeout" else ("size", "")
+    if status != "timeout" and STARTED not in err:
+        # Failed before any entry started (loading the script or the fixture): the same
+        # for every pair of the chunk, so it is recorded once for all of them instead of
+        # being split down to single entries that each fail the same way.
+        for o, vs in todo.items():
+            for v in vs:
+                if not have_golden(task, o, v) and v not in task.skipped[o]:
+                    task.skipped[o][v] = why
+        if state == "script":
+            task.script_errors.append(why)
+            log(f"  {task.id}: SCRIPT ERROR on {count} pairs: {why}")
         return
     if count == 1:
         o, v = next((o, vs[0]) for o, vs in todo.items() if vs)
@@ -319,8 +396,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
                     here = metric(v, task.n, task.m)
                     learned[(o, v)] = min(learned.get((o, v), here), here)
             else:
-                last = (err.strip().splitlines() or ["?"])[-1][:200]
-                task.skipped[o][v] = f"tool error: {last}"
+                task.skipped[o][v] = why
         return
     flat = [(o, v) for o, vs in todo.items() for v in vs if not have_golden(task, o, v)
             and v not in task.skipped[o]]
@@ -434,6 +510,7 @@ def main(argv: list[str]) -> int:
     common.FIXTURES = gen.OUT
     scripts = scripts_for(oracles, words)
     tasks = []
+    admitted = 0        # pairs the plan admits, before a resumed run drops the done ones
     for name in names:
         meta = json.loads((gen.OUT / name / "meta.json").read_text())
         fixture_dims[name] = (meta["n"], meta["m"])
@@ -446,6 +523,7 @@ def main(argv: list[str]) -> int:
             if areas and area is not None and area not in areas:
                 continue
             wanted = pairs(manifest, areas_of, meta, name, fx, serves, area, areas)
+            admitted += sum(len(v) for v in wanted.values())
             if times_file:
                 wanted = {o: [v for v in vs if (o, v, name) not in done]
                           for o, vs in wanted.items()}
@@ -464,6 +542,12 @@ def main(argv: list[str]) -> int:
             tasks[-1].source_sha = meta.get("source_sha256")
     total = sum(len(v) for t in tasks for v in t.wanted.values())
     log(f"{len(tasks)} script runs, {total} (entry, oracle, fixture) pairs")
+    if not admitted:
+        # A group that admits nothing checks nothing: it must not pass (an oracle whose
+        # functions have no cost class in limits.yaml, a tool no script serves, ...).
+        log(f"FAILED: limits.yaml admits no (entry, oracle, fixture) pair for "
+            f"oracles {sorted(oracles) or 'all'}, tier {tier}")
+        return 1
     if dry:
         by: dict[str, int] = {}
         for t in tasks:
@@ -492,6 +576,7 @@ def main(argv: list[str]) -> int:
     shutil.rmtree(WORK, ignore_errors=True)
 
     unstarted: list[Task] = []
+    unavailable: list[str] = []
 
     def work(task: Task) -> None:
         if time.monotonic() > deadline:
@@ -513,6 +598,8 @@ def main(argv: list[str]) -> int:
         run_chunk(task, task.wanted)
         if task.unavailable:
             log(f"  {task.id}: skipped ({task.unavailable})")
+            with lock:
+                unavailable.append(f"{task.id}: {task.unavailable}")
             shutil.rmtree(task.dir, ignore_errors=True)
             return
         if not times_file:
@@ -549,6 +636,21 @@ def main(argv: list[str]) -> int:
     for (o, r), c in sorted(why.items(), key=lambda kv: -kv[1])[:40]:
         log(f"skipped {c:>4} {o}: {r}")
     log(f"done in {(time.monotonic() - t0) / 60:.1f} min")
+    return verdict(tasks, unavailable)
+
+
+def verdict(tasks: list[Task], unavailable: list[str]) -> int:
+    """1 when a script did not run: it failed before computing any entry (a script
+    error, sized.skip_state) or its tool or environment is not installed. A size limit
+    (time, memory) or the tool's rejection of an input is recorded and does not fail."""
+    errors = [(t.id, why) for t in tasks for why in t.script_errors]
+    for tid, why in errors:
+        log(f"FAILED script error {tid}: {why}")
+    for line in unavailable:
+        log(f"FAILED not installed {line}")
+    if errors or unavailable:
+        log(f"FAILED: {len(errors)} script error(s), {len(unavailable)} script(s) not installed")
+        return 1
     return 0
 
 

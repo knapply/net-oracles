@@ -85,7 +85,8 @@ igraph_values <- function(variant, spec, g, e, meta, w) {
   v0 <- 0:(n - 1)
   wt <- if (meta$weighted) igraph::E(g)$weight else NULL
   quiet <- function(expr) suppressWarnings(expr)
-  plain <- counts_no_loops(e, meta)
+  # Built only if the entry reads it (a dense n x n matrix).
+  delayedAssign("plain", counts_no_loops(e, meta))
   fraction <- function(key) {
     lam <- radius(plain)
     f <- spec$params[[paste0(key, "_fraction")]]
@@ -235,26 +236,35 @@ load_fixture <- function(name) {
     igraph::V(g)$name <- paste0("n", seq_len(meta$n))
     igraph::V(g)$group <- v0 %% 3
   }
-  m <- matrix(0, meta$n, meta$n)
-  if (nrow(e)) {
-    m[cbind(e$from + 1L, e$to + 1L)] <- 1
-    if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
-  }
-  diag(m) <- 0
+  fx <- list2env(list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
+                       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
+                       meta = meta, g = g, e = e), parent = environment())
+  # The n x n matrices (8 n^2 bytes each) are built on first use, only by the entries that read
+  # them (sna, and the igraph entries scaled by a spectral radius), never by the others.
+  delayedAssign("m", {
+    m <- matrix(0, meta$n, meta$n)
+    if (nrow(e)) {
+      m[cbind(e$from + 1L, e$to + 1L)] <- 1
+      if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
+    }
+    diag(m) <- 0
+    m
+  }, eval.env = fx, assign.env = fx)
   # The valued matrix: parallel edge weights added, the diagonal dropped; an
   # undirected edge fills both triangles.
-  w <- matrix(0, meta$n, meta$n)
-  for (k in seq_len(nrow(e))) {
-    i <- e$from[k] + 1L
-    j <- e$to[k] + 1L
-    if (i == j) next
-    x <- if (meta$weighted) e$weight[k] else 1
-    w[i, j] <- w[i, j] + x
-    if (!meta$directed) w[j, i] <- w[j, i] + x
-  }
-  list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
-       from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
-       meta = meta, g = g, e = e, m = m, w = w)
+  delayedAssign("w", {
+    w <- matrix(0, meta$n, meta$n)
+    for (k in seq_len(nrow(e))) {
+      i <- e$from[k] + 1L
+      j <- e$to[k] + 1L
+      if (i == j) next
+      x <- if (meta$weighted) e$weight[k] else 1
+      w[i, j] <- w[i, j] + x
+      if (!meta$directed) w[j, i] <- w[j, i] + x
+    }
+    w
+  }, eval.env = fx, assign.env = fx)
+  fx
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {

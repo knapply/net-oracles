@@ -1,7 +1,12 @@
 #!/usr/bin/env Rscript
-# Runs an R oracle script with its calls timed (run_sized.py --times starts it):
+# Runs an R oracle script for run_sized.py (every sized R run goes through it), with its
+# calls timed when SIZES_TIMES is set (run_sized.py --times):
 #
-#   SIZES_TIMES=FILE Rscript sizes/r_timed.R oracles/r_core.R
+#   [SIZES_TIMES=FILE] Rscript sizes/r_timed.R oracles/r_core.R
+#
+# The first time the script's applies says TRUE this prints
+# "netoracles-sized: entry started" to stderr: run_sized.py records a failure before
+# that line as a script error (the group fails), one after it as the tool's.
 #
 # The R counterpart of oracle_driver.py's timing. Every R oracle script
 # defines applies(spec, meta), asked just before it computes an entry, and
@@ -22,12 +27,19 @@ out <- Sys.getenv("SIZES_TIMES")
 rows <- character(0)
 started <- NULL
 wrapped <- c(applies = FALSE, write_values = FALSE)
+# run_sized.STARTED, printed to stderr the first time applies says TRUE.
+started_line <- "netoracles-sized: entry started"
+said_started <- FALSE
 
 wrap <- function() {
   if (!wrapped[["applies"]] && exists("applies", envir = globalenv(), inherits = FALSE)) {
     inner <- get("applies", envir = globalenv())
     assign("applies", function(...) {
       ok <- inner(...)
+      if (isTRUE(ok) && !said_started) {
+        said_started <<- TRUE
+        message(started_line)
+      }
       started <<- if (isTRUE(ok)) as.numeric(Sys.time()) else NULL
       ok
     }, envir = globalenv())
