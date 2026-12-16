@@ -18,7 +18,8 @@ name: oracles
 #   fails. Nothing is committed. Tool versions that moved are listed.
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch
-#   oracles/<run id> for review; main is never written.
+#   oracles/<run id> for review; main is never written. An output within the
+#   rerun tolerance keeps its committed bytes (oracle_jobs.py keep-committed).
 # reproduce (dispatch only): as verify, then cut a reference pack from this
 #   commit with every regenerated output in place and compare it cell by cell
 #   (scripts/reproduce.py) with the published pack `reference` (checked
@@ -319,6 +320,16 @@ jobs:
             echo "$t: the protocol wrote $(wc -l < "out/emit-$t.files") files, the same bytes as the scripts" \
               "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+
+      # update: a file within the rerun tolerance (or a bound of the same shape) gets its committed
+      # bytes back, so an update commits fresh input records and real changes, never rerun noise
+      # (oracle_jobs.py keep-committed).
+      # After the protocol step, which checks the bytes this run's scripts wrote.
+      - name: Keep the committed bytes of outputs this run reproduced
+        if: ${{ always() && env.MODE == 'update' && steps.compare.outcome != 'skipped' }}
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python scripts/oracle_jobs.py keep-committed "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Collect the changed outputs
         if: always()

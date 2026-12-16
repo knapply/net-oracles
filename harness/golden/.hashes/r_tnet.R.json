@@ -1,6 +1,9 @@
 {
- "inputs": "838ad92d641b248bc83aad10cbc8d2d11149f45804ba832fd1ead583870a3cde",
+ "inputs": "97a5cd4d666b20f50991de658b555741b3502ad2c6f561463e0fc3896f26aa47",
  "oracles": [
+  "homophily",
+  "igraph",
+  "sna",
   "tnet"
  ]
 }

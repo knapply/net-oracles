@@ -1,11 +1,8 @@
 {
- "inputs": "047610c05bf500187651246e3cb7d5c83906a5892204a70112dc2a75aa76dca4",
+ "inputs": "f2260fa5a3c3570f27b85fcbdd6028eb5bf4f0c10edda401784fb348130d3146",
  "oracles": [
   "igraph",
-  "influencer",
   "keyplayer",
-  "latentnet",
-  "remstats",
   "sna",
   "stats"
  ]
