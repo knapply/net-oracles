@@ -304,6 +304,41 @@ class NamedReasons(unittest.TestCase):
         probs = self.problems(order.format("m_two").replace("tool_order", "contract") + rest, 0)
         self.assertTrue(any("values_in goes with kind tool_order" in p for p in probs), probs)
 
+    def test_proprietary_needs_a_citation_a_definition_and_a_family(self):
+        prop = ('[[entry]]\nentry = "{}"\nkind = "proprietary"\ndocumented_in = "{}"\nreason = "'
+                + REASON + '"\n\n')
+        rest = reasons_text("m_split", "m_none")
+        # the plant: an empty citation fails
+        probs = self.problems(prop.format("m_lone", "  ") + reasons_text("m_one_lineage") + rest, 0)
+        self.assertTrue(any("documented_in is empty" in p for p in probs), probs)
+        # no citation at all, or a citation on another kind, fails
+        probs = self.problems(reasons_text("m_lone", kind="proprietary") + reasons_text("m_one_lineage") + rest, 0)
+        self.assertTrue(any("documented_in goes with kind proprietary" in p for p in probs), probs)
+        # m_lone has a definition oracle but no known-answer family; m_one_lineage has no definition
+        probs = self.problems(prop.format("m_lone", "Manual 4.2") + prop.format("m_one_lineage", "Manual 4.2")
+                              + rest, 0)
+        self.assertTrue(any("m_lone is named proprietary but no known-answer family" in p for p in probs), probs)
+        self.assertTrue(any("m_one_lineage is named proprietary but has no definition oracle" in p
+                            for p in probs), probs)
+        # a partial entry with all three passes
+        ent = {"m_p": {"status": "partial", "rows": 3, "answers": {"fam"}}}
+        manifest = {"m_p": {"oracles": {"definition": {"call": "d"}}}}
+        reason = {"m_p": {"kind": "proprietary", "reason": REASON, "documented_in": "Manual 4.2"}}
+        self.assertEqual(co.reason_problems(ent, manifest, reason), [])
+        # and a partial entry may not carry any other kind
+        reason["m_p"] = {"kind": "contract", "reason": REASON}
+        self.assertTrue(any("m_p is partial: remove its reason" in p
+                            for p in co.reason_problems(ent, manifest, reason)))
+
+    def test_proprietary_never_counts_as_corroborated(self):
+        base = reasons_text("m_lone", "m_split", "m_one_lineage", "m_none")
+        self.problems(base, 0)
+        before = co.outputs(self.res, self.pin, self.reasons)[2]["counts"]
+        self.problems(base.replace('entry = "m_lone"\nkind = "contract"',
+                                   'entry = "m_lone"\nkind = "proprietary"\ndocumented_in = "Manual 4.2"'), 0)
+        after = co.outputs(self.res, self.pin, self.reasons)[2]["counts"]
+        self.assertEqual(before, after)
+
     def test_unknown_entry_fails(self):
         probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none", "nowhere"), 0)
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
