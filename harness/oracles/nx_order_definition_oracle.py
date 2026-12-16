@@ -200,7 +200,15 @@ def prominent_value(fx, k):
                     total += Fraction(sigma[t] - avoid[t], sigma[t])
         best = max(best, total)
     value = best / ((n - k) * (n - k - 1))
-    return [float(f"{float(value):.2f}")]
+    return [two_decimals(value)]
+
+
+def two_decimals(value):
+    """The exact value rounded to two decimals, a half rounded up (29/40 = 0.725 gives
+    0.73); the float of the exact value would round a half by its binary error instead
+    (float(29/40) is just below 0.725 and formats as 0.72)."""
+    value = Fraction(value)
+    return float(Fraction(math.floor(value * 100 + Fraction(1, 2)), 100))
 
 
 def first_seen_lists(n, arcs):
@@ -498,7 +506,7 @@ def prominent_weighted_value(fx, k):
     scores = {c: fgroup(c) for c in itertools.combinations(range(n), k)}
     top = max(scores.values())
     best = max(group(c) for c, v in scores.items() if v >= top - 1e-9 * max(1.0, abs(top)))
-    return [float(f"{float(best):.2f}")]
+    return [two_decimals(best)]
 
 
 def _rows(values):
