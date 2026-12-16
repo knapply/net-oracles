@@ -42,7 +42,7 @@ Areas: approx_centrality, approximation, assortativity, backbone, blockmodels, b
 
 | entry | area | status | rows | sources now | suggested second source |
 |---|---|---|---|---|---|
-| `gmx_non_backtracking_ones` | spectral_matrices | uncorroborated | 37 | definition | run: networkx (already an oracle of this measure on other entries); documented: graphtool ucinet |
+| `gmx_non_backtracking_ones` | spectral_matrices | uncorroborated | 37 | definition | documented: graphtool ucinet |
 
 ## No second source by design
 

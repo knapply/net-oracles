@@ -217,6 +217,11 @@ gmx_non_backtracking_ones:
         the operator of gmx_non_backtracking (same arc numbering) as the positions of its ones:
         one line "i j" (0-based row, column) per 1, rows increasing, columns increasing within a
         row; built from the arcs leaving each node, not by scanning the dense matrix
+    networkx:
+      call: >-
+        the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a
+        MultiDiGraph) with y not returning to x's tail, as (row, column) of x and y, sorted;
+        not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)
 
 gmx_ihara_bass:
   params: {fn: matrix_operators, kind: non_backtracking, stat: ihara}
