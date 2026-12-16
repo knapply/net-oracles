@@ -439,6 +439,14 @@ when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
+entry = "cx_cfb_subset"
+tool = "networkx"
+class = "convention"
+group = "C6"
+when = ["loops"]
+what = "A self-loop carries current in NetworkX's current-flow measures"
+
+[[key]]
 entry = "cx_ecfb_subset"
 tool = "networkx"
 class = "convention"
