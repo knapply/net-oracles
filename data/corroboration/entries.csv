@@ -290,7 +290,7 @@ cx_cbc,centrality_extra,N11d,partial,21,16,4,1,0,centiserve;definition;networkx,
 cx_cfb,centrality_extra,N11d,partial,20,15,5,0,0,definition;networkx,definition;networkx,-,-
 cx_cfb_approx,centrality_extra,N11d,uncorroborated,21,0,21,0,0,networkx,-,-,seeded
 cx_cfb_raw,centrality_extra,N11d,partial,20,17,3,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
-cx_cfb_subset,centrality_extra,N11d,partial,19,3,16,0,0,answers:current_flow_subset_small_graphs;definition,answers:current_flow_subset_small_graphs;definition,current_flow_subset_small_graphs,-
+cx_cfb_subset,centrality_extra,N11d,partial,19,15,4,0,0,answers:current_flow_subset_small_graphs;definition;networkx,answers:current_flow_subset_small_graphs;definition;networkx,current_flow_subset_small_graphs,-
 cx_cfb_subset_nx,centrality_extra,N11d,partial,17,15,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cfb_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
 cx_cfc,centrality_extra,N11d,partial,21,17,4,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-

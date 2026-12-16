@@ -22,6 +22,8 @@ no_reference_entries = 37
 # Monte Carlo MLE agreeing with ergm's (hosted update run 49770419248).
 # 5530 to 5528 (corroborate-1): nxo_prominent_group_options's NetworkX references on state_migration
 # and bea_use71 withdrawn (weights of 0, outside NetworkX's documented domain).
-uncorroborated_rows = 5528
+# 5528 to 5516 (corroborate-1): cx_cfb_subset, NetworkX's subset current flow with its endpoint
+# convention undone by counting (hosted update run 49809074947).
+uncorroborated_rows = 5516
 unexplained_entries = 0
 constant_entries = 52
