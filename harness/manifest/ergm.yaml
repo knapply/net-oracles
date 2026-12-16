@@ -170,8 +170,8 @@ ergm_sim_dyadind_undirected:
         colMeans(simulate(nw ~ edges + nodematch("mod3") + nodecov("num7"),
         coef = c(-2, 1, 0.1), nsim = 4000, output = "stats", seed = 1,
         control = control.simulate.formula(MCMC.burnin = 20000, MCMC.interval = 1000)))
-      only_on: [florentine, karate, southern_women]
-      undefined_reason: Simulated on a few fixtures only, to keep the oracle run short.
+      undefined_on: [single_node]
+      undefined_reason: A network of one node has no dyad to simulate.
 
 ergm_sim_dyadind_directed:
   params:
@@ -194,8 +194,6 @@ ergm_sim_dyadind_directed:
         colMeans(simulate(nw ~ edges + mutual + nodematch("mod3"), coef = c(-2, 1.5, 0.5),
         nsim = 4000, output = "stats", seed = 1,
         control = control.simulate.formula(MCMC.burnin = 20000, MCMC.interval = 1000)))
-      only_on: [cycle7_dir, gnp_dir_sparse]
-      undefined_reason: Simulated on a few fixtures only, to keep the oracle run short.
 
 ergm_sim_undirected:
   params:
@@ -213,9 +211,9 @@ ergm_sim_undirected:
   tolerance: {rel: 0.02, abs: 0.1}
   oracles:
     definition:
-      call: "exact expectation over every graph on the fixture's nodes (ergm_definition_oracle.py)"
-      only_on: [complete6, single_node]
-      undefined_reason: Enumerating every graph is limited to 20 dyads (six nodes).
+      call: "exact expectation over every graph on the fixture's nodes (at most 20 dyads); on larger fixtures the mean of 12800 draws from the script's own Metropolis sampler (256 chains of single-dyad toggles from the observed graph, a burn-in of 20 D steps, a draw every D steps, D the number of dyads; ergm_definition_oracle.py mc_means)"
+      only_on: [complete6, single_node, florentine, karate, kite]
+      undefined_reason: The fixtures of the entry (params.fixtures).
     ergm:
       call: >-
         colMeans(simulate(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + triangle
@@ -241,16 +239,16 @@ ergm_sim_directed:
   tolerance: {rel: 0.02, abs: 0.1}
   oracles:
     definition:
-      call: "exact expectation over every graph on the fixture's nodes (ergm_definition_oracle.py)"
-      only_on: [complete5_dir, empty, pair]
-      undefined_reason: Enumerating every graph is limited to 20 dyads (five nodes).
+      call: "exact expectation over every graph on the fixture's nodes (at most 20 dyads); on larger fixtures the mean of 12800 draws from the script's own Metropolis sampler (256 chains of single-dyad toggles from the observed graph, a burn-in of 20 D steps, a draw every D steps, D the number of dyads; ergm_definition_oracle.py mc_means)"
+      only_on: [complete5_dir, empty, pair, cycle7_dir, gnp_dir_sparse]
+      undefined_reason: The fixtures of the entry (params.fixtures).
     ergm:
       call: >-
         colMeans(simulate(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + ctriple
         + gwdsp(0.5, fixed = TRUE, cutoff = 100), coef = c(-2.5, 1, 0.3, 0, -0.05), nsim = 4000,
         output = "stats", seed = 1,
         control = control.simulate.formula(MCMC.burnin = 50000, MCMC.interval = 2000)))
-      only_on: [complete5_dir, cycle7_dir, gnp_dir_sparse]
+      only_on: [complete5_dir, cycle7_dir, gnp_dir_sparse, empty, pair]
       undefined_reason: Simulated on a few fixtures only, to keep the oracle run short.
 
 ergm_mcmle_dyadind:
@@ -300,6 +298,15 @@ ergm_mcmle_gwesp:
     (mc_digits in r_ergm.R): with the seed fixed its chains repeat, but the
     last binary digits of its fit did not (karate, 12 December 2026).
   oracles:
+    definition:
+      call: "Monte Carlo maximum likelihood from the script's own Metropolis sampler (256 chains of single-dyad toggles from the observed graph, Geyer-Thompson steps from the MPLE, a final 25600 draws; ergm_definition_oracle.py mc_mle)"
+      only_on: [florentine, karate]
+      undefined_reason: Fitted on the fixtures the ergm side fits, to keep the oracle run short.
+      note: >-
+        An independent implementation of the estimator: its own sampler, change
+        statistics and optimizer, sharing nothing with ergm but the definition of
+        the model. Its Monte Carlo standard error, from 16 groups of 16 chains,
+        is about 0.003 on florentine and karate.
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMC.samplesize = 4096)))
       only_on: [florentine, karate]
@@ -486,6 +493,15 @@ ergm_fit_mcmle_gwesp:
     Monte Carlo estimates on both sides; the tolerance allows several
     standard errors of their difference.
   oracles:
+    definition:
+      call: "Monte Carlo maximum likelihood from the script's own Metropolis sampler (256 chains of single-dyad toggles from the observed graph, Geyer-Thompson steps from the MPLE, a final 25600 draws; ergm_definition_oracle.py mc_mle)"
+      only_on: [florentine, karate]
+      undefined_reason: Fitted on the fixtures the ergm side fits, to keep the oracle run short.
+      note: >-
+        An independent implementation of the estimator: its own sampler, change
+        statistics and optimizer, sharing nothing with ergm but the definition of
+        the model. Its Monte Carlo standard error, from 16 groups of 16 chains,
+        is about 0.003 on florentine and karate.
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, karate]
@@ -824,6 +840,17 @@ ergm_fit_mcmle_gwesp_directed:
     ergm_fit_mple_directed. Monte Carlo estimates on both sides; the
     tolerance allows several standard errors of their difference.
   oracles:
+    definition:
+      call: "Monte Carlo maximum likelihood from the script's own Metropolis sampler (256 chains of single-dyad toggles from the observed graph, Geyer-Thompson steps from the MPLE, a final 25600 draws; ergm_definition_oracle.py mc_mle)"
+      only_on: [gnp_dir_dense, multi_loops_dir]
+      undefined_reason: Fitted on the fixtures the ergm side fits, to keep the oracle run short.
+      note: >-
+        An independent implementation of the estimator: its own sampler, change
+        statistics and optimizer, sharing nothing with ergm but the definition of
+        the model. Its Monte Carlo standard error, from 16 groups of 16 chains,
+        is about 0.04 for the edges coefficient on gnp_dir_dense (the edges and GWESP
+        coefficients are nearly collinear there) and under 0.01 elsewhere.
+      tolerance: {rel: 0.02, abs: 0.05}
     ergm:
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [gnp_dir_dense, multi_loops_dir]
