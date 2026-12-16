@@ -133,7 +133,8 @@ def version() -> str:
 def cell(variant, v, fx):
     signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
-    if fx.n > MAX_NODES:
+    # The cap holds the partition search; a criterion of a fixed partition is O(n^2).
+    if fx.n > MAX_NODES and v["params"]["fn"] != "blockmodel_criterion":
         return None
     signal.alarm(CELL_TIME_LIMIT)
     try:
