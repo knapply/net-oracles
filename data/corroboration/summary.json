@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5530,
+  "uncorroborated_rows": 5528,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5530,
+  "uncorroborated_rows": 5528,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2187,
+  "rows": 2185,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -34,16 +34,16 @@
  "rows": {
   "constant": 1428,
   "corroborated": 30989,
-  "single": 4941,
+  "single": 4939,
   "split": 589,
-  "unchecked": 6125
+  "unchecked": 6127
  },
  "vectors": {
-  "value": 79232,
-  "uncorroborated": 5654,
+  "value": 79230,
+  "uncorroborated": 5652,
   "uncorroborated_by_oracle": {
    "definition": 2859,
-   "networkx": 1914,
+   "networkx": 1912,
    "pyigraph": 197,
    "igraph": 178,
    "scipy": 164,
@@ -17682,7 +17682,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "fb0ce4b9bf6d313571a39855ba2a8f43256d28a0a285d958457e0ca36fbc01da",
+   "sha256": "4e16dfa631934720d8e56c7ffc4f040e1af88afc3e56c5d2b932e4cd1fea818a",
    "lines": 44072
   }
  }

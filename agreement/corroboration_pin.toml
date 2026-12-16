@@ -20,6 +20,8 @@ no_reference_entries = 37
 # the definition oracle's own Monte Carlo MLE agreeing with ergm's (hosted update run 49751805601).
 # 5531 to 5530 (corroborate-1): ergm_fit_mcmle_gwesp_directed on multi_loops_dir, the definition's
 # Monte Carlo MLE agreeing with ergm's (hosted update run 49770419248).
-uncorroborated_rows = 5530
+# 5530 to 5528 (corroborate-1): nxo_prominent_group_options's NetworkX references on state_migration
+# and bea_use71 withdrawn (weights of 0, outside NetworkX's documented domain).
+uncorroborated_rows = 5528
 unexplained_entries = 0
 constant_entries = 52
