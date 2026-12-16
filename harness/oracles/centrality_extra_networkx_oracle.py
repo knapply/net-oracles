@@ -180,6 +180,12 @@ def compute(spec, fx):
                 g, src, tgt, normalized=normalized, weight=weight))
             if r is None:
                 return [UNDEFINED] * n
+            if not e.get("networkx") and normalized and n > 2:
+                # Endpoints excluded (cx_cfb_subset): NetworkX credits each endpoint of a pair
+                # 1/2 and subtracts 1 / (n - 2) from every node; both are undone by counting.
+                scale = 1.0 / ((n - 1) * (n - 2))
+                ends = [sum(1 for s in src for t in tgt if s != t and v in (s, t)) for v in range(n)]
+                return [mark(r[v] + 1.0 / (n - 2) - 0.5 * ends[v] * scale) for v in range(n)]
         elif fn == "cx_current_flow_approx":
             r = nx.approximate_current_flow_betweenness_centrality(
                 g, normalized=normalized, weight=weight, epsilon=float(e.get("epsilon", 0.5)),

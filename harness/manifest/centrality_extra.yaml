@@ -1264,6 +1264,20 @@ cx_cfb_subset:
   oracles:
     definition:
       call: "throughput over ordered pairs s in even, t in thirds, s != t, endpoints excluded, / (n - 1)(n - 2)"
+    networkx:
+      call: >-
+        nx.current_flow_betweenness_centrality_subset(G, even, thirds) converted to this entry's
+        convention by arithmetic alone: 1 / (n - 2) added back and, for each node, half the unit
+        current over the c(v) pairs (s, t) it ends taken off, c(v) / (2 (n - 1)(n - 2)) (NetworkX
+        credits each endpoint 1/2 per pair and subtracts 1 / (n - 2), cx_cfb_subset_nx); the flows
+        are NetworkX's own (centrality_extra_networkx_oracle.py)
+      undefined_on: [single_node, real_small_activsg200, real_small_senate_month]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        NetworkX defines the measure for connected simple graphs and raises an error otherwise;
+        on a single node it divides by (n - 1)(n - 2) = 0. activsg200 and senate_month: the
+        definition stops at 80 nodes, so a value here would have no second source;
+        NetworkX's own reading of them is under cx_cfb_subset_nx.
 
 cx_ecfb_subset:
   non_numbers: [nan]
