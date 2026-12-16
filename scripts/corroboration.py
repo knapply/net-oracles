@@ -732,6 +732,10 @@ REASON_KINDS = {
     "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, "
                    "and it is a numerical integral with no closed form a hand derivation could check; the "
                    "reason names the tools and their refusals",
+    "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path "
+                  "of its branch-and-bound, not a documented ordering), which another implementation "
+                  "reproduces only by copying that search; the value it reports is checked with a second "
+                  "source by the entry named in `values_in`, which must be corroborated or partial",
 }
 # Kinds that only an entry without any value-checked row can carry.
 NO_ROW_KINDS = {"undefined", "heuristic"}
@@ -747,8 +751,10 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
     for i, r in enumerate(tomllib.loads(path.read_text()).get("entry", [])):
         name = r.get("entry")
         where = f"{path.name}: [[entry]] {i + 1} ({name or 'no entry'})"
-        if set(r) - {"entry", "kind", "reason"}:
-            problems.append(f"{where}: unknown keys {sorted(set(r) - {'entry', 'kind', 'reason'})}")
+        if set(r) - {"entry", "kind", "reason", "values_in"}:
+            problems.append(f"{where}: unknown keys {sorted(set(r) - {'entry', 'kind', 'reason', 'values_in'})}")
+        if ("values_in" in r) != (r.get("kind") == "tool_order"):
+            problems.append(f"{where}: values_in goes with kind tool_order, and only with it")
         if not name:
             problems.append(f"{where}: no entry")
             continue
@@ -759,6 +765,8 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
         if len(str(r.get("reason", "")).split()) < MIN_REASON_WORDS:
             problems.append(f"{where}: the reason must say why in at least {MIN_REASON_WORDS} words")
         out[name] = {"kind": r.get("kind"), "reason": " ".join(str(r.get("reason", "")).split())}
+        if "values_in" in r:
+            out[name]["values_in"] = r["values_in"]
     return out, problems
 
 
@@ -775,6 +783,13 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
         if r["kind"] in NO_ROW_KINDS and ent[e]["rows"]:
             problems.append(f"no_second_source.toml: {e} is named {r['kind']} but has {ent[e]['rows']} "
                             f"value-checked rows")
+        if r["kind"] == "tool_order":
+            v = r.get("values_in")
+            if v not in ent:
+                problems.append(f"no_second_source.toml: {e}: values_in {v!r} is not a manifest entry")
+            elif ent[v]["status"] not in ("corroborated", "partial"):
+                problems.append(f"no_second_source.toml: {e}: values_in {v} is {ent[v]['status']}, so the "
+                                f"value has no second source either")
         if r["kind"] == "bound":
             spec = manifest[e]
             modes = {(o or {}).get("compare", spec.get("compare", "values")) for o in (spec.get("oracles") or {}).values()}

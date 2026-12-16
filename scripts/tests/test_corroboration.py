@@ -291,6 +291,19 @@ class NamedReasons(unittest.TestCase):
         self.assertTrue(any("m_lone is named undefined but has 1 value-checked rows" in p for p in probs), probs)
         self.assertFalse(any("m_none is named" in p for p in probs), probs)
 
+    def test_tool_order_needs_a_corroborated_values_in(self):
+        order = ('[[entry]]\nentry = "m_lone"\nkind = "tool_order"\nvalues_in = "{}"\nreason = "' + REASON + '"\n\n')
+        rest = reasons_text("m_split", "m_one_lineage", "m_none")
+        self.assertEqual(self.problems(order.format("m_two") + rest, 0), [])
+        probs = self.problems(order.format("m_split") + rest, 0)
+        self.assertTrue(any("values_in m_split is uncorroborated" in p for p in probs), probs)
+        probs = self.problems(order.format("nowhere") + rest, 0)
+        self.assertTrue(any("values_in 'nowhere' is not a manifest entry" in p for p in probs), probs)
+        probs = self.problems(reasons_text("m_lone", kind="tool_order") + rest, 0)
+        self.assertTrue(any("values_in goes with kind tool_order" in p for p in probs), probs)
+        probs = self.problems(order.format("m_two").replace("tool_order", "contract") + rest, 0)
+        self.assertTrue(any("values_in goes with kind tool_order" in p for p in probs), probs)
+
     def test_unknown_entry_fails(self):
         probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none", "nowhere"), 0)
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)

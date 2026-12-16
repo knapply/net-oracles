@@ -3,9 +3,9 @@
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
   "uncorroborated_entries": 11,
-  "no_reference_entries": 37,
+  "no_reference_entries": 38,
   "uncorroborated_rows": 5531,
-  "unexplained_entries": 4,
+  "unexplained_entries": 5,
   "constant_entries": 52
  },
  "pin": {
@@ -26,7 +26,7 @@
  "entries": {
   "constant": 52,
   "corroborated": 739,
-  "no-reference": 37,
+  "no-reference": 38,
   "partial": 662,
   "uncorroborated": 11
  },
@@ -35,7 +35,7 @@
   "corroborated": 30979,
   "single": 4944,
   "split": 587,
-  "unchecked": 6122
+  "unchecked": 6134
  },
  "vectors": {
   "value": 79213,
@@ -250,6 +250,7 @@
   },
   "nx_order": {
    "corroborated": 11,
+   "no-reference": 1,
    "partial": 4,
    "uncorroborated": 1
   },
@@ -374,7 +375,7 @@
  "lanes": {
   "N11a": 41,
   "N11b": 93,
-  "N11c": 117,
+  "N11c": 118,
   "N11d": 459
  },
  "no_second_source": {
@@ -385,7 +386,8 @@
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
    "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
-   "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals"
+   "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals",
+   "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path of its branch-and-bound, not a documented ordering), which another implementation reproduces only by copying that search; the value it reports is checked with a second source by the entry named in `values_in`, which must be corroborated or partial"
   },
   "named": {
    "ap_clique_removal": {
@@ -569,7 +571,8 @@
    "ergm_fit_mcmle_gwesp",
    "ergm_fit_mcmle_gwesp_directed",
    "ergm_mcmle_gwesp",
-   "nxo_prominent_group_options"
+   "nxo_prominent_group_options",
+   "nxo_prominent_value_options"
   ]
  },
  "families": [
@@ -17681,8 +17684,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4db8201a7be930a61ec2732cc9a6889372255370b102d3017bb4b8bedd5d5344",
-   "lines": 44060
+   "sha256": "4a4bab235c0d686b0ff076759046d15d22d4f1402538fde4b1c5c608dddd50b1",
+   "lines": 44072
   }
  }
 }

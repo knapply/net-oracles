@@ -2,7 +2,10 @@
 """Definition oracle for group C's NetworkX-ordered results (see
 the candidate's adapter): triangles by enumerating node triples of the
 simple undirected graph, and flow hierarchy from strongly connected
-components found by mutual reachability. The ordered results (Kosaraju,
+components found by mutual reachability; the prominent group's value
+by exhaustive search over the groups (unweighted: breadth-first path counts;
+weighted, with endpoints and not normalized: exact integer path lengths and
+inclusion-exclusion over the group's members). The ordered results (Kosaraju,
 biconnected component edges, label spreading) are compared with NetworkX
 only, whose order they reproduce.
 
@@ -354,6 +357,150 @@ def label_spreading(fx, e, rel=1e-9):
     return out
 
 
+def _exact_lengths(fx):
+    """Arc lengths as integers: each weight read as the exact decimal it is written as (Fraction of
+    its shortest repr) and all of them scaled by the common denominator, so path lengths add and
+    compare exactly. None when a weight is not positive (Dijkstra's shortest paths, and NetworkX's,
+    need positive lengths; with a zero length the shortest paths need not be simple)."""
+    ws = [Fraction(repr(float(w))) for w in fx.weights]
+    if any(w <= 0 for a, b, w in zip(fx.src, fx.tgt, ws) if a != b):
+        return None
+    scale = math.lcm(*(w.denominator for w in ws)) if ws else 1
+    return [int(w * scale) for w in ws]
+
+
+def prominent_weighted_value(fx, k):
+    """Largest group betweenness over all k-node groups C with shortest paths by weight, endpoints
+    counted (a pair with s or t in C passes through C), not normalized, ordered pairs halved on an
+    undirected network. Exhaustive over the groups, exact: integer lengths, integer path counts,
+    and for every group by inclusion-exclusion over its members (Brandes 2008, path betweenness):
+    the shortest s-t paths through C are those through a, b or c; those through x then z number
+    sigma(s,x) sigma(x,z) sigma(z,t) when d(s,x) + d(x,z) + d(z,t) = d(s,t), and those through
+    x, y, z in that order are the ones through x then z with y on a shortest x-z path. Summed over
+    the pairs (s, t) first, each group costs O(k!) lookups. The search runs in floating point;
+    every group within 1e-9 (relative) of its maximum is then recomputed in exact fractions and
+    the largest is written, to two decimals as NetworkX reports it."""
+    if k != 3:
+        raise ValueError("the weighted search is written for k = 3")
+    if prominent_undefined(fx, k):
+        return [NA]
+    if "multi_edges" in fx.tags:
+        return None  # undefined_when multi_edges, as for NetworkX
+    lengths = _exact_lengths(fx)
+    if lengths is None:
+        return None
+    n = fx.n
+    adj = [dict() for _ in range(n)]
+    for a, b, w in zip(fx.src, fx.tgt, lengths):
+        if a == b:
+            continue
+        for x, y in ((a, b),) if fx.directed else ((a, b), (b, a)):
+            adj[x][y] = w
+    import heapq
+    dist = [[None] * n for _ in range(n)]
+    sigma = [[0] * n for _ in range(n)]
+    for s in range(n):
+        d = dist[s]
+        d[s] = 0
+        heap = [(0, s)]
+        done = set()
+        order = []
+        while heap:
+            dv, v = heapq.heappop(heap)
+            if v in done:
+                continue
+            done.add(v)
+            order.append(v)
+            for w, lw in adj[v].items():
+                if d[w] is None or dv + lw < d[w]:
+                    d[w] = dv + lw
+                    heapq.heappush(heap, (d[w], w))
+        sig = sigma[s]
+        sig[s] = 1
+        for v in order:  # increasing distance; lengths are positive
+            for w, lw in adj[v].items():
+                if d[v] + lw == d[w]:
+                    sig[w] += sig[v]
+    pairs = [(s, t) for s in range(n) for t in range(n)
+             if s != t and dist[s][t] is not None]
+
+    def through(x, z):
+        """Sum over the pairs of (shortest s-t paths through x and then z) / sigma(s, t), exact."""
+        if x != z and dist[x][z] is None:
+            return Fraction(0)
+        total = Fraction(0)
+        sxz = sigma[x][z] if x != z else 1
+        dxz = dist[x][z] if x != z else 0
+        for s, t in pairs:
+            dsx, dzt = dist[s][x], dist[z][t]
+            if dsx is not None and dzt is not None and dsx + dxz + dzt == dist[s][t]:
+                total += Fraction(sigma[s][x] * sxz * sigma[z][t], sigma[s][t])
+        return total
+
+    def between(x, y, z):
+        """sigma(x,y) sigma(y,z) / sigma(x,z) when y lies on a shortest x-z path, else 0."""
+        if dist[x][y] is None or dist[y][z] is None or dist[x][z] is None or \
+                dist[x][y] + dist[y][z] != dist[x][z]:
+            return Fraction(0)
+        return Fraction(sigma[x][y] * sigma[y][z], sigma[x][z])
+
+    import numpy as np
+    from functools import lru_cache
+    through = lru_cache(maxsize=None)(through)
+
+    def group(c):
+        total = sum(through(a, a) for a in c)
+        for x, z in itertools.combinations(c, 2):
+            total -= through(x, z) + through(z, x)
+        for x, y, z in itertools.permutations(c):
+            b = between(x, y, z)
+            if b:
+                total += b * through(x, z)
+        return total if fx.directed else total / 2
+
+    # The search in floating point, with exact integer comparisons of lengths: T[x, z] is
+    # through(x, z) (T[a, a] the paths through a), B[x, y, z] is between(x, y, z).
+    reach = np.array([[dist[s][t] is not None for t in range(n)] for s in range(n)])
+    if max(max(x for x in row if x is not None) for row in dist) >= 2 ** 62 // 3:
+        raise ValueError("path lengths too long for int64")
+    D = np.array([[dist[s][t] if dist[s][t] is not None else 0 for t in range(n)]
+                  for s in range(n)], dtype=np.int64)
+    S = np.array([[float(sigma[s][t]) for t in range(n)] for s in range(n)])
+    if max(max(row) for row in sigma) >= 2 ** 53:
+        raise ValueError("path counts beyond float precision")
+    ok_st = reach & ~np.eye(n, dtype=bool)
+    inv_st = np.where(ok_st, 1.0 / np.where(S > 0, S, 1.0), 0.0)
+    T = np.zeros((n, n))
+    for x in range(n):
+        # (z, s, t): d(s,x) + d(x,z) + d(z,t) == d(s,t), all reachable, s != t
+        cond = (D[:, x][None, :, None] + D[x, :][:, None, None] + D[:, None, :]
+                == D[None, :, :])
+        cond &= reach[:, x][None, :, None] & reach[x, :][:, None, None] & \
+            reach[:, None, :] & ok_st[None, :, :]
+        val = (S[:, x][None, :, None] * S[x, :][:, None, None] * S[:, None, :]) * inv_st[None, :, :]
+        T[x, :] = np.where(cond, val, 0.0).sum(axis=(1, 2))
+    inline = (D[:, :, None] + D[None, :, :] == D[:, None, :]) & reach[:, :, None] & \
+        reach[None, :, :] & reach[:, None, :]
+    B = np.where(inline, S[:, :, None] * S[None, :, :] / np.where(S > 0, S, 1.0)[:, None, :], 0.0)
+    for a in range(n):  # a node is not between a node and itself
+        B[a, a, :] = 0.0
+        B[:, a, a] = 0.0
+        B[a, :, a] = 0.0
+
+    def fgroup(c):
+        total = sum(T[a, a] for a in c)
+        for x, z in itertools.combinations(c, 2):
+            total -= T[x, z] + T[z, x]
+        for x, y, z in itertools.permutations(c):
+            total += B[x, y, z] * T[x, z]
+        return total
+
+    scores = {c: fgroup(c) for c in itertools.combinations(range(n), k)}
+    top = max(scores.values())
+    best = max(group(c) for c, v in scores.items() if v >= top - 1e-9 * max(1.0, abs(top)))
+    return [float(f"{float(best):.2f}")]
+
+
 def _rows(values):
     return values
 
@@ -382,6 +529,10 @@ def cell(variant, v, fx):
         vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
     elif e["fn"] == "nxo_label_spreading":
         vals = label_spreading(fx, e)
+    elif e["fn"] == "nxo_prominent" and e.get("weighted"):
+        if not (e.get("value_only") and e.get("endpoints") and e.get("normalized") is False):
+            return None  # the weighted search is written for this one set of options
+        vals = prominent_weighted_value(fx, e.get("k", 2))
     elif e["fn"] == "nxo_prominent":
         vals = prominent_value(fx, e.get("k", 2))
     else:
