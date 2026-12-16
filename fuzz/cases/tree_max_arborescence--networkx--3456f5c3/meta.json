@@ -1,0 +1,13 @@
+{
+  "n": 4,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "not_strongly_connected",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case tree_max_arborescence--networkx--3456f5c3"
+}
