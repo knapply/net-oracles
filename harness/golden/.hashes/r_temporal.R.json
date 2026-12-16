@@ -1,14 +1,6 @@
 {
  "inputs": "f70eaeaa391b2006fc089a227601c38499dd5068709d042dde150a8d6db97785",
  "oracles": [
-  "ergm",
-  "homophily",
-  "igraph",
-  "s2",
-  "sf",
-  "sna",
-  "stats",
-  "tnet",
   "tsna"
  ]
 }
