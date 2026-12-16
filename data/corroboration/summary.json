@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 12,
+  "uncorroborated_entries": 9,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5560,
-  "unexplained_entries": 5,
+  "uncorroborated_rows": 5494,
+  "unexplained_entries": 2,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 12,
+  "uncorroborated_entries": 9,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5560,
-  "unexplained_entries": 5,
+  "uncorroborated_rows": 5494,
+  "unexplained_entries": 2,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2212,
+  "rows": 2194,
   "entries": 1,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -25,37 +25,37 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 740,
+  "corroborated": 748,
   "no-reference": 37,
-  "partial": 660,
-  "uncorroborated": 12
+  "partial": 655,
+  "uncorroborated": 9
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30940,
-  "single": 4986,
-  "split": 574,
+  "corroborated": 31006,
+  "single": 4919,
+  "split": 575,
   "unchecked": 6132
  },
  "vectors": {
-  "value": 79164,
-  "uncorroborated": 5684,
+  "value": 79254,
+  "uncorroborated": 5618,
   "uncorroborated_by_oracle": {
-   "definition": 2890,
+   "definition": 2847,
    "networkx": 1913,
    "pyigraph": 195,
    "igraph": 178,
    "scipy": 164,
    "sna": 154,
-   "ergm": 45,
+   "ergm": 34,
    "homophily": 28,
    "infomap": 18,
-   "blockmodeling": 16,
    "s2": 16,
    "sf": 16,
    "stats": 12,
    "bctpy": 9,
    "cdlib": 9,
+   "blockmodeling": 4,
    "gephi": 4,
    "signnet": 4,
    "nauty": 3,
@@ -70,9 +70,9 @@
  "areas": {
   "approx_centrality": {
    "constant": 1,
-   "corroborated": 5,
+   "corroborated": 6,
    "no-reference": 2,
-   "partial": 2
+   "partial": 1
   },
   "approximation": {
    "constant": 4,
@@ -176,10 +176,9 @@
    "partial": 3
   },
   "ergm": {
-   "corroborated": 23,
+   "corroborated": 30,
    "no-reference": 3,
-   "partial": 11,
-   "uncorroborated": 3
+   "partial": 7
   },
   "flow": {
    "corroborated": 11,
@@ -373,9 +372,9 @@
  },
  "lanes": {
   "N11a": 41,
-  "N11b": 93,
+  "N11b": 86,
   "N11c": 117,
-  "N11d": 458
+  "N11d": 457
  },
  "no_second_source": {
   "kinds": {
@@ -566,9 +565,6 @@
    }
   },
   "unexplained": [
-   "ergm_fit_mcmle_gwesp",
-   "ergm_fit_mcmle_gwesp_directed",
-   "ergm_mcmle_gwesp",
    "gmx_non_backtracking_ones",
    "nxo_prominent_group_options"
   ]
@@ -592,6 +588,19 @@
    ],
    "verified_by": [
     "worked by hand from the definitions and NetworkX's published procedures, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "blockmodel_single_node",
+   "measure": "blockmodel_criterion: the least number of inconsistencies of the partition with the allowed ideal blocks",
+   "cases": 3,
+   "path": "answers/families/blockmodel_single_node.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definition of the binary criterion"
    ],
    "signed_by": []
   },
@@ -794,6 +803,22 @@
    "signed_by": []
   },
   {
+   "id": "ergm_small_network_means",
+   "measure": "ergm_sim_mean: the expected value of each statistic under the model with the entry's coefficients",
+   "cases": 6,
+   "path": "answers/families/ergm_small_network_means.toml",
+   "graphs": [
+    "complete5_dir",
+    "empty",
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the four states of a pair; compared with the definition oracle's enumeration"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "ergm_tiny_networks",
    "measure": "ergm_statistics and ergm_change_sums (the 12 undirected and 16 directed terms of ergm_stats_*)",
    "cases": 4,
@@ -824,12 +849,18 @@
   {
    "id": "group_closeness_greedy_traces",
    "measure": "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)",
-   "cases": 3,
+   "cases": 9,
    "path": "answers/families/group_closeness_greedy_traces.toml",
    "graphs": [
+    "complete5_dir",
     "complete6",
+    "cycle7_dir",
+    "empty",
+    "pair",
     "path10",
-    "star8"
+    "single_node",
+    "star8",
+    "two_triangles_isolate"
    ],
    "verified_by": [
     "worked by hand from the stated rule"
@@ -1355,6 +1386,24 @@
    "of": 0
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "complete5_dir",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "complete5_dir",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "ergm",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
@@ -1371,6 +1420,15 @@
    "outcome": "agree_in_part",
    "positions": 44,
    "of": 176
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "complete5_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -2109,6 +2167,15 @@
    "outcome": "agree_in_part",
    "positions": 49,
    "of": 184
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "cycle7_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -2876,6 +2943,33 @@
    "of": 26
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "empty",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "empty",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "ergm",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "empty",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "latent_empty",
    "fixture": "empty",
    "entry": "latent_loglik_case_control_all",
@@ -3209,6 +3303,42 @@
    "of": 16
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_directed",
+   "against": "ergm",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "ergm",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "ergm_tiny_networks",
    "fixture": "pair",
    "entry": "ergm_stats_directed",
@@ -3234,6 +3364,15 @@
    "outcome": "agree",
    "positions": 149,
    "of": 149
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "pair",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "io_text_readings",
@@ -4190,6 +4329,33 @@
    "of": 5
   },
   {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_generalized",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_regular",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_structural",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "bmatching_forced",
    "fixture": "single_node",
    "entry": "bmatching_valid",
@@ -4352,6 +4518,24 @@
    "of": 12
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_dyadind_undirected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_undirected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
    "family": "ergm_tiny_networks",
    "fixture": "single_node",
    "entry": "ergm_stats_undirected",
@@ -4359,6 +4543,15 @@
    "outcome": "agree",
    "positions": 12,
    "of": 12
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "single_node",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "latent_single_node",
@@ -5423,6 +5616,15 @@
    "of": 20
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "tsp_heuristic_tours",
    "fixture": "two_triangles_isolate",
    "entry": "gt_tsp_christofides_tour",
@@ -6026,6 +6228,37 @@
    "why": "the test read as weight == 1"
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "complete5_dir",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "complete5_dir",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "complete5_dir",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the expectation taken from the observed complete graph (20 arcs, 10 mutual pairs, 4 matched arcs)"
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
@@ -6088,6 +6321,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "mutual(by mod3) counting a dyad inside a level once instead of at both ends (level 0: 7)"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "complete5_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "complete5_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the larger id"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -7819,6 +8073,38 @@
    "why": "gwidegree(0.5) without the factor e^a (the other scaling in the literature): 7 e^-0.5"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "cycle7_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "cycle7_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the larger id: 6, then 3 (2 and 3 tie at 6), then 2 (0, 1 and 2 tie at 4)"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "cycle7_dir",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the second member taken next to the first"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "k_plexes_2",
@@ -9531,6 +9817,59 @@
    "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "empty",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "empty",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "empty",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nodematch counted once per matched pair with both arcs (both arcs weighted -4 + 1.5 + 0.5 = -2)"
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "empty",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the expectation taken from the observed graph (no ties): all 0"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "empty",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
+  },
+  {
    "family": "latent_empty",
    "fixture": "empty",
    "entry": "latent_loglik_case_control_all",
@@ -10378,6 +10717,68 @@
    "why": "the change of isolates taken with the opposite sign (without minus with: 2)"
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the statistics of the observed graph (the arc 0 -> 1) for their expectation"
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "pair",
+   "entry": "ergm_sim_dyadind_directed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "arcs independent (mutual ignored): 2 / (1 + e^2)"
+  },
+  {
    "family": "ergm_tiny_networks",
    "fixture": "pair",
    "entry": "ergm_stats_directed",
@@ -10460,6 +10861,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "ties broken by index only: [1,1,1] realized as 0 -> 2, 1 -> 0, 2 -> 1"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "pair",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "pair",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the larger id"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "pair",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "k = 3 taken without the n - 1 bound (both nodes)"
   },
   {
    "family": "io_text_readings",
@@ -13325,6 +13758,69 @@
    "why": "the diameter check failed"
   },
   {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_generalized",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_generalized",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block held to a complete block"
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_regular",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_regular",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the block held to be regular (a tie in its one row and column required)"
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_structural",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "blockmodel_single_node",
+   "fixture": "single_node",
+   "entry": "blockmodel_criterion_structural",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal cell held to a complete block (a tie required)"
+  },
+  {
    "family": "bmatching_forced",
    "fixture": "single_node",
    "entry": "bmatching_valid",
@@ -13647,6 +14143,68 @@
    "why": "the node's isolation counted as lost by a tie it cannot have (isolates -1)"
   },
   {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_dyadind_undirected",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_dyadind_undirected",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_dyadind_undirected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node's pair with itself counted as a dyad (a matched pair with num7 sum 0): eta = -2 + 1 = -1, each of edges and nodematch 1 / (1 + e)"
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_undirected",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_undirected",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_small_network_means",
+   "fixture": "single_node",
+   "entry": "ergm_sim_undirected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gwdegree weight e^a at degree 0 (e^a (1 - r^k) read as e^a r^k)"
+  },
+  {
    "family": "ergm_tiny_networks",
    "fixture": "single_node",
    "entry": "ergm_stats_undirected",
@@ -13687,6 +14245,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "gwdegree weight e^a at degree 0 (the weight e^a (1 - r^k) read as e^a r^k)"
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "single_node",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node itself as its group"
   },
   {
    "family": "latent_single_node",
@@ -16545,6 +17114,17 @@
    "why": "the test applied as weight > 2"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the greedy run on the disconnected graph with unreachable nodes ignored (one node per component)"
+  },
+  {
    "family": "tsp_heuristic_tours",
    "fixture": "two_triangles_isolate",
    "entry": "gt_tsp_christofides_tour",
@@ -17682,7 +18262,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "cafcaaa54c98c5188f05829895b6923981ace90afc46765a206e0432531c8ba4",
+   "sha256": "060a273ecebff93d27f118707e070d67f94654d8f8710e472c6051558590d9a7",
    "lines": 44060
   }
  }
