@@ -24,6 +24,11 @@ no_reference_entries = 37
 # and bea_use71 withdrawn (weights of 0, outside NetworkX's documented domain).
 # 5528 to 5516 (corroborate-1): cx_cfb_subset, NetworkX's subset current flow with its endpoint
 # convention undone by counting (hosted update run 49809074947).
-uncorroborated_rows = 5516
+# 5516 to 5291 (corroborate-1, hosted update run 49880307858): second sources for dichotomize_lt
+# and _ne (sna), core_periphery_correlation (R stats), cx_edge_load and _cutoff (definition), the
+# sna side of flow_betweenness_all_pairs and _max on the networks above 25 nodes, and the counting
+# measures of the spectral definition (ei_index family, mixing matrices, group shares) on the four
+# real small networks above 80 nodes.
+uncorroborated_rows = 5291
 unexplained_entries = 0
 constant_entries = 52

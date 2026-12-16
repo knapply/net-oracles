@@ -12,9 +12,13 @@
 # real_weights_dir and real_weights_und NetworkX differs by its float comparison of path lengths
 # (finding F001; with integer lengths it gives the definition's values). The branch's pin still fell
 # (5568 to 5535 with these 4).
+# Added by corroborate-1: real_small_osm_village/ei_index_node had only egor's value (unchecked); the
+# definition, now run above 80 nodes, differs from it as declared (egor's comp_ei counts alters once
+# whatever the direction or number of ties, osm_village is directed), so the row is split, not new doubt.
 scope	fixture	real_small_
 scope	entry	nxo_prominent_value_options
 row	real_small_activsg200	nxo_prominent_value_options
+row	real_small_osm_village	ei_index_node
 row	real_small_osm_village	nxo_prominent_value_options
 row	real_weights_dir	nxo_prominent_value_options
 row	real_weights_und	nxo_prominent_value_options
@@ -107,8 +111,6 @@ row	real_small_activsg200	cx_ecfb
 row	real_small_activsg200	cx_ecfb_raw
 row	real_small_activsg200	cx_ecfb_subset
 row	real_small_activsg200	cx_ecfb_subset_nx
-row	real_small_activsg200	cx_edge_load
-row	real_small_activsg200	cx_edge_load_cutoff
 row	real_small_activsg200	cx_effective_resistance
 row	real_small_activsg200	cx_effective_resistance_weighted
 row	real_small_activsg200	cx_kemeny
@@ -133,8 +135,6 @@ row	real_small_activsg200	degree_sna
 row	real_small_activsg200	density_loops
 row	real_small_activsg200	diameter_connected
 row	real_small_activsg200	diameter_weighted_strength
-row	real_small_activsg200	dichotomize_lt
-row	real_small_activsg200	dichotomize_ne
 row	real_small_activsg200	distances_weighted_strength
 row	real_small_activsg200	dm_barycenter
 row	real_small_activsg200	dm_center
@@ -165,10 +165,6 @@ row	real_small_activsg200	edge_lengths_lonlat
 row	real_small_activsg200	edge_lengths_planar
 row	real_small_activsg200	effective_size_weighted
 row	real_small_activsg200	ego_betweenness_order2
-row	real_small_activsg200	ei_index
-row	real_small_activsg200	ei_index_group
-row	real_small_activsg200	ei_index_group_homophily
-row	real_small_activsg200	ei_index_node
 row	real_small_activsg200	eigenvector
 row	real_small_activsg200	eigenvector_sna
 row	real_small_activsg200	eigenvector_ucinet
@@ -193,7 +189,6 @@ row	real_small_activsg200	girvan_newman_membership
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	group_geometry_lonlat
 row	real_small_activsg200	group_geometry_planar
-row	real_small_activsg200	group_shares
 row	real_small_activsg200	grpcl_greedy
 row	real_small_activsg200	gt_match_path_growing
 row	real_small_activsg200	gt_plfit_alpha_continuous
@@ -255,7 +250,6 @@ row	real_small_activsg200	max_weight_clique_nodes
 row	real_small_activsg200	maximal_extendability
 row	real_small_activsg200	mean_distance_connected
 row	real_small_activsg200	mean_distance_weighted_strength
-row	real_small_activsg200	mixing_matrix
 row	real_small_activsg200	network_autocorrelation_correlation
 row	real_small_activsg200	network_autocorrelation_covariance
 row	real_small_activsg200	network_autocorrelation_geary
@@ -444,19 +438,14 @@ row	real_small_bea_use71	compare_split_join
 row	real_small_bea_use71	concor
 row	real_small_bea_use71	concor_depth2
 row	real_small_bea_use71	constraint_weighted
-row	real_small_bea_use71	core_periphery_correlation
 row	real_small_bea_use71	coreness_in
 row	real_small_bea_use71	coreness_out
-row	real_small_bea_use71	cx_edge_load
-row	real_small_bea_use71	cx_edge_load_cutoff
 row	real_small_bea_use71	cx_voterank
 row	real_small_bea_use71	cyc_girth
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
 row	real_small_bea_use71	dichotomize_density
 row	real_small_bea_use71	dichotomize_ge
-row	real_small_bea_use71	dichotomize_lt
-row	real_small_bea_use71	dichotomize_ne
 row	real_small_bea_use71	dm_barycenter_weighted
 row	real_small_bea_use71	dm_center_weighted
 row	real_small_bea_use71	dm_global_efficiency_weighted
@@ -474,9 +463,7 @@ row	real_small_bea_use71	epi_sir_continuous
 row	real_small_bea_use71	epi_sis_continuous
 row	real_small_bea_use71	ergm_sim_dyadind_directed
 row	real_small_bea_use71	ergm_terms_change_sums_directed
-row	real_small_bea_use71	flow_betweenness_all_pairs
 row	real_small_bea_use71	flow_betweenness_capacity
-row	real_small_bea_use71	flow_betweenness_max
 row	real_small_bea_use71	gb_aperiodic
 row	real_small_bea_use71	group_shares
 row	real_small_bea_use71	grpcl_greedy
@@ -631,24 +618,17 @@ row	real_small_borders_africa	concor
 row	real_small_borders_africa	concor_depth2
 row	real_small_borders_africa	conn_edge_cut
 row	real_small_borders_africa	conn_node_cut
-row	real_small_borders_africa	core_periphery_correlation
 row	real_small_borders_africa	core_periphery_minres
 row	real_small_borders_africa	core_periphery_minres_coreness
 row	real_small_borders_africa	coreness_in
 row	real_small_borders_africa	coreness_out
-row	real_small_borders_africa	cx_edge_load
-row	real_small_borders_africa	cx_edge_load_cutoff
 row	real_small_borders_africa	cyc_girth
-row	real_small_borders_africa	dichotomize_lt
-row	real_small_borders_africa	dichotomize_ne
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	epi_seir_discrete
 row	real_small_borders_africa	epi_sir_continuous
 row	real_small_borders_africa	epi_sis_continuous
 row	real_small_borders_africa	ergm_sim_dyadind_directed
 row	real_small_borders_africa	ergm_terms_change_sums_directed
-row	real_small_borders_africa	flow_betweenness_all_pairs
-row	real_small_borders_africa	flow_betweenness_max
 row	real_small_borders_africa	gb_aperiodic
 row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
@@ -748,22 +728,15 @@ row	real_small_borders_europe	compare_ami
 row	real_small_borders_europe	compare_split_join
 row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
-row	real_small_borders_europe	core_periphery_correlation
 row	real_small_borders_europe	coreness_in
 row	real_small_borders_europe	coreness_out
-row	real_small_borders_europe	cx_edge_load
-row	real_small_borders_europe	cx_edge_load_cutoff
 row	real_small_borders_europe	cyc_girth
-row	real_small_borders_europe	dichotomize_lt
-row	real_small_borders_europe	dichotomize_ne
 row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	epi_seir_discrete
 row	real_small_borders_europe	epi_sir_continuous
 row	real_small_borders_europe	epi_sis_continuous
 row	real_small_borders_europe	ergm_sim_dyadind_directed
 row	real_small_borders_europe	ergm_terms_change_sums_directed
-row	real_small_borders_europe	flow_betweenness_all_pairs
-row	real_small_borders_europe	flow_betweenness_max
 row	real_small_borders_europe	gb_aperiodic
 row	real_small_borders_europe	grpcl_greedy
 row	real_small_borders_europe	gt_match_path_growing
@@ -860,15 +833,10 @@ row	real_small_glottolog_chibchan	compare_ami
 row	real_small_glottolog_chibchan	compare_split_join
 row	real_small_glottolog_chibchan	concor
 row	real_small_glottolog_chibchan	concor_depth2
-row	real_small_glottolog_chibchan	core_periphery_correlation
 row	real_small_glottolog_chibchan	coreness_in
 row	real_small_glottolog_chibchan	coreness_out
 row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
-row	real_small_glottolog_chibchan	cx_edge_load
-row	real_small_glottolog_chibchan	cx_edge_load_cutoff
 row	real_small_glottolog_chibchan	cyc_girth
-row	real_small_glottolog_chibchan	dichotomize_lt
-row	real_small_glottolog_chibchan	dichotomize_ne
 row	real_small_glottolog_chibchan	eigenvector_networkx
 row	real_small_glottolog_chibchan	eigenvector_sna
 row	real_small_glottolog_chibchan	epi_seir_discrete
@@ -876,8 +844,6 @@ row	real_small_glottolog_chibchan	epi_sir_continuous
 row	real_small_glottolog_chibchan	epi_sis_continuous
 row	real_small_glottolog_chibchan	ergm_sim_dyadind_directed
 row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
-row	real_small_glottolog_chibchan	flow_betweenness_all_pairs
-row	real_small_glottolog_chibchan	flow_betweenness_max
 row	real_small_glottolog_chibchan	gb_aperiodic
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
@@ -1042,8 +1008,6 @@ row	real_small_go_slim	cx_bc_subset_nx_normalized
 row	real_small_go_slim	cx_ebc_sampled
 row	real_small_go_slim	cx_ebc_subset_nx
 row	real_small_go_slim	cx_ebc_subset_proportional
-row	real_small_go_slim	cx_edge_load
-row	real_small_go_slim	cx_edge_load_cutoff
 row	real_small_go_slim	cx_load
 row	real_small_go_slim	cx_load_cutoff
 row	real_small_go_slim	cx_load_normalized
@@ -1058,8 +1022,6 @@ row	real_small_go_slim	density_loops
 row	real_small_go_slim	diameter_connected
 row	real_small_go_slim	diameter_in
 row	real_small_go_slim	dichotomize_ge
-row	real_small_go_slim	dichotomize_lt
-row	real_small_go_slim	dichotomize_ne
 row	real_small_go_slim	dm_barycenter
 row	real_small_go_slim	dm_center
 row	real_small_go_slim	dm_center_reachable
@@ -1075,10 +1037,6 @@ row	real_small_go_slim	edge_lengths_planar
 row	real_small_go_slim	effective_size
 row	real_small_go_slim	efficiency
 row	real_small_go_slim	ego_betweenness_order2
-row	real_small_go_slim	ei_index
-row	real_small_go_slim	ei_index_group
-row	real_small_go_slim	ei_index_group_homophily
-row	real_small_go_slim	ei_index_group_out
 row	real_small_go_slim	eigenvector
 row	real_small_go_slim	eigenvector_ucinet
 row	real_small_go_slim	eigenvector_undirected
@@ -1088,7 +1046,6 @@ row	real_small_go_slim	epi_sis_continuous
 row	real_small_go_slim	ergm_sim_dyadind_directed
 row	real_small_go_slim	ergm_terms_stats_directed
 row	real_small_go_slim	flow_betweenness_all_pairs
-row	real_small_go_slim	flow_betweenness_max
 row	real_small_go_slim	flow_betweenness_normalized
 row	real_small_go_slim	fragmentation
 row	real_small_go_slim	fragmentation_strong
@@ -1097,7 +1054,6 @@ row	real_small_go_slim	gm_modularity
 row	real_small_go_slim	gmx_modularity
 row	real_small_go_slim	group_geometry_lonlat
 row	real_small_go_slim	group_geometry_planar
-row	real_small_go_slim	group_shares
 row	real_small_go_slim	grpcl_greedy
 row	real_small_go_slim	gt_match_path_growing
 row	real_small_go_slim	gt_plfit_alpha_continuous
@@ -1139,10 +1095,6 @@ row	real_small_go_slim	max_cliques
 row	real_small_go_slim	max_cliques_min3
 row	real_small_go_slim	mean_distance_connected
 row	real_small_go_slim	mean_distance_in
-row	real_small_go_slim	mixing_matrix
-row	real_small_go_slim	mixing_matrix_in
-row	real_small_go_slim	mixing_matrix_nodes_in
-row	real_small_go_slim	mixing_matrix_nodes_out
 row	real_small_go_slim	network_autocorrelation_correlation
 row	real_small_go_slim	network_autocorrelation_covariance
 row	real_small_go_slim	network_autocorrelation_geary
@@ -1371,8 +1323,6 @@ row	real_small_osm_village	cx_ebc_sampled
 row	real_small_osm_village	cx_ebc_subset_nx
 row	real_small_osm_village	cx_ebc_subset_nx_weighted
 row	real_small_osm_village	cx_ebc_subset_proportional
-row	real_small_osm_village	cx_edge_load
-row	real_small_osm_village	cx_edge_load_cutoff
 row	real_small_osm_village	cx_load
 row	real_small_osm_village	cx_load_cutoff
 row	real_small_osm_village	cx_load_normalized
@@ -1395,8 +1345,6 @@ row	real_small_osm_village	diameter_connected
 row	real_small_osm_village	diameter_in
 row	real_small_osm_village	diameter_weighted_strength
 row	real_small_osm_village	dichotomize_ge
-row	real_small_osm_village	dichotomize_lt
-row	real_small_osm_village	dichotomize_ne
 row	real_small_osm_village	distances_weighted_strength
 row	real_small_osm_village	dm_barycenter
 row	real_small_osm_village	dm_barycenter_weighted
@@ -1426,10 +1374,6 @@ row	real_small_osm_village	effective_size
 row	real_small_osm_village	effective_size_weighted
 row	real_small_osm_village	efficiency
 row	real_small_osm_village	ego_betweenness_order2
-row	real_small_osm_village	ei_index
-row	real_small_osm_village	ei_index_group
-row	real_small_osm_village	ei_index_group_homophily
-row	real_small_osm_village	ei_index_group_out
 row	real_small_osm_village	eigenvector
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	eigenvector_ucinet
@@ -1450,7 +1394,6 @@ row	real_small_osm_village	fragmentation_strong
 row	real_small_osm_village	gb_aperiodic
 row	real_small_osm_village	group_geometry_lonlat
 row	real_small_osm_village	group_geometry_planar
-row	real_small_osm_village	group_shares
 row	real_small_osm_village	grpcl_greedy
 row	real_small_osm_village	gt_match_path_growing
 row	real_small_osm_village	gt_plfit_xmin
@@ -1501,10 +1444,6 @@ row	real_small_osm_village	map_equation_weighted
 row	real_small_osm_village	mean_distance_connected
 row	real_small_osm_village	mean_distance_in
 row	real_small_osm_village	mean_distance_weighted_strength
-row	real_small_osm_village	mixing_matrix
-row	real_small_osm_village	mixing_matrix_in
-row	real_small_osm_village	mixing_matrix_nodes_in
-row	real_small_osm_village	mixing_matrix_nodes_out
 row	real_small_osm_village	network_autocorrelation_correlation
 row	real_small_osm_village	network_autocorrelation_covariance
 row	real_small_osm_village	network_autocorrelation_geary
@@ -1726,7 +1665,6 @@ row	real_small_senate_month	compactness_weighted
 row	real_small_senate_month	compare_ami
 row	real_small_senate_month	compare_split_join
 row	real_small_senate_month	conn_k_components
-row	real_small_senate_month	core_periphery_correlation
 row	real_small_senate_month	css_accuracy_central
 row	real_small_senate_month	css_accuracy_las_intersection
 row	real_small_senate_month	css_consensus_central
@@ -1756,8 +1694,6 @@ row	real_small_senate_month	cx_ecfb
 row	real_small_senate_month	cx_ecfb_raw
 row	real_small_senate_month	cx_ecfb_subset
 row	real_small_senate_month	cx_ecfb_subset_nx
-row	real_small_senate_month	cx_edge_load
-row	real_small_senate_month	cx_edge_load_cutoff
 row	real_small_senate_month	cx_effective_resistance
 row	real_small_senate_month	cx_kemeny
 row	real_small_senate_month	cx_load
@@ -1773,8 +1709,6 @@ row	real_small_senate_month	degree_sna
 row	real_small_senate_month	density_loops
 row	real_small_senate_month	diameter_connected
 row	real_small_senate_month	dichotomize_density
-row	real_small_senate_month	dichotomize_lt
-row	real_small_senate_month	dichotomize_ne
 row	real_small_senate_month	dm_barycenter
 row	real_small_senate_month	dm_center
 row	real_small_senate_month	dm_center_reachable
@@ -1794,10 +1728,6 @@ row	real_small_senate_month	edge_lengths_lonlat
 row	real_small_senate_month	edge_lengths_planar
 row	real_small_senate_month	effective_size_weighted
 row	real_small_senate_month	ego_betweenness_order2
-row	real_small_senate_month	ei_index
-row	real_small_senate_month	ei_index_group
-row	real_small_senate_month	ei_index_group_homophily
-row	real_small_senate_month	ei_index_node
 row	real_small_senate_month	eigenvector_sna
 row	real_small_senate_month	eigenvector_ucinet
 row	real_small_senate_month	eigenvector_weighted
@@ -1817,7 +1747,6 @@ row	real_small_senate_month	fragmentation
 row	real_small_senate_month	gmx_normalized_laplacian_weighted
 row	real_small_senate_month	group_geometry_lonlat
 row	real_small_senate_month	group_geometry_planar
-row	real_small_senate_month	group_shares
 row	real_small_senate_month	grpcl_greedy
 row	real_small_senate_month	gt_diversity_weighted
 row	real_small_senate_month	gt_match_path_growing
@@ -1874,7 +1803,6 @@ row	real_small_senate_month	map_equation
 row	real_small_senate_month	max_weight_clique_nodes
 row	real_small_senate_month	maximal_extendability
 row	real_small_senate_month	mean_distance_connected
-row	real_small_senate_month	mixing_matrix
 row	real_small_senate_month	network_autocorrelation_correlation
 row	real_small_senate_month	network_autocorrelation_covariance
 row	real_small_senate_month	network_autocorrelation_geary
@@ -2074,17 +2002,12 @@ row	real_small_state_migration	compare_split_join
 row	real_small_state_migration	concor
 row	real_small_state_migration	concor_depth2
 row	real_small_state_migration	constraint_weighted
-row	real_small_state_migration	core_periphery_correlation
 row	real_small_state_migration	coreness_in
 row	real_small_state_migration	coreness_out
 row	real_small_state_migration	css_consensus_romney_batchelder
-row	real_small_state_migration	cx_edge_load
-row	real_small_state_migration	cx_edge_load_cutoff
 row	real_small_state_migration	cyc_girth
 row	real_small_state_migration	dichotomize_density
 row	real_small_state_migration	dichotomize_ge
-row	real_small_state_migration	dichotomize_lt
-row	real_small_state_migration	dichotomize_ne
 row	real_small_state_migration	dm_global_efficiency_weighted
 row	real_small_state_migration	dm_wiener_strength
 row	real_small_state_migration	effective_size_weighted
@@ -2095,8 +2018,6 @@ row	real_small_state_migration	epi_sir_continuous
 row	real_small_state_migration	epi_sis_continuous
 row	real_small_state_migration	ergm_sim_dyadind_directed
 row	real_small_state_migration	ergm_terms_change_sums_directed
-row	real_small_state_migration	flow_betweenness_all_pairs
-row	real_small_state_migration	flow_betweenness_max
 row	real_small_state_migration	gb_aperiodic
 row	real_small_state_migration	group_shares
 row	real_small_state_migration	grpcl_greedy
