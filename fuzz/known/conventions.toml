@@ -509,6 +509,13 @@ group = "C9"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
+entry = "grpcl_greedy"
+tool = "networkit"
+class = "convention"
+group = "C9"
+what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step)"
+
+[[key]]
 entry = "ord_bellman_ford"
 tool = "networkx"
 class = "convention"
