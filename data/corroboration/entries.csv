@@ -643,7 +643,7 @@ gmx_laplacian_weighted,spectral_matrices,N11d,corroborated,12,12,0,0,0,definitio
 gmx_modularity,spectral_matrices,N11d,partial,37,34,3,0,0,definition;networkx,definition;networkx,-,-
 gmx_modularity_weighted,spectral_matrices,N11d,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-
 gmx_non_backtracking,spectral_matrices,N11d,corroborated,34,34,0,0,0,definition;networkx,definition;networkx,-,-
-gmx_non_backtracking_ones,spectral_matrices,N11d,uncorroborated,37,0,37,0,0,definition,-,-,-
+gmx_non_backtracking_ones,spectral_matrices,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 gmx_normalized_laplacian,spectral_matrices,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 gmx_normalized_laplacian_weighted,spectral_matrices,N11d,partial,12,11,1,0,0,definition;networkx,definition;networkx,-,-
 gmx_signless,spectral_matrices,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

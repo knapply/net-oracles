@@ -7,24 +7,6 @@
 # Rows outside the scope at the raise: 3347 (main's pin before the raise: 3363); entries outside it 11 (11), unexplained entries outside it 4 (4).
 scope	fixture	real_small_
 scope	entry	gmx_non_backtracking_ones
-entry	-	gmx_non_backtracking_ones
-row	complete5_dir	gmx_non_backtracking_ones
-row	complete6	gmx_non_backtracking_ones
-row	cycle7_dir	gmx_non_backtracking_ones
-row	davis_twomode	gmx_non_backtracking_ones
-row	empty	gmx_non_backtracking_ones
-row	florentine	gmx_non_backtracking_ones
-row	gnp_dir_dense	gmx_non_backtracking_ones
-row	gnp_dir_sparse	gmx_non_backtracking_ones
-row	gnp_und_dense	gmx_non_backtracking_ones
-row	gnp_und_sparse	gmx_non_backtracking_ones
-row	karate	gmx_non_backtracking_ones
-row	kite	gmx_non_backtracking_ones
-row	les_miserables	gmx_non_backtracking_ones
-row	multi_loops_dir	gmx_non_backtracking_ones
-row	multi_loops_und	gmx_non_backtracking_ones
-row	pair	gmx_non_backtracking_ones
-row	path10	gmx_non_backtracking_ones
 row	real_small_activsg200	ap_densest
 row	real_small_activsg200	ap_dominating_set
 row	real_small_activsg200	ap_local_connectivity
@@ -196,7 +178,6 @@ row	real_small_activsg200	fluid_groups
 row	real_small_activsg200	fragmentation
 row	real_small_activsg200	gb_mcb_weight
 row	real_small_activsg200	girvan_newman_membership
-row	real_small_activsg200	gmx_non_backtracking_ones
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	group_geometry_lonlat
 row	real_small_activsg200	group_geometry_planar
@@ -485,7 +466,6 @@ row	real_small_bea_use71	flow_betweenness_all_pairs
 row	real_small_bea_use71	flow_betweenness_capacity
 row	real_small_bea_use71	flow_betweenness_max
 row	real_small_bea_use71	gb_aperiodic
-row	real_small_bea_use71	gmx_non_backtracking_ones
 row	real_small_bea_use71	group_shares
 row	real_small_bea_use71	grpcl_greedy
 row	real_small_bea_use71	gt_match_path_growing
@@ -659,7 +639,6 @@ row	real_small_borders_africa	ergm_terms_change_sums_directed
 row	real_small_borders_africa	flow_betweenness_all_pairs
 row	real_small_borders_africa	flow_betweenness_max
 row	real_small_borders_africa	gb_aperiodic
-row	real_small_borders_africa	gmx_non_backtracking_ones
 row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
 row	real_small_borders_africa	infomap_codelength
@@ -775,7 +754,6 @@ row	real_small_borders_europe	ergm_terms_change_sums_directed
 row	real_small_borders_europe	flow_betweenness_all_pairs
 row	real_small_borders_europe	flow_betweenness_max
 row	real_small_borders_europe	gb_aperiodic
-row	real_small_borders_europe	gmx_non_backtracking_ones
 row	real_small_borders_europe	grpcl_greedy
 row	real_small_borders_europe	gt_match_path_growing
 row	real_small_borders_europe	infomap_codelength
@@ -890,7 +868,6 @@ row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
 row	real_small_glottolog_chibchan	flow_betweenness_all_pairs
 row	real_small_glottolog_chibchan	flow_betweenness_max
 row	real_small_glottolog_chibchan	gb_aperiodic
-row	real_small_glottolog_chibchan	gmx_non_backtracking_ones
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
 row	real_small_glottolog_chibchan	gt_plfit_alpha_continuous
@@ -1107,7 +1084,6 @@ row	real_small_go_slim	fragmentation_strong
 row	real_small_go_slim	gb_aperiodic
 row	real_small_go_slim	gm_modularity
 row	real_small_go_slim	gmx_modularity
-row	real_small_go_slim	gmx_non_backtracking_ones
 row	real_small_go_slim	group_geometry_lonlat
 row	real_small_go_slim	group_geometry_planar
 row	real_small_go_slim	group_shares
@@ -1461,7 +1437,6 @@ row	real_small_osm_village	flow_betweenness_normalized
 row	real_small_osm_village	fragmentation
 row	real_small_osm_village	fragmentation_strong
 row	real_small_osm_village	gb_aperiodic
-row	real_small_osm_village	gmx_non_backtracking_ones
 row	real_small_osm_village	group_geometry_lonlat
 row	real_small_osm_village	group_geometry_planar
 row	real_small_osm_village	group_shares
@@ -1828,7 +1803,6 @@ row	real_small_senate_month	flow_betweenness_max
 row	real_small_senate_month	flow_betweenness_normalized
 row	real_small_senate_month	fluid_groups
 row	real_small_senate_month	fragmentation
-row	real_small_senate_month	gmx_non_backtracking_ones
 row	real_small_senate_month	gmx_normalized_laplacian_weighted
 row	real_small_senate_month	group_geometry_lonlat
 row	real_small_senate_month	group_geometry_planar
@@ -2113,7 +2087,6 @@ row	real_small_state_migration	ergm_terms_change_sums_directed
 row	real_small_state_migration	flow_betweenness_all_pairs
 row	real_small_state_migration	flow_betweenness_max
 row	real_small_state_migration	gb_aperiodic
-row	real_small_state_migration	gmx_non_backtracking_ones
 row	real_small_state_migration	group_shares
 row	real_small_state_migration	grpcl_greedy
 row	real_small_state_migration	gt_match_path_growing
@@ -2217,14 +2190,3 @@ row	real_small_state_migration	temporal_shortest_window
 row	real_small_state_migration	walks_ppr_exact
 row	real_small_state_migration	walks_ppr_push
 row	real_small_state_migration	walks_ppr_push_weighted
-row	real_weights_dir	gmx_non_backtracking_ones
-row	real_weights_und	gmx_non_backtracking_ones
-row	single_node	gmx_non_backtracking_ones
-row	southern_women	gmx_non_backtracking_ones
-row	star8	gmx_non_backtracking_ones
-row	two_triangles_isolate	gmx_non_backtracking_ones
-row	twomode_random	gmx_non_backtracking_ones
-row	twomode_weighted	gmx_non_backtracking_ones
-row	uniform_weights	gmx_non_backtracking_ones
-row	weighted_dir	gmx_non_backtracking_ones
-row	weighted_und	gmx_non_backtracking_ones

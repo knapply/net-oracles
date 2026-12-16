@@ -640,7 +640,6 @@ N11d,spectral,pagerank_undirected,pagerank,partial,16,14,definition;gephi;igraph
 N11d,spectral,pagerank_weighted_networkx_damping_060,pagerank,partial,10,8,definition;networkx,run: gephi graphblas igraph jgrapht networkit pyigraph rustworkx sknetwork (already an oracle of this measure on other entries); documented: boost graphtool ucinet
 N11d,spectral_matrices,gmx_ihara_bass,matrix_operators,partial,21,20,definition;networkx,documented: graphtool ucinet
 N11d,spectral_matrices,gmx_modularity,matrix_operators,partial,37,34,definition;networkx,documented: graphtool ucinet
-N11d,spectral_matrices,gmx_non_backtracking_ones,matrix_operators,uncorroborated,37,0,definition,documented: graphtool ucinet
 N11d,spectral_matrices,gmx_normalized_laplacian_weighted,matrix_operators,partial,12,11,definition;networkx,documented: graphtool ucinet
 N11d,spectral_matrices,gsp_modularity,graph_spectrum,partial,21,20,definition;networkx,documented: igraph pyigraph
 N11d,spectral_matrices,gsp_signless_laplacian,graph_spectrum,partial,21,20,definition;networkx,documented: igraph pyigraph

@@ -4,13 +4,15 @@
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
 # must be zero at the lock. constant_entries counts the entries whose every reference output is one
 # constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
-uncorroborated_entries = 12
+uncorroborated_entries = 11
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
 # cx_cfc_weighted (NetworkX) and distances_weighted (rustworkx) are now declared undefined
 # (negative weights; a negative cycle).
-uncorroborated_rows = 5568
-unexplained_entries = 5
+# 5568 to 5531 (corroborate-1): gmx_non_backtracking_ones's 37 rows, NetworkX's line graph agreeing
+# with the definition byte for byte (hosted update run 49744343934).
+uncorroborated_rows = 5531
+unexplained_entries = 4
 constant_entries = 52

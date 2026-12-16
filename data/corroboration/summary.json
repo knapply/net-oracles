@@ -2,22 +2,22 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 12,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5568,
-  "unexplained_entries": 5,
+  "uncorroborated_rows": 5531,
+  "unexplained_entries": 4,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 12,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5568,
-  "unexplained_entries": 5,
+  "uncorroborated_rows": 5531,
+  "unexplained_entries": 4,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2220,
-  "entries": 1,
+  "rows": 2183,
+  "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
    "real_small_"
@@ -25,23 +25,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 738,
+  "corroborated": 739,
   "no-reference": 37,
   "partial": 662,
-  "uncorroborated": 12
+  "uncorroborated": 11
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30942,
-  "single": 4981,
+  "corroborated": 30979,
+  "single": 4944,
   "split": 587,
   "unchecked": 6122
  },
  "vectors": {
-  "value": 79176,
-  "uncorroborated": 5692,
+  "value": 79213,
+  "uncorroborated": 5655,
   "uncorroborated_by_oracle": {
-   "definition": 2892,
+   "definition": 2855,
    "networkx": 1914,
    "pyigraph": 197,
    "igraph": 178,
@@ -319,9 +319,8 @@
    "partial": 42
   },
   "spectral_matrices": {
-   "corroborated": 16,
-   "partial": 5,
-   "uncorroborated": 1
+   "corroborated": 17,
+   "partial": 5
   },
   "steiner": {
    "no-reference": 4,
@@ -376,7 +375,7 @@
   "N11a": 41,
   "N11b": 93,
   "N11c": 117,
-  "N11d": 460
+  "N11d": 459
  },
  "no_second_source": {
   "kinds": {
@@ -570,7 +569,6 @@
    "ergm_fit_mcmle_gwesp",
    "ergm_fit_mcmle_gwesp_directed",
    "ergm_mcmle_gwesp",
-   "gmx_non_backtracking_ones",
    "nxo_prominent_group_options"
   ]
  },
@@ -17683,7 +17681,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "57bf6b7e99a71b7efd75267c7781274a27ad60d0393dee397ea56523e66085fc",
+   "sha256": "4db8201a7be930a61ec2732cc9a6889372255370b102d3017bb4b8bedd5d5344",
    "lines": 44060
   }
  }
