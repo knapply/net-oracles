@@ -1110,8 +1110,30 @@ cx_trophic_levels_weighted:
   oracles:
     definition:
       call: "as cx_trophic_levels with weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
+        its diet shares w_ji / k_i (k_i the in-strength), as NetworkX's documentation states
+        it. A negative weight makes a share negative, so the solution of the equations is no
+        such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
+        4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
+        an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
+        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        or flows, which are not negative: no value on negative weights (bea_use71 has one
+        arc of weight -156).
     networkx:
       call: "nx.trophic_levels(G, weight = 'weight')"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
+        its diet shares w_ji / k_i (k_i the in-strength), as NetworkX's documentation states
+        it. A negative weight makes a share negative, so the solution of the equations is no
+        such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
+        4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
+        an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
+        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        or flows, which are not negative: no value on negative weights (bea_use71 has one
+        arc of weight -156).
 
 cx_trophic_differences:
   non_numbers: [nan]

@@ -336,7 +336,7 @@ cx_trophic_differences,centrality_extra,N11d,partial,15,13,2,0,0,definition;netw
 cx_trophic_incoherence,centrality_extra,N11d,partial,15,13,2,0,0,definition;networkx,definition;networkx,-,-
 cx_trophic_incoherence_cannibalism,centrality_extra,N11d,partial,15,13,2,0,0,definition;networkx,definition;networkx,-,-
 cx_trophic_levels,centrality_extra,N11d,partial,16,14,2,0,0,definition;networkx,definition;networkx,-,-
-cx_trophic_levels_weighted,centrality_extra,N11d,partial,5,4,1,0,0,definition;networkx,definition;networkx,-,-
+cx_trophic_levels_weighted,centrality_extra,N11d,partial,4,3,1,0,0,definition;networkx,definition;networkx,-,-
 cx_voterank,centrality_extra,N11d,partial,37,31,4,2,0,definition;networkx,definition;networkx,-,-
 cyc_basis,cycles,N11c,corroborated,20,20,0,0,0,definition;networkx,definition;networkx,-,-
 cyc_basis_check,cycles,N11c,partial,21,20,0,1,0,definition;networkx,definition;networkx,-,-
@@ -704,8 +704,8 @@ gt_tsp_christofides_tour,graph_theory,N11c,partial,20,2,18,0,0,answers:tsp_heuri
 gt_tsp_exact_length,graph_theory,N11c,corroborated,8,8,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 gt_tsp_exact_valid,graph_theory,N11c,corroborated,8,8,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 gt_tsp_heuristics_bound,graph_theory,N11c,no-reference,0,0,0,0,0,-,-,-,bound
-gt_tsp_heuristics_valid,graph_theory,N11c,partial,21,2,19,0,0,answers:tsp_heuristic_tours;definition,answers:tsp_heuristic_tours;definition,tsp_heuristic_tours,-
-gt_tsp_nn_tour,graph_theory,N11c,partial,21,20,1,0,0,definition;networkx,definition;networkx,-,-
+gt_tsp_heuristics_valid,graph_theory,N11c,partial,20,2,18,0,0,answers:tsp_heuristic_tours;definition,answers:tsp_heuristic_tours;definition,tsp_heuristic_tours,-
+gt_tsp_nn_tour,graph_theory,N11c,corroborated,20,20,0,0,0,definition;networkx,definition;networkx,-,-
 gt_voronoi_cells,graph_theory,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 gt_voronoi_distance,graph_theory,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 harmonic,topography,N11d,corroborated,37,37,0,0,0,centiserve;definition;igraph;jgrapht;netrankr;networkit;networkx,centiserve;definition;igraph;jgrapht;netrankr;networkit;networkx,-,-

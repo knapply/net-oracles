@@ -17,6 +17,8 @@ no_reference_entries = 37
 # modularity: no significant mode), NetworkX's current-flow betweenness on senate_month (negative
 # weights), the definition's compactness on senate_month and stress sum on bea_use71 (a negative
 # cycle).
-uncorroborated_rows = 5560
+# 5560 to 5558 (negcycle-rest): the definition's nearest-neighbour tour and heuristic checks on
+# senate_month, read through a negative cycle (tour length -2.1e23), are now declared undefined.
+uncorroborated_rows = 5558
 unexplained_entries = 5
 constant_entries = 52

@@ -13,6 +13,11 @@ exact integers; eigenvectors come from a dense eigendecomposition with
 numpy (the candidate uses power iteration).
 
 Undefined values (NaN) are written as -1, as the candidate adapter does.
+With the weights as lengths, a cycle of negative length (a negative loop, or a node
+whose distance to itself comes out negative; an undirected edge of negative length is
+one, walked along and back) leaves no shortest distance between the nodes whose walks
+can pass it: closeness and harmonic centrality are nan at a node whose distances pass
+one, as in distance_measures and paths (values settled by reachability alone stand).
 
     python3 oracles/topography_definition_oracle.py
 """
@@ -100,40 +105,93 @@ def distances(n, arc_list, weighted, strength=False):
     return d
 
 
-def closeness(n, d, rule, normalized):
+def negative_loops(arc_list, weighted):
+    """Nodes with a loop of negative length (`distances` skips loops, which lie on no shortest
+    path unless negative; a negative one is a cycle of negative length by itself). A weight
+    read as a strength has length 1/w, negative exactly when w is."""
+    return {a for a, b, w in arc_list if a == b and w < 0} if weighted else set()
+
+
+def undefined_pairs(n, d, loops=frozenset()):
+    """und[i][j]: no shortest distance from i to j exists, because a walk from i to j can pass
+    a cycle of negative length and go round it without end (Floyd-Warshall's number there then
+    depends on its order of updates). Every node of such a cycle comes out at a negative
+    distance from itself, or carries a negative loop; reachability does not depend on the
+    lengths, so i reaches j through such a node c exactly when d[i][c] and d[c][j] are not
+    INF. None when every distance is defined."""
+    bad = [c for c in range(n) if d[c][c] < 0 or c in loops]
+    if not bad:
+        return None
+    return [[any(d[i][c] is not INF and d[c][j] is not INF for c in bad) for j in range(n)]
+            for i in range(n)]
+
+
+def closeness(n, d, rule, normalized, und=None):
+    """Closeness per node under the `rule` for unreachable nodes. A node whose distances pass a
+    negative cycle (`und`) has none to sum: nan, unless the rule settles its value from
+    reachability alone (0 for a node that reaches too few); max_plus_one reads the longest
+    distance of all, so every node is nan when any distance is undefined. A sum of 0 (zero
+    lengths, or negative ones that cancel) has no reciprocal: no value, as for a distance of 0
+    in compactness (groups_definition_oracle.py)."""
+    def row_undefined(i):
+        return und is not None and any(und[i][j] for j in range(n) if j != i)
+    any_undefined = und is not None and any(row_undefined(i) for i in range(n))
     longest = max((x for row in d for x in row if x is not INF), default=Fraction(0))
     out = []
     for i in range(n):
         reach = [d[i][j] for j in range(n) if j != i and d[i][j] is not INF]
         r, total = len(reach), sum(reach, Fraction(0))
         if rule == "ignore":
-            if r == 0:
+            if r == 0 or row_undefined(i):
                 out.append(UNDEFINED)
+            elif total == 0:
+                return None
             else:
                 out.append(float(Fraction(r) / total if normalized else 1 / total))
         elif rule == "wasserman_faust":
-            out.append(0.0 if r == 0 else float((Fraction(r) / total) * Fraction(r, n - 1)))
+            if r == 0:
+                out.append(0.0)
+            elif row_undefined(i):
+                out.append(UNDEFINED)
+            elif total == 0:
+                return None
+            else:
+                out.append(float((Fraction(r) / total) * Fraction(r, n - 1)))
         elif rule == "zero":
             if n < 2:
                 out.append(UNDEFINED)
             elif r < n - 1:
                 out.append(0.0)
+            elif row_undefined(i):
+                out.append(UNDEFINED)
+            elif total == 0:
+                return None
             else:
                 out.append(float(Fraction(n - 1) / total if normalized else 1 / total))
         elif rule == "max_plus_one":
-            if n < 2:
+            if n < 2 or any_undefined:
                 out.append(UNDEFINED)
                 continue
             total += (n - 1 - r) * (longest + 1)
+            if total == 0:
+                return None
             out.append(float(Fraction(n - 1) / total if normalized else 1 / total))
         else:
             raise ValueError(rule)
     return out
 
 
-def harmonic(n, d, normalized):
+def harmonic(n, d, normalized, und=None):
+    """Harmonic centrality per node: nan where a distance of the node passes a negative cycle
+    (`und`); no value when two distinct nodes are at distance 0 (no reciprocal, as in
+    compactness)."""
     out = []
     for i in range(n):
+        if und is not None and any(und[i][j] for j in range(n) if j != i):
+            out.append(UNDEFINED)
+            continue
+        if any(d[i][j] == 0 for j in range(n) if j != i and d[i][j] is not INF):
+            return None
         h = sum((1 / d[i][j] for j in range(n) if j != i and d[i][j] is not INF), Fraction(0))
         if normalized and n > 1:
             h /= n - 1
@@ -386,11 +444,13 @@ def compute(fx, e):
         return [fragmentation(fx, e["kind"])]
     if fn in ("closeness", "harmonic"):
         mode = e.get("mode", "out")
-        d = distances(fx.n, directed_arcs(fx, mode, e.get("simple", False)),
-                      e.get("weighted", False), e.get("weights_as") == "strength")
+        arc_list = directed_arcs(fx, mode, e.get("simple", False))
+        weighted = e.get("weighted", False)
+        d = distances(fx.n, arc_list, weighted, e.get("weights_as") == "strength")
+        und = undefined_pairs(fx.n, d, negative_loops(arc_list, weighted)) if weighted else None
         if fn == "harmonic":
-            return harmonic(fx.n, d, e.get("normalized", False))
-        return closeness(fx.n, d, e.get("unreachable", "ignore"), e.get("normalized", False))
+            return harmonic(fx.n, d, e.get("normalized", False), und)
+        return closeness(fx.n, d, e.get("unreachable", "ignore"), e.get("normalized", False), und)
     if fn == "centralization":
         return [centralization(fx, e)]
     if fn == "eigenvector":

@@ -1829,8 +1829,6 @@ row	real_small_senate_month	grpcl_greedy
 row	real_small_senate_month	gt_diversity_weighted
 row	real_small_senate_month	gt_match_path_growing
 row	real_small_senate_month	gt_plfit_xmin
-row	real_small_senate_month	gt_tsp_heuristics_valid
-row	real_small_senate_month	gt_tsp_nn_tour
 row	real_small_senate_month	harmonic_all_undirected
 row	real_small_senate_month	hierarchy
 row	real_small_senate_month	infomap_codelength
