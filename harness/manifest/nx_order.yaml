@@ -333,11 +333,12 @@ nxo_prominent_value_options:
         documented domain ("the edge weights must be greater than zero"): its value there,
         172729495264806.59, exceeds the 52 x 51 ordered pairs any group can lie between.
       undefined_when: [multi_edges, zero_weights]
-      differs_on: [real_weights_dir, real_weights_und]
+      differs_when: [fractional_weights]
       reason: >-
         NetworkX compares floating-point path lengths for equality (finding F001, shared by
-        prominent_group's preprocessing), so with fractional weights it adds or drops shortest
-        paths: 1178 and 532.5 on real_weights_dir and real_weights_und. With every weight
+        prominent_group's preprocessing), so with fractional weights it can add or drop shortest
+        paths: 1178 and 532.5 on real_weights_dir and real_weights_und (uniform_weights, every
+        weight 2.5, sums exactly and agrees; the fuzz lane found more fractional cases). With every weight
         scaled to an integer (times 10^6) NetworkX gives 1132.0 and 523.0, the definition's
         values; on real_weights_dir an enumeration of every shortest path
         (nx.all_shortest_paths on the integer lengths) gives 1132 for NetworkX's group too.
