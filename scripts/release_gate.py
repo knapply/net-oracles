@@ -37,7 +37,8 @@ AUDIT = "unwritten"
 
 
 def small_groups() -> list[str]:
-    return [g for g in oracle_jobs.groups() if not g.startswith("sized-")]
+    """The jobs of the small corpus (oracle_jobs.py matrix: the hosted jobs, without the sized ones)."""
+    return [g for g in oracle_jobs.jobs() if not g.startswith("sized-")]
 
 
 def on_main(api, commit: str) -> bool:

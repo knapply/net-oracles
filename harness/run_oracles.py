@@ -249,8 +249,13 @@ def up_to_date(script: Path, digest: str) -> bool:
             and all((GOLDEN / o / "VERSION").exists() for o in rec.get("oracles", [])))
 
 
-def run(script: Path, force: bool) -> tuple[str, str, str]:
-    """Runs one script; returns (name, status, output)."""
+def run(script: Path, force: bool, env: dict[str, str] | None = None,
+        record_oracles: list[str] | None = None) -> tuple[str, str, str]:
+    """Runs one script; returns (name, status, output). `env` adds to the script's environment (a
+    hosted job points NETORACLES_FIXTURES_DIR at its share of the fixtures,
+    scripts/oracle_jobs.py); `record_oracles`, when given, is the list of oracles its input record
+    names, in place of the VERSION files that moved while it ran (which counts a neighbour's too,
+    so the jobs that share a script would each write another record)."""
     cmd, why = interpreter(script)
     if cmd is None:
         return script.name, "skipped", why
@@ -264,7 +269,7 @@ def run(script: Path, force: bool) -> tuple[str, str, str]:
     limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
     try:
         p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True,
-                           env=dict(os.environ, **ONE_THREAD), timeout=limit)
+                           env=dict(os.environ, **ONE_THREAD, **(env or {})), timeout=limit)
     except subprocess.TimeoutExpired as exc:
         secs = time.monotonic() - t0
         got = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
@@ -283,6 +288,8 @@ def run(script: Path, force: bool) -> tuple[str, str, str]:
     # Oracles whose VERSION this script (or one running alongside it) wrote.
     # Counting a neighbour's oracle too only makes the check stricter.
     wrote = sorted(o for o, t in after.items() if before.get(o) != t)
+    if record_oracles is not None:
+        wrote = sorted(record_oracles)
     HASHES.mkdir(parents=True, exist_ok=True)
     record_path(script).write_text(
         json.dumps({"inputs": digest, "oracles": wrote}, indent=1) + "\n", newline="")

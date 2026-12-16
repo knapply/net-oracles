@@ -2,10 +2,14 @@ name: oracles
 
 # Rerun the oracle scripts of harness/ on GitHub-hosted runners and check the
 # reference outputs they write against the committed ones
-# (scripts/oracle_jobs.py). One job per group of scripts that share what they
-# need installed: the main Python interpreter (four shards), each isolated
-# Python environment (harness/oracles/envs/), the native tools, R, graph-tool,
-# and the sized tier (harness/sizes/, one job per oracle and tier). Every
+# (scripts/oracle_jobs.py). One job per hosted job of oracle_jobs.py `matrix`: the
+# main Python interpreter's scripts packed by measured time into base-KofN (a
+# slow script one process per fixture), every R script on a share of the
+# fixtures (r-KofN, each with the adapter protocol on that share), each isolated
+# Python environment (harness/oracles/envs/), the native tools, graph-tool,
+# and the sized tier (harness/sizes/, one job per oracle and tier). Together the
+# jobs run every script on every fixture once (oracle_jobs.py jobs --check, run
+# here before the matrix). Every
 # tool is installed from a lock in harness/tools/locks/: pinned Python
 # packages, an explicit conda lock for graph-tool, and R packages from one
 # dated CRAN snapshot (tools/r_install.R fails on a version the lock does not
@@ -132,6 +136,8 @@ jobs:
         run: python scripts/golden_audit.py nonnumbers
       - name: Every recorded tool version is the version its lock installs
         run: python scripts/version_lock.py check
+      - name: The hosted jobs run every script on every fixture once
+        run: python3 scripts/oracle_jobs.py jobs --check
       # verify only: an update run is how a new measure's reference outputs come to exist
       - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
         if: ${{ env.MODE == 'verify' }}
@@ -273,7 +279,7 @@ jobs:
           # thread_vars); the scripts it must match byte for byte run on one thread too. On the
           # real networks (activsg200, senate_month) threaded OpenBLAS changed the last digits of
           # netrankr's resistance, communicability and current-flow values (run 48831756557).
-          OPENBLAS_NUM_THREADS: ${{ matrix.group == 'r' && '1' || '' }}
+          OPENBLAS_NUM_THREADS: ${{ (matrix.group == 'r' || startsWith(matrix.group, 'r-')) && '1' || '' }}
         run: |
           all=--all
           if [ "$MODE" = update ] && [ "${{ github.event.inputs.all }}" != "true" ]; then all=; fi
@@ -292,11 +298,15 @@ jobs:
 
       # The R tools whose scripts register with the R adapter host (harness/unit.py list): the same
       # values written through the adapter protocol must be, byte for byte, what the scripts wrote
-      # just above. A fixture R reads differently from its file is listed in the report.
+      # just above. A fixture R reads differently from its file is listed in the report. An r-KofN
+      # job serves the fixtures its scripts ran on (oracle_jobs.py fixtures), so the r jobs together
+      # serve every fixture once.
       - name: R units through the adapter protocol
         id: protocol
-        if: ${{ matrix.group == 'r' }}
+        if: ${{ matrix.group == 'r' || startsWith(matrix.group, 'r-') }}
         continue-on-error: true
+        env:
+          GROUP: ${{ matrix.group }}
         run: |
           set -eo pipefail
           mkdir -p out
@@ -309,8 +319,10 @@ jobs:
           total=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
           limit=$(( total - 2048 ))
           echo "protocol memory limit: ${limit} MB of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          fx=$(python3 scripts/oracle_jobs.py fixtures "$GROUP")
+          echo "fixtures: ${fx:-every fixture}" | tee -a "$GITHUB_STEP_SUMMARY"
           for t in $(python3 harness/unit.py list | awk '$2 ~ /[.]R$/ {print $1}'); do
-            python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" \
+            python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} \
               --mem-mb "$limit" --print-peak-mb 1024 \
               2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
             # every file the protocol wrote is the file the scripts wrote; a tool that also has
