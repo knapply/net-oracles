@@ -3,45 +3,46 @@
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
   "uncorroborated_entries": 11,
-  "no_reference_entries": 38,
-  "uncorroborated_rows": 5531,
-  "unexplained_entries": 5,
+  "no_reference_entries": 37,
+  "uncorroborated_rows": 5535,
+  "unexplained_entries": 3,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5531,
-  "unexplained_entries": 4,
+  "uncorroborated_rows": 5535,
+  "unexplained_entries": 3,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2183,
+  "rows": 2187,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
+   "nxo_prominent_value_options",
    "real_small_"
   ]
  },
  "entries": {
   "constant": 52,
   "corroborated": 739,
-  "no-reference": 38,
-  "partial": 662,
+  "no-reference": 37,
+  "partial": 663,
   "uncorroborated": 11
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30979,
-  "single": 4944,
-  "split": 587,
-  "unchecked": 6134
+  "corroborated": 30984,
+  "single": 4946,
+  "split": 589,
+  "unchecked": 6125
  },
  "vectors": {
-  "value": 79213,
-  "uncorroborated": 5655,
+  "value": 79227,
+  "uncorroborated": 5659,
   "uncorroborated_by_oracle": {
-   "definition": 2855,
+   "definition": 2859,
    "networkx": 1914,
    "pyigraph": 197,
    "igraph": 178,
@@ -250,8 +251,7 @@
   },
   "nx_order": {
    "corroborated": 11,
-   "no-reference": 1,
-   "partial": 4,
+   "partial": 5,
    "uncorroborated": 1
   },
   "nx_power": {
@@ -538,6 +538,11 @@
     "kind": "heuristic",
     "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
    },
+   "nxo_prominent_group_options": {
+    "kind": "tool_order",
+    "reason": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it). No other tool has an exact group betweenness search (NetworKit's is approximate).",
+    "values_in": "nxo_prominent_value_options"
+   },
    "rst_chi_square": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -570,9 +575,7 @@
   "unexplained": [
    "ergm_fit_mcmle_gwesp",
    "ergm_fit_mcmle_gwesp_directed",
-   "ergm_mcmle_gwesp",
-   "nxo_prominent_group_options",
-   "nxo_prominent_value_options"
+   "ergm_mcmle_gwesp"
   ]
  },
  "families": [
@@ -17684,7 +17687,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4a4bab235c0d686b0ff076759046d15d22d4f1402538fde4b1c5c608dddd50b1",
+   "sha256": "d73bbf3b14a44895f65c81c6dc123db15a7c50080ef47b47523871d73f69fa3a",
    "lines": 44072
   }
  }

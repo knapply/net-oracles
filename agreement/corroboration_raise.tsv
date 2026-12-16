@@ -5,7 +5,19 @@
 # leaves this list and the pin falls with it; an uncorroborated row of the scope that is not
 # listed fails the check (a rise to explain).
 # Rows outside the scope at the raise: 3347 (main's pin before the raise: 3363); entries outside it 11 (11), unexplained entries outside it 4 (4).
+# A second scope (corroborate-1): the new entry nxo_prominent_value_options, which gave the value of
+# nxo_prominent_group_options its second source and corroborates 5 of its rows, holds 4 rows with one
+# agreeing source: on real_small_activsg200 and real_small_osm_village the exact definition is the
+# only reference (NetworkX did not finish within 90 s, so these rows had no reference at all), and on
+# real_weights_dir and real_weights_und NetworkX differs by its float comparison of path lengths
+# (finding F001; with integer lengths it gives the definition's values). The branch's pin still fell
+# (5568 to 5535 with these 4).
 scope	fixture	real_small_
+scope	entry	nxo_prominent_value_options
+row	real_small_activsg200	nxo_prominent_value_options
+row	real_small_osm_village	nxo_prominent_value_options
+row	real_weights_dir	nxo_prominent_value_options
+row	real_weights_und	nxo_prominent_value_options
 scope	entry	gmx_non_backtracking_ones
 row	real_small_activsg200	ap_densest
 row	real_small_activsg200	ap_dominating_set

@@ -965,9 +965,9 @@ nxo_local_global_weighted,nx_order,N11c,corroborated,6,6,0,0,0,definition;networ
 nxo_node_reciprocity,nx_order,N11c,corroborated,16,16,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 nxo_prominent_greedy,nx_order,N11c,partial,37,1,36,0,0,answers:prominent_group_undefined;networkx,answers:prominent_group_undefined;networkx,prominent_group_undefined,-
 nxo_prominent_group,nx_order,N11c,partial,30,1,29,0,0,answers:prominent_group_undefined;networkx,answers:prominent_group_undefined;networkx,prominent_group_undefined,-
-nxo_prominent_group_options,nx_order,N11c,uncorroborated,9,0,9,0,0,networkx,-,-,-
+nxo_prominent_group_options,nx_order,N11c,uncorroborated,9,0,9,0,0,networkx,-,-,tool_order
 nxo_prominent_value,nx_order,N11c,partial,37,35,2,0,0,definition;networkx,definition;networkx,-,-
-nxo_prominent_value_options,nx_order,N11c,no-reference,0,0,0,0,0,-,-,-,-
+nxo_prominent_value_options,nx_order,N11c,partial,9,5,2,2,0,definition;networkx,definition;networkx,-,-
 nxo_successor_transitivity,nx_order,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 nxo_triangles,nx_order,N11c,corroborated,21,21,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 nxo_triangles_sorted,nx_order,N11c,corroborated,21,21,0,0,0,definition;gephi;networkx,definition;gephi;networkx,-,-

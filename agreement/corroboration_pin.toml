@@ -13,6 +13,9 @@ no_reference_entries = 37
 # (negative weights; a negative cycle).
 # 5568 to 5531 (corroborate-1): gmx_non_backtracking_ones's 37 rows, NetworkX's line graph agreeing
 # with the definition byte for byte (hosted update run 49744343934).
-uncorroborated_rows = 5531
-unexplained_entries = 4
+# 5531 to 5535 (corroborate-1): nxo_prominent_value_options, new, holds 4 rows with one agreeing
+# source, audited in corroboration_raise.tsv (two where it is the only reference, two where NetworkX
+# is wrong by F001); it corroborates 5 rows and names the second source of nxo_prominent_group_options.
+uncorroborated_rows = 5535
+unexplained_entries = 3
 constant_entries = 52
