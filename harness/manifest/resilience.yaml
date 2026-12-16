@@ -548,12 +548,13 @@ flow_betweenness_all_pairs:
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
         tie of capacity 1; the candidate adds their capacities.
-      undefined_on: *flow_large
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_when: [one_node]
       undefined_reason: >-
-        Run where the definition oracle runs (networks of at most 25 nodes;
-        sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
-        routines need at least two nodes.
+        sna's flow routines need at least two nodes. activsg200 (200 nodes), osm_village
+        (106) and senate_month (130): as for flow_betweenness, sna's flowbet computes a
+        maximum flow for every pair and node and did not finish within 90 s in a measured
+        run on these networks, so it is not computed here.
     pyigraph:
       call: "as flow_betweenness, over the total maximum flow over all pairs (pyigraph_oracle.py)"
 
@@ -577,12 +578,13 @@ flow_betweenness_max:
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
         tie of capacity 1; the candidate adds their capacities.
-      undefined_on: *flow_large
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_when: [one_node]
       undefined_reason: >-
-        Run where the definition oracle runs (networks of at most 25 nodes;
-        sna's flow betweenness takes about 15 s on 80 nodes); sna's flow
-        routines need at least two nodes.
+        sna's flow routines need at least two nodes. activsg200 (200 nodes), osm_village
+        (106) and senate_month (130): as for flow_betweenness, sna's flowbet computes a
+        maximum flow for every pair and node and did not finish within 90 s in a measured
+        run on these networks, so it is not computed here.
     pyigraph:
       call: "as flow_betweenness, over the largest raw value (pyigraph_oracle.py)"
 
