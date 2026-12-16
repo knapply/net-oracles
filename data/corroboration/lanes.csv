@@ -113,9 +113,6 @@ N11b,models_fit,latent_posterior_d1,,uncorroborated,1,0,definition,"known-answer
 N11b,models_fit,latent_posterior_d2,,uncorroborated,1,0,definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,models_fit,sbm_fit_dc_vs_graphtool,sbm_fit,no-reference,0,0,-,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,models_fit,sbm_fit_vs_graphtool,sbm_fit,no-reference,0,0,-,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
-N11b,models_fit,sbm_posterior,,partial,6,1,answers:sbm_posterior_pair;definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
-N11b,models_fit,sbm_posterior_dc,,partial,6,1,answers:sbm_posterior_pair;definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
-N11b,models_fit,sbm_posterior_tempered,,partial,6,1,answers:sbm_posterior_pair;definition,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,random_walks,rw_end,random_walk,partial,37,23,definition;networkx,documented: igraph pyigraph rustworkx
 N11b,random_walks,rw_end_weighted,random_walk,partial,12,8,definition;networkx,documented: igraph pyigraph rustworkx
 N11b,random_walks,rws_nodes,random_walk_sampling,partial,37,23,definition;networkx,documented: boost jgrapht

@@ -23,6 +23,8 @@ no_reference_entries = 37
 # python-igraph corroborates bcapprox_all on the multigraphs; the blockmodel criteria are counted
 # by the definition on the real networks over 80 nodes; known answers on one, two and five nodes
 # (ergm_small_network_means, blockmodel_single_node, more group_closeness_greedy_traces cases).
-uncorroborated_rows = 5494
+# 5494 to 5479 (corroborate-2): graph-tool's description length of every partition corroborates
+# the exact SBM posteriors (plain, degree corrected, tempered) on five small fixtures.
+uncorroborated_rows = 5479
 unexplained_entries = 2
 constant_entries = 52

@@ -1260,9 +1260,9 @@ sbm_move_delta_b1,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;defi
 sbm_move_delta_b3,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
 sbm_move_delta_dc_b1,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
 sbm_move_delta_dc_b3,sbm,N11b,corroborated,37,37,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
-sbm_posterior,models_fit,N11b,partial,6,1,5,0,0,answers:sbm_posterior_pair;definition,answers:sbm_posterior_pair;definition,sbm_posterior_pair,-
-sbm_posterior_dc,models_fit,N11b,partial,6,1,5,0,0,answers:sbm_posterior_pair;definition,answers:sbm_posterior_pair;definition,sbm_posterior_pair,-
-sbm_posterior_tempered,models_fit,N11b,partial,6,1,5,0,0,answers:sbm_posterior_pair;definition,answers:sbm_posterior_pair;definition,sbm_posterior_pair,-
+sbm_posterior,models_fit,N11b,corroborated,6,6,0,0,0,answers:sbm_posterior_pair;definition;graphtool,answers:sbm_posterior_pair;definition;graphtool,sbm_posterior_pair,-
+sbm_posterior_dc,models_fit,N11b,corroborated,6,6,0,0,0,answers:sbm_posterior_pair;definition;graphtool,answers:sbm_posterior_pair;definition;graphtool,sbm_posterior_pair,-
+sbm_posterior_tempered,models_fit,N11b,corroborated,6,6,0,0,0,answers:sbm_posterior_pair;definition;graphtool,answers:sbm_posterior_pair;definition;graphtool,sbm_posterior_pair,-
 sbm_sample_check,models_fit,N11b,constant,0,0,0,0,37,-,-,-,-
 sbm_sample_dc_check,models_fit,N11b,constant,0,0,0,0,37,-,-,-,-
 simmelian_ties,descriptive_more,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

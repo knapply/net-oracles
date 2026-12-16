@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 9,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5494,
+  "uncorroborated_rows": 5479,
   "unexplained_entries": 2,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 9,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5494,
+  "uncorroborated_rows": 5479,
   "unexplained_entries": 2,
   "constant_entries": 52
  },
@@ -25,23 +25,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 748,
+  "corroborated": 751,
   "no-reference": 37,
-  "partial": 655,
+  "partial": 652,
   "uncorroborated": 9
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 31006,
-  "single": 4919,
+  "corroborated": 31021,
+  "single": 4904,
   "split": 575,
   "unchecked": 6132
  },
  "vectors": {
-  "value": 79254,
-  "uncorroborated": 5618,
+  "value": 79272,
+  "uncorroborated": 5603,
   "uncorroborated_by_oracle": {
-   "definition": 2847,
+   "definition": 2832,
    "networkx": 1913,
    "pyigraph": 195,
    "igraph": 178,
@@ -238,9 +238,8 @@
   },
   "models_fit": {
    "constant": 9,
-   "corroborated": 2,
+   "corroborated": 5,
    "no-reference": 2,
-   "partial": 3,
    "uncorroborated": 2
   },
   "motifs_directed4": {
@@ -372,7 +371,7 @@
  },
  "lanes": {
   "N11a": 41,
-  "N11b": 86,
+  "N11b": 83,
   "N11c": 117,
   "N11d": 457
  },
@@ -3872,6 +3871,15 @@
   {
    "family": "sbm_posterior_pair",
    "fixture": "pair",
+   "entry": "sbm_posterior",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
    "entry": "sbm_posterior_dc",
    "against": "definition",
    "outcome": "agree",
@@ -3881,8 +3889,26 @@
   {
    "family": "sbm_posterior_pair",
    "fixture": "pair",
+   "entry": "sbm_posterior_dc",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
    "entry": "sbm_posterior_tempered",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "sbm_posterior_pair",
+   "fixture": "pair",
+   "entry": "sbm_posterior_tempered",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 3,
    "of": 3
@@ -18262,7 +18288,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "060a273ecebff93d27f118707e070d67f94654d8f8710e472c6051558590d9a7",
+   "sha256": "25b86160006fa62e094d42191451286b374b06a5019920443d0ea15fbae1393d",
    "lines": 44060
   }
  }
