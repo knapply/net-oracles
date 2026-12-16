@@ -300,15 +300,6 @@ ergm_mcmle_gwesp:
     (mc_digits in r_ergm.R): with the seed fixed its chains repeat, but the
     last binary digits of its fit did not (karate, 12 December 2026).
   oracles:
-    definition:
-      call: >-
-        Monte Carlo MLE of its own (ergm_definition_oracle.py, mcmle): a Metropolis chain toggling
-        one uniformly drawn dyad at a time with incremental change statistics, Geyer-Thompson
-        importance-sampling Newton steps from the MPLE over rounds of 2000, 5000, 10000, 20000,
-        100000 and 100000 samples (one per D toggles, D dyads), numpy PCG64 with seed 1; Monte
-        Carlo error about 0.002 (batch means), written to 12 significant digits
-      only_on: [florentine, karate]
-      undefined_reason: The fixtures ergm fits, to keep the oracle run short.
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMC.samplesize = 4096)))
       only_on: [florentine, karate]
@@ -495,15 +486,6 @@ ergm_fit_mcmle_gwesp:
     Monte Carlo estimates on both sides; the tolerance allows several
     standard errors of their difference.
   oracles:
-    definition:
-      call: >-
-        Monte Carlo MLE of its own (ergm_definition_oracle.py, mcmle): a Metropolis chain toggling
-        one uniformly drawn dyad at a time with incremental change statistics, Geyer-Thompson
-        importance-sampling Newton steps from the MPLE over rounds of 2000, 5000, 10000, 20000,
-        100000 and 100000 samples (one per D toggles, D dyads), numpy PCG64 with seed 1; Monte
-        Carlo error about 0.002 (batch means), written to 12 significant digits
-      only_on: [florentine, karate]
-      undefined_reason: The fixtures ergm fits, to keep the oracle run short.
     ergm:
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [florentine, karate]
