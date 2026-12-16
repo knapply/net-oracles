@@ -170,7 +170,7 @@ color_saturation_largest_first,matching,N11c,corroborated,37,37,0,0,0,definition
 color_smallest_last,matching,N11c,partial,21,2,19,0,0,answers:greedy_colour_orders;definition,answers:greedy_colour_orders;definition,greedy_colour_orders,-
 color_smallest_last_valid,matching,N11c,constant,0,0,0,0,21,-,-,-,-
 compactness,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-compactness_weighted,groups,N11d,partial,10,9,1,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
+compactness_weighted,groups,N11d,corroborated,9,9,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 compare_adjusted_rand,communities,N11b,partial,37,36,0,1,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-
 compare_ami,communities,N11b,partial,37,28,9,0,0,cdlib;definition,cdlib;definition,-,-
 compare_nmi,communities,N11b,corroborated,37,37,0,0,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-
@@ -292,7 +292,7 @@ cx_cfb_approx,centrality_extra,N11d,uncorroborated,21,0,21,0,0,networkx,-,-,seed
 cx_cfb_raw,centrality_extra,N11d,partial,20,17,3,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
 cx_cfb_subset,centrality_extra,N11d,partial,19,3,16,0,0,answers:current_flow_subset_small_graphs;definition,answers:current_flow_subset_small_graphs;definition,current_flow_subset_small_graphs,-
 cx_cfb_subset_nx,centrality_extra,N11d,partial,17,15,2,0,0,definition;networkx,definition;networkx,-,-
-cx_cfb_weighted,centrality_extra,N11d,partial,7,5,2,0,0,definition;networkx,definition;networkx,-,-
+cx_cfb_weighted,centrality_extra,N11d,partial,6,5,1,0,0,definition;networkx,definition;networkx,-,-
 cx_cfc,centrality_extra,N11d,partial,21,17,4,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
 cx_cfc_weighted,centrality_extra,N11d,partial,6,5,1,0,0,definition;networkx,definition;networkx,-,-
 cx_communicability,centrality_extra,N11d,partial,21,20,0,1,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
@@ -533,7 +533,7 @@ ergm_terms_valued_only,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
 factions_correlation_k2,groups,N11d,corroborated,11,11,0,0,0,definition;r-stats,definition;r-stats,-,-
 factions_errors_k2,groups,N11d,corroborated,11,11,0,0,0,definition;r-stats,definition;r-stats,-,-
 factions_errors_k3,groups,N11d,corroborated,8,8,0,0,0,definition;r-stats,definition;r-stats,-,-
-fast_greedy,groups,N11d,partial,21,16,4,1,0,definition;igraph;networkx,definition;igraph;networkx,-,-
+fast_greedy,groups,N11d,partial,21,16,5,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 fast_greedy_membership,groups,N11d,partial,21,15,4,2,0,definition;networkx,definition;networkx,-,-
 fast_greedy_resolution,groups,N11d,partial,21,18,3,0,0,definition;networkx,definition;networkx,-,-
 fast_greedy_weighted,groups,N11d,corroborated,6,6,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
@@ -734,14 +734,14 @@ implicit_path,implicit,N11d,corroborated,1,1,0,0,0,definition;networkx,definitio
 implicit_path_dir,implicit,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 implicit_star,implicit,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 implicit_wheel,implicit,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
-infomap_codelength,communities,N11b,partial,37,22,9,6,0,definition;infomap,definition;infomap,-,-
+infomap_codelength,communities,N11b,partial,34,22,11,1,0,definition;infomap,definition;infomap,-,-
 infomap_native,communities,N11b,no-reference,0,0,0,0,0,-,-,-,bound
 infomap_native_weighted,communities,N11b,no-reference,0,0,0,0,0,-,-,-,bound
 infomap_partition,communities,N11b,no-reference,0,0,0,0,0,-,-,-,bound
 infomap_partition_weighted,communities,N11b,no-reference,0,0,0,0,0,-,-,-,bound
 infomap_quality,communities,N11b,no-reference,0,0,0,0,0,-,-,-,bound
 information_centrality,roles,N11d,partial,36,30,3,3,0,definition;netrankr;networkx;sna,definition;netrankr;networkx;sna,-,-
-information_centrality_weighted,roles,N11d,partial,12,11,0,1,0,definition;networkx;sna,definition;networkx;sna,-,-
+information_centrality_weighted,roles,N11d,partial,10,9,0,1,0,definition;networkx;sna,definition;networkx;sna,-,-
 io_adjacency,io_formats,N11d,corroborated,1,1,0,0,0,definition;igraph,definition;igraph,-,-
 io_csv,io_formats,N11d,corroborated,1,1,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 io_csv_adjlist,io_formats,N11d,corroborated,1,1,0,0,0,definition;jgrapht,definition;jgrapht,-,-
@@ -827,7 +827,7 @@ layout_random_properties,layout,N11d,constant,0,0,0,0,37,-,-,-,-
 layout_stress_properties,layout,N11d,constant,0,0,0,0,37,-,-,-,-
 layout_stress_properties_weighted,layout,N11d,constant,0,0,0,0,12,-,-,-,-
 layout_stress_value,layout,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-layout_stress_value_weighted,layout,N11d,partial,10,9,1,0,0,definition;networkx,definition;networkx,-,-
+layout_stress_value_weighted,layout,N11d,corroborated,9,9,0,0,0,definition;networkx,definition;networkx,-,-
 layout_stress_vs_kamada_kawai,layout,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 layout_stress_vs_kamada_kawai_weighted,layout,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 leading_eigen,groups,N11d,partial,19,17,2,0,0,definition;igraph,definition;igraph,-,-
@@ -835,10 +835,10 @@ leading_eigen_membership,groups,N11d,partial,19,16,2,1,0,definition;igraph,defin
 leading_eigen_weighted,groups,N11d,partial,7,4,1,2,0,definition;igraph,definition;igraph,-,-
 leiden_connected,communities,N11b,partial,19,3,16,0,0,answers:community_quality_forced;definition,answers:community_quality_forced;definition,community_quality_forced,-
 leiden_connected_cpm,communities,N11b,partial,19,3,16,0,0,answers:community_quality_forced;definition,answers:community_quality_forced;definition,community_quality_forced,-
-leiden_cpm,communities,N11b,partial,21,12,2,7,0,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced,-
+leiden_cpm,communities,N11b,partial,20,12,3,5,0,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced,-
 leiden_cpm_quality,communities,N11b,corroborated,21,21,0,0,0,igraph;networkx,igraph;networkx,-,-
-leiden_modularity,communities,N11b,partial,21,12,2,7,0,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced,-
-leiden_modularity_weighted,communities,N11b,partial,6,3,1,2,0,definition;igraph,definition;igraph,-,-
+leiden_modularity,communities,N11b,partial,20,12,5,3,0,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced,-
+leiden_modularity_weighted,communities,N11b,partial,6,3,2,1,0,definition;igraph,definition;igraph,-,-
 leiden_quality,communities,N11b,partial,20,3,17,0,0,answers:community_quality_forced;igraph,answers:community_quality_forced;igraph,community_quality_forced,-
 louvain_modularity,subgroups,N11d,partial,19,18,0,1,0,definition;networkx,definition;networkx,-,-
 louvain_modularity_resolution,subgroups,N11d,partial,19,18,0,1,0,definition;networkx,definition;networkx,-,-

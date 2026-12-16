@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 12,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5568,
+  "uncorroborated_rows": 5560,
   "unexplained_entries": 5,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 12,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5568,
+  "uncorroborated_rows": 5560,
   "unexplained_entries": 5,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2220,
+  "rows": 2212,
   "entries": 1,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -25,31 +25,31 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 738,
+  "corroborated": 740,
   "no-reference": 37,
-  "partial": 662,
+  "partial": 660,
   "uncorroborated": 12
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30942,
-  "single": 4981,
-  "split": 587,
-  "unchecked": 6122
+  "corroborated": 30940,
+  "single": 4986,
+  "split": 574,
+  "unchecked": 6132
  },
  "vectors": {
-  "value": 79176,
-  "uncorroborated": 5692,
+  "value": 79164,
+  "uncorroborated": 5684,
   "uncorroborated_by_oracle": {
-   "definition": 2892,
-   "networkx": 1914,
-   "pyigraph": 197,
+   "definition": 2890,
+   "networkx": 1913,
+   "pyigraph": 195,
    "igraph": 178,
    "scipy": 164,
    "sna": 154,
    "ergm": 45,
    "homophily": 28,
-   "infomap": 21,
+   "infomap": 18,
    "blockmodeling": 16,
    "s2": 16,
    "sf": 16,
@@ -200,9 +200,9 @@
    "partial": 11
   },
   "groups": {
-   "corroborated": 17,
+   "corroborated": 18,
    "no-reference": 5,
-   "partial": 14
+   "partial": 13
   },
   "implicit": {
    "corroborated": 12,
@@ -226,9 +226,8 @@
   },
   "layout": {
    "constant": 7,
-   "corroborated": 1,
-   "no-reference": 2,
-   "partial": 1
+   "corroborated": 2,
+   "no-reference": 2
   },
   "linkpred": {
    "partial": 22
@@ -376,7 +375,7 @@
   "N11a": 41,
   "N11b": 93,
   "N11c": 117,
-  "N11d": 460
+  "N11d": 458
  },
  "no_second_source": {
   "kinds": {
@@ -17683,7 +17682,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "57bf6b7e99a71b7efd75267c7781274a27ad60d0393dee397ea56523e66085fc",
+   "sha256": "cafcaaa54c98c5188f05829895b6923981ace90afc46765a206e0432531c8ba4",
    "lines": 44060
   }
  }

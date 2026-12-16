@@ -370,7 +370,7 @@ leading_eigen_membership:
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
         as for leading_eigen (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply)
+        graphs the tag declarations apply).
       differs_when: [disconnected, symmetric_nodes]
       reason: >-
         igraph puts each isolated node in a group of its own; the candidate
@@ -454,7 +454,14 @@ fast_greedy:
         every merger along the candidate's path raises modularity and the path
         ends in one group (modularity 0), while igraph reports a partition of
         negative modularity (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply)
+        graphs the tag declarations apply).
+        On real_small_activsg200 the value itself is not unique: replayed in
+        exact arithmetic, 135 of the 199 mergers on the greedy path have
+        several best mergers (up to 35), and breaking those ties at random
+        (200 draws) reaches 177 different best modularities, 0.77209 to
+        0.79062; igraph 2.3.4 compares the gains in floating point, so the
+        rounding of the build picks among them (0.78447 on Linux and Windows,
+        0.77968 on macOS arm64, platforms run 49483039874).
       differs_when: [directed, undirected]
       reason: >-
         Exactly tied mergers on the greedy path are common (modularity gains
@@ -464,7 +471,7 @@ fast_greedy:
         merger along the candidate's path raises modularity and the path ends in
         one group (modularity 0), while igraph reports a partition of negative
         modularity. The definition oracle checks the candidate.
-      undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und, complete6, star8, davis_twomode, southern_women, uniform_weights]
+      undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und, complete6, star8, davis_twomode, southern_women, uniform_weights, real_small_activsg200]
 
 fast_greedy_membership:
   params: {fn: fast_greedy, resolution: 1.0, weighted: false, output: membership}
@@ -484,7 +491,7 @@ fast_greedy_membership:
       undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und]
       undefined_reason: >-
         as for fast_greedy (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply)
+        graphs the tag declarations apply).
 
 fast_greedy_weighted:
   params: {fn: fast_greedy, resolution: 1.0, weighted: true}
@@ -842,13 +849,17 @@ compactness_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
   oracles:
     definition:
-      call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic"
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic; nan where a cycle of negative length exists or two distinct nodes are at distance 0"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, state_migration: zero weights taken as path lengths put two distinct
         nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
         every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
-        undefined.
+        undefined. senate_month: 836 of its 2,791 edges have negative weight, and a negative
+        edge of an undirected network is a negative cycle (walk along it and back), so no
+        shortest distance exists; Floyd-Warshall's numbers then follow its order of updates
+        (the committed value, -6.1e-22, is a mean of reciprocals that cannot be negative for
+        lengths that are distances), and the oracle now gives nan on such a network.
     networkx:
       call: "mean of 1/d from nx.shortest_path_length(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

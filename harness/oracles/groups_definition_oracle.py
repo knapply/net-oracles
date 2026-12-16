@@ -733,6 +733,16 @@ def compactness(fx, weighted):
                     alt = d[i][m] + d[m][j]
                     if d[i][j] is None or alt < d[i][j]:
                         d[i][j] = alt
+    # A cycle of negative length (a negative loop, or a node whose distance to itself comes
+    # out negative) leaves shortest distances undefined: Floyd-Warshall's numbers then depend
+    # on its order of updates, so the value is nan. Two distinct nodes at distance 0 (zero
+    # weights) have no 1 / d: the oracle gives no value there, as before (the manifest
+    # declares the real networks with zero weights).
+    negative_loop = weighted and any(s == t and w < 0 for s, t, w in zip(fx.src, fx.tgt, fx.weights))
+    if negative_loop or any(d[v][v] < 0 for v in range(n)):
+        return [math.nan]
+    if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
+        return None
     total = sum(1 / d[i][j] for i in range(n) for j in range(n)
                 if i != j and d[i][j] is not None)
     return [float(Fraction(total) / (n * (n - 1)))]

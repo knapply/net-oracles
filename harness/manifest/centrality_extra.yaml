@@ -502,15 +502,26 @@ cx_cfb_weighted:
       reason: >-
         Without edges no current flows: the candidate reports 0, the definition
         oracle undefined.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Current flow needs conductances that are not negative, as for cx_cfc_weighted: with a
+        negative weight the weighted Laplacian is indefinite, and the potentials of a unit
+        current (L v = e_s - e_t) need not exist or be unique. Exact example: the triangle 0-1 (1), 1-2 (1), 0-2 (-1/2) is connected, yet its Laplacian has rank 1 (eigenvalues 0, 0, 3), and for every pair s, t the system L v = e_s - e_t has no solution (rank 2 with the right-hand side, in exact arithmetic), so no unit current can be sent between any two of its nodes; NetworkX
+        3.7 and the definition both stop on a singular matrix there. Where the system happens
+        to be solvable the numbers are not a current-flow betweenness: on senate_month (836
+        negative ties, 36 negative Laplacian eigenvalues) NetworkX's normalized values reach
+        4.95, where a unit current through a node is at most 1 per pair, so the normalized
+        measure is at most 1.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G, weight = 'weight')"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        or forms a random walk without steps. Negative weights: no current-flow value is
+        defined (the definition's reason above).
 
 cx_ecfb:
   non_numbers: [nan]
@@ -653,7 +664,7 @@ cx_cfc_weighted:
       undefined_reason: >-
         Current flow needs conductances that are not negative: with a negative weight the
         weighted Laplacian is indefinite and its "effective resistances" can be negative or sum
-        to 0. On the 6-node fuzz case information_centrality_weighted--any--7b8c3f64 (edges
+        to 0. On the 6-node fuzz case flow_betweenness_capacity--any--7b8c3f64 (edges
         0-2 1, 0-4 1, 1-2 -1, 1-3 3, 2-3 1, 2-5 -2, 3-4 -1, 3-5 1; Laplacian eigenvalues -3.24,
         -0.82, 0, 0.62, 2.73, 6.71) the resistances from node 3 are 0, 3/5, 2/5, -8/5, 3/5 in
         exact arithmetic and sum to 0, so its closeness (n - 1) / 0 has no value; the definition
@@ -699,21 +710,24 @@ cx_second_order_weighted:
     definition:
       call: "as cx_second_order with weights"
       undefined_reason: >-
-        A single node has no random walk to take a step on.
-      undefined_when: [one_node]
+        A single node has no random walk to take a step on. Negative weights: the measure is
+        built on the random walk whose step from i to j has probability w_ij / s_i, which a
+        negative weight makes negative, and a node whose weights sum to 0 has no step at all
+        (senate_month: 37 nodes of strength 0 or less, 4 of them 0). On the path 0-1 (1), 1-2
+        (-1) node 1 has strength 0 and the definition gives NaN at nodes 1 and 2; on the
+        triangle 0-1 (1), 1-2 (1), 0-2 (-1/2) its first-passage system is singular. NetworkX
+        3.7 refuses both ('Graph has negative edge weights').
+      undefined_when: [one_node, negative_weights]
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
-      undefined_when: [disconnected, multi_edges]
-      undefined_on: [real_small_senate_month, single_node]
+      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (the candidate returns NaN on disconnected networks); on a single node
         NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.
-        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
-        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
-        paths found: negative weights?' or return values that are not shortest-path lengths
-        (senate_month has 836 negative edges (on an undirected network each is a negative
-        cycle)).
+        Negative weights: no random walk (the definition's reason); NetworkX raises 'Graph has
+        negative edge weights'.
 
 cx_cbc:
   non_numbers: [nan]
@@ -807,17 +821,21 @@ cx_resistance_weighted:
   oracles:
     definition:
       call: "as cx_resistance with resistances w"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative resistance is a negative conductance 1 / w: the Laplacian is indefinite and
+        resistance distances are not defined, as for cx_effective_resistance_weighted. Exact
+        example, resistances 0-1 (1), 1-2 (1), 0-2 (-2): the triangle 0-1 (1), 1-2 (1), 0-2 (-1/2) is connected, yet its Laplacian has rank 1 (eigenvalues 0, 0, 3), and for every pair s, t the system L v = e_s - e_t has no solution (rank 2 with the right-hand side, in exact arithmetic), so no unit current can be sent between any two of its nodes, so no resistance between them
+        exists; the definition stops on a singular matrix, and NetworkX 3.7 reports 0 between
+        nodes 0 and 2 and 0.5 between 0 and 1.
     networkx:
       call: "nx.resistance_distance(G, weight = 'weight', invert_weight = True)"
-      undefined_on: [real_small_senate_month]
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
         graphs; the candidate gives infinite resistance between components and NaN for
-        Kemeny's constant. senate_month: negative weights read as conductances. The
-        Laplacian is then not positive semi-definite, so resistance distances, the Kemeny
-        constant and second-order centrality are undefined (NetworkX raises or divides by
-        zero).
-      undefined_when: [disconnected]
+        Kemeny's constant. Negative weights: no resistance distance is defined (the
+        definition's reason above).
+      undefined_when: [disconnected, negative_weights]
 
 cx_effective_resistance:
   non_numbers: [inf]
@@ -878,17 +896,21 @@ cx_kemeny_weighted:
   oracles:
     definition:
       call: "as cx_kemeny with weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Kemeny's constant is that of the random walk with step probabilities w_ij / s_i, which a
+        negative weight makes negative, and a node whose weights sum to 0 has no step at all:
+        on the path 0-1 (1), 1-2 (-1) the definition gives NaN, on the triangle 0-1 (1), 1-2
+        (1), 0-2 (-1/2) its fundamental matrix is singular, and NetworkX 3.7 refuses both ('The
+        weights of graph G must be nonnegative').
     networkx:
       call: "nx.kemeny_constant(G, weight = 'weight')"
-      undefined_on: [real_small_senate_month]
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
         graphs; the candidate gives infinite resistance between components and NaN for
-        Kemeny's constant. senate_month: negative weights read as conductances. The
-        Laplacian is then not positive semi-definite, so resistance distances, the Kemeny
-        constant and second-order centrality are undefined (NetworkX raises or divides by
-        zero).
-      undefined_when: [disconnected]
+        Kemeny's constant. Negative weights: no random walk (the definition's reason);
+        NetworkX raises 'The weights of graph G must be nonnegative'.
+      undefined_when: [disconnected, negative_weights]
 
 cx_communicability:
   params: {fn: cx_communicability}

@@ -56,8 +56,8 @@ macos	graphblas	534	0	93	0	0	0	0	0	0	0	0
 macos	graphtool	307	0	179	24	0	177	0	0	0	0	0
 macos	graspologic	95	0	0	0	0	0	0	0	0	0	0
 macos	homophily	364	0	74	0	1	0	0	0	0	0	0
-macos	igraph	4404	0	767	11	18	13	0	0	0	0	0
-macos	infomap	101	0	19	31	0	7	0	0	0	0	0
+macos	igraph	4404	0	767	11	18	11	0	0	0	0	0
+macos	infomap	101	0	19	31	5	0	0	0	0	0	0
 macos	jgrapht	888	0	4	5	0	0	0	0	1	0	0
 macos	keyplayer	117	0	79	0	0	0	0	0	0	0	0
 macos	latentnet	0	0	142	0	0	0	0	0	0	0	0
@@ -68,7 +68,7 @@ macos	networkit	1298	0	108	0	0	0	0	0	0	0	0
 macos	networkx	21931	0	1191	31	1	0	0	0	0	0	0
 macos	powerlaw	182	0	1	0	0	0	0	0	0	0	0
 macos	published	21	0	0	0	0	0	0	0	0	0	0
-macos	pyigraph	4427	0	436	0	5	4	0	0	0	0	0
+macos	pyigraph	4427	0	436	0	6	2	0	0	0	0	0
 macos	remstats	927	0	592	0	4	0	0	0	0	0	0
 macos	rsiena	30	0	0	0	0	0	0	0	0	0	0
 macos	rustworkx	940	4	50	0	0	0	0	0	0	0	0

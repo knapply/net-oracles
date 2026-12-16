@@ -684,5 +684,114 @@ class DistancesOnANegativeCycle(unittest.TestCase):
         self.assertEqual([list(r) for r in got][0][:3], [0.0, 1.0, -1.0])
 
 
+class AllPairsOnANegativeCycle(unittest.TestCase):
+    """The other definition oracles that run Floyd-Warshall (centrality_extra, distance_measures,
+    groups, layout) asked no more than descriptive did whether a cycle of negative length exists,
+    and returned the numbers its order of updates left: on the path 0-1 (weight -1), 1-2 (weight 2)
+    a Wiener index of -14, a global efficiency of -0.233, a compactness of -0.233 (the committed
+    value on senate_month was -6.1e-22), a stress sum of 7.65, betweenness 0 everywhere. Each now
+    gives nan there (a node set no value), as descriptive does, and keeps its values where a
+    negative arc closes no negative cycle. Shortest-path counts on such an arc follow the
+    shortest-path arcs in topological order: by distance, a node was counted before its
+    predecessor across the negative arc, and betweenness divided by 0."""
+
+    PATH = (3, [(0, 1), (1, 2)], [-1, 2], False)          # an undirected negative edge
+    LOOP = (3, [(0, 1), (1, 2), (2, 0), (1, 1)], [1, 1, 1, -1], True)   # a negative loop
+    ARC = (3, [(0, 1), (1, 2), (0, 2)], [1, -2, 5], True)  # a negative arc, no negative cycle
+
+    def setUp(self):
+        import common
+        self.manifest = common.load_manifest()
+
+    def numbers(self, oracle, entry, case):
+        import importlib
+        mod = importlib.import_module(oracle)
+        if hasattr(mod, "_CACHE"):
+            mod._CACHE.clear()
+        g = weighted(*case)
+        g.name = repr(case)          # distance_measures caches its distances by network name
+        return mod.compute(self.manifest[entry], g)
+
+    ENTRIES = [("distance_measures_definition_oracle", k) for k in (
+        "dm_wiener_weighted", "dm_wiener_strength", "dm_schultz_weighted", "dm_gutman_weighted",
+        "dm_harmonic_diameter_weighted", "dm_global_efficiency_weighted",
+        "dm_closeness_vitality_weighted")] + [("centrality_extra_definition_oracle", k) for k in (
+        "cx_bc_all_distinct_weighted", "cx_bc_subset_nx_weighted", "cx_ebc_subset_nx_weighted",
+        "cx_bc_sampled_weighted", "cx_percolation_weighted", "cx_load_weighted_definition")]
+
+    def test_no_value_on_a_negative_cycle(self):
+        for case in (self.PATH, self.LOOP):
+            for oracle, entry in self.ENTRIES:
+                got = self.numbers(oracle, entry, case)
+                self.assertTrue(got and all(math.isnan(x) for x in got), (entry, case, got))
+            for entry in ("dm_center_weighted", "dm_periphery_weighted", "dm_barycenter_weighted"):
+                self.assertIsNone(self.numbers("distance_measures_definition_oracle", entry, case),
+                                  (entry, case))
+            import groups_definition_oracle as gd
+            import layout_definition_oracle as lo
+            self.assertTrue(math.isnan(gd.compactness(weighted(*case), True)[0]), case)
+            self.assertTrue(math.isnan(lo.stress_value(weighted(*case), True)), case)
+
+    def test_values_kept_without_a_negative_cycle(self):
+        import groups_definition_oracle as gd
+        self.assertEqual(self.numbers("distance_measures_definition_oracle",
+                                      "dm_global_efficiency_weighted", self.ARC), [-1 / 12])
+        self.assertEqual(gd.compactness(weighted(*self.ARC), True), [-1 / 12])
+        # the shortest path 0 -> 2 runs through 1 (1 - 2 = -1 < 5)
+        self.assertEqual(self.numbers("centrality_extra_definition_oracle",
+                                      "cx_bc_all_distinct_weighted", self.ARC), [0.0, 1.0, 0.0])
+        self.assertEqual(self.numbers("centrality_extra_definition_oracle",
+                                      "cx_load_weighted_definition", self.ARC), [0.0, 1.0, 0.0])
+
+    def test_distance_zero_has_no_reciprocal(self):
+        # Zero weights put two distinct nodes at distance 0: no value (as before this check; a
+        # nan there was new, and the fuzz of seed 20261215000 flagged it against igraph's inf
+        # and NetworkX's 12.77 on graphs tagged zero_weights).
+        import groups_definition_oracle as gd
+        import layout_definition_oracle as lo
+        case = (3, [(0, 1), (1, 2)], [0, 2], False)
+        self.assertIsNone(gd.compactness(weighted(*case), True))
+        self.assertIsNone(lo.stress_value(weighted(*case), True))
+        self.assertIsNone(lo.compute(weighted(*case), {"fn": "layout_stress_value", "weighted": True}))
+
+    def test_unreachable_pairs_settle_the_index_on_a_negative_cycle(self):
+        # A pair with no path has no distance whatever the lengths: on a disconnected network an
+        # index is inf and the node sets are empty, negative cycle or not, as NetworkX gives (the
+        # fuzz of seed 20261215000 flagged a nan there). Lengths are read only when all connect.
+        split = (4, [(0, 1), (2, 3)], [-1, 2], False)
+        for entry in ("dm_wiener_weighted", "dm_wiener_strength", "dm_schultz_weighted",
+                      "dm_gutman_weighted"):
+            self.assertEqual(self.numbers("distance_measures_definition_oracle", entry, split),
+                             [math.inf], entry)
+        for entry in ("dm_center_weighted", "dm_periphery_weighted", "dm_barycenter_weighted"):
+            self.assertEqual(self.numbers("distance_measures_definition_oracle", entry, split),
+                             [], entry)
+        got = self.numbers("distance_measures_definition_oracle", "dm_global_efficiency_weighted",
+                           split)
+        self.assertTrue(math.isnan(got[0]))
+
+
+class ArpackWithoutConvergence(unittest.TestCase):
+    """On a periodic digraph (O20, seed 20261215404's m002_cycle with its weights) ARPACK fails to
+    converge in some calls of nx.eigenvector_centrality_numpy and raises ArpackNoConvergence, which
+    the NetworkX oracle did not catch, so the exception ended the script's run. It now gives no
+    value for that cell."""
+
+    def test_no_value_when_arpack_does_not_converge(self):
+        from unittest import mock
+        import networkx as nx
+        from scipy.sparse.linalg import ArpackNoConvergence
+        import common
+        import topography_networkx_oracle as tn
+        spec = common.load_manifest()["eigenvector_weighted_networkx"]
+        g = weighted(3, [(0, 1), (1, 2), (2, 0)], [1, 2, 1], True)
+        g.tags = ["weighted"]
+
+        def fails(*args, **kwargs):
+            raise ArpackNoConvergence("ARPACK error -1: No convergence", [], [])
+        with mock.patch.object(nx, "eigenvector_centrality_numpy", fails):
+            self.assertIsNone(tn.compute("eigenvector_weighted_networkx", spec, g))
+
+
 if __name__ == "__main__":
     unittest.main()

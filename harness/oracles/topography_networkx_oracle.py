@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import networkx as nx
+from scipy.sparse.linalg import ArpackNoConvergence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import drop_zero_strength  # noqa: E402
@@ -126,6 +127,10 @@ def compute(variant: str, spec: dict, fx):
                 g, weight="weight" if e.get("weighted") else None, max_iter=100000, tol=0)
         except (nx.AmbiguousSolution, nx.NetworkXException, TypeError):
             # Not (strongly) connected, or too small for ARPACK.
+            return None
+        except ArpackNoConvergence:
+            # ARPACK found no eigenvector within max_iter: no value (on a periodic digraph,
+            # O20, it fails in some calls and returns a complex eigenvalue's vector in others).
             return None
         values = [x[v] for v in nodes]
         if e.get("scale", "max") == "max":

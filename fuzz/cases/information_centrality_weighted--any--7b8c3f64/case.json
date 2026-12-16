@@ -1,9 +1,0 @@
-{
- "also": [
-  "flow_betweenness_capacity"
- ],
- "class": "convention",
- "entry": "information_centrality_weighted",
- "group": "C21",
- "tool": "*"
-}

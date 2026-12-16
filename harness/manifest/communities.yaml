@@ -94,14 +94,20 @@ walktrap_merges:
         Walktrap entries), an igraph exception listed by name; the same on
         the mid-size random networks listed by name (finding F-SIZES-1)
       undefined_when: [loops, multi_edges, disconnected]
-      undefined_on: [les_miserables]
+      undefined_on: [les_miserables, real_small_activsg200]
       undefined_reason: >-
         loops and parallel edges as for walktrap; on disconnected networks igraph completes the
         dendrogram by joining components, which the candidate (like the
         paper) does not; on les_miserables the merge sequence is not unique: in exact arithmetic
         24 of its 76 merges have several pairs at the smallest delta sigma (twin vertices, delta
         sigma 0), so igraph's floating-point rounding picks the pair, and the rounding differs
-        between platforms (macOS merges another order than Linux with the same igraph)
+        between platforms (macOS merges another order than Linux with the same igraph). The same
+        on real_small_activsg200: 56 of its 200 nodes fall in 17 classes of twins (the same
+        neighbours: leaves 75 to 78 on node 74, 66 to 72 on node 65, ...), and exchanging two twins
+        is an automorphism, so a twin's merge with its neighbour ties exactly with its twin's; igraph
+        2.3.4 on macOS (arm64) forms 15 of the 199 groups with a leaf exchanged for its twin (75 for
+        77 on node 74, 67 for 69 on node 65, 166 for 164 on node 162), merge numbers up to 4 apart,
+        the same hierarchy up to an automorphism (platforms run 49483039874)
 
 walktrap_steps2:
   non_numbers: [nan]
@@ -400,18 +406,34 @@ infomap_codelength:
       call: "map equation of the candidate's Infomap partition (10 trials, seed 1); -1 for an undirected network without edges, which has no random walk"
     infomap:
       call: "Infomap's codelength for its own best two-level partition (10 trials, seed 1): undirected flow as infomap_native (no teleportation, self-links left out); directed with teleportation 0.15 to nodes, recorded, self-links kept; -1 for an undirected network without edges"
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, real_weights_und, uniform_weights, weighted_und, multi_loops_und]
+      differs_on: [multi_loops_und]
       reason: >-
-        The value is the codelength of the partition a heuristic search ends
-        at, so it is unique only where both searches reach the same partition
-        length: on the first five fixtures the candidate's partition is the
-        shorter (4.9379 against 4.9396 bits, 4.8792 against 4.8987, 5.1804
-        against 5.1862, 5.0640 against 5.0668, 5.4633 against 5.4758; the
-        definition scores the candidate's partition exactly, and
-        infomap_native and infomap_partition check that it is never longer).
         On multi_loops_und the flows differ: Infomap counts an undirected
         self-link once in its node's flow, the candidate's map equation counts
         a loop twice (its degree), as noted for map_equation.
+      undefined_on: [gnp_dir_sparse, gnp_und_sparse, real_small_activsg200, real_small_borders_africa,
+                     real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The value is the codelength of the partition where one heuristic
+        search stops, so Infomap has one answer only where its search is
+        settled. On these fixtures it is not: Infomap 2.16.0 with seeds 1 to
+        40 (10 trials each, the flow of this oracle) stops at several
+        codelengths, seed 1 being one draw among them: gnp_dir_sparse 7
+        (4.93521 to 4.94382 bits), gnp_und_sparse 8 (4.89396 to 4.91525),
+        real_small_activsg200 7 (4.42286 to 4.44684; seed 1 the longest),
+        real_small_borders_africa 3 (4.91302 to 4.93060), real_small_osm_village
+        10 (4.72639 to 4.74350), real_weights_und 5 (5.18313 to 5.20500),
+        uniform_weights 5 (5.06682 to 5.10055), weighted_und 7 (5.45145 to
+        5.50145); on every other fixture all 40 seeds give one codelength.
+        Which one a run reports follows the random stream and the
+        floating-point comparisons that steer it, and the macOS (arm64) build
+        stops elsewhere than Linux on all of these but borders_africa
+        (platforms run 49483039874). Earlier the candidate's partition was
+        the shorter on the five older fixtures (4.9379 against 4.9396 bits,
+        4.8792 against 4.8987, 5.1804 against 5.1862, 5.0640 against 5.0668,
+        5.4633 against 5.4758). The definition scores the candidate's
+        partition exactly, and infomap_native and infomap_partition check
+        that it is never longer than Infomap's.
 
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation) that the
@@ -527,7 +549,7 @@ leiden_modularity:
       call: "exact modularity of the candidate's Leiden partition (seed 1)"
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach; -1 without edges"
-      differs_on: [davis_twomode, southern_women, gnp_und_dense, gnp_und_sparse, uniform_weights, weighted_und, multi_loops_und]
+      differs_on: [davis_twomode, southern_women, multi_loops_und]
       reason: >-
         Not unique: Leiden's result depends on the random order in which
         nodes are visited, and the value is that of one seed's run (the
@@ -536,13 +558,27 @@ leiden_modularity:
         seed-1 value is not the most frequent one (igraph's most frequent
         outcome, reached in N of 200 seeds, against the candidate's value,
         reached in M: davis_twomode and southern_women 0.33601 in 74
-        against 0.33184 in 10; gnp_und_dense 0.08641 in 10 against 0.08459
-        in 7; gnp_und_sparse 0.57365 in 13 against 0.55592 in 0;
-        uniform_weights 0.37055 in 17 against 0.37139 in 0; weighted_und
-        0.35313 in 19 against 0.33950 in 0; multi_loops_und 0.35735 in 185
+        against 0.33184 in 10; multi_loops_und 0.35735 in 185
         against 0.35330 in 0, the same with the self-loops left out or the
         parallel edges merged, so the difference lies in the search, not in
         how modularity counts them).
+      undefined_on: [gnp_und_dense, gnp_und_sparse, real_small_activsg200, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The value is that of the outcome most of the 200 seeded runs reach,
+        which is igraph's answer only where that outcome is settled: here it
+        is not. Settled means that the most frequent outcome's lead over the
+        next is not chance: if the two were equally likely, a lead at least
+        as large has a one-sided binomial probability below 0.05 (the larger
+        count among the two, given their sum). python-igraph 1.0.0 on Linux
+        (the committed values reproduced), most frequent against next, of 200
+        seeds: gnp_und_dense 10 against 9 (p 0.50), gnp_und_sparse 13 against
+        10 (0.34), real_small_activsg200 49 against 40 (0.20), uniform_weights
+        17 against 17 (an exact tie, broken to the larger value), weighted_und
+        19 against 15 (0.30). A seed or two ending elsewhere makes another
+        outcome the most frequent, as the macOS (arm64) build does on
+        uniform_weights (platforms run 49483039874). Settled where the
+        manifest still compares: davis_twomode and southern_women 74 against
+        43 (p 0.003), multi_loops_und 185 of 200.
 
 leiden_modularity_weighted:
   params: {fn: leiden, objective: modularity, weighted: true, seed: 1}
@@ -555,15 +591,19 @@ leiden_modularity_weighted:
     pyigraph:
       call: "as for leiden_modularity, with weights = the edge weights"
       undefined_when: [negative_weights]
+      undefined_on: [uniform_weights]
       undefined_reason: >-
         igraph's modularity takes no negative weight ("Negative weight in weight vector", measured
         on senate_month, whose votes against are -1): the null model's expected weights are not
-        defined
-      differs_on: [uniform_weights, weighted_und]
+        defined. On uniform_weights, as for leiden_modularity (the outcome most seeds reach is not
+        settled): uniform_weights 18 against 14 of 200 seeds (p 0.30). Settled
+        on the others: weighted_und 80 against 48 (p 0.003),
+        real_small_activsg200 79 against 49 (0.005), real_weights_und 42
+        against 26 (0.034), les_miserables 189 against 11.
+      differs_on: [weighted_und]
       reason: >-
-        As for leiden_modularity: uniform_weights
-        0.37073 in 18 of 200 seeds against the candidate's 0.37139 in 0;
-        weighted_und 0.42504 in 80 against 0.42562 in 15.
+        As for leiden_modularity: weighted_und 0.42504 in 80 of 200 seeds
+        against the candidate's 0.42562 in 15.
 
 leiden_cpm:
   params: {fn: leiden, objective: cpm, resolution: 0.1, seed: 1}
@@ -574,16 +614,25 @@ leiden_cpm:
       call: "exact CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of the candidate's partition (seed 1)"
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach; -1 without edges"
-      differs_on: [davis_twomode, southern_women, florentine, gnp_und_sparse, path10, real_weights_und, weighted_und]
+      differs_on: [davis_twomode, southern_women, florentine, path10, real_weights_und]
       reason: >-
         Not unique, as for leiden_modularity: the candidate's seed-1 value is
         one of the outcomes igraph's runs reach, but not the most frequent
         (igraph's most frequent in N of 200 seeds against the candidate's in
         M: davis_twomode and southern_women 0.54719 in 130 against 0.53371 in
-        62; florentine 0.5475 in 140 against 0.5675 in 45; gnp_und_sparse
-        0.42435 in 18 against 0.42870 in 7; path10 0.61111 in 168 against
-        0.58889 in 32; real_weights_und 0.40721 in 57 against 0.37452 in 2;
-        weighted_und 0.39699 in 25 against 0.38346 in 6).
+        62; florentine 0.5475 in 140 against 0.5675 in 45; path10 0.61111 in
+        168 against 0.58889 in 32; real_weights_und 0.40721 in 57 against
+        0.37452 in 2).
+      undefined_on: [gnp_und_sparse, real_small_activsg200, weighted_und]
+      undefined_reason: >-
+        As for leiden_modularity (the outcome most seeds reach is not
+        settled, by the same test), most frequent against next of 200 seeds:
+        gnp_und_sparse 18 against 17 (p 0.50), real_small_activsg200 15
+        against 14 (0.50; five outcomes reached by 13 to 15 seeds, and the
+        macOS build's most frequent is another of them, 0.48735, platforms run
+        49483039874), weighted_und 25 against 15 (0.077). Settled where the
+        manifest still compares: real_weights_und 57 against 39 (p 0.041);
+        the others by wider leads.
 
 leiden_connected:
   params: {fn: leiden, objective: modularity, output: groups, seed: 1}
