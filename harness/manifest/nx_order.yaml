@@ -294,7 +294,10 @@ nxo_prominent_group_options:
         245 edges), osm_village (106 nodes, 220 edges): the measure is an exhaustive search
         (its cost grows exponentially or with a high power of the size), and it did not
         finish within 90 s in a measured run on these networks, so it is not computed here.
-      undefined_when: [multi_edges]
+        Weights of 0 (state_migration, bea_use71) are outside NetworkX's documented domain ("the edge
+        weights must be greater than zero"): its value there, 172729495264806.59, exceeds the
+        52 x 51 ordered pairs any group can lie between.
+      undefined_when: [multi_edges, zero_weights]
 
 # The value of nxo_prominent_group_options alone, where a second source can reach it: the group
 # that entry lists is in the order NetworkX's branch-and-bound search took its members, which no

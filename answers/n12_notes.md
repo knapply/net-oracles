@@ -189,9 +189,10 @@ here; the most promising come first.
      MLE. ergm 4.12.0 needs a newer R than 4.3.3 here, so write it as an `r_ergm.R` addition and
      let CI produce the goldens.
    - `latent_posterior_d1`, `latent_posterior_d2`: latentnet (needs ergm), with the priors matched.
-   - `ergm_fit_mcmle_gwesp`, `ergm_fit_mcmle_gwesp_directed`, `ergm_mcmle_gwesp`,
-     `ergm_terms_change_sums_undirected`, `ergm_terms_stats_undirected`: ergm is the only source.
-     A second needs another ERGM implementation; the undirected term rows are under F098/F099.
+   - `ergm_terms_change_sums_undirected`, `ergm_terms_stats_undirected`: ergm is the only source;
+     the undirected term rows are under F098/F099. (Later: `ergm_fit_mcmle_gwesp`,
+     `ergm_mcmle_gwesp` and, on multi_loops_dir, `ergm_fit_mcmle_gwesp_directed` gained a second
+     source, the definition oracle's own Monte Carlo MLE, branch corroborate-1.)
    - `saom_sim_reciprocity`: RSiena is the only SAOM implementation.
    - `css_consensus_romney_batchelder`: sna is the only implementation found.
 2. `nx_edge_current_flow_partition`: `current_flow_partition_forced` gives hand answers on three
@@ -200,7 +201,9 @@ here; the most promising come first.
    agreement tables of the refpack) would corroborate them.
 3. Weighted rows only on the mid-size weighted fixtures, with no second tool and no hand
    derivation (5):
-   - `cx_load_weighted`, `steiner_kou_weighted`, `nxo_prominent_group_options` (NetworkX only);
+   - `cx_load_weighted`, `steiner_kou_weighted`, `nxo_prominent_group_options` (NetworkX only;
+     later the value of the last is corroborated in `nxo_prominent_value_options` and its group
+     order named `tool_order`, branch corroborate-1);
    - `core_periphery_weighted` (one 15-node fixture, exhaustive);
    - `voronoi_weighted` (python-igraph differs on all seven: its radius search, random ties,
      directed lengths).
