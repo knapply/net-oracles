@@ -744,11 +744,31 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
                                       "cx_load_weighted_definition", self.ARC), [0.0, 1.0, 0.0])
 
     def test_distance_zero_has_no_reciprocal(self):
+        # Zero weights put two distinct nodes at distance 0: no value (as before this check; a
+        # nan there was new, and the fuzz of seed 20261215000 flagged it against igraph's inf
+        # and NetworkX's 12.77 on graphs tagged zero_weights).
         import groups_definition_oracle as gd
         import layout_definition_oracle as lo
         case = (3, [(0, 1), (1, 2)], [0, 2], False)
-        self.assertTrue(math.isnan(gd.compactness(weighted(*case), True)[0]))
-        self.assertTrue(math.isnan(lo.stress_value(weighted(*case), True)))
+        self.assertIsNone(gd.compactness(weighted(*case), True))
+        self.assertIsNone(lo.stress_value(weighted(*case), True))
+        self.assertIsNone(lo.compute(weighted(*case), {"fn": "layout_stress_value", "weighted": True}))
+
+    def test_unreachable_pairs_settle_the_index_on_a_negative_cycle(self):
+        # A pair with no path has no distance whatever the lengths: on a disconnected network an
+        # index is inf and the node sets are empty, negative cycle or not, as NetworkX gives (the
+        # fuzz of seed 20261215000 flagged a nan there). Lengths are read only when all connect.
+        split = (4, [(0, 1), (2, 3)], [-1, 2], False)
+        for entry in ("dm_wiener_weighted", "dm_wiener_strength", "dm_schultz_weighted",
+                      "dm_gutman_weighted"):
+            self.assertEqual(self.numbers("distance_measures_definition_oracle", entry, split),
+                             [math.inf], entry)
+        for entry in ("dm_center_weighted", "dm_periphery_weighted", "dm_barycenter_weighted"):
+            self.assertEqual(self.numbers("distance_measures_definition_oracle", entry, split),
+                             [], entry)
+        got = self.numbers("distance_measures_definition_oracle", "dm_global_efficiency_weighted",
+                           split)
+        self.assertTrue(math.isnan(got[0]))
 
 
 class ArpackWithoutConvergence(unittest.TestCase):

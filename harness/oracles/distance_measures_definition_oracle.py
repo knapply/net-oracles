@@ -110,24 +110,30 @@ def compute(spec, fx):
     if key not in _CACHE:
         _CACHE[key] = distances(n, arcs)
     d = _CACHE[key]
-    if any(a == b and L < 0 for a, b, L in arcs) or any(d[v][v] < 0 for v in range(n)):
-        if fn in ("dm_center", "dm_periphery", "dm_barycenter"):
-            return None
-        return [UNDEFINED] * (n if fn == "dm_closeness_vitality" else 1)
+    negative_cycle = any(a == b and L < 0 for a, b, L in arcs) or any(d[v][v] < 0 for v in range(n))
     connected = all(d[i][j] is not None for i in range(n) for j in range(n))
     undirected_reading = not fx.directed or e.get("mode", "out") == "all"
+    # Whether a pair is reachable does not depend on the lengths, so the answers that follow
+    # from unreachability alone (an index of inf, an empty node set) stand on a negative
+    # cycle too; every answer that reads a length is nan there (no value for node sets).
     if fn in ("dm_center", "dm_periphery"):
         if e.get("reachable", "require") == "require":
             if not connected:
                 return []
+            if negative_cycle:
+                return None
             ecc = [max(d[i]) for i in range(n)]
         else:
+            if negative_cycle:
+                return None
             ecc = [max(x for x in d[i] if x is not None) for i in range(n)]
         best = min(ecc) if fn == "dm_center" else max(ecc)
         return [float(v) for v in range(n) if ecc[v] == best]
     if fn == "dm_barycenter":
         if not connected:
             return []
+        if negative_cycle:
+            return None
         tot = [sum(d[i]) for i in range(n)]
         return [float(v) for v in range(n) if tot[v] == min(tot)]
     if fn == "dm_index":
@@ -136,6 +142,8 @@ def compute(spec, fx):
         for a, b in zip(fx.src, fx.tgt):
             deg[a] += 1
             deg[b] += 1
+        if negative_cycle and index in ("harmonic_diameter", "global_efficiency"):
+            return [UNDEFINED]
         if index == "harmonic_diameter":
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
                        if i != j and d[i][j] is not None and d[i][j] != 0), Fraction(0))
@@ -152,6 +160,8 @@ def compute(spec, fx):
             return [UNDEFINED]
         if not connected:
             return [INFINITE]
+        if negative_cycle:
+            return [UNDEFINED]
         pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
         if index == "wiener":
             return [float(wiener(n, d, range(n), undirected_reading))]
@@ -188,7 +198,7 @@ def compute(spec, fx):
             total += inv / (k * (k - 1))
         return [float(total / n)]
     if fn == "dm_closeness_vitality":
-        if n <= 1:
+        if n <= 1 or negative_cycle:
             return [UNDEFINED] * n
         whole = wiener(n, d, range(n), undirected_reading)
         out = []
