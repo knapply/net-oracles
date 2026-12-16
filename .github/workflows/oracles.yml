@@ -316,22 +316,37 @@ jobs:
           # protocol keeps [limits] mem_mb of runner/config.toml. Each cell's peak resident memory
           # is in out/emit-<tool>.json; the cells at or over 1 GB are printed here.
           free -m | tee -a "$GITHUB_STEP_SUMMARY"
+          # Two tools at a time (the longest first), each child under half of that memory: the
+          # largest peak measured is 6,132 MB (remstats on real_small_senate_month, run
+          # 49706576435), under the half of a hosted runner's 16 GB; a cell over its limit fails
+          # the step, never passes.
+          P=2
           total=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
-          limit=$(( total - 2048 ))
-          echo "protocol memory limit: ${limit} MB of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          limit=$(( (total - 2048) / P ))
+          echo "protocol memory limit: ${limit} MB per child, ${P} tools at a time, of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
           fx=$(python3 scripts/oracle_jobs.py fixtures "$GROUP")
           echo "fixtures: ${fx:-every fixture}" | tee -a "$GITHUB_STEP_SUMMARY"
-          for t in $(python3 harness/unit.py list | awk '$2 ~ /[.]R$/ {print $1}'); do
+          one() {
+            set -eo pipefail
+            t=$1
             python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} \
-              --mem-mb "$limit" --print-peak-mb 1024 \
-              2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+              --mem-mb "$limit" --print-peak-mb 1024 2>&1
             # every file the protocol wrote is the file the scripts wrote; a tool that also has
             # scripts with their own loop (not units yet) has more files than the protocol serves
             (cd "emit-r/$t" && find . -type f | sort) > "out/emit-$t.files"
             while read -r f; do cmp "emit-r/$t/$f" "harness/golden/$t/$f"; done < "out/emit-$t.files"
             echo "$t: the protocol wrote $(wc -l < "out/emit-$t.files") files, the same bytes as the scripts" \
-              "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)" | tee -a "$GITHUB_STEP_SUMMARY"
-          done
+              "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)"
+          }
+          export -f one
+          export fx limit
+          tools=$(python3 scripts/oracle_jobs.py protocol-tools)
+          : > out/emit-status.txt
+          printf '%s\n' $tools | xargs -P "$P" -I{} bash -c 'one "$1" > "out/emit-$1.log" 2>&1; echo "$1 $?" >> out/emit-status.txt' _ {}
+          for t in $tools; do tee -a "$GITHUB_STEP_SUMMARY" < "out/emit-$t.log"; done
+          bad=$(awk '$2 != 0 {print $1}' out/emit-status.txt | tr '\n' ' ')
+          [ "$(wc -l < out/emit-status.txt)" -eq "$(echo $tools | wc -w)" ] || { echo "::error::a tool of the protocol left no status"; exit 1; }
+          [ -z "$bad" ] || { echo "::error::protocol: $bad"; exit 1; }
 
       # update: a file within the rerun tolerance (or a bound of the same shape) gets its committed
       # bytes back, so an update commits fresh input records and real changes, never rerun noise

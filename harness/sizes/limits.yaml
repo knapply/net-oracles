@@ -80,13 +80,12 @@ hosted_shards:
   # tier (7 GB each), so the whole tier in one job would need several times its 300 min budget,
   # and a job cut by its deadline leaves the pairs of its running chunk unrecorded.
   r-large: 10
-  # Wall time of the whole verify run (run 49706576435, 16 December 2026): sized-networkit-mid
-  # took 144 min, nearly all of it real_mid_house_session and real_mid_copenhagen running into
-  # the tier's limits and being split down level by level; in name order they are fixtures 20
-  # and 24 of 29, so 3 shares (not 2 or 4) put them in different jobs. sized-networkx-mid took
-  # 91 min, sized-r-mid 66 min and sized-rustworkx-large 59 min on one job each.
-  networkit-mid: 3
-  networkx-mid: 2
+  # Wall time of the whole verify run 49706576435 (16 December 2026): sized-r-mid took 66 min
+  # and sized-rustworkx-large 59 min on one job each; in two they took 38 and 39 min (run
+  # 49809352457). networkit-mid (144 min) and networkx-mid (91 min) are not split: their time is
+  # one fixture's pairs running into the tier's limits and being split level by level
+  # (real_mid_house_session, real_mid_copenhagen), which a share of the fixtures does not shorten
+  # (run 49809352457: networkx-mid in two took 95 and 39 min).
   r-mid: 2
   rustworkx-large: 2
 

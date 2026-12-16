@@ -37,36 +37,62 @@ class Partition(unittest.TestCase):
     def test_a_script_left_out_is_found(self):
         jobs = {k: list(v) for k, v in self.jobs.items()}
         name = next(j for j in jobs if j.startswith("base-"))
-        script, _fx = jobs[name].pop(0)
+        script, _fx, _e = jobs[name].pop(0)
         bad = oj.check_jobs(jobs, self.groups)
         self.assertTrue(any(b.startswith(f"{script.name}: on no job") for b in bad), bad)
 
     def test_a_fixture_run_twice_is_found(self):
         jobs = {k: list(v) for k, v in self.jobs.items()}
         a, b = [j for j in jobs if j.startswith("r-")][:2]
-        script, fx = jobs[a][0]
-        jobs[b].append((script, fx[:1]))
+        script, fx, _e = jobs[a][0]
+        jobs[b].append((script, fx[:1], None))
         bad = oj.check_jobs(jobs, self.groups)
         self.assertTrue(any(x.startswith(f"{script.name}: twice on {fx[0]}") for x in bad), bad)
 
     def test_a_one_fixture_piece_left_out_is_found(self):
         jobs = {k: list(v) for k, v in self.jobs.items()}
         for name, items in jobs.items():
-            pieces = [i for i, (_s, fx) in enumerate(items) if fx is not None and len(fx) == 1]
+            pieces = [i for i, (_s, fx, e) in enumerate(items) if fx is not None and len(fx) == 1 and e is None]
             if name.startswith("base-") and pieces:
-                script, fx = items.pop(pieces[0])
+                script, fx, _e = items.pop(pieces[0])
                 break
         else:
             self.skipTest("no script runs one process per fixture")
         bad = oj.check_jobs(jobs, self.groups)
         self.assertTrue(any(x.startswith(f"{script.name}: on no job for 1 fixture(s): {fx[0]}") for x in bad), bad)
 
+    def test_one_entry_pieces_cover_every_entry_once(self):
+        jobs = {k: list(v) for k, v in self.jobs.items()}
+        where = [(name, i) for name, items in jobs.items() for i, it in enumerate(items) if it[2] is not None]
+        if not where:
+            self.skipTest("no script runs one process per entry")
+        name, i = where[0]
+        script, fx, keys = jobs[name][i]
+        self.assertEqual(oj.check_jobs(jobs, self.groups), [])
+        left = {k: list(v) for k, v in jobs.items()}
+        del left[name][i]
+        bad = oj.check_jobs(left, self.groups)
+        self.assertTrue(any(x.startswith(f"{script.name}: on {fx[0]}, 1 entry on no job: {keys[0]}") for x in bad), bad)
+        twice = {k: list(v) for k, v in jobs.items()}
+        twice[next(j for j in jobs if j != name and j.startswith("base-"))].append((script, fx, keys))
+        bad = oj.check_jobs(twice, self.groups)
+        self.assertTrue(any(x == f"{script.name}: entry {keys[0]} twice on {fx[0]}" for x in bad), bad)
+        whole = {k: list(v) for k, v in jobs.items()}
+        whole[name].append((script, fx, None))
+        bad = oj.check_jobs(whole, self.groups)
+        self.assertTrue(any(x.startswith(f"{script.name}: twice on {fx[0]}") for x in bad), bad)
+
+    def test_unit_entries(self):
+        keys = oj.unit_entries(ROOT / "harness" / "oracles" / "rem_definition_oracle.py")
+        self.assertTrue(keys and all(k.startswith("rem_") for k in keys), keys)
+        self.assertIsNone(oj.unit_entries(ROOT / "harness" / "oracles" / "r_rem.R"))
+
     def test_a_script_in_no_group_and_a_job_of_two_installs_are_found(self):
         jobs = {k: list(v) for k, v in self.jobs.items()}
         r = next(j for j in jobs if j.startswith("r-"))
         base = next(j for j in jobs if j.startswith("base-"))
         jobs[r].append(jobs[base][0])
-        jobs[base].append((ROOT / "harness" / "oracles" / "nothing_oracle.py", None))
+        jobs[base].append((ROOT / "harness" / "oracles" / "nothing_oracle.py", None, None))
         bad = oj.check_jobs(jobs, self.groups)
         self.assertTrue(any(x.startswith(f"{r}: scripts of different installs") for x in bad), bad)
         self.assertTrue(any("nothing_oracle.py is in no group" in x for x in bad), bad)
@@ -84,10 +110,20 @@ class Partition(unittest.TestCase):
         for name in (j for j in self.jobs if j.startswith("r-")):
             fx = oj.job_fixtures(name)
             self.assertTrue(fx, name)
-            self.assertEqual({f for _s, f in self.jobs[name]}, {fx})
+            self.assertEqual({f for _s, f, _e in self.jobs[name]}, {fx})
         self.assertIsNone(oj.job_fixtures("system"))
         self.assertEqual(oj.needs("r-1of8"), "r")
         self.assertEqual(oj.needs("base-1of6"), "main")
+
+    def test_the_protocol_serves_every_r_tool_the_units_list(self):
+        import subprocess
+        listed = subprocess.run([sys.executable, str(ROOT / "harness" / "unit.py"), "list"], capture_output=True,
+                                text=True, check=True).stdout
+        want = sorted({ln.split()[0] for ln in listed.splitlines() if any(w.endswith(".R") for w in ln.split()[1:2])})
+        got = subprocess.run([sys.executable, str(ROOT / "scripts" / "oracle_jobs.py"), "protocol-tools"],
+                             capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(sorted(got), want)
+        self.assertEqual(len(got), len(set(got)))
 
     def test_declared_oracles(self):
         self.assertEqual(oj.declared_oracles(ROOT / "harness" / "oracles" / "r_roles.R"),
@@ -135,13 +171,17 @@ class Pieces(unittest.TestCase):
                 {"script": "a_oracle.py", "fixtures": None, "status": "ran (12s)", "output": ""},
                 {"script": "b_oracle.py", "fixtures": ["karate"], "status": "ran (5s)", "output": ""},
                 {"script": "b_oracle.py", "fixtures": ["kite"], "status": "FAILED (7s)", "output": ""},
+                {"script": "d_oracle.py", "fixtures": ["kite"], "entries": ["e1"], "status": "ran (9s)", "output": ""},
+                {"script": "d_oracle.py", "fixtures": ["kite"], "entries": ["e2"], "status": "ran (4s)", "output": ""},
                 {"script": "c_oracle.py", "fixtures": None, "status": "unchanged", "output": ""},
                 {"script": "r_x.R", "fixtures": ["karate", "kite"], "status": "ran (40s)",
                  "output": "timing sna betweenness on karate: 2.5 s (done)\ntiming sna x on kite: 1.0 s (done)\n"
                            "timing sna y on karate: 3.0 s (done)"}]}))
             t = oj.times_from_reports([rep])
-        self.assertEqual(t["scripts"], {"a_oracle.py": 12, "b_oracle.py": 12, "r_x.R": 40})
-        self.assertEqual(t["fixtures"], {"b_oracle.py": {"karate": 5, "kite": 7}, "r": {"karate": 6, "kite": 1}})
+        self.assertEqual(t["scripts"], {"a_oracle.py": 12, "b_oracle.py": 12, "d_oracle.py": 13, "r_x.R": 40})
+        self.assertEqual(t["fixtures"], {"b_oracle.py": {"karate": 5, "kite": 7}, "d_oracle.py": {"kite": 13},
+                                         "r": {"karate": 6, "kite": 1}})
+        self.assertEqual(t["entries"], {"d_oracle.py": {"kite": {"e1": 9, "e2": 4}}})
 
     def test_packing_is_deterministic_and_longest_first(self):
         bins = oj._pack([("a",), ("b",), ("c",), ("d",)], [5, 4, 3, 3], 2)
