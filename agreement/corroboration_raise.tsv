@@ -1444,7 +1444,6 @@ row	real_small_osm_village	gmx_non_backtracking_ones
 row	real_small_osm_village	group_geometry_lonlat
 row	real_small_osm_village	group_geometry_planar
 row	real_small_osm_village	group_shares
-row	real_small_osm_village	grpcl_greedy
 row	real_small_osm_village	gt_match_path_growing
 row	real_small_osm_village	gt_plfit_xmin
 row	real_small_osm_village	harmonic_weighted_strength

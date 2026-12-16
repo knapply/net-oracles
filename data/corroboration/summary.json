@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 9,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5479,
+  "uncorroborated_rows": 5471,
   "unexplained_entries": 2,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 9,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5479,
+  "uncorroborated_rows": 5471,
   "unexplained_entries": 2,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2194,
+  "rows": 2193,
   "entries": 1,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -32,16 +32,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 31021,
-  "single": 4904,
-  "split": 575,
+  "corroborated": 31029,
+  "single": 4880,
+  "split": 591,
   "unchecked": 6132
  },
  "vectors": {
-  "value": 79272,
-  "uncorroborated": 5603,
+  "value": 79281,
+  "uncorroborated": 5595,
   "uncorroborated_by_oracle": {
-   "definition": 2832,
+   "definition": 2824,
    "networkx": 1913,
    "pyigraph": 195,
    "igraph": 178,
@@ -3369,6 +3369,15 @@
    "fixture": "pair",
    "entry": "grpcl_greedy",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "pair",
+   "entry": "grpcl_greedy",
+   "against": "networkit",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -18288,7 +18297,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "25b86160006fa62e094d42191451286b374b06a5019920443d0ea15fbae1393d",
+   "sha256": "b1af09f6122a45ea798ea51fe73038aed2e14b35a10026170a29dfadc3b3e256",
    "lines": 44060
   }
  }

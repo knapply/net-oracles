@@ -25,6 +25,8 @@ no_reference_entries = 37
 # (ergm_small_network_means, blockmodel_single_node, more group_closeness_greedy_traces cases).
 # 5494 to 5479 (corroborate-2): graph-tool's description length of every partition corroborates
 # the exact SBM posteriors (plain, degree corrected, tempered) on five small fixtures.
-uncorroborated_rows = 5479
+# 5479 to 5471 (corroborate-2): NetworKit's GroupCloseness greedy corroborates grpcl_greedy on the
+# connected fixtures where the greedy pick has no tie.
+uncorroborated_rows = 5471
 unexplained_entries = 2
 constant_entries = 52

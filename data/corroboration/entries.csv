@@ -661,7 +661,7 @@ group_degree_in,resilience,N11d,corroborated,16,16,0,0,0,definition;networkit;ne
 group_geometry_lonlat,roles,N11d,partial,37,33,4,0,0,definition;s2,definition;s2,-,-
 group_geometry_planar,roles,N11d,partial,37,33,4,0,0,definition;sf,definition;sf,-,-
 group_shares,spectral,N11d,partial,37,27,6,4,0,definition;homophily,definition;homophily,-,-
-grpcl_greedy,approx_centrality,N11d,partial,37,9,28,0,0,answers:group_closeness_greedy_traces;definition,answers:group_closeness_greedy_traces;definition,group_closeness_greedy_traces,-
+grpcl_greedy,approx_centrality,N11d,partial,37,17,4,16,0,answers:group_closeness_greedy_traces;definition;networkit,answers:group_closeness_greedy_traces;definition;networkit,group_closeness_greedy_traces,-
 grpcl_value,approx_centrality,N11d,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 gsp_adjacency,spectral_matrices,N11d,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 gsp_laplacian,spectral_matrices,N11d,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
