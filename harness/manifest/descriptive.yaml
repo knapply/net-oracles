@@ -469,6 +469,18 @@ clustering_onnela:
     networkx:
       call: "nx.clustering(G, weight = 'weight')"
       undefined_when: [multi_edges]
+      differs_when: [loops]
+      reason: >-
+        NetworkX divides every weight by the largest edge weight of the network, a self-loop's
+        included (its documentation: "normalized by the maximum weight in the network"); the
+        definition, after Onnela et al. (2005), reads clustering over ties between distinct
+        nodes and takes the largest of those, as bctpy does on the matrix without its diagonal.
+        On s032_messy of fuzz seed 20261216202 (edges 3-1 2.001446, 4-1 2.669365, 1-0 2.974064,
+        4-4 3.778844, 0-4 0.118693, 2-3 3.21633) node 0 has one triangle, 0-1-4, and
+        cbrt(2.974064 x 2.669365 x 0.118693) = 0.980380; over the loop's 3.778844 that is
+        0.259439 (NetworkX), over 3.21633 it is 0.304813 (the definition). NetworkX leaves the
+        loop out of the degree, so the scale is the only difference; no fixture is weighted,
+        undirected and has loops.
       undefined_reason: >-
         NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
         tool would use whichever weight came last; the oracle script refuses such input
@@ -489,6 +501,18 @@ average_clustering_onnela:
     networkx:
       call: "nx.average_clustering(G, weight = 'weight')"
       undefined_when: [multi_edges]
+      differs_when: [loops]
+      reason: >-
+        NetworkX divides every weight by the largest edge weight of the network, a self-loop's
+        included (its documentation: "normalized by the maximum weight in the network"); the
+        definition, after Onnela et al. (2005), reads clustering over ties between distinct
+        nodes and takes the largest of those, as bctpy does on the matrix without its diagonal.
+        On s032_messy of fuzz seed 20261216202 (edges 3-1 2.001446, 4-1 2.669365, 1-0 2.974064,
+        4-4 3.778844, 0-4 0.118693, 2-3 3.21633) node 0 has one triangle, 0-1-4, and
+        cbrt(2.974064 x 2.669365 x 0.118693) = 0.980380; over the loop's 3.778844 that is
+        0.259439 (NetworkX), over 3.21633 it is 0.304813 (the definition). NetworkX leaves the
+        loop out of the degree, so the scale is the only difference; no fixture is weighted,
+        undirected and has loops.
       undefined_reason: >-
         NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
         tool would use whichever weight came last; the oracle script refuses such input
