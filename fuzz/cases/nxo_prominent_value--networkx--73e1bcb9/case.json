@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "nxo_prominent_value",
+ "group": "H15",
+ "tool": "networkx"
+}
