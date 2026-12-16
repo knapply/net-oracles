@@ -29,6 +29,9 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - Laplacian centrality: the Laplacian energy before and after deleting each
   node, from explicit matrices (the candidate uses a closed form);
 - trophic levels: Gaussian elimination in rational arithmetic;
+- edge load: NetworkX's published procedure as answers/families/
+  edge_load_traces.toml describes it (predecessor lists from a breadth-first
+  search per source, values passed inward), in rational arithmetic;
 - reaching centrality (unweighted): reachability and exact distances;
 - dispersion (undirected simple networks): the definition over pairs of
   common neighbors;
@@ -64,6 +67,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "centrality_extra"
 MAX_NODES = 80
+UNCAPPED = {"cx_edge_load"}   # one breadth-first search per source: no size cap
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 
@@ -383,6 +387,56 @@ def load(fx, e):
     if e.get("normalized") and n > 2:
         vals = [x / ((n - 1) * (n - 2)) for x in vals]
     return [float(x) for x in vals]
+
+
+def edge_load(fx, e):
+    """NetworkX's edge load (edge_load_centrality) by its published procedure, in rational
+    arithmetic: every source gives 1 to both ordered keys (u, v) and (v, u) of every edge; from
+    each source s, the shortest-path predecessors of every node within the cutoff (edge
+    directions followed, weights, parallel edges and loops ignored: a predecessor is a distinct
+    neighbour one step nearer s); then, nodes taken from the farthest inward, for each
+    predecessor w of v that is not s and each predecessor x of w, the key (w, x) gains the value
+    of (v, w) and the key (x, w) the value of (w, v), each divided by w's number of
+    predecessors. Values for (u, v) and (v, u) of every edge, in edge-list order."""
+    n = fx.n
+    cutoff = e.get("cutoff")
+    out_nbrs = [set() for _ in range(n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            continue
+        out_nbrs[a].add(b)
+        if not fx.directed:
+            out_nbrs[b].add(a)
+    keys = set()
+    for a, b in zip(fx.src, fx.tgt):
+        keys.add((a, b))
+        keys.add((b, a))
+    total = {k: Fraction(0) for k in keys}
+    for s in range(n):
+        dist = {s: 0}
+        frontier = [s]
+        while frontier and (cutoff is None or dist[frontier[0]] < cutoff):
+            nxt = []
+            for u in frontier:
+                for w in out_nbrs[u]:
+                    if w not in dist:
+                        dist[w] = dist[u] + 1
+                        nxt.append(w)
+            frontier = nxt
+        preds = {v: sorted(u for u in dist if dist[u] == dist[v] - 1 and v in out_nbrs[u])
+                 for v in dist}
+        val = {k: Fraction(1) for k in keys}
+        for v in sorted(dist, key=lambda x: -dist[x]):
+            for w in preds[v]:
+                if w == s:
+                    continue
+                share = len(preds[w])
+                for x in preds[w]:
+                    val[(w, x)] += val[(v, w)] / share
+                    val[(x, w)] += val[(w, v)] / share
+        for k in keys:
+            total[k] += val[k]
+    return [(float(total[(a, b)]), float(total[(b, a)])) for a, b in zip(fx.src, fx.tgt)]
 
 
 # ---- Electrical measures --------------------------------------------------------
@@ -842,6 +896,8 @@ def compute(spec, fx):
         return percolation(fx, e)
     if fn == "cx_load":
         return load(fx, e)
+    if fn == "cx_edge_load":
+        return edge_load(fx, e)
     if fn in ("cx_current_flow", "cx_current_flow_subset", "cx_current_flow_approx"):
         return current_flow(fx, e)
     if fn == "cx_current_flow_closeness":
@@ -890,7 +946,7 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     name = fx.name
-    if fx.n > MAX_NODES:
+    if fx.n > MAX_NODES and spec["params"]["fn"] not in UNCAPPED:
         return None
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     ospec = spec["oracles"].get(ORACLE)

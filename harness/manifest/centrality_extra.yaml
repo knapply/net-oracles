@@ -427,6 +427,8 @@ cx_edge_load:
   oracles:
     networkx:
       call: "nx.edge_load_centrality(G), values for (u, v) and (v, u) of every edge"
+    definition:
+      call: "NetworkX's edge-load procedure in rational arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each source, values passed inward from the farthest node, divided by the predecessor's number of predecessors; summed over sources"
 
 cx_edge_load_cutoff:
   params: {fn: cx_edge_load, cutoff: 2}
@@ -435,6 +437,8 @@ cx_edge_load_cutoff:
   oracles:
     networkx:
       call: "nx.edge_load_centrality(G, cutoff = 2)"
+    definition:
+      call: "as cx_edge_load, the breadth-first search from each source stopped at distance 2"
 
 cx_cfb:
   non_numbers: [nan]
