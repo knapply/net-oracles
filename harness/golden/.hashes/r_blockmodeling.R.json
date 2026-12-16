@@ -1,6 +1,9 @@
 {
- "inputs": "e8bfae5f5ffc640f7f3d03427050adf118f22ad15cc4e48fa74205c359bf200a",
+ "inputs": "e5e9aa0a9e96394b07a46a36035c478188bd37b00480fe712e42b373ea4339ba",
  "oracles": [
-  "blockmodeling"
+  "blockmodeling",
+  "igraph",
+  "sna",
+  "stats"
  ]
 }

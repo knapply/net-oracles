@@ -1,8 +1,8 @@
 {
- "inputs": "4d46450ca4d39122dc4f84888ae30dfc32ba75d49f0aebf33252b8d2aac3dfb2",
+ "inputs": "56049d28390c58dc84d9d5f37accfff4c9acd7c3ebfbfaa13c52499c5316ad2d",
  "oracles": [
+  "blockmodeling",
   "ergm",
-  "homophily",
   "igraph",
   "s2",
   "sf",
