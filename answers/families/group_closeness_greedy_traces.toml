@@ -3,14 +3,17 @@
 
 [family]
 id = "group_closeness_greedy_traces"
-title = "Greedy group closeness (k = 3) on path10, star8 and K6"
+title = "Greedy group closeness (k = min(3, n - 1)) on path10, star8, K6, the 7-cycle, K5 and the smallest networks"
 area = "approx_centrality"
 measure = "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)"
-covers = ["undirected", "ties to the smallest id"]
+covers = ["undirected", "directed graphs read as undirected", "ties to the smallest id", "k = n - 1 on two nodes", "an empty group where the graph is not connected or has fewer than two nodes"]
 source = """Everett and Borgatti (1999), The centrality of groups and classes, Journal of Mathematical Sociology
 23 (group closeness), maximized greedily as the manifest states it: k times add the node that minimizes the sum over all nodes
 of the distance to the group, ties to the smallest id. No published example uses these graphs."""
-method = """Distance to a group is the least distance to a member; the sum runs over all nodes, members at 0."""
+method = """Distance to a group is the least distance to a member; the sum runs over all nodes, members at 0.
+A directed graph is read as undirected. The group has k = min(3, n - 1) nodes; on a graph that is not
+connected, or of fewer than two nodes, the manifest's answer is the empty group (no group reaches every
+node)."""
 verified_by = ["worked by hand from the stated rule"]
 signed_by = []
 
@@ -49,3 +52,73 @@ value = [0, 1, 2]
 [[case.plant]]
 why = "the last ids"
 value = [5, 4, 3]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "grpcl_greedy"
+derivation = """Read as the undirected 7-cycle 0-1-...-6-0. Every node has distance sum 1+1+2+2+3+3 = 12:
+0. With {0, v}: v = 3 or 4 leave distances 1 1 0 1 2 1 (sum 6), v = 2 or 5 give 7, v = 1 or 6 give 9:
+3. With {0, 3, w} the held distances of 1, 2, 4, 5, 6 are 1 1 1 2 1 (sum 6): w = 4, 5 or 6 give 4,
+w = 1 or 2 give 5: 4."""
+value = [0, 3, 4]
+[[case.plant]]
+why = "ties to the larger id: 6, then 3 (2 and 3 tie at 6), then 2 (0, 1 and 2 tie at 4)"
+value = [6, 3, 2]
+[[case.plant]]
+why = "the second member taken next to the first"
+value = [0, 1, 4]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "grpcl_greedy"
+derivation = """Read as undirected K5: every node ties at each step, so 0, 1, 2 by smallest id."""
+value = [0, 1, 2]
+[[case.plant]]
+why = "ties to the larger id"
+value = [4, 3, 2]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "grpcl_greedy"
+derivation = """Two nodes joined by the arc 0 -> 1, read as one edge; k = min(3, 1) = 1. Both nodes have
+distance sum 1: 0 by smallest id."""
+value = [0]
+[[case.plant]]
+why = "ties to the larger id"
+value = [1]
+[[case.plant]]
+why = "k = 3 taken without the n - 1 bound (both nodes)"
+value = [0, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "grpcl_greedy"
+derivation = """Two triangles and the isolated node 6: not connected, so the empty group."""
+value = []
+[[case.plant]]
+why = "the greedy run on the disconnected graph with unreachable nodes ignored (one node per component)"
+value = [0, 3, 6]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "grpcl_greedy"
+derivation = """Five isolated nodes: not connected, so the empty group."""
+value = []
+[[case.plant]]
+why = "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
+value = [0, 1, 2]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "grpcl_greedy"
+derivation = """One node: fewer than two nodes, so the empty group (k = min(3, 0) = 0 as well)."""
+value = []
+[[case.plant]]
+why = "the node itself as its group"
+value = [0]

@@ -1,0 +1,97 @@
+# Known answers: ERGM simulated means (the expected statistics at given coefficients) on networks of
+# at most five nodes where every graph can be listed by hand: one node (no dyad), two nodes (four
+# states of one pair), and five nodes under a model whose pairs are independent.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "ergm_small_network_means"
+title = "ERGM expected statistics on one node, on two nodes and on five nodes with independent pairs"
+area = "ergm"
+measure = "ergm_sim_mean: the expected value of each statistic under the model with the entry's coefficients"
+covers = ["a network without dyads (one node)", "directed pairs with mutual ties (four states)",
+          "terms that need a third node (gwesp, ctriple, gwdsp) on two nodes",
+          "nodematch on the levels mod3 = v mod 3", "the observed graph does not enter the expectation"]
+source = """An ERGM gives a graph x the probability exp(theta . g(x)) / Z(theta), Z the sum of
+exp(theta . g(y)) over every graph y on the same nodes (Frank and Strauss 1986; Hunter and Handcock
+2006). The expected statistics are sums over graphs weighted by those probabilities. No published
+worked example uses these networks; the values are worked here."""
+method = """The expectation depends on the number of nodes and the node attributes only, not on the
+observed ties. One node: no dyad, so the only graph is the empty one and every statistic is 0.
+Two directed nodes 0 and 1: four graphs, no arc (all statistics 0), one arc either way (edges 1),
+both arcs (edges 2, mutual 1); terms built on a third node (shared partners, cyclic triples) are 0
+in all four. Five directed nodes with edges, mutual and nodematch only: the ten unordered pairs are
+independent, each with four states weighted as above, with nodematch adding the coefficient per arc
+inside a level. mod3 levels of nodes 0..4 are 0 1 2 0 1, so the pairs (0, 3) and (1, 4) match and the
+other eight do not."""
+verified_by = ["worked by hand from the four states of a pair; compared with the definition oracle's enumeration"]
+signed_by = []
+
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ergm_sim_undirected"
+derivation = """Terms edges, gwesp(0.5), triangle, gwdegree(0.5). One node: the empty graph is the only graph, so each statistic is its value there: no edge, no shared partner, no triangle, and gwdegree e^a (1 - r^0) = 0 for the node of degree 0."""
+value = ["0", "0", "0", "0"]
+[[case.plant]]
+why = "gwdegree weight e^a at degree 0 (e^a (1 - r^k) read as e^a r^k)"
+value = ["0", "0", "0", "exp(0.5)"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ergm_sim_dyadind_undirected"
+derivation = """Terms edges, nodematch(mod3), nodecov(num7). One node: the empty graph is the only graph, and every term is a sum over ties: 0."""
+value = ["0", "0", "0"]
+[[case.plant]]
+why = "the node's pair with itself counted as a dyad (a matched pair with num7 sum 0): eta = -2 + 1 = -1, each of edges and nodematch 1 / (1 + e)"
+value = ["1/(1 + exp(1))", "1/(1 + exp(1))", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ergm_sim_directed"
+derivation = """Terms edges, mutual, gwesp(0.5), ctriple, gwdsp(0.5), coefficients -2.5, 1, 0.3, 0, -0.05. Weights: no arc 1; one arc (two graphs) e^-2.5 each; both arcs e^(-5 + 1) = e^-4. Z = 1 + 2 e^-2.5 + e^-4. E[edges] = (2 e^-2.5 + 2 e^-4) / Z, E[mutual] = e^-4 / Z; the three terms that need a third node are 0 in every graph."""
+value = ["(2*exp(-2.5) + 2*exp(-4))/(1 + 2*exp(-2.5) + exp(-4))", "exp(-4)/(1 + 2*exp(-2.5) + exp(-4))", "0", "0", "0"]
+[[case.plant]]
+why = "the statistics of the observed graph (the arc 0 -> 1) for their expectation"
+value = ["1", "0", "0", "0", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ergm_sim_dyadind_directed"
+derivation = """Terms edges, mutual, nodematch(mod3), coefficients -2, 1.5, 0.5. Nodes 0 and 1 have mod3 levels 0 and 1: no match. Weights: no arc 1; one arc e^-2 each; both arcs e^(-4 + 1.5) = e^-2.5. Z = 1 + 2 e^-2 + e^-2.5. E[edges] = (2 e^-2 + 2 e^-2.5) / Z, E[mutual] = e^-2.5 / Z, E[nodematch] = 0."""
+value = ["(2*exp(-2) + 2*exp(-2.5))/(1 + 2*exp(-2) + exp(-2.5))", "exp(-2.5)/(1 + 2*exp(-2) + exp(-2.5))", "0"]
+[[case.plant]]
+why = "arcs independent (mutual ignored): 2 / (1 + e^2)"
+value = ["2/(1 + exp(2))", "1/(1 + exp(2))**2", "0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ergm_sim_dyadind_directed"
+derivation = """Five directed nodes, mod3 levels 0 1 2 0 1: matched pairs (0, 3) and (1, 4), eight unmatched. Unmatched pair: weights 1, e^-2, e^-2, e^-2.5 (Z_u = 1 + 2 e^-2 + e^-2.5). Matched pair: one arc -2 + 0.5 = -1.5; both arcs -4 + 1.5 + 2 x 0.5 = -1.5; weights 1, e^-1.5, e^-1.5, e^-1.5 (Z_m = 1 + 3 e^-1.5). E[edges] = 8 (2 e^-2 + 2 e^-2.5) / Z_u + 2 (4 e^-1.5) / Z_m; E[mutual] = 8 e^-2.5 / Z_u + 2 e^-1.5 / Z_m; E[nodematch] = 2 (4 e^-1.5) / Z_m (arcs inside a level)."""
+value = ["8*(2*exp(-2) + 2*exp(-2.5))/(1 + 2*exp(-2) + exp(-2.5)) + 2*4*exp(-1.5)/(1 + 3*exp(-1.5))",
+         "8*exp(-2.5)/(1 + 2*exp(-2) + exp(-2.5)) + 2*exp(-1.5)/(1 + 3*exp(-1.5))",
+         "2*4*exp(-1.5)/(1 + 3*exp(-1.5))"]
+[[case.plant]]
+why = "nodematch counted once per matched pair with both arcs (both arcs weighted -4 + 1.5 + 0.5 = -2)"
+value = ["8*(2*exp(-2) + 2*exp(-2.5))/(1 + 2*exp(-2) + exp(-2.5)) + 2*(2*exp(-1.5) + 2*exp(-2))/(1 + 2*exp(-1.5) + exp(-2))",
+         "8*exp(-2.5)/(1 + 2*exp(-2) + exp(-2.5)) + 2*exp(-2)/(1 + 2*exp(-1.5) + exp(-2))",
+         "2*(2*exp(-1.5) + exp(-2))/(1 + 2*exp(-1.5) + exp(-2))"]
+[[case.plant]]
+why = "the expectation taken from the observed graph (no ties): all 0"
+value = ["0", "0", "0"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ergm_sim_dyadind_directed"
+derivation = """As on `empty`: five nodes with the same mod3 levels, and the expectation does not depend on the observed ties."""
+value = ["8*(2*exp(-2) + 2*exp(-2.5))/(1 + 2*exp(-2) + exp(-2.5)) + 2*4*exp(-1.5)/(1 + 3*exp(-1.5))",
+         "8*exp(-2.5)/(1 + 2*exp(-2) + exp(-2.5)) + 2*exp(-1.5)/(1 + 3*exp(-1.5))",
+         "2*4*exp(-1.5)/(1 + 3*exp(-1.5))"]
+[[case.plant]]
+why = "the expectation taken from the observed complete graph (20 arcs, 10 mutual pairs, 4 matched arcs)"
+value = ["20", "10", "4"]
