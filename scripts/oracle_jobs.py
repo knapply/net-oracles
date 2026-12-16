@@ -5,9 +5,9 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py matrix               # JSON list of the hosted jobs (the workflow matrix)
     python3 scripts/oracle_jobs.py scripts GROUP        # the scripts of one group or hosted job
     python3 scripts/oracle_jobs.py fixtures JOB         # the fixtures a hosted job runs on (empty: all)
-    python3 scripts/oracle_jobs.py protocol-tools       # the R tools of the adapter protocol step, slowest first
+    python3 scripts/oracle_jobs.py protocol-tools [--shared|--alone]  # the R tools of the protocol step, slowest first
     python3 scripts/oracle_jobs.py jobs [--check]       # every hosted job and its share; --check: the partition
-    python3 scripts/oracle_jobs.py times [--source TEXT] [--fill OLD.json] REPORT...  # the timing table (scripts/oracle_times.json)
+    python3 scripts/oracle_jobs.py times [--source TEXT] [--fill OLD.json] [--entries-only] REPORT...  # the timing table
     python3 scripts/oracle_jobs.py rpkgs                # R packages the R scripts use
     python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
     python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
@@ -149,6 +149,7 @@ R_JOBS = 8
 SPLIT_SECONDS = 900
 UNTIMED_SECONDS = 300               # a script the timing table does not know yet
 PIECE_SECONDS = 5                   # a process of its own: start-up, imports, manifest
+SHARED_PEAK_MB = 3000                # a protocol tool this far under half a hosted runner's memory runs two at a time
 R_FIXTURE_SECONDS = 30              # an R script's cells under a second, on one fixture
 TIMES = ROOT / "scripts" / "oracle_times.json"
 R_TIMING_RE = re.compile(r"^timing (\S+) (\S+) on (\S+): ([0-9.]+) s", re.M)
@@ -638,8 +639,13 @@ def times_from_reports(reports: list[Path]) -> dict:
     scripts: dict[str, float] = {}
     per_fx: dict[str, dict[str, float]] = {}
     per_entry: dict[str, dict[str, dict[str, float]]] = {}
+    peaks: dict[str, int] = {}
     for rep in reports:
         data = json.loads(Path(rep).read_text())
+        if "tool" in data and "peaks" in data:
+            # an emit report of the adapter protocol step: the highest peak of each tool's cells
+            peaks[data["tool"]] = max([peaks.get(data["tool"], 0)] + [int(p["peak_mb"]) for p in data["peaks"]])
+            continue
         for r in data.get("results", []):
             m = re.match(r"(?:ran|FAILED) \((\d+)s\)", r.get("status", ""))
             if not m:
@@ -659,7 +665,8 @@ def times_from_reports(reports: list[Path]) -> dict:
                     d[f] = d.get(f, 0.0) + float(sec)
     rnd = lambda d: {k: round(v) for k, v in sorted(d.items())}  # noqa: E731
     return {"scripts": rnd(scripts), "fixtures": {k: rnd(v) for k, v in sorted(per_fx.items())},
-            "entries": {s: {f: rnd(e) for f, e in sorted(d.items())} for s, d in sorted(per_entry.items())}}
+            "entries": {s: {f: rnd(e) for f, e in sorted(d.items())} for s, d in sorted(per_entry.items())},
+            "protocol_peak_mb": dict(sorted(peaks.items()))}
 
 
 SIZED_GROUP_RE = re.compile(r"^sized-(.+)-(mid|large)(?:-(\d+)of(\d+))?$")
@@ -1223,12 +1230,17 @@ def main(argv: list[str]) -> int:
         return 0
     if cmd == "protocol-tools":
         # the R tools the adapter protocol step serves (harness/unit.py list), the slowest first by
-        # the measured time of their scripts, so the step's two at a time end together
+        # the measured time of their scripts; --shared: those whose highest measured peak memory
+        # leaves room for two at a time, --alone: the others (and a tool never measured)
         sys.path.insert(0, str(HARNESS))
         import unit  # noqa: E402
-        secs = timing_table().get("scripts", {})
+        table = timing_table()
+        secs, peaks = table.get("scripts", {}), table.get("protocol_peak_mb", {})
         tools = unit.r_unit_files()
-        for t in sorted(tools, key=lambda t: (-sum(float(secs.get(s.name, 0)) for s in tools[t]), t)):
+        order = sorted(tools, key=lambda t: (-sum(float(secs.get(s.name, 0)) for s in tools[t]), t))
+        shared = [t for t in order if t in peaks and peaks[t] <= SHARED_PEAK_MB]
+        pick = shared if "--shared" in rest else [t for t in order if t not in shared] if "--alone" in rest else order
+        for t in pick:
             print(t)
         return 0
     if cmd == "fixtures":
@@ -1261,6 +1273,10 @@ def main(argv: list[str]) -> int:
         fill = opt("--fill")
         reps = [Path(a) for a in rest if a.endswith(".json") and a != fill]
         table = {"source": src, **times_from_reports(reps)}
+        if "--entries-only" in rest:
+            # a run cut short: its per-entry times are each measured whole, its sums are not
+            table = {"source": src, "scripts": {}, "fixtures": {}, "entries": table["entries"],
+                     "protocol_peak_mb": {}}
         if fill:
             # a script, a fixture or an entry these reports do not time (a job that failed before
             # its report) keeps its time from the previous table
@@ -1274,7 +1290,9 @@ def main(argv: list[str]) -> int:
                 for f, e in d.items():
                     for k, v in e.items():
                         table["entries"].setdefault(s, {}).setdefault(f, {}).setdefault(k, v)
-            table["filled_from"] = old.get("source", "")
+            for t, v in old.get("protocol_peak_mb", {}).items():
+                table["protocol_peak_mb"].setdefault(t, v)
+            table["filled_from"] = "; ".join(x for x in (old.get("source", ""), old.get("filled_from", "")) if x)
         print(json.dumps(table, indent=1, sort_keys=True))
         return 0
     if cmd == "rpkgs":

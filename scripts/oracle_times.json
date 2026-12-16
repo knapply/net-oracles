@@ -1,6 +1,74 @@
 {
- "entries": {},
- "filled_from": "oracles run 49706576435 (verify of 7713151e2, 16 December 2026): the report-*.json of its small-corpus artifacts",
+ "entries": {
+  "cycles_definition_oracle.py": {
+   "real_small_activsg200": {
+    "cyc_chordless_bound5_digest": 0,
+    "cyc_find_cycle": 0,
+    "cyc_min_basis_check": 0,
+    "cyc_min_basis_weights_weighted": 1
+   }
+  },
+  "ergm_definition_oracle.py": {
+   "real_small_activsg200": {
+    "ergm_change_sums_undirected": 1581,
+    "ergm_fit_exact5_dir_gwesp": 1,
+    "ergm_fit_exact5_dir_ttriple": 0,
+    "ergm_fit_exact6_triangle": 0,
+    "ergm_fit_exact7_triangle": 0,
+    "ergm_mcmle_dyadind": 0,
+    "ergm_sim_directed": 0,
+    "ergm_sim_undirected": 0,
+    "ergm_terms_change_sums_bipartite": 0,
+    "ergm_terms_change_sums_undirected_contested": 0,
+    "ergm_terms_stats_undirected": 1
+   },
+   "real_small_go_slim": {
+    "ergm_change_sums_undirected": 0,
+    "ergm_fit_exact5_dir_missing": 0,
+    "ergm_fit_exact5_dir_stars": 0,
+    "ergm_fit_exact7_kstar": 0,
+    "ergm_fit_exact7_missing": 0,
+    "ergm_mple_directed": 0,
+    "ergm_mple_undirected": 0,
+    "ergm_stats_directed": 4,
+    "ergm_stats_undirected": 0,
+    "ergm_terms_stats_bipartite": 0,
+    "ergm_terms_stats_directed": 7
+   }
+  },
+  "rem_definition_oracle.py": {
+   "real_small_senate_month": {
+    "rem_cyclic_binary": 3,
+    "rem_fit_basic": 930,
+    "rem_fit_recency": 28,
+    "rem_inertia": 3,
+    "rem_inertia_weighted": 2,
+    "rem_receiver_in_decay": 8,
+    "rem_recency_dyad": 2,
+    "rem_recency_receiver_out": 3,
+    "rem_recency_sender_out": 2,
+    "rem_reciprocity_window": 2,
+    "rem_sender_out_decay": 8,
+    "rem_shared_in_binary_decay": 9,
+    "rem_shared_out": 15,
+    "rem_shared_out_product": 3,
+    "rem_transitive_binary": 2,
+    "rem_transitive_product_decay": 9,
+    "rem_transitive_weighted": 15
+   }
+  },
+  "similarity_networkx_oracle.py": {
+   "real_small_senate_month": {
+    "panther": 2,
+    "simrank_converged": 913,
+    "wl_hash_both_labels": 0,
+    "wl_hash_iter1": 0,
+    "wl_subgraph_edge_labels": 0,
+    "wl_subgraph_node_labels": 0
+   }
+  }
+ },
+ "filled_from": "oracles run 49809352457 (verify of d762cf4f9 on ci-speed, 16 December 2026): the report-*.json of its small-corpus artifacts (r-7of8 failed before its report); oracles run 49706576435 (verify of 7713151e2, 16 December 2026): the report-*.json and emit-*.json of its small-corpus artifacts",
  "fixtures": {
   "community_nx_networkx_oracle.py": {
    "complete5_dir": 1,
@@ -237,6 +305,29 @@
    "weighted_und": 5
   }
  },
+ "protocol_peak_mb": {
+  "backbone": 111,
+  "blockmodeling": 270,
+  "centiserve": 280,
+  "egor": 302,
+  "ergm": 394,
+  "homophily": 223,
+  "igraph": 501,
+  "influencer": 0,
+  "keyplayer": 220,
+  "latentnet": 275,
+  "manynet": 360,
+  "netrankr": 260,
+  "remstats": 11865,
+  "rsiena": 838,
+  "s2": 168,
+  "sf": 170,
+  "signnet": 249,
+  "sna": 1159,
+  "stats": 230,
+  "tnet": 396,
+  "tsna": 174
+ },
  "scripts": {
   "approx_centrality_definition_oracle.py": 15,
   "approx_centrality_networkx_oracle.py": 1,
@@ -434,5 +525,5 @@
   "worlds_definition_oracle.py": 235,
   "worlds_networkx_oracle.py": 236
  },
- "source": "oracles run 49809352457 (verify of d762cf4f9 on ci-speed, 16 December 2026): the report-*.json of its small-corpus artifacts (r-7of8 failed before its report)"
+ "source": "oracles run 49848090456 (verify of 1949ab931 on ci-speed, cancelled: its jobs base-2of6 and base-5of6 timed one process per manifest entry on the slowest fixtures; only those times taken)"
 }

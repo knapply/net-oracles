@@ -316,21 +316,23 @@ jobs:
           # protocol keeps [limits] mem_mb of runner/config.toml. Each cell's peak resident memory
           # is in out/emit-<tool>.json; the cells at or over 1 GB are printed here.
           free -m | tee -a "$GITHUB_STEP_SUMMARY"
-          # Two tools at a time (the longest first), each child under half of that memory: the
-          # largest peak measured is 6,132 MB (remstats on real_small_senate_month, run
-          # 49706576435), under the half of a hosted runner's 16 GB; a cell over its limit fails
-          # the step, never passes.
-          P=2
+          # Two tools at a time (the longest first), each child under half of what the machine has
+          # less 2 GB, for the tools whose highest measured peak is far under that half
+          # (oracle_jobs.py protocol-tools: scripts/oracle_times.json, from the emit reports of a
+          # run); then every other tool alone, under all of it, as before (remstats reached
+          # 11,865 MB on real_small_senate_month, run 49706576435). A cell over its limit fails the
+          # step, never passes.
           total=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
-          limit=$(( (total - 2048) / P ))
-          echo "protocol memory limit: ${limit} MB per child, ${P} tools at a time, of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          full=$(( total - 2048 ))
+          half=$(( full / 2 ))
+          echo "protocol memory limit: ${half} MB per child for two tools at a time, ${full} MB for one alone, of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
           fx=$(python3 scripts/oracle_jobs.py fixtures "$GROUP")
           echo "fixtures: ${fx:-every fixture}" | tee -a "$GITHUB_STEP_SUMMARY"
           one() {
             set -eo pipefail
             t=$1
             python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} \
-              --mem-mb "$limit" --print-peak-mb 1024 2>&1
+              --mem-mb "$2" --print-peak-mb 1024 2>&1
             # every file the protocol wrote is the file the scripts wrote; a tool that also has
             # scripts with their own loop (not units yet) has more files than the protocol serves
             (cd "emit-r/$t" && find . -type f | sort) > "out/emit-$t.files"
@@ -339,13 +341,18 @@ jobs:
               "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)"
           }
           export -f one
-          export fx limit
-          tools=$(python3 scripts/oracle_jobs.py protocol-tools)
+          export fx
+          shared=$(python3 scripts/oracle_jobs.py protocol-tools --shared)
+          alone=$(python3 scripts/oracle_jobs.py protocol-tools --alone)
+          echo "two at a time: $(echo $shared); alone: $(echo $alone)" | tee -a "$GITHUB_STEP_SUMMARY"
           : > out/emit-status.txt
-          printf '%s\n' $tools | xargs -P "$P" -I{} bash -c 'one "$1" > "out/emit-$1.log" 2>&1; echo "$1 $?" >> out/emit-status.txt' _ {}
-          for t in $tools; do tee -a "$GITHUB_STEP_SUMMARY" < "out/emit-$t.log"; done
+          printf '%s\n' $shared | xargs -P 2 -I{} bash -c '( one "$1" "$2" ) > "out/emit-$1.log" 2>&1; echo "$1 $?" >> out/emit-status.txt' _ {} "$half"
+          for t in $alone; do
+            ( one "$t" "$full" ) > "out/emit-$t.log" 2>&1 && echo "$t 0" >> out/emit-status.txt || echo "$t $?" >> out/emit-status.txt
+          done
+          for t in $shared $alone; do tee -a "$GITHUB_STEP_SUMMARY" < "out/emit-$t.log"; done
           bad=$(awk '$2 != 0 {print $1}' out/emit-status.txt | tr '\n' ' ')
-          [ "$(wc -l < out/emit-status.txt)" -eq "$(echo $tools | wc -w)" ] || { echo "::error::a tool of the protocol left no status"; exit 1; }
+          [ "$(wc -l < out/emit-status.txt)" -eq "$(echo $shared $alone | wc -w)" ] || { echo "::error::a tool of the protocol left no status"; exit 1; }
           [ -z "$bad" ] || { echo "::error::protocol: $bad"; exit 1; }
 
       # update: a file within the rerun tolerance (or a bound of the same shape) gets its committed

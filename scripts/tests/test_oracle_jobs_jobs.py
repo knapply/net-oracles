@@ -37,7 +37,8 @@ class Partition(unittest.TestCase):
     def test_a_script_left_out_is_found(self):
         jobs = {k: list(v) for k, v in self.jobs.items()}
         name = next(j for j in jobs if j.startswith("base-"))
-        script, _fx, _e = jobs[name].pop(0)
+        i = next(i for i, it in enumerate(jobs[name]) if it[1] is None)
+        script, _fx, _e = jobs[name].pop(i)
         bad = oj.check_jobs(jobs, self.groups)
         self.assertTrue(any(b.startswith(f"{script.name}: on no job") for b in bad), bad)
 
@@ -124,6 +125,15 @@ class Partition(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(sorted(got), want)
         self.assertEqual(len(got), len(set(got)))
+        run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts" / "oracle_jobs.py"), "protocol-tools", *a],  # noqa: E731
+                                        capture_output=True, text=True, check=True).stdout.split()
+        shared, alone = run("--shared"), run("--alone")
+        self.assertEqual(sorted(shared + alone), want)
+        self.assertFalse(set(shared) & set(alone))
+        # the tool that needs most of a runner's memory never shares it
+        peaks = oj.timing_table().get("protocol_peak_mb", {})
+        self.assertTrue(all(peaks[t] <= oj.SHARED_PEAK_MB for t in shared))
+        self.assertIn("remstats", alone)
 
     def test_declared_oracles(self):
         self.assertEqual(oj.declared_oracles(ROOT / "harness" / "oracles" / "r_roles.R"),
