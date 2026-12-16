@@ -112,6 +112,24 @@ def eigenpairs(e: dict, fx):
     return out
 
 
+def group_closeness_greedy(fx):
+    """NetworKit's greedy group closeness maximizer (GroupCloseness, Bergamini et al. 2018) on
+    the simple undirected reading of the graph, k = min(3, n - 1), in the order it adds the
+    nodes; nothing on a graph that is not connected or has fewer than two nodes."""
+    n = fx.n
+    if n < 2:
+        return None
+    g = build(fx, edges=sorted({(min(a, b), max(a, b), 1.0) for a, b in zip(fx.src, fx.tgt) if a != b}),
+              directed=False)
+    cc = nk.components.ConnectedComponents(g)
+    cc.run()
+    if cc.numberOfComponents() != 1:
+        return None
+    gc = nk.centrality.GroupCloseness(g, k=min(3, n - 1))
+    gc.run()
+    return [float(v) for v in gc.groupMaxCloseness()]
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -125,6 +143,8 @@ def compute(variant: str, spec: dict, fx):
     # the loop and parallel-edge, directed and degenerate cases below.
     if fn in ("katz", "eigenvector", "assortativity_degree"):
         return None
+    if fn == "group_closeness" and e.get("stat") == "nodes":
+        return group_closeness_greedy(fx)
     if fn == "graph_eigenvectors":
         return eigenpairs(e, fx)
     if fn == "weighted_backbone":
