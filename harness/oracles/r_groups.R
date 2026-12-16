@@ -238,9 +238,103 @@ stats_factions <- function(spec, g, meta) {
   if (is.infinite(best)) NaN else best
 }
 
+# R's stats package: the continuous core-periphery fit (Borgatti and Everett
+# 2000, fit: correlation). The largest stats::cor of the 0/1 ties (loops
+# dropped; each pair once in a graph, each ordered pair in a digraph) with
+# the products c_i c_j over coreness vectors c >= 0, written c = t^2 and
+# searched by stats::optim (BFGS, an analytic gradient) from 30 uniform
+# random starts of R's own generator, each restarted from where it stopped
+# until the value no longer improves, then searched again in log(c). The products are scored as
+# (c_i c_j) / mean(c)^2 - 1 = d_i + d_j + d_i d_j with d = c / mean(c) - 1,
+# the same correlation without the cancellation of centring products that
+# agree in their leading digits when c is nearly constant. Where the
+# correlation grows towards a constant c the supremum is the limit there:
+# the multiple correlation of the ties with the node indicators (each pair
+# has a 1 at both its ends), sqrt of the R^2 of stats::lm. The larger of
+# the two; NaN when the ties are constant or no c makes the products vary.
+stats_core_periphery_continuous <- function(spec, g, meta) {
+  e <- spec$params
+  if (!identical(e$fit, "correlation") || !identical(e$output, "fit")) return(NULL)
+  n <- meta$n
+  if (n < 2) return(NaN)
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  I <- row(a)[keep]
+  J <- col(a)[keep]
+  x <- a[keep]
+  if (length(x) < 2 || stats::var(x) == 0) return(NaN)
+  xc <- x - mean(x)
+  varies <- FALSE
+  score <- function(t) {
+    c <- t * t
+    m <- mean(c)
+    if (!all(is.finite(c)) || m == 0) return(list(r = -1, grad = rep(0, n), dc = rep(0, n)))
+    d <- c / m - 1
+    y <- if (max(abs(d)) < 0.5) d[I] + d[J] + d[I] * d[J] else (c[I] / m) * (c[J] / m)
+    yc <- y - mean(y)
+    ss <- sum(yc * yc)
+    if (ss == 0) return(list(r = -1, grad = rep(0, n), dc = rep(0, n)))
+    varies <<- TRUE
+    r <- stats::cor(x, y)
+    # dr/dy for y = c_i c_j, then dr/dc_i sums over the pairs at i, dr/dt = 2 t dr/dc
+    G <- matrix(0, n, n)
+    G[cbind(I, J)] <- (xc / sqrt(sum(xc * xc) * ss) - r * yc / ss) / (m * m)
+    dc <- as.vector((G + t(G)) %*% c)
+    list(r = r, grad = 2 * t * dc, dc = dc)
+  }
+  # The correlation does not change with the scale of c; the term (mean(t^2) - 1)^2,
+  # zero on the scale where mean(t^2) = 1, removes that flat direction from the search.
+  fn <- function(t) -score(t)$r + (mean(t * t) - 1)^2
+  gr <- function(t) -score(t)$grad + 4 * (mean(t * t) - 1) * t / n
+  set.seed(20261216)
+  best <- -Inf
+  for (s in 1:30) {
+    t0 <- stats::runif(n, 0.05, 1)
+    value <- Inf
+    for (round in 1:50) {
+      res <- stats::optim(t0, fn, gr, method = "BFGS",
+                          control = list(reltol = 1e-16, maxit = 2000))
+      if (res$value >= value - 1e-13) break
+      value <- res$value
+      t0 <- res$par
+    }
+    # Where the supremum is approached as some entries of c become negligible next to
+    # others (a dominant node: its pairs carry the products, the rest fade), c = t^2
+    # creeps towards it; a last search in u = log(c), entries at 0 started at 1e-30 of
+    # the largest, follows the ratios down geometrically.
+    if (res$value < value) t0 <- res$par
+    c0 <- t0 * t0
+    u0 <- log(pmax(c0, max(c0) * 1e-30))
+    lscale <- function(u) log(mean(exp(u - max(u)))) + max(u)
+    # c = exp(u - max(u)): the correlation does not change with the scale of c
+    fu <- function(u) -score(sqrt(exp(u - max(u))))$r + lscale(u)^2
+    gu <- function(u) {
+      c <- exp(u - max(u))
+      -score(sqrt(c))$dc * c + 2 * lscale(u) * c / sum(c)
+    }
+    pu <- u0
+    for (round in 1:50) {
+      ru <- stats::optim(pu, fu, gu, method = "BFGS", control = list(reltol = 1e-16, maxit = 5000))
+      if (ru$value >= fu(pu) - 1e-13) break
+      pu <- ru$par
+    }
+    if (ru$value < fu(pu)) pu <- ru$par
+    best <- max(best, score(t0)$r, score(sqrt(exp(pu - max(pu))))$r)
+  }
+  if (!varies) return(NaN)
+  D <- matrix(0, length(x), n)
+  D[cbind(seq_along(x), I)] <- 1
+  D[cbind(seq_along(x), J)] <- 1
+  limit <- sqrt(summary(stats::lm(x ~ D))$r.squared)
+  max(best, limit)
+}
+
 stats_values <- function(spec, g, meta) {
   switch(spec$params$fn,
     core_periphery = stats_core_periphery(spec, g, meta),
+    core_periphery_continuous = stats_core_periphery_continuous(spec, g, meta),
     factions_errors = stats_factions(spec, g, meta),
     factions_correlation = stats_factions(spec, g, meta),
     NULL)
