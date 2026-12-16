@@ -1658,5 +1658,19 @@
   "expected": "-1: the least total capacity over the cuts {0}|{1,2} (-1), {1}|{0,2} (0) and {2}|{0,1} (1); or a refusal, as NetworkX's stoer_wagner refuses negative weights",
   "evidence": "An exhaustive search over the bipartitions of every connected graph of three and four nodes with capacities in {-1, 1, 2} finds the path below as the smallest case. NetworkX's stoer_wagner refuses the same input ('graph has a negative-weighted edge'). On senate_month (votes against weighted -1) mincut_value gives -450, a value no other source can check; the measure is declared undefined on negative weights. The tool was used as a black box.",
   "references": []
+ },
+ {
+  "id": "F113",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted eigenvector centrality is 0 at every node when only zero-weight arcs close the cycles",
+  "reproduction": "import igraph as ig\ng = ig.Graph(n=2, edges=[(0, 1), (1, 0)], directed=True)\ng.eigenvector_centrality(directed=True, weights=[1.0, 0.0])  # [0.0, 0.0]\nig.Graph(n=2, edges=[(0, 1)], directed=True).eigenvector_centrality(directed=True, weights=[1.0])  # [0.0, 1.0]",
+  "observed": "[0.0, 0.0] with eigenvalue 0 (return_eigenvalue=True), and a warning that some centralities are nearly zero. The zero vector is not an eigenvector. Without the arc of weight 0 the same weighted matrix gives [0.0, 1.0] by igraph's own rule for acyclic graphs (1 at the sinks, 0 elsewhere). R igraph 2.3.4 gives 0 0 on the same graph (fuzz run 49783139077).",
+  "expected": "[0.0, 1.0]: the weighted matrix of in-scores is [[0, 0], [1, 0]], nilpotent, and its eigenvalue 0 has the single eigenvector (0, 1) up to scale; it is also igraph's answer for the graph without the zero-weight arc, which has the same matrix.",
+  "evidence": "Fuzz run 49783139077 (seed 20261216000), case graph symmetrize_strong--igraph--6262cffd: the definition oracle (a dense eigendecomposition, with igraph's acyclic rule when every eigenvalue is 0) gives 0, 1 and python-igraph 0, 0. Over every loopless directed graph of two and three nodes, at most one arc each way, with arc weights in {0, 1, 2} (4110 graphs), python-igraph 1.0.0 disagrees with the definition oracle on 635, every one a graph whose arcs of positive weight form no cycle while an arc of weight 0 closes one, and it returns 0 at every node on all 635; on 600 more it stops with an ARPACK error ('Starting vector is zero'), which the oracle records as no value. igraph tests for a cycle on the arcs regardless of weight, so it skips its acyclic rule, and ARPACK on the nilpotent matrix ends at the zero vector. The tool was used as a black box.",
+  "references": []
  }
 ]
