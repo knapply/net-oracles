@@ -21,6 +21,11 @@ candidate:
   2010); and the exact log-likelihood of dyad-independent models
   (independent unordered pairs, a four-outcome logit each, for directed
   models with mutual);
+- `ergm_mcmle` and `ergm_fit` (method mcmle) with dyad-dependent terms
+  (edges, mutual, gwesp with a fixed decay, nodematch): Monte Carlo maximum
+  likelihood of its own, a Metropolis chain on single-dyad toggles with
+  incremental change statistics and Geyer-Thompson importance-sampling
+  Newton steps from the MPLE (`mcmle`, MCMLE_SCHEDULE);
 - the directed, undirected and bipartite ergm term catalogs (`oracle_only`
   entries): each term counted from its published definition, and its change
   sums by toggling every dyad (directed and undirected: on fixtures of at
@@ -465,6 +470,8 @@ def fit_value(e, n, directed, pairs, fixture):
         rows = dyad_independent_rows(terms, n, directed, pairs)
     elif e["method"] == "mple":
         rows = change_rows(terms, n, directed, pairs)
+    elif e["method"] == "mcmle" and not e.get("loglik"):
+        return mcmle(terms, n, directed, pairs, e["seed"])
     else:
         return None
     b = logistic_mle(rows)
@@ -472,6 +479,178 @@ def fit_value(e, n, directed, pairs, fixture):
         return b
     nobs = len(rows)
     return b + [logistic_loglik(rows, b), -nobs * math.log(2.0)]
+
+
+# ---- Monte Carlo maximum likelihood (edges, mutual, gwesp with a fixed decay, nodematch) ----------
+#
+# The MLE of a dyad-dependent model has no closed form and, beyond the small subgraphs above, no
+# enumeration; it is found as ergm finds it in principle (Geyer and Thompson 1992; Hunter and
+# Handcock 2006), with code of its own: a Metropolis chain that toggles one dyad drawn uniformly
+# at a time, with each term's change statistic kept up to date incrementally (the shared-partner
+# counts of every ordered pair), samples of the sufficient statistics g at theta_t, and the next
+# theta maximizing the importance-sampled log-likelihood ratio
+#     (theta - theta_t) . (g_obs - g_s) - log mean_s exp((theta - theta_t) . (g_s - g_obs))
+# by Newton's method. MCMLE_SCHEDULE gives the samples of each round (one sample every D toggles,
+# D the number of dyads, after a burn-in of 20 D from the observed graph); the last two rounds are
+# long, so the estimate's Monte Carlo error (batch means) is about 0.002 on florentine and karate,
+# a tenth of the entries' tolerances. numpy's PCG64 with the entry's seed: the run repeats.
+
+MCMLE_SCHEDULE = (2000, 5000, 10000, 20000, 100000, 100000)
+MCMLE_TERMS = {"edges", "mutual", "gwesp", "nodematch"}
+_MCMLE_CACHE: dict = {}
+
+
+def _mcmle_chain(n, directed, pairs, terms, theta, burnin, interval, samples, rng):
+    """`samples` vectors of the sufficient statistics from the Metropolis chain at theta, started
+    from the observed graph."""
+    names = [t.split(":")[0] for t in terms]
+    decay = next((float(t.split(":")[1]) for t in terms if t.startswith("gwesp:")), 0.0)
+    match = next((rule(t.split(":")[1], n) for t in terms if t.startswith("nodematch:")), None)
+    r = 1.0 - math.exp(-decay)
+    ea = math.exp(decay)
+    c1 = ea * (1.0 - r)
+    rp = [r ** k for k in range(n + 1)]
+    out_ = [set() for _ in range(n)]
+    in_ = [set() for _ in range(n)]
+    for i, j in pairs:
+        out_[i].add(j)
+        in_[j].add(i)
+        if not directed:
+            out_[j].add(i)
+            in_[i].add(j)
+    # sp[i][j]: shared partners of the pair, k with i -> k -> j (undirected: common neighbours)
+    sp = [[len(out_[i] & in_[j]) if i != j else 0 for j in range(n)] for i in range(n)]
+    arcs = [(i, j) for i in range(n) for j in out_[i] if directed or i < j]
+    stat = {"edges": float(len(arcs)),
+            "mutual": float(sum(1 for i, j in arcs if i < j and i in out_[j])),
+            "gwesp": ea * sum(1.0 - rp[sp[i][j]] for i, j in arcs),
+            "nodematch": float(sum(1 for i, j in arcs if match is not None and match[i] == match[j]))}
+    g = [stat[nm] for nm in names]
+    pos = {nm: names.index(nm) for nm in names}
+    te = theta[pos["edges"]] if "edges" in pos else 0.0
+    tm = theta[pos["mutual"]] if "mutual" in pos else 0.0
+    tg = theta[pos["gwesp"]] if "gwesp" in pos else 0.0
+    tn = theta[pos["nodematch"]] if "nodematch" in pos else 0.0
+    e = stat["edges"]
+    mu = stat["mutual"]
+    gw = stat["gwesp"]
+    nm_ = stat["nodematch"]
+    res = np.empty((samples, len(names)))
+    total = burnin + interval * samples
+    done = 0
+    k = 0
+    exp = math.exp
+    while done < total:
+        m = min(1 << 16, total - done)
+        ii = rng.integers(0, n, size=m).tolist()
+        jj = rng.integers(0, n - 1, size=m).tolist()
+        uu = rng.random(m).tolist()
+        for i, j, u in zip(ii, jj, uu):
+            if j >= i:
+                j += 1
+            oi, ij_ = out_[i], in_[j]
+            spi = sp[i]
+            present = j in oi
+            if directed:
+                # pairs whose shared partners the tie i -> j changes: i -> l with j -> l (l in
+                # out(i) & out(j)) and l -> j with l -> i (l in in(i) & in(j))
+                a1 = oi & out_[j]
+                a2 = in_[i] & ij_
+                if present:
+                    d = ea * (1.0 - rp[spi[j]]) + c1 * (sum(rp[spi[l] - 1] for l in a1)
+                                                       + sum(rp[sp[l][j] - 1] for l in a2))
+                else:
+                    d = ea * (1.0 - rp[spi[j]]) + c1 * (sum(rp[spi[l]] for l in a1)
+                                                       + sum(rp[sp[l][j]] for l in a2))
+                dm = 1.0 if i in out_[j] else 0.0
+            else:
+                common = oi & out_[j]
+                spj = sp[j]
+                if present:
+                    d = ea * (1.0 - rp[spi[j]]) + c1 * sum(rp[spi[l] - 1] + rp[spj[l] - 1] for l in common)
+                else:
+                    d = ea * (1.0 - rp[spi[j]]) + c1 * sum(rp[spi[l]] + rp[spj[l]] for l in common)
+                dm = 0.0
+            dn = 1.0 if match is not None and match[i] == match[j] else 0.0
+            sign = -1.0 if present else 1.0
+            a = sign * (te + tm * dm + tg * d + tn * dn)
+            if a >= 0.0 or u < exp(a):
+                step = -1 if present else 1
+                if directed:
+                    if not present:
+                        oi.add(j)
+                        ij_.add(i)
+                    else:
+                        oi.discard(j)
+                        ij_.discard(i)
+                    for l in out_[j]:        # i -> j -> l
+                        if l != i:
+                            spi[l] += step
+                    for l in in_[i]:         # l -> i -> j
+                        if l != j:
+                            sp[l][j] += step
+                else:
+                    oj = out_[j]
+                    if not present:
+                        oi.add(j)
+                        oj.add(i)
+                        in_[j].add(i)
+                        in_[i].add(j)
+                    else:
+                        oi.discard(j)
+                        oj.discard(i)
+                        in_[j].discard(i)
+                        in_[i].discard(j)
+                    for l in oj:
+                        if l != i:
+                            spi[l] += step
+                            sp[l][i] += step
+                    for l in oi:
+                        if l != j:
+                            sp[j][l] += step
+                            sp[l][j] += step
+                e += sign
+                mu += sign * dm
+                gw += sign * d
+                nm_ += sign * dn
+            done += 1
+            if done > burnin and (done - burnin) % interval == 0:
+                cur = {"edges": e, "mutual": mu, "gwesp": gw, "nodematch": nm_}
+                res[k] = [cur[x] for x in names]
+                k += 1
+    return np.array(g), res
+
+
+def _is_newton(theta0, g, obs):
+    th = np.array(theta0, float)
+    for _ in range(200):
+        x = (g - obs) @ (th - theta0)
+        w = np.exp(x - x.max())
+        w /= w.sum()
+        mean = w @ g
+        cov = (g - mean).T @ ((g - mean) * w[:, None])
+        step = np.linalg.solve(cov, obs - mean)
+        th = th + step
+        if np.max(np.abs(step)) < 1e-12 * (1 + np.max(np.abs(th))):
+            break
+    return th
+
+
+def mcmle(terms, n, directed, pairs, seed):
+    """Monte Carlo MLE (above), started from the MPLE; written to 12 significant digits, as the
+    ergm side writes its Monte Carlo fits."""
+    if {t.split(":")[0] for t in terms} - MCMLE_TERMS:
+        raise ValueError(f"mcmle: terms {terms}")
+    key = (tuple(terms), n, directed, tuple(sorted(pairs)), seed)
+    if key not in _MCMLE_CACHE:
+        theta = np.array(logistic_mle(change_rows(terms, n, directed, pairs)))
+        rng = np.random.default_rng(seed)
+        nd = n * (n - 1) // (1 if directed else 2)
+        for samples in MCMLE_SCHEDULE:
+            obs, g = _mcmle_chain(n, directed, pairs, terms, theta, 20 * nd, nd, samples, rng)
+            theta = _is_newton(theta, g, obs)
+        _MCMLE_CACHE[key] = [float(f"{v:.12g}") for v in theta]
+    return list(_MCMLE_CACHE[key])
 
 
 SAOM_RUNS = 20000
@@ -1216,6 +1395,8 @@ def compute(spec, ospec, fx):
     if fn == "ergm_change_sums":
         rows = change_rows(e["terms"], n, directed, pairs)
         return [sum(r[k] for r, _ in rows) for k in range(len(e["terms"]))]
+    if fn == "ergm_mcmle" and not {t.split(":")[0] for t in e["terms"]} <= DYAD_INDEPENDENT:
+        return mcmle(e["terms"], n, directed, pairs, e["seed"])
     if fn in ("ergm_mple", "ergm_mcmle"):
         names = {t.split(":")[0] for t in e["terms"]}
         if names <= DYAD_INDEPENDENT:
