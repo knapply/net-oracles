@@ -842,15 +842,6 @@ ergm_fit_mcmle_gwesp_directed:
     ergm_fit_mple_directed. Monte Carlo estimates on both sides; the
     tolerance allows several standard errors of their difference.
   oracles:
-    definition:
-      call: >-
-        Monte Carlo MLE of its own (ergm_definition_oracle.py, mcmle; as for ergm_fit_mcmle_gwesp,
-        the shared partners of a tie i -> j counted as ergm's directed gwesp counts them by
-        default, outgoing two-paths i -> k -> j), seed 1; written to 12 significant digits
-      only_on: [multi_loops_dir]
-      undefined_reason: >-
-        gnp_dir_dense (40 nodes, 1560 dyads, 784 arcs): the chain, in Python, did not finish
-        its rounds within 50 minutes in a measured run; it is not computed here.
     ergm:
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096)))
       only_on: [gnp_dir_dense, multi_loops_dir]
