@@ -4,7 +4,7 @@
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
 # must be zero at the lock. constant_entries counts the entries whose every reference output is one
 # constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
-uncorroborated_entries = 11
+uncorroborated_entries = 9
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -16,6 +16,8 @@ no_reference_entries = 37
 # 5531 to 5535 (corroborate-1): nxo_prominent_value_options, new, holds 4 rows with one agreeing
 # source, audited in corroboration_raise.tsv (two where it is the only reference, two where NetworkX
 # is wrong by F001); it corroborates 5 rows and names the second source of nxo_prominent_group_options.
-uncorroborated_rows = 5535
-unexplained_entries = 3
+# 5535 to 5531 (corroborate-1): ergm_mcmle_gwesp and ergm_fit_mcmle_gwesp on florentine and karate,
+# the definition oracle's own Monte Carlo MLE agreeing with ergm's (hosted update run 49751805601).
+uncorroborated_rows = 5531
+unexplained_entries = 1
 constant_entries = 52
