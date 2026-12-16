@@ -2,17 +2,17 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 9,
+  "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5531,
-  "unexplained_entries": 1,
+  "uncorroborated_rows": 5530,
+  "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 9,
+  "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5531,
-  "unexplained_entries": 1,
+  "uncorroborated_rows": 5530,
+  "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
@@ -28,19 +28,19 @@
   "constant": 52,
   "corroborated": 741,
   "no-reference": 37,
-  "partial": 663,
-  "uncorroborated": 9
+  "partial": 664,
+  "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30988,
-  "single": 4942,
+  "corroborated": 30989,
+  "single": 4941,
   "split": 589,
   "unchecked": 6125
  },
  "vectors": {
-  "value": 79231,
-  "uncorroborated": 5655,
+  "value": 79232,
+  "uncorroborated": 5654,
   "uncorroborated_by_oracle": {
    "definition": 2859,
    "networkx": 1914,
@@ -48,7 +48,7 @@
    "igraph": 178,
    "scipy": 164,
    "sna": 154,
-   "ergm": 41,
+   "ergm": 40,
    "homophily": 28,
    "infomap": 21,
    "blockmodeling": 16,
@@ -179,8 +179,7 @@
   "ergm": {
    "corroborated": 25,
    "no-reference": 3,
-   "partial": 11,
-   "uncorroborated": 1
+   "partial": 12
   },
   "flow": {
    "corroborated": 11,
@@ -572,9 +571,7 @@
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    }
   },
-  "unexplained": [
-   "ergm_fit_mcmle_gwesp_directed"
-  ]
+  "unexplained": []
  },
  "families": [
   {
@@ -17685,7 +17682,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "f768504b6386b74502da6752f6af8636c61860f137ba9f2689cce3482832c1e9",
+   "sha256": "fb0ce4b9bf6d313571a39855ba2a8f43256d28a0a285d958457e0ca36fbc01da",
    "lines": 44072
   }
  }
