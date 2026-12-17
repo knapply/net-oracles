@@ -189,10 +189,9 @@ here; the most promising come first.
      MLE. ergm 4.12.0 needs a newer R than 4.3.3 here, so write it as an `r_ergm.R` addition and
      let CI produce the goldens.
    - `latent_posterior_d1`, `latent_posterior_d2`: latentnet (needs ergm), with the priors matched.
-   - `ergm_terms_change_sums_undirected`, `ergm_terms_stats_undirected`: ergm is the only source;
-     the undirected term rows are under F098/F099. (Later: `ergm_fit_mcmle_gwesp`,
-     `ergm_mcmle_gwesp` and, on multi_loops_dir, `ergm_fit_mcmle_gwesp_directed` gained a second
-     source, the definition oracle's own Monte Carlo MLE, branch corroborate-1.)
+   - `ergm_fit_mcmle_gwesp`, `ergm_fit_mcmle_gwesp_directed`, `ergm_mcmle_gwesp`,
+     `ergm_terms_change_sums_undirected`, `ergm_terms_stats_undirected`: ergm is the only source.
+     A second needs another ERGM implementation; the undirected term rows are under F098/F099.
    - `saom_sim_reciprocity`: RSiena is the only SAOM implementation.
    - `css_consensus_romney_batchelder`: sna is the only implementation found.
 2. `nx_edge_current_flow_partition`: `current_flow_partition_forced` gives hand answers on three
