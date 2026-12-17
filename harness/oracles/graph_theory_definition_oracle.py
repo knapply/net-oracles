@@ -4,6 +4,14 @@ brute force from the definitions (forbidden subgraphs, subset enumeration,
 all permutations, Floyd-Warshall, direct-sum zeta functions). Shares no code
 with the candidate. Inputs and encodings: the candidate's adapter.
 
+With the weights as lengths (Voronoi cells, the metric closure of the
+travelling salesman entries), a cycle of negative length (a negative loop, or a
+node whose distance to itself comes out negative; an undirected edge of negative
+length is one, walked along and back) leaves no shortest distance between the
+nodes whose walks can pass it, and Floyd-Warshall's numbers there depend on its
+order of updates: lengths read through one are nan, and node assignments, tours
+and the checks of tours have no value, as in distance_measures and paths.
+
     python3 oracles/graph_theory_definition_oracle.py
 """
 
@@ -351,12 +359,28 @@ def centers_of(n):
     return [0, n // 2] if n >= 2 else [0]
 
 
+def undefined_from(d, sources):
+    """The nodes whose distance from some node of `sources` is not defined: a walk to them
+    from a source can pass a cycle of negative length (every node of one comes out at a
+    negative distance from itself, a negative loop included, as `distances` keeps loops) and
+    go round it without end. Reachability does not depend on the lengths."""
+    n = len(d)
+    bad = [c for c in range(n) if d[c][c] < 0]
+    return {v for v in range(n) for s in sources for c in bad
+            if not math.isinf(d[s][c]) and not math.isinf(d[c][v])}
+
+
 @measure("gt_voronoi_distance")
 def _voronoi_distance(fx, e):
     d = distances(fx)
+    centers = centers_of(fx.n)
+    lost = undefined_from(d, centers) if fx.n else set()
     out = []
     for v in range(fx.n):
-        best = min(d[c][v] for c in centers_of(fx.n))
+        if v in lost:
+            out.append(NAN)
+            continue
+        best = min(d[c][v] for c in centers)
         out.append(-1.0 if math.isinf(best) else best)
     return out
 
@@ -365,6 +389,8 @@ def _voronoi_distance(fx, e):
 def _voronoi_cells(fx, e):
     d = distances(fx)
     centers = centers_of(fx.n)
+    if fx.n and undefined_from(d, centers):
+        return None     # a node's nearest center is not defined: no assignment
     out = []
     for v in range(fx.n):
         best = min((d[c][v], i) for i, c in enumerate(centers))
@@ -373,9 +399,15 @@ def _voronoi_cells(fx, e):
 
 
 # ---- travelling salesman ---------------------------------------------------------------------
+NEGATIVE_CYCLE = "negative cycle"
+
+
 def tsp_closure(fx):
     """The closure distances of the simple weighted graph, or None when the
-    graph is directed, has fewer than three nodes, or is disconnected."""
+    graph is directed, has fewer than three nodes, or is disconnected, or
+    NEGATIVE_CYCLE when an edge has negative length (undirected, it is a cycle
+    of negative length walked along and back, so no closure distance exists;
+    loops are not part of the simple graph)."""
     if fx.directed or fx.n < 3:
         return None
     first = {}
@@ -395,6 +427,8 @@ def tsp_closure(fx):
                     d[i][j] = d[i][k] + d[k][j]
     if any(math.isinf(x) for row in d for x in row):
         return None
+    if any(w < 0 for w in first.values()):
+        return NEGATIVE_CYCLE
     return d
 
 
@@ -429,12 +463,17 @@ def optimal_tour_length(d):
 @measure("gt_tsp_exact_length")
 def _tsp_exact(fx, e):
     d = tsp_closure(fx)
+    if d is NEGATIVE_CYCLE:
+        return [NAN]
     return [-1] if d is None else [optimal_tour_length(d)]
 
 
 @measure("gt_tsp_exact_valid")
 def _tsp_exact_valid(fx, e):
-    return [-1] if tsp_closure(fx) is None else [1]
+    d = tsp_closure(fx)
+    if d is NEGATIVE_CYCLE:
+        return None
+    return [-1] if d is None else [1]
 
 
 @measure("gt_tsp_nn_tour")
@@ -443,6 +482,8 @@ def _tsp_nn_tour(fx, e):
     of the closure next, equally near nodes to the smallest id (the order in
     which it scans its set of integer nodes)."""
     d = tsp_closure(fx)
+    if d is NEGATIVE_CYCLE:
+        return None
     if d is None:
         return [-1]
     tour, left = [0], set(range(1, len(d)))
@@ -457,18 +498,25 @@ def _tsp_nn_tour(fx, e):
 
 @measure("gt_tsp_heuristics_valid")
 def _tsp_heuristics_valid(fx, e):
-    return [-1] if tsp_closure(fx) is None else [1] * 5
+    d = tsp_closure(fx)
+    if d is NEGATIVE_CYCLE:
+        return None
+    return [-1] if d is None else [1] * 5
 
 
 @measure("gt_tsp_heuristics_bound")
 def _tsp_heuristics_bound(fx, e):
     d = tsp_closure(fx)
+    if d is NEGATIVE_CYCLE:
+        return [NAN] * 5
     return [-1] if d is None else [optimal_tour_length(d)] * 5
 
 
 @measure("gt_tsp_christofides_ratio")
 def _tsp_ratio(fx, e):
     d = tsp_closure(fx)
+    if d is NEGATIVE_CYCLE:
+        return [NAN]
     return [-1] if d is None else [1.5 * optimal_tour_length(d)]
 
 

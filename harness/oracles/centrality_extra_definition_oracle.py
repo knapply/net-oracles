@@ -779,6 +779,13 @@ def trophic_levels(fx, weighted, drop_loops=False):
 def trophic(fx, e):
     weighted = bool(e.get("weighted"))
     what = e["what"]
+    if weighted and fx.weighted and any(w < 0 for w in fx.weights):
+        # Levine's level is 1 plus the mean level of the prey weighted by diet shares
+        # w_ji / k_i; a negative weight makes a share negative, so the solution of the
+        # equations is no such mean (arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at
+        # 1 + (1 - 4) / (-1) = 4, above both its prey's levels plus 1), and an in-strength
+        # of 0 leaves none (0 -> 1 (1), 2 -> 1 (-1)): no value
+        return None
     if what == "levels":
         levels, _ = trophic_levels(fx, weighted)
         return [UNDEFINED] * fx.n if levels is None else [float(x) for x in levels]

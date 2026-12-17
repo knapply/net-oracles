@@ -447,9 +447,22 @@ def floyd_warshall(s):
     return dist
 
 
+def negative_cycle(dist):
+    """Whether a cycle of negative length exists: every node of one comes out at a negative
+    distance from itself after Floyd-Warshall (a negative loop included, as `floyd_warshall`
+    keeps it on the diagonal). No shortest distance or predecessor then exists between the
+    nodes whose walks can pass it, and Floyd-Warshall's numbers depend on its order of
+    updates; NetworkX's floyd_warshall_tree raises NetworkXUnbounded."""
+    return any(dist[v][v] < 0 for v in range(len(dist)))
+
+
 def fw_tree(fx, negative, part):
+    """Sorted (u, v, distance) of the reachable pairs, or one flag per reachable pair of
+    distinct nodes; no value on a negative cycle (`negative_cycle`)."""
     s = D.fw_graph(fx, negative)
     dist = floyd_warshall(s)
+    if negative_cycle(dist):
+        return None
     inf = float("inf")
     if part == "dist":
         return sorted((u, v, dist[u][v]) for u in range(s.n) for v in range(s.n)
@@ -801,8 +814,10 @@ def fw_tree_pred(fx, negative):
     for each intermediate node w in node order, the shortest-path tree out of w is walked in
     depth-first order (children in the order they entered w's table, last first) and a subtree
     is skipped when going through w does not shorten the path to its root; a strictly shorter
-    path through w takes w's predecessor."""
+    path through w takes w's predecessor. No value on a negative cycle (`negative_cycle`)."""
     s = D.fw_graph(fx, negative)
+    if negative_cycle(floyd_warshall(s)):
+        return None
     n = s.n
     inf = float("inf")
     w_of = {}

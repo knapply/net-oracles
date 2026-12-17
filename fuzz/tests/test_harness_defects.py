@@ -771,6 +771,123 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
         self.assertTrue(math.isnan(got[0]))
 
 
+class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
+    """The remaining definition oracles that run Floyd-Warshall (roles, topography, graph_theory,
+    nx_shims) asked no more than distance_measures did whether a cycle of negative length exists,
+    and returned what its order of updates left: on the path 0-1 (-1), 1-2 (2) weighted reach 2
+    at every node, closeness -1, a Voronoi distance of -6, a nearest-neighbour tour of length -14
+    (the committed tour on senate_month had length -2.1e23 and its heuristic checks passed), and
+    floyd_warshall_tree's distances where NetworkX raises NetworkXUnbounded. A value that reads a
+    distance passing a negative cycle is now nan (per node where the node's own distances are
+    read: on the split network below the component without one keeps its values), and node
+    assignments, tours, their checks and the tree's entries have no value. Reach without a limit
+    reads no length and stands. On a negative arc that closes no cycle, edge betweenness divided
+    by 0 (counts by distance) and closeness by a sum of distances of 0; the first now lists the
+    shortest paths, the second gives no value, as compactness at distance 0."""
+
+    PATH = (3, [(0, 1), (1, 2)], [-1, 2], False)          # an undirected negative edge
+    LOOP = (3, [(0, 1), (1, 2), (2, 0), (1, 1)], [1, 1, 1, -1], True)   # a negative loop
+    SPLIT = (5, [(0, 1), (2, 3), (3, 4)], [-1, 2, 3], False)  # one component with a negative edge
+    ARC = (3, [(0, 1), (1, 2), (0, 2)], [1, -2, 5], True)  # a negative arc, no negative cycle
+
+    def setUp(self):
+        import common
+        self.manifest = common.load_manifest()
+
+    def run_entry(self, entry, case):
+        import graph_theory_definition_oracle as gt
+        import nx_shims_definition_oracle as ns
+        import roles_definition_oracle as ro
+        import topography_definition_oracle as to
+        spec, g = self.manifest[entry]["params"], weighted(*case)
+        g.name = repr(case)
+        if entry.startswith("gt_"):
+            return gt.MEASURES[entry](g, spec)
+        if entry.startswith("nxs_"):
+            return ns.compute(spec, g)
+        if spec["fn"] in ("closeness", "harmonic") and entry != "proximity_prestige_weighted":
+            return to.compute(g, spec)
+        return ro.evaluate(g, spec)
+
+    NUMBERS = ["reach_weighted", "reach_weighted_strength", "proximity_prestige_weighted",
+               "edge_betweenness_weighted", "edge_betweenness_weighted_strength",
+               "closeness_weighted", "closeness_wf_weighted", "closeness_weighted_strength",
+               "harmonic_weighted", "harmonic_weighted_strength", "gt_voronoi_distance"]
+
+    def test_nan_on_a_negative_cycle(self):
+        for case in (self.PATH, self.LOOP):
+            for entry in self.NUMBERS:
+                got = self.run_entry(entry, case)
+                self.assertTrue(got and all(math.isnan(x) for x in got), (entry, case, got))
+        for entry in ("gt_tsp_exact_length", "gt_tsp_heuristics_bound", "gt_tsp_christofides_ratio"):
+            got = self.run_entry(entry, self.PATH)
+            self.assertTrue(got and all(math.isnan(x) for x in got), (entry, got))
+
+    def test_no_value_on_a_negative_cycle(self):
+        for entry in ("gt_voronoi_cells", "nxs_fw_tree_dist", "nxs_fw_tree_pred", "nxs_fw_tree_valid",
+                      "gt_tsp_nn_tour", "gt_tsp_exact_valid", "gt_tsp_heuristics_valid"):
+            self.assertIsNone(self.run_entry(entry, self.PATH), entry)
+        self.assertIsNone(self.run_entry("gt_voronoi_cells", self.LOOP))
+
+    def test_nodes_clear_of_the_cycle_keep_their_values(self):
+        nan = math.nan
+        for entry, want in (("reach_weighted", [nan, nan, 1.0, 2.0, 1.0]),
+                            ("closeness_weighted", [nan, nan, 2 / 7, 0.4, 0.25]),
+                            ("harmonic_weighted", [nan, nan, 0.7, 5 / 6, 8 / 15]),
+                            ("gt_voronoi_distance", [nan, nan, 0.0, 2.0, 5.0])):
+            got = self.run_entry(entry, self.SPLIT)
+            self.assertEqual(len(got), 5, entry)
+            for x, y in zip(got, want):
+                self.assertTrue(math.isnan(x) if math.isnan(y) else math.isclose(x, y), (entry, got))
+        # edge betweenness reads every pair, so one undefined pair leaves no edge a value
+        self.assertTrue(all(math.isnan(x) for x in self.run_entry("edge_betweenness_weighted",
+                                                                  self.SPLIT)))
+        # reach without a limit is reachability, which no length changes
+        import roles_definition_oracle as ro
+        self.assertEqual(ro.reach(weighted(*self.PATH), {"k": "inf", "weighted": True}), [2.0] * 3)
+
+    def test_a_negative_arc_without_a_cycle(self):
+        # shortest paths 0 -> 1, 0 -> 1 -> 2 (1 - 2 = -1 < 5) and 1 -> 2
+        self.assertEqual(self.run_entry("edge_betweenness_weighted", self.ARC), [2.0, 2.0, 0.0])
+        self.assertEqual(self.run_entry("reach_weighted", self.ARC), [2.0, 1.0, 0.0])
+        # node 0's distances 1 and -1 sum to 0: no reciprocal, no value
+        self.assertIsNone(self.run_entry("closeness_weighted", self.ARC))
+        self.assertEqual(self.run_entry("nxs_fw_tree_dist", self.ARC),
+                         [(0, 0, 0.0), (0, 1, 1.0), (0, 2, -1.0), (1, 1, 0.0), (1, 2, -2.0), (2, 2, 0.0)])
+
+    def test_distance_zero_has_no_reciprocal(self):
+        # harmonic centrality divided by a distance of 0 (zero weights) and stopped the run
+        case = (3, [(0, 1), (1, 2)], [0, 2], False)
+        self.assertIsNone(self.run_entry("harmonic_weighted", case))
+
+    def test_the_other_all_pairs_oracles_read_no_negative_length(self):
+        # resilience and steiner give no value on any negative length before Floyd-Warshall runs,
+        # and twomode's distances count hops, so no negative cycle reaches their numbers
+        import resilience_definition_oracle as rd
+        import steiner_definition_oracle as sd
+        g = weighted(*self.PATH)
+        for entry in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
+                      "group_closeness_weighted", "group_betweenness_weighted"):
+            g.name = "path"
+            self.assertIsNone(rd.cell(entry, self.manifest[entry], g), entry)
+        self.assertEqual(sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"]), [])
+
+
+class TrophicLevelsOnNegativeWeights(unittest.TestCase):
+    """Levine's trophic level is 1 plus the diet-weighted mean level of a node's prey. With a
+    negative weight the definition oracle solved the equations anyway (node 1 at level 4 with prey
+    at levels 1 and 2) or divided by an in-strength of 0 and stopped its run; it now gives no value
+    on negative weights, declared undefined for both sides."""
+
+    def test_no_value_on_negative_weights(self):
+        import centrality_extra_definition_oracle as ce
+        spec = {"fn": "cx_trophic", "what": "levels", "weighted": True}
+        for w in ([1, -2, 1], [1, -1, 1]):
+            self.assertIsNone(ce.trophic(weighted(3, [(0, 1), (2, 1), (0, 2)], w, True), spec))
+        self.assertEqual(ce.trophic(weighted(3, [(0, 1), (2, 1), (0, 2)], [1, 1, 1], True), spec),
+                         [1.0, 2.5, 2.0])
+
+
 class ArpackWithoutConvergence(unittest.TestCase):
     """On a periodic digraph (O20, seed 20261215404's m002_cycle with its weights) ARPACK fails to
     converge in some calls of nx.eigenvector_centrality_numpy and raises ArpackNoConvergence, which

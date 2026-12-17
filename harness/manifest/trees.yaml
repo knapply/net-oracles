@@ -136,6 +136,12 @@ tree_minimal_branching:
       call: "best choice under the weights (2 max - min + 1) - w, reported in the original weights; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.algorithms.tree.branchings.minimal_branching(M, attr = 'weight').size(weight = 'weight')"
+  note: >-
+    The weight reported is not unique where branchings tie under the shifted weights
+    2 max - min + 1 - w with different weights of their own: on s065_mutual of fuzz seed
+    20261216101 an 11-arc branching of weight 15 and a 10-arc one of weight 11 both score
+    29. The definition reports the first in its order of enumeration, NetworkX the one its
+    Edmonds pass ends on (fuzz.md C32); no fixture has such a tie.
 
 tree_max_arborescence:
   params: {fn: branching, kind: max_arborescence, weighted: true}
@@ -146,6 +152,10 @@ tree_max_arborescence:
       call: "best choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
+      note: >-
+        NetworkX raises (-1 here) on some graphs that have a spanning arborescence, where a
+        branching that does not span scores as high under its shifted weights (F114); no
+        fixture meets it.
 
 tree_min_arborescence:
   params: {fn: branching, kind: min_arborescence, weighted: true}
@@ -156,6 +166,10 @@ tree_min_arborescence:
       call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
+      note: >-
+        NetworkX raises (-1 here) on some graphs that have a spanning arborescence, where a
+        branching that does not span scores as high under its shifted weights (F114); no
+        fixture meets it.
 
 dag_topological_sort:
   params: {fn: topological_sort, order: input}

@@ -31,6 +31,12 @@ This oracle shares no code with the candidate and uses different methods:
   pair of points (the candidate uses a k-d tree).
 
 Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
+With the weights as lengths, a cycle of negative length (a negative loop, or a node
+whose distance to itself comes out negative; an undirected edge of negative length is
+one, walked along and back) leaves no shortest distance between the nodes whose walks
+can pass it: a value that reads such a distance is nan (reach within a limit and
+proximity prestige per node, edge betweenness as a whole), as in distance_measures and
+paths; reach without a limit reads no length and stands.
 
     python3 oracles/roles_definition_oracle.py
 """
@@ -154,6 +160,29 @@ def floyd(n, arc_list):
     return d
 
 
+def negative_loops(fx, weighted, strength=False):
+    """Nodes with a loop of negative length (weight w, or 1/w read as a strength): `arcs`
+    drops loops, which lie on no shortest path unless negative; a negative one is a cycle of
+    negative length by itself."""
+    if not weighted:
+        return set()
+    return {a for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a == b and w < 0}
+
+
+def undefined_pairs(n, d, loops=frozenset()):
+    """und[i][j]: no shortest distance from i to j exists, because a walk from i to j can pass
+    a cycle of negative length and go round it without end (Floyd-Warshall's number there then
+    depends on its order of updates). Every node of such a cycle comes out at a negative
+    distance from itself (the cycle is a closed walk through it), or carries a negative loop;
+    reachability does not depend on the lengths, so i reaches j through a cycle node c exactly
+    when d[i][c] and d[c][j] are not INF. None when every distance is defined."""
+    bad = [c for c in range(n) if d[c][c] < 0 or c in loops]
+    if not bad:
+        return None
+    return [[any(d[i][c] is not INF and d[c][j] is not INF for c in bad) for j in range(n)]
+            for i in range(n)]
+
+
 def path_counts(n, arc_list, d):
     """sigma[s][t]: number of shortest s-t paths, each arc distinct."""
     sigma = [[0] * n for _ in range(n)]
@@ -175,7 +204,7 @@ def listed_edge_betweenness(n, m, al, d):
     """Sum over ordered pairs (s, t) of the share of shortest s-t paths through each edge, the
     paths listed one by one: from every s, a depth-first search along the arcs u -> v with
     d(s, u) + len = d(s, v) that never revisits a node (a path, not a walk; parallel arcs are
-    distinct paths). Used where an arc has length 0: both ends of a zero-length edge then precede
+    distinct paths). Used where an arc has length 0 or below (edge_betweenness): both ends of a zero-length edge then precede
     each other, so the predecessor arcs hold a cycle and the products sigma(s, u) sigma(v, t) of
     the formula below count walks through it (6 on edge 0-2 of the network 0-1 length 2, 0-2 length 0,
     where an edge of three nodes is on at most 3 paths). None after ENUM_MAX_STEPS steps."""
@@ -224,7 +253,15 @@ def edge_betweenness(fx, weighted, strength, normalized):
     n, m = fx.n, len(fx.src)
     al = arcs(fx, "out", weighted, strength)
     d = floyd(n, al)
-    if any(length == 0 for _, _, _, length in al):
+    und = undefined_pairs(n, d, negative_loops(fx, weighted, strength))
+    if und is not None and any(und[s][t] for s in range(n) for t in range(n) if s != t):
+        # a pair without a shortest distance has no shortest paths to share out
+        return [math.nan] * m
+    if any(length <= 0 for _, _, _, length in al):
+        # an arc of length 0 or below: ordering by distance is not a topological order of the
+        # shortest-path arcs (both ends of a zero-length arc tie; a negative arc leads to a
+        # nearer node, and arcs of lengths 1 and -1 close a cycle of length 0), so the paths
+        # are listed one by one
         eb = listed_edge_betweenness(n, m, al, d)
         if eb is None:
             return None
@@ -281,8 +318,14 @@ def reach(fx, spec):
     mode = spec.get("mode", "out")
     d = floyd(fx.n, arcs(fx, mode, weighted, strength))
     limit = None if k == "inf" else Fraction(k)
+    # Reach without a limit asks only whether a path exists, which the lengths do not change;
+    # within a limit it reads node i's distances, none of which may pass a negative cycle.
+    und = None if limit is None else undefined_pairs(fx.n, d, negative_loops(fx, weighted, strength))
     out = []
     for i in range(fx.n):
+        if und is not None and any(und[i][j] for j in range(fx.n) if j != i):
+            out.append(math.nan)
+            continue
         c = sum(1 for j in range(fx.n) if j != i and d[i][j] is not INF
                 and (limit is None or d[i][j] <= limit))
         if spec.get("normalized"):
@@ -298,14 +341,23 @@ def proximity_prestige(fx, spec):
     weighted = spec.get("weighted", False)
     d = floyd(fx.n, arcs(fx, "out", weighted))
     n = fx.n
+    und = undefined_pairs(n, d, negative_loops(fx, weighted))
     out = []
     for i in range(n):
         dom = [d[j][i] for j in range(n) if j != i and d[j][i] is not INF]
         if not dom:
             out.append(0.0)
             continue
+        if und is not None and any(und[j][i] for j in range(n) if j != i):
+            out.append(math.nan)  # a distance into i passes a negative cycle
+            continue
         size = len(dom)
-        out.append(float(Fraction(size, n - 1) / (sum(dom, Fraction(0)) / size)))
+        total = sum(dom, Fraction(0))
+        if total == 0:
+            # mean distance 0 (zero lengths, or negative ones that cancel): no reciprocal, and
+            # no value, as for a distance of 0 in compactness (groups_definition_oracle.py)
+            return None
+        out.append(float(Fraction(size, n - 1) / (total / size)))
     return out
 
 

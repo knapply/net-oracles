@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "tree_max_arborescence",
+ "group": "O22",
+ "tool": "networkx"
+}
