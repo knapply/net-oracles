@@ -555,6 +555,7 @@ def compute(variant: str, spec: dict, fx):
         "betweenness_networkx_weighted": lambda: betweenness_lightest(fx),
         "rich_club_normalized": lambda: rich_club_normalized(fx, e),
         "small_world_sigma": lambda: small_world_sigma(fx, e),
+        "bcapprox_all": lambda: gu.betweenness(directed=d),
         "bcapprox_all_weighted": lambda: g.betweenness(directed=d, weights=w),
         "construct_compose": lambda: relational_compose(fx),
     }

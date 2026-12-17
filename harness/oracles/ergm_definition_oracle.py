@@ -10,6 +10,9 @@ candidate:
 - simulated means as exact expectations: closed form per dyad for
   dyad-independent models, else a sum over every graph on the fixture's
   nodes (at most 20 dyads, vectorized over all 2^D graphs);
+- `ergm_fit` (method mcmle) and `ergm_mcmle` of edges, mutual, nodematch
+  and gwesp on larger graphs: Monte Carlo maximum likelihood from this
+  script's own Metropolis sampler (Geyer-Thompson; see mc_mle);
 - `ergm_fit`: MPLE as above; maximum likelihood exactly on subgraphs of
   six or seven undirected nodes (2^15, 2^21 graphs) or five directed ones
   (2^20), every graph enumerated once and tabulated by its sufficient
@@ -465,6 +468,8 @@ def fit_value(e, n, directed, pairs, fixture):
         rows = dyad_independent_rows(terms, n, directed, pairs)
     elif e["method"] == "mple":
         rows = change_rows(terms, n, directed, pairs)
+    elif names <= MC_TERMS:
+        return mc_mle(terms, n, directed, pairs, e.get("seed", 1))
     else:
         return None
     b = logistic_mle(rows)
@@ -472,6 +477,245 @@ def fit_value(e, n, directed, pairs, fixture):
         return b
     nobs = len(rows)
     return b + [logistic_loglik(rows, b), -nobs * math.log(2.0)]
+
+
+# ------------------------------------------------- Monte Carlo maximum likelihood
+#
+# `ergm_fit` (method mcmle) and `ergm_mcmle` of dyad-dependent models on graphs
+# too large to enumerate: the maximum likelihood estimate by Monte Carlo
+# (Geyer and Thompson 1992; Hunter and Handcock 2006), from this script's own
+# sampler. The chains are Metropolis chains on the graphs of the fixture's
+# nodes: each step draws one dyad uniformly (a symmetric proposal) and toggles
+# it with probability min(1, exp(theta . delta)), delta the change statistics
+# of the toggle, kept incrementally with the matrix of two-path counts
+# S[i, j] = sum_k x_ik x_kj. MC_CHAINS chains run side by side (numpy arrays
+# over chains), each started at the observed graph and kept running from one
+# iteration to the next. Each iteration samples the statistics every D steps
+# (D the number of dyads) and moves theta to the maximum of the Geyer-Thompson
+# approximation of the log-likelihood ratio,
+#   l(theta) - l(theta0) ~ (theta - theta0) . g_obs - log mean_s exp((theta - theta0) . g_s),
+# the step halved until the importance weights keep an effective sample of at
+# least half; it stops when the observed statistics lie within the sample's
+# spread (Hotelling's statistic of g_obs - mean below 4 per term), and a final
+# sample of MC_FINAL draws per chain gives the estimate by the same maximum.
+# The draws are numpy's PCG64 seeded with the entry's seed. Checked against
+# the exact estimate of exact_mle_enumerated on random graphs of seven
+# undirected and five directed nodes (scripts/tests/test_ergm_mcmle.py).
+# Terms: edges, mutual, nodematch and gwesp (undirected: shared partners;
+# directed: outgoing two-paths i -> k -> j, ergm's default OTP).
+
+MC_CHAINS = 256
+MC_STEP_SAMPLES = 20
+MC_FINAL = 100
+MC_MAX_ITER = 40
+MC_TERMS = {"edges", "mutual", "nodematch", "gwesp"}
+SIM_TERMS = MC_TERMS | {"triangle", "ctriple", "gwdsp", "gwdegree"}
+SIM_BURN = 20
+SIM_DRAWS = 50
+_MC_CACHE = {}
+
+
+class ToggleChains:
+    """MC_CHAINS Metropolis chains on the graphs of n nodes, advanced together."""
+
+    def __init__(self, terms, n, directed, pairs, chains, rng):
+        self.terms, self.n, self.directed, self.rng, self.C = terms, n, directed, rng, chains
+        a = np.zeros((n, n), dtype=np.int64)
+        for i, j in pairs:
+            a[i, j] = 1
+            if not directed:
+                a[j, i] = 1
+        self.A = np.repeat(a[None], chains, axis=0)
+        self.S = self.A @ self.A
+        self.dy = np.array(dyads(n, directed), dtype=np.int64)
+        self.g = np.repeat(np.array(statistics(terms, n, directed, a.tolist()), float)[None],
+                           chains, axis=0)
+        self.kinds = []
+        for t in terms:
+            p = t.split(":")
+            if p[0] == "gwesp":
+                decay = float(p[1])
+                r = 1.0 - math.exp(-decay)
+                # w[s] = e^a (1 - r^s): one edge's term with s shared partners
+                self.kinds.append(("gwesp", math.exp(decay) * (1.0 - r ** np.arange(n + 2, dtype=float))))
+            elif p[0] == "nodematch":
+                x = np.array(rule(p[1], n))
+                self.kinds.append(("nodematch", (x[:, None] == x[None, :]).astype(float)))
+            elif p[0] in ("gwdsp", "gwdegree"):
+                decay = float(p[1])
+                r = 1.0 - math.exp(-decay)
+                self.kinds.append((p[0], math.exp(decay) * (1.0 - r ** np.arange(n + 2, dtype=float))))
+            elif p[0] in ("edges", "mutual", "triangle", "ctriple"):
+                if p[0] == "triangle" and directed or p[0] == "ctriple" and not directed:
+                    raise ValueError(t)
+                self.kinds.append((p[0], None))
+            else:
+                raise ValueError(t)
+            if p[0] == "gwdegree" and directed:
+                raise ValueError(t)
+
+    def changes(self, i, j, s):
+        """The change statistics of toggling (i, j) in every chain (s = +1 adds, -1 removes)."""
+        ar = np.arange(self.C)
+        top = self.n + 1
+        delta = np.empty((self.C, len(self.terms)))
+        sc = s[:, None]
+        for col, (kind, w) in enumerate(self.kinds):
+            if kind == "edges":
+                delta[:, col] = s
+            elif kind == "mutual":
+                delta[:, col] = s * self.A[ar, j, i]
+            elif kind == "nodematch":
+                delta[:, col] = s * w[i, j]
+            elif kind == "triangle":
+                # the common neighbours of i and j
+                delta[:, col] = s * self.S[ar, i, j]
+            elif kind == "ctriple":
+                # cycles i -> j -> k -> i: the two-paths j -> k -> i
+                delta[:, col] = s * self.S[ar, j, i]
+            elif kind == "gwdegree":
+                di, dj = self.A[ar, i].sum(axis=1), self.A[ar, j].sum(axis=1)
+                delta[:, col] = w[di + s] - w[di] + w[dj + s] - w[dj]
+            elif kind == "gwdsp":
+                def dw(x):
+                    return w[np.clip(x + sc, 0, top)] - w[np.clip(x, 0, top)]
+                if not self.directed:
+                    # pairs (j, k) with k adjacent to i, and (i, k) with k adjacent to j
+                    near = dw(self.S[ar, j]) * self.A[ar, i] + dw(self.S[ar, i]) * self.A[ar, j]
+                    near[ar, i] = near[ar, j] = 0.0
+                    delta[:, col] = near.sum(axis=1)
+                else:
+                    # pairs (i, m) with j -> m, and (h, j) with h -> i; m = i and h = j are no pair
+                    first = dw(self.S[ar, i]) * self.A[ar, j]
+                    second = dw(self.S[ar, :, j]) * self.A[ar, :, i]
+                    first[ar, i] = 0.0
+                    second[ar, j] = 0.0
+                    delta[:, col] = first.sum(axis=1) + second.sum(axis=1)
+            else:
+                # The toggled tie's own term, plus the terms of the ties whose two-path
+                # count it changes. The diagonal of S is never read for a tie (x_ii = 0);
+                # the indices are clipped only to keep its unused entries in range.
+                def dw(x):
+                    return w[np.clip(x + sc, 0, top)] - w[np.clip(x, 0, top)]
+                own = s * w[self.S[ar, i, j]]
+                if not self.directed:
+                    # ties i-k and j-k with k adjacent to both: S[i, k] and S[j, k] move by s
+                    both = self.A[ar, i] * self.A[ar, j]
+                    near = (dw(self.S[ar, i]) + dw(self.S[ar, j])) * both
+                    delta[:, col] = own + near.sum(axis=1)
+                else:
+                    # i -> j -> m changes S[i, m] (tie i -> m); h -> i -> j changes S[h, j] (tie h -> j)
+                    first = dw(self.S[ar, i]) * (self.A[ar, j] * self.A[ar, i])
+                    second = dw(self.S[ar, :, j]) * (self.A[ar, :, i] * self.A[ar, :, j])
+                    delta[:, col] = own + first.sum(axis=1) + second.sum(axis=1)
+        return delta
+
+    def run(self, theta, steps, every=0):
+        """Advance every chain `steps` steps; with `every`, return the statistics of every
+        chain each `every` steps (draw-major: row k * C + c is chain c's k-th draw)."""
+        theta = np.asarray(theta, float)
+        ar = np.arange(self.C)
+        out = []
+        for t in range(steps):
+            k = self.rng.integers(0, len(self.dy), size=self.C)
+            i, j = self.dy[k, 0], self.dy[k, 1]
+            s = 1 - 2 * self.A[ar, i, j]
+            delta = self.changes(i, j, s)
+            acc = np.log(self.rng.random(self.C)) < delta @ theta
+            if acc.any():
+                c, ii, jj, ss = ar[acc], i[acc], j[acc], s[acc][:, None]
+                if not self.directed:
+                    rowi, rowj = self.A[c, ii].copy(), self.A[c, jj].copy()
+                    self.S[c, jj, :] += ss * rowi
+                    self.S[c, :, jj] += ss * rowi
+                    self.S[c, ii, :] += ss * rowj
+                    self.S[c, :, ii] += ss * rowj
+                    self.A[c, ii, jj] = 1 - self.A[c, ii, jj]
+                    self.A[c, jj, ii] = self.A[c, ii, jj]
+                else:
+                    rowj, coli = self.A[c, jj].copy(), self.A[c, :, ii].copy()
+                    self.S[c, ii, :] += ss * rowj
+                    self.S[c, :, jj] += ss * coli
+                    self.A[c, ii, jj] = 1 - self.A[c, ii, jj]
+                self.g[c] += delta[acc]
+            if every and (t + 1) % every == 0:
+                out.append(self.g.copy())
+        return np.concatenate(out) if out else None
+
+    def recount(self):
+        """Raise if a chain's running statistics or two-path counts have drifted from a
+        recount of its graph from scratch."""
+        for c in range(self.C):
+            a = self.A[c]
+            exact = statistics(self.terms, self.n, self.directed, a.tolist())
+            if not np.allclose(exact, self.g[c], rtol=1e-9, atol=1e-9):
+                raise AssertionError(f"chain {c}: statistics {self.g[c]} against {exact}")
+            off = ~np.eye(self.n, dtype=bool)
+            if not np.array_equal(self.S[c][off], (a @ a)[off]):
+                raise AssertionError(f"chain {c}: two-path counts drifted")
+
+
+def geyer_thompson(theta0, gs, gobs, scale=1.0):
+    """The maximum of the Geyer-Thompson log-likelihood ratio from draws `gs` at theta0, by
+    Newton's method (the ratio is concave), and the effective sample size of the importance
+    weights at theta0 + scale (maximum - theta0)."""
+    z = gs - gs.mean(axis=0)
+    zo = gobs - gs.mean(axis=0)
+    b = np.zeros(len(theta0))
+    for _ in range(100):
+        e = z @ b
+        w = np.exp(e - e.max())
+        w /= w.sum()
+        mu = w @ z
+        cov = (z - mu).T @ ((z - mu) * w[:, None])
+        step = np.linalg.solve(cov, zo - mu)
+        b = b + step
+        if np.max(np.abs(step)) < 1e-12 * (1 + np.max(np.abs(b))):
+            break
+    e = z @ (scale * b)
+    w = np.exp(e - e.max())
+    w /= w.sum()
+    return theta0 + b, 1.0 / float((w ** 2).sum())
+
+
+def mc_mle(terms, n, directed, pairs, seed):
+    """The Monte Carlo maximum likelihood estimate (see above), from the MPLE."""
+    key = (tuple(terms), n, directed, tuple(sorted(pairs)), seed)
+    if key in _MC_CACHE:
+        return _MC_CACHE[key]
+    theta = np.array(logistic_mle(change_rows(terms, n, directed, pairs)))
+    chains = ToggleChains(terms, n, directed, pairs, MC_CHAINS, np.random.Generator(np.random.PCG64(seed)))
+    gobs = chains.g[0].copy()
+    every = len(chains.dy)
+    chains.run(theta, 4 * every)
+    for it in range(MC_MAX_ITER):
+        gs = chains.run(theta, MC_STEP_SAMPLES * every, every)
+        new, _ = geyer_thompson(theta, gs, gobs)
+        scale = 1.0
+        while geyer_thompson(theta, gs, gobs, scale)[1] < 0.5 * len(gs) and scale > 1e-3:
+            scale /= 2
+        dev = gobs - gs.mean(axis=0)
+        t2 = float(dev @ np.linalg.solve(np.cov(gs.T) / len(gs), dev))
+        theta = theta + scale * (new - theta)
+        if scale == 1.0 and it >= 2 and t2 < 4 * len(terms):
+            break
+    gs = chains.run(theta, MC_FINAL * every, every)
+    est, _ = geyer_thompson(theta, gs, gobs)
+    chains.recount()
+    _MC_CACHE[key] = [float(v) for v in est]
+    return _MC_CACHE[key]
+
+
+def mc_means(terms, coef, n, directed, pairs, seed):
+    """Simulated means of an ERGM at given coefficients, from the chains of mc_mle: MC_CHAINS
+    chains started at the observed graph, SIM_BURN x D steps of burn-in each, then SIM_DRAWS
+    draws per chain every D steps (D the number of dyads)."""
+    chains = ToggleChains(terms, n, directed, pairs, MC_CHAINS, np.random.Generator(np.random.PCG64(seed)))
+    every = len(chains.dy)
+    chains.run(coef, SIM_BURN * every)
+    gs = chains.run(coef, SIM_DRAWS * every, every)
+    chains.recount()
+    return [float(v) for v in gs.mean(axis=0)]
 
 
 SAOM_RUNS = 20000
@@ -1219,10 +1463,12 @@ def compute(spec, ospec, fx):
     if fn in ("ergm_mple", "ergm_mcmle"):
         names = {t.split(":")[0] for t in e["terms"]}
         if names <= DYAD_INDEPENDENT:
-            rows = dyad_independent_rows(e["terms"], n, directed, pairs)
-        else:
-            rows = change_rows(e["terms"], n, directed, pairs)
-        return logistic_mle(rows)
+            return logistic_mle(dyad_independent_rows(e["terms"], n, directed, pairs))
+        if fn == "ergm_mcmle" and names <= MC_TERMS:
+            return mc_mle(e["terms"], n, directed, pairs, e.get("seed", 1))
+        if fn == "ergm_mcmle":
+            return None
+        return logistic_mle(change_rows(e["terms"], n, directed, pairs))
     if fn == "ergm_fit":
         return fit_value(e, n, directed, pairs, fx.name)
     if fn == "ergm_sim_mean":
@@ -1231,6 +1477,8 @@ def compute(spec, ospec, fx):
             return exact_means_dyad_independent(e["terms"], e["coef"], n, directed)
         if len(dyads(n, directed)) <= MAX_ENUM_DYADS:
             return exact_means_enumerated(e["terms"], e["coef"], n, directed)
+        if names <= SIM_TERMS:
+            return mc_means(e["terms"], e["coef"], n, directed, pairs, e.get("seed", 1))
         return None
     if fn == "oracle_only":
         return catalog_value(e, fx)

@@ -9,4 +9,7 @@
 # are now declared undefined (negative weights: an indefinite Laplacian, no random walk).
 # 1839 to 1799 (corroborate-1): the definition and sna now answer rows of the real small networks
 # (dichotomize, the E-I family, flow betweenness, edge load); replay run 49965281196.
-unanswerable_rows = 1799
+# 1839 to 1827 (corroborate-2): the definition now writes the blockmodel criteria on activsg200,
+# go_slim, osm_village and senate_month (its node cap no longer applies to blockmodel_criterion).
+# 1799 and 1827 to 1787 (merge of main into corroborate-2): both lowerings together.
+unanswerable_rows = 1787

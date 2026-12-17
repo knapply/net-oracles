@@ -46,9 +46,6 @@ row	real_small_activsg200	assortativity_values_networkx
 row	real_small_activsg200	bb_mlf
 row	real_small_activsg200	block_density_loops
 row	real_small_activsg200	block_fit
-row	real_small_activsg200	blockmodel_criterion_generalized
-row	real_small_activsg200	blockmodel_criterion_regular
-row	real_small_activsg200	blockmodel_criterion_structural
 row	real_small_activsg200	bonacich
 row	real_small_activsg200	bonacich_negative
 row	real_small_activsg200	bonacich_rescale
@@ -171,7 +168,6 @@ row	real_small_activsg200	eigenvector_ucinet
 row	real_small_activsg200	eigenvector_weighted
 row	real_small_activsg200	epi_seir_discrete
 row	real_small_activsg200	epi_sis_continuous
-row	real_small_activsg200	ergm_sim_dyadind_undirected
 row	real_small_activsg200	ergm_terms_stats_undirected
 row	real_small_activsg200	fast_greedy
 row	real_small_activsg200	fast_greedy_membership
@@ -458,7 +454,6 @@ row	real_small_bea_use71	ei_index_node
 row	real_small_bea_use71	epi_seir_discrete
 row	real_small_bea_use71	epi_sir_continuous
 row	real_small_bea_use71	epi_sis_continuous
-row	real_small_bea_use71	ergm_sim_dyadind_directed
 row	real_small_bea_use71	ergm_terms_change_sums_directed
 row	real_small_bea_use71	flow_betweenness_capacity
 row	real_small_bea_use71	gb_aperiodic
@@ -623,7 +618,6 @@ row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	epi_seir_discrete
 row	real_small_borders_africa	epi_sir_continuous
 row	real_small_borders_africa	epi_sis_continuous
-row	real_small_borders_africa	ergm_sim_dyadind_directed
 row	real_small_borders_africa	ergm_terms_change_sums_directed
 row	real_small_borders_africa	gb_aperiodic
 row	real_small_borders_africa	grpcl_greedy
@@ -730,7 +724,6 @@ row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	epi_seir_discrete
 row	real_small_borders_europe	epi_sir_continuous
 row	real_small_borders_europe	epi_sis_continuous
-row	real_small_borders_europe	ergm_sim_dyadind_directed
 row	real_small_borders_europe	ergm_terms_change_sums_directed
 row	real_small_borders_europe	gb_aperiodic
 row	real_small_borders_europe	grpcl_greedy
@@ -837,7 +830,6 @@ row	real_small_glottolog_chibchan	eigenvector_sna
 row	real_small_glottolog_chibchan	epi_seir_discrete
 row	real_small_glottolog_chibchan	epi_sir_continuous
 row	real_small_glottolog_chibchan	epi_sis_continuous
-row	real_small_glottolog_chibchan	ergm_sim_dyadind_directed
 row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
 row	real_small_glottolog_chibchan	gb_aperiodic
 row	real_small_glottolog_chibchan	grpcl_greedy
@@ -950,9 +942,6 @@ row	real_small_go_slim	avg_nbr_deg_out_in
 row	real_small_go_slim	avg_nbr_deg_total
 row	real_small_go_slim	block_density_loops
 row	real_small_go_slim	block_fit
-row	real_small_go_slim	blockmodel_criterion_generalized
-row	real_small_go_slim	blockmodel_criterion_regular
-row	real_small_go_slim	blockmodel_criterion_structural
 row	real_small_go_slim	bonacich
 row	real_small_go_slim	bonacich_negative
 row	real_small_go_slim	bonacich_rescale
@@ -1038,7 +1027,6 @@ row	real_small_go_slim	eigenvector_undirected
 row	real_small_go_slim	epi_seir_discrete
 row	real_small_go_slim	epi_sir_continuous
 row	real_small_go_slim	epi_sis_continuous
-row	real_small_go_slim	ergm_sim_dyadind_directed
 row	real_small_go_slim	ergm_terms_stats_directed
 row	real_small_go_slim	flow_betweenness_all_pairs
 row	real_small_go_slim	flow_betweenness_normalized
@@ -1265,9 +1253,6 @@ row	real_small_osm_village	assortativity_nominal_networkx
 row	real_small_osm_village	assortativity_values_networkx
 row	real_small_osm_village	block_density_loops
 row	real_small_osm_village	block_fit
-row	real_small_osm_village	blockmodel_criterion_generalized
-row	real_small_osm_village	blockmodel_criterion_regular
-row	real_small_osm_village	blockmodel_criterion_structural
 row	real_small_osm_village	bonacich
 row	real_small_osm_village	bonacich_negative
 row	real_small_osm_village	bonacich_rescale
@@ -1377,7 +1362,6 @@ row	real_small_osm_village	eigenvector_weighted
 row	real_small_osm_village	epi_seir_discrete
 row	real_small_osm_village	epi_sir_continuous
 row	real_small_osm_village	epi_sis_continuous
-row	real_small_osm_village	ergm_sim_dyadind_directed
 row	real_small_osm_village	ergm_terms_change_sums_directed
 row	real_small_osm_village	flow_betweenness
 row	real_small_osm_village	flow_betweenness_all_pairs
@@ -1389,7 +1373,6 @@ row	real_small_osm_village	fragmentation_strong
 row	real_small_osm_village	gb_aperiodic
 row	real_small_osm_village	group_geometry_lonlat
 row	real_small_osm_village	group_geometry_planar
-row	real_small_osm_village	grpcl_greedy
 row	real_small_osm_village	gt_match_path_growing
 row	real_small_osm_village	gt_plfit_xmin
 row	real_small_osm_village	harmonic_weighted_strength
@@ -1725,7 +1708,6 @@ row	real_small_senate_month	eigenvector_ucinet
 row	real_small_senate_month	eigenvector_weighted
 row	real_small_senate_month	epi_seir_discrete
 row	real_small_senate_month	epi_sis_continuous
-row	real_small_senate_month	ergm_sim_dyadind_undirected
 row	real_small_senate_month	ergm_terms_change_sums_undirected
 row	real_small_senate_month	fast_greedy_membership
 row	real_small_senate_month	flow_betweenness
@@ -2006,7 +1988,6 @@ row	real_small_state_migration	ei_index_node
 row	real_small_state_migration	epi_seir_discrete
 row	real_small_state_migration	epi_sir_continuous
 row	real_small_state_migration	epi_sis_continuous
-row	real_small_state_migration	ergm_sim_dyadind_directed
 row	real_small_state_migration	ergm_terms_change_sums_directed
 row	real_small_state_migration	gb_aperiodic
 row	real_small_state_migration	group_shares

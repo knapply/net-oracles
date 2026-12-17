@@ -6,7 +6,9 @@
 # constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
 # 8 back to 11 (corroborate-1): its ergm Monte Carlo MLE work reverted, as it duplicates
 # corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
-uncorroborated_entries = 11
+# 11 to 8 (merge of corroborate-2 into main): its ergm Monte Carlo MLE corroborates the three
+# reverted entries again.
+uncorroborated_entries = 8
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -42,6 +44,17 @@ no_reference_entries = 37
 # 5291 to 5296 (corroborate-1): the 5 ergm rows above return with the revert of its ergm Monte
 # Carlo MLE (corroborate-2 carries its own); the three entries are unexplained again until then.
 # 5296 and 5558 to 5286 (merge of negcycle-rest and corroborate-1): both lowerings together.
-uncorroborated_rows = 5286
-unexplained_entries = 3
+# 5560 to 5494 (corroborate-2): the definition's own Monte Carlo maximum likelihood and simulated
+# means corroborate ergm's gwesp fits (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, *_directed) and the
+# dyad-dependent ergm_sim_* means; ergm simulates the dyad-independent models on every fixture;
+# python-igraph corroborates bcapprox_all on the multigraphs; the blockmodel criteria are counted
+# by the definition on the real networks over 80 nodes; known answers on one, two and five nodes
+# (ergm_small_network_means, blockmodel_single_node, more group_closeness_greedy_traces cases).
+# 5494 to 5479 (corroborate-2): graph-tool's description length of every partition corroborates
+# the exact SBM posteriors (plain, degree corrected, tempered) on five small fixtures.
+# 5479 to 5471 (corroborate-2): NetworKit's GroupCloseness greedy corroborates grpcl_greedy on the
+# connected fixtures where the greedy pick has no tie.
+# 5286 and 5471 to 5197 (merge of main into corroborate-2): both lowerings together.
+uncorroborated_rows = 5197
+unexplained_entries = 0
 constant_entries = 52

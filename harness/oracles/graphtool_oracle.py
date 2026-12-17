@@ -25,6 +25,11 @@ fixtures their `only_on` lists, this is a second source for the exhaustive
 minimum over every partition: graph-tool's own search and entropy against
 the definition oracle's enumeration and formulas.
 
+Posteriors (`sbm_sample_posterior` entries, on the fixtures their `only_on`
+lists): the exact posterior over every partition with graph-tool's
+description length of each (posterior), a second source for the definition
+oracle's enumeration with its own formulas.
+
 Epidemics (manifest/epidemics.yaml, discrete entries): the
 SIState, SISState, SIRState and SIRSState processes from the entry's
 source node, iterate_sync() once per step, the mean share of nodes in each
@@ -93,6 +98,48 @@ def fit_length(fx, dc):
     return best
 
 
+def partitions(n):
+    """Every partition of 0..n-1, once each, as a restricted growth string."""
+    out = []
+
+    def rec(cur, top):
+        if len(cur) == n:
+            out.append(list(cur))
+            return
+        for label in range(top + 2):
+            rec(cur + [label], max(top, label))
+    rec([0], 0)
+    return out
+
+
+def posterior(fx, dc, beta):
+    """The exact posterior P(b) proportional to exp(-beta Sigma(b)) over every partition of the
+    nodes, Sigma graph-tool's description length of b (uniform degree prior, as fit_length): the
+    probability that nodes i and j share a block (i < j, row-major), then the probability of
+    b blocks, b = 1..n. graph-tool gives every Sigma; the sum over partitions is the posterior's
+    definition."""
+    import math
+    g = gt.Graph(directed=fx.directed)
+    g.add_vertex(fx.n)
+    g.add_edge_list(list(zip(fx.src, fx.tgt)))
+    parts = partitions(fx.n)
+    sigma = [gt.BlockState(g, b=g.new_vp("int", vals=p), deg_corr=dc).entropy(degree_dl_kind="uniform")
+             for p in parts]
+    low = min(sigma)
+    w = [math.exp(-beta * (x - low)) for x in sigma]
+    z = math.fsum(w)
+    n = fx.n
+    co = [[0.0] * n for _ in range(n)]
+    nblocks = [0.0] * (n + 1)
+    for p, wi in zip(parts, w):
+        for i in range(n):
+            for j in range(i + 1, n):
+                if p[i] == p[j]:
+                    co[i][j] += wi / z
+        nblocks[max(p) + 1] += wi / z
+    return [co[i][j] for i in range(n) for j in range(i + 1, n)] + nblocks[1:]
+
+
 EPIDEMIC_RUNS = 10000
 
 
@@ -140,6 +187,8 @@ def compute(variant, spec, fx):
         return None
     if e["fn"] == "sbm_fit":
         return [fit_length(fx, e.get("degree_corrected", False))]
+    if e["fn"] == "sbm_sample_posterior":
+        return posterior(fx, e.get("degree_corrected", False), float(e.get("beta", 1.0)))
     k, dc = e["blocks"], e.get("degree_corrected", False)
     labels = blocks(fx.n, k)
     if e["fn"] == "sbm_description_length":

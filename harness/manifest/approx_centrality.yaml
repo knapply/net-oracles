@@ -52,6 +52,8 @@ bcapprox_all:
       call: "nx.betweenness_centrality(G, normalized = False)"
       differs_when: [multi_edges]
       reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate counts the paths through each parallel edge"
+    pyigraph:
+      call: "Graph.betweenness(directed) on the multigraph, unweighted (each parallel edge a path of its own)"
 
 bcapprox_all_weighted:
   params: {fn: betweenness_approx, stat: all, weighted: true}
@@ -147,6 +149,25 @@ grpcl_greedy:
   oracles:
     definition:
       call: "greedy: k times add the node minimizing the sum over all nodes of the distance to the group (undirected reading), ties to the smallest id; empty when not connected"
+    networkit:
+      call: "nk.centrality.GroupCloseness(G, k = min(3, n - 1)).groupMaxCloseness() on the simple undirected reading, one thread: the nodes in the order it adds them"
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        No group reaches every node of a graph that is not connected; the manifest's answer
+        there is the empty group, a convention of the entry, not a value NetworKit gives.
+      differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_und_dense,
+                   karate, kite, multi_loops_dir, path10, real_small_activsg200, real_small_bea_use71,
+                   real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
+                   real_small_state_migration, real_weights_und, star8, twomode_random,
+                   twomode_weighted, weighted_dir]
+      reason: >-
+        Ties: on these networks two or more nodes give the same least distance sum at some step,
+        and NetworKit takes another of them than the smallest id (complete6: 0, 5, 4 against 0,
+        1, 2; path10: 4, 8, 1 against 4, 7, 1); each of its picks is a least-sum choice of the
+        greedy at its step (measured on every one of these networks), except on
+        real_small_borders_europe, where NetworKit's first node is 0 (distance sum 141) and the
+        least sum is node 3's (119), also with k = 1: not the greedy's first step; the cause in
+        NetworKit is not established.
 
 grpcl_value:
   params: {fn: group_closeness, stat: value}

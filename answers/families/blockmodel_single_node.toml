@@ -1,0 +1,50 @@
+# Known answers: the blockmodel criterion of the partition v mod 3 on a network of one node, where
+# blockmodeling is not called.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "blockmodel_single_node"
+title = "Blockmodel criterion (structural, regular, generalized) on one node"
+area = "blockmodels"
+measure = "blockmodel_criterion: the least number of inconsistencies of the partition with the allowed ideal blocks"
+covers = ["a network without ties", "a block of one node (its diagonal cell)", "empty clusters of the partition"]
+source = """Doreian, Batagelj and Ferligoj (2005), Generalized Blockmodeling (binary approach): the
+criterion sums over the blocks of the partition the fewest inconsistencies of any allowed ideal
+block, and the diagonal of a diagonal block is fitted on its own (all zeros or all ones). No published
+example uses one node; the value is worked here."""
+method = """One node 0 without a loop: the partition v mod 3 puts it in cluster 1; clusters 2 and 3 are
+empty and give no block. The only block is the 1 x 1 diagonal cell, which is 0. A null block fits it
+with no inconsistency, and null is allowed in every one of the three block sets, so the criterion is
+0."""
+verified_by = ["worked by hand from the definition of the binary criterion"]
+signed_by = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "blockmodel_criterion_structural"
+derivation = """The one cell is 0 and the null block allows it: 0 inconsistencies."""
+value = ["0"]
+[[case.plant]]
+why = "the diagonal cell held to a complete block (a tie required)"
+value = ["1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "blockmodel_criterion_regular"
+derivation = """The one cell is 0 and the null block allows it: 0 inconsistencies."""
+value = ["0"]
+[[case.plant]]
+why = "the block held to be regular (a tie in its one row and column required)"
+value = ["1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "blockmodel_criterion_generalized"
+derivation = """The one cell is 0 and the null block allows it: 0 inconsistencies."""
+value = ["0"]
+[[case.plant]]
+why = "the block held to a complete block"
+value = ["1"]
