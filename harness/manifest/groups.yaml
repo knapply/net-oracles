@@ -754,7 +754,7 @@ core_periphery_correlation:
   tolerance: {rel: 0, abs: 1.0e-9}
   oracles:
     definition:
-      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, and the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares), the larger"
+      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares) and the limits of one dominant node (c_h to infinity: the correlation with the pairs at h weighted v_j >= 0, by nonnegative least squares), the largest"
       undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
@@ -764,6 +764,13 @@ core_periphery_correlation:
         computed here.
     stats:
       call: "stats::optim BFGS (analytic gradient) from 30 runif starts maximizing stats::cor(a_ij, c_i c_j) over c = t^2, products scored as d_i + d_j + d_i d_j (d = c / mean(c) - 1), and the limit of a constant c (sqrt of the R^2 of stats::lm of a_ij on the node indicators), the larger (r_groups.R)"
+      size_limit: {nodes: 130}
+      size_reason: >-
+        The search costs the pairs times the iterations of 30 starts: 78 s on senate_month (130
+        nodes, 8385 pairs), 30 s locally on a 106-node digraph of the fuzz (11130 pairs), and in
+        the fuzz the larger medium graphs (up to 200 nodes, 39800 pairs) held one R shard for 102
+        minutes. r_groups.R writes no value above 130 nodes (the largest fixture with a value is
+        senate_month), so no committed golden changes.
       undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
