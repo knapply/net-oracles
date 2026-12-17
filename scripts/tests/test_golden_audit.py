@@ -167,13 +167,6 @@ class Audit(unittest.TestCase):
         allow = ga.load_constant(ga.ROOT / ga.CONSTANT)
         self.assertEqual(ga.check_constant(ga.ROOT, allow, objects, entries), [])
 
-    def test_a_run_that_names_every_group_is_a_full_run(self):
-        every = ["base-1", "base-2", "env-x", "r", "system", "sized-networkx-mid", "sized-r-large"]
-        small = ["system", "r", "env-x", "base-2", "base-1"]
-        self.assertEqual(ga.left_out(small, every), [])
-        self.assertEqual(ga.left_out(every, every), [])
-        self.assertEqual(ga.left_out(["base-1", "r"], every), ["base-2", "env-x", "system"])
-
     def test_a_dispatch_listing_every_group_is_audited(self):
         """The plant: a verify dispatched with the list of every small-corpus group (how a branch is
         verified) was not audited at all, because the job ran only for an empty list. With every
@@ -186,7 +179,8 @@ class Audit(unittest.TestCase):
         oj, entries, _ = ga._live()
         if not entries:
             self.skipTest("no PyYAML")
-        small = [g for g in oj.groups() if not g.startswith("sized-")]
+        small = [g for g in oj.jobs() if not g.startswith("sized-")]
+        groups = [g for g in oj.groups() if not g.startswith("sized-")]
         with tempfile.NamedTemporaryFile("w", suffix=".txt") as f:
             run = lambda groups: subprocess.run(  # noqa: E731
                 [sys.executable, str(ga.ROOT / "scripts" / "golden_audit.py"), "unwritten", "--groups",
@@ -197,6 +191,10 @@ class Audit(unittest.TestCase):
             part = run(small[1:])
             self.assertEqual(part.returncode, 0)
             self.assertIn(f"not a full run (left out: {small[0]})", part.stdout)
+            # the groups name every script on every fixture too (a dispatch by group names)
+            by_group = run(groups)
+            self.assertEqual(by_group.returncode, 1, by_group.stdout[-300:])
+            self.assertIn("0 files written", by_group.stdout)
         wf = (ga.ROOT / ".github" / "workflows" / "oracles.yml").read_text()
         self.assertIn("golden_audit.py unwritten --groups", wf)
         self.assertNotIn("github.event.inputs.groups == ''", wf)

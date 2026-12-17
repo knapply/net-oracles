@@ -2,12 +2,16 @@
 """Run the oracle scripts of harness/ in groups, one group per CI job, and
 check the reference outputs they write against the committed ones.
 
-    python3 scripts/oracle_jobs.py matrix               # JSON list of the groups (for the workflow matrix)
-    python3 scripts/oracle_jobs.py scripts GROUP        # the scripts of one group
+    python3 scripts/oracle_jobs.py matrix               # JSON list of the hosted jobs (the workflow matrix)
+    python3 scripts/oracle_jobs.py scripts GROUP        # the scripts of one group or hosted job
+    python3 scripts/oracle_jobs.py fixtures JOB         # the fixtures a hosted job runs on (empty: all)
+    python3 scripts/oracle_jobs.py protocol-tools [--shared|--alone]  # the R tools of the protocol step, slowest first
+    python3 scripts/oracle_jobs.py jobs [--check]       # every hosted job and its share; --check: the partition
+    python3 scripts/oracle_jobs.py times [--source TEXT] [--fill OLD.json] [--entries-only] REPORT...  # the timing table
     python3 scripts/oracle_jobs.py rpkgs                # R packages the R scripts use
     python3 scripts/oracle_jobs.py needs GROUP          # what the group's job installs
     python3 scripts/oracle_jobs.py guard-sized [--allow-fewer]   # before an update commits packs
-    python3 scripts/oracle_jobs.py run GROUP [--all] [--jobs N] [--report FILE] [--written FILE] [--no-skips]
+    python3 scripts/oracle_jobs.py run GROUP|JOB [--all] [--jobs N] [--report FILE] [--written FILE] [--no-skips]
     python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
     python3 scripts/oracle_jobs.py keep-committed REPORT [--summary FILE]
 
@@ -40,6 +44,25 @@ skipped with its reason; the update job runs it before committing.
 regeneration here can write (carry_over): the networkx values of the subgroups area
 (their scripts stay with the candidates) and the sna triad census that a hosted
 runner cannot finish in the tier's time limit (SLOW_ON_HOSTED).
+
+Hosted jobs (`matrix`, the `oracles` workflow's matrix) cut the small corpus finer than the
+groups, so that no job holds the run for hours; the groups stay what the fuzz and platforms
+workflows run. Every job is a list of (script, fixtures) items, and together the jobs run every
+script of the small corpus on every fixture exactly once (`jobs --check`, and the test of it):
+- env-NAME and system: the group, whole;
+- base-KofN: the scripts of base-1..base-4 packed by measured time (scripts/oracle_times.json,
+  longest first onto the least loaded job). A script that took longer than SPLIT_SECONDS runs as
+  one process per fixture (NETORACLES_FIXTURES_DIR pointing at a directory holding that fixture
+  alone, the way `time_scripts` of the workflow times them), and those pieces are packed like
+  whole scripts;
+- r-KofN: every R script, on the fixtures of share K: the fixtures are packed by the R scripts'
+  measured time on each (their `timing` lines), so that the job's adapter protocol step serves
+  the R tools on the same fixtures the job's scripts just wrote.
+A script that runs on a share of the fixtures writes its input record (golden/.hashes) with the
+oracles it declares (ORACLE of a unit, the run_oracle calls of an R script) rather than every
+VERSION that moved while it ran, so the jobs that share it write the same record. In an update
+run, whether a script reruns is decided once before its pieces start. `times` rebuilds the
+timing table from the report-*.json files of a run's artifacts.
 
 `needs GROUP` prints what the group's job installs: `main` (the main
 interpreter only), `env NAME` (an isolated environment), `system`, or `r`.
@@ -118,6 +141,18 @@ ORACLES = HARNESS / "oracles"
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
 BASE_SHARDS = 4
+# Hosted jobs (jobs()): how many for the main interpreter's scripts and for the R scripts, and the
+# measured time above which a script runs as one process per fixture. Chosen from the timing table
+# so that a job takes well under an hour on a hosted runner (4 CPUs, 4 scripts at a time).
+BASE_JOBS = 6
+R_JOBS = 8
+SPLIT_SECONDS = 900
+UNTIMED_SECONDS = 300               # a script the timing table does not know yet
+PIECE_SECONDS = 5                   # a process of its own: start-up, imports, manifest
+SHARED_PEAK_MB = 3000                # a protocol tool this far under half a hosted runner's memory runs two at a time
+R_FIXTURE_SECONDS = 30              # an R script's cells under a second, on one fixture
+TIMES = ROOT / "scripts" / "oracle_times.json"
+R_TIMING_RE = re.compile(r"^timing (\S+) (\S+) on (\S+): ([0-9.]+) s", re.M)
 R_SIZED = ("igraph", "sna")           # sized-tier oracles the R scripts serve
 TOL = 1e-9
 # (oracle, manifest area) whose reference outputs are written by scripts that
@@ -385,6 +420,255 @@ def groups() -> dict[str, list[Path]]:
     return dict(sorted(g.items()))
 
 
+def small_fixtures() -> list[str]:
+    """The fixtures of the small corpus (harness/fixtures, the directory every script loops over)."""
+    return sorted(p.name for p in (HARNESS / "fixtures").iterdir() if (p / "meta.json").exists())
+
+
+def timing_table() -> dict:
+    """scripts/oracle_times.json: {"scripts": {script: seconds}, "fixtures": {script or "r":
+    {fixture: seconds}}, "source": ...}; empty when absent."""
+    try:
+        return json.loads(TIMES.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _pack(items: list[tuple], costs: list[float], n: int) -> list[list[tuple]]:
+    """Longest first onto the least loaded of n bins (ties: the lower bin, then the item's name),
+    so the packing is the same on every machine."""
+    order = sorted(range(len(items)), key=lambda i: (-costs[i], str(items[i])))
+    bins: list[list[tuple]] = [[] for _ in range(n)]
+    load = [0.0] * n
+    for i in order:
+        k = min(range(n), key=lambda b: (load[b], b))
+        bins[k].append(items[i])
+        load[k] += costs[i]
+    return bins
+
+
+JOB_ESTIMATE: dict[str, float] = {}    # seconds of each hosted job's scripts, from the timing table
+Item = tuple  # (script Path, fixtures tuple or None: every fixture, entries tuple or None: every entry)
+_UNIT_ENTRIES: dict[Path, tuple[str, ...] | None] = {}
+AREA_RE = re.compile(r"^AREA\s*=\s*(.+?)\s*(?:#.*)?$", re.M)
+
+
+def unit_entries(script: Path) -> tuple[str, ...] | None:
+    """The manifest entries a Python unit computes (those of its AREA that list its ORACLE, in file
+    order), which NETORACLES_MANIFEST_ONLY can select one by one (harness/common.py); None for a
+    script that is not a unit or without PyYAML."""
+    if script not in _UNIT_ENTRIES:
+        _UNIT_ENTRIES[script] = None
+        text = script.read_text()
+        oracle, area = UNIT_ORACLE_RE.search(text), AREA_RE.search(text)
+        try:
+            import ast
+            import yaml
+            areas = ast.literal_eval(area.group(1)) if area else None
+        except (ImportError, ValueError, SyntaxError):
+            return None
+        if oracle and "unit.main(" in text:
+            names = [areas] if isinstance(areas, str) else list(areas or [])
+            files = [HARNESS / "manifest" / f"{a}.yaml" for a in names] if names else sorted(
+                p for p in (HARNESS / "manifest").glob("*.yaml") if p.stem != "presets")
+            keys = []
+            for f in files:
+                for key, e in (yaml.safe_load(f.read_text()) or {}).items():
+                    if isinstance(e, dict) and oracle.group(1) in (e.get("oracles") or {}):
+                        keys.append(key)
+            _UNIT_ENTRIES[script] = tuple(keys) or None
+    return _UNIT_ENTRIES[script]
+
+
+def jobs() -> dict[str, list[Item]]:
+    """The hosted jobs of the `oracles` workflow, each a list of (script, fixtures, entries) items
+    (None: every fixture, every entry), in the order the matrix starts them (the longest first).
+    Sized groups keep their names and have no items (run_sized). See the module's doc."""
+    g = groups()
+    table = timing_table()
+    secs = table.get("scripts", {})
+    per_fx = table.get("fixtures", {})
+    per_entry = table.get("entries", {})
+    fixtures = small_fixtures()
+    out: dict[str, list[Item]] = {}
+    est: dict[str, float] = {}
+
+    # main interpreter: whole scripts; a slow one one process per fixture, and on a fixture where it
+    # is still slow one process per manifest entry
+    items, costs = [], []
+    for s in sorted(x for name, scripts in g.items() if name.startswith("base-") for x in scripts):
+        t = float(secs.get(s.name, UNTIMED_SECONDS))
+        if t <= SPLIT_SECONDS:
+            items.append((s, None, None))
+            costs.append(t)
+            continue
+        known = per_fx.get(s.name, {})
+        for f in fixtures:
+            c = float(known.get(f, t / len(fixtures)))
+            keys = unit_entries(s) if c > SPLIT_SECONDS else None
+            if not keys:
+                items.append((s, (f,), None))
+                costs.append(c + PIECE_SECONDS)
+                continue
+            each = per_entry.get(s.name, {}).get(f, {})
+            for k in keys:
+                items.append((s, (f,), (k,)))
+                costs.append(float(each.get(k, c / len(keys))) + PIECE_SECONDS)
+    cost_of = dict(zip(items, costs))
+    for k, b in enumerate(_pack(items, costs, BASE_JOBS), 1):
+        name = f"base-{k}of{BASE_JOBS}"
+        out[name] = sorted(b, key=lambda it: (-cost_of[it], it[0].name, it[1] or (), it[2] or ()))
+        est[name] = sum(cost_of[it] for it in b)
+
+    # R: every script on a share of the fixtures
+    r_fx = per_fx.get("r", {})
+    shares = _pack([(f,) for f in fixtures], [float(r_fx.get(f, 0)) + R_FIXTURE_SECONDS for f in fixtures],
+                   R_JOBS)
+    for k, share in enumerate(shares, 1):
+        fx = tuple(sorted(f for (f,) in share))
+        name = f"r-{k}of{R_JOBS}"
+        out[name] = [(s, fx, None) for s in g.get("r", [])]
+        est[name] = sum(float(r_fx.get(f, 0)) + R_FIXTURE_SECONDS for f in fx)
+
+    for name, scripts in g.items():
+        if name.startswith("env-") or name == "system":
+            out[name] = [(s, None, None) for s in scripts]
+            est[name] = sum(float(secs.get(s.name, UNTIMED_SECONDS)) for s in scripts)
+    small = sorted(out, key=lambda j: (-est[j], j))
+    JOB_ESTIMATE.update(est)
+    sized = [name for name in g if name.startswith("sized-")]
+    return {**{j: out[j] for j in small}, **{name: [] for name in sized}}
+
+
+def job_fixtures(job: str) -> tuple[str, ...] | None:
+    """The fixtures every item of a job runs on (None: every fixture, or items that differ)."""
+    items = jobs().get(job) or []
+    shares = {fx for _s, fx, _e in items}
+    return shares.pop() if len(shares) == 1 else None
+
+
+def _cells(items, fixtures: list[str]):
+    """(script, fixture, entries or None) of every item."""
+    for s, fx, keys in items:
+        for f in (fx if fx is not None else fixtures):
+            yield s, f, keys
+
+
+def check_jobs(job_map: dict[str, list[Item]] | None = None, group_map: dict[str, list[Path]] | None = None,
+               fixtures: list[str] | None = None) -> list[str]:
+    """Problems of the hosted jobs as a cover of the small corpus: every script of every small group
+    runs on every fixture exactly once (no script left out, none run twice on a fixture, no script
+    that is in no group), a script run one process per manifest entry on a fixture runs there every
+    entry it computes once, and a job holds items of one install kind only. Empty when it holds."""
+    job_map = jobs() if job_map is None else job_map
+    group_map = groups() if group_map is None else group_map
+    fixtures = small_fixtures() if fixtures is None else fixtures
+    every = set(fixtures)
+    want = {s: name for name, scripts in group_map.items() if not name.startswith("sized-") for s in scripts}
+    seen: dict[Path, dict[str, list[tuple[str, tuple | None]]]] = {}
+    problems = []
+    for job, items in job_map.items():
+        if job.startswith("sized-"):
+            if items:
+                problems.append(f"{job}: a sized job runs no small-corpus script")
+            continue
+        kinds = {needs(want.get(s, "?")) for s, _fx, _e in items}
+        if len(kinds) > 1:
+            problems.append(f"{job}: scripts of different installs ({', '.join(sorted(kinds))})")
+        if needs(job) not in kinds and items:
+            problems.append(f"{job}: installs {needs(job)}, its scripts need {', '.join(sorted(kinds))}")
+        for s, fx, keys in items:
+            if s not in want:
+                problems.append(f"{job}: {s.name} is in no group of the small corpus")
+                continue
+            unknown = set(fx or ()) - every
+            if unknown:
+                problems.append(f"{job}: {s.name} on fixtures that do not exist: {', '.join(sorted(unknown))}")
+        for s, f, keys in _cells(items, fixtures):
+            if s in want:
+                seen.setdefault(s, {}).setdefault(f, []).append((job, keys))
+    for s in sorted(want):
+        got = seen.get(s, {})
+        missing = sorted(every - set(got))
+        if missing:
+            problems.append(f"{s.name}: on no job for {len(missing)} fixture(s): {', '.join(missing[:6])}")
+        for f in sorted(got):
+            runs = got[f]
+            if any(keys is None for _j, keys in runs):
+                if len(runs) > 1:
+                    problems.append(f"{s.name}: twice on {f} ({', '.join(sorted({j for j, _k in runs}))})")
+                continue
+            keys = [k for _j, ks in runs for k in ks]
+            whole = unit_entries(s) or ()
+            twice = sorted({k for k in keys if keys.count(k) > 1})
+            left = [k for k in whole if k not in keys]
+            other = sorted(set(keys) - set(whole))
+            if twice:
+                problems.append(f"{s.name}: entry {twice[0]} twice on {f}")
+            if left:
+                problems.append(f"{s.name}: on {f}, {len(left)} entr{'y' if len(left) == 1 else 'ies'} "
+                                f"on no job: {', '.join(left[:4])}")
+            if other:
+                problems.append(f"{s.name}: on {f}, entries it does not compute: {', '.join(other[:4])}")
+    return problems
+
+
+def uncovered(asked: list[str]) -> list[str]:
+    """The small-corpus jobs whose items the names `asked` (hosted jobs or groups) do not run:
+    empty for a full run."""
+    g, j, fixtures = groups(), jobs(), small_fixtures()
+    cells = set()
+    for name in asked:
+        if name in j:
+            cells |= set(_cells(j[name], fixtures))
+        elif name in g and not name.startswith("sized-"):
+            cells |= {(s, f, None) for s in g[name] for f in fixtures}
+
+    def ran(s, f, keys):
+        return (s, f, keys) in cells or (s, f, None) in cells
+
+    return [name for name, items in j.items() if not name.startswith("sized-")
+            and not all(ran(*c) for c in _cells(items, fixtures))]
+
+
+def times_from_reports(reports: list[Path]) -> dict:
+    """The timing table from the report-*.json files of a run: each script's seconds summed over the
+    jobs that ran it ("ran (Ns)"); the seconds of a script run one process per fixture on each
+    fixture, and of one run one process per entry on each entry (summed for the fixture too); and
+    the R scripts' measured cells per fixture (the `timing` lines of r_lib/pair.R)."""
+    scripts: dict[str, float] = {}
+    per_fx: dict[str, dict[str, float]] = {}
+    per_entry: dict[str, dict[str, dict[str, float]]] = {}
+    peaks: dict[str, int] = {}
+    for rep in reports:
+        data = json.loads(Path(rep).read_text())
+        if "tool" in data and "peaks" in data:
+            # an emit report of the adapter protocol step: the highest peak of each tool's cells
+            peaks[data["tool"]] = max([peaks.get(data["tool"], 0)] + [int(p["peak_mb"]) for p in data["peaks"]])
+            continue
+        for r in data.get("results", []):
+            m = re.match(r"(?:ran|FAILED) \((\d+)s\)", r.get("status", ""))
+            if not m:
+                continue
+            t = float(m.group(1))
+            scripts[r["script"]] = scripts.get(r["script"], 0.0) + t
+            fx, keys = r.get("fixtures"), r.get("entries")
+            if fx and len(fx) == 1 and not r["script"].endswith(".R"):
+                d = per_fx.setdefault(r["script"], {})
+                d[fx[0]] = d.get(fx[0], 0.0) + t
+                if keys and len(keys) == 1:
+                    e = per_entry.setdefault(r["script"], {}).setdefault(fx[0], {})
+                    e[keys[0]] = e.get(keys[0], 0.0) + t
+            if r["script"].endswith(".R"):
+                for _tool, _entry, f, sec in R_TIMING_RE.findall(r.get("output", "")):
+                    d = per_fx.setdefault("r", {})
+                    d[f] = d.get(f, 0.0) + float(sec)
+    rnd = lambda d: {k: round(v) for k, v in sorted(d.items())}  # noqa: E731
+    return {"scripts": rnd(scripts), "fixtures": {k: rnd(v) for k, v in sorted(per_fx.items())},
+            "entries": {s: {f: rnd(e) for f, e in sorted(d.items())} for s, d in sorted(per_entry.items())},
+            "protocol_peak_mb": dict(sorted(peaks.items()))}
+
+
 SIZED_GROUP_RE = re.compile(r"^sized-(.+)-(mid|large)(?:-(\d+)of(\d+))?$")
 
 
@@ -454,8 +738,8 @@ def script_oracle(script: Path) -> str:
 
 
 def needs(group: str) -> str:
-    """What a group's job installs: main, env NAME, system or r."""
-    if group == "r" or group.startswith("sized-r-"):
+    """What a group's or hosted job's job installs: main, env NAME, system or r."""
+    if group == "r" or group.startswith("r-") or group.startswith("sized-r-"):
         return "r"
     if group == "system":
         return "system"
@@ -632,44 +916,117 @@ def run_status(counts: dict[str, int], no_skips: bool) -> int:
     return 1 if counts.get("FAILED") or (no_skips and counts.get("skipped")) else 0
 
 
-def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Path | None = None,
+R_RUN_RE = re.compile(r"^\s*run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
+UNIT_ORACLE_RE = re.compile(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", re.M)
+
+
+def declared_oracles(script: Path) -> list[str] | None:
+    """The oracles a script writes by its own text: ORACLE of a Python unit, the run_oracle calls of
+    an R script (harness/unit.py reads them the same way). None when it declares none."""
+    text = script.read_text()
+    found = R_RUN_RE.findall(text) if script.suffix == ".R" else UNIT_ORACLE_RE.findall(text)
+    return sorted(set(found)) or None
+
+
+def _share_dir(root: Path, fixtures: tuple[str, ...]) -> Path:
+    """A directory holding (as links) only these fixtures of harness/fixtures."""
+    import hashlib
+    d = root / ("fx-" + hashlib.sha256(",".join(fixtures).encode()).hexdigest()[:16])
+    if not d.exists():
+        d.mkdir(parents=True)
+        for f in fixtures:
+            (d / f).symlink_to(HARNESS / "fixtures" / f, target_is_directory=True)
+    return d
+
+
+def _label(name: str, fixtures: tuple[str, ...] | None, keys: tuple[str, ...] | None = None) -> str:
+    out = name
+    if fixtures is not None:
+        out += f" on {fixtures[0]}" if len(fixtures) == 1 else f" on {len(fixtures)} fixtures"
+    if keys is not None:
+        out += f", {keys[0]}" if len(keys) == 1 else f", {len(keys)} entries"
+    return out
+
+
+def cmd_run(group: str, force: bool, jobs_n: int, report: Path | None, written: Path | None = None,
             no_skips: bool = False) -> int:
     sys.path.insert(0, str(HARNESS))
     import run_oracles  # noqa: E402  (the harness's own runner)
 
     if group.startswith("sized-") and group in groups():
-        return run_sized(group, jobs, report, written)
-    scripts = groups().get(group)
-    if scripts is None:
-        print(f"unknown group {group!r}; groups: {', '.join(groups())}", file=sys.stderr)
+        return run_sized(group, jobs_n, report, written)
+    hosted = jobs()
+    if group in hosted:
+        items = list(hosted[group])
+    elif group in groups():
+        items = [(s, None, None) for s in groups()[group]]
+    else:
+        print(f"unknown group or job {group!r}; groups: {', '.join(groups())}; jobs: {', '.join(hosted)}",
+              file=sys.stderr)
         return 2
     only = [w.strip() for w in os.environ.get("NETORACLES_ONLY_SCRIPTS", "").split(",") if w.strip()]
     if only:
         # an update split in parts (a group longer than a hosted runner keeps a job): the named
         # scripts of the group only, by file name or stem
-        unknown = [w for w in only if not any(w in (s.name, s.stem) for s in scripts)]
+        unknown = [w for w in only if not any(w in (s.name, s.stem) for s, _fx, _e in items)]
         if unknown:
-            print(f"not scripts of group {group}: {', '.join(unknown)}", file=sys.stderr)
+            print(f"not scripts of {group}: {', '.join(unknown)}", file=sys.stderr)
             return 2
-        scripts = [s for s in scripts if s.name in only or s.stem in only]
-    scripts = sorted(scripts, key=lambda s: -s.stat().st_size)
+        items = [it for it in items if it[0].name in only or it[0].stem in only]
     if no_skips:
         os.environ["NETORACLES_UNDECLARED"] = "fail"     # read by harness/unit.py in every script
+    import shutil
     import time
-    started = time.time() - 1
     results = []
-    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        futs = [pool.submit(run_oracles.run, s, force) for s in scripts]
-        for f in as_completed(futs):
-            name, status, out = f.result()
-            # the whole output in the report (the artifact): the log shows its tail only, and an
-            # input a script reported as an error early in its run was lost from both
-            results.append({"script": name, "status": status, "output": out})
-            if status != "unchanged":
-                print(f"== {name}: {status}", flush=True)
-                if out:
-                    # a script that ran prints what it declined or could not compute
-                    print("   " + out[-2000:].replace("\n", "\n   "), flush=True)
+    # Whether a script reruns is decided once, before any of its pieces runs: a piece that ended
+    # writes the script's input record, and a piece started after it would read itself as up to date.
+    todo = []
+    decided: dict[Path, bool] = {}
+    for s, fx, keys in items:
+        if s not in decided:
+            cmd, _why = run_oracles.interpreter(s)
+            decided[s] = force or cmd is None or not run_oracles.up_to_date(s, run_oracles.input_hash(s, cmd))
+            if not decided[s]:
+                results.append({"script": s.name, "fixtures": None, "entries": None, "status": "unchanged",
+                                "output": ""})
+        if decided[s]:
+            todo.append((s, fx, keys))
+    # the longest first (the order of the job's items; a group's scripts by size)
+    if group not in hosted:
+        todo.sort(key=lambda it: -it[0].stat().st_size)
+    tmp = Path(tempfile.mkdtemp(prefix="oracle-shares-", dir=os.environ.get("RUNNER_TEMP") or None))
+    # every share's directory made here, before the pool: items of one share run at once
+    shares = {fx: _share_dir(tmp, fx) for _s, fx, _e in todo if fx is not None}
+    started = time.time() - 1
+
+    def one(item):
+        s, fx, keys = item
+        if fx is None and keys is None:
+            return item, run_oracles.run(s, True)
+        env = {}
+        if fx is not None:
+            env["NETORACLES_FIXTURES_DIR"] = str(shares[fx])
+        if keys is not None:
+            env["NETORACLES_MANIFEST_ONLY"] = ",".join(keys)     # harness/common.py: these entries only
+        return item, run_oracles.run(s, True, env=env, record_oracles=declared_oracles(s))
+
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, jobs_n)) as pool:
+            futs = [pool.submit(one, it) for it in todo]
+            for f in as_completed(futs):
+                (s, fx, keys), (name, status, out) = f.result()
+                # the whole output in the report (the artifact): the log shows its tail only, and an
+                # input a script reported as an error early in its run was lost from both
+                results.append({"script": name, "fixtures": list(fx) if fx is not None else None,
+                                "entries": list(keys) if keys is not None else None,
+                                "status": status, "output": out})
+                if status != "unchanged":
+                    print(f"== {_label(name, fx, keys)}: {status}", flush=True)
+                    if out:
+                        # a script that ran prints what it declined or could not compute
+                        print("   " + out[-2000:].replace("\n", "\n   "), flush=True)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     counts: dict[str, int] = {}
     for r in results:
         k = r["status"].split()[0]
@@ -677,14 +1034,16 @@ def cmd_run(group: str, force: bool, jobs: int, report: Path | None, written: Pa
     print(f"{group}: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
     if report:
         report.write_text(json.dumps({"group": group, "counts": counts,
-                                      "results": sorted(results, key=lambda r: r["script"])}, indent=1))
+                                      "results": sorted(results, key=lambda r: (r["script"], r["fixtures"] or [],
+                                                                                r["entries"] or []))},
+                                     indent=1))
     if written:
         # every reference output the scripts wrote, changed or not
         paths = [p.relative_to(ROOT).as_posix() for p in (HARNESS / "golden").rglob("*")
                  if p.is_file() and p.stat().st_mtime >= started and "/.hashes/" not in p.as_posix()]
         written.write_text("".join(x + "\n" for x in sorted(paths)))
     if no_skips and counts.get("skipped"):
-        names = sorted(r["script"] for r in results if r["status"].startswith("skipped"))
+        names = sorted({r["script"] for r in results if r["status"].startswith("skipped")})
         print(f"{group}: {len(names)} script(s) did not run (--no-skips): {', '.join(names)}", file=sys.stderr)
     return run_status(counts, no_skips)
 
@@ -858,11 +1217,83 @@ def main(argv: list[str]) -> int:
         return rest[rest.index(name) + 1] if name in rest else None
 
     if cmd == "matrix":
-        print(json.dumps(list(groups())))
+        print(json.dumps(list(jobs())))
         return 0
     if cmd == "scripts":
-        for s in groups().get(rest[0], []):
-            print(s.name)
+        if rest[0] in groups():
+            for s in groups()[rest[0]]:
+                print(s.name)
+        else:
+            for s, fx, keys in jobs().get(rest[0], []):
+                print(s.name + ("" if fx is None else f" on {','.join(fx)}")
+                      + ("" if keys is None else f" entries {','.join(keys)}"))
+        return 0
+    if cmd == "protocol-tools":
+        # the R tools the adapter protocol step serves (harness/unit.py list), the slowest first by
+        # the measured time of their scripts; --shared: those whose highest measured peak memory
+        # leaves room for two at a time, --alone: the others (and a tool never measured)
+        sys.path.insert(0, str(HARNESS))
+        import unit  # noqa: E402
+        table = timing_table()
+        secs, peaks = table.get("scripts", {}), table.get("protocol_peak_mb", {})
+        tools = unit.r_unit_files()
+        order = sorted(tools, key=lambda t: (-sum(float(secs.get(s.name, 0)) for s in tools[t]), t))
+        shared = [t for t in order if t in peaks and peaks[t] <= SHARED_PEAK_MB]
+        pick = shared if "--shared" in rest else [t for t in order if t not in shared] if "--alone" in rest else order
+        for t in pick:
+            print(t)
+        return 0
+    if cmd == "fixtures":
+        fx = job_fixtures(rest[0])
+        print(",".join(fx) if fx else "")
+        return 0
+    if cmd == "jobs":
+        if "--check" in rest:
+            bad = check_jobs()
+            for b in bad:
+                print(b)
+            j = jobs()
+            print(f"{len(j)} hosted jobs: every script of the small corpus on every fixture once"
+                  if not bad else f"{len(bad)} problem(s)")
+            return 1 if bad else 0
+        for name, items in jobs().items():
+            if name.startswith("sized-"):
+                print(f"{name}\tsized tier\t{needs(name)}")
+                continue
+            fx = {f for _s, f, _e in items}
+            share = "every fixture" if fx == {None} else (
+                ", ".join(fx.pop()) if len(fx) == 1 else
+                f"{sum(1 for _s, f, e in items if f and not e)} one-fixture pieces, "
+                f"{sum(1 for _s, f, e in items if e)} one-entry pieces")
+            print(f"{name}\t{len({it[0] for it in items})} scripts\t{share}\t"
+                  f"about {JOB_ESTIMATE.get(name, 0) / 60:.0f} min of script time (measured)")
+        return 0
+    if cmd == "times":
+        src = opt("--source") or ""
+        fill = opt("--fill")
+        reps = [Path(a) for a in rest if a.endswith(".json") and a != fill]
+        table = {"source": src, **times_from_reports(reps)}
+        if "--entries-only" in rest:
+            # a run cut short: its per-entry times are each measured whole, its sums are not
+            table = {"source": src, "scripts": {}, "fixtures": {}, "entries": table["entries"],
+                     "protocol_peak_mb": {}}
+        if fill:
+            # a script, a fixture or an entry these reports do not time (a job that failed before
+            # its report) keeps its time from the previous table
+            old = json.loads(Path(fill).read_text())
+            for k, v in old.get("scripts", {}).items():
+                table["scripts"].setdefault(k, v)
+            for s, d in old.get("fixtures", {}).items():
+                for f, v in d.items():
+                    table["fixtures"].setdefault(s, {}).setdefault(f, v)
+            for s, d in old.get("entries", {}).items():
+                for f, e in d.items():
+                    for k, v in e.items():
+                        table["entries"].setdefault(s, {}).setdefault(f, {}).setdefault(k, v)
+            for t, v in old.get("protocol_peak_mb", {}).items():
+                table["protocol_peak_mb"].setdefault(t, v)
+            table["filled_from"] = "; ".join(x for x in (old.get("source", ""), old.get("filled_from", "")) if x)
+        print(json.dumps(table, indent=1, sort_keys=True))
         return 0
     if cmd == "rpkgs":
         print(" ".join(r_packages()))

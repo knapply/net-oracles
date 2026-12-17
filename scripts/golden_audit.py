@@ -62,10 +62,11 @@ measures, so it cannot be found by its value, and its lines are checked only for
 and fails on every committed reference output that a manifest row reads, that no script wrote and
 that no recorded reason covers (kept with the candidates, declined on purpose, or no longer asked for
 by the manifest: scripts/reproduce.py). Without it a script that stops writing a file leaves the old
-bytes to pass for the reference. `--groups` is the JSON list of the groups the run was asked for: a
-run that names every group of the small corpus (scripts/oracle_jobs.py matrix without the sized ones)
-is a full run however it was started and is audited; one that leaves a group out wrote only part of
-the tree, which is said and not audited.
+bytes to pass for the reference. `--groups` is the JSON list of the hosted jobs (or groups) the run
+was asked for: a run whose jobs run every script of the small corpus on every fixture
+(scripts/oracle_jobs.py uncovered; the matrix without the sized ones does) is a full run however it
+was started and is audited; one that leaves a job out wrote only part of the tree, which is said
+and not audited.
 """
 from __future__ import annotations
 
@@ -308,12 +309,6 @@ def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[s
     return problems
 
 
-def left_out(asked: list[str], every: list[str]) -> list[str]:
-    """The groups of the small corpus (`every` without the sized ones) that a run asked for `asked`
-    did not run: empty for a full run, which is the one the audit can judge."""
-    return sorted(g for g in every if not g.startswith("sized-") and g not in asked)
-
-
 # ------------------------------------------------------------------ non-numbers
 
 INBAND = "harness/inband_markers.tsv"
@@ -444,7 +439,10 @@ def main(argv: list[str]) -> int:
         import reproduce
         files = argv[1:]
         if files[:1] == ["--groups"]:
-            out = left_out(json.loads(files[1] or "[]") or list(oj.groups()), list(oj.groups()))
+            asked = json.loads(files[1] or "[]") or list(oj.jobs())
+            # the names are hosted jobs (or groups): a full run is one whose jobs run every script of the
+            # small corpus on every fixture (oracle_jobs.uncovered), however the run was cut
+            out = oj.uncovered(asked)
             if out:
                 print(f"not a full run (left out: {', '.join(out)}): reference outputs no script wrote "
                       "are not audited")

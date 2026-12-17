@@ -85,7 +85,7 @@ class Gate(unittest.TestCase):
         wf = (ROOT / ".github" / "workflows" / "packs.yml").read_text()
         release = wf[wf.index("- name: Release"):]
         self.assertLess(release.index("scripts/release_gate.py"), release.index("gh release create"))
-        self.assertEqual(rg.small_groups(), [g for g in rg.oracle_jobs.groups() if not g.startswith("sized-")])
+        self.assertEqual(rg.small_groups(), [g for g in rg.oracle_jobs.jobs() if not g.startswith("sized-")])
 
 
 if __name__ == "__main__":

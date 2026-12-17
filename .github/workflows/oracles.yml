@@ -2,10 +2,14 @@ name: oracles
 
 # Rerun the oracle scripts of harness/ on GitHub-hosted runners and check the
 # reference outputs they write against the committed ones
-# (scripts/oracle_jobs.py). One job per group of scripts that share what they
-# need installed: the main Python interpreter (four shards), each isolated
-# Python environment (harness/oracles/envs/), the native tools, R, graph-tool,
-# and the sized tier (harness/sizes/, one job per oracle and tier). Every
+# (scripts/oracle_jobs.py). One job per hosted job of oracle_jobs.py `matrix`: the
+# main Python interpreter's scripts packed by measured time into base-KofN (a
+# slow script one process per fixture), every R script on a share of the
+# fixtures (r-KofN, each with the adapter protocol on that share), each isolated
+# Python environment (harness/oracles/envs/), the native tools, graph-tool,
+# and the sized tier (harness/sizes/, one job per oracle and tier). Together the
+# jobs run every script on every fixture once (oracle_jobs.py jobs --check, run
+# here before the matrix). Every
 # tool is installed from a lock in harness/tools/locks/: pinned Python
 # packages, an explicit conda lock for graph-tool, and R packages from one
 # dated CRAN snapshot (tools/r_install.R fails on a version the lock does not
@@ -132,6 +136,8 @@ jobs:
         run: python scripts/golden_audit.py nonnumbers
       - name: Every recorded tool version is the version its lock installs
         run: python scripts/version_lock.py check
+      - name: The hosted jobs run every script on every fixture once
+        run: python3 scripts/oracle_jobs.py jobs --check
       # verify only: an update run is how a new measure's reference outputs come to exist
       - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
         if: ${{ env.MODE == 'verify' }}
@@ -273,7 +279,7 @@ jobs:
           # thread_vars); the scripts it must match byte for byte run on one thread too. On the
           # real networks (activsg200, senate_month) threaded OpenBLAS changed the last digits of
           # netrankr's resistance, communicability and current-flow values (run 48831756557).
-          OPENBLAS_NUM_THREADS: ${{ matrix.group == 'r' && '1' || '' }}
+          OPENBLAS_NUM_THREADS: ${{ (matrix.group == 'r' || startsWith(matrix.group, 'r-')) && '1' || '' }}
         run: |
           all=--all
           if [ "$MODE" = update ] && [ "${{ github.event.inputs.all }}" != "true" ]; then all=; fi
@@ -292,11 +298,15 @@ jobs:
 
       # The R tools whose scripts register with the R adapter host (harness/unit.py list): the same
       # values written through the adapter protocol must be, byte for byte, what the scripts wrote
-      # just above. A fixture R reads differently from its file is listed in the report.
+      # just above. A fixture R reads differently from its file is listed in the report. An r-KofN
+      # job serves the fixtures its scripts ran on (oracle_jobs.py fixtures), so the r jobs together
+      # serve every fixture once.
       - name: R units through the adapter protocol
         id: protocol
-        if: ${{ matrix.group == 'r' }}
+        if: ${{ matrix.group == 'r' || startsWith(matrix.group, 'r-') }}
         continue-on-error: true
+        env:
+          GROUP: ${{ matrix.group }}
         run: |
           set -eo pipefail
           mkdir -p out
@@ -306,20 +316,44 @@ jobs:
           # protocol keeps [limits] mem_mb of runner/config.toml. Each cell's peak resident memory
           # is in out/emit-<tool>.json; the cells at or over 1 GB are printed here.
           free -m | tee -a "$GITHUB_STEP_SUMMARY"
+          # Two tools at a time (the longest first), each child under half of what the machine has
+          # less 2 GB, for the tools whose highest measured peak is far under that half
+          # (oracle_jobs.py protocol-tools: scripts/oracle_times.json, from the emit reports of a
+          # run); then every other tool alone, under all of it, as before (remstats reached
+          # 11,865 MB on real_small_senate_month, run 49706576435). A cell over its limit fails the
+          # step, never passes.
           total=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
-          limit=$(( total - 2048 ))
-          echo "protocol memory limit: ${limit} MB of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
-          for t in $(python3 harness/unit.py list | awk '$2 ~ /[.]R$/ {print $1}'); do
-            python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" \
-              --mem-mb "$limit" --print-peak-mb 1024 \
-              2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          full=$(( total - 2048 ))
+          half=$(( full / 2 ))
+          echo "protocol memory limit: ${half} MB per child for two tools at a time, ${full} MB for one alone, of ${total} MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          fx=$(python3 scripts/oracle_jobs.py fixtures "$GROUP")
+          echo "fixtures: ${fx:-every fixture}" | tee -a "$GITHUB_STEP_SUMMARY"
+          one() {
+            set -eo pipefail
+            t=$1
+            python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} \
+              --mem-mb "$2" --print-peak-mb 1024 2>&1
             # every file the protocol wrote is the file the scripts wrote; a tool that also has
             # scripts with their own loop (not units yet) has more files than the protocol serves
             (cd "emit-r/$t" && find . -type f | sort) > "out/emit-$t.files"
             while read -r f; do cmp "emit-r/$t/$f" "harness/golden/$t/$f"; done < "out/emit-$t.files"
             echo "$t: the protocol wrote $(wc -l < "out/emit-$t.files") files, the same bytes as the scripts" \
-              "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)" | tee -a "$GITHUB_STEP_SUMMARY"
+              "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)"
+          }
+          export -f one
+          export fx
+          shared=$(python3 scripts/oracle_jobs.py protocol-tools --shared)
+          alone=$(python3 scripts/oracle_jobs.py protocol-tools --alone)
+          echo "two at a time: $(echo $shared); alone: $(echo $alone)" | tee -a "$GITHUB_STEP_SUMMARY"
+          : > out/emit-status.txt
+          printf '%s\n' $shared | xargs -P 2 -I{} bash -c '( one "$1" "$2" ) > "out/emit-$1.log" 2>&1; echo "$1 $?" >> out/emit-status.txt' _ {} "$half"
+          for t in $alone; do
+            ( one "$t" "$full" ) > "out/emit-$t.log" 2>&1 && echo "$t 0" >> out/emit-status.txt || echo "$t $?" >> out/emit-status.txt
           done
+          for t in $shared $alone; do tee -a "$GITHUB_STEP_SUMMARY" < "out/emit-$t.log"; done
+          bad=$(awk '$2 != 0 {print $1}' out/emit-status.txt | tr '\n' ' ')
+          [ "$(wc -l < out/emit-status.txt)" -eq "$(echo $shared $alone | wc -w)" ] || { echo "::error::a tool of the protocol left no status"; exit 1; }
+          [ -z "$bad" ] || { echo "::error::protocol: $bad"; exit 1; }
 
       # update: a file within the rerun tolerance (or a bound of the same shape) gets its committed
       # bytes back, so an update commits fresh input records and real changes, never rerun noise
