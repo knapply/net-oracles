@@ -715,6 +715,33 @@ class CorePeripheryStarLimit(unittest.TestCase):
         self.assertAlmostEqual(got, 0.16321907506989, delta=1e-12)   # R stats: 0.16321907506984
 
 
+class EigenvectorNearATiedPair(unittest.TestCase):
+    """On the 31-node path of case hits_hubs--igraph--8710e63c (loops at 26 and 28) the two
+    leading eigenvalues of A + A^T differ by 0.26%, and ARPACK's eigenvector carries its residual
+    over that gap: igraph 2.8e-13 from the value in 50-digit arithmetic at node 26 (fuzz run
+    50104389370), over eigenvector_undirected's absolute tolerance of 1e-13. igraph's block now
+    carries 1e-12; the dense eigendecomposition is within 5e-15 and keeps the entry's."""
+
+    EXACT = 2.5380086255285591e-05      # mpmath, 50 digits
+    DEFINITION = 2.538008625100138e-05
+    IGRAPH = 2.538008597813247e-05
+
+    def test_pair_agrees_and_each_side_is_within_its_own_tolerance(self):
+        if str(ROOT / "fuzz") not in sys.path:
+            sys.path.insert(0, str(ROOT / "fuzz"))
+        import triage
+        spec = triage.load_manifest(ROOT / "harness" / "manifest")["eigenvector_undirected"]
+        oracles = spec["oracles"]
+        outcome, _ = triage.pair_outcome(spec, oracles["definition"], oracles["igraph"],
+                                         [self.DEFINITION], [self.IGRAPH], "g", set(),
+                                         "definition", "igraph")
+        self.assertEqual(outcome, "agree")
+        from compare import tolerance
+        for name, value in (("definition", self.DEFINITION), ("igraph", self.IGRAPH)):
+            rel, abs_ = tolerance(spec, oracles[name])
+            self.assertLessEqual(abs(value - self.EXACT), max(abs_, rel * self.EXACT), name)
+
+
 class DistancesOnANegativeCycle(unittest.TestCase):
     """Floyd-Warshall on a network with a cycle of negative length returns finite numbers that
     depend on its order of updates (rustworkx's floyd_warshall_numpy gives -3 for the pair 0, 1 of
