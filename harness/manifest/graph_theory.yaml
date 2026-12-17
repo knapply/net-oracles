@@ -375,11 +375,23 @@ gt_tsp_exact_length:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 18 nodes
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The candidate's exact search is limited to 18 nodes.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
-      undefined_reason: run up to 18 nodes, as for the definition oracle
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Run up to 18 nodes, as for the definition oracle.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_exact_valid:
   params: {fn: gt_tsp_exact_valid}
@@ -395,11 +407,23 @@ gt_tsp_exact_valid:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 18 nodes
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The candidate's exact search is limited to 18 nodes.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: 1 when the HeldKarpTSP tour of the same closure visits every node once from node 0 back to node 0 and its weight is the sum of its closure distances; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
-      undefined_reason: run up to 18 nodes, as for the definition oracle
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Run up to 18 nodes, as for the definition oracle.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_nn_tour:
   params: {fn: gt_tsp_nn_tour}
@@ -409,15 +433,23 @@ gt_tsp_nn_tour:
     networkx:
       call: "the complete graph of shortest-path distances as traveling_salesman_problem builds it, nx.approximation.greedy_tsp(GG, weight='weight', source=0): its length, then the tour; [-1] if disconnected or under three nodes"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
         routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
-        cycle)).
+        cycle)). The tag negative_weights declares the
+        same on every input with a negative weight.
     definition:
       call: "NetworkX's greedy_tsp restated on the Floyd-Warshall closure of the simple weighted graph: from node 0 the nearest unvisited node next, equally near nodes to the smallest id; its length, then the tour; [-1] if disconnected or under three nodes (graph_theory_definition_oracle.py, NetworkX not called)"
       note: JGraphT's NearestNeighborHeuristicTSP breaks equal distances differently (it agrees where the closure distances from each node are distinct, as on real_weights_und), so it is not a source for this tie rule
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_christofides_tour:
   params: {fn: gt_tsp_christofides_tour}
@@ -427,12 +459,14 @@ gt_tsp_christofides_tour:
     networkx:
       call: "nx.approximation.christofides(GG, weight='weight') on the same complete graph, rotated to start at node 0: its length, then the tour; [-1] if disconnected or under three nodes"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
         routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
-        cycle)).
+        cycle)). The tag negative_weights declares the
+        same on every input with a negative weight.
 
 gt_tsp_heuristics_valid:
   params: {fn: gt_tsp_heuristics_valid}
@@ -441,6 +475,12 @@ gt_tsp_heuristics_valid:
   oracles:
     definition:
       call: "[1, 1, 1, 1, 1]: greedy edge, 2-opt, annealing (seed 7), nearest neighbour and Christofides give Hamiltonian cycles from node 0 whose length equals the sum of closure distances (Floyd-Warshall in the runner); [-1] if disconnected or under three nodes"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_heuristics_bound:
   params: {fn: gt_tsp_heuristics_bound}
@@ -462,11 +502,23 @@ gt_tsp_heuristics_bound:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 18 nodes
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The candidate's exact search is limited to 18 nodes.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
-      undefined_reason: run up to 18 nodes, as for the definition oracle
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Run up to 18 nodes, as for the definition oracle.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_christofides_ratio:
   params: {fn: gt_tsp_christofides_ratio}
@@ -486,11 +538,23 @@ gt_tsp_christofides_ratio:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_und, southern_women,
                      twomode_random, uniform_weights, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 18 nodes
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The candidate's exact search is limited to 18 nodes.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
-      undefined_reason: run up to 18 nodes, as for the definition oracle
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Run up to 18 nodes, as for the definition oracle.
+        Negative weights: on an undirected network an edge of negative weight is a cycle of
+        negative length (walked along and back), so no closure distance, tour or tour length
+        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_plfit_alpha:
   params: {fn: gt_plfit_alpha, xmin: 2.0}

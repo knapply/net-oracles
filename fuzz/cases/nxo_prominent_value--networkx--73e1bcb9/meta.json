@@ -1,0 +1,13 @@
+{
+  "n": 11,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case nxo_prominent_value--networkx--73e1bcb9"
+}

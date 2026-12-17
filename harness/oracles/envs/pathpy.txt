@@ -1,0 +1,7 @@
+# pathpy probe (temporal_pathpy_oracle.py): does pathpy 2.2 import and run under our pins?
+# A probe only, approved 16 December 2026; no manifest entry reads pathpy yet.
+# pathpy is AGPL-3.0: run as a black box from its documentation, never read.
+numpy==2.5.5
+pathpy==2.2.0
+PyYAML==6.0.4
+scipy==1.18.1

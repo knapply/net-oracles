@@ -427,6 +427,8 @@ cx_edge_load:
   oracles:
     networkx:
       call: "nx.edge_load_centrality(G), values for (u, v) and (v, u) of every edge"
+    definition:
+      call: "NetworkX's edge-load procedure in rational arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each source, values passed inward from the farthest node, divided by the predecessor's number of predecessors; summed over sources"
 
 cx_edge_load_cutoff:
   params: {fn: cx_edge_load, cutoff: 2}
@@ -435,6 +437,8 @@ cx_edge_load_cutoff:
   oracles:
     networkx:
       call: "nx.edge_load_centrality(G, cutoff = 2)"
+    definition:
+      call: "as cx_edge_load, the breadth-first search from each source stopped at distance 2"
 
 cx_cfb:
   non_numbers: [nan]
@@ -882,6 +886,18 @@ cx_kemeny:
       call: "trace of the fundamental matrix (I - P + 1 pi')^-1 minus 1"
     networkx:
       call: "nx.kemeny_constant(G)"
+      tolerance: {rel: 1.0e-10, abs: 1.0e-14}
+      note: >-
+        NetworkX sums 1 / (1 - lambda) over the eigenvalues of the symmetric normalized
+        adjacency; an eigenvalue near 1 magnifies its rounding, to first order by
+        n eps / (1 - lambda)^2 for an error of n eps in each eigenvalue (a backward-stable
+        symmetric eigensolver). On the 79-node weighted path m001_path of seed 20261216000
+        (spectral gap 2.1e-4) that bound is 6.0e-11 relative and NetworkX is 2.8e-12 (main's
+        fuzz run 49749171307) or 2.4e-13 (locally, another BLAS) from the exact value
+        6978.5791098179054 (rational arithmetic), where the definition oracle, which inverts the
+        fundamental matrix, is 1.9e-14 off. The bound is at most 6.0e-11 on every connected
+        undirected graph of at most 80 nodes (the definition's cap) of that seed and of the small
+        fixtures, weighted or not, hence rel 1e-10 for this tool only: rounding, not a difference.
       undefined_when: [disconnected]
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error
@@ -905,6 +921,18 @@ cx_kemeny_weighted:
         weights of graph G must be nonnegative').
     networkx:
       call: "nx.kemeny_constant(G, weight = 'weight')"
+      tolerance: {rel: 1.0e-10, abs: 1.0e-14}
+      note: >-
+        NetworkX sums 1 / (1 - lambda) over the eigenvalues of the symmetric normalized
+        adjacency; an eigenvalue near 1 magnifies its rounding, to first order by
+        n eps / (1 - lambda)^2 for an error of n eps in each eigenvalue (a backward-stable
+        symmetric eigensolver). On the 79-node weighted path m001_path of seed 20261216000
+        (spectral gap 2.1e-4) that bound is 6.0e-11 relative and NetworkX is 2.8e-12 (main's
+        fuzz run 49749171307) or 2.4e-13 (locally, another BLAS) from the exact value
+        6978.5791098179054 (rational arithmetic), where the definition oracle, which inverts the
+        fundamental matrix, is 1.9e-14 off. The bound is at most 6.0e-11 on every connected
+        undirected graph of at most 80 nodes (the definition's cap) of that seed and of the small
+        fixtures, weighted or not, hence rel 1e-10 for this tool only: rounding, not a difference.
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
         graphs; the candidate gives infinite resistance between components and NaN for
@@ -1110,8 +1138,30 @@ cx_trophic_levels_weighted:
   oracles:
     definition:
       call: "as cx_trophic_levels with weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
+        its diet shares w_ji / k_i (k_i the in-strength), as NetworkX's documentation states
+        it. A negative weight makes a share negative, so the solution of the equations is no
+        such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
+        4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
+        an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
+        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        or flows, which are not negative: no value on negative weights (bea_use71 has one
+        arc of weight -156).
     networkx:
       call: "nx.trophic_levels(G, weight = 'weight')"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
+        its diet shares w_ji / k_i (k_i the in-strength), as NetworkX's documentation states
+        it. A negative weight makes a share negative, so the solution of the equations is no
+        such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
+        4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
+        an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
+        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        or flows, which are not negative: no value on negative weights (bea_use71 has one
+        arc of weight -156).
 
 cx_trophic_differences:
   non_numbers: [nan]
@@ -1286,6 +1336,20 @@ cx_cfb_subset:
   oracles:
     definition:
       call: "throughput over ordered pairs s in even, t in thirds, s != t, endpoints excluded, / (n - 1)(n - 2)"
+    networkx:
+      call: >-
+        nx.current_flow_betweenness_centrality_subset(G, even, thirds) converted to this entry's
+        convention by arithmetic alone: 1 / (n - 2) added back and, for each node, half the unit
+        current over the c(v) pairs (s, t) it ends taken off, c(v) / (2 (n - 1)(n - 2)) (NetworkX
+        credits each endpoint 1/2 per pair and subtracts 1 / (n - 2), cx_cfb_subset_nx); the flows
+        are NetworkX's own (centrality_extra_networkx_oracle.py)
+      undefined_on: [single_node, real_small_activsg200, real_small_senate_month]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        NetworkX defines the measure for connected simple graphs and raises an error otherwise;
+        on a single node it divides by (n - 1)(n - 2) = 0. activsg200 and senate_month: the
+        definition stops at 80 nodes, so a value here would have no second source;
+        NetworkX's own reading of them is under cx_cfb_subset_nx.
 
 cx_ecfb_subset:
   non_numbers: [nan]

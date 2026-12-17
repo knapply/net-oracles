@@ -431,6 +431,14 @@ when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
+entry = "cx_cfb_subset"
+tool = "networkx"
+class = "convention"
+group = "C6"
+when = ["loops"]
+what = "A self-loop carries current in NetworkX's current-flow measures"
+
+[[key]]
 entry = "cx_ecfb_subset"
 tool = "networkx"
 class = "convention"
@@ -572,3 +580,10 @@ class = "convention"
 group = "C31"
 against = ["definition"]
 what = "Relabelings without a finite estimate (perfect separation): the definition leaves them out of the permutation distribution, sna keeps the statistic glm stops at (an estimate of -62 with standard error 1.2e5, z = -5e-4), so its one-sided p-values count those draws against a z near 0"
+
+[[key]]
+entry = "tree_minimal_branching"
+tool = "*"
+class = "convention"
+group = "C32"
+what = "NetworkX's minimal branching is the heaviest branching under the weights 2 max - min + 1 - w, and branchings of different arc counts can tie there with different weights in the network's own weights, so the weight reported is not unique: on a 12-node digraph (seed 20261216101, s065_mutual) an 11-arc branching of weight 15 and a 10-arc one of weight 11 both score 29 (enumeration over all 201 170 branchings); the definition oracle reports the first in its order of enumeration, NetworkX the one its Edmonds pass ends on"

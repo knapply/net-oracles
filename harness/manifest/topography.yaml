@@ -1045,6 +1045,8 @@ eigenvector_weighted:
         where the leading eigenvalue is simple must match.
         On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph
         returns 0 at every node (F104); python-igraph gives the Perron vector.
+        Where only arcs of weight 0 close the cycles igraph also returns 0 at
+        every node, as python-igraph does (F113).
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)"
       differs_when: [disconnected, not_strongly_connected]
@@ -1053,7 +1055,10 @@ eigenvector_weighted:
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
-        where the leading eigenvalue is simple must match.
+        where the leading eigenvalue is simple must match. Where the arcs of
+        positive weight form no cycle but an arc of weight 0 closes one,
+        python-igraph returns 0 at every node, which is no eigenvector (F113);
+        no fixture has such a graph.
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
   applies_to: any

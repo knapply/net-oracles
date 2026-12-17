@@ -341,3 +341,28 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O20"
 what = "As for eigenvector_networkx, with the weights: on the same 99-node digraph of period 99 (arcs of weight 1 and 2) the 99 eigenvalues of modulus 1.4249973 share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') returns a complex one (1.42213 - 0.09038i) or does not converge; NetworkX reports -0.0584698, -0.0372643 or 0.0565330 at node 0 from call to call, where the Perron vector (rustworkx, a dense eigendecomposition) gives 0.0565329972"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O21"
+when = ["zero_weights"]
+against = ["definition"]
+what = "python-igraph's weighted eigenvector centrality where the arcs of positive weight form no cycle but an arc of weight 0 closes one (F113): the weighted matrix is nilpotent, igraph skips its rule for acyclic graphs because the arcs form a cycle, and returns 0 at every node, which is no eigenvector; on 0 -> 1 (weight 1), 1 -> 0 (weight 0) it gives 0, 0 where the only eigenvector is 0, 1 (the definition oracle, and igraph itself without the zero-weight arc)"
+
+[[key]]
+entry = "tree_min_arborescence"
+tool = "networkx"
+class = "oracle_bug"
+group = "O22"
+against = ["definition"]
+what = "NetworkX's minimum_spanning_arborescence raises 'No minimum spanning arborescence' on graphs that have one (F114): it takes minimal_branching, the heaviest branching under the weights 2 max - min + 1 - w, and that need not span; on a 12-node digraph (seed 20261216101, s065_mutual) the arborescence from node 5 of weight 15 and a 10-arc branching of weight 11 tie under the transformed weights, NetworkX keeps the branching and raises, the oracle writes -1"
+
+[[key]]
+entry = "tree_max_arborescence"
+tool = "networkx"
+class = "oracle_bug"
+group = "O22"
+against = ["definition"]
+what = "As for tree_min_arborescence (F114): maximum_spanning_arborescence takes the heaviest branching under w - 2 min + max + 1, which need not span; on arcs 0 -> 3 (3), 1 -> 3 (1), 2 -> 1 (1), 3 -> 0 (1), 3 -> 1 (2) the arborescence 2 -> 1 -> 3 -> 0 (weight 3) ties with the branching 0 -> 3 -> 1, and NetworkX raises 'No maximum spanning arborescence'"

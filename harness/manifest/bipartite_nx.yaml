@@ -156,7 +156,21 @@ birank:
         oracle the query vector's limit (1).
     networkx:
       call: "nx.bipartite.birank(G, top, max_iter = 1000, tol = 1e-10)"
-      tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+      tolerance: {rel: 5.0e-6, abs: 1.0e-6}
+      note: >-
+        NetworkX stops its power iteration when a step changes the scores of a side by less
+        than that side's size times tol in total, so the scores it returns are short of the
+        limit by up to N tol lambda2 / (1 - lambda2) in total (N the larger side, lambda2
+        the largest eigenvalue of S^T S below 1): an absolute error, large against a small
+        score. On l003_power_law of seed 20261216000 (999 nodes, lambda2 0.93955) the bound is
+        7.8e-7; node 106 is 0.0024330280948 in NetworkX and 0.0024330866706 by the definition
+        (main's fuzz run 49749171307, relative 2.4e-5), and the definition is the limit: the
+        iteration p <- S^T S p run 10^3 to 2 x 10^5 steps from the uniform start gives
+        0.0024330866705521 throughout, and NetworkX itself with tol 1e-15 reaches
+        0.0024330866699. Over the 61 bipartite graphs of that seed and the small fixtures
+        NetworkX's largest error is 1.6e-7, never more than 0.62 of its graph's bound, and the
+        largest bound is 7.8e-7, hence abs 1e-6 for this tool: its stopping rule, not a
+        difference (the rel 1e-12 it had held only where the gap is wide).
 
 bipartite_modularity:
   params: {fn: bipartite_modularity}

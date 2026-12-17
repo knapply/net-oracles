@@ -762,6 +762,13 @@ core_periphery_correlation:
         exhaustive search (its cost grows exponentially or with a high power of the size),
         and it did not finish within 90 s in a measured run on these networks, so it is not
         computed here.
+    stats:
+      call: "stats::optim BFGS (analytic gradient) from 30 runif starts maximizing stats::cor(a_ij, c_i c_j) over c = t^2, products scored as d_i + d_j + d_i d_j (d = c / mean(c) - 1), and the limit of a constant c (sqrt of the R^2 of stats::lm of a_ij on the node indicators), the larger (r_groups.R)"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
+        nodes, 220 edges): left out as on the definition side, which has no value there for
+        this side to meet.
 
 # cpnet (Kojaku and Masuda) as a black box. Its algorithms are heuristics, so each
 # gives a feasible core set or coreness vector, scored here with the candidate's
@@ -849,13 +856,20 @@ compactness_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
   oracles:
     definition:
-      call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic; nan where a cycle of negative length exists or two distinct nodes are at distance 0"
+      call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic; nan where a cycle of negative length exists, no value where two distinct nodes are at distance 0"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [zero_weights]
       undefined_reason: >-
         bea_use71, state_migration: zero weights taken as path lengths put two distinct
         nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
         every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
-        undefined. senate_month: 836 of its 2,791 edges have negative weight, and a negative
+        undefined.
+        The tag zero_weights declares the same on every input with a zero weight: an
+        edge of weight 0 puts its ends at distance 0 (unless a negative length makes the pair
+        nearer still), and the tools part ways there, none of them with a finite reciprocal:
+        igraph's mean of 1 / distances is Inf (igraph 1.6.0 on the path 0-1 (0), 1-2 (2)), the
+        NetworkX script divides by zero, and the definition gives no value.
+        senate_month: 836 of its 2,791 edges have negative weight, and a negative
         edge of an undirected network is a negative cycle (walk along it and back), so no
         shortest distance exists; Floyd-Warshall's numbers then follow its order of updates
         (the committed value, -6.1e-22, is a mean of reciprocals that cannot be negative for
@@ -877,10 +891,11 @@ compactness_weighted:
         shortest-path lengths (senate_month has 836 negative edges (on an undirected network
         each is a negative cycle)). The tag negative_weights declares the same on every input with a
         negative weight (both small networks that have one are listed), so the real networks of the
-        sized tier are covered too.
+        sized tier are covered too, and zero_weights the same for zero weights.
     igraph:
       call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [zero_weights]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight, and on an undirected
         network each is a negative cycle, so igraph::distances stops with 'Negative cycle
@@ -888,6 +903,11 @@ compactness_weighted:
         weights taken as path lengths put two distinct nodes at distance 0, and the measure
         takes the reciprocal 1 / d of the distance of every pair (bea_use71 has 118,
         state_migration has 254 zero-weight edges): undefined.
+        The tag zero_weights declares the same on every input with a zero weight: an
+        edge of weight 0 puts its ends at distance 0 (unless a negative length makes the pair
+        nearer still), and the tools part ways there, none of them with a finite reciprocal:
+        igraph's mean of 1 / distances is Inf (igraph 1.6.0 on the path 0-1 (0), 1-2 (2)), the
+        NetworkX script divides by zero, and the definition gives no value.
 
 small_world_observed:
   non_numbers: [nan]
