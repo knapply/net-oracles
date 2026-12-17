@@ -2,17 +2,17 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5291,
-  "unexplained_entries": 0,
+  "uncorroborated_rows": 5296,
+  "unexplained_entries": 3,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5291,
-  "unexplained_entries": 0,
+  "uncorroborated_rows": 5296,
+  "unexplained_entries": 3,
   "constant_entries": 52
  },
  "raise": {
@@ -26,21 +26,21 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 746,
+  "corroborated": 744,
   "no-reference": 37,
-  "partial": 659,
-  "uncorroborated": 8
+  "partial": 658,
+  "uncorroborated": 11
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 31236,
-  "single": 4700,
+  "corroborated": 31231,
+  "single": 4705,
   "split": 591,
   "unchecked": 6117
  },
  "vectors": {
-  "value": 79502,
-  "uncorroborated": 5415,
+  "value": 79497,
+  "uncorroborated": 5420,
   "uncorroborated_by_oracle": {
    "definition": 2752,
    "networkx": 1849,
@@ -48,7 +48,7 @@
    "scipy": 164,
    "pyigraph": 160,
    "sna": 154,
-   "ergm": 40,
+   "ergm": 45,
    "infomap": 21,
    "blockmodeling": 16,
    "s2": 16,
@@ -175,9 +175,10 @@
    "partial": 3
   },
   "ergm": {
-   "corroborated": 25,
+   "corroborated": 23,
    "no-reference": 3,
-   "partial": 12
+   "partial": 11,
+   "uncorroborated": 3
   },
   "flow": {
    "corroborated": 11,
@@ -371,7 +372,7 @@
  },
  "lanes": {
   "N11a": 41,
-  "N11b": 91,
+  "N11b": 93,
   "N11c": 118,
   "N11d": 454
  },
@@ -570,7 +571,11 @@
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    }
   },
-  "unexplained": []
+  "unexplained": [
+   "ergm_fit_mcmle_gwesp",
+   "ergm_fit_mcmle_gwesp_directed",
+   "ergm_mcmle_gwesp"
+  ]
  },
  "families": [
   {
@@ -17915,7 +17920,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "cf6252185b9c3da6ba47b5dd5086c63691e9e72f5060cbbb4dc22fe5c8fcfe80",
+   "sha256": "6538cd6b5ac1387b8b952d83598aec80a2aee16e0325a87a824c16df2ed2b715",
    "lines": 44072
   }
  }

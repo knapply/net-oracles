@@ -4,7 +4,9 @@
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
 # must be zero at the lock. constant_entries counts the entries whose every reference output is one
 # constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
-uncorroborated_entries = 8
+# 8 back to 11 (corroborate-1): its ergm Monte Carlo MLE work reverted, as it duplicates
+# corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
+uncorroborated_entries = 11
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -29,6 +31,8 @@ no_reference_entries = 37
 # sna side of flow_betweenness_all_pairs and _max on the networks above 25 nodes, and the counting
 # measures of the spectral definition (ei_index family, mixing matrices, group shares) on the four
 # real small networks above 80 nodes.
-uncorroborated_rows = 5291
-unexplained_entries = 0
+# 5291 to 5296 (corroborate-1): the 5 ergm rows above return with the revert of its ergm Monte
+# Carlo MLE (corroborate-2 carries its own); the three entries are unexplained again until then.
+uncorroborated_rows = 5296
+unexplained_entries = 3
 constant_entries = 52

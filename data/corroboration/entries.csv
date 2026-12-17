@@ -506,12 +506,12 @@ ergm_fit_exact6_triangle,ergm,N11b,corroborated,5,5,0,0,0,definition;ergm,defini
 ergm_fit_exact7_kstar,ergm,N11b,corroborated,4,4,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_fit_exact7_missing,ergm,N11b,corroborated,6,6,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_fit_exact7_triangle,ergm,N11b,corroborated,6,6,0,0,0,definition;ergm,definition;ergm,-,-
-ergm_fit_mcmle_gwesp,ergm,N11b,corroborated,2,2,0,0,0,definition;ergm,definition;ergm,-,-
-ergm_fit_mcmle_gwesp_directed,ergm,N11b,partial,2,1,1,0,0,definition;ergm,definition;ergm,-,-
+ergm_fit_mcmle_gwesp,ergm,N11b,uncorroborated,2,0,2,0,0,ergm,-,-,-
+ergm_fit_mcmle_gwesp_directed,ergm,N11b,uncorroborated,2,0,2,0,0,ergm,-,-,-
 ergm_fit_mple,ergm,N11b,corroborated,7,7,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_fit_mple_directed,ergm,N11b,corroborated,5,5,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_mcmle_dyadind,ergm,N11b,corroborated,8,8,0,0,0,definition;ergm,definition;ergm,-,-
-ergm_mcmle_gwesp,ergm,N11b,corroborated,2,2,0,0,0,definition;ergm,definition;ergm,-,-
+ergm_mcmle_gwesp,ergm,N11b,uncorroborated,2,0,2,0,0,ergm,-,-,-
 ergm_mple_directed,ergm,N11b,corroborated,5,5,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_mple_undirected,ergm,N11b,corroborated,10,10,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_sim_directed,ergm,N11b,partial,5,1,4,0,0,definition;ergm,definition;ergm,-,-
