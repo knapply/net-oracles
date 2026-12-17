@@ -7,4 +7,6 @@
 # 1844 to 1839 (nonunique-rows): the definition's rows of cx_cfb_weighted, cx_kemeny_weighted,
 # cx_resistance_weighted, cx_second_order_weighted and information_centrality_weighted on senate_month
 # are now declared undefined (negative weights: an indefinite Laplacian, no random walk).
-unanswerable_rows = 1839
+# 1839 to 1799 (corroborate-1): the definition and sna now answer rows of the real small networks
+# (dichotomize, the E-I family, flow betweenness, edge load); replay run 49965281196.
+unanswerable_rows = 1799
