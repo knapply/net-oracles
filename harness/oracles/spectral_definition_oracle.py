@@ -384,8 +384,12 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+# Counting measures (one pass over the edges per group): no size cap.
+UNCAPPED = {"mixing_matrix", "ei_index", "group_shares"}
+
+
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES or fx.n == 0:
+    if fx.n == 0 or (fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED):
         return None
     values = compute(fx, v["params"])
     if values is None:

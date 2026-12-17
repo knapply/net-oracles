@@ -19,7 +19,9 @@ NetworkX's own builders:
   non_backtracking  the line graph of the arcs (nx.line_graph of the
                 MultiDiGraph with arc 2e = source -> target and 2e + 1 the
                 reverse of an undirected edge e) less its backtracking
-                pairs u -> v -> u
+                pairs u -> v -> u; with form: ones, the positions (row,
+                column) of its ones, sorted, from the line graph's edges
+                (no dense matrix, so it runs on the largest fixtures too)
   ihara         [sign, log |det|] of det(I - uB) at u = 0.1, 0.2 with B the
                 non-backtracking matrix above: the left side of the
                 Ihara-Bass formula, whose right side the definition oracle
@@ -69,19 +71,32 @@ def arcs(fx):
     return out
 
 
-def non_backtracking(fx):
+def non_backtracking_pairs(fx):
+    """(i, j) for every edge x -> y of nx.line_graph of the arcs with y not going back to x's
+    tail, in the line graph's own edge order; the number of arcs."""
     arc = arcs(fx)
     d = nx.MultiDiGraph()
     d.add_nodes_from(range(fx.n))
     index = {}
     for i, (a, b) in enumerate(arc):
         index[(a, b, d.add_edge(a, b))] = i
-    k = len(arc)
+    pairs = [(index[x], index[y]) for x, y in nx.line_graph(d).edges() if y[1] != x[0]]
+    return pairs, len(arc)
+
+
+def non_backtracking(fx):
+    pairs, k = non_backtracking_pairs(fx)
     B = np.zeros((k, k))
-    for x, y in nx.line_graph(d).edges():
-        if y[1] != x[0]:
-            B[index[x], index[y]] = 1.0
+    for i, j in pairs:
+        B[i, j] = 1.0
     return B
+
+
+def non_backtracking_ones(fx):
+    """The positions of the ones of non_backtracking (row, then column, increasing), without the
+    dense matrix: the line graph's pairs sorted. Not deduplicated, so a pair the line graph gave
+    twice would show as a repeated line."""
+    return sorted(non_backtracking_pairs(fx)[0])
 
 
 def ihara_left(fx):
@@ -129,6 +144,8 @@ def compute(fx, spec):
     if spec["fn"] == "matrix_operators" and spec["kind"] == "non_backtracking":
         if spec.get("stat") == "ihara":
             return ihara_left(fx)
+        if spec.get("form") == "ones":
+            return non_backtracking_ones(fx)
         return [float(x) for x in non_backtracking(fx).ravel()]
     if spec["fn"] == "matrix_operators":
         fn, extra = CAPI[spec["kind"]]

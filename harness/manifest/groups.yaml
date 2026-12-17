@@ -762,6 +762,13 @@ core_periphery_correlation:
         exhaustive search (its cost grows exponentially or with a high power of the size),
         and it did not finish within 90 s in a measured run on these networks, so it is not
         computed here.
+    stats:
+      call: "stats::optim BFGS (analytic gradient) from 30 runif starts maximizing stats::cor(a_ij, c_i c_j) over c = t^2, products scored as d_i + d_j + d_i d_j (d = c / mean(c) - 1), and the limit of a constant c (sqrt of the R^2 of stats::lm of a_ij on the node indicators), the larger (r_groups.R)"
+      undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
+      undefined_reason: >-
+        activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
+        nodes, 220 edges): left out as on the definition side, which has no value there for
+        this side to meet.
 
 # cpnet (Kojaku and Masuda) as a black box. Its algorithms are heuristics, so each
 # gives a feasible core set or coreness vector, scored here with the candidate's

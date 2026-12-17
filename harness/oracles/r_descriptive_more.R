@@ -110,6 +110,19 @@ sna_dich <- function(W, rule, value, directed) {
   pair_rows(d, directed)
 }
 
+# The pairs present in the input (tie: 1 where some edge joins the pair, loops kept)
+# whose summed weight is strictly below `value` (rule lt) or differs from it (rule ne).
+# event2dichot's absolute method keeps the cells strictly above the threshold, so
+# "below c" is read as -W > -c and "not c" as W > c or -W > -c: sna makes every
+# comparison, exactly, and the tie mask drops the absent pairs (summed weight 0 but
+# no edge), which a dichotomized matrix cannot tell from a tie of weight 0.
+sna_dich_strict <- function(W, tie, rule, value, directed) {
+  below <- sna::event2dichot(-W, method = "absolute", thresh = -value, leq = FALSE)
+  d <- if (rule == "lt") below else
+    below | sna::event2dichot(W, method = "absolute", thresh = value, leq = FALSE)
+  pair_rows(d & tie != 0, directed)
+}
+
 igraph_values <- function(variant, e, g, gs, W, Wd, meta) {
   n <- meta$n
   switch(e$fn,
@@ -155,7 +168,7 @@ igraph_values <- function(variant, e, g, gs, W, Wd, meta) {
     NULL)
 }
 
-sna_values <- function(variant, e, m0, W, Wd, meta) {
+sna_values <- function(variant, e, m0, W, Wd, meta, tie) {
   switch(e$fn,
     dyad_census = {
       d <- sna::dyad.census(m0)
@@ -174,6 +187,8 @@ sna_values <- function(variant, e, m0, W, Wd, meta) {
     dichotomize = {
       if (e$by == "cutoff" && e$rule == "ge") {
         sna_dich(W, "cutoff", e$value, meta$directed)
+      } else if (e$by == "cutoff" && e$rule %in% c("lt", "ne")) {
+        sna_dich_strict(W, tie, e$rule, e$value, meta$directed)
       } else if (e$by == "density") {
         sna_dich(W, "density", e$value, meta$directed)
       }
@@ -247,10 +262,11 @@ load_fixture <- function(name) {
   # sna reads an unweighted matrix: ties only (no weights), no diagonal. A tie is an
   # edge whatever its weight: one of weight 0, or parallel ones whose weights sum to 0,
   # is still a tie (the summed weight would drop it).
+  tie <- m0
   diag(m0) <- 0
   list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
        from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
-       meta = meta, g = g, gs = gs, W = W, Wd = Wd, m0 = m0)
+       meta = meta, g = g, gs = gs, W = W, Wd = Wd, m0 = m0, tie = tie)
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
@@ -260,5 +276,5 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) {
-             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta)
+             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta, fx$tie)
            })

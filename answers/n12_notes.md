@@ -200,7 +200,9 @@ here; the most promising come first.
    agreement tables of the refpack) would corroborate them.
 3. Weighted rows only on the mid-size weighted fixtures, with no second tool and no hand
    derivation (5):
-   - `cx_load_weighted`, `steiner_kou_weighted`, `nxo_prominent_group_options` (NetworkX only);
+   - `cx_load_weighted`, `steiner_kou_weighted`, `nxo_prominent_group_options` (NetworkX only;
+     later the value of the last is corroborated in `nxo_prominent_value_options` and its group
+     order named `tool_order`, branch corroborate-1);
    - `core_periphery_weighted` (one 15-node fixture, exhaustive);
    - `voronoi_weighted` (python-igraph differs on all seven: its radius search, random ties,
      directed lengths).

@@ -2,53 +2,53 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 12,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5558,
-  "unexplained_entries": 5,
+  "uncorroborated_rows": 5286,
+  "unexplained_entries": 3,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 12,
+  "uncorroborated_entries": 11,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5558,
-  "unexplained_entries": 5,
+  "uncorroborated_rows": 5286,
+  "unexplained_entries": 3,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2210,
-  "entries": 1,
+  "rows": 2093,
+  "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
+   "nxo_prominent_value_options",
    "real_small_"
   ]
  },
  "entries": {
   "constant": 52,
-  "corroborated": 741,
+  "corroborated": 747,
   "no-reference": 37,
-  "partial": 659,
-  "uncorroborated": 12
+  "partial": 655,
+  "uncorroborated": 11
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30939,
-  "single": 4984,
-  "split": 574,
-  "unchecked": 6135
+  "corroborated": 31228,
+  "single": 4708,
+  "split": 578,
+  "unchecked": 6130
  },
  "vectors": {
-  "value": 79160,
-  "uncorroborated": 5682,
+  "value": 79481,
+  "uncorroborated": 5410,
   "uncorroborated_by_oracle": {
-   "definition": 2888,
-   "networkx": 1913,
-   "pyigraph": 195,
+   "definition": 2748,
+   "networkx": 1848,
    "igraph": 178,
    "scipy": 164,
+   "pyigraph": 158,
    "sna": 154,
    "ergm": 45,
-   "homophily": 28,
    "infomap": 18,
    "blockmodeling": 16,
    "s2": 16,
@@ -60,7 +60,6 @@
    "signnet": 4,
    "nauty": 3,
    "bct": 2,
-   "egor": 2,
    "graphblas": 2,
    "keyplayer": 2,
    "backbone": 1,
@@ -106,8 +105,8 @@
    "no-reference": 2
   },
   "centrality_extra": {
-   "corroborated": 2,
-   "partial": 58,
+   "corroborated": 4,
+   "partial": 56,
    "uncorroborated": 1
   },
   "combinatorial": {
@@ -159,8 +158,8 @@
    "partial": 18
   },
   "descriptive_more": {
-   "corroborated": 21,
-   "partial": 9
+   "corroborated": 23,
+   "partial": 7
   },
   "distance_measures": {
    "corroborated": 1,
@@ -200,9 +199,9 @@
    "partial": 10
   },
   "groups": {
-   "corroborated": 18,
+   "corroborated": 19,
    "no-reference": 5,
-   "partial": 13
+   "partial": 12
   },
   "implicit": {
    "corroborated": 12,
@@ -249,7 +248,7 @@
   },
   "nx_order": {
    "corroborated": 11,
-   "partial": 4,
+   "partial": 5,
    "uncorroborated": 1
   },
   "nx_power": {
@@ -318,9 +317,8 @@
    "partial": 42
   },
   "spectral_matrices": {
-   "corroborated": 16,
-   "partial": 5,
-   "uncorroborated": 1
+   "corroborated": 17,
+   "partial": 5
   },
   "steiner": {
    "no-reference": 4,
@@ -374,8 +372,8 @@
  "lanes": {
   "N11a": 41,
   "N11b": 93,
-  "N11c": 116,
-  "N11d": 458
+  "N11c": 117,
+  "N11d": 452
  },
  "no_second_source": {
   "kinds": {
@@ -385,7 +383,9 @@
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
    "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
-   "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals"
+   "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals",
+   "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path of its branch-and-bound, not a documented ordering), which another implementation reproduces only by copying that search; the value it reports is checked with a second source by the entry named in `values_in`, which must be corroborated or partial",
+   "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness (no headless run, no licence to redistribute), so its rows have no runnable second source; `documented_in` cites the section of its manual that defines the measure, and the entry must carry a definition oracle and a known-answer family; the rows still count as uncorroborated"
   },
   "named": {
    "ap_clique_removal": {
@@ -536,6 +536,11 @@
     "kind": "heuristic",
     "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
    },
+   "nxo_prominent_group_options": {
+    "kind": "tool_order",
+    "reason": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it). No other tool has an exact group betweenness search (NetworKit's is approximate).",
+    "values_in": "nxo_prominent_value_options"
+   },
    "rst_chi_square": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -568,9 +573,7 @@
   "unexplained": [
    "ergm_fit_mcmle_gwesp",
    "ergm_fit_mcmle_gwesp_directed",
-   "ergm_mcmle_gwesp",
-   "gmx_non_backtracking_ones",
-   "nxo_prominent_group_options"
+   "ergm_mcmle_gwesp"
   ]
  },
  "families": [
@@ -1331,6 +1334,15 @@
    "family": "edge_load_traces",
    "fixture": "complete5_dir",
    "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 62,
+   "of": 62
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete5_dir",
+   "entry": "cx_edge_load",
    "against": "networkx",
    "outcome": "agree",
    "positions": 62,
@@ -1348,8 +1360,26 @@
   {
    "family": "dichotomize_small_graphs",
    "fixture": "complete5_dir",
+   "entry": "dichotomize_lt",
+   "against": "sna",
+   "outcome": "agree",
+   "positions": 62,
+   "of": 62
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
    "entry": "dichotomize_ne",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "dichotomize_ne",
+   "against": "sna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -1598,6 +1628,15 @@
    "of": 1
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_correlation",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "complete6",
    "entry": "core_periphery_minres",
@@ -1625,10 +1664,37 @@
    "of": 6
   },
   {
+   "family": "current_flow_subset_small_graphs",
+   "fixture": "complete6",
+   "entry": "cx_cfb_subset",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 47,
+   "of": 47
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 47,
+   "of": 47
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "complete6",
+   "entry": "cx_edge_load_cutoff",
+   "against": "definition",
    "outcome": "agree",
    "positions": 47,
    "of": 47
@@ -2060,7 +2126,25 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "cycle7_dir",
+   "entry": "cx_edge_load_cutoff",
+   "against": "definition",
    "outcome": "agree",
    "positions": 23,
    "of": 23
@@ -2086,8 +2170,26 @@
   {
    "family": "dichotomize_small_graphs",
    "fixture": "cycle7_dir",
+   "entry": "dichotomize_lt",
+   "against": "sna",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
    "entry": "dichotomize_ne",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "dichotomize_ne",
+   "against": "sna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -3155,6 +3257,15 @@
    "of": 1
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_correlation",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "pair",
    "entry": "core_periphery_minres",
@@ -3185,6 +3296,15 @@
    "family": "edge_load_traces",
    "fixture": "pair",
    "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "pair",
+   "entry": "cx_edge_load",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -3195,6 +3315,15 @@
    "fixture": "pair",
    "entry": "dichotomize_lt",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "pair",
+   "entry": "dichotomize_lt",
+   "against": "sna",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -3920,10 +4049,37 @@
    "of": 10
   },
   {
+   "family": "current_flow_subset_small_graphs",
+   "fixture": "path10",
+   "entry": "cx_cfb_subset",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "path10",
+   "entry": "cx_edge_load_cutoff",
+   "against": "definition",
    "outcome": "agree",
    "positions": 29,
    "of": 29
@@ -3949,8 +4105,26 @@
   {
    "family": "dichotomize_small_graphs",
    "fixture": "path10",
+   "entry": "dichotomize_lt",
+   "against": "sna",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
    "entry": "dichotomize_ne",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "path10",
+   "entry": "dichotomize_ne",
+   "against": "sna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -4721,6 +4895,15 @@
    "of": 1
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_correlation",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "current_flow_subset_small_graphs",
    "fixture": "star8",
    "entry": "cx_cfb_subset",
@@ -4730,10 +4913,37 @@
    "of": 8
   },
   {
+   "family": "current_flow_subset_small_graphs",
+   "fixture": "star8",
+   "entry": "cx_cfb_subset",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "star8",
+   "entry": "cx_edge_load_cutoff",
+   "against": "definition",
    "outcome": "agree",
    "positions": 23,
    "of": 23
@@ -4752,6 +4962,15 @@
    "fixture": "star8",
    "entry": "dichotomize_lt",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "star8",
+   "entry": "dichotomize_lt",
+   "against": "sna",
    "outcome": "agree",
    "positions": 23,
    "of": 23
@@ -5408,6 +5627,15 @@
    "family": "edge_load_traces",
    "fixture": "two_triangles_isolate",
    "entry": "cx_edge_load",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "edge_load_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_edge_load",
    "against": "networkx",
    "outcome": "agree",
    "positions": 20,
@@ -5418,6 +5646,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "dichotomize_lt",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "dichotomize_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "dichotomize_lt",
+   "against": "sna",
    "outcome": "agree",
    "positions": 20,
    "of": 20
@@ -5955,7 +6192,7 @@
    "family": "edge_load_traces",
    "fixture": "complete5_dir",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -5965,7 +6202,7 @@
    "family": "edge_load_traces",
    "fixture": "complete5_dir",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -5975,7 +6212,7 @@
    "family": "edge_load_traces",
    "fixture": "complete5_dir",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -6577,7 +6814,7 @@
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -6587,7 +6824,7 @@
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -6597,7 +6834,7 @@
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -6608,7 +6845,7 @@
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -6618,7 +6855,7 @@
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -6628,7 +6865,7 @@
    "family": "edge_load_traces",
    "fixture": "complete6",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -7664,7 +7901,7 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -7674,7 +7911,7 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -7684,7 +7921,7 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -7695,7 +7932,7 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -7705,7 +7942,7 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -7715,7 +7952,7 @@
    "family": "edge_load_traces",
    "fixture": "cycle7_dir",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10276,7 +10513,7 @@
    "family": "edge_load_traces",
    "fixture": "pair",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10286,7 +10523,7 @@
    "family": "edge_load_traces",
    "fixture": "pair",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -10296,7 +10533,7 @@
    "family": "edge_load_traces",
    "fixture": "pair",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12729,7 +12966,7 @@
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12739,7 +12976,7 @@
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -12749,7 +12986,7 @@
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12760,7 +12997,7 @@
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12770,7 +13007,7 @@
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -12780,7 +13017,7 @@
    "family": "edge_load_traces",
    "fixture": "path10",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14723,7 +14960,7 @@
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14733,7 +14970,7 @@
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -14743,7 +14980,7 @@
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14754,7 +14991,7 @@
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14764,7 +15001,7 @@
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -14774,7 +15011,7 @@
    "family": "edge_load_traces",
    "fixture": "star8",
    "entry": "cx_edge_load_cutoff",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -16485,7 +16722,7 @@
    "family": "edge_load_traces",
    "fixture": "two_triangles_isolate",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -16495,7 +16732,7 @@
    "family": "edge_load_traces",
    "fixture": "two_triangles_isolate",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -16505,7 +16742,7 @@
    "family": "edge_load_traces",
    "fixture": "two_triangles_isolate",
    "entry": "cx_edge_load",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17682,8 +17919,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "c0ab952846a413d084bad9413babf0857fb95439da6c6dd0a0701fb572a697b3",
-   "lines": 44060
+   "sha256": "47191caa84d8edc047f520fb23e986e309acafb18067985b14930cef9c50399a",
+   "lines": 44072
   }
  }
 }

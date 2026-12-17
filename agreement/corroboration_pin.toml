@@ -4,7 +4,9 @@
 # unexplained_entries, the uncorroborated and no-reference entries without a named reason,
 # must be zero at the lock. constant_entries counts the entries whose every reference output is one
 # constant (harness/constant_references.tsv): they have no value-checked row and are counted apart.
-uncorroborated_entries = 12
+# 8 back to 11 (corroborate-1): its ergm Monte Carlo MLE work reverted, as it duplicates
+# corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
+uncorroborated_entries = 11
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -19,6 +21,27 @@ no_reference_entries = 37
 # cycle).
 # 5560 to 5558 (negcycle-rest): the definition's nearest-neighbour tour and heuristic checks on
 # senate_month, read through a negative cycle (tour length -2.1e23), are now declared undefined.
-uncorroborated_rows = 5558
-unexplained_entries = 5
+# 5568 to 5531 (corroborate-1): gmx_non_backtracking_ones's 37 rows, NetworkX's line graph agreeing
+# with the definition byte for byte (hosted update run 49744343934).
+# 5531 to 5535 (corroborate-1): nxo_prominent_value_options, new, holds 4 rows with one agreeing
+# source, audited in corroboration_raise.tsv (two where it is the only reference, two where NetworkX
+# is wrong by F001); it corroborates 5 rows and names the second source of nxo_prominent_group_options.
+# 5535 to 5531 (corroborate-1): ergm_mcmle_gwesp and ergm_fit_mcmle_gwesp on florentine and karate,
+# the definition oracle's own Monte Carlo MLE agreeing with ergm's (hosted update run 49751805601).
+# 5531 to 5530 (corroborate-1): ergm_fit_mcmle_gwesp_directed on multi_loops_dir, the definition's
+# Monte Carlo MLE agreeing with ergm's (hosted update run 49770419248).
+# 5530 to 5528 (corroborate-1): nxo_prominent_group_options's NetworkX references on state_migration
+# and bea_use71 withdrawn (weights of 0, outside NetworkX's documented domain).
+# 5528 to 5516 (corroborate-1): cx_cfb_subset, NetworkX's subset current flow with its endpoint
+# convention undone by counting (hosted update run 49809074947).
+# 5516 to 5291 (corroborate-1, hosted update run 49880307858): second sources for dichotomize_lt
+# and _ne (sna), core_periphery_correlation (R stats), cx_edge_load and _cutoff (definition), the
+# sna side of flow_betweenness_all_pairs and _max on the networks above 25 nodes, and the counting
+# measures of the spectral definition (ei_index family, mixing matrices, group shares) on the four
+# real small networks above 80 nodes.
+# 5291 to 5296 (corroborate-1): the 5 ergm rows above return with the revert of its ergm Monte
+# Carlo MLE (corroborate-2 carries its own); the three entries are unexplained again until then.
+# 5296 and 5558 to 5286 (merge of negcycle-rest and corroborate-1): both lowerings together.
+uncorroborated_rows = 5286
+unexplained_entries = 3
 constant_entries = 52

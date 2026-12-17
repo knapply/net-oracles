@@ -322,3 +322,19 @@ reason = """As latent_posterior_d1 in two dimensions (the distance of two Gaussi
 Rayleigh): the exact posterior exists only on the two-node network, which latentnet refuses
 (at least three nodes), and its moments are numerical integrals with no closed form; a second
 quadrature written here would be the definition again."""
+
+# ---- tool_order: one tool's search order; the value is corroborated elsewhere -----------------
+
+[[entry]]
+entry = "nxo_prominent_group_options"
+kind = "tool_order"
+values_in = "nxo_prominent_value_options"
+reason = """NetworkX's prominent group with weights, endpoints and no normalization: the value, then
+the three members in the order NetworkX's depth-first branch-and-bound added them. That order is
+the path of its search (candidates re-sorted by floating-point contributions after every
+addition, members skipped on one branch coming back on another, the first strictly better group
+kept), not a documented ordering, so another implementation reproduces it only by copying the
+search. The value is checked with a second source in nxo_prominent_value_options (an exact
+exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are
+integers; with fractional weights NetworkX's float comparison of path lengths, finding F001,
+changes it). No other tool has an exact group betweenness search (NetworKit's is approximate)."""

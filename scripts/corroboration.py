@@ -69,7 +69,11 @@ Named reasons. An entry that has no second source by design names why in
 agreement/no_second_source.toml ([[entry]] with `entry`, `kind` and `reason`;
 REASON_KINDS below). A reason on an entry that is corroborated or partial
 fails (it gained a source: remove the reason), and a `bound` whose sides are
-not all compared as bounds fails. `unexplained_entries`, the uncorroborated
+not all compared as bounds fails. The one exception is `proprietary` (ROW_KINDS):
+it may stand on a partial entry, to say that the rows without a second source
+are documented only by a closed tool the harness cannot run; it needs a
+non-empty `documented_in` (the manual section), a definition oracle and a
+known-answer family on the entry, and it changes no row's status and no count. `unexplained_entries`, the uncorroborated
 and no-reference entries without a reason, is pinned with the other counts:
 the lock needs it at zero.
 
@@ -732,7 +736,18 @@ REASON_KINDS = {
     "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, "
                    "and it is a numerical integral with no closed form a hand derivation could check; the "
                    "reason names the tools and their refusals",
+    "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path "
+                  "of its branch-and-bound, not a documented ordering), which another implementation "
+                  "reproduces only by copying that search; the value it reports is checked with a second "
+                  "source by the entry named in `values_in`, which must be corroborated or partial",
+    "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness "
+                   "(no headless run, no licence to redistribute), so its rows have no runnable second source; "
+                   "`documented_in` cites the section of its manual that defines the measure, and the entry must "
+                   "carry a definition oracle and a known-answer family; the rows still count as uncorroborated",
 }
+# Kinds that may stand on a partial entry: they explain its rows without a second source, and never
+# change a row's status or a count.
+ROW_KINDS = {"proprietary"}
 # Kinds that only an entry without any value-checked row can carry.
 NO_ROW_KINDS = {"undefined", "heuristic"}
 MIN_REASON_WORDS = 12
@@ -747,8 +762,15 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
     for i, r in enumerate(tomllib.loads(path.read_text()).get("entry", [])):
         name = r.get("entry")
         where = f"{path.name}: [[entry]] {i + 1} ({name or 'no entry'})"
-        if set(r) - {"entry", "kind", "reason"}:
-            problems.append(f"{where}: unknown keys {sorted(set(r) - {'entry', 'kind', 'reason'})}")
+        keys = {"entry", "kind", "reason", "values_in", "documented_in"}
+        if set(r) - keys:
+            problems.append(f"{where}: unknown keys {sorted(set(r) - keys)}")
+        if ("values_in" in r) != (r.get("kind") == "tool_order"):
+            problems.append(f"{where}: values_in goes with kind tool_order, and only with it")
+        if ("documented_in" in r) != (r.get("kind") == "proprietary"):
+            problems.append(f"{where}: documented_in goes with kind proprietary, and only with it")
+        elif r.get("kind") == "proprietary" and not str(r.get("documented_in", "")).strip():
+            problems.append(f"{where}: documented_in is empty: cite the manual section that defines the measure")
         if not name:
             problems.append(f"{where}: no entry")
             continue
@@ -759,6 +781,10 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
         if len(str(r.get("reason", "")).split()) < MIN_REASON_WORDS:
             problems.append(f"{where}: the reason must say why in at least {MIN_REASON_WORDS} words")
         out[name] = {"kind": r.get("kind"), "reason": " ".join(str(r.get("reason", "")).split())}
+        if "values_in" in r:
+            out[name]["values_in"] = r["values_in"]
+        if "documented_in" in r:
+            out[name]["documented_in"] = str(r["documented_in"])
     return out, problems
 
 
@@ -770,11 +796,25 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
         if e not in ent:
             problems.append(f"no_second_source.toml: {e} is not a manifest entry")
             continue
-        if ent[e]["status"] not in ("uncorroborated", "no-reference"):
+        allowed = ("uncorroborated", "no-reference") + (("partial",) if r["kind"] in ROW_KINDS else ())
+        if ent[e]["status"] not in allowed:
             problems.append(f"no_second_source.toml: {e} is {ent[e]['status']}: remove its reason")
+        if r["kind"] == "proprietary":
+            if "definition" not in ((manifest.get(e) or {}).get("oracles") or {}):
+                problems.append(f"no_second_source.toml: {e} is named proprietary but has no definition oracle")
+            if not ent[e].get("answers"):
+                problems.append(f"no_second_source.toml: {e} is named proprietary but no known-answer family "
+                                f"covers it")
         if r["kind"] in NO_ROW_KINDS and ent[e]["rows"]:
             problems.append(f"no_second_source.toml: {e} is named {r['kind']} but has {ent[e]['rows']} "
                             f"value-checked rows")
+        if r["kind"] == "tool_order":
+            v = r.get("values_in")
+            if v not in ent:
+                problems.append(f"no_second_source.toml: {e}: values_in {v!r} is not a manifest entry")
+            elif ent[v]["status"] not in ("corroborated", "partial"):
+                problems.append(f"no_second_source.toml: {e}: values_in {v} is {ent[v]['status']}, so the "
+                                f"value has no second source either")
         if r["kind"] == "bound":
             spec = manifest[e]
             modes = {(o or {}).get("compare", spec.get("compare", "values")) for o in (spec.get("oracles") or {}).values()}

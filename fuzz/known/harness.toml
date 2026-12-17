@@ -159,3 +159,20 @@ group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
+
+# Triaged from btower deep fuzz on main 855fdea8c (seed 20261216505; fuzz.md, H15).
+[[key]]
+entry = "nxo_prominent_value"
+tool = "networkx"
+class = "harness"
+group = "H15"
+within = {abs = 0.0100000001}
+what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even (29/40 = 0.725 to 0.73, 5/8 = 0.625 to 0.62); the definition rounds the exact fraction, a half up"
+
+[[key]]
+entry = "nxo_prominent_value_options"
+tool = "networkx"
+class = "harness"
+group = "H15"
+within = {abs = 0.0100000001}
+what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even; the definition rounds the exact fraction, a half up"

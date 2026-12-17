@@ -294,7 +294,54 @@ nxo_prominent_group_options:
         245 edges), osm_village (106 nodes, 220 edges): the measure is an exhaustive search
         (its cost grows exponentially or with a high power of the size), and it did not
         finish within 90 s in a measured run on these networks, so it is not computed here.
-      undefined_when: [multi_edges]
+        Weights of 0 (state_migration, bea_use71) are outside NetworkX's documented domain ("the edge
+        weights must be greater than zero"): its value there, 172729495264806.59, exceeds the
+        52 x 51 ordered pairs any group can lie between.
+      undefined_when: [multi_edges, zero_weights]
+
+# The value of nxo_prominent_group_options alone, where a second source can reach it: the group
+# that entry lists is in the order NetworkX's branch-and-bound search took its members, which no
+# other implementation reproduces without copying that search.
+nxo_prominent_value_options:
+  non_numbers: [NA]
+  params: {fn: nxo_prominent, k: 3, endpoints: true, normalized: false, weighted: true, value_only: true}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        largest, over all 3-node groups C, of the sum over ordered pairs s != t (halved when
+        undirected) of the fraction of shortest s-t paths by weight that pass through C, s or t
+        in C counting as passing through (endpoints); every group searched, path lengths as
+        exact integers (the weights' decimals scaled by their common denominator), the paths
+        through C counted by inclusion-exclusion over its members, the best groups recomputed
+        in exact fractions; rounded to two decimals as NetworkX reports it. NA where NetworkX
+        has no answer (as nxo_prominent_value)
+      undefined_when: [multi_edges, zero_weights, negative_weights]
+      undefined_reason: >-
+        Lengths must be positive: with a length of 0 a shortest path need not be simple, and
+        with a negative one there may be no shortest path at all. Parallel edges are left
+        out as for NetworkX (it keeps the shortest of them; the candidate reads the first).
+    networkx:
+      call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)[0]"
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
+      undefined_reason: >-
+        As nxo_prominent_group_options: NetworkX keeps the shortest of parallel edges where the
+        candidate reads the first; senate_month has negative weights; activsg200 and osm_village
+        did not finish within 90 s. state_migration has weights of 0, outside NetworkX's
+        documented domain ("the edge weights must be greater than zero"): its value there,
+        172729495264806.59, exceeds the 52 x 51 ordered pairs any group can lie between.
+      undefined_when: [multi_edges, zero_weights]
+      differs_when: [fractional_weights]
+      reason: >-
+        NetworkX compares floating-point path lengths for equality (finding F001, shared by
+        prominent_group's preprocessing), so with fractional weights it can add or drop shortest
+        paths: 1178 and 532.5 on real_weights_dir and real_weights_und (uniform_weights, every
+        weight 2.5, sums exactly and agrees; the fuzz lane found more fractional cases). With every weight
+        scaled to an integer (times 10^6) NetworkX gives 1132.0 and 523.0, the definition's
+        values; on real_weights_dir an enumeration of every shortest path
+        (nx.all_shortest_paths on the integer lengths) gives 1132 for NetworkX's group too.
 
 nxo_prominent_greedy:
   non_numbers: [NA]
