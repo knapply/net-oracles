@@ -67,6 +67,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "netrankr": [("netrankr", "r", "netrankr")],
     "networkit": [("networkit", "env:networkit", "networkit")],
     "networkx": [("networkx", "main", "networkx")],
+    "pathpy": [("pathpy", "env:pathpy", "pathpy")],
     "powerlaw": [("powerlaw", "env:powerlaw", "powerlaw")],
     "published": [],
     "pyigraph": [("python-igraph", "env:pyigraph", "igraph")],
