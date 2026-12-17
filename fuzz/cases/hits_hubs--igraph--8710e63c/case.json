@@ -1,0 +1,9 @@
+{
+ "also": [
+  "hits_authorities"
+ ],
+ "class": "convention",
+ "entry": "hits_hubs",
+ "group": "C13",
+ "tool": "igraph"
+}

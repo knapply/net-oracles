@@ -1,0 +1,12 @@
+{
+  "n": 8,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case hits_hubs_networkx--rustworkx--50ceb866"
+}
