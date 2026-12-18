@@ -215,7 +215,9 @@ def choose(b):
 
 
 def prepare(refs_dir, out, emit=print):
-    keys = [k for _a, k, _s in refs.load_manifest(refs_dir)]
+    # a seed sample (compare: distribution) has no answer to replay: the randomized lane judges it
+    # (runner/randomized.py, its plants in runner selftest)
+    keys = [k for _a, k, s in refs.load_manifest(refs_dir) if s.get("compare") != "distribution"]
     write_candidate(out, refs_dir, keys)
     cand = candmod.load(out)
     b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
