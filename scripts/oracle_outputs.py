@@ -3,7 +3,8 @@
 update job with nothing lost, nothing applied in part, and every deletion named.
 
     python3 scripts/oracle_outputs.py collect GROUP --out DIR [--run-outcome OUTCOME]
-    python3 scripts/oracle_outputs.py apply --artifacts DIR --groups JSON [--summary FILE] [--message FILE]
+    python3 scripts/oracle_outputs.py apply --artifacts DIR --groups JSON [--summary FILE] [--message FILE] [--applied FILE]
+    python3 scripts/oracle_outputs.py stage --applied FILE
 
 `collect` (end of each run job) reads `git status` of harness/golden and harness/golden-sized and
 writes into DIR:
@@ -23,7 +24,13 @@ A deletion is a path git reports deleted, listed by name: never inferred from wh
 - a listed deletion is not a tracked file of the checkout.
 Then it writes every file and removes every listed deletion, and states per group what it applied
 and, where a group's run did not succeed, that it did not: in the job summary and in the commit
-message (--message), so a partial update is never committed under a plain title.
+message (--message), so a partial update is never committed under a plain title. --applied records
+every path it wrote and every path it removed.
+
+`stage` (the update job, before it commits) stages the two reference directories and refuses when
+a path `apply` recorded is not in the staged change: a file every check passed must reach the
+commit, never be dropped on the way to it (a .gitignore rule matching it, a path git does not
+take) with the job reporting "no change". It prints how many files it staged.
 Standard library only.
 """
 from __future__ import annotations
@@ -150,8 +157,10 @@ def read_group(d: Path, group: str, commit: str) -> tuple[dict, dict[str, bytes]
     return man, files
 
 
-def apply(artifacts: Path, groups: list[str], root: Path = ROOT) -> tuple[list[str], list[str]]:
-    """Apply every group's outputs; (summary lines, commit message lines)."""
+def apply(artifacts: Path, groups: list[str], root: Path = ROOT,
+          applied: Path | None = None) -> tuple[list[str], list[str]]:
+    """Apply every group's outputs; (summary lines, commit message lines). `applied`: the paths
+    written and removed, for `stage`."""
     commit = head(root)
     tracked = set(git(["ls-files", "-z", "--", *DIRS], root).decode("utf-8", "surrogateescape").split("\0"))
     plan: dict[str, tuple[bytes, str]] = {}
@@ -177,6 +186,8 @@ def apply(artifacts: Path, groups: list[str], root: Path = ROOT) -> tuple[list[s
         f.write_bytes(data)
     for p in sorted(gone):
         git(["rm", "-q", "--", p], root)
+    if applied:
+        applied.write_text(json.dumps({"written": sorted(plan), "deleted": sorted(gone)}, indent=1) + "\n")
     failed = [g for g, _w, _d, o in per if o != "success"]
     summary = ["| group | written | deleted | run |", "|---|---|---|---|"]
     summary += [f"| {g} | {w} | {d} | {o} |" for g, w, d, o in per]
@@ -191,6 +202,22 @@ def apply(artifacts: Path, groups: list[str], root: Path = ROOT) -> tuple[list[s
     return summary, msg
 
 
+def stage(applied: Path, root: Path = ROOT) -> int:
+    """Stage the reference directories; refuse when a path apply wrote or removed is not staged."""
+    rec = json.loads(applied.read_text())
+    dirs = [d for d in DIRS if (root / d).exists() or git(["ls-files", "--", d], root)]
+    git(["add", "-A", "--", *dirs], root)
+    raw = git(["diff", "--cached", "--name-status", "-z", "--no-renames", "--", *DIRS], root)
+    items = raw.decode("utf-8", "surrogateescape").split("\0")
+    staged = {items[i + 1]: items[i] for i in range(0, len(items) - 1, 2)}
+    lost = [p for p in rec["written"] if staged.get(p, "D") == "D"]
+    lost += [p for p in rec["deleted"] if staged.get(p) != "D"]
+    if lost:
+        raise Refused(f"{len(lost)} path(s) applied but not staged, so the commit would drop them "
+                      f"(an ignore rule, or a path git does not take): {sorted(lost)[:10]}")
+    return len(staged)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -203,13 +230,20 @@ def main(argv=None) -> int:
     a.add_argument("--groups", required=True, help="JSON list of the run's groups")
     a.add_argument("--summary", type=Path)
     a.add_argument("--message", type=Path, help="write the commit message's body here")
+    a.add_argument("--applied", type=Path, help="write the paths written and removed here (for stage)")
+    st = sub.add_parser("stage")
+    st.add_argument("--applied", required=True, type=Path)
     args = ap.parse_args(argv)
     try:
         if args.cmd == "collect":
             man = collect(args.group, args.out, args.run_outcome)
             print(f"{args.group}: {len(man['written'])} written, {len(man['deleted'])} deleted")
             return 0
-        summary, msg = apply(args.artifacts, json.loads(args.groups))
+        if args.cmd == "stage":
+            n = stage(args.applied)
+            print(f"{n} path(s) staged, every path apply wrote or removed among them")
+            return 0
+        summary, msg = apply(args.artifacts, json.loads(args.groups), applied=args.applied)
     except Refused as e:
         print(f"::error title=oracle outputs::{e}", file=sys.stderr)
         return 1

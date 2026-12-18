@@ -14,6 +14,7 @@ check the reference outputs they write against the committed ones.
     python3 scripts/oracle_jobs.py run GROUP|JOB [--all] [--jobs N] [--report FILE] [--written FILE] [--no-skips]
     python3 scripts/oracle_jobs.py compare [--report FILE] [--summary FILE]
     python3 scripts/oracle_jobs.py keep-committed REPORT [--summary FILE]
+    python3 scripts/oracle_jobs.py protocol-check TOOL EMITDIR [--written FILE]
 
 Groups follow what a script needs installed:
 - base-1..base-4: Python scripts that run in the main interpreter
@@ -115,7 +116,18 @@ taking that churn too, so the records were left stale instead. A `documented inp
 manifest declares undefined for that oracle there) is left as written for review: a rerun may move
 an arbitrary value, or carry a real change of the script's output (homophily's group shares on
 `empty`, run 49651038359). The records are never restored: they state the inputs this run
-computed from, which the kept outputs reproduce.
+computed from, which the kept outputs reproduce. A tool whose VERSION moved in the run keeps the
+bytes it wrote, reproduced or not: the commit then records the new version with that version's
+outputs, never the new VERSION over another version's values.
+
+`protocol-check TOOL EMITDIR --written FILE` (the R jobs' adapter protocol step) holds every file
+the protocol wrote for TOOL to the reference output in the tree: byte for byte where this job's
+scripts wrote that file (it is in FILE, the run's --written list), else by the rule of `compare`,
+since the tree then holds bytes committed from another run. An update run without `all` reruns
+only the scripts whose inputs changed, and a byte compare against bytes committed on another CPU
+failed on last digits (blockmodeling's structural_equivalence_euclidean_weighted on
+real_weights_und, runs 49880307858 and 49966174823). Exit 1 on a written file not byte for byte,
+any other beyond the rerun tolerance, or a file the tree lacks.
 
 Standard library only, plus PyYAML for the tolerances (without it every
 file is compared at 1e-9).
@@ -1117,13 +1129,17 @@ def classify(path: str) -> str:
         return "new"
     if not p.exists():
         return "removed"
-    new = p.read_bytes()
-    if new == old.stdout:
+    return compare_bytes(old.stdout, p.read_bytes(), path)
+
+
+def compare_bytes(old: bytes, new: bytes, path: str) -> str:
+    """The outcome of `new` against `old` for the reference output `path`, by the rerun rule."""
+    if new == old:
         return "identical"
     tol, mode, differs_when, undefined = entry_rules(path)
     if mode in ("ge", "le"):
-        return "bound" if bound_shape_ok(old.stdout, new, path) else "differs"
-    a, b = _rows(old.stdout, path), _rows(new, path)
+        return "bound" if bound_shape_ok(old, new, path) else "differs"
+    a, b = _rows(old, path), _rows(new, path)
     if a is not None and b is not None and a[:1] == b[:1]:
         head, a, b = a[:1], a[1:], b[1:]
         if mode in ("sets", "sorted"):
@@ -1135,7 +1151,9 @@ def classify(path: str) -> str:
     return "documented input" if documented_input(path) else "differs"
 
 
-def changed_outputs() -> list[str]:
+def changed_outputs(records: bool = False) -> list[str]:
+    """Changed reference outputs of harness/golden; with `records`, the changed input records
+    (golden/.hashes) instead."""
     # golden-sized/ is compared cell by cell by the sized groups themselves (run_sized).
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--",
                           "harness/golden"],
@@ -1143,7 +1161,7 @@ def changed_outputs() -> list[str]:
     paths = []
     for line in out.splitlines():
         path = line[3:].split(" -> ")[-1].strip('"')
-        if "/.hashes/" not in path:
+        if ("/.hashes/" in path) == records:
             paths.append(path)
     return sorted(paths)
 
@@ -1160,11 +1178,22 @@ def keep_committed(paths: list[str]) -> None:
 
 def cmd_keep_committed(report: Path, summary: Path | None) -> int:
     """Restores the files compare's report classified within tolerance; the rest stay as written."""
-    files = json.loads(report.read_text())["files"]
-    kept = [f["path"] for f in files if f["outcome"] in KEEP_COMMITTED]
+    rep = json.loads(report.read_text())
+    files = rep["files"]
+    # A tool whose VERSION moved in this run: its outputs are the bytes the new version wrote, so
+    # the commit never pairs a new VERSION with values another version wrote (run 50221748417:
+    # boost and JGraphT's JDK moved, and three JGraphT bounds of the new version were put back).
+    moved = {v.split("/")[2] for v in rep.get("versions", []) if v.count("/") == 3}
+    reproduced = [f["path"] for f in files if f["outcome"] in KEEP_COMMITTED]
+    kept = [p for p in reproduced if p.split("/")[2] not in moved]
+    new_version = [p for p in reproduced if p.split("/")[2] in moved]
     keep_committed(kept)
     text = (f"Kept the committed bytes of {len(kept)} file(s) that this run reproduced "
             "(within the rerun tolerance, or a bound of the same shape): rerun noise is not committed.\n")
+    if new_version:
+        text += (f"Left as written: {len(new_version)} reproduced file(s) of tools whose version moved "
+                 f"({', '.join(sorted(moved))}), so their outputs are the new version's:\n"
+                 + "".join(f"- `{p}`\n" for p in new_version[:50]))
     print(text)
     if summary:
         with summary.open("a") as f:
@@ -1182,7 +1211,16 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     bad = [(p, c) for p, c in data if c in ("differs", "removed")]
     notes = [(p, c) for p, c in data if c in ("bound", "documented input")]
     lines = ["| Outcome | Files |", "|---|---|"]
-    lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())] or ["| no change | 0 |"]
+    lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())]
+    # every changed file is counted: a run that wrote only a tool's VERSION and its input record
+    # (run 50087498694, pathpy's probe) changed the tree, and "no change" read as nothing to commit
+    records = changed_outputs(records=True)
+    if versions:
+        lines.append(f"| tool version (VERSION) | {len(versions)} |")
+    if records:
+        lines.append(f"| input record (.hashes) | {len(records)} |")
+    if not (data or versions or records):
+        lines.append("| no change | 0 |")
     if versions:
         lines += ["", f"Tool versions that moved ({len(versions)}; the committed outputs name another version "
                   "than this run installed):", ""]
@@ -1202,9 +1240,47 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
         with summary.open("a") as f:
             f.write(text)
     if report:
-        report.write_text(json.dumps({"counts": counts, "versions": versions,
+        report.write_text(json.dumps({"counts": counts, "versions": versions, "records": records,
                                       "files": [{"path": p, "outcome": c} for p, c in rows]}, indent=1))
     return 1 if bad or versions else 0
+
+
+PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input")   # what compare passes
+
+
+def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, str]]:
+    """Every file the adapter protocol wrote for `tool` (under emit/tool) against the reference output
+    in the tree: byte for byte where this job's scripts wrote it (`written`: the run's --written list),
+    else by the rerun rule of `compare`, since the tree then holds bytes committed from another run,
+    often on another CPU, whose last digits a rerun here need not reproduce. (path, outcome) per file;
+    `missing` when the tree has no such file, `bytes differ` for a written file not byte for byte."""
+    out = []
+    base = emit / tool
+    for f in sorted(x for x in base.rglob("*") if x.is_file()):
+        rel = f"harness/golden/{tool}/{f.relative_to(base).as_posix()}"
+        g = ROOT / rel
+        if not g.is_file():
+            out.append((rel, "missing"))
+        elif rel in written:
+            out.append((rel, "identical" if f.read_bytes() == g.read_bytes() else "bytes differ"))
+        else:
+            out.append((rel, compare_bytes(g.read_bytes(), f.read_bytes(), rel)))
+    return out
+
+
+def cmd_protocol_check(tool: str, emit: Path, written_list: Path | None) -> int:
+    written = set(written_list.read_text().split()) if written_list and written_list.is_file() else set()
+    rows = protocol_check(tool, emit, written)
+    bad = [(p, c) for p, c in rows if c not in PROTOCOL_PASS]
+    reran = sum(1 for p, _ in rows if p in written)
+    for p, c in rows:
+        if c not in ("identical",):
+            print(f"{p}: {c}" + ("" if p in written else " (not rerun here: held to the rerun tolerance)"))
+    n_all = sum(1 for x in (ROOT / "harness/golden" / tool).rglob("*") if x.is_file())
+    print(f"{tool}: the protocol wrote {len(rows)} files ({n_all} files of the tool in all): {reran} that "
+          f"this job's scripts wrote, compared byte for byte; {len(rows) - reran} not rerun here, compared "
+          f"under the rerun tolerance; {len(bad)} differ")
+    return 1 if bad else 0
 
 
 def main(argv: list[str]) -> int:
@@ -1310,6 +1386,9 @@ def main(argv: list[str]) -> int:
     if cmd == "compare":
         rep, summ = opt("--report"), opt("--summary")
         return cmd_compare(Path(rep) if rep else None, Path(summ) if summ else None)
+    if cmd == "protocol-check":
+        wr = opt("--written")
+        return cmd_protocol_check(rest[0], Path(rest[1]), Path(wr) if wr else None)
     if cmd == "keep-committed":
         summ = opt("--summary")
         return cmd_keep_committed(Path(rest[0]), Path(summ) if summ else None)
