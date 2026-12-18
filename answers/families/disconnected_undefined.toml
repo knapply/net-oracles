@@ -1,0 +1,410 @@
+# Known answers: current-flow, random-walk and tour measures of disconnected graphs.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "disconnected_undefined"
+title = "Current-flow, random-walk and tour measures where the graph is disconnected"
+area = "centrality_extra"
+measure = "current-flow betweenness and closeness (node and edge, all pairs and subsets), Kemeny's constant, second order centrality; connected dominating set and travelling salesman tours"
+covers = ["isolated nodes", "several components", "one node (too few for a tour)"]
+source = """Definitions: Brandes and Fleischer (2005), Centrality measures based on current flow
+(`brandes2005centrality`); Kemeny and Snell (1960), Finite Markov Chains; Kermarrec, Le Merrer,
+Sericola and Tredan (2011), Second order centrality; Christofides (1976). Each needs a current,
+a stationary distribution, finite passage times or a finite tour between every pair of nodes,
+which a disconnected graph does not have. The [-1] encodings are those of the manifest calls
+(harness/manifest/structure_nx.yaml, graph_theory.yaml)."""
+method = """For each graph, its components read off the edge list (an isolated node is enough). Where two
+nodes lie in different components the defining quantity does not exist: the measure is undefined
+(nan, one per node or edge) or the entry writes [-1]."""
+verified_by = ["worked by hand from the edge lists; compared with the definition oracle's and NetworkX's goldens"]
+signed_by = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_cfb"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Current-flow betweenness: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (80)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_cfb_raw"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Current-flow betweenness (unnormalized): it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (80)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_cfb_subset"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Current-flow betweenness between the node subsets: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (80)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_cfc"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Current-flow closeness: it is the inverse of a node's summed resistance distances, and the resistance between two components is infinite (no current can flow), so the defining sum has no value; it is written undefined for every node. One undefined value per node (80)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_ecfb"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Edge current-flow betweenness: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (115)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_ecfb_raw"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Edge current-flow betweenness (unnormalized): it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (115)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_ecfb_subset"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Edge current-flow betweenness between the node subsets: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (115)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_kemeny"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Kemeny's constant: the random walk on a disconnected graph has no unique stationary distribution (one per component), so the fundamental matrix (I - P + 1 pi')^-1 and Kemeny's constant are not defined. One undefined value per network (1)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "cx_second_order"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. Second order centrality: it is the standard deviation of a node's return times of the random walk; the mean first passage time between components is infinite, so it has no value. One undefined value per node (80)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "gt_tsp_christofides_tour"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is Christofides' tour on the metric closure ([-1] if disconnected or under three nodes): the metric closure of a disconnected graph has infinite distances, so no tour of finite length exists, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "gt_tsp_heuristics_valid"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is the checks of five TSP heuristics' tours ([-1] if disconnected or under three nodes): no Hamiltonian cycle of finite length exists on the closure of a disconnected graph, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "st_cds"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is a connected dominating set (NetworkX writes [-1] for a disconnected graph): no connected set dominates two components, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "st_tsp"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is the travelling salesman walks ([-1] if the graph is disconnected or has fewer than two nodes): no closed walk visits every node of a disconnected graph, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_cfb"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Current-flow betweenness: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (20)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_cfb_raw"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Current-flow betweenness (unnormalized): it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (20)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_cfb_subset"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Current-flow betweenness between the node subsets: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (20)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_cfc"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Current-flow closeness: it is the inverse of a node's summed resistance distances, and the resistance between two components is infinite (no current can flow), so the defining sum has no value; it is written undefined for every node. One undefined value per node (20)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_ecfb"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Edge current-flow betweenness: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (72)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_ecfb_raw"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Edge current-flow betweenness (unnormalized): it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (72)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_ecfb_subset"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Edge current-flow betweenness between the node subsets: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (72)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_kemeny"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Kemeny's constant: the random walk on a disconnected graph has no unique stationary distribution (one per component), so the fundamental matrix (I - P + 1 pi')^-1 and Kemeny's constant are not defined. One undefined value per network (1)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "cx_second_order"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. Second order centrality: it is the standard deviation of a node's return times of the random walk; the mean first passage time between components is infinite, so it has no value. One undefined value per node (20)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "gt_tsp_christofides_tour"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is Christofides' tour on the metric closure ([-1] if disconnected or under three nodes): the metric closure of a disconnected graph has infinite distances, so no tour of finite length exists, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "gt_tsp_heuristics_valid"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is the checks of five TSP heuristics' tours ([-1] if disconnected or under three nodes): no Hamiltonian cycle of finite length exists on the closure of a disconnected graph, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "st_cds"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is a connected dominating set (NetworkX writes [-1] for a disconnected graph): no connected set dominates two components, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "st_tsp"
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is the travelling salesman walks ([-1] if the graph is disconnected or has fewer than two nodes): no closed walk visits every node of a disconnected graph, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "gt_tsp_christofides_tour"
+derivation = """one node, no edge. The entry is Christofides' tour on the metric closure ([-1] if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "gt_tsp_heuristics_valid"
+derivation = """one node, no edge. The entry is the checks of five TSP heuristics' tours ([-1] if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_tsp"
+derivation = """one node, no edge. The entry is the travelling salesman walks ([-1] if the graph is disconnected or has fewer than two nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_cfb"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Current-flow betweenness: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (7)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_cfb_raw"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Current-flow betweenness (unnormalized): it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (7)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_cfb_subset"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Current-flow betweenness between the node subsets: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per node (7)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_cfc"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Current-flow closeness: it is the inverse of a node's summed resistance distances, and the resistance between two components is infinite (no current can flow), so the defining sum has no value; it is written undefined for every node. One undefined value per node (7)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_ecfb"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Edge current-flow betweenness: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (6)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_ecfb_raw"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Edge current-flow betweenness (unnormalized): it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (6)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_ecfb_subset"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Edge current-flow betweenness between the node subsets: it sums over every pair (s, t) the current through a node when a unit current enters at s and leaves at t; for s and t in different components no such current exists (the Laplacian system L x = e_s - e_t has no solution), so the sum is undefined for every node. One undefined value per edge (6)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_kemeny"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Kemeny's constant: the random walk on a disconnected graph has no unique stationary distribution (one per component), so the fundamental matrix (I - P + 1 pi')^-1 and Kemeny's constant are not defined. One undefined value per network (1)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "cx_second_order"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. Second order centrality: it is the standard deviation of a node's return times of the random walk; the mean first passage time between components is infinite, so it has no value. One undefined value per node (7)."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for every node or edge: pairs in different components read as carrying no current"
+value = [0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "st_cds"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. The entry is a connected dominating set (NetworkX writes [-1] for a disconnected graph): no connected set dominates two components, so [-1]."""
+value = [-1]
+[[case.plant]]
+why = "an empty answer"
+value = []

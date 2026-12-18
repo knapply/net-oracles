@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4110,
+  "uncorroborated_rows": 4071,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4110,
+  "uncorroborated_rows": 4071,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 976,
+  "corroborated": 980,
   "no-reference": 37,
-  "partial": 429,
+  "partial": 425,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32444,
-  "single": 3528,
+  "corroborated": 32483,
+  "single": 3489,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4244,
+  "uncorroborated": 4205,
   "uncorroborated_by_oracle": {
-   "definition": 2598,
-   "networkx": 1322,
+   "definition": 2568,
+   "networkx": 1313,
    "igraph": 127,
    "pyigraph": 106,
    "ergm": 34,
@@ -98,8 +98,8 @@
    "no-reference": 2
   },
   "centrality_extra": {
-   "corroborated": 36,
-   "partial": 24,
+   "corroborated": 40,
+   "partial": 20,
    "uncorroborated": 1
   },
   "combinatorial": {
@@ -363,7 +363,7 @@
   "N11a": 41,
   "N11b": 83,
   "N11c": 105,
-  "N11d": 245
+  "N11d": 241
  },
  "no_second_source": {
   "kinds": {
@@ -754,6 +754,22 @@
    ],
    "verified_by": [
     "worked by hand from the edge lists"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "disconnected_undefined",
+   "measure": "current-flow betweenness and closeness (node and edge, all pairs and subsets), Kemeny's constant, second order centrality; connected dominating set and travelling salesman tours",
+   "cases": 39,
+   "path": "answers/families/disconnected_undefined.toml",
+   "graphs": [
+    "gnp_und_sparse",
+    "multi_loops_und",
+    "single_node",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the edge lists; compared with the definition oracle's and NetworkX's goldens"
    ],
    "signed_by": []
   },
@@ -3808,6 +3824,105 @@
    "of": 1
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfb",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 80,
+   "of": 80
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfb_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 80,
+   "of": 80
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfb_subset",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 80,
+   "of": 80
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfc",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 80,
+   "of": 80
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_ecfb",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 115,
+   "of": 115
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_ecfb_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 115,
+   "of": 115
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_ecfb_subset",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 115,
+   "of": 115
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_kemeny",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 80,
+   "of": 80
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_sparse",
    "entry": "pl_embedding",
@@ -3826,9 +3941,27 @@
    "of": 1
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_cds",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_sparse",
    "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_tsp",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -4006,6 +4139,105 @@
    "of": 1
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfb",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfb_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfb_subset",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfc",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_ecfb",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 72,
+   "of": 72
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_ecfb_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 72,
+   "of": 72
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_ecfb_subset",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 72,
+   "of": 72
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_kemeny",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "multi_loops_und",
    "entry": "pl_embedding",
@@ -4024,9 +4256,27 @@
    "of": 1
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_cds",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "multi_loops_und",
    "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_tsp",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -6139,6 +6389,24 @@
    "of": 0
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "no_ties_trivial",
    "fixture": "single_node",
    "entry": "information_centrality",
@@ -6422,6 +6690,15 @@
    "fixture": "single_node",
    "entry": "sbm_move_delta_dc_b3",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "st_tsp",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7579,6 +7856,69 @@
    "of": 1
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfb",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfb_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfb_subset",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfc",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_ecfb",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_ecfb_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_ecfb_subset",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "two_triangles_isolate",
    "entry": "cx_edge_load",
@@ -7595,6 +7935,24 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_kemeny",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "dichotomize_small_graphs",
@@ -7937,6 +8295,15 @@
    "outcome": "agree",
    "positions": 50,
    "of": 50
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_cds",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "structure_nx_small_graphs",
@@ -13383,6 +13750,157 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfb",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfb_raw",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfb_subset",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_cfc",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_ecfb",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_ecfb_raw",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_ecfb_subset",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_kemeny",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_sparse",
    "entry": "pl_embedding",
@@ -13425,6 +13943,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_sparse",
    "entry": "st_embedding",
@@ -13444,6 +13983,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
   },
   {
    "family": "nonplanar_embeddings",
@@ -13826,6 +14386,157 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfb",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfb_raw",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfb_subset",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_cfc",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_ecfb",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_ecfb_raw",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_ecfb_subset",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_kemeny",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "multi_loops_und",
    "entry": "pl_embedding",
@@ -13868,6 +14579,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "multi_loops_und",
    "entry": "st_embedding",
@@ -13887,6 +14619,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
   },
   {
    "family": "approximation_small_graphs",
@@ -19241,6 +19994,58 @@
    "why": "the node itself as its group"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
    "family": "no_ties_trivial",
    "fixture": "single_node",
    "entry": "information_centrality",
@@ -20052,6 +20857,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
   },
   {
    "family": "temporal_trivial",
@@ -22764,6 +23590,83 @@
    "why": "both triangles left over"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfb",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfb_raw",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfb_subset",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_cfc",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_ecfb",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_ecfb_raw",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_ecfb_subset",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
    "family": "edge_load_traces",
    "fixture": "two_triangles_isolate",
    "entry": "cx_edge_load",
@@ -22793,6 +23696,28 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "sources outside the edge's component left out"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_kemeny",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for every node or edge: pairs in different components read as carrying no current"
   },
   {
    "family": "dichotomize_small_graphs",
@@ -23805,6 +24730,27 @@
    "why": "the minimum rule with decay (rem_transitive_decay) at event 5: min(L 2^(-4/5), L 2^(-1/5)) = L 2^(-4/5)"
   },
   {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty answer"
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "st_fill",
@@ -24312,7 +25258,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "fa0d0fadb26ca82fb0ae2768b62fbe10a537ef5cfd985ae43b22c650dc9b565e",
+   "sha256": "02238b5ca49318fdf3ef5faa3b25d042f16888a1775e627ac01cd2ce4c913259",
    "lines": 44072
   }
  }
