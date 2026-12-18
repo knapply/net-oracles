@@ -336,5 +336,5 @@ addition, members skipped on one branch coming back on another, the first strict
 kept), not a documented ordering, so another implementation reproduces it only by copying the
 search. The value is checked with a second source in nxo_prominent_value_options (an exact
 exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are
-integers; with fractional weights NetworkX's float comparison of path lengths, finding F001,
-changes it). No other tool has an exact group betweenness search (NetworKit's is approximate)."""
+integers and the graph is undirected; with fractional weights NetworkX's float comparison of path
+lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate)."""

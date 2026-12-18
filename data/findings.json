@@ -1686,5 +1686,19 @@
   "expected": "The arborescence 2 -> 1 -> 3 -> 0 of weight 3 (the only one of the first graph: node 2 has no incoming arc) and 1 -> 0, 1 -> 2, 0 -> 3, 3 -> 4 of weight 12 (the only one of the second); nx.is_arborescence accepts both.",
   "evidence": "Both functions shift the weights (w - 2 min + max + 1 for the maximum, 2 max - min + 1 - w for the minimum), take the heaviest branching, and raise unless it is an arborescence; the shift keeps every weight positive but does not make a spanning branching outweigh every branching with fewer arcs. In the first graph the shifted weights are 5, 3, 3, 3, 4, and the branching 0 -> 3 -> 1 (9) ties with the arborescence (9); NetworkX's Edmonds pass ends on the branching. Over 16 201 random digraphs of three to five nodes with weights 1 to 3 that have a spanning arborescence (exhaustive search), minimum_spanning_arborescence raised on 13 and maximum_spanning_arborescence on 12: 22 of the 25 at a tie under the shifted weights, 3 where a branching that does not span scores strictly higher. Fuzz: btower's deep fuzz of seed 20261216101 on main 855fdea8c, s065_mutual (12 nodes, 27 arcs): the minimum arborescence from node 5 has weight 15 (enumeration over all 201 170 branchings), NetworkX raises. The tool's code (BSD) was read to find the cause.",
   "references": []
+ },
+ {
+  "id": "F115",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "nxo_prominent",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "prominent_group overstates the best group on directed graphs",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph()\nG.add_weighted_edges_from([(0, 1, 2), (0, 2, 8), (0, 3, 3), (1, 0, 3), (1, 2, 4), (2, 0, 6), (3, 2, 5), (3, 4, 9), (4, 2, 1), (4, 3, 5)])\nnx.prominent_group(G, 3, weight='weight', endpoints=True, normalized=False)  # (24.0, [2, 3, 0])\nnx.group_betweenness_centrality(G, [2, 3, 0], weight='weight', endpoints=True, normalized=False)  # 20.0\nnx.prominent_group(G, 3, endpoints=True, normalized=False)  # (24.0, [2, 3, 0]) unweighted as well",
+  "observed": "24.0 for the group [2, 3, 0]; without endpoints 6.0 where the best is 2.0",
+  "expected": "20.0: every 3-node group's group betweenness by exhaustive enumeration of the shortest paths (the best, 20, is reached by {1, 2, 3}, {0, 2, 4} and {0, 2, 3}); with endpoints no group can exceed the 5 x 4 = 20 ordered pairs",
+  "evidence": "The branch-and-bound (Puzis, Elovici and Dolev 2007) updates the path-betweenness matrix after each added member v with three corrections, for v between x and y, y between x and v, and x between v and y, under one guard that sigma(x, y), sigma(x, v) and sigma(v, y) be nonzero; the second needs sigma(y, v) and the third sigma(v, x), the same counts only when the graph is undirected. The update also zeroes sigma(x, y) for pairs whose every shortest path runs through v, so from the second member on, corrections are skipped and the next member's contribution is overstated (here, after 2 and 3, the contribution of 0 is taken as 6; it is 2). Giving each term its own guard returns 20 (85 on the cycle), and the exhaustive maximum on 160 random strongly connected digraphs of five to eight nodes, weighted and unweighted (the unchanged code: 225 of 320 wrong). Undirected graphs are not affected. Fuzz: run 50191205342 (seed 20261218000, s014_mutual: 45.17 where the exact best is 40) and deep fuzzes of seeds 20261218101 (s007_gnp_sparse, the reproduction) and 20261218202 (s004_cycle, a directed 10-cycle: 101, where by hand a group misses only the pairs inside the gaps its members leave, at best 1 + 1 + 3 of the 90, so 85; 101 exceeds the 90 ordered pairs). The tool's code (BSD) was read to find the cause.",
+  "references": []
  }
 ]

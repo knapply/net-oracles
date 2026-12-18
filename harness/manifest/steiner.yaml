@@ -105,6 +105,11 @@ steiner_kou_weighted:
       call: "as steiner_kou with the edge weights (exact rational sums of the weights)"
       undefined_on: [uniform_weights, weighted_und]
       undefined_reason: *kou_ties
+      note: >-
+        Edges of weight 0 often leave several shortest paths of equal length (0 between nodes
+        they join), so the construction can give many trees: 35 of 14 to 21 edges, all of
+        weight 0, on m009_sbm of fuzz seed 20261218303, where the oracle gives no value
+        (fuzz.md, harness defects); no fixture has such ties.
     networkx:
       call: "as steiner_kou with the edge weights"
 

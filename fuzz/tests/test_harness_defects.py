@@ -995,5 +995,32 @@ class ArpackWithoutConvergence(unittest.TestCase):
             self.assertIsNone(tn.compute("eigenvector_weighted_networkx", spec, g))
 
 
+class KouTreesThroughZeroWeightEdges(unittest.TestCase):
+    """Kou's tree with edges of weight 0 (steiner_kou_weighted, deep fuzz seed 20261218303,
+    m009_sbm). The definition oracle collected the predecessors of a node during its Dijkstra
+    search, only while the node was unsettled; an edge of weight 0 between two nodes at the same
+    distance was missed when the far end was settled first, so equal shortest paths went unseen
+    and the oracle reported one tree where the construction leaves several open (on m009_sbm 35,
+    NetworkX's among them). It now takes every arc with d(u) + w = d(v) after the search and
+    lists simple paths only."""
+
+    def test_two_zero_length_routes(self):
+        import steiner_definition_oracle as sd
+        # terminals 0, 3, 6; 3 reaches 4 at length 0 by 3-4 and by 3-5-4
+        edges = [(0, 1), (1, 2), (1, 6), (2, 4), (3, 4), (3, 5), (4, 5)]
+        g = graph(7, edges, False)
+        g.weighted, g.weights = True, [2, 0, 1, 2, 0, 0, 0]
+        self.assertEqual(sd.kou_trees(g, [0, 3, 6], True), {(0, 1, 2, 3, 4), (0, 1, 2, 3, 5, 6)})
+        with self.assertRaises(Exception):
+            sd.compute(g, {"stat": "edges", "weighted": True, "terminals": "three"})
+
+    def test_positive_weights_unchanged(self):
+        import steiner_definition_oracle as sd
+        edges = [(0, 1), (1, 2), (1, 6), (2, 4), (3, 4), (3, 5), (4, 5)]
+        g = graph(7, edges, False)
+        g.weighted, g.weights = True, [2, 1, 1, 2, 1, 3, 3]
+        self.assertEqual(sd.kou_trees(g, [0, 3, 6], True), {(0, 1, 2, 3, 4)})
+
+
 if __name__ == "__main__":
     unittest.main()

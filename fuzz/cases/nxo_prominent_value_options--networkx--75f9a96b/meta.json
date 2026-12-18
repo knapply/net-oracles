@@ -1,0 +1,11 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case nxo_prominent_value_options--networkx--75f9a96b"
+}

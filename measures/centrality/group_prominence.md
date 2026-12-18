@@ -56,7 +56,7 @@ Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f002">F002</a></td><td>NetworkX</td><td>defect</td><td>prominent_group misses the best group on disconnected graphs</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f002">F002</a></td><td>NetworkX</td><td>defect</td><td>prominent_group misses the best group on disconnected graphs</td></tr><tr><td><a href="../../findings.html#f115">F115</a></td><td>NetworkX</td><td>defect</td><td>prominent_group overstates the best group on directed graphs</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}
