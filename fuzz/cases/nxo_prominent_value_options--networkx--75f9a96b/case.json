@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "nxo_prominent_value_options",
+ "group": "O23",
+ "tool": "networkx"
+}

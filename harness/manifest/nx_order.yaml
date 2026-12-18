@@ -298,6 +298,9 @@ nxo_prominent_group_options:
         weights must be greater than zero"): its value there, 172729495264806.59, exceeds the
         52 x 51 ordered pairs any group can lie between.
       undefined_when: [multi_edges, zero_weights]
+      note: >-
+        On a directed graph the value can exceed the group betweenness of the best group, and of
+        the group returned (F115, fuzz.md O23); nxo_prominent_value_options declares it.
 
 # The value of nxo_prominent_group_options alone, where a second source can reach it: the group
 # that entry lists is in the order NetworkX's branch-and-bound search took its members, which no
@@ -333,8 +336,15 @@ nxo_prominent_value_options:
         documented domain ("the edge weights must be greater than zero"): its value there,
         172729495264806.59, exceeds the 52 x 51 ordered pairs any group can lie between.
       undefined_when: [multi_edges, zero_weights]
-      differs_when: [fractional_weights]
+      differs_when: [fractional_weights, directed]
       reason: >-
+        On a directed graph NetworkX's branch-and-bound can overstate the best group (finding
+        F115): after each member it corrects the path betweenness under one guard on sigma(x, y),
+        sigma(x, v) and sigma(v, y), which the terms for y between x and v and for x between v
+        and y need in the other direction; once a member has set some path counts to 0 it skips
+        corrections and overstates the next member's contribution (24 where the exact best, and
+        the bound of 5 x 4 ordered pairs, is 20 on the case of fuzz.md O23). (k = 2 is not
+        affected: the first update still sees every count of a strongly connected digraph.)
         NetworkX compares floating-point path lengths for equality (finding F001, shared by
         prominent_group's preprocessing), so with fractional weights it can add or drop shortest
         paths: 1178 and 532.5 on real_weights_dir and real_weights_und (uniform_weights, every
@@ -351,3 +361,7 @@ nxo_prominent_greedy:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 3, greedy = True)"
+      note: >-
+        On a directed graph the greedy search adds members by the same path-betweenness update
+        as the exact one, which overstates contributions from the second member on (F115), so
+        its value need not be the group betweenness of the group it returns.
