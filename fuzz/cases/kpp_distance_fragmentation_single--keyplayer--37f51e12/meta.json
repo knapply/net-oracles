@@ -10,6 +10,7 @@
     "multi_edges",
     "no_two_paths",
     "onemode",
+    "three_nodes",
     "unsorted_edges",
     "weighted"
   ],

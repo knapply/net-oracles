@@ -13,6 +13,28 @@ Modes (manifest `compare`):
 
 NaN matches NaN only, NA (no value) NA only; an infinity matches only the same infinity. A tolerance admits
 |a - b| <= abs + rel * max(|a|, |b|).
+
+Entries between components (manifest `between_components: exp`, an undirected entry compared by
+values whose row i, element j is the value of the pair i, j: communicability). exp(A) of a
+graph's adjacency is block diagonal over its connected components, so the entry of two nodes in
+different components is exactly 0. In double precision the tools' values there are not 0 but
+rounding of the whole matrix: an eigendecomposition A = V diag(w) V^T (NetworkX; netrankr's
+values carry the same noise) computes exp(A)_ij = sum_k V_ik V_jk exp(w_k), and the backward
+error of the symmetric eigensolver, a perturbation of A of norm c(n) eps ||A||_2, moves every
+entry of the result by up to about (c(n) + lambda) eps exp(lambda), lambda = lambda_max(A) =
+||A||_2 and exp(lambda) = ||exp(A)||_2: the first term from the rotation of the eigenvectors, the
+second from exp(w + dw) = exp(w)(1 + dw), dw <= eps lambda. The absolute error of an entry that
+is exactly 0 is therefore bounded by the rounding scale of the whole matrix, not by any absolute
+tolerance fixed in advance (exp(A) grows as exp(lambda_max)). Such an entry is judged
+against its exact value 0 on each side: |x| <= (n + lambda_ub) eps exp(lambda_ub), with c(n)
+taken as n (the worst case of Householder tridiagonalization) and lambda_ub an upper bound of
+lambda_max from the graph alone (Collatz-Wielandt, components_and_scale), never from the values
+judged. Measured: at most 0.23 eps exp(lambda) in NetworkX over 60 random graphs of 20 to 700
+nodes with several components, 0.08 eps exp(lambda) in NetworkX and netrankr on m000_isolates of
+fuzz seed 20261218303 (108 nodes): the bound is two to three orders above the noise and, there,
+1e-12 of the largest entry. scipy's expm of the whole matrix leaves those entries exactly 0 (its
+products keep the blocks). Every other entry, the diagonal of 1 at an isolated node included, is
+compared elementwise under the tolerance as before.
 """
 from __future__ import annotations
 
@@ -26,6 +48,8 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
 from runner import cells  # noqa: E402
 
 BOUNDS = ("ge", "le")
+EPS = 2.0 ** -52
+BETWEEN_COMPONENTS = ("exp",)
 
 
 def read_values(path: Path | str):
@@ -36,6 +60,64 @@ def read_values(path: Path | str):
         return None
     with open(path) as fh:
         return cells.parse_text(fh.read())
+
+
+def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int], float] | None:
+    """(component label of each node, bound) for a graph of n nodes and undirected edges (pairs
+    of node indices; parallel edges count once, a loop as 1 on the diagonal, the largest reading
+    of the entry's sides), or None when it has fewer than two components. bound = (n + lam)
+    eps exp(lam), lam an upper bound of the largest eigenvalue of the 0/1 adjacency A: power
+    iteration on A + I (aperiodic), whose Collatz-Wielandt ratios max_i ((A + I)x)_i / x_i bound
+    lambda_max + 1 from above for every positive x, so lam is an upper bound at every step and
+    only its tightness depends on the number of steps (it stops once within 1e-3 of the lower
+    bound, the largest over components of the least ratio in the component). inf when exp(lam)
+    overflows (the entries overflow too)."""
+    if n < 2:
+        return None
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    nbrs: list[set[int]] = [set() for _ in range(n)]
+    for a, b in edges:
+        a, b = int(a), int(b)
+        nbrs[a].add(b)
+        nbrs[b].add(a)
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+    roots: dict[int, int] = {}
+    labels = [roots.setdefault(find(v), len(roots)) for v in range(n)]
+    if len(roots) < 2:
+        return None
+    adj = [sorted(s) for s in nbrs]
+    x = [1.0] * n
+    ub, lb = math.inf, 0.0
+    for _ in range(iterations):
+        y = [x[i] + sum(x[j] for j in adj[i]) for i in range(n)]
+        r = [y[i] / x[i] for i in range(n)]
+        ub = min(ub, max(r) - 1.0)
+        least: dict[int, float] = {}
+        for i in range(n):
+            least[labels[i]] = min(least.get(labels[i], math.inf), r[i])
+        lb = max(lb, max(least.values()) - 1.0)
+        if ub - lb <= 1e-3:
+            break
+        top = max(y)
+        x = [v / top if v / top > 1e-300 else 1e-300 for v in y]
+    try:
+        scale = math.exp(ub)
+    except OverflowError:
+        scale = math.inf
+    return labels, (n + ub) * EPS * scale
+
+
+def near_zero(x, bound: float) -> bool:
+    """x is a number within bound of the exact value 0 (not NaN, NA or an infinity)."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and abs(x) <= bound
 
 
 def close(a: float, b: float, rel: float, abs_: float) -> bool:
@@ -72,9 +154,14 @@ def canonical(values, mode: str):
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
-def agree(ours, theirs, rel: float, abs_: float, mode: str = "values") -> bool:
+def agree(ours, theirs, rel: float, abs_: float, mode: str = "values", between=None) -> bool:
+    """`between`: (labels, bound) of components_and_scale, for an entry of mode values whose row
+    i, element j is the pair i, j: an element of two nodes in different components agrees when
+    both sides are within bound of 0, every other element as without it."""
     if len(ours) != len(theirs):
         return False
+    if between is not None and mode == "values":
+        return all(row_agrees(i, a, b, rel, abs_, between) for i, (a, b) in enumerate(zip(ours, theirs)))
     if mode in BOUNDS:
         for a, b in zip(ours, theirs):
             if a != a or b != b:
@@ -96,6 +183,16 @@ def agree(ours, theirs, rel: float, abs_: float, mode: str = "values") -> bool:
     return True
 
 
+def row_agrees(i: int, a, b, rel: float, abs_: float, between) -> bool:
+    labels, bound = between
+    a = a if isinstance(a, tuple) else (a,)
+    b = b if isinstance(b, tuple) else (b,)
+    if len(a) != len(b) or len(a) != len(labels) or i >= len(labels):
+        return False
+    return all((near_zero(x, bound) and near_zero(y, bound)) if labels[i] != labels[j] else close(x, y, rel, abs_)
+               for j, (x, y) in enumerate(zip(a, b)))
+
+
 def uniform(values, mode: str):
     """A value file cannot tell a one-element group from a number: in the
     order-free modes a list that mixes tuples and numbers takes the numbers
@@ -112,6 +209,23 @@ def tolerance(spec: dict, ospec: dict) -> tuple[float, float]:
     return float(t.get("rel", 0)), float(t.get("abs", 0))
 
 
+def between_of(spec: dict, n: int, edges, directed: bool):
+    """components_and_scale of the graph when the entry declares `between_components` (an
+    undirected graph), else None."""
+    kind = spec.get("between_components")
+    if kind is None or directed:
+        return None
+    if kind not in BETWEEN_COMPONENTS:
+        raise ValueError(f"unknown between_components {kind!r}")
+    return components_and_scale(n, edges)
+
+
+def read_edges(text: str) -> list[tuple[int, int]]:
+    """(from, to) of an edges.csv (header from,to[,weight])."""
+    lines = text.splitlines()[1:]
+    return [(int(f[0]), int(f[1])) for f in (ln.split(",") for ln in lines if ln.strip())]
+
+
 def undefined(ospec: dict, graph: str, tags: set[str]) -> bool:
     return (graph in ospec.get("undefined_on", []) or bool(tags & set(ospec.get("undefined_when", [])))
             or ("only_on" in ospec and graph not in ospec["only_on"]))
@@ -122,31 +236,47 @@ def documented(ospec: dict, graph: str, tags: set[str]) -> bool:
             or bool(tags & set(ospec.get("differs_when", []))))
 
 
-def first_difference(o, t, rel, abs_, a_name: str, b_name: str) -> str:
+def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None) -> str:
     if len(o) != len(t):
         return f"length {len(o)} vs {len(t)}"
     for i, (x, y) in enumerate(zip(o, t)):
+        if between is not None:
+            if not row_agrees(i, x, y, rel, abs_, between):
+                xs, ys = (v if isinstance(v, tuple) else (v,) for v in (x, y))
+                labels, bound = between
+                for j, (p, q) in enumerate(zip(xs, ys)):
+                    cross = j < len(labels) and i < len(labels) and labels[i] != labels[j]
+                    if cross and not (near_zero(p, bound) and near_zero(q, bound)):
+                        return (f"index {i}, {j} (between components, exactly 0; bound {bound:.3g}): "
+                                f"{a_name} {p!r}, {b_name} {q!r}")[:300]
+                    if not cross and not close(p, q, rel, abs_):
+                        return f"index {i}, {j}: {a_name} {p!r}, {b_name} {q!r}"[:300]
+                return f"index {i}: {a_name} {x!r}, {b_name} {y!r}"[:300]
+            continue
         if not agree([x], [y], rel, abs_):
             return f"index {i}: {a_name} {x!r}, {b_name} {y!r}"[:300]
     return ""
 
 
 def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, partial_b: bool = False,
-            names: tuple[str, str] = ("a", "b")) -> tuple[bool, str]:
+            names: tuple[str, str] = ("a", "b"), between=None) -> tuple[bool, str]:
     """(agree, detail) of the values a and b under mode and tolerance; a side
-    marked partial is compared only where it has a value (not NaN)."""
+    marked partial is compared only where it has a value (not NaN). `between`: see agree (mode
+    values, no partial side)."""
     base = "values" if mode in BOUNDS else mode
     a, b = uniform(a, base), uniform(b, base)
     try:
         o, t = canonical(a, base), canonical(b, base)
     except TypeError as e:
         return False, f"uncomparable: {e}"[:300]
+    if mode != "values" or partial_a or partial_b:
+        between = None
     if (partial_a or partial_b) and base == "values" and len(o) == len(t):
         keep = [i for i in range(len(o))
                 if (not partial_a or o[i] == o[i]) and (not partial_b or t[i] == t[i])]
         o, t = [o[i] for i in keep], [t[i] for i in keep]
     try:
-        ok = agree(o, t, rel, abs_, mode)
+        ok = agree(o, t, rel, abs_, mode, between)
     except TypeError as e:
         return False, f"uncomparable: {e}"[:300]
-    return ok, "" if ok else first_difference(o, t, rel, abs_, *names)
+    return ok, "" if ok else first_difference(o, t, rel, abs_, *names, between=between)

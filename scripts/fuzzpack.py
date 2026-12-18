@@ -476,13 +476,14 @@ def cells(files: dict[str, bytes]) -> list[tuple[str, str]]:
 
 
 def replay(files: dict[str, bytes], cand: Path) -> dict:
-    from compare import compare, read_values
+    from compare import between_of, compare, read_edges, read_values
     import triage
     with tempfile.TemporaryDirectory() as tmp:
         write_dir({k: v for k, v in files.items() if k.startswith("known/")}, Path(tmp))
         known = triage.load_known(Path(tmp) / "known")
     man = manifest_of(files)
     out, counts = [], defaultdict(int)
+    blocks: dict = {}
     for r in read_rows_tsv(files["rows.tsv"]):
         g, e, o = r["graph"], r["entry"], r["oracle"]
         rec = {"id": r["id"], "class": r["class"]}
@@ -500,8 +501,15 @@ def replay(files: dict[str, bytes], cand: Path) -> dict:
             theirs = read_values(t.name)
             Path(t.name).unlink()
             ospec = man[e]["oracles"][o] or {}
+            between = None
+            if man[e].get("between_components"):
+                if g not in blocks:
+                    meta = json.loads(files[f"graphs/{g}/meta.json"])
+                    blocks[g] = between_of(man[e], meta["n"], read_edges(files[f"graphs/{g}/edges.csv"].decode()),
+                                           meta["directed"])
+                between = blocks[g]
             ok, detail = compare(ours, theirs, r["compare"], r["rel"], r["abs"], False,
-                                 bool(ospec.get("partial")) and r["flags"] == "partial", ("candidate", o))
+                                 bool(ospec.get("partial")) and r["flags"] == "partial", ("candidate", o), between)
             if ok:
                 rec["outcome"] = "match"
             else:

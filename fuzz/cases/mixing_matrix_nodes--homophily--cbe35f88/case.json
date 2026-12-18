@@ -1,0 +1,9 @@
+{
+ "also": [
+  "ei_index_node_homophily"
+ ],
+ "class": "oracle_bug",
+ "entry": "mixing_matrix_nodes",
+ "group": "O24",
+ "tool": "homophily"
+}

@@ -1022,5 +1022,52 @@ class KouTreesThroughZeroWeightEdges(unittest.TestCase):
         self.assertEqual(sd.kou_trees(g, [0, 3, 6], True), {(0, 1, 2, 3, 4)})
 
 
+class HomophilyNodeMixingFold(unittest.TestCase):
+    """homophily's node-by-group mixing table where every node is alone in its group (fuzz run
+    50300082496, seed 20261218303, s025_gnp_dense; fuzz.md O24). On 3 nodes with edges 0 - 2,
+    1 - 2 and a loop at 1 (groups v mod 3: 0, 1, 2) counting each tie at both ends, a loop twice
+    at its node, gives rows (0, 0, 1), (0, 2, 1), (1, 1, 0) and node E-I indices 1, -1/3, 1;
+    homophily folds the table into its upper triangle there, (0, 0, 2), (0, 2, 2), (0, 0, 0) and
+    1, 0, NaN. The manifest declared [two_nodes, isolates, symmetric_nodes] with the cause
+    unidentified, which missed this graph and excused every network with isolates or symmetric
+    nodes; it now declares the two- and three-node networks only (tag three_nodes)."""
+
+    EDGES, WEIGHTS = [(1, 1), (0, 2), (1, 2)], [1, 1, -2]
+    HOMOPHILY = {"mixing_matrix_nodes": [(0.0, 0.0, 2.0), (0.0, 2.0, 2.0), (0.0, 0.0, 0.0)],
+                 "ei_index_node_homophily": [1.0, 0.0, math.nan]}
+
+    def spec(self, name):
+        if str(ROOT / "fuzz") not in sys.path:
+            sys.path.insert(0, str(ROOT / "fuzz"))
+        import triage
+        return triage, triage.load_manifest(ROOT / "harness" / "manifest")[name]
+
+    def test_definition_by_hand(self):
+        import spectral_definition_oracle as sp
+        g = weighted(3, self.EDGES, self.WEIGHTS)
+        _, spec = self.spec("mixing_matrix_nodes")
+        self.assertEqual(sp.compute(g, spec["params"]), [(0.0, 0.0, 1.0), (0.0, 2.0, 1.0), (1.0, 1.0, 0.0)])
+        _, spec = self.spec("ei_index_node_homophily")
+        got = sp.compute(g, spec["params"])
+        self.assertEqual([round(x, 15) for x in got], [1.0, round(-1 / 3, 15), 1.0])
+
+    def test_declared_on_two_and_three_nodes_only(self):
+        import common
+        import spectral_definition_oracle as sp
+        tags = common.structure_tags(3, self.EDGES, False, self.WEIGHTS, None) | {"undirected"}
+        self.assertIn("three_nodes", tags)
+        self.assertFalse(tags & {"isolates", "symmetric_nodes", "two_nodes"})
+        for name, theirs in self.HOMOPHILY.items():
+            triage, spec = self.spec(name)
+            o = spec["oracles"]
+            ours = sp.compute(weighted(3, self.EDGES, self.WEIGHTS), spec["params"])
+            self.assertEqual(triage.pair_outcome(spec, o["definition"], o["homophily"], ours, theirs, "g", tags,
+                                                 "definition", "homophily")[0], "documented", name)
+            # four or more nodes agree, with isolates and symmetric nodes: no longer excused
+            for other in ({"isolates", "undirected"}, {"symmetric_nodes", "undirected"}):
+                self.assertEqual(triage.pair_outcome(spec, o["definition"], o["homophily"], ours, theirs, "g",
+                                                     other, "definition", "homophily")[0], "differs", (name, other))
+
+
 if __name__ == "__main__":
     unittest.main()
