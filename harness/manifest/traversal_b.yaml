@@ -96,15 +96,7 @@ gb_aperiodic:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "gcd of the lengths of all simple cycles, for strongly connected graphs"
-      undefined_on: &big [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_activsg200,
-                          real_small_bea_use71, real_small_borders_africa,
-                          real_small_borders_europe, real_small_glottolog_chibchan,
-                          real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                          real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        Enumerating every simple cycle is not run on fixtures of more than 12
-        nodes.
+      call: "gcd of the lengths of all simple cycles, for strongly connected graphs (NA otherwise); above 12 nodes the gcd of the closed walk lengths k <= n at every node, the same number (traversal_b_definition_oracle.py)"
     networkx:
       call: "nx.is_aperiodic(M)"
 
@@ -116,7 +108,11 @@ gb_antichain_width:
   oracles:
     definition:
       call: "largest set of pairwise unreachable nodes, by enumeration"
-      undefined_on: *big
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_activsg200,
+                     real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan,
+                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
+                     real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: >-
         Enumerating node subsets is not run on fixtures of more than 12
         nodes.

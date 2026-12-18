@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4211,
+  "uncorroborated_rows": 4199,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4211,
+  "uncorroborated_rows": 4199,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1198,
+  "rows": 1191,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,30 +26,30 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 974,
+  "corroborated": 975,
   "no-reference": 37,
-  "partial": 431,
+  "partial": 430,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32342,
-  "single": 3629,
+  "corroborated": 32354,
+  "single": 3617,
   "split": 582,
   "unchecked": 6091
  },
  "vectors": {
-  "value": 80859,
-  "uncorroborated": 4294,
+  "value": 80928,
+  "uncorroborated": 4333,
   "uncorroborated_by_oracle": {
    "definition": 2608,
-   "networkx": 1413,
+   "networkx": 1401,
+   "igraph": 127,
    "pyigraph": 106,
-   "igraph": 86,
    "ergm": 34,
    "infomap": 18,
+   "sna": 17,
    "cdlib": 9,
-   "sna": 7,
    "nauty": 3,
    "bctpy": 2,
    "gephi": 2,
@@ -337,8 +337,8 @@
    "partial": 5
   },
   "traversal_b": {
-   "corroborated": 24,
-   "partial": 4
+   "corroborated": 25,
+   "partial": 3
   },
   "trees": {
    "corroborated": 30
@@ -362,7 +362,7 @@
  "lanes": {
   "N11a": 41,
   "N11b": 83,
-  "N11c": 106,
+  "N11c": 105,
   "N11d": 246
  },
  "no_second_source": {
@@ -21721,7 +21721,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "b78bf2e9a592c538d27d1f5cbdbe245db4385b4b1c51f0139666943b3ac0fada",
+   "sha256": "10f7aed3a1b8ef3c95086b1918cb15f52ccc08336f09389f46e1927ebddfdb9e",
    "lines": 44072
   }
  }

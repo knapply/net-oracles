@@ -560,7 +560,7 @@ fluid_quality,communities,N11b,corroborated,17,17,0,0,0,igraph;networkx,igraph;n
 fragmentation,topography,N11d,corroborated,37,37,0,0,0,definition;igraph,definition;igraph,-,-
 fragmentation_strong,topography,N11d,corroborated,16,16,0,0,0,definition;igraph,definition;igraph,-,-
 gb_antichain_width,traversal_b,N11c,corroborated,16,16,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-gb_aperiodic,traversal_b,N11c,partial,16,4,12,0,0,definition;networkx,definition;networkx,-,-
+gb_aperiodic,traversal_b,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 gb_branching_weight,traversal_b,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 gb_broadcast_time,traversal_b,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 gb_chain_count,traversal_b,N11c,partial,21,20,1,0,0,definition;networkx,definition;networkx,-,-

@@ -226,7 +226,6 @@ row	real_small_bea_use71	epi_sir_continuous
 row	real_small_bea_use71	epi_sis_continuous
 row	real_small_bea_use71	ergm_terms_change_sums_directed
 row	real_small_bea_use71	flow_betweenness_capacity
-row	real_small_bea_use71	gb_aperiodic
 row	real_small_bea_use71	group_shares
 row	real_small_bea_use71	grpcl_greedy
 row	real_small_bea_use71	gt_match_path_growing
@@ -389,7 +388,6 @@ row	real_small_borders_africa	epi_seir_discrete
 row	real_small_borders_africa	epi_sir_continuous
 row	real_small_borders_africa	epi_sis_continuous
 row	real_small_borders_africa	ergm_terms_change_sums_directed
-row	real_small_borders_africa	gb_aperiodic
 row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
 row	real_small_borders_africa	information_centrality
@@ -495,7 +493,6 @@ row	real_small_borders_europe	epi_seir_discrete
 row	real_small_borders_europe	epi_sir_continuous
 row	real_small_borders_europe	epi_sis_continuous
 row	real_small_borders_europe	ergm_terms_change_sums_directed
-row	real_small_borders_europe	gb_aperiodic
 row	real_small_borders_europe	grpcl_greedy
 row	real_small_borders_europe	gt_match_path_growing
 row	real_small_borders_europe	infomap_codelength
@@ -601,7 +598,6 @@ row	real_small_glottolog_chibchan	epi_seir_discrete
 row	real_small_glottolog_chibchan	epi_sir_continuous
 row	real_small_glottolog_chibchan	epi_sis_continuous
 row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
-row	real_small_glottolog_chibchan	gb_aperiodic
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
 row	real_small_glottolog_chibchan	gt_plfit_alpha_continuous
@@ -732,7 +728,6 @@ row	real_small_go_slim	epi_sis_continuous
 row	real_small_go_slim	ergm_terms_stats_directed
 row	real_small_go_slim	flow_betweenness_all_pairs
 row	real_small_go_slim	flow_betweenness_normalized
-row	real_small_go_slim	gb_aperiodic
 row	real_small_go_slim	gm_modularity
 row	real_small_go_slim	gmx_modularity
 row	real_small_go_slim	grpcl_greedy
@@ -854,7 +849,6 @@ row	real_small_osm_village	flow_betweenness_all_pairs
 row	real_small_osm_village	flow_betweenness_fractional
 row	real_small_osm_village	flow_betweenness_max
 row	real_small_osm_village	flow_betweenness_normalized
-row	real_small_osm_village	gb_aperiodic
 row	real_small_osm_village	gt_match_path_growing
 row	real_small_osm_village	gt_plfit_xmin
 row	real_small_osm_village	k_plexes_2
@@ -1123,7 +1117,6 @@ row	real_small_state_migration	epi_seir_discrete
 row	real_small_state_migration	epi_sir_continuous
 row	real_small_state_migration	epi_sis_continuous
 row	real_small_state_migration	ergm_terms_change_sums_directed
-row	real_small_state_migration	gb_aperiodic
 row	real_small_state_migration	group_shares
 row	real_small_state_migration	grpcl_greedy
 row	real_small_state_migration	gt_match_path_growing
