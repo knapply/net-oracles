@@ -73,7 +73,6 @@ row	real_small_activsg200	flow_betweenness_fractional
 row	real_small_activsg200	flow_betweenness_max
 row	real_small_activsg200	flow_betweenness_normalized
 row	real_small_activsg200	fluid_groups
-row	real_small_activsg200	gb_mcb_weight
 row	real_small_activsg200	girvan_newman_membership
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	grpcl_greedy

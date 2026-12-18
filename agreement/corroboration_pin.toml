@@ -70,6 +70,8 @@ no_reference_entries = 37
 # 4211 to 4199 (corroborate-3): the definition of gb_aperiodic runs on every directed fixture
 # (NA unless strongly connected, else the gcd of the closed walk lengths up to n), not only up to
 # 12 nodes.
-uncorroborated_rows = 4199
+# 4199 to 4194 (corroborate-3): the definition of gb_mcb_weight above 12 nodes from Horton's
+# candidate cycles (agrees with NetworkX and python-igraph wherever they run).
+uncorroborated_rows = 4194
 unexplained_entries = 0
 constant_entries = 52

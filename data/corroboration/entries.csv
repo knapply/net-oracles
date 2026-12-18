@@ -574,7 +574,7 @@ gb_k_edge_subgraphs,traversal_b,N11c,corroborated,20,20,0,0,0,definition;igraph;
 gb_lex_topo,traversal_b,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 gb_longest_path_len,traversal_b,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 gb_maxflow,traversal_b,N11c,corroborated,35,35,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-gb_mcb_weight,traversal_b,N11c,partial,19,13,6,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
+gb_mcb_weight,traversal_b,N11c,partial,20,19,1,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 gb_mincost,traversal_b,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 gb_moral_edges,traversal_b,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 gb_mst_weight,traversal_b,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-

@@ -190,6 +190,72 @@ def aperiodic(fx):
     return [1.0 if g == 1 else 0.0]
 
 
+def horton_mcb(fx, w):
+    """Total weight of a minimum cycle basis from Horton's candidates (Horton 1987, A
+    polynomial-time algorithm to find the shortest cycle basis of a graph): for every node r
+    a shortest-path tree T_r, and for every edge xy not in T_r the cycle T_r(x) + xy + T_r(y)
+    (with the common part of the two tree paths cancelled, a simple cycle). Horton showed
+    these cycles contain a minimum cycle basis; the basis is then taken greedily by weight,
+    independence over GF(2), as for every simple cycle below. The graph is NetworkX's simple
+    graph (the last parallel weight wins), a loop a cycle of its own; weights exact rationals.
+    None when a weight is negative (no shortest-path tree)."""
+    n = fx.n
+    best = {}
+    for a, b, x in zip(fx.src, fx.tgt, w):
+        best[(min(a, b), max(a, b))] = Fraction(x)
+    if any(x < 0 for x in best.values()):
+        return None
+    edge_ix = {e: i for i, e in enumerate(best)}
+    weight_of = {i: best[e] for e, i in edge_ix.items()}
+    nbr = [[] for _ in range(n)]
+    for (a, b), x in best.items():
+        if a != b:
+            nbr[a].append((b, x, edge_ix[(a, b)]))
+            nbr[b].append((a, x, edge_ix[(a, b)]))
+    cands = {}
+    for (a, b), i in edge_ix.items():
+        if a == b:
+            cands[1 << i] = best[(a, b)]
+    for r in range(n):
+        dist = {r: Fraction(0)}
+        mask = {r: 0}
+        done = set()
+        heap = [(Fraction(0), r, r, -1)]
+        while heap:
+            d, v, p, i = heapq.heappop(heap)
+            if v in done:
+                continue
+            done.add(v)
+            dist[v] = d
+            mask[v] = 0 if i < 0 else mask[p] ^ (1 << i)
+            for u, x, j in nbr[v]:
+                if u not in done:
+                    heapq.heappush(heap, (d + x, u, v, j))
+        for (a, b), i in edge_ix.items():
+            if a == b or a not in done or b not in done:
+                continue
+            c = mask[a] ^ mask[b] ^ (1 << i)
+            if c and c not in cands:
+                total, v = Fraction(0), c
+                while v:
+                    top = v.bit_length() - 1
+                    total += weight_of[top]
+                    v ^= 1 << top
+                cands[c] = total
+    basis, total = {}, Fraction(0)
+    for c, x in sorted(cands.items(), key=lambda t: (t[1], t[0])):
+        v = c
+        while v:
+            top = v.bit_length() - 1
+            if top in basis:
+                v ^= basis[top]
+            else:
+                basis[top] = v
+                total += x
+                break
+    return [rounded(total)]
+
+
 def rounded(q):
     """The double nearest the exact rational q, as IEEE 754 rounds it: +-inf when
     q is beyond the largest double (Python's float() raises there instead; the
@@ -206,6 +272,8 @@ def compute(spec, fx):
     w = weights(fx)
     if fn == "gb_aperiodic":
         return aperiodic(fx)
+    if fn == "gb_mcb_weight" and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
+        return horton_mcb(fx, w)
     if fn in ENUMERATING and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
         return None
     if fn in ("gb_topo_levels", "gb_lex_topo", "gb_longest_path_len", "gb_antichain_width"):

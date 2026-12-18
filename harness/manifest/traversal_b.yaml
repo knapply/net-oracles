@@ -231,11 +231,11 @@ gb_mcb_weight:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "greedy independent set (over GF(2)) of all simple cycles by weight"
-      undefined_on: *bigcut
+      call: "greedy independent set (over GF(2)) of all simple cycles by weight; above 12 nodes of Horton's candidate cycles (one shortest-path tree per node, each non-tree edge closing a cycle), which contain a minimum cycle basis (traversal_b_definition_oracle.py)"
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        Enumerating every cycle is not run on fixtures of more than 12
-        nodes.
+        senate_month has negative weights: no shortest-path tree, so no Horton candidates
+        (and the minimum over every simple cycle is not run above 12 nodes).
     networkx:
       call: "total weight of nx.minimum_cycle_basis(G, weight)"
       undefined_on: [real_small_senate_month]
