@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4183,
+  "uncorroborated_rows": 4110,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4183,
+  "uncorroborated_rows": 4110,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1185,
+  "rows": 1167,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -33,17 +33,17 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32371,
-  "single": 3601,
+  "corroborated": 32444,
+  "single": 3528,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4317,
+  "uncorroborated": 4244,
   "uncorroborated_by_oracle": {
    "definition": 2598,
-   "networkx": 1395,
+   "networkx": 1322,
    "igraph": 127,
    "pyigraph": 106,
    "ergm": 34,
@@ -1015,6 +1015,43 @@
    "signed_by": []
   },
   {
+   "id": "nonplanar_embeddings",
+   "measure": "the planar embedding (rotation system) entries, which write [-1] for a graph that is not planar",
+   "cases": 73,
+   "path": "answers/families/nonplanar_embeddings.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "davis_twomode",
+    "gnp_dir_dense",
+    "gnp_dir_sparse",
+    "gnp_und_dense",
+    "gnp_und_sparse",
+    "karate",
+    "les_miserables",
+    "multi_loops_dir",
+    "multi_loops_und",
+    "real_small_activsg200",
+    "real_small_bea_use71",
+    "real_small_borders_africa",
+    "real_small_borders_europe",
+    "real_small_senate_month",
+    "real_small_state_migration",
+    "real_weights_dir",
+    "real_weights_und",
+    "southern_women",
+    "twomode_random",
+    "twomode_weighted",
+    "uniform_weights",
+    "weighted_dir",
+    "weighted_und"
+   ],
+   "verified_by": [
+    "witnesses checked by a script independent of the tools (edges present, paths internally disjoint, the K5 or K3,3 pattern complete); compared with NetworkX's goldens"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "nx_communities_forced",
    "measure": "nx_greedy_modularity, nx_greedy_modularity_res (resolution 0.6), nx_naive_greedy_exact, nx_label_propagation (compared as partitions), nx_louvain_seeded (community index per node) (community_nx.yaml)",
    "cases": 14,
@@ -1566,6 +1603,24 @@
    "of": 8
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
@@ -1582,6 +1637,15 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -2064,6 +2128,15 @@
    "family": "planarity_small_graphs",
    "fixture": "complete6",
    "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete6",
+   "entry": "pl_embedding_smallest",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -2925,6 +2998,33 @@
    "of": 14
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_clique_removal_valid",
@@ -3609,6 +3709,33 @@
    "of": 25
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "gnp_dir_sparse",
    "entry": "centralization_closeness_ucinet",
@@ -3618,10 +3745,118 @@
    "of": 1
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "gnp_und_sparse",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -3699,6 +3934,33 @@
    "of": 2
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_dir",
    "entry": "centralization_closeness_ucinet",
@@ -3708,10 +3970,64 @@
    "of": 1
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_und",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5265,10 +5581,64 @@
    "of": 6
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_bea_use71",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5283,10 +5653,64 @@
    "of": 1
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_borders_europe",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5305,6 +5729,114 @@
    "fixture": "real_small_go_slim",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -6097,6 +6629,33 @@
    "fixture": "single_node",
    "entry": "temporal_shortest_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7407,6 +7966,60 @@
    "of": 1
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "reaching_uniform_weights",
    "fixture": "uniform_weights",
    "entry": "cx_reaching_global_weighted",
@@ -7425,6 +8038,24 @@
    "of": 40
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "regular_equivalence_uniform_weights",
    "fixture": "uniform_weights",
    "entry": "regular_equivalence_weighted",
@@ -7434,10 +8065,73 @@
    "of": 40
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "weighted_dir",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "st_embedding",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7835,6 +8529,48 @@
    "why": "no set of five"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
@@ -7875,6 +8611,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one edge dropped (K5 less an edge is planar)"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "approximation_small_graphs",
@@ -8891,6 +9648,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an embedding reported for a non-planar graph (node 0 first)"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete6",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete6",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "small_world_omega_complete",
@@ -10710,6 +11488,69 @@
    "why": "windows closed on the right ([a, a + 2]): c3 starting at 2 also in [0, 2]"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_clique_removal_valid",
@@ -12309,6 +13150,69 @@
    "why": "the diagonal left unreachable"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "gnp_dir_sparse",
    "entry": "centralization_closeness_ucinet",
@@ -12331,6 +13235,132 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "gnp_und_sparse",
    "entry": "centralization_closeness_ucinet",
@@ -12351,6 +13381,132 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "greedy_colour_orders",
@@ -12500,6 +13656,69 @@
    "why": "0-5-6 used for d(0,6)"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_dir",
    "entry": "centralization_closeness_ucinet",
@@ -12522,6 +13741,69 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_und",
    "entry": "centralization_closeness_ucinet",
@@ -12542,6 +13824,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "approximation_small_graphs",
@@ -16676,6 +18021,69 @@
    "why": "the whole path"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_bea_use71",
    "entry": "centralization_closeness_ucinet",
@@ -16696,6 +18104,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "closeness_centralization_unreachable",
@@ -16720,6 +18191,69 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_borders_europe",
    "entry": "centralization_closeness_ucinet",
@@ -16740,6 +18274,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "closeness_centralization_unreachable",
@@ -16784,6 +18381,258 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "approximation_small_graphs",
@@ -18636,6 +20485,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   },
   {
    "family": "approximation_small_graphs",
@@ -21956,6 +23868,132 @@
    "why": "a tour of one component"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "reaching_uniform_weights",
    "fixture": "uniform_weights",
    "entry": "cx_reaching_global_weighted",
@@ -22029,6 +24067,48 @@
    "why": "the self path counted as one"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "regular_equivalence_uniform_weights",
    "fixture": "uniform_weights",
    "entry": "regular_equivalence_weighted",
@@ -22061,6 +24141,27 @@
    "why": "two classes"
   },
   {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "weighted_dir",
    "entry": "centralization_closeness_ucinet",
@@ -22081,11 +24182,137 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty embedding written for a graph that is not planar"
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "271cb7e582fd7951eed063564d64d3649033048b13b3e992ae2005d5233e68f0",
+   "sha256": "fa0d0fadb26ca82fb0ae2768b62fbe10a537ef5cfd985ae43b22c650dc9b565e",
    "lines": 44072
   }
  }

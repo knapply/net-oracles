@@ -75,6 +75,9 @@ no_reference_entries = 37
 # 4194 to 4183 (corroborate-3): known answers for UCINET's closeness centralization on the 11
 # networks with a node that reaches no other or that none reaches
 # (closeness_centralization_unreachable).
-uncorroborated_rows = 4183
+# 4183 to 4110 (corroborate-3): known answers for the planar embedding entries ([-1]) on the 25
+# nonplanar networks, each with a witness (Euler's edge bound or a checked Kuratowski subdivision;
+# nonplanar_embeddings).
+uncorroborated_rows = 4110
 unexplained_entries = 0
 constant_entries = 52

@@ -1111,9 +1111,9 @@ paths_sssp_unweighted,paths,N11c,corroborated,37,37,0,0,0,definition;networkx,de
 paths_sssp_unweighted_all,paths,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 paths_sssp_unweighted_in,paths,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 paths_sssp_weighted,paths,N11c,partial,11,10,1,0,0,definition;networkx,definition;networkx,-,-
-pl_embedding,planarity,N11c,partial,37,2,35,0,0,answers:planarity_small_graphs;networkx,answers:planarity_small_graphs;networkx,planarity_small_graphs,-
+pl_embedding,planarity,N11c,partial,37,26,11,0,0,answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,nonplanar_embeddings;planarity_small_graphs,-
 pl_embedding_darts,planarity,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-pl_embedding_smallest,planarity,N11c,partial,37,2,35,0,0,answers:planarity_small_graphs;networkx,answers:planarity_small_graphs;networkx,planarity_small_graphs,-
+pl_embedding_smallest,planarity,N11c,partial,37,27,10,0,0,answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,nonplanar_embeddings;planarity_small_graphs,-
 pl_embedding_valid,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;networkx,boost;definition;networkx,-,-
 pl_kuratowski_nx,planarity,N11c,partial,37,2,35,0,0,answers:planarity_small_graphs;networkx,answers:planarity_small_graphs;networkx,planarity_small_graphs,-
 pl_kuratowski_valid,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;networkx,boost;definition;networkx,-,-
@@ -1332,7 +1332,7 @@ st_coloring_valid,structure_nx,N11c,constant,0,0,0,0,37,-,-,-,-
 st_counterexample,structure_nx,N11c,partial,37,2,35,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
 st_dominating,structure_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 st_edge_cover,structure_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-st_embedding,structure_nx,N11c,partial,37,2,35,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
+st_embedding,structure_nx,N11c,partial,37,26,11,0,0,answers:nonplanar_embeddings;answers:structure_nx_small_graphs;networkx,answers:nonplanar_embeddings;answers:structure_nx_small_graphs;networkx,nonplanar_embeddings;structure_nx_small_graphs,-
 st_embedding_euler,structure_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 st_fill,structure_nx,N11c,partial,21,2,19,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
 st_hampath,structure_nx,N11c,partial,16,1,15,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
