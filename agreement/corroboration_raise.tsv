@@ -104,10 +104,8 @@ row	real_small_activsg200	max_weight_clique_nodes
 row	real_small_activsg200	maximal_extendability
 row	real_small_activsg200	nx_cliques_order
 row	real_small_activsg200	nx_edge_current_flow_partition
-row	real_small_activsg200	nx_eppstein
 row	real_small_activsg200	nx_greedy_modularity
 row	real_small_activsg200	nx_greedy_modularity_res
-row	real_small_activsg200	nx_hk_mates
 row	real_small_activsg200	nx_kernighan_lin
 row	real_small_activsg200	nx_label_propagation
 row	real_small_activsg200	nx_leiden_seeded

@@ -80,6 +80,8 @@ no_reference_entries = 37
 # nonplanar_embeddings).
 # 4110 to 4071 (corroborate-3): known answers for current-flow, random-walk and tour measures on
 # the disconnected graphs (disconnected_undefined).
-uncorroborated_rows = 4071
+# 4071 to 4043 (corroborate-3): known answers for the bipartite matchings where the top set is not
+# a side, each with an edge inside one side (top_not_a_side).
+uncorroborated_rows = 4043
 unexplained_entries = 0
 constant_entries = 52
