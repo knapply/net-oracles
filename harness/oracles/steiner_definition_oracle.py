@@ -155,7 +155,11 @@ def kou_trees(fx, terms, weighted):
             adj[b].append((a, e))
 
     def dijkstra(s):
-        dist, pred, done, heap = {s: Fraction(0)}, {s: []}, set(), [(Fraction(0), s)]
+        """Exact distances from s, then every predecessor arc on a shortest path: (u, e) for
+        each edge e = uv with d(u) + w(e) = d(v), taken after the distances are final, so that an
+        edge of weight 0 between two nodes at the same distance counts both ways (a predecessor
+        list built during the search misses it when v was settled before u)."""
+        dist, done, heap = {s: Fraction(0)}, set(), [(Fraction(0), s)]
         while heap:
             d, u = heapq.heappop(heap)
             if u in done:
@@ -164,24 +168,33 @@ def kou_trees(fx, terms, weighted):
             for v, e in adj[u]:
                 nd = d + weight(e)
                 if v not in dist or nd < dist[v]:
-                    dist[v], pred[v] = nd, [(u, e)]
+                    dist[v] = nd
                     heapq.heappush(heap, (nd, v))
-                elif nd == dist[v] and v not in done:
+        pred = {v: [] for v in dist}
+        for u in dist:
+            for v, e in adj[u]:
+                if v != s and dist[u] + weight(e) == dist[v]:
                     pred[v].append((u, e))
         return dist, pred
     sp = {t: dijkstra(t) for t in terms}
 
     def shortest_paths(a, b):
+        """Every simple shortest a-b path, as edge lists; with edges of weight 0 the predecessor
+        arcs can form cycles, which a path does not repeat."""
         pred = sp[a][1]
 
-        def walk(v):
+        def walk(v, seen):
             if v == a:
                 yield []
                 return
             for u, e in pred[v]:
-                for p in walk(u):
-                    yield p + [e]
-        out = list(itertools.islice(walk(b), PATH_CAP + 1))
+                if u not in seen:
+                    seen.add(u)
+                    for p in walk(u, seen):
+                        yield p + [e]
+                    seen.discard(u)
+        walk_b = walk(b, {b})
+        out = list(itertools.islice(walk_b, PATH_CAP + 1))
         if len(out) > PATH_CAP:
             raise RuntimeError(f"more than {PATH_CAP} shortest paths from {a} to {b}")
         return out
