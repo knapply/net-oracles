@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4321,
+  "uncorroborated_rows": 4250,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4321,
+  "uncorroborated_rows": 4250,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32232,
-  "single": 3739,
+  "corroborated": 32303,
+  "single": 3668,
   "split": 582,
   "unchecked": 6091
  },
  "vectors": {
   "value": 80859,
-  "uncorroborated": 4404,
+  "uncorroborated": 4333,
   "uncorroborated_by_oracle": {
-   "definition": 2718,
+   "definition": 2647,
    "networkx": 1413,
    "pyigraph": 106,
    "igraph": 86,
@@ -1245,6 +1245,21 @@
    ],
    "verified_by": [
     "worked by hand from the contact table; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "temporal_trivial",
+   "measure": "earliest arrival, latest departure, fastest and shortest paths under the duration, strict, bounded-wait and windowed rules; reach in and out; Pan and Saramaki average temporal distance and closeness; aggregation; burstiness and inter-event times",
+   "cases": 71,
+   "path": "answers/families/temporal_trivial.toml",
+   "graphs": [
+    "empty",
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -3134,6 +3149,222 @@
    "of": 22
   },
   {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 22,
+   "of": 22
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 22,
+   "of": 22
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -4079,6 +4310,222 @@
    "of": 9
   },
   {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_densest",
@@ -4928,6 +5375,213 @@
    "family": "sbm_single_node",
    "fixture": "single_node",
    "entry": "sbm_move_delta_dc_b3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_window",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -10351,6 +11005,490 @@
    "why": "one community"
   },
   {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "unreachable pairs written inf"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B = -1 for no events (sigma = mu = 0 read as perfectly regular)"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B = -1 for no events"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a node that reaches nothing"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nan for a node that reaches nothing"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a node that reaches nothing"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at time 0 (the window start ignored)"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node counted in its own reach"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node counted in its own reach"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -13095,6 +14233,552 @@
    "why": "the pair oriented from the smaller node"
   },
   {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the duration counted as one time unit"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an instantaneous contact read as inactive in a window"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the latency of the one walk, 0, for 0 -> 1"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B = -1 for a single event"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "all events (in and out) counted"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B = -1 for a single event"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1/0 read as 0"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the walk's own latency 0 used instead of the average"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window read as [2, 12] (no wrap before the first start)"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1/0 read as 0"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at time 0"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 reaching 0 along the arc against its direction"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at time 0"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at the first start 2 (the window start ignored)"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "arrival time written for the duration"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "arrival time written for the duration"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a 0 gap written for a single event"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no walk written inf"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no walk written inf"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "out-reach written for in-reach"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "in-reach written for out-reach"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc read as undirected"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc read as undirected"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc read as undirected"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc read as undirected"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the contact at the window start left out"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_densest",
@@ -15120,6 +16804,439 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_average_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the distance of a node to itself undefined on a window of length 0"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "B = -1 for no events (sigma = mu = 0 read as perfectly regular)"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a node that reaches nothing"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for the empty sum"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a node that reaches nothing"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at time 0 (the window start ignored)"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line for a pair or node with no contact"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node counted in its own reach"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node counted in its own reach"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal left unreachable"
   },
   {
    "family": "approximation_small_graphs",
@@ -18525,7 +20642,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "ae144baee4147c3cf0144a6371ea9083427075c98100ddb3289ad3481d6cdf0e",
+   "sha256": "bd88a8bac4eaca7d6c08e7aae9f18b4c934b1adecca8d8f529a7a09fa8c5d0b5",
    "lines": 44072
   }
  }

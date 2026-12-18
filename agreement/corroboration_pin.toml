@@ -55,13 +55,15 @@ no_reference_entries = 37
 # 5479 to 5471 (corroborate-2): NetworKit's GroupCloseness greedy corroborates grpcl_greedy on the
 # connected fixtures where the greedy pick has no tie.
 # 5286 and 5471 to 5197 (merge of main into corroborate-2): both lowerings together.
-# 5197 to 4323 (corroborate-3): the definition oracles of linkpred, paths, distance_measures,
+# 5197 to 4321 (corroborate-3): the definition oracles of linkpred, paths, distance_measures,
 # spatial, topography, descriptive, roles, twomode, positions, inference, css and core, and the
 # polynomial measures of centrality_extra, spectral and signed, run on the four real small networks
 # above 80 nodes (they stopped at 80): 901 one-source rows there gain the definition as their second
 # source (27 rows without any reference gain one); effective_size_weighted on senate_month declared
 # undefined as constraint_weighted is (Burt's proportions with ties summing to zero or less), and
 # bctpy's dm_global_efficiency_weighted there (lengths with negative cycles).
-uncorroborated_rows = 4321
+# 4321 to 4250 (corroborate-3): known answers for the temporal measures on single_node, empty and
+# pair (temporal_trivial: no contact, one contact), 71 rows.
+uncorroborated_rows = 4250
 unexplained_entries = 0
 constant_entries = 52

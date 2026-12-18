@@ -36,7 +36,8 @@
 #   direction   out | in: whether the candidate computes rows by sweeps from
 #               the origins or into the destinations (the matrix is the
 #               same; both code paths are checked).
-#   start, end  window bounds (default: first start, last arrival).
+#   start, end  window bounds (default: first start, last arrival; with no
+#               contact both are 0).
 #   min_wait, max_wait, strict
 #               waiting rule at intermediate nodes: wait >= min_wait (or >
 #               with strict) and wait <= max_wait.
