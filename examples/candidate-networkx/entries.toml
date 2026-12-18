@@ -22,8 +22,6 @@ degree_all_head = {fn = "degree", mode = "all", lines = [0, 1, 2]}
 # settings.seeds with a block (its length, the reported quality where `quality`, a label per node).
 [randomized]
 louvain_seeds = {fn = "louvain", quality = true}
-label_prop_retention_seeds = {fn = "lpa_retention"}
-label_prop_fast_seeds = {fn = "lpa_fast"}
 
 # The candidate's own budget on the sized tier (pin.toml [sized.*]), a size per cost class of
 # sizes/limits.yaml: linear n + m, paths n * m, dense n. A sized row over it, or of a class not

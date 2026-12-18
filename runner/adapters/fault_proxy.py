@@ -28,7 +28,9 @@ request; `objective`, `resolution` and `weighted` say how a changed partition's 
 (honestly, so that only the planted layer can see the fault):
 
     RQ     the reported quality of every answer off by 1e-6
-    RDIS   in every answer a node moved into a group it has no edge to (a disconnected group)
+    RDIS   in every answer a node moved into a group it has no edge to (a disconnected group); for an
+           entry whose properties name neither connected nor dominant, a group cut in two whose merge
+           back gains (not merge-optimal) instead
     RCONST every seed answered with the first seed's answer (a degenerate distribution)
     RUNIF  every answer's labels drawn uniformly among its groups (a generator seeded by the block)
     RNOND  the answers of the seeds rotated by an offset the operating system draws (each answer
@@ -107,6 +109,45 @@ def _honest(fault, labels, q):
     return [float("nan") if exact is None else float(exact)]
 
 
+def _split(fault, lab, adj):
+    """The labels with one group cut in two (the first half of its nodes in breadth-first order
+    within it, the rest), the first cut, largest group first, whose merge back gains: an answer
+    that is not merge-optimal, for an entry whose properties hold no connected or dominant row."""
+    from runner import layers
+    if "simple" not in _GRAPH:
+        _GRAPH["simple"] = layers.SimpleGraph.from_objects_graph(_GRAPH["graph"], bool(fault.get("weighted")))
+    g, name, gamma = _GRAPH["simple"], fault.get("objective", "modularity"), fault.get("resolution", 1.0)
+    base = layers.objective(name, g, lab, gamma)
+    if base is None:
+        return lab
+    groups = layers.groups_of(lab)
+    fresh = max(lab) + 1.0
+    for c in sorted(groups, key=lambda c: (-len(groups[c]), c)):
+        members = set(groups[c])
+        if len(members) < 2:
+            continue
+        order, seen = [], set()
+        for s0 in sorted(members):
+            if s0 in seen:
+                continue
+            seen.add(s0)
+            queue = [s0]
+            while queue:
+                v = queue.pop(0)
+                order.append(v)
+                for u in sorted(adj[v]):
+                    if u in members and u not in seen:
+                        seen.add(u)
+                        queue.append(u)
+        cut = list(lab)
+        for v in order[:len(order) // 2]:
+            cut[v] = fresh
+        q = layers.objective(name, g, cut, gamma)
+        if q is not None and base - q > 1e-6:
+            return cut
+    return lab
+
+
 def perturb_blocks(fault, vals):
     import os as _os
     import random as _random
@@ -135,6 +176,8 @@ def perturb_blocks(fault, vals):
                 k = len(set(lab))
                 rng = _random.Random(1000003 * i + 17)
                 lab = [float(rng.randrange(k)) for _ in lab]
+            elif f == "RDIS" and not set(fault.get("properties") or ["connected"]) & {"connected", "dominant"}:
+                lab = _split(fault, lab, adj)
             elif f == "RDIS":
                 moved = False
                 for v in range(n):

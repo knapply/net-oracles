@@ -134,8 +134,20 @@ class Tests(unittest.TestCase):
             layers.blocks([1.5, 1.0])
 
 
+# The lane's blocks of methods with one reference library so far (no seed-sample entry yet: a
+# law with one source is no established answer), held here on the same fixtures as louvain_seeds.
+LEIDEN = {"returns": "quality_labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
+          "properties": ["connected", "node_optimal", "merge_optimal"], "slack": 1e-10}
+LPA = {"returns": "labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
+       "properties": ["dominant"]}
+BLOCKS = {"leiden_modularity": LEIDEN, "leiden_modularity_weighted": dict(LEIDEN, weighted=True),
+          "leiden_cpm": dict(LEIDEN, objective="cpm", resolution=0.1), "label_prop": LPA}
+
+
 def lane_graphs(entry_key):
-    spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}[entry_key]
+    spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}["louvain_seeds"]
+    if entry_key in BLOCKS:
+        spec = dict(spec, randomized=BLOCKS[entry_key])
     for gid, g in sorted(randomized.lane_fixtures(HARNESS, spec).items()):
         og = objects.Graph.from_csv(g["path"], g["n"], g["directed"], g["weighted"])
         yield gid, og, spec
@@ -146,6 +158,7 @@ class ReferencePartitions(unittest.TestCase):
     fixture (20 seeds each): the checks accept what a correct method returns."""
 
     def _check(self, key, run, seeds=20):
+        n = 0
         for gid, og, spec in lane_graphs(key):
             r = spec["randomized"]
             g = layers.SimpleGraph.from_objects_graph(og, bool(r.get("weighted")))
@@ -153,6 +166,8 @@ class ReferencePartitions(unittest.TestCase):
                 lab = run(og, r, s)
                 for name, ok, detail in layers.property_checks(g, lab, r):
                     self.assertTrue(ok, f"{key} {gid} seed {s}: {name}: {detail}")
+            n += 1
+        self.assertGreater(n, 3, key)
 
     def test_networkx(self):
         import networkx as nx
@@ -182,8 +197,8 @@ class ReferencePartitions(unittest.TestCase):
             G, w = graph(og, r)
             return labels(nx.community.fast_label_propagation_communities(G, weight=w, seed=s), og.n)
         self._check("louvain_seeds", louvain)
-        self._check("label_prop_retention_seeds", lpa)
-        self._check("label_prop_fast_seeds", fast)
+        self._check("label_prop", lpa)
+        self._check("label_prop", fast)
 
     def test_pyigraph(self):
         try:
@@ -199,12 +214,12 @@ class ReferencePartitions(unittest.TestCase):
                 return [float(x) for x in fn(g, w, r).membership]
             return go
         self._check("louvain_seeds", run(lambda g, w, r: g.community_multilevel(weights=w)))
-        for key in ("leiden_modularity_seeds", "leiden_modularity_weighted_seeds"):
+        for key in ("leiden_modularity", "leiden_modularity_weighted"):
             self._check(key, run(lambda g, w, r: g.community_leiden(objective_function="modularity", weights=w,
                                                                     n_iterations=-1)))
-        self._check("leiden_cpm_seeds", run(lambda g, w, r: g.community_leiden(
+        self._check("leiden_cpm", run(lambda g, w, r: g.community_leiden(
             objective_function="CPM", weights=w, n_iterations=-1, resolution=r["resolution"])))
-        self._check("label_prop_seeds", run(lambda g, w, r: g.community_label_propagation(weights=w)))
+        self._check("label_prop", run(lambda g, w, r: g.community_label_propagation(weights=w)))
 
 
 class AgreementByLaw(unittest.TestCase):
@@ -240,7 +255,7 @@ class ManifestSpecs(unittest.TestCase):
                         n += 1
                         self.assertEqual(len(smp), spec["randomized"]["seeds"], (key, gid, oracle))
                         self.assertTrue(all(len(t) == len(spec["randomized"]["statistics"]) for t in smp))
-        self.assertGreater(n, 100)
+        self.assertGreaterEqual(n, 30)
 
     def test_spec_problems(self):
         base = {"compare": "distribution", "randomized": {

@@ -31,7 +31,7 @@ reference tool): the seeds only make the candidate's own answers reproducible.
 
 Plants (`--candidate`, unless --no-canaries; runner selftest runs the same on a built-in stub):
 the candidate behind runner.adapters.fault_proxy with RQ (the reported quality off by 1e-6), RDIS (a
-node moved into a group it does not touch, the quality reported honestly), RCONST (every seed
+node moved into a group it does not touch, or a group cut in two, the quality reported honestly), RCONST (every seed
 answered with the first seed's answer), RUNIF (labels drawn uniformly among the groups the answer
 had, quality honest) and RNOND (the answers of the seeds rotated by a draw from the operating
 system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
@@ -56,9 +56,10 @@ SEED0 = 10001
 LIMITS = {"wall_s": 900.0}
 EXPECT = "randomized.tsv"
 # (pid, fault options, the layer rows of which one must fail). A node moved into a group it does not
-# touch leaves that group disconnected, and its label not dominant among its neighbours.
+# touch leaves that group disconnected, and its label not dominant among its neighbours; where the
+# entry holds neither property, a group cut in two whose merge gains is not merge-optimal.
 PLANTS = (("RQ", {"fault": "RQ"}, ("recompute",)),
-          ("RDIS", {"fault": "RDIS"}, ("connected", "dominant")),
+          ("RDIS", {"fault": "RDIS"}, ("connected", "dominant", "merge_optimal")),
           ("RCONST", {"fault": "RCONST"}, ("dist",)),
           ("RUNIF", {"fault": "RUNIF"}, ("dist",)),
           ("RNOND", {"fault": "RNOND"}, ("determinism",)))
@@ -410,7 +411,7 @@ def plant_rows(cand, refs_dir, cfg, out_dir, quiet, targets, seeds=None, threads
         entry, fixture = targets[pid]
         r = specs[entry]["randomized"]
         how = {"objective": r.get("objective", "modularity"), "resolution": r.get("resolution", 1.0),
-               "weighted": bool(r.get("weighted"))}
+               "weighted": bool(r.get("weighted")), "properties": list(r.get("properties", []))}
         tool = {f"canary_{pid}": cand.fault_tool(dict(fault, **how))}
         rows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, pid), only={entry}, fixtures={fixture},
                            seeds=seeds, tool=tool, quiet=quiet, threads=threads)
