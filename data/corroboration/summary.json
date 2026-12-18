@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4194,
+  "uncorroborated_rows": 4183,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4194,
+  "uncorroborated_rows": 4183,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1190,
+  "rows": 1185,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 975,
+  "corroborated": 976,
   "no-reference": 37,
-  "partial": 430,
+  "partial": 429,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32360,
-  "single": 3612,
+  "corroborated": 32371,
+  "single": 3601,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4328,
+  "uncorroborated": 4317,
   "uncorroborated_by_oracle": {
-   "definition": 2609,
+   "definition": 2598,
    "networkx": 1395,
    "igraph": 127,
    "pyigraph": 106,
@@ -329,8 +329,8 @@
    "partial": 24
   },
   "topography": {
-   "corroborated": 37,
-   "partial": 5
+   "corroborated": 38,
+   "partial": 4
   },
   "traversal": {
    "corroborated": 14,
@@ -363,7 +363,7 @@
   "N11a": 41,
   "N11b": 83,
   "N11c": 105,
-  "N11d": 246
+  "N11d": 245
  },
  "no_second_source": {
   "kinds": {
@@ -609,6 +609,29 @@
    ],
    "verified_by": [
     "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "closeness_centralization_unreachable",
+   "measure": "Freeman's closeness centralization in UCINET's convention (out-closeness, maximum (n - 1)(n - 2)/(2n - 3))",
+   "cases": 11,
+   "path": "answers/families/closeness_centralization_unreachable.toml",
+   "graphs": [
+    "gnp_dir_sparse",
+    "gnp_und_sparse",
+    "multi_loops_dir",
+    "multi_loops_und",
+    "real_small_bea_use71",
+    "real_small_borders_africa",
+    "real_small_borders_europe",
+    "real_small_glottolog_chibchan",
+    "real_small_go_slim",
+    "two_triangles_isolate",
+    "weighted_dir"
+   ],
+   "verified_by": [
+    "worked by hand from the edge lists; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -3586,6 +3609,24 @@
    "of": 25
   },
   {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -3656,6 +3697,24 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -5204,6 +5263,51 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -6898,6 +7002,15 @@
    "of": 4
   },
   {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "core_periphery_minres",
@@ -7319,6 +7432,15 @@
    "outcome": "agree",
    "positions": 40,
    "of": 40
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "weighted_dir",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   }
  ],
  "plants": [
@@ -12187,6 +12309,50 @@
    "why": "the diagonal left unreachable"
   },
   {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "kite",
    "entry": "color_independent_set",
@@ -12332,6 +12498,50 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "0-5-6 used for d(0,6)"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
   },
   {
    "family": "approximation_small_graphs",
@@ -16466,6 +16676,116 @@
    "why": "the whole path"
   },
   {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "single_node",
    "entry": "ap_clique_removal_valid",
@@ -20468,6 +20788,28 @@
    "why": "node 3 taken on 3-4"
   },
   {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "core_periphery_minres",
@@ -21717,11 +22059,33 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "two classes"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "weighted_dir",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: unreachable pairs ignored and no centralization reported"
+  },
+  {
+   "family": "closeness_centralization_unreachable",
+   "fixture": "weighted_dir",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: the maximum of the convention, a star's value"
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "bf3293e8ca7cbf48b59e5469484a2b5e1369d0645ee434779cd99748a3a5cc8e",
+   "sha256": "271cb7e582fd7951eed063564d64d3649033048b13b3e992ae2005d5233e68f0",
    "lines": 44072
   }
  }

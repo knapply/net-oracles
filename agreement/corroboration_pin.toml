@@ -72,6 +72,9 @@ no_reference_entries = 37
 # 12 nodes.
 # 4199 to 4194 (corroborate-3): the definition of gb_mcb_weight above 12 nodes from Horton's
 # candidate cycles (agrees with NetworkX and python-igraph wherever they run).
-uncorroborated_rows = 4194
+# 4194 to 4183 (corroborate-3): known answers for UCINET's closeness centralization on the 11
+# networks with a node that reaches no other or that none reaches
+# (closeness_centralization_unreachable).
+uncorroborated_rows = 4183
 unexplained_entries = 0
 constant_entries = 52

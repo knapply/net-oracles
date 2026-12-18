@@ -194,7 +194,6 @@ row	real_small_bea_use71	ap_vertex_cover
 row	real_small_bea_use71	balanced_triads
 row	real_small_bea_use71	blockmodel_criterion_regular
 row	real_small_bea_use71	blockmodel_criterion_structural
-row	real_small_bea_use71	centralization_closeness_ucinet
 row	real_small_bea_use71	compare_ami
 row	real_small_bea_use71	compare_split_join
 row	real_small_bea_use71	concor
@@ -370,7 +369,6 @@ row	real_small_borders_africa	ap_treewidth
 row	real_small_borders_africa	ap_tw_min_degree
 row	real_small_borders_africa	ap_vertex_cover
 row	real_small_borders_africa	balanced_triads
-row	real_small_borders_africa	centralization_closeness_ucinet
 row	real_small_borders_africa	compare_ami
 row	real_small_borders_africa	compare_split_join
 row	real_small_borders_africa	concor
@@ -479,7 +477,6 @@ row	real_small_borders_europe	ap_treewidth
 row	real_small_borders_europe	ap_tw_min_degree
 row	real_small_borders_europe	ap_vertex_cover
 row	real_small_borders_europe	balanced_triads
-row	real_small_borders_europe	centralization_closeness_ucinet
 row	real_small_borders_europe	compare_ami
 row	real_small_borders_europe	compare_split_join
 row	real_small_borders_europe	concor
@@ -582,7 +579,6 @@ row	real_small_glottolog_chibchan	ap_tw_min_degree
 row	real_small_glottolog_chibchan	ap_vertex_cover
 row	real_small_glottolog_chibchan	automorphic_equivalence
 row	real_small_glottolog_chibchan	balanced_triads
-row	real_small_glottolog_chibchan	centralization_closeness_ucinet
 row	real_small_glottolog_chibchan	compare_ami
 row	real_small_glottolog_chibchan	compare_split_join
 row	real_small_glottolog_chibchan	concor
@@ -698,7 +694,6 @@ row	real_small_go_slim	automorphic_equivalence
 row	real_small_go_slim	avg_deg_conn
 row	real_small_go_slim	avg_nbr_deg_out_in
 row	real_small_go_slim	avg_nbr_deg_total
-row	real_small_go_slim	centralization_closeness_ucinet
 row	real_small_go_slim	compare_ami
 row	real_small_go_slim	compare_split_join
 row	real_small_go_slim	concor

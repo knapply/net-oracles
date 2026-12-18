@@ -130,7 +130,7 @@ cat_interval,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,defi
 centralization_betweenness,topography,N11d,corroborated,37,37,0,0,0,definition;igraph;published;sna,definition;igraph;published;sna,-,-
 centralization_closeness,topography,N11d,corroborated,37,37,0,0,0,definition;igraph;published,definition;igraph;published,-,-
 centralization_closeness_sna,topography,N11d,corroborated,37,37,0,0,0,definition;sna,definition;sna,-,-
-centralization_closeness_ucinet,topography,N11d,partial,37,26,11,0,0,answers:no_ties_trivial;definition;sna,answers:no_ties_trivial;definition;sna,no_ties_trivial,-
+centralization_closeness_ucinet,topography,N11d,corroborated,37,37,0,0,0,answers:closeness_centralization_unreachable;answers:no_ties_trivial;definition;sna,answers:closeness_centralization_unreachable;answers:no_ties_trivial;definition;sna,closeness_centralization_unreachable;no_ties_trivial,-
 centralization_degree,topography,N11d,corroborated,37,37,0,0,0,definition;igraph,definition;igraph,-,-
 centralization_degree_in,topography,N11d,corroborated,16,16,0,0,0,definition;igraph,definition;igraph,-,-
 centralization_degree_sna,topography,N11d,corroborated,37,37,0,0,0,definition;published;sna,definition;published;sna,-,-
