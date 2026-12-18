@@ -1340,7 +1340,7 @@ st_intersection,structure_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,d
 st_junction,structure_nx,N11c,partial,21,1,20,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
 st_junction_valid,structure_nx,N11c,constant,0,0,0,0,21,-,-,-,-
 st_kfactor,structure_nx,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
-st_kfactor_edges,structure_nx,N11c,partial,35,3,32,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
+st_kfactor_edges,structure_nx,N11c,partial,35,18,17,0,0,answers:no_kfactor;answers:structure_nx_small_graphs;networkx,answers:no_kfactor;answers:structure_nx_small_graphs;networkx,no_kfactor;structure_nx_small_graphs,-
 st_kl,structure_nx,N11c,partial,37,11,4,22,0,definition;networkx,definition;networkx,-,-
 st_kuratowski,structure_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 st_mwm,structure_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

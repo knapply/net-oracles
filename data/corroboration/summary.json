@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4043,
+  "uncorroborated_rows": 4028,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4043,
+  "uncorroborated_rows": 4028,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1165,
+  "rows": 1159,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -33,17 +33,17 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32511,
-  "single": 3461,
+  "corroborated": 32526,
+  "single": 3446,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4177,
+  "uncorroborated": 4162,
   "uncorroborated_by_oracle": {
    "definition": 2568,
-   "networkx": 1285,
+   "networkx": 1270,
    "igraph": 127,
    "pyigraph": 106,
    "ergm": 34,
@@ -1012,6 +1012,33 @@
    ],
    "verified_by": [
     "worked by hand from the definitions and NetworkX's published procedures, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "no_kfactor",
+   "measure": "the k-factor entry for k = 1 and 2 (the factor's edges, or -1 when none exists)",
+   "cases": 15,
+   "path": "answers/families/no_kfactor.toml",
+   "graphs": [
+    "davis_twomode",
+    "empty",
+    "florentine",
+    "gnp_und_sparse",
+    "les_miserables",
+    "multi_loops_und",
+    "real_small_activsg200",
+    "real_small_borders_africa",
+    "real_small_borders_europe",
+    "real_small_glottolog_chibchan",
+    "real_small_go_slim",
+    "real_small_osm_village",
+    "single_node",
+    "twomode_random",
+    "twomode_weighted"
+   ],
+   "verified_by": [
+    "witnesses read off the edge lists by a script and checked by hand on the small graphs; compared with NetworkX's goldens"
    ],
    "signed_by": []
   },
@@ -3085,6 +3112,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "davis_twomode",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_clique_removal_valid",
@@ -3553,6 +3589,15 @@
    "of": 2
   },
   {
+   "family": "no_kfactor",
+   "fixture": "empty",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "temporal_trivial",
    "fixture": "empty",
    "entry": "temporal_aggregate",
@@ -3787,6 +3832,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "florentine",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding",
@@ -4055,6 +4109,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "disconnected_undefined",
@@ -4246,6 +4309,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "les_miserables",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_dir",
    "entry": "centralization_closeness_ucinet",
@@ -4442,6 +4514,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "multi_loops_und",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "disconnected_undefined",
@@ -6046,6 +6127,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "real_small_activsg200",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_bea_use71",
    "entry": "centralization_closeness_ucinet",
@@ -6118,6 +6208,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_borders_europe",
    "entry": "centralization_closeness_ucinet",
@@ -6152,6 +6251,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "closeness_centralization_unreachable",
@@ -6163,6 +6271,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_go_slim",
    "entry": "centralization_closeness_ucinet",
@@ -6170,6 +6287,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_go_slim",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_osm_village",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "nonplanar_embeddings",
@@ -6899,6 +7034,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "single_node",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "disconnected_undefined",
@@ -8602,6 +8746,15 @@
    "of": 1
   },
   {
+   "family": "no_kfactor",
+   "fixture": "twomode_random",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_weighted",
    "entry": "pl_embedding",
@@ -8627,6 +8780,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "twomode_weighted",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "reaching_uniform_weights",
@@ -12238,6 +12400,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "davis_twomode",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "davis_twomode",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_clique_removal_valid",
@@ -13353,6 +13536,27 @@
    "why": "the start not counted"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "empty",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "empty",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "temporal_trivial",
    "fixture": "empty",
    "entry": "temporal_aggregate",
@@ -13879,6 +14083,27 @@
    "why": "an empty matching"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "florentine",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "florentine",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding",
@@ -14429,6 +14654,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
   },
   {
    "family": "disconnected_undefined",
@@ -14851,6 +15097,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "les_miserables",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "les_miserables",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_dir",
    "entry": "centralization_closeness_ucinet",
@@ -15233,6 +15500,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "multi_loops_und",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "multi_loops_und",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
   },
   {
    "family": "disconnected_undefined",
@@ -19493,6 +19781,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "real_small_activsg200",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_activsg200",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_bea_use71",
    "entry": "centralization_closeness_ucinet",
@@ -19663,6 +19972,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_borders_europe",
    "entry": "centralization_closeness_ucinet",
@@ -19746,6 +20076,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
   },
   {
    "family": "closeness_centralization_unreachable",
@@ -19770,6 +20121,27 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_go_slim",
    "entry": "centralization_closeness_ucinet",
@@ -19790,6 +20162,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_go_slim",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_go_slim",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_osm_village",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_osm_village",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
   },
   {
    "family": "nonplanar_embeddings",
@@ -21555,6 +21969,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "single_node",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "single_node",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
   },
   {
    "family": "disconnected_undefined",
@@ -25659,6 +26094,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "no_kfactor",
+   "fixture": "twomode_random",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "twomode_random",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_weighted",
    "entry": "pl_embedding",
@@ -25720,6 +26176,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "twomode_weighted",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "twomode_weighted",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty factor written with count 0"
   },
   {
    "family": "reaching_uniform_weights",
@@ -26124,7 +26601,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "01e337d50b20d5671eed75c68736b093b890aad76bd3f1524c6975cc4ef4dfcd",
+   "sha256": "daa876d6b1920d6200c9e87118d417b8b377a42c366bee5e179d7a7ae739aa80",
    "lines": 44072
   }
  }

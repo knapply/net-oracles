@@ -143,7 +143,6 @@ row	real_small_activsg200	st_coloring
 row	real_small_activsg200	st_counterexample
 row	real_small_activsg200	st_fill
 row	real_small_activsg200	st_junction
-row	real_small_activsg200	st_kfactor_edges
 row	real_small_activsg200	st_kl
 row	real_small_activsg200	st_mwm_pairs
 row	real_small_activsg200	st_perfect
@@ -422,7 +421,6 @@ row	real_small_borders_africa	square_clustering
 row	real_small_borders_africa	st_coloring
 row	real_small_borders_africa	st_counterexample
 row	real_small_borders_africa	st_hampath
-row	real_small_borders_africa	st_kfactor_edges
 row	real_small_borders_africa	st_kl
 row	real_small_borders_africa	st_mwm_pairs
 row	real_small_borders_africa	swap_directed
@@ -521,7 +519,6 @@ row	real_small_borders_europe	square_clustering
 row	real_small_borders_europe	st_coloring
 row	real_small_borders_europe	st_counterexample
 row	real_small_borders_europe	st_hampath
-row	real_small_borders_europe	st_kfactor_edges
 row	real_small_borders_europe	st_kl
 row	real_small_borders_europe	st_mwm_pairs
 row	real_small_borders_europe	symmetrize_mean
@@ -632,7 +629,6 @@ row	real_small_glottolog_chibchan	st_coloring
 row	real_small_glottolog_chibchan	st_counterexample
 row	real_small_glottolog_chibchan	st_embedding
 row	real_small_glottolog_chibchan	st_hampath
-row	real_small_glottolog_chibchan	st_kfactor_edges
 row	real_small_glottolog_chibchan	st_mwm_pairs
 row	real_small_glottolog_chibchan	symmetrize_mean
 row	real_small_glottolog_chibchan	symmetrize_min
@@ -766,7 +762,6 @@ row	real_small_go_slim	st_coloring
 row	real_small_go_slim	st_counterexample
 row	real_small_go_slim	st_embedding
 row	real_small_go_slim	st_hampath
-row	real_small_go_slim	st_kfactor_edges
 row	real_small_go_slim	st_kl
 row	real_small_go_slim	st_mwm_pairs
 row	real_small_go_slim	symmetrize_mean
@@ -880,7 +875,6 @@ row	real_small_osm_village	st_coloring
 row	real_small_osm_village	st_counterexample
 row	real_small_osm_village	st_embedding
 row	real_small_osm_village	st_hampath
-row	real_small_osm_village	st_kfactor_edges
 row	real_small_osm_village	st_kl
 row	real_small_osm_village	st_mwm_pairs
 row	real_small_osm_village	symmetrize_mean

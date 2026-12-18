@@ -82,6 +82,8 @@ no_reference_entries = 37
 # the disconnected graphs (disconnected_undefined).
 # 4071 to 4043 (corroborate-3): known answers for the bipartite matchings where the top set is not
 # a side, each with an edge inside one side (top_not_a_side).
-uncorroborated_rows = 4043
+# 4043 to 4028 (corroborate-3): known answers for k-factors on 15 graphs with neither a 1-factor nor
+# a 2-factor, each by a counting witness (no_kfactor).
+uncorroborated_rows = 4028
 unexplained_entries = 0
 constant_entries = 52
