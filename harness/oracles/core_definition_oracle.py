@@ -24,7 +24,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = None
-MAX_NODES = 80
+MAX_NODES = 200
 
 
 def arcs(fx, weighted: bool, strength: bool = False):

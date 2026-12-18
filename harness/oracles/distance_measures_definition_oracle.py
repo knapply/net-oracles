@@ -30,7 +30,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "distance_measures"
-MAX_NODES = 80
+MAX_NODES = 200
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 NEG_INFINITE = -math.inf  # written -inf

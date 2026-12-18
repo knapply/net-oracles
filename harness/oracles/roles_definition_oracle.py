@@ -59,7 +59,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "roles"
-MAX_NODES = 80
+MAX_NODES = 200
 ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
 EARTH_RADIUS_M = 6371008.7714
 INF = None

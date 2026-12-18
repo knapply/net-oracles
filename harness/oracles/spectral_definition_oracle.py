@@ -384,8 +384,10 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
-# Counting measures (one pass over the edges per group): no size cap.
-UNCAPPED = {"mixing_matrix", "ei_index", "group_shares"}
+# Counting measures (one pass over the edges per group), and the assortativity coefficients and
+# the dense solves of Bonacich power, Katz and PageRank (polynomial in n): no size cap.
+UNCAPPED = {"mixing_matrix", "ei_index", "group_shares", "assortativity_values",
+            "assortativity_degree", "assortativity_nominal", "bonacich", "katz", "pagerank"}
 
 
 def cell(variant, v, fx):

@@ -197,7 +197,8 @@ network_autocorrelation_moran:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode)"
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
-                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
+                   real_small_bea_use71, real_small_go_slim, real_small_state_migration, star8,
+                   two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -217,7 +218,8 @@ network_autocorrelation_geary:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode)"
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
-                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
+                   real_small_bea_use71, real_small_go_slim, real_small_state_migration, star8,
+                   two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -237,7 +239,8 @@ network_autocorrelation_correlation:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode)"
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
-                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
+                   real_small_bea_use71, real_small_go_slim, real_small_state_migration, star8,
+                   two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -257,7 +260,8 @@ network_autocorrelation_covariance:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'covariance', neighborhood.type = 'out', mode = mode)"
       differs_on: [complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair,
-                   real_small_bea_use71, real_small_state_migration, star8, two_triangles_isolate]
+                   real_small_bea_use71, real_small_go_slim, real_small_state_migration, star8,
+                   two_triangles_isolate]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
@@ -277,7 +281,7 @@ network_autocorrelation_moran_in:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'in', mode = 'digraph')"
       differs_on: [complete5_dir, empty, gnp_dir_dense, pair, real_small_bea_use71,
-                   real_small_state_migration]
+                   real_small_go_slim, real_small_state_migration]
       reason: >-
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the

@@ -12,4 +12,10 @@
 # 1839 to 1827 (corroborate-2): the definition now writes the blockmodel criteria on activsg200,
 # go_slim, osm_village and senate_month (its node cap no longer applies to blockmodel_criterion).
 # 1799 and 1827 to 1787 (merge of main into corroborate-2): both lowerings together.
-unanswerable_rows = 1787
+# 1787 to 500 (corroborate-3): the definition oracles now run on activsg200, go_slim, osm_village
+# and senate_month (they stopped at 80 nodes), answering the rows of the scripts that skipped them;
+# the differences this exposed are declared with measurements (NetworkX's current-flow rounding,
+# sna's valued path counts and power iteration, Gephi, rustworkx and graphblas-algorithms
+# unconverged, the network autocorrelation lags without pairs on go_slim); distances and
+# efficiency with weights as lengths declared undefined on senate_month (negative cycles).
+unanswerable_rows = 500
