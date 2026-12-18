@@ -265,6 +265,9 @@ stats_core_periphery_continuous <- function(spec, g, meta) {
   J <- col(a)[keep]
   x <- a[keep]
   if (length(x) < 2 || stats::var(x) == 0) return(NaN)
+  # The search costs the pairs times the iterations of 30 starts (78 s on senate_month's 130
+  # nodes, 8385 pairs); above 130 nodes (the manifest's size_limit) no value is written.
+  if (n > 130) return(NULL)
   xc <- x - mean(x)
   varies <- FALSE
   score <- function(t) {

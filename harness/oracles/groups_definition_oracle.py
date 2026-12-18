@@ -62,7 +62,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import minimize, nnls
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
@@ -639,6 +639,40 @@ def limit_correlation(x, mask, n):
     return math.sqrt(min(1.0, max(0.0, explained / total)))
 
 
+def star_limit_correlation(x, mask, n, directed):
+    """The largest correlation of a_ij with c_i c_j in the limits where one node h dominates:
+    c_h = 1 / e and c_j = v_j for the others, e going to 0. Scaled by e, c_i c_j tends to v_j on
+    the pairs at h ((h, j) and (j, h) in a digraph, both c_h c_j) and to 0 on the pairs without
+    h, so the correlation tends to that of a_ij with z = D v, D the pairs-by-others indicator of
+    the pairs at h. The largest over v >= 0 (v = 0 excepted) is attained (the set of directions
+    is compact and z is not constant, other pairs being 0, once n >= 3): it is |proj(xc)| / |xc|,
+    the projection of the centred a_ij onto the cone of the centred D v, v >= 0, by nonnegative
+    least squares. Each column of D marks s pairs (2 when directed, 1 when not), the columns
+    disjoint, so the Gram matrix of the centred columns is s I - (s^2 / N) J over N pairs, with
+    eigenvalues s and s (1 - s (n - 1) / N) = s (1 - 2 / n) > 0 (N = n (n - 1) / 2 s), and the
+    least squares run on its Cholesky factor. The other limits, where a set of two or more nodes
+    dominates, are points with c = 0 outside the set, which the search reaches (t = 0); the limit
+    of a constant c is limit_correlation's. -1.0 when no star has a correlation (n < 3)."""
+    if n < 3:
+        return -1.0
+    xc_full = np.zeros((n, n))
+    xc_full[mask] = x - x.mean()
+    total = float(xc_full[mask] @ xc_full[mask])
+    sym = xc_full + xc_full.T  # sym[h, j]: the centred values of the pairs at h and j
+    s = 2.0 if directed else 1.0
+    pairs = len(x)
+    gram = s * np.eye(n - 1) - (s * s / pairs) * np.ones((n - 1, n - 1))
+    low = np.linalg.cholesky(gram)
+    best = -1.0
+    for h in range(n):
+        rhs = np.delete(sym[h], h)
+        v, _ = nnls(low.T, np.linalg.solve(low, rhs))
+        explained = float(v @ gram @ v)
+        if explained > 0:
+            best = max(best, math.sqrt(min(1.0, explained / total)))
+    return best
+
+
 def continuous_cp(fx, weighted):
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
@@ -705,8 +739,11 @@ def continuous_cp(fx, weighted):
         return [math.nan]  # no c makes c_i c_j vary over the pairs: undefined
     # Where the correlation grows towards a constant c, the supremum is not attained (a constant
     # c has no correlation) and every search only approaches it from below: the supremum is then
-    # the limit (real_small_senate_month: 0.69799811895514; karate, gnp_dir_dense).
-    return [float(max(best, limit_correlation(x, mask, fx.n)))]
+    # the limit (real_small_senate_month: 0.69799811895514; karate, gnp_dir_dense). Where it grows
+    # as one node's c outgrows the rest, the supremum is the star limit (m005_gnp_sparse of fuzz
+    # seed 20261217000: 0.1632190750699, against 0.1548292750405 at the search's best point).
+    return [float(max(best, limit_correlation(x, mask, fx.n),
+                      star_limit_correlation(x, mask, fx.n, fx.directed)))]
 
 
 # ---- Compactness and small worlds ------------------------------------------

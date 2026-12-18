@@ -1124,6 +1124,17 @@ eigenvector_undirected:
       call: "igraph::eigen_centrality(g, directed = FALSE, weights = NA)$vector (the R default)"
       differs_when: [disconnected]
       reason: Not unique when components share the largest eigenvalue (see eigenvector).
+      tolerance: {rel: 5.0e-12, abs: 1.0e-12}
+      note: >-
+        ARPACK stops at a residual of a few machine epsilons times |A|, and an eigenvector's
+        error is about the residual over the gap to the next eigenvalue. On the 31-node path of
+        fuzz case hits_hubs--igraph--8710e63c (loops at 26 and 28: eigenvalues 2.828427 and
+        2.821136, a relative gap of 0.26%) igraph gave 2.538008597813e-05 at node 26 where the
+        eigenvector in 50-digit arithmetic (mpmath) is 2.538008625529e-05 and the dense
+        eigendecomposition 2.538008625100e-05: igraph 2.8e-13 off, over the entry's 1e-13, and
+        on another run of the same graph within it (fuzz runs 50104389370 and 50045902738).
+        The absolute tolerance of 1e-12 for this tool covers gaps down to about 0.1% of the
+        leading eigenvalue; a closer pair is still reported.
 eigenvector_sna:
   params: {fn: eigenvector, mode: out, scale: unit, loops: ignore, simple: true}
   applies_to: any

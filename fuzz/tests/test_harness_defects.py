@@ -657,6 +657,91 @@ class GreedyMergersAcrossCancellingEdges(unittest.TestCase):
                                0.24, places=15)
 
 
+class CorePeripheryStarLimit(unittest.TestCase):
+    """The continuous core-periphery correlation is a supremum over c >= 0, and on a 106-node
+    digraph of 179 arcs (fuzz seed 20261217000, m005_gnp_sparse) it is approached as one node's
+    c outgrows the rest: the definition's search stopped at 0.1548292750 while R's search in
+    log c reached 0.1632190751. The definition now also takes the limit of a dominant node in
+    closed form (nonnegative least squares on the pairs at that node), which gives the higher
+    value; checked here against points with c finite, whose correlations approach it."""
+
+    ARCS = (
+        "2-15 3-38 3-63 4-12 5-24 6-37 9-5 9-28 9-57 9-94 9-101 10-6 10-20 10-37 10-85 11-4 11-92 12-3 "
+        "12-58 13-23 13-94 15-13 15-18 15-74 15-79 15-98 16-74 17-5 18-43 19-15 19-59 21-75 21-101 22-62 "
+        "22-68 24-23 24-35 24-47 24-91 25-58 25-73 26-14 27-84 28-16 28-21 28-70 29-52 30-3 31-21 32-57 "
+        "33-13 33-47 34-9 34-38 34-96 35-39 35-66 38-72 38-94 39-72 40-73 40-80 41-8 41-102 42-29 42-39 "
+        "42-52 43-35 44-84 46-79 47-12 48-11 48-101 50-40 50-56 50-65 51-15 51-98 52-64 53-3 53-66 54-14 "
+        "54-101 55-26 55-79 55-93 57-14 57-19 58-29 58-48 59-72 59-94 60-15 62-22 62-64 63-27 63-87 65-40 "
+        "65-54 65-63 65-68 67-10 67-15 68-59 68-64 69-104 70-3 70-47 70-99 71-39 71-63 72-50 72-98 73-0 "
+        "73-39 73-88 73-98 74-1 74-54 75-63 75-77 75-95 76-31 76-75 77-18 77-31 77-76 77-92 78-76 79-42 "
+        "80-9 80-30 81-92 82-13 82-39 82-80 82-87 83-43 84-55 84-98 86-2 86-4 87-38 87-42 87-49 89-24 "
+        "89-56 89-75 89-78 89-93 90-68 91-66 91-78 91-87 92-101 93-65 93-100 93-101 94-12 94-13 95-10 "
+        "96-17 96-30 96-82 97-1 97-12 97-23 98-21 100-9 100-29 100-80 101-70 101-75 101-104 102-105 "
+        "104-41 104-62 105-40 105-74 "
+    )
+
+    def fixture(self):
+        edges = [tuple(int(v) for v in a.split("-")) for a in "".join(self.ARCS).split()]
+        return graph(106, edges, True)
+
+    def test_star_limit_is_approached_by_finite_points(self):
+        import numpy as np
+        from scipy.optimize import nnls
+        import groups_definition_oracle as gd
+        fx = self.fixture()
+        a, mask = gd.value_matrix(fx, False)
+        x = a[mask]
+        limit = gd.star_limit_correlation(x, mask, fx.n, fx.directed)
+        self.assertAlmostEqual(limit, 0.16321907506989, delta=1e-12)
+        # The cone projection again, from the explicit pairs-by-nodes matrix (not its Gram
+        # matrix): node 15 dominates, the others take the least-squares weights.
+        rows, cols = np.nonzero(mask)
+        others = [j for j in range(fx.n) if j != 15]
+        d = np.zeros((len(x), len(others)))
+        for k, j in enumerate(others):
+            d[((rows == 15) & (cols == j)) | ((rows == j) & (cols == 15)), k] = 1.0
+        v, _ = nnls(d - d.mean(axis=0), x - x.mean())
+        for eps in (1e-3, 1e-6):
+            c = np.insert(v, 15, 1.0 / eps)
+            y = np.outer(c, c)[mask]
+            r = np.corrcoef(x, y)[0, 1]
+            self.assertGreater(r, 0.1632)          # far above the old 0.15483
+            self.assertLess(r, limit + 1e-12)
+            self.assertAlmostEqual(r, limit, delta=10 * eps)
+
+    def test_value_is_the_supremum(self):
+        import groups_definition_oracle as gd
+        got = gd.continuous_cp(self.fixture(), False)[0]
+        self.assertAlmostEqual(got, 0.16321907506989, delta=1e-12)   # R stats: 0.16321907506984
+
+
+class EigenvectorNearATiedPair(unittest.TestCase):
+    """On the 31-node path of case hits_hubs--igraph--8710e63c (loops at 26 and 28) the two
+    leading eigenvalues of A + A^T differ by 0.26%, and ARPACK's eigenvector carries its residual
+    over that gap: igraph 2.8e-13 from the value in 50-digit arithmetic at node 26 (fuzz run
+    50104389370), over eigenvector_undirected's absolute tolerance of 1e-13. igraph's block now
+    carries 1e-12; the dense eigendecomposition is within 5e-15 and keeps the entry's."""
+
+    EXACT = 2.5380086255285591e-05      # mpmath, 50 digits
+    DEFINITION = 2.538008625100138e-05
+    IGRAPH = 2.538008597813247e-05
+
+    def test_pair_agrees_and_each_side_is_within_its_own_tolerance(self):
+        if str(ROOT / "fuzz") not in sys.path:
+            sys.path.insert(0, str(ROOT / "fuzz"))
+        import triage
+        spec = triage.load_manifest(ROOT / "harness" / "manifest")["eigenvector_undirected"]
+        oracles = spec["oracles"]
+        outcome, _ = triage.pair_outcome(spec, oracles["definition"], oracles["igraph"],
+                                         [self.DEFINITION], [self.IGRAPH], "g", set(),
+                                         "definition", "igraph")
+        self.assertEqual(outcome, "agree")
+        from compare import tolerance
+        for name, value in (("definition", self.DEFINITION), ("igraph", self.IGRAPH)):
+            rel, abs_ = tolerance(spec, oracles[name])
+            self.assertLessEqual(abs(value - self.EXACT), max(abs_, rel * self.EXACT), name)
+
+
 class DistancesOnANegativeCycle(unittest.TestCase):
     """Floyd-Warshall on a network with a cycle of negative length returns finite numbers that
     depend on its order of updates (rustworkx's floyd_warshall_numpy gives -3 for the pair 0, 1 of

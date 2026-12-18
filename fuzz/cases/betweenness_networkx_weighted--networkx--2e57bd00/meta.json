@@ -1,0 +1,15 @@
+{
+  "n": 6,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case betweenness_networkx_weighted--networkx--2e57bd00"
+}

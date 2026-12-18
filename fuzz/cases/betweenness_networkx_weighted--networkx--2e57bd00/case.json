@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "betweenness_networkx_weighted",
+ "group": "C27",
+ "tool": "networkx"
+}
