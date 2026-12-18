@@ -141,10 +141,26 @@ igraph_values <- function(variant, e, g, gs, W, Wd, meta) {
         weak = {
           unit_ties(igraph::as_undirected(gs, mode = "collapse"))
         },
-        max = , min = , sum = , mean = , product = {
+        max = , sum = {
           u <- igraph::as_undirected(wg, mode = "collapse",
                                      edge.attr.comb = list(weight = comb[[1]]))
           m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE)
+          tie_rows(m)
+        },
+        # The candidate reads an absent direction as weight 0. min(a, 0) and a * 0 leave no
+        # tie where only one direction exists (for a > 0), so igraph's mutual mode, which keeps
+        # the pairs with both directions, gives the same ties; (a + 0) / 2 is half of igraph's
+        # summed weight.
+        min = , product = {
+          u <- igraph::as_undirected(wg, mode = "mutual",
+                                     edge.attr.comb = list(weight = comb[[1]]))
+          m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE)
+          tie_rows(m)
+        },
+        mean = {
+          u <- igraph::as_undirected(wg, mode = "collapse",
+                                     edge.attr.comb = list(weight = "sum"))
+          m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE) / 2
           tie_rows(m)
         },
         NULL)
