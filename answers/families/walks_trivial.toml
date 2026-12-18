@@ -1,0 +1,77 @@
+# Known answers: random walks on one node, isolated nodes and one arc.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "walks_trivial"
+title = "Random walks on one node, isolated nodes and one arc"
+area = "random_walks"
+measure = "the distribution of a 4-step walk's end node from node 0 (stuck rows absorbing) and the random walk sample's checks and size"
+covers = ["a node with no way out (absorbing)", "isolated nodes", "a directed arc into a sink"]
+source = """Definitions: Lovasz (1993), Random walks on graphs: a survey (`lovasz1993random`), the walk's
+distribution e_0 P^k; the manifest's conventions (harness/manifest/random_walks.yaml): a node with no
+way out keeps the walker, and the sample is checked as [1, min(5, reach)]."""
+method = """The walk starts at node 0. P is the transition matrix of the arcs, with the row of a node
+without out-arcs replaced by its own unit row (absorbing). rw_end is e_0 P^4. rws_nodes is
+[1, min(5, reach)], reach the number of nodes reachable from 0, itself included."""
+verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rw_end"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). The walker starts at node 0, which has no way out: a stuck row is absorbing, so after 4 steps it is at 0 with probability 1."""
+value = [1]
+[[case.plant]]
+why = "a stuck walker dropped (probability 0)"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rw_end"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). Node 0 has no way out: absorbing, so e_0 P^4 = e_0."""
+value = [1, 0, 0, 0, 0]
+[[case.plant]]
+why = "uniform over the nodes"
+value = ["1/5", "1/5", "1/5", "1/5", "1/5"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rw_end"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). From 0 the only arc leads to 1, which has no way out (absorbing): after one step and every later one the walker is at 1."""
+value = [0, 1]
+[[case.plant]]
+why = "the arc read as undirected (period 2: back at 0 after 4 steps)"
+value = [1, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rws_nodes"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). The sample's checks hold (1); the nodes reachable from 0 are {0}, so min(5, 1) = 1 node."""
+value = [1, 1]
+[[case.plant]]
+why = "the start not counted"
+value = [1, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rws_nodes"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). The checks hold (1); node 0 reaches only itself: min(5, 1) = 1."""
+value = [1, 1]
+[[case.plant]]
+why = "the start not counted"
+value = [1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "rws_nodes"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). The checks hold (1); node 0 reaches {0, 1}: min(5, 2) = 2."""
+value = [1, 2]
+[[case.plant]]
+why = "only the start"
+value = [1, 1]

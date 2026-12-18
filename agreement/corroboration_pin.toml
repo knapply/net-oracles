@@ -64,6 +64,9 @@ no_reference_entries = 37
 # bctpy's dm_global_efficiency_weighted there (lengths with negative cycles).
 # 4321 to 4250 (corroborate-3): known answers for the temporal measures on single_node, empty and
 # pair (temporal_trivial: no contact, one contact), 71 rows.
-uncorroborated_rows = 4250
+# 4250 to 4211 (corroborate-3): known answers on the same three graphs for relational event
+# statistics without events, random walks, vertex orderings, reciprocity, girth, UCINET closeness
+# and information centrality (rem_no_events, walks_trivial, orderings_trivial, no_ties_trivial).
+uncorroborated_rows = 4211
 unexplained_entries = 0
 constant_entries = 52

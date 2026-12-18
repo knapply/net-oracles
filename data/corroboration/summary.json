@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4250,
+  "uncorroborated_rows": 4211,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4250,
+  "uncorroborated_rows": 4211,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 970,
+  "corroborated": 974,
   "no-reference": 37,
-  "partial": 435,
+  "partial": 431,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32303,
-  "single": 3668,
+  "corroborated": 32342,
+  "single": 3629,
   "split": 582,
   "unchecked": 6091
  },
  "vectors": {
   "value": 80859,
-  "uncorroborated": 4333,
+  "uncorroborated": 4294,
   "uncorroborated_by_oracle": {
-   "definition": 2647,
+   "definition": 2608,
    "networkx": 1413,
    "pyigraph": 106,
    "igraph": 86,
@@ -147,8 +147,8 @@
    "partial": 4
   },
   "descriptive": {
-   "corroborated": 31,
-   "partial": 10
+   "corroborated": 34,
+   "partial": 7
   },
   "descriptive_more": {
    "corroborated": 23,
@@ -329,8 +329,8 @@
    "partial": 24
   },
   "topography": {
-   "corroborated": 36,
-   "partial": 6
+   "corroborated": 37,
+   "partial": 5
   },
   "traversal": {
    "corroborated": 14,
@@ -363,7 +363,7 @@
   "N11a": 41,
   "N11b": 83,
   "N11c": 106,
-  "N11d": 250
+  "N11d": 246
  },
  "no_second_source": {
   "kinds": {
@@ -977,6 +977,21 @@
    "signed_by": []
   },
   {
+   "id": "no_ties_trivial",
+   "measure": "reciprocity (arc, dyad ratio, correlation), mean incoming distance, girth, UCINET closeness and its centralization, information centrality",
+   "cases": 12,
+   "path": "answers/families/no_ties_trivial.toml",
+   "graphs": [
+    "empty",
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "nx_communities_forced",
    "measure": "nx_greedy_modularity, nx_greedy_modularity_res (resolution 0.6), nx_naive_greedy_exact, nx_label_propagation (compared as partitions), nx_louvain_seeded (community index per node) (community_nx.yaml)",
    "cases": 14,
@@ -1022,6 +1037,21 @@
    ],
    "verified_by": [
     "worked by hand from the edge files"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "orderings_trivial",
+   "measure": "degeneracy order (smallest last), maximum cardinality search order and its width",
+   "cases": 9,
+   "path": "answers/families/orderings_trivial.toml",
+   "graphs": [
+    "empty",
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -1093,6 +1123,20 @@
    ],
    "verified_by": [
     "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "rem_no_events",
+   "measure": "closure statistics under the product rule (cyclic, transitive, transitive with decay, shared incoming and outgoing partners) and the recency of the reciprocal dyad",
+   "cases": 12,
+   "path": "answers/families/rem_no_events.toml",
+   "graphs": [
+    "empty",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -1289,6 +1333,21 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "walks_trivial",
+   "measure": "the distribution of a 4-step walk's end node from node 0 (stuck rows absorbing) and the random walk sample's checks and size",
+   "cases": 6,
+   "path": "answers/families/walks_trivial.toml",
+   "graphs": [
+    "empty",
+    "pair",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   }
@@ -2897,6 +2956,15 @@
    "of": 3
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "empty",
    "entry": "core_periphery_minres",
@@ -2927,6 +2995,15 @@
    "family": "cycle_ratio_forced_cycles",
    "fixture": "empty",
    "entry": "cr_cycle_valid_karp",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "cyc_girth",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -3077,6 +3154,15 @@
    "of": 0
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "information_centrality",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "latent_empty",
    "fixture": "empty",
    "entry": "latent_loglik_case_control_all",
@@ -3122,6 +3208,15 @@
    "of": 11
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "mean_distance_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "current_flow_partition_forced",
    "fixture": "empty",
    "entry": "nx_edge_current_flow_partition",
@@ -3147,6 +3242,132 @@
    "outcome": "agree",
    "positions": 22,
    "of": 22
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "reciprocity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "reciprocity_correlation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "reciprocity_ratio",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rw_end",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "temporal_trivial",
@@ -3563,6 +3784,15 @@
    "of": 3
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "pair",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "pair",
    "entry": "core_periphery_correlation",
@@ -3624,6 +3854,15 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "pair",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "dichotomize_small_graphs",
@@ -3828,6 +4067,33 @@
    "fixture": "pair",
    "entry": "nxo_prominent_group",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_mcs_width",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -4209,6 +4475,24 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rw_end",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "saom_two_actors",
@@ -5012,6 +5296,24 @@
    "of": 3
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
    "entry": "core_periphery_minres",
@@ -5201,6 +5503,15 @@
    "of": 0
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "information_centrality",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "latent_single_node",
    "fixture": "single_node",
    "entry": "latent_loglik_case_control_all",
@@ -5271,6 +5582,105 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rw_end",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "sbm_single_node",
@@ -10314,6 +10724,17 @@
    "why": "the greedy check failed"
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no centralization"
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "empty",
    "entry": "core_periphery_minres",
@@ -10396,6 +10817,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the check failed"
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no cycle"
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -10787,6 +11229,37 @@
    "why": "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "information_centrality",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "information_centrality",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "information_centrality",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nan for an isolate"
+  },
+  {
    "family": "latent_empty",
    "fixture": "empty",
    "entry": "latent_loglik_case_control_all",
@@ -10942,6 +11415,17 @@
    "why": "l after the move reported for its change"
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "mean_distance_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no finite distance"
+  },
+  {
    "family": "current_flow_partition_forced",
    "fixture": "empty",
    "entry": "nx_edge_current_flow_partition",
@@ -11003,6 +11487,220 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one community"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the largest id"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the largest id"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "empty",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "width 1 for an isolated node"
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "reciprocity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a network without arcs"
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "reciprocity_correlation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a network without ties"
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "reciprocity_ratio",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a network without ties"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "uniform over the nodes"
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
   },
   {
    "family": "temporal_trivial",
@@ -11898,6 +12596,17 @@
    "why": "the cardinality check failed"
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "pair",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 for a star of one leaf"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "pair",
    "entry": "core_periphery_correlation",
@@ -12042,6 +12751,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the unreachable source left out"
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "pair",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "pair",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc read as a 2-cycle"
   },
   {
    "family": "dichotomize_small_graphs",
@@ -12566,6 +13296,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "0 reported for the empty sum"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the largest id"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties to the largest id"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "pair",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc's direction followed (0 visited first sees no in-neighbour, 1 none out)"
   },
   {
    "family": "planarity_small_graphs",
@@ -14012,6 +14805,58 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "undefined written for a stream of one event, as a tool that rejects so short a stream might"
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc read as undirected (period 2: back at 0 after 4 steps)"
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "only the start"
   },
   {
    "family": "saom_two_actors",
@@ -15789,6 +16634,28 @@
    "why": "the weight check failed"
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for one node"
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "closeness_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 for the only node"
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
    "entry": "core_periphery_minres",
@@ -16205,6 +17072,37 @@
    "why": "the node itself as its group"
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "information_centrality",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "information_centrality",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "single_node",
+   "entry": "information_centrality",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "nan for an isolate"
+  },
+  {
    "family": "latent_single_node",
    "fixture": "single_node",
    "entry": "latent_loglik_case_control_all",
@@ -16432,6 +17330,187 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "fluid communities refused"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty order"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty order"
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "orderings_trivial",
+   "fixture": "single_node",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node counted as its own neighbour"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_cyclic_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_recency_reciprocal",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_shared_in_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_shared_out_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_transitive_product",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_transitive_product_decay",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a line of zeros for a stream without events"
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rw_end",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a stuck walker dropped (probability 0)"
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
   },
   {
    "family": "sbm_single_node",
@@ -20642,7 +21721,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "bd88a8bac4eaca7d6c08e7aae9f18b4c934b1adecca8d8f529a7a09fa8c5d0b5",
+   "sha256": "b78bf2e9a592c538d27d1f5cbdbe245db4385b4b1c51f0139666943b3ac0fada",
    "lines": 44072
   }
  }
