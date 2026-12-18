@@ -207,6 +207,25 @@ class ReferencePartitions(unittest.TestCase):
         self._check("label_prop_seeds", run(lambda g, w, r: g.community_label_propagation(weights=w)))
 
 
+class AgreementByLaw(unittest.TestCase):
+    """scripts/agreement.py compares two seed samples by law: igraph's and NetworkX's Louvain agree
+    on karate and differ on florentine (the manifest's differs_on, with its reason)."""
+
+    def test_louvain(self):
+        import sys
+        sys.path.insert(0, os.path.join(config.REPO, "scripts"))
+        import agreement
+        spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}["louvain_seeds"]
+        self.assertIn("florentine", spec["oracles"]["networkx"]["differs_on"])
+
+        def side(oracle, fx):
+            path = refs.golden_path(HARNESS, oracle, fx, "louvain_seeds")
+            return refs.mode_values(refs.parse_golden(path), "distribution")
+        got = {fx: agreement.compare_sides(spec, side("pyigraph", fx), side("networkx", fx), False, False, {})[0]
+               for fx in ("karate", "florentine")}
+        self.assertEqual(got, {"karate": "agree", "florentine": "differs"})
+
+
 class ManifestSpecs(unittest.TestCase):
     def test_every_block_is_valid_and_samples_are_read(self):
         n = 0
