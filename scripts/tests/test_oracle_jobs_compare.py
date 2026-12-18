@@ -193,6 +193,94 @@ class Compare(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("`harness/golden/networkx/VERSION`: networkx 3.6 -> networkx 3.7", out)
 
+    def test_keep_committed_leaves_a_moved_tools_outputs_as_written(self):
+        """Run 50221748417: JGraphT's JDK moved, and its three bounds of the new version (allowed by
+        the manifest) were put back to the old version's bytes under the new VERSION. A tool whose
+        version moved keeps what it wrote; another tool's rerun noise is still restored."""
+        g = self.root / "harness/golden/networkx/fx_plain"
+        o = self.root / "harness/golden/other/fx_plain"
+        g.mkdir(parents=True)
+        o.mkdir(parents=True)
+        (self.root / "harness/golden/networkx/VERSION").write_text("networkx 3.6\n")
+        (g / "heur.csv").write_text("value\n3\n")
+        (o / "wide.csv").write_text("value\n0.30000000000000004\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        (self.root / "harness/golden/networkx/VERSION").write_text("networkx 3.7\n")
+        (g / "heur.csv").write_text("value\n5\n")
+        (o / "wide.csv").write_text("value\n0.3\n")
+        rep = self.root / "compare.json"
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            oracle_jobs.cmd_compare(rep, None)
+            self.assertEqual(oracle_jobs.cmd_keep_committed(rep, None), 0)
+        self.assertEqual((g / "heur.csv").read_text(), "value\n5\n")              # the new version's bound
+        self.assertEqual((o / "wide.csv").read_text(), "value\n0.30000000000000004\n")  # noise restored
+        self.assertEqual((self.root / "harness/golden/networkx/VERSION").read_text(), "networkx 3.7\n")
+
+    def test_a_first_version_and_record_are_not_reported_as_no_change(self):
+        """Run 50087498694 wrote pathpy's first VERSION and its input record and no value file; the
+        summary said "| no change | 0 |". Every changed file is counted now."""
+        (self.root / "harness/golden/x").mkdir(parents=True)
+        (self.root / "harness/golden/x/keep").write_text("k")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        rc, out = self.compare()
+        self.assertEqual(rc, 0)
+        self.assertIn("| no change | 0 |", out)
+        (self.root / "harness/golden/pathpy").mkdir()
+        (self.root / "harness/golden/pathpy/VERSION").write_text("pathpy 2.2.0\n")
+        (self.root / "harness/golden/.hashes").mkdir()
+        (self.root / "harness/golden/.hashes/temporal_pathpy_oracle.py.json").write_text("{}\n")
+        rc, out = self.compare()
+        self.assertNotIn("no change", out)
+        self.assertIn("| tool version (VERSION) | 1 |", out)
+        self.assertIn("| input record (.hashes) | 1 |", out)
+        self.assertIn("`harness/golden/pathpy/VERSION`: (none) -> pathpy 2.2.0", out)
+
+    # ---- the adapter protocol step (protocol-check)
+    def protocol(self, emitted, committed, written):
+        """The protocol wrote `emitted` for definition/fx_plain/wide.csv; the tree holds `committed`;
+        `written`: whether this job's scripts wrote that file."""
+        rel = "harness/golden/definition/fx_plain/wide.csv"
+        g = self.root / rel
+        g.parent.mkdir(parents=True, exist_ok=True)
+        g.write_text(committed)
+        e = self.root / "emit/definition/fx_plain/wide.csv"
+        e.parent.mkdir(parents=True, exist_ok=True)
+        e.write_text(emitted)
+        wl = self.root / "written.txt"
+        wl.write_text(rel + "\n" if written else "")
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            return oracle_jobs.cmd_protocol_check("definition", self.root / "emit", wl)
+
+    BASE = "node,value\n0,0.25\n1,3.5\n"
+
+    def test_protocol_a_file_not_rerun_within_the_rerun_tolerance_passes(self):
+        # last digits from another CPU (runs 49880307858, 49966174823): not a failure
+        self.assertEqual(self.protocol("node,value\n0,0.25\n1,3.500000000003\n", self.BASE, False), 0)
+
+    def test_protocol_plant_a_file_not_rerun_beyond_the_tolerance_fails(self):
+        self.assertEqual(self.protocol("node,value\n0,0.25\n1,3.5000035\n", self.BASE, False), 1)
+
+    def test_protocol_plant_a_written_file_one_byte_off_fails(self):
+        # the same last-digit move that passes on a file not rerun fails on one this job wrote
+        self.assertEqual(self.protocol("node,value\n0,0.25\n1,3.500000000003\n", self.BASE, True), 1)
+        self.assertEqual(self.protocol("node,value\n0,0.25\n1,3.6\n", "node,value\n0,0.25\n1,3.5\n", True), 1)
+        self.assertEqual(self.protocol(self.BASE, self.BASE, True), 0)
+
+    def test_protocol_plant_a_file_the_tree_lacks_fails(self):
+        self.protocol(self.BASE, self.BASE, False)
+        e = self.root / "emit/definition/fx_plain/other.csv"
+        e.write_text(self.BASE)
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(oracle_jobs.cmd_protocol_check("definition", self.root / "emit", None), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

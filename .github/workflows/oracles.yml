@@ -298,7 +298,8 @@ jobs:
 
       # The R tools whose scripts register with the R adapter host (harness/unit.py list): the same
       # values written through the adapter protocol must be, byte for byte, what the scripts wrote
-      # just above. A fixture R reads differently from its file is listed in the report. An r-KofN
+      # just above (and, for a file no script of this job rewrote, the committed value within the
+      # rerun tolerance). A fixture R reads differently from its file is listed in the report. An r-KofN
       # job serves the fixtures its scripts ran on (oracle_jobs.py fixtures), so the r jobs together
       # serve every fixture once.
       - name: R units through the adapter protocol
@@ -333,12 +334,14 @@ jobs:
             t=$1
             python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} \
               --mem-mb "$2" --print-peak-mb 1024 2>&1
-            # every file the protocol wrote is the file the scripts wrote; a tool that also has
-            # scripts with their own loop (not units yet) has more files than the protocol serves
+            # every file the protocol wrote is, byte for byte, the file this job's scripts wrote
+            # (out/written-$GROUP.txt); a file they did not rewrite (an update run reruns only the
+            # scripts whose inputs changed) holds bytes committed from another run, often another
+            # CPU, and is held to the rerun tolerance of the compare step (oracle_jobs.py
+            # protocol-check). A tool that also has scripts with their own loop (not units yet) has
+            # more files than the protocol serves.
             (cd "emit-r/$t" && find . -type f | sort) > "out/emit-$t.files"
-            while read -r f; do cmp "emit-r/$t/$f" "harness/golden/$t/$f"; done < "out/emit-$t.files"
-            echo "$t: the protocol wrote $(wc -l < "out/emit-$t.files") files, the same bytes as the scripts" \
-              "($(find "harness/golden/$t" -type f | wc -l) files of the tool in all)"
+            python3 scripts/oracle_jobs.py protocol-check "$t" emit-r --written "out/written-$GROUP.txt"
           }
           export -f one
           export fx
@@ -538,7 +541,7 @@ jobs:
       - name: Apply every group's outputs
         env:
           GROUPS_JSON: ${{ needs.plan.outputs.groups }}
-        run: python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt"
+        run: python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt" --applied "$RUNNER_TEMP/outputs-applied.json"
       - name: No sized pack loses values
         env:
           ALLOW: ${{ github.event.inputs.allow_fewer_sized }}
@@ -547,7 +550,8 @@ jobs:
         run: |
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
-          git add -A harness/golden harness/golden-sized
+          # every path apply wrote or removed must be staged, or this fails (never "no change")
+          python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
           if git diff --cached --quiet; then echo "::notice::no change"; exit 0; fi
           b="oracles/${{ github.run_id }}"
           git checkout -q -b "$b"

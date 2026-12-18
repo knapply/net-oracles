@@ -152,6 +152,43 @@ class Repo(unittest.TestCase):
         with self.assertRaisesRegex(oo.Refused, "outputs of commit"):
             oo.apply(self.art, ["g1"], root=self.root)
 
+    # ---- stage: every applied path reaches the commit, or the update fails loudly
+    def first_version(self, r):
+        """A new tool's first run (pathpy's probe, run 50087498694): its VERSION and its input record,
+        no value file."""
+        (r / "harness/golden/p").mkdir()
+        (r / "harness/golden/p/VERSION").write_text("p 2.2.0\n")
+        (r / "harness/golden/.hashes").mkdir()
+        (r / "harness/golden/.hashes/p_oracle.py.json").write_text("{}\n")
+
+    def test_a_new_tools_version_and_record_are_staged(self):
+        self.run_group("g1", self.first_version)
+        rec = self.art / "applied.json"
+        oo.apply(self.art, ["g1"], root=self.root, applied=rec)
+        self.assertEqual(oo.stage(rec, root=self.root), 2)
+        staged = sh(self.root, "diff", "--cached", "--name-only").split()
+        self.assertEqual(sorted(staged), ["harness/golden/.hashes/p_oracle.py.json", "harness/golden/p/VERSION"])
+
+    def test_plant_an_ignore_rule_drops_an_applied_file(self):
+        """The plant: a written file that `git add -A` does not take (here an ignore rule matching
+        it). Before, the commit step saw an empty staged diff and said "no change"; now it refuses."""
+        self.run_group("g1", self.first_version)
+        (self.root / ".gitignore").write_text("VERSION\n")
+        rec = self.art / "applied.json"
+        oo.apply(self.art, ["g1"], root=self.root, applied=rec)
+        with self.assertRaisesRegex(oo.Refused, r"applied but not staged.*harness/golden/p/VERSION"):
+            oo.stage(rec, root=self.root)
+
+    def test_plant_an_applied_deletion_not_staged(self):
+        self.run_group("g1", lambda r: (r / "harness/golden/a/f2/z.csv").unlink())
+        rec = self.art / "applied.json"
+        oo.apply(self.art, ["g1"], root=self.root, applied=rec)
+        sh(self.root, "reset", "-q")                # the removal undone in the index
+        (self.root / "harness/golden/a/f2").mkdir(exist_ok=True)
+        (self.root / "harness/golden/a/f2/z.csv").write_text("z\n3\n")
+        with self.assertRaisesRegex(oo.Refused, "a/f2/z.csv"):
+            oo.stage(rec, root=self.root)
+
 
 if __name__ == "__main__":
     unittest.main()
