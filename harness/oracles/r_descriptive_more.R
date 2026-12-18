@@ -202,7 +202,10 @@ sna_values <- function(variant, e, m0, W, Wd, meta, tie) {
     },
     dichotomize = {
       if (e$by == "cutoff" && e$rule == "ge") {
-        sna_dich(W, "cutoff", e$value, meta$directed)
+        # "at least c" as -W <= -c (leq = TRUE): sna makes the comparison, exactly; an
+        # absent pair (0) is never at least c > 0
+        pair_rows(sna::event2dichot(-W, method = "absolute", thresh = -e$value, leq = TRUE),
+                  meta$directed)
       } else if (e$by == "cutoff" && e$rule %in% c("lt", "ne")) {
         sna_dich_strict(W, tie, e$rule, e$value, meta$directed)
       } else if (e$by == "density") {

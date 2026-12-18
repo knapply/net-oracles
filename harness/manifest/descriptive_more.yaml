@@ -322,13 +322,11 @@ dichotomize_ge:
     definition:
       call: "the distinct pairs (parallel weights summed in input order, loops kept) whose weight is at least 2"
     sna:
-      call: "sna::event2dichot(W, method = 'absolute', thresh = 2, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
-      differs_when: [integer_weights, multi_edges]
-      reason: >-
-        sna keeps the cells strictly above the threshold, the candidate the cells
-        at least 2: a tie of weight exactly 2 (a pair of parallel edges, or an
-        integer weight) is kept by the candidate only. Real weights equal to 2 do
-        not occur in the fixtures.
+      call: "sna::event2dichot(-W, method = 'absolute', thresh = -2, leq = TRUE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
+      note: >-
+        event2dichot(W, thresh = 2) keeps the cells strictly above 2; the candidate keeps
+        those at least 2, so the script asks sna for -W <= -2 (leq = TRUE), the same cells
+        with sna making every comparison. An absent pair (0) is never at least 2.
 
 dichotomize_lt:
   params: {fn: dichotomize, by: cutoff, rule: lt, value: 2.0}
