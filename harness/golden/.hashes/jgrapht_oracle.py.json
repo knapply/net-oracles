@@ -1,7 +1,6 @@
 {
  "inputs": "25445b060b03b3035ca5b66534d4c46b8d204820c245cb5cb6683cec2047fd65",
  "oracles": [
-  "boost",
   "jgrapht"
  ]
 }
