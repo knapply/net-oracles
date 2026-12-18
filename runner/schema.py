@@ -36,7 +36,7 @@ CACHEABLE = frozenset({Status.ok, Status.unsupported})
 # Statuses that mean the suite or the runner broke rather than a disagreement.
 INFRA_STATUSES = frozenset({Status.missing_tool, Status.input_unavailable})
 
-LANES = ("known", "verify", "golden", "bench", "calib", "plant", "unit")
+LANES = ("known", "verify", "golden", "bench", "calib", "plant", "unit", "randomized")
 
 
 class Outcome(enum.StrEnum):

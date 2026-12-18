@@ -1020,6 +1020,188 @@ voronoi_all_radius1:
       undefined_when: [loops, multi_edges]
       undefined_reason: *voronoi_all_simple
 
+# ---- Seed samples: the randomized lane --------------------------------------------------
+# A randomized method has no single answer: each seed's result is a draw. These entries hold,
+# for each reference tool, one line `quality groups` per seed (seeds 0..199 of the tool's own
+# generator): the sample the randomized lane (runner/randomized.py, harness/randomized.md)
+# compares the candidate's own sample with, by two tests per statistic and Holm's procedure over
+# every test of the entry at family-wise level `alpha`. The lane also checks every one of the
+# candidate's answers exactly: the quality it reports recomputed from its partition (`objective`,
+# `tol`), and the properties every correct result has (`properties`, with `slack` for a gain left
+# by a tool's floating-point comparisons or its documented stopping threshold), and that the same
+# seeds give the same bytes in fresh processes and under more threads. The lane runs on the
+# simple graphs with positive weights only (no self-loop, parallel edge, zero or negative weight,
+# and at least one edge), where no tool's own convention for those enters; the oracles write
+# nothing elsewhere.
+
+louvain_seeds:
+  params: {fn: louvain_modularity, resolution: 1.0, weighted: false, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: &louvain_lane
+    returns: quality_labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    tol: 1.0e-12
+    # The Louvain method ends when no aggregated node (a whole group) gains by moving: no two
+    # groups gain by merging. It does not ensure connected groups, nor that no single node of the
+    # original graph gains by moving (Traag, Waltman and van Eck 2019). NetworkX stops when a
+    # level improves modularity by at most its threshold 1e-7, so a merge may gain up to that.
+    properties: [merge_optimal]
+    slack: 1.0e-7
+    statistics: [quality, groups]
+    seeds: 200
+    alpha: 0.001
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_multilevel(weights = None, resolution = 1) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
+      undefined_when: &lane_off [loops, multi_edges, negative_weights, zero_weights, edgeless]
+      undefined_reason: &lane_off_reason >-
+        The randomized lane runs on simple graphs with positive weights and at least one edge
+        (harness/randomized.md): self-loops, parallel edges, zero and negative weights are
+        conventions of each tool's own, and modularity is 0 / 0 without an edge.
+      differs_on: &louvain_law [florentine, twomode_random]
+      reason: &louvain_law_reason >-
+        Not unique: the law of the Louvain method's outcome depends on how ties between equal
+        gains are broken and in which order nodes are visited, which neither tool documents. Here
+        python-igraph 1.0.0 and NetworkX 3.7 reach the same outcomes with frequencies that differ
+        beyond chance (florentine: Kolmogorov-Smirnov D 0.455, p 7e-19, on the modularity of 200
+        seeds each; twomode_random: D 0.320, p 1.5e-9), though their means agree within 0.013;
+        python3 -m runner randomized --references lists every pair.
+    networkx:
+      call: "nx.community.louvain_communities(simple graph, weight = None, resolution = 1, seed = s), s = 0..199; nx.community.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_on: *louvain_law
+      reason: *louvain_law_reason
+
+leiden_modularity_seeds:
+  params: {fn: leiden, objective: modularity, weighted: false, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: &leiden_lane
+    returns: quality_labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    tol: 1.0e-12
+    # Iterated until an iteration changes nothing, the Leiden algorithm ends with every group
+    # connected and every node optimally placed (Traag, Waltman and van Eck 2019, theorems on
+    # stable iterations); a merge that gains would be a node move of the aggregate graph.
+    properties: [connected, node_optimal, merge_optimal]
+    slack: 1.0e-10
+    statistics: [quality, groups]
+    seeds: 200
+    alpha: 0.001
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_leiden(objective_function = 'modularity', weights = None, n_iterations = -1) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    networkx:
+      call: "nx.community.leiden_communities(simple graph, weight = None, metric = 'modularity', seed = s), s = 0..199; nx.community.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_when: &nx_leiden_when [undirected]
+      reason: &nx_leiden_reason >-
+        Another stopping rule: NetworkX 3.7's leiden_communities stops when an iteration raises
+        the quality of its refined partition by at most 1e-7 and returns that refined partition,
+        where the Leiden algorithm iterated to a stable iteration (igraph's n_iterations = -1)
+        returns the partition of its node moves. Its partitions are not node-optimal (on karate
+        125 of 200 seeds leave a node whose move gains; on real_small_activsg200 all 200) and
+        some leave two groups whose merge gains, so its sample is not one of the converged method.
+
+leiden_modularity_weighted_seeds:
+  params: {fn: leiden, objective: modularity, weighted: true, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  requires_weights: true
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized:
+    <<: *leiden_lane
+    weighted: true
+  oracles:
+    pyigraph:
+      call: "as for leiden_modularity_seeds, with weights = the edge weights"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    networkx:
+      call: "as for leiden_modularity_seeds, with weight = 'weight'"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_when: *nx_leiden_when
+      reason: *nx_leiden_reason
+
+leiden_cpm_seeds:
+  params: {fn: leiden, objective: cpm, resolution: 0.1, weighted: false, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized:
+    <<: *leiden_lane
+    objective: cpm
+    resolution: 0.1
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_leiden(objective_function = 'CPM', resolution = 0.1, weights = None, n_iterations = -1) after random.seed(s), s = 0..199; the quality igraph reports, (1/2m) sum_ij (A_ij - 0.1) delta, and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    networkx:
+      call: "nx.community.leiden_communities(simple graph, weight = None, metric = 'cpm', resolution = 0.1, seed = s), s = 0..199; (1/2m) sum_ij (A_ij - 0.1) delta of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_when: *nx_leiden_when
+      reason: *nx_leiden_reason
+
+label_prop_seeds:
+  params: {fn: label_propagation, variant: dominance, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: &lpa_lane
+    returns: labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    # Label propagation stops only when every node holds a label of largest weight among its
+    # neighbours' (Raghavan, Albert and Kumara 2007).
+    properties: [dominant]
+    statistics: [quality, groups]
+    seeds: 200
+    alpha: 0.001
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_label_propagation(weights = None) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+
+label_prop_retention_seeds:
+  params: {fn: label_propagation, variant: retention, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: *lpa_lane
+  oracles:
+    networkx:
+      call: "nx.community.asyn_lpa_communities(simple graph, weight = None, seed = s), s = 0..199 (a node keeps a dominant label: the retention rule); nx.community.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+
+label_prop_fast_seeds:
+  params: {fn: label_propagation, variant: fast, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: *lpa_lane
+  oracles:
+    networkx:
+      call: "nx.community.fast_label_propagation_communities(simple graph, weight = None, seed = s), s = 0..199; nx.community.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+
 # ---- Partition comparison ------------------------------------------------------------------
 # The two fixed partitions floor(3 v / n) and (7 v) mod 4 of each fixture's
 # nodes are compared (the network itself is not used).

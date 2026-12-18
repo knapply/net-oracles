@@ -1,0 +1,705 @@
+"""`python3 -m runner randomized`: the layered checks of the randomized measures (harness/randomized.md).
+
+    python3 -m runner randomized --candidate DIR [--refs DIR | --pack FILE --pack-sha256 HEX]
+    python3 -m runner randomized --references [--refs DIR]          # reference tools against each other
+    python3 -m runner randomized --candidate DIR --write-expect       # pin the answers' digests
+    python3 -m runner randomized --candidate DIR --mutate [all|one]   # the mutation run
+
+A manifest entry with a `randomized:` block is judged here, for the candidate entries.toml maps it
+in [randomized] (an entry with a seed sample) or [verify] (determinism only). Per fixture of the
+lane (layers.lane_fixture), three cells run the same call with the same seeds in fresh processes:
+one thread, one thread again, and THREADS threads. Rows:
+
+    ENTRY/FIXTURE/recompute       (a) on every seed's answer: the reported quality equals the exact
+                                  quality of the returned partition within the entry's `tol`
+    ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k
+                                  (b) on every seed's answer
+    ENTRY/FIXTURE/dist:ORACLE     (c) the sample of each statistic against the oracle's sample (its
+                                  golden: one line `quality groups` per seed), two tests per
+                                  statistic, Holm over every test of the entry at its `alpha`; an
+                                  oracle side the manifest declares different or undefined on the
+                                  fixture is `documented`, not tested
+    ENTRY/FIXTURE/determinism     (d) the three answers are the same bytes, and the same bytes as the
+                                  digest the candidate's expect/randomized.tsv pins (written on one
+                                  platform with --write-expect, reproduced on every other)
+
+The candidate is asked through its public interface only: `call` (its own spec from entries.toml)
+and `seeds`, the list of seeds to run, one answer per seed, each answer a block (its length, then
+its values: a label per node, after the reported quality when the entry `returns:
+quality_labels`). The candidate's random stream is never replayed (no same-seed comparison with a
+reference tool): the seeds only make the candidate's own answers reproducible.
+
+Plants (`--candidate`, unless --no-canaries; runner selftest runs the same on a built-in stub):
+the candidate behind runner.adapters.fault_proxy with RQ (the reported quality off by 1e-6), RDIS (a
+node moved into a group it does not touch, the quality reported honestly), RCONST (every seed
+answered with the first seed's answer), RUNIF (labels drawn uniformly among the groups the answer
+had, quality honest) and RNOND (the answers of the seeds rotated by a draw from the operating
+system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
+"""
+import argparse
+import os
+import sys
+import tempfile
+import time
+
+from runner import candidate as candmod, config, judge as judgemod, layers, objects as objmod, plan as planmod, \
+    references as refs
+from runner.schema import Outcome, Status, blocked
+
+SUBJECT = "candidate"
+LANE = "randomized"
+MATCH, FAIL, DOC = str(Outcome.match), str(Outcome.mismatch_value), str(Outcome.documented)
+DEFAULT_SEEDS = 200
+# The lane's seeds start here: far from the small seeds (0, 1, ...) the reference tools' samples are
+# drawn with, so a candidate that is one of those tools is not compared with its own draws
+SEED0 = 10001
+LIMITS = {"wall_s": 900.0}
+EXPECT = "randomized.tsv"
+# (pid, fault options, the layer rows of which one must fail). A node moved into a group it does not
+# touch leaves that group disconnected, and its label not dominant among its neighbours.
+PLANTS = (("RQ", {"fault": "RQ"}, ("recompute",)),
+          ("RDIS", {"fault": "RDIS"}, ("connected", "dominant")),
+          ("RCONST", {"fault": "RCONST"}, ("dist",)),
+          ("RUNIF", {"fault": "RUNIF"}, ("dist",)),
+          ("RNOND", {"fault": "RNOND"}, ("determinism",)))
+MUTATIONS = {"all": "MUT", "one": "MUT1"}
+SPEC_KEYS = {"returns", "objective", "resolution", "weighted", "tol", "properties", "slack", "k",
+             "statistics", "seeds", "alpha", "skip_tags"}
+RETURNS = ("labels", "quality_labels", "value")
+
+
+# ------------------------------------------------------------------ the specs
+
+def spec_problems(key, spec):
+    """What is wrong with an entry's `randomized:` block (harness/check_manifest.py calls this)."""
+    r = spec.get("randomized")
+    if r is None:
+        return [f"{key}: compare: distribution needs a randomized block"] if spec.get("compare") == "distribution" else []
+    if not isinstance(r, dict):
+        return [f"{key}: randomized must be a mapping"]
+    out = [f"{key}: randomized: unknown key {k!r}" for k in sorted(set(r) - SPEC_KEYS)]
+    ret = r.get("returns")
+    if ret not in RETURNS:
+        out.append(f"{key}: randomized.returns must be one of {', '.join(RETURNS)}")
+    if ret == "quality_labels" and r.get("objective") not in layers.OBJECTIVES:
+        out.append(f"{key}: randomized.returns quality_labels needs an objective of {sorted(layers.OBJECTIVES)}")
+    for p in r.get("properties", []):
+        if p not in layers.PROPERTIES:
+            out.append(f"{key}: randomized: unknown property {p!r}")
+        if p in ("node_optimal", "merge_optimal") and r.get("objective") not in ("modularity", "cpm"):
+            out.append(f"{key}: randomized: {p} needs objective modularity or cpm")
+        if p == "groups_k" and not isinstance(r.get("k"), int):
+            out.append(f"{key}: randomized: groups_k needs an integer k")
+    if ret == "value" and (r.get("properties") or r.get("statistics")):
+        out.append(f"{key}: randomized: an entry that returns a plain value has determinism only")
+    if r.get("statistics"):
+        if spec.get("compare") != "distribution":
+            out.append(f"{key}: randomized.statistics needs compare: distribution (the goldens are seed samples)")
+        for s in r["statistics"]:
+            if s not in ("quality", "groups"):
+                out.append(f"{key}: randomized: unknown statistic {s!r}")
+        if "quality" in r["statistics"] and r.get("objective") not in layers.OBJECTIVES:
+            out.append(f"{key}: randomized: the quality statistic needs an objective")
+        a = r.get("alpha")
+        if not (isinstance(a, float) and 0 < a < 0.05):
+            out.append(f"{key}: randomized.alpha must be a family-wise level in (0, 0.05)")
+        if not (isinstance(r.get("seeds"), int) and r["seeds"] >= 50):
+            out.append(f"{key}: randomized.seeds must be an integer of at least 50")
+    if spec.get("compare") == "distribution" and not r.get("statistics"):
+        out.append(f"{key}: compare: distribution needs randomized.statistics")
+    if not isinstance(r.get("skip_tags", []), list):
+        out.append(f"{key}: randomized.skip_tags must be a list of fixture tags")
+    return out
+
+
+def entries(refs_dir):
+    """[(area, key, spec)] of the manifest entries with a `randomized:` block."""
+    return [(a, k, s) for a, k, s in refs.load_manifest(refs_dir) if s.get("randomized")]
+
+
+def declared_away(ospec, fixture, tags):
+    """The manifest's reason an oracle side is not held on this fixture (differs or undefined), or
+    None."""
+    for when, on, why in (("differs_when", "differs_on", "reason"),
+                          ("undefined_when", "undefined_on", "undefined_reason")):
+        if fixture in (ospec.get(on) or []) or set(ospec.get(when) or []) & tags:
+            return str(ospec.get(why) or when).strip()
+    return None
+
+
+def reference_sample(refs_dir, oracle, fixture, key):
+    """[(quality, groups)] of an oracle's golden seed sample, or None without the file."""
+    vals = refs.parse_golden(os.path.join(refs_dir, "golden", oracle, fixture, key + ".csv"))
+    if vals is None:
+        return None
+    out = []
+    for v in vals:
+        t = v if isinstance(v, tuple) else (v,)
+        out.append(tuple(round(float(x), layers.STAT_DIGITS) for x in t))
+    return out
+
+
+# ------------------------------------------------------------------ planning
+
+def lane_fixtures(refs_dir, spec):
+    from runner import verify
+    out = {}
+    weighted = bool((spec.get("randomized") or {}).get("weighted"))
+    for gid, g in verify.corpus(refs_dir).items():
+        if not verify.applies(spec, g):
+            continue
+        if set(g["tags"]) & set((spec.get("randomized") or {}).get("skip_tags", [])):
+            continue
+        if layers.lane_fixture(g["tags"], weighted, g["weighted"]):
+            out[gid] = g
+    return out
+
+
+def threads_for(cand):
+    from runner import portable
+    return max([2, portable.usable_cpus()] + [int(t) for t in (cand.threads or [1])])
+
+
+def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, threads=None):
+    """(plan spec, [(row base, key, fixture, spec, call, seeds, [cell ids])]) for the candidate (or
+    the plan tool `tool`, given as {name: plan tool})."""
+    tool = tool or {SUBJECT: cand.tool()}
+    tname = next(iter(tool))
+    # three tools of one command: the session executor runs each in processes of its own, so the
+    # repeat and the run with more threads start fresh
+    variants = (("t1", tname, {"threads": 1}), ("t1b", tname + "~repeat", {"threads": 1, "repeat": 2}))
+    tools = {tname: tool[tname], tname + "~repeat": tool[tname]}
+    graphs, rows, groups = {}, [], []
+    threads = threads or threads_for(cand)
+    variants += ((f"t{threads}", tname + "~threads", {"threads": threads}),)
+    tools[tname + "~threads"] = tool[tname]
+    rand_map = dict(getattr(cand, "randomized_entries", {}) or {})
+    for _area, key, spec in entries(refs_dir):
+        if only and key not in only:
+            continue
+        r = spec["randomized"]
+        if r["returns"] == "value":
+            call = cand.verify_entries.get(key)
+            sd = None
+        else:
+            call = rand_map.get(key)
+            sd = list(range(SEED0, SEED0 + int(seeds or r.get("seeds", DEFAULT_SEEDS))))
+        if call is None:
+            continue
+        for gid, g in sorted(lane_fixtures(refs_dir, spec).items()):
+            if fixtures and gid not in fixtures:
+                continue
+            graphs[gid] = g
+            settings = ({"call": call, "mode": spec.get("compare", "values"), "fixture": gid} if sd is None
+                        else {"call": call, "seeds": sd, "fixture": gid})
+            base = f"{tname}/{key}/{gid}"
+            ids = []
+            for tag, tn, work in variants:
+                rid = f"{base}#{tag}"
+                rows.append({"id": rid, "tool": tn, "graph": gid, "entry": key, "settings": settings,
+                             "work": work, "lane": LANE, "judge": "randomized", "limits": LIMITS})
+                ids.append(rid)
+            groups.append((base, key, gid, spec, call, sd, ids))
+    gspec = {gid: {k: v for k, v in g.items() if k not in ("tags", "meta_sha256")} for gid, g in graphs.items()}
+    return {"tools": tools, "graphs": gspec, "rows": rows}, groups
+
+
+# ------------------------------------------------------------------ judging
+
+def _graph(refs_dir, gid, g, weighted, cache):
+    k = (gid, weighted)
+    if k not in cache:
+        og = objmod.Graph.from_csv(g["path"], g["n"], g["directed"], g["weighted"])
+        cache[k] = layers.SimpleGraph.from_objects_graph(og, weighted)
+    return cache[k]
+
+
+def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None):
+    """Rows of one (entry, fixture) except the distribution rows, and the candidate's sample per
+    statistic ({stat: [values]}) for them (None when no answer could be read)."""
+    base, key, gid, spec, call, sd, ids = group
+    r = spec["randomized"]
+    rows = []
+    recs = [recs_by_id.get(i) for i in ids]
+    first = recs[0]
+    if first is None or first["status"] != Status.ok:
+        why = "no record" if first is None else first["detail"]
+        st = blocked(first["status"]) if first is not None else str(Outcome.missing)
+        return [judgemod.Row(f"{base}/answer", LANE, st, why)], None
+    vals = [judgemod._values(x, blobs) if x is not None and x["status"] == Status.ok else None for x in recs]
+    # (d) determinism: the three answers, and the pinned digest
+    digests = [layers.determinism_digest(v) if v is not None else None for v in vals]
+    if any(d is None for d in digests):
+        bad = [ids[i].split("#")[1] for i, d in enumerate(digests) if d is None]
+        rows.append(judgemod.Row(f"{base}/determinism", LANE, FAIL, "no answer from " + ", ".join(bad)))
+    elif len(set(digests)) > 1:
+        rows.append(judgemod.Row(f"{base}/determinism", LANE, FAIL,
+                                 "the same seeds and input gave different answers: " + ", ".join(
+                                     f"{ids[i].split('#')[1]} {d[:12]}" for i, d in enumerate(digests))))
+    elif pins is not None and pins.get((key, gid)) not in (None, digests[0]):
+        rows.append(judgemod.Row(f"{base}/determinism", LANE, FAIL,
+                                 f"digest {digests[0][:12]} differs from the pinned {pins[(key, gid)][:12]} "
+                                 "(expect/randomized.tsv: another platform or build answered otherwise)"))
+    elif pins is not None and (key, gid) not in pins:
+        rows.append(judgemod.Row(f"{base}/determinism", LANE, FAIL,
+                                 "no pinned digest (python3 -m runner randomized --candidate DIR --write-expect)"))
+    else:
+        rows.append(judgemod.Row(f"{base}/determinism", LANE, MATCH, digests[0][:12]))
+    if r["returns"] == "value":
+        return rows, None
+    g = _graph(refs_dir, gid, corpus[gid], bool(r.get("weighted")), gcache)
+    try:
+        bs = layers.blocks(vals[0])
+        if len(bs) != len(sd):
+            raise layers.LayerError(f"{len(bs)} answers for {len(sd)} seeds")
+        answers = [layers.split_answer(b, r["returns"], g.n) for b in bs]
+    except layers.LayerError as e:
+        rows.append(judgemod.Row(f"{base}/answer", LANE, str(blocked(Status.garbage)), str(e)))
+        return rows, None
+    checks = {}
+    for i, (q, lab) in enumerate(answers):
+        res = layers.property_checks(g, lab, r)
+        if r["returns"] == "quality_labels" and res[0][1]:
+            ok, detail = layers.recompute_check(g, lab, q, r)
+            res.append(("recompute", ok, detail))
+        elif r["returns"] == "quality_labels":
+            res.append(("recompute", False, "no partition"))
+        for name, ok, detail in res:
+            c = checks.setdefault(name, [0, None])
+            if not ok:
+                c[0] += 1
+                c[1] = c[1] or f"seed {sd[i]}: {detail}"
+    for name, (bad, detail) in checks.items():
+        rows.append(judgemod.Row(f"{base}/{name}", LANE, FAIL if bad else MATCH,
+                                 f"{bad} of {len(answers)} answers: {detail}" if bad else f"{len(answers)} answers"))
+    sample = None
+    if r.get("statistics") and checks.get("partition", [1])[0] == 0:
+        sample = {s: [layers.statistic(s, g, lab, r) for _q, lab in answers] for s in r["statistics"]}
+    return rows, sample
+
+
+def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT):
+    """The dist rows of one entry: {fixture: candidate sample} against each oracle's golden sample,
+    Holm over every test of the entry at its alpha."""
+    r = spec["randomized"]
+    tests, rows = [], []
+    for gid, sample in sorted(samples.items()):
+        tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
+        for oracle, ospec in sorted((spec.get("oracles") or {}).items()):
+            ospec = ospec or {}
+            rid = f"{prefix}/{key}/{gid}/dist:{oracle}"
+            away = declared_away(ospec, gid, tags)
+            ref = reference_sample(refs_dir, oracle, gid, key)
+            if away is not None:
+                rows.append(judgemod.Row(rid, LANE, DOC, away[:200]))
+                continue
+            if ref is None:
+                rows.append(judgemod.Row(rid, LANE, str(Outcome.missing), "no reference sample (golden)"))
+                continue
+            k = len(rows)
+            first = sample[r["statistics"][0]]
+            top = max((first.count(x) for x in set(first)), default=0)
+            rows.append(judgemod.Row(rid, LANE, MATCH, "", info={"distinct": len(set(first)),
+                                                                 "mode_share": top / max(1, len(first))}))
+            for si, stat in enumerate(r["statistics"]):
+                refcol = [t[si] for t in ref if len(t) > si]
+                for test, x, p in layers.two_sample(sample[stat], refcol):
+                    tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
+    rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]))
+    for (k, d, _p), bad in zip(tests, rej):
+        if bad:
+            rows[k].outcome = FAIL
+            rows[k].detail = (rows[k].detail + "; " if rows[k].detail else "") + d
+    n = len(tests)
+    for row in rows:
+        if row.outcome == MATCH:
+            row.detail = f"no test rejects at family-wise {r['alpha']} (Holm over {n} tests)"
+    return rows
+
+
+def load_pins(cand):
+    path = cand.expect_path(EXPECT)
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    with open(path) as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            key, gid, digest = line.rstrip("\n").split("\t")
+            out[(key, gid)] = digest
+    return out
+
+
+def write_pins(cand, digests):
+    os.makedirs(cand.expect, exist_ok=True)
+    with open(cand.expect_path(EXPECT), "w") as f:
+        f.write("# The digest of the candidate's answer per (entry, fixture) of the randomized lane (the seeds\n"
+                "# and input fixed): every platform and build must reproduce it. Generated by\n"
+                "# `python3 -m runner randomized --candidate DIR --write-expect`; do not edit.\n")
+        for (key, gid), d in sorted(digests.items()):
+            f.write(f"{key}\t{gid}\t{d}\n")
+
+
+# ------------------------------------------------------------------ running
+
+def execute(spec, cfg, out_dir, quiet):
+    """({row id: record}, {row id: values or None}) of a plan spec whose rows are each a cell of their
+    own (their work differs)."""
+    from runner import verify
+    plan = planmod.expand(spec, planmod.host_context(cfg))
+    os.makedirs(out_dir, exist_ok=True)
+    ex = verify.SessionExecutor(cfg, None, out_dir=out_dir, emit=(lambda s: None) if quiet else
+                                (lambda s: print(s, file=sys.stderr, flush=True)))
+    try:
+        by_key = ex.run_cells(plan.cells)
+        blobs = ex.blob_getter()
+        by_id = {c.id: by_key.get(c.key) for c in plan.cells}
+        values = {i: (judgemod._values(r, blobs) if r is not None and r["status"] == Status.ok else None)
+                  for i, r in by_id.items()}
+    finally:
+        ex.drop_held()
+    missing = [row["id"] for row in spec["rows"] if row["id"] not in by_id]
+    if missing:
+        raise planmod.PlanError(f"rows merged into another cell: {missing[:3]}")
+    return by_id, values
+
+
+def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, seeds=None, tool=None,
+             pins=None, quiet=False, threads=None):
+    """Plan, run and judge the candidate (or the plan tool `tool`, {name: tool}, whose name prefixes
+    the row ids): (rows, {(key, fixture): digest of the first answer})."""
+    from runner import verify
+    cfg = cfg or config.load()
+    out_dir = out_dir or tempfile.mkdtemp(prefix="runner-randomized-")
+    spec, groups = build_spec(cand, refs_dir, tool=tool, only=only, fixtures=fixtures, seeds=seeds,
+                              threads=threads)
+    if not groups:
+        return [], {}
+    prefix = next(iter(tool)) if tool else SUBJECT
+    by_id, values = execute(spec, cfg, out_dir, quiet)
+    recs = {i: (dict(r, value={"blob": i, "len": len(values[i])}) if values.get(i) is not None else r)
+            for i, r in by_id.items()}
+    corpus = verify.corpus(refs_dir)
+    gcache, rows, samples, digests = {}, [], {}, {}
+    for group in groups:
+        rr, sample = judge_group(refs_dir, group, recs, values.get, gcache, corpus, pins)
+        rows += rr
+        if values.get(group[6][0]) is not None:
+            digests[(group[1], group[2])] = layers.determinism_digest(values[group[6][0]])
+        if sample is not None:
+            samples.setdefault(group[1], {})[group[2]] = sample
+    specs = {k: s for _a, k, s in entries(refs_dir)}
+    for key, smp in sorted(samples.items()):
+        rows += judge_distributions(refs_dir, key, specs[key], smp, corpus, prefix)
+    return rows, digests
+
+
+def plant_rows(cand, refs_dir, cfg, out_dir, quiet, targets, seeds=None, threads=None):
+    """The plants around the candidate, each on the (entry, fixture) `targets` names for it ({pid:
+    (entry, fixture)}, plant_targets): canary rows, each passing only when a row of the layer its
+    fault targets fails. A plant with no target is a harness hole."""
+    out = []
+    specs = {k: s for _a, k, s in entries(refs_dir)}
+    for pid, fault, layers_hit in PLANTS:
+        if targets.get(pid) is None:
+            out.append(judgemod.Row(f"canary-{pid}", "plant", str(Outcome.harness_hole),
+                                    "not planted: no entry and fixture of this run has a passing "
+                                    + " or ".join(layers_hit) + " row to plant on", canary=True, expect=FAIL))
+            continue
+        entry, fixture = targets[pid]
+        r = specs[entry]["randomized"]
+        how = {"objective": r.get("objective", "modularity"), "resolution": r.get("resolution", 1.0),
+               "weighted": bool(r.get("weighted"))}
+        tool = {f"canary_{pid}": cand.fault_tool(dict(fault, **how))}
+        rows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, pid), only={entry}, fixtures={fixture},
+                           seeds=seeds, tool=tool, quiet=quiet, threads=threads)
+        hit = [x for x in rows if x.id.split("/")[-1].split(":")[0] in layers_hit and x.outcome == FAIL]
+        detail = f"{hit[0].id.split('/')[-1]}: {hit[0].detail}" if hit else "not flagged: " + "; ".join(
+            f"{x.id.split('/')[-1]} {x.outcome}" for x in rows)
+        out.append(judgemod.Row(f"canary-{pid}/{entry}/{fixture}", "plant",
+                                FAIL if hit else str(Outcome.harness_hole), detail[:300],
+                                canary=True, expect=FAIL))
+    return out
+
+
+def plant_targets(rows):
+    """{pid: (entry, fixture)}: for each plant an (entry, fixture) of the candidate's seed samples
+    where a row of the layer it targets passes and determinism passes (so the run can answer), the
+    fixture whose candidate sample spreads most first (most distinct qualities, the most frequent
+    at most 80%): there a degenerate, uniform or rotated answer stands out, and a node has a group
+    it does not touch to be moved into."""
+    have = {}
+    for r in rows:
+        parts = r.id.split("/")
+        if len(parts) < 4 or r.canary:
+            continue
+        have.setdefault((parts[1], parts[2]), {})[parts[3].split(":")[0]] = r
+    ok = {k: v for k, v in sorted(have.items()) if v.get("determinism") is not None
+          and v["determinism"].outcome == MATCH and v.get("dist") is not None and v["dist"].outcome == MATCH
+          and v["dist"].info.get("mode_share", 1) <= 0.8}
+    order = sorted(ok, key=lambda k: -ok[k]["dist"].info.get("distinct", 0))
+    out = {}
+    for pid, _fault, layers_hit in PLANTS:
+        cands = [k for x in layers_hit for k in order if ok[k].get(x) is not None and ok[k][x].outcome == MATCH]
+        out[pid] = cands[0] if cands else None          # the first layer named first (connected before dominant)
+    return out
+
+
+def reference_rows(refs_dir):
+    """Every pair of oracle samples of an entry from different libraries, per lane fixture, by the
+    same two tests (Holm per entry): the reference tools against each other. A pair that differs
+    where neither side is declared away fails, and so does a pair a side lists in differs_on that
+    the tests cannot tell apart (a stale declaration)."""
+    from runner import verify
+    try:
+        import json as _json
+        with open(os.path.join(config.REPO, "data", "tools.json")) as f:
+            library = {k: (v or {}).get("library", k) for k, v in _json.load(f).items()}
+    except (OSError, ValueError, AttributeError):
+        library = {}
+    corpus = verify.corpus(refs_dir)
+    rows = []
+    for _a, key, spec in entries(refs_dir):
+        r = spec["randomized"]
+        if not r.get("statistics"):
+            continue
+        tests, k_rows = [], []
+        for gid in sorted(lane_fixtures(refs_dir, spec)):
+            tags = set(corpus[gid]["tags"]) | {"undirected"}
+            sides = {}
+            for o, os_ in sorted((spec.get("oracles") or {}).items()):
+                smp = reference_sample(refs_dir, o, gid, key)
+                if smp is not None:
+                    sides[o] = (smp, declared_away(os_ or {}, gid, tags), gid in ((os_ or {}).get("differs_on") or []))
+            names = sorted(sides)
+            for i, a in enumerate(names):
+                for b_ in names[i + 1:]:
+                    if library.get(a, a) == library.get(b_, b_):
+                        continue
+                    k = len(k_rows)
+                    doc = sides[a][1] or sides[b_][1]
+                    k_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, MATCH, "",
+                                               info={"doc": doc, "on": sides[a][2] or sides[b_][2]}))
+                    for si, stat in enumerate(r["statistics"]):
+                        ca = [t[si] for t in sides[a][0]]
+                        cb = [t[si] for t in sides[b_][0]]
+                        for test, x, p in layers.two_sample(ca, cb):
+                            tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
+        rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]))
+        for (k, d, _p), bad in zip(tests, rej):
+            if bad:
+                k_rows[k].outcome = FAIL
+                k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
+        for row in k_rows:
+            if row.outcome == FAIL and row.info.get("doc"):
+                row.outcome = DOC
+                row.detail = "differs (declared: " + row.info["doc"][:120] + "): " + row.detail
+            elif row.outcome == MATCH and row.info.get("on"):
+                row.outcome = FAIL
+                row.detail = ("stale declaration: listed in differs_on, but indistinguishable at family-wise "
+                              + str(r["alpha"]))
+            elif row.outcome == MATCH:
+                row.detail = "indistinguishable at family-wise " + str(r["alpha"])
+        rows += k_rows
+    return rows
+
+
+def mutation_survivors(rows, mode="all"):
+    """Candidate rows that still pass under a mutation, with why they may: `reproducible`
+    (determinism: the mutation is a function of the answer, so the same answers stay the same);
+    `relabel` (a property of the partition, which v * 1.5 + 7 applied to every label is a
+    relabelling of, and with one value mutated a label moved to a group of its own that breaks no
+    property, such as an isolated node's); `one_answer` (a distribution row when one value of one
+    seed's answer changed: one draw of 200 is below what the tests are built to see; a sample
+    shifted as a whole is what they see, and every value mutated changes every block length, so
+    the answer cannot be read at all); anything else is `unexplained`, a hole in the judge."""
+    out = []
+    for r in rows:
+        if r.klass != "pass" or r.canary:
+            continue
+        layer = r.id.split("/")[-1].split(":")[0]
+        if layer == "determinism":
+            why = "reproducible"
+        elif layer in ("partition", "connected", "node_optimal", "merge_optimal", "dominant", "groups_k"):
+            why = "relabel"
+        elif layer == "dist" and mode == "one":
+            why = "one_answer"
+        else:
+            why = "unexplained"
+        out.append((r.id, why))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python3 -m runner randomized")
+    ap.add_argument("--candidate")
+    ap.add_argument("--refs", default=os.path.join(config.REPO, "harness"),
+                    help="a reference directory (default: this repository's harness/)")
+    ap.add_argument("--pack", help="a reference pack (refpack-TAG.tar.zst) instead of --refs")
+    ap.add_argument("--pack-sha256")
+    ap.add_argument("--out")
+    ap.add_argument("--entries", help="comma-separated entry keys (default: every randomized entry)")
+    ap.add_argument("--fixtures", help="comma-separated fixtures (default: every fixture of the lane)")
+    ap.add_argument("--seeds", type=int, help="seeds per answer (default: each entry's own; fewer is a quick run)")
+    ap.add_argument("--references", action="store_true", help="the reference tools' samples against each other")
+    ap.add_argument("--write-expect", action="store_true", help="write the candidate's expect/randomized.tsv")
+    ap.add_argument("--no-canaries", action="store_true")
+    ap.add_argument("--mutate", nargs="?", const="all", choices=sorted(MUTATIONS))
+    ap.add_argument("-q", "--quiet", action="store_true")
+    args = ap.parse_args(argv)
+    t0 = time.monotonic()
+    refs_dir = args.refs
+    if args.pack:
+        if not args.pack_sha256:
+            ap.error("--pack needs --pack-sha256")
+        refs_dir = refs.open_pack(args.pack, args.pack_sha256, tempfile.mkdtemp(prefix="runner-rnd-pack-"))
+    only = set(args.entries.split(",")) if args.entries else None
+    fixtures = set(args.fixtures.split(",")) if args.fixtures else None
+    if args.references:
+        rows = reference_rows(refs_dir)
+        return _report(rows, t0)
+    if not args.candidate:
+        ap.error("--candidate DIR (or --references)")
+    try:
+        cand = candmod.load(args.candidate)
+    except candmod.CandidateError as e:
+        print(f"INFRA randomized: {e}")
+        return 2
+    cfg = config.load()
+    out_dir = args.out or tempfile.mkdtemp(prefix="runner-randomized-")
+    if args.write_expect:
+        rows, digests = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, quiet=args.quiet)
+        bad = [r for r in rows if r.id.endswith("/determinism") and r.outcome != MATCH]
+        for r in bad:
+            print(f"FAIL {r.id}: {r.detail}")
+        if bad:
+            print("not written: the answers are not reproducible within this run")
+            return 1
+        write_pins(cand, digests)
+        print(f"wrote {cand.expect_path(EXPECT)} ({len(digests)} digests)")
+        return 0
+    if args.mutate:
+        tool = {SUBJECT: cand.fault_tool({"fault": MUTATIONS[args.mutate]})}
+        rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, tool=tool, quiet=args.quiet)
+        surv = mutation_survivors(rows, args.mutate)
+        unexplained = [s for s in surv if s[1] == "unexplained"]
+        why = {}
+        for _rid, w in surv:
+            why[w] = why.get(w, 0) + 1
+        print(f"mutation ({args.mutate}): {len(rows)} rows, {len(surv)} still pass: "
+              + (", ".join(f"{c} {w}" for w, c in sorted(why.items())) or "none"))
+        for rid, _w in unexplained:
+            print(f"UNEXPLAINED survivor {rid}")
+        failing = sum(1 for r in rows if r.klass != "pass")
+        return 1 if unexplained or not rows or not failing else 0
+    pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
+    rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet)
+    if not args.no_canaries and rows:
+        rows += plant_rows(cand, refs_dir, cfg, out_dir, args.quiet, plant_targets(rows), seeds=args.seeds)
+    return _report(rows, t0)
+
+
+def _report(rows, t0):
+    counts = {}
+    for r in rows:
+        counts[str(r.outcome)] = counts.get(str(r.outcome), 0) + 1
+    for r in rows:
+        if r.canary:
+            print(f"plant {r.id}: {'flagged' if r.klass == 'pass' else 'MISSED'} ({r.detail})")
+        elif r.klass != "pass":
+            print(f"{r.klass} {r.id}: {r.outcome} {r.detail}")
+    passed = bool(rows) and all(r.klass == "pass" for r in rows)
+    print(f"randomized: {len(rows)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")")
+    print(("passed" if passed else "FAILED") + f"  ({time.monotonic() - t0:.0f} s)")
+    return 0 if passed else 1
+
+
+# ------------------------------------------------------------------ the selftest
+
+SELFTEST_ENTRY = "stub_seeds"
+SELFTEST_FIXTURE = "davis_twomode"     # the stub reaches 9 outcomes in 100 seeds, none in more than 30
+SELFTEST_SEEDS = 100
+
+
+def selftest_world(tmp, seeds=SELFTEST_SEEDS):
+    """A reference directory (karate, one entry `stub_seeds` whose one oracle `stub` holds the
+    sample of runner.adapters.stub_random over seeds 0..seeds-1) and a candidate that is the same
+    method (runner.adapters.stub_random, answering the lane's own seeds): correct in law."""
+    import json
+    import shutil
+    from runner.adapters import stub_random
+    refs_dir = os.path.join(tmp, "randomized-refs")
+    src = os.path.join(config.REPO, "harness", "fixtures", SELFTEST_FIXTURE)
+    dst = os.path.join(refs_dir, "fixtures", SELFTEST_FIXTURE)
+    os.makedirs(dst)
+    for name in ("edges.csv", "meta.json"):
+        shutil.copy(os.path.join(src, name), dst)
+    os.makedirs(os.path.join(refs_dir, "manifest"))
+    with open(os.path.join(refs_dir, "manifest", "selftest.yaml"), "w") as f:
+        f.write(f"""{SELFTEST_ENTRY}:
+  params: {{fn: stub, output: seed_sample, seeds: {seeds}}}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {{rel: 0, abs: 0}}
+  randomized:
+    returns: quality_labels
+    objective: modularity
+    tol: 1.0e-12
+    properties: [connected, node_optimal, merge_optimal]
+    slack: 1.0e-10
+    statistics: [quality, groups]
+    seeds: {seeds}
+    alpha: 0.001
+  oracles:
+    stub: {{call: "runner.adapters.stub_random over seeds 0..{seeds - 1}"}}
+""")
+    with open(os.path.join(dst, "meta.json")) as f:
+        n = json.load(f)["n"]
+    h = stub_random.prepare({"path": os.path.join(dst, "edges.csv"), "n": n})
+    gdir = os.path.join(refs_dir, "golden", "stub", SELFTEST_FIXTURE)
+    os.makedirs(gdir)
+    with open(os.path.join(gdir, SELFTEST_ENTRY + ".csv"), "w") as f:
+        f.write("value\n")
+        for s in range(seeds):
+            lab = stub_random.partition(h, s)
+            f.write(f"{stub_random.modularity(h, lab)!r} {len(set(lab))}\n")
+    cand = os.path.join(tmp, "randomized-cand")
+    os.makedirs(cand)
+    with open(os.path.join(cand, "candidate.toml"), "w") as f:
+        f.write('name = "selftest-randomized"\nprotocol = 1\n'
+                'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "runner.adapters.stub_random", '
+                '"--offline"]\n')
+    with open(os.path.join(cand, "entries.toml"), "w") as f:
+        f.write(f'[randomized]\n{SELFTEST_ENTRY} = {{fn = "stub"}}\n')
+    return refs_dir, cand
+
+
+def selftest(tmp, cfg):
+    """[(pid, expect, got, note, ok)]: R0 the correct stub passes every row; RQ, RDIS, RCONST, RUNIF
+    and RNOND each flagged at the layer it targets; RMUT the stub under the mutation fault fails a
+    row and leaves no unexplained survivor."""
+    refs_dir, cand_dir = selftest_world(tmp)
+    cand = candmod.load(cand_dir)
+    out_dir = os.path.join(tmp, "out-randomized")
+    rows, _ = run_lane(cand, refs_dir, cfg, out_dir, quiet=True, threads=2)
+    bad = [f"{r.id.split('/', 3)[-1]} {r.outcome}" for r in rows if r.klass != "pass"]
+    layers_seen = sorted({r.id.split("/")[-1].split(":")[0] for r in rows})
+    want = ["connected", "determinism", "dist", "merge_optimal", "node_optimal", "partition", "recompute"]
+    res = [("R0", "pass", "pass" if not bad and layers_seen == want else "; ".join(bad) or str(layers_seen),
+            "a correct randomized method passes every layer", not bad and layers_seen == want)]
+    targets = {pid: (SELFTEST_ENTRY, SELFTEST_FIXTURE) for pid, _f, _l in PLANTS}
+    notes = {"RQ": "reported quality off by 1e-6", "RDIS": "a disconnected group, honest quality",
+             "RCONST": "every seed the same answer", "RUNIF": "uniformly random labels",
+             "RNOND": "answers differ under a fixed seed"}
+    for row, (pid, _f, layers_hit) in zip(plant_rows(cand, refs_dir, cfg, out_dir, True, targets, threads=2), PLANTS):
+        got = row.detail.split(":")[0] if row.klass == "pass" else row.outcome
+        res.append((pid, "/".join(layers_hit), got, notes[pid], row.klass == "pass"))
+    tool = {SUBJECT: cand.fault_tool({"fault": MUTATIONS["all"]})}
+    mrows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, "mut"), tool=tool, quiet=True, threads=2)
+    surv = [s for s in mutation_survivors(mrows) if s[1] == "unexplained"]
+    failing = [r for r in mrows if r.klass != "pass"]
+    res.append(("RMUT", "a failing row, no unexplained survivor",
+                f"{len(failing)} failing, {len(surv)} unexplained", "every value mutated (v * 1.5 + 7)",
+                bool(failing) and not surv))
+    return res

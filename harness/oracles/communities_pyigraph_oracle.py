@@ -50,6 +50,18 @@ the edges in file order, unweighted).
   igraph's partition. igraph rejects a disconnected network, written -1 as
   the candidate writes it; one node has no pair, H = 0.
 
+- Seed samples (the randomized lane, harness/randomized.md): for each of
+  Python's seeds 0..N-1 (the entry's `seeds`), one line `quality groups` of
+  igraph's partition on the fixture's graph (written only on simple graphs
+  with positive weights, as the manifest declares): community_leiden run to
+  convergence (n_iterations=-1) with the modularity or CPM objective,
+  community_multilevel (Blondel et al. 2008, the Louvain method) at the
+  entry's resolution, or community_label_propagation (Raghavan et al. 2007,
+  the dominance rule). The quality is igraph's own: g.modularity of the
+  partition at the entry's resolution (with the weights when weighted), or
+  for CPM the quality community_leiden reports, (1/2m) sum_ij (A_ij - gamma)
+  delta; groups is the number of groups.
+
     ~/oracle-envs/pyigraph/bin/python oracles/communities_pyigraph_oracle.py
 """
 
@@ -146,7 +158,36 @@ def voronoi_weighted(e, fx):
     return canonical(best[1]) if best else None
 
 
+def seed_sample(e, fx):
+    """[(quality, groups)] of igraph's partition for each of Python's seeds 0..seeds-1."""
+    g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+    w = list(fx.weights) if e.get("weighted") else None
+    res = float(e.get("resolution", 1.0))
+    out = []
+    for seed in range(int(e["seeds"])):
+        random.seed(seed)
+        if e["fn"] == "leiden" and e.get("objective") == "cpm":
+            cl = g.community_leiden(objective_function="CPM", weights=w, n_iterations=-1, resolution=res)
+            q = cl.quality
+        elif e["fn"] == "leiden":
+            cl = g.community_leiden(objective_function="modularity", weights=w, n_iterations=-1,
+                                    resolution=res)
+            q = g.modularity(cl.membership, weights=w, resolution=res)
+        elif e["fn"] == "louvain_modularity":
+            cl = g.community_multilevel(weights=w, resolution=res)
+            q = g.modularity(cl.membership, weights=w, resolution=res)
+        elif e["fn"] == "label_propagation" and e.get("variant") == "dominance":
+            cl = g.community_label_propagation(weights=w)
+            q = g.modularity(cl.membership, weights=w)
+        else:
+            return None
+        out.append((float(q), float(len(set(cl.membership)))))
+    return out
+
+
 def compute(e, fx):
+    if e.get("output") == "seed_sample":
+        return seed_sample(e, fx)
     if e["fn"] == "voronoi" and "radius" in e and not e.get("weighted"):
         g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
         random.seed(1)

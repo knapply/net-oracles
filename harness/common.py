@@ -223,7 +223,7 @@ def _refinement_ties(n: int, edges, directed: bool) -> bool:
     return classes < n
 
 # Comparison modes a manifest entry may ask for (see compare.py).
-COMPARE_MODES = {"values", "sorted", "partition", "sets", "ge", "le"}
+COMPARE_MODES = {"values", "sorted", "partition", "sets", "ge", "le", "distribution"}
 
 
 @dataclass

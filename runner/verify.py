@@ -361,6 +361,11 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         if sel and not sel.search(key):
             continue
         mode = spec.get("compare", "values")
+        if mode == "distribution":
+            # a seed sample: judged by the randomized lane (runner/randomized.py), from the
+            # candidate's [randomized] call, never value by value
+            raise refs.ReferenceError_(f"entries.toml [verify]: {key} is a seed sample (compare: distribution); "
+                                       "map it under [randomized]")
         if mode not in refs.MODES:
             raise ValueError(f"{key}: unknown comparison mode {mode!r}")
         call = cand.verify_entries[key]
@@ -526,6 +531,11 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
         if sel and not sel.search(key):
             continue
         mode = spec.get("compare", "values")
+        if mode == "distribution":
+            # a seed sample: judged by the randomized lane (runner/randomized.py), from the
+            # candidate's [randomized] call, never value by value
+            raise refs.ReferenceError_(f"entries.toml [verify]: {key} is a seed sample (compare: distribution); "
+                                       "map it under [randomized]")
         if mode not in refs.MODES:
             raise ValueError(f"{key}: unknown comparison mode {mode!r}")
         call = cand.verify_entries[key]

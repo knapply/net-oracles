@@ -1,0 +1,71 @@
+# Randomized measures: layered checks
+
+A randomized method (Louvain, Leiden, label propagation and the like) has no single right answer,
+so a flat tolerance window around one tool's value says little: it passes a wrong method whose
+answers fall in the window and fails a right one that found a better optimum. The randomized lane
+(`python3 -m runner randomized`, runner/randomized.py, the checks in runner/layers.py) replaces
+those windows with four layers, each using only the candidate's public interface: its answers for
+a list of seeds.
+
+| layer | what is checked | on |
+|---|---|---|
+| (a) recompute | the quality the candidate reports equals the exact quality of the partition it returns (rational arithmetic, within `tol`, default 1e-12) | every seed, every fixture |
+| (b) properties | the answer is a partition, and the exact properties every correct result of the method has: `connected` groups, `node_optimal` (no single move gains), `merge_optimal` (no merge of two groups gains), `dominant` (each node's label is one of the heaviest among its neighbours), `groups_k` (k groups) | every seed, every fixture |
+| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001) | per (fixture, reference) |
+| (d) determinism | the same seeds and inputs give bit-identical output: a repeat in a fresh process, a run at T threads (T = max(2, usable cores)), and the digest pinned in the candidate's expect/randomized.tsv from an earlier run (so a different platform must reproduce it) | per fixture |
+
+Same-seed replay of a candidate's random stream is never used: matching a tool seed for seed is
+circular for the candidate and, for another tool, would mean following its source.
+
+## The manifest block
+
+An entry opts in with `compare: distribution` and a `randomized:` block (keys checked by
+harness/check_manifest.py through `runner.randomized.spec_problems`):
+
+```yaml
+louvain_seeds:
+  compare: distribution
+  randomized:
+    returns: quality_labels      # or labels; `value` for determinism only
+    objective: modularity        # modularity | cpm | spinglass_energy
+    resolution: 1.0
+    weighted: false
+    properties: [merge_optimal]
+    slack: 1.0e-7                # a gain below this does not count (a method's stopping rule)
+    statistics: [quality, groups]
+    seeds: 200
+    alpha: 0.001
+```
+
+Each oracle writes its golden seed sample for seeds 0..seeds-1 (one line per seed, the statistics
+of that seed's answer); the lane draws the candidate's seeds from 10001 on, so a tool that ignores
+its seed is not matched by accident. A reference tool's law that differs for a known reason is
+declared on its oracle side (`differs_on`/`differs_when` with the reason) and reported as
+`documented`; a declaration the samples no longer support fails as stale (`--references`).
+
+Fixtures with loops, parallel edges, zero or negative weights, or no edge are left out: the
+objectives are defined on the simple graph and the tools disagree on those cases by convention.
+
+## The candidate
+
+entries.toml maps each entry it implements under `[randomized]`; the call receives the graph and
+a list of seeds and returns, per seed, a block `[L, values...]` (L values: the quality first when
+`returns` is quality_labels, then a label per node). An entry mapped under `[verify]` with a
+`randomized: {returns: value}` block is checked for determinism only.
+
+## Evidence that the alarms fire
+
+Every run plants five faults through runner/adapters/fault_proxy.py on a fixture where the
+candidate's answers vary, and each must be flagged:
+
+| plant | fault | caught by |
+|---|---|---|
+| RQ | reported quality off by 1e-6 | (a) recompute |
+| RDIS | one node moved into a group it has no edge to, quality reported honestly | (b) connected or dominant |
+| RCONST | the same answer for every seed | (c) distribution |
+| RUNIF | labels drawn uniformly per seed among the groups the answer had | (c) distribution |
+| RNOND | answers depend on something besides the seed | (d) determinism |
+
+`python3 -m runner selftest` runs the same plants against a stub candidate
+(runner/adapters/stub_random.py) and a temporary reference built from it, and the mutation run
+(`--mutate all|one`) shows every surviving row is explained.
