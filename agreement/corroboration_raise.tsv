@@ -196,7 +196,6 @@ row	real_small_bea_use71	constraint_weighted
 row	real_small_bea_use71	coreness_in
 row	real_small_bea_use71	coreness_out
 row	real_small_bea_use71	cx_voterank
-row	real_small_bea_use71	cyc_girth
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
 row	real_small_bea_use71	dichotomize_density
@@ -370,7 +369,6 @@ row	real_small_borders_africa	core_periphery_minres
 row	real_small_borders_africa	core_periphery_minres_coreness
 row	real_small_borders_africa	coreness_in
 row	real_small_borders_africa	coreness_out
-row	real_small_borders_africa	cyc_girth
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	epi_seir_discrete
 row	real_small_borders_africa	epi_sir_continuous
@@ -470,7 +468,6 @@ row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
 row	real_small_borders_europe	coreness_in
 row	real_small_borders_europe	coreness_out
-row	real_small_borders_europe	cyc_girth
 row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	epi_seir_discrete
 row	real_small_borders_europe	epi_sir_continuous
@@ -812,7 +809,6 @@ row	real_small_osm_village	coreness_out
 row	real_small_osm_village	css_consensus_romney_batchelder
 row	real_small_osm_village	cx_load_weighted
 row	real_small_osm_village	cx_load_weighted_definition
-row	real_small_osm_village	cyc_girth
 row	real_small_osm_village	dichotomize_ge
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	epi_seir_discrete
@@ -1076,7 +1072,6 @@ row	real_small_state_migration	constraint_weighted
 row	real_small_state_migration	coreness_in
 row	real_small_state_migration	coreness_out
 row	real_small_state_migration	css_consensus_romney_batchelder
-row	real_small_state_migration	cyc_girth
 row	real_small_state_migration	dichotomize_density
 row	real_small_state_migration	dichotomize_ge
 row	real_small_state_migration	dm_global_efficiency_weighted

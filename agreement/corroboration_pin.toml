@@ -84,6 +84,8 @@ no_reference_entries = 37
 # a side, each with an edge inside one side (top_not_a_side).
 # 4043 to 4028 (corroborate-3): known answers for k-factors on 15 graphs with neither a 1-factor nor
 # a 2-factor, each by a counting witness (no_kfactor).
-uncorroborated_rows = 4028
+# 4028 to 4016 (corroborate-3): known answers for the directed girth on 12 graphs with a loop, a
+# reciprocated pair or one ring (directed_girth).
+uncorroborated_rows = 4016
 unexplained_entries = 0
 constant_entries = 52

@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4028,
+  "uncorroborated_rows": 4016,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4028,
+  "uncorroborated_rows": 4016,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1159,
+  "rows": 1154,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32526,
-  "single": 3446,
+  "corroborated": 32538,
+  "single": 3434,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4162,
+  "uncorroborated": 4150,
   "uncorroborated_by_oracle": {
-   "definition": 2568,
+   "definition": 2556,
    "networkx": 1270,
    "igraph": 127,
    "pyigraph": 106,
@@ -754,6 +754,30 @@
    ],
    "verified_by": [
     "worked by hand from the edge lists"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "directed_girth",
+   "measure": "girth: the length of a shortest directed cycle (a loop counts 1; -2 when there is none)",
+   "cases": 12,
+   "path": "answers/families/directed_girth.toml",
+   "graphs": [
+    "complete5_dir",
+    "cycle7_dir",
+    "gnp_dir_dense",
+    "gnp_dir_sparse",
+    "multi_loops_dir",
+    "real_small_bea_use71",
+    "real_small_borders_africa",
+    "real_small_borders_europe",
+    "real_small_osm_village",
+    "real_small_state_migration",
+    "real_weights_dir",
+    "weighted_dir"
+   ],
+   "verified_by": [
+    "witnesses read off the edge lists; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -1571,6 +1595,15 @@
    "outcome": "agree",
    "positions": 62,
    "of": 62
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "complete5_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "dichotomize_small_graphs",
@@ -2462,6 +2495,15 @@
    "outcome": "agree",
    "positions": 23,
    "of": 23
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "cycle7_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "dichotomize_small_graphs",
@@ -3841,6 +3883,15 @@
    "of": 2
   },
   {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_dense",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding",
@@ -3871,6 +3922,15 @@
    "family": "closeness_centralization_unreachable",
    "fixture": "gnp_dir_sparse",
    "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_sparse",
+   "entry": "cyc_girth",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -4321,6 +4381,15 @@
    "family": "closeness_centralization_unreachable",
    "fixture": "multi_loops_dir",
    "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "multi_loops_dir",
+   "entry": "cyc_girth",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -6145,6 +6214,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "real_small_bea_use71",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_bea_use71",
    "entry": "pl_embedding",
@@ -6175,6 +6253,15 @@
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_borders_africa",
    "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_africa",
+   "entry": "cyc_girth",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -6220,6 +6307,15 @@
    "family": "closeness_centralization_unreachable",
    "fixture": "real_small_borders_europe",
    "entry": "centralization_closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_europe",
+   "entry": "cyc_girth",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -6296,6 +6392,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_osm_village",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "no_kfactor",
@@ -6334,6 +6439,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "real_small_state_migration",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_state_migration",
    "entry": "pl_embedding",
@@ -6356,6 +6470,15 @@
    "fixture": "real_small_state_migration",
    "entry": "st_embedding",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_weights_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8872,6 +8995,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "weighted_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "weighted_dir",
    "entry": "pl_embedding",
@@ -9133,6 +9265,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "both arcs of a pair merged"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "complete5_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "complete5_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
   },
   {
    "family": "dichotomize_small_graphs",
@@ -11051,6 +11204,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the cutoff ignored"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "cycle7_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "cycle7_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no cycle found (-2)"
   },
   {
    "family": "dichotomize_small_graphs",
@@ -14104,6 +14278,27 @@
    "why": "an empty factor written with count 0"
   },
   {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_dense",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_dense",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding",
@@ -14187,6 +14382,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_sparse",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_sparse",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
   },
   {
    "family": "nonplanar_embeddings",
@@ -15138,6 +15354,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "multi_loops_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "multi_loops_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "loops ignored (the shortest cycle of at least two arcs)"
   },
   {
    "family": "nonplanar_embeddings",
@@ -19824,6 +20061,27 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "directed_girth",
+   "fixture": "real_small_bea_use71",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_bea_use71",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "loops ignored (the shortest cycle of at least two arcs)"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_bea_use71",
    "entry": "pl_embedding",
@@ -19907,6 +20165,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_africa",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_africa",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
   },
   {
    "family": "nonplanar_embeddings",
@@ -20013,6 +20292,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_europe",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_europe",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
   },
   {
    "family": "nonplanar_embeddings",
@@ -20183,6 +20483,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_osm_village",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_osm_village",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
   },
   {
    "family": "no_kfactor",
@@ -20269,6 +20590,27 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "directed_girth",
+   "fixture": "real_small_state_migration",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_state_migration",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "loops ignored (the shortest cycle of at least two arcs)"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_state_migration",
    "entry": "pl_embedding",
@@ -20330,6 +20672,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_weights_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_weights_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
   },
   {
    "family": "nonplanar_embeddings",
@@ -26431,6 +26794,27 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "directed_girth",
+   "fixture": "weighted_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "weighted_dir",
+   "entry": "cyc_girth",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the graph read as undirected, where a reciprocated pair is one edge (no 2-cycle)"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "weighted_dir",
    "entry": "pl_embedding",
@@ -26601,7 +26985,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "daa876d6b1920d6200c9e87118d417b8b377a42c366bee5e179d7a7ae739aa80",
+   "sha256": "94366af9958adfa54c4acc1c36ddbf60c44e1128bd1558f6264bd06e88a238d7",
    "lines": 44072
   }
  }
