@@ -88,6 +88,8 @@ no_reference_entries = 37
 # reciprocated pair or one ring (directed_girth).
 # 4016 to 4005 (corroborate-3): known answers for the random walk sample's size from node 0 on 11
 # graphs, each with its search paths (walk_sample_reach).
-uncorroborated_rows = 4005
+# 4005 to 3986 (corroborate-3): known answers for 19 temporal entries on the 10-path's contact
+# sequence, each worked by hand from its contact table (temporal_path).
+uncorroborated_rows = 3986
 unexplained_entries = 0
 constant_entries = 52
