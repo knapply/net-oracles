@@ -1700,5 +1700,37 @@
   "expected": "20.0: every 3-node group's group betweenness by exhaustive enumeration of the shortest paths (the best, 20, is reached by {1, 2, 3}, {0, 2, 4} and {0, 2, 3}); with endpoints no group can exceed the 5 x 4 = 20 ordered pairs",
   "evidence": "The branch-and-bound (Puzis, Elovici and Dolev 2007) updates the path-betweenness matrix after each added member v with three corrections, for v between x and y, y between x and v, and x between v and y, under one guard that sigma(x, y), sigma(x, v) and sigma(v, y) be nonzero; the second needs sigma(y, v) and the third sigma(v, x), the same counts only when the graph is undirected. The update also zeroes sigma(x, y) for pairs whose every shortest path runs through v, so from the second member on, corrections are skipped and the next member's contribution is overstated (here, after 2 and 3, the contribution of 0 is taken as 6; it is 2). Giving each term its own guard returns 20 (85 on the cycle), and the exhaustive maximum on 160 random strongly connected digraphs of five to eight nodes, weighted and unweighted (the unchanged code: 225 of 320 wrong). Undirected graphs are not affected. Fuzz: run 50191205342 (seed 20261218000, s014_mutual: 45.17 where the exact best is 40) and deep fuzzes of seeds 20261218101 (s007_gnp_sparse, the reproduction) and 20261218202 (s004_cycle, a directed 10-cycle: 101, where by hand a group misses only the pairs inside the gaps its members leave, at best 1 + 1 + 3 of the 90, so 85; 101 exceeds the 90 ordered pairs). The tool's code (BSD) was read to find the cause.",
   "references": []
+ },
+ {
+  "id": "F116",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_communicability",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "communicability leaves rounding noise where the exact value is 0 (pairs in different components)",
+  "reproduction": "import networkx as nx\nclique = [i for i in range(30) if i % 3 != 1]  # 20 nodes; 1-4-7 a path; 10, 13, ..., 28 isolates\nG = nx.Graph()\nG.add_nodes_from(range(30))\nG.add_edges_from((a, b) for i, a in enumerate(clique) for b in clique[i + 1:])\nG.add_edges_from([(1, 4), (4, 7)])\nc = nx.communicability(G)\nmax(abs(c[u][v]) for u in range(30) for v in range(30) if (u in clique) != (v in clique))  # exactly 0; 4.4e-9 here (numpy 2.5.5, OpenBLAS)",
+  "observed": "On m000_isolates of fuzz seed 20261218303 (108 nodes: a 60-node component and 48 isolates; exp(A) up to 6.75e11), 4.69e-4 between components; the same graph's 11 664 entries within components lie within 2.4e-14 (relative) of exp(A) in 40-digit arithmetic, the isolates' diagonal of 1 included",
+  "expected": "0 between components: exp(A) is block diagonal over the connected components",
+  "evidence": "NetworkX computes exp(A) from the eigendecomposition A = V diag(w) V^T as sum_k V_uk V_vk exp(w_k) over the whole matrix; the eigenvectors of a disconnected graph are mixed between components to rounding (an eigenvalue shared by two components, 0 at every isolate, is a degenerate eigenspace spanning both), so an entry that is 0 comes out as rounding of the size of eps ||exp(A)||_2 = eps exp(lambda_max). Measured at most 0.23 eps exp(lambda_max) over 60 random graphs of 20 to 700 nodes with several components (0.08 on m000_isolates). Accurate to double precision: no absolute tolerance holds for such an entry, which grows as exp(lambda_max); the harness judges it against 0 at (n + lambda) eps exp(lambda) (fuzz.md, H5). scipy's expm of the whole matrix leaves it exactly 0. Run 50300082496.",
+  "references": [
+   "estrada2008communicability"
+  ]
+ },
+ {
+  "id": "F117",
+  "tool": "netrankr",
+  "version": "2.0.0",
+  "measure": "cx_communicability",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)",
+  "reproduction": null,
+  "observed": "On m000_isolates of fuzz seed 20261218303 (108 nodes: a 60-node component and 48 isolates; exp(A) up to 6.75e11), 4.69e-4 between components, equal to NetworkX's to 10 digits; the entries within components lie within 9.1e-15 (relative) of exp(A) in 40-digit arithmetic, the isolates' diagonal of 1 included",
+  "expected": "0 between components: exp(A) is block diagonal over the connected components",
+  "evidence": "Run as a black box (GPL): its values between components match NetworkX's eigendecomposition noise digit for digit, as if computed the same way, and are of the size of eps exp(lambda_max), the rounding scale of exp(A) in double precision. Accurate to double precision: no absolute tolerance holds for such an entry; the harness judges it against 0 at (n + lambda) eps exp(lambda) (fuzz.md, H5). Fuzz run 50300082496.",
+  "references": [
+   "estrada2008communicability"
+  ]
  }
 ]

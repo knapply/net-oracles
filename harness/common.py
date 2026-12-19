@@ -51,7 +51,7 @@ MANIFEST_DIR = HERE / "manifest"
 # `edge_case` by `structure_tags`.
 TAGS = {"directed", "undirected", "weighted", "integer_weights", "loops",
         "multi_edges", "disconnected", "edge_case", "twomode",
-        "null_graph", "one_node", "two_nodes", "edgeless", "isolates",
+        "null_graph", "one_node", "two_nodes", "three_nodes", "edgeless", "isolates",
         "negative_weights", "zero_weights", "not_strongly_connected", "bipartite",
         "symmetric_nodes", "unsorted_edges", "onemode", "no_two_paths",
         "fractional_weights"}
@@ -70,7 +70,7 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
     loops, multi_edges self-loops; parallel edges (same direction if directed)
     disconnected       more than one weak component (n > 0)
     not_strongly_connected  directed, n > 0, not strongly connected
-    null_graph, one_node, two_nodes   n = 0, 1, 2
+    null_graph, one_node, two_nodes, three_nodes   n = 0, 1, 2, 3
     edgeless           no edges (the null graph included)
     isolates           a node without edges to other nodes (n > 0)
     no_two_paths       no node has two distinct neighbours (ignoring
@@ -109,6 +109,8 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
         tags.add("one_node")
     elif n == 2:
         tags.add("two_nodes")
+    elif n == 3:
+        tags.add("three_nodes")
     if not edges:
         tags.add("edgeless")
     keys = [(a, b) if directed else (min(a, b), max(a, b)) for a, b in edges]

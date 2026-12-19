@@ -7,6 +7,7 @@
     "integer_weights",
     "onemode",
     "symmetric_nodes",
+    "three_nodes",
     "weighted",
     "zero_weights"
   ],

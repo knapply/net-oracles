@@ -29,7 +29,7 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
     loops, multi_edges self-loops; parallel edges (same direction if directed)
     disconnected       more than one weak component (n > 0)
     not_strongly_connected  directed, n > 0, not strongly connected
-    null_graph, one_node, two_nodes   n = 0, 1, 2
+    null_graph, one_node, two_nodes, three_nodes   n = 0, 1, 2, 3
     edgeless           no edges (the null graph included)
     isolates           a node without edges to other nodes (n > 0)
     no_two_paths       no node has two distinct neighbours (ignoring
@@ -68,6 +68,8 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
         tags.add("one_node")
     elif n == 2:
         tags.add("two_nodes")
+    elif n == 3:
+        tags.add("three_nodes")
     if not edges:
         tags.add("edgeless")
     keys = [(a, b) if directed else (min(a, b), max(a, b)) for a, b in edges]
@@ -449,5 +451,5 @@ def tags(g, tier: str | None = None) -> list[str]:
 TAG_NAMES = set(COVERAGE) | {
     "weighted", "integer_weights", "fractional_weights", "negative_weights", "zero_weights",
     "loops", "multi_edges", "disconnected", "not_strongly_connected", "null_graph", "one_node",
-    "two_nodes", "edgeless", "isolates", "no_two_paths", "bipartite", "symmetric_nodes",
+    "two_nodes", "three_nodes", "edgeless", "isolates", "no_two_paths", "bipartite", "symmetric_nodes",
     "unsorted_edges", "twomode", "onemode", "size_small", "size_mid", "size_large", "size_xlarge"}

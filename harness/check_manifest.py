@@ -45,7 +45,12 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "rerun", "rerun_reason"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
-              "oracles", "note", "other_side", "object", "non_numbers", "randomized"}
+              "oracles", "note", "other_side", "object", "non_numbers", "randomized",
+              "between_components"}
+# `between_components: exp`: an undirected node-by-node matrix (row i, element j for the pair i, j)
+# compared by values, whose entries between connected components are exactly 0 (communicability,
+# exp(A)); fuzz/compare.py judges those against 0 at the rounding scale of exp(A).
+BETWEEN_COMPONENTS = {"exp"}
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -213,6 +218,13 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     problems.append(f"{p}: non_numbers is a non-empty list of distinct tokens of {list(NON_NUMBERS)}")
                 elif nn != [x for x in NON_NUMBERS if x in nn]:
                     problems.append(f"{p}: non_numbers in the order {list(NON_NUMBERS)}")
+            if "between_components" in spec and (
+                    spec["between_components"] not in BETWEEN_COMPONENTS
+                    or spec.get("applies_to") != "undirected" or spec.get("compare", "values") != "values"
+                    or any("compare" in (o or {}) or (o or {}).get("partial")
+                           for o in (spec.get("oracles") or {}).values())):
+                problems.append(f"{p}: between_components must be one of {sorted(BETWEEN_COMPONENTS)}, on an "
+                                "undirected entry compared by values on every side, none partial")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:

@@ -9,6 +9,7 @@
     "not_strongly_connected",
     "onemode",
     "symmetric_nodes",
+    "three_nodes",
     "unsorted_edges",
     "weighted"
   ],

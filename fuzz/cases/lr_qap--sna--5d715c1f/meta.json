@@ -10,7 +10,8 @@
     "isolates",
     "no_two_paths",
     "onemode",
-    "symmetric_nodes"
+    "symmetric_nodes",
+    "three_nodes"
   ],
   "source": "case lr_qap--sna--5d715c1f"
 }

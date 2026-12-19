@@ -18,7 +18,10 @@ undefined_when, only_on), `notrun` where it wrote nothing, else it has
 values. Two sides with values are compared under the entry's mode with
 twice the looser of their tolerances (each tolerance bounds a side's distance
 from the value, so two sides may be twice as far apart), a `partial` side
-only where it has a value. Outcomes: `agree`; `bound` (either side is a
+only where it has a value; on an entry that declares `between_components`
+(communicability), an element of two nodes in different components, exactly 0,
+is judged against 0 on each side at the rounding scale of exp(A) computed from
+the graph (fuzz/compare.py). Outcomes: `agree`; `bound` (either side is a
 one-sided bound, compare ge or le: a heuristic tool, not ordered against
 another); `documented` (the graph's tags meet either side's differs_when, or
 it is listed in differs_on or pending_on); `differs`.
@@ -74,7 +77,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import BOUNDS, compare, documented, read_values, tolerance, undefined  # noqa: E402
+from compare import (BOUNDS, between_of, compare, documented, read_edges, read_values,  # noqa: E402
+                     tolerance, undefined)
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -126,7 +130,10 @@ def tags_of(meta: dict) -> set[str]:
     return set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
 
 
-def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b) -> tuple[str, str]:
+def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None) -> tuple[str, str]:
+    """`between`: the graph's components and rounding bound (compare.between_of) for an entry
+    that declares `between_components`: an element of two nodes in different components, exactly
+    0, is judged against 0 on each side within that bound (fuzz/compare.py)."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
     if ma in BOUNDS or mb in BOUNDS:
@@ -134,7 +141,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b) -> tuple[str, str]:
     ra, aa = tolerance(spec, oa)
     rb, ab = tolerance(spec, ob)
     ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
-                         bool(ob.get("partial")), (a, b))
+                         bool(ob.get("partial")), (a, b), between)
     if ok:
         return "agree", ""
     if documented(oa, graph, tags) or documented(ob, graph, tags):
@@ -169,10 +176,18 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
     for g in graphs:
         meta = json.loads((gdir / g / "meta.json").read_text())
         tags = tags_of(meta)
+        blocks: dict = {}
         for entry, spec in manifest.items():
             if not spec.get("oracles") or not applies(spec, meta):
                 continue
             st = side_states(spec, g, tags, vdir, entry)
+            between = None
+            if spec.get("between_components"):
+                kind = spec["between_components"]
+                if kind not in blocks:
+                    blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
+                                              meta["directed"])
+                between = blocks[kind]
             if g.startswith("case-"):
                 states[(g, entry)] = {o: ("values" if isinstance(v, list) else v) for o, v in st.items()}
             for s in st.values():
@@ -183,7 +198,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 for b in have[i + 1:]:
                     oa = (spec["oracles"][a] or {})
                     ob = (spec["oracles"][b] or {})
-                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b)
+                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between)
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
                 if oc == "agree" or oc == "bound":
@@ -196,7 +211,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 if oc == "differs":
                     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
                     size = within_fn(st[a], st[b], spec.get("compare", "values"),
-                                     bool(oa.get("partial")), bool(ob.get("partial")))
+                                     bool(oa.get("partial")), bool(ob.get("partial")), between)
                     status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
@@ -220,13 +235,14 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
 
 
-def within_fn(va, vb, mode, pa=False, pb=False):
+def within_fn(va, vb, mode, pa=False, pb=False, between=None):
     """fits(key): whether the two values differ by no more than the key's `within`."""
     def fits(r: dict) -> bool:
         w = r.get("within")
         if w is None:
             return True
-        return compare(va, vb, mode, float(w.get("rel", 0)), float(w.get("abs", 0)), pa, pb)[0]
+        return compare(va, vb, mode, float(w.get("rel", 0)), float(w.get("abs", 0)), pa, pb,
+                       between=between)[0]
     return fits
 
 
