@@ -166,8 +166,6 @@ row	real_small_bea_use71	compare_split_join
 row	real_small_bea_use71	concor
 row	real_small_bea_use71	concor_depth2
 row	real_small_bea_use71	constraint_weighted
-row	real_small_bea_use71	coreness_in
-row	real_small_bea_use71	coreness_out
 row	real_small_bea_use71	cx_voterank
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
@@ -201,8 +199,6 @@ row	real_small_bea_use71	kpp_distance_fragmentation_optimum_k2
 row	real_small_bea_use71	kpp_distance_reach_single_weighted
 row	real_small_bea_use71	latent_loglik_d3
 row	real_small_bea_use71	map_equation
-row	real_small_bea_use71	max_cliques
-row	real_small_bea_use71	max_cliques_min3
 row	real_small_bea_use71	mean_distance_weighted
 row	real_small_bea_use71	mean_distance_weighted_strength
 row	real_small_bea_use71	nx_edge_current_flow_partition
@@ -318,8 +314,6 @@ row	real_small_borders_africa	conn_edge_cut
 row	real_small_borders_africa	conn_node_cut
 row	real_small_borders_africa	core_periphery_minres
 row	real_small_borders_africa	core_periphery_minres_coreness
-row	real_small_borders_africa	coreness_in
-row	real_small_borders_africa	coreness_out
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	epi_seir_discrete
 row	real_small_borders_africa	epi_sir_continuous
@@ -332,8 +326,6 @@ row	real_small_borders_africa	k_plexes_2
 row	real_small_borders_africa	k_plexes_3_min5
 row	real_small_borders_africa	kpp_distance_fragmentation_optimum_k2
 row	real_small_borders_africa	map_equation
-row	real_small_borders_africa	max_cliques
-row	real_small_borders_africa	max_cliques_min3
 row	real_small_borders_africa	nx_edge_current_flow_partition
 row	real_small_borders_africa	nx_greedy_modularity
 row	real_small_borders_africa	nx_greedy_modularity_res
@@ -401,8 +393,6 @@ row	real_small_borders_europe	compare_ami
 row	real_small_borders_europe	compare_split_join
 row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
-row	real_small_borders_europe	coreness_in
-row	real_small_borders_europe	coreness_out
 row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	epi_seir_discrete
 row	real_small_borders_europe	epi_sir_continuous
@@ -482,8 +472,6 @@ row	real_small_glottolog_chibchan	compare_ami
 row	real_small_glottolog_chibchan	compare_split_join
 row	real_small_glottolog_chibchan	concor
 row	real_small_glottolog_chibchan	concor_depth2
-row	real_small_glottolog_chibchan	coreness_in
-row	real_small_glottolog_chibchan	coreness_out
 row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
 row	real_small_glottolog_chibchan	cyc_girth
 row	real_small_glottolog_chibchan	eigenvector_networkx
@@ -588,8 +576,6 @@ row	real_small_go_slim	core_crust_k1
 row	real_small_go_slim	core_k2
 row	real_small_go_slim	core_shell
 row	real_small_go_slim	core_shell_k1
-row	real_small_go_slim	coreness_in
-row	real_small_go_slim	coreness_out
 row	real_small_go_slim	css_consensus_romney_batchelder
 row	real_small_go_slim	cx_trophic_differences
 row	real_small_go_slim	cx_trophic_incoherence
@@ -613,8 +599,6 @@ row	real_small_go_slim	information_centrality
 row	real_small_go_slim	k_plexes_2
 row	real_small_go_slim	kpp_distance_fragmentation_optimum_k2
 row	real_small_go_slim	map_equation
-row	real_small_go_slim	max_cliques
-row	real_small_go_slim	max_cliques_min3
 row	real_small_go_slim	nx_edge_current_flow_partition
 row	real_small_go_slim	nx_greedy_modularity
 row	real_small_go_slim	nx_greedy_modularity_res
@@ -685,8 +669,6 @@ row	real_small_osm_village	compare_ami
 row	real_small_osm_village	compare_split_join
 row	real_small_osm_village	concor
 row	real_small_osm_village	concor_depth2
-row	real_small_osm_village	coreness_in
-row	real_small_osm_village	coreness_out
 row	real_small_osm_village	css_consensus_romney_batchelder
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	epi_seir_discrete
@@ -916,8 +898,6 @@ row	real_small_state_migration	compare_split_join
 row	real_small_state_migration	concor
 row	real_small_state_migration	concor_depth2
 row	real_small_state_migration	constraint_weighted
-row	real_small_state_migration	coreness_in
-row	real_small_state_migration	coreness_out
 row	real_small_state_migration	css_consensus_romney_batchelder
 row	real_small_state_migration	dichotomize_density
 row	real_small_state_migration	dm_global_efficiency_weighted
@@ -943,8 +923,6 @@ row	real_small_state_migration	latent_loglik_d3
 row	real_small_state_migration	latent_move_delta_d2
 row	real_small_state_migration	map_equation
 row	real_small_state_migration	map_equation_weighted
-row	real_small_state_migration	max_cliques
-row	real_small_state_migration	max_cliques_min3
 row	real_small_state_migration	network_error_model
 row	real_small_state_migration	network_lag_model
 row	real_small_state_migration	nx_greedy_modularity

@@ -127,6 +127,11 @@ no_reference_entries = 37
 # 3332 to 3318 (corroborate-4): maximal_extendability's definition decides larger double covers
 # from witnesses (disconnected, no perfect matching, an edge in none: -1; two disjoint edges in
 # none: 1), agreeing with NetworkX on 14 more fixtures.
-uncorroborated_rows = 3318
+# 3318 to 3296 (corroborate-4): subgroups_definition_oracle.py, new, writes the subgroups
+# definitions (core numbers, maximal cliques, clique number, modularity of blocks3), which no
+# script wrote before: it reproduces every committed definition file byte for byte and now runs
+# on the real small networks, agreeing with igraph on coreness_in, coreness_out, max_cliques and
+# max_cliques_min3 there (22 rows).
+uncorroborated_rows = 3296
 unexplained_entries = 0
 constant_entries = 52

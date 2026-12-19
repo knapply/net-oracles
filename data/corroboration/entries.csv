@@ -248,8 +248,8 @@ core_periphery_zeros_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 core_shell,cores,N11d,partial,37,34,0,3,0,definition;networkx,definition;networkx,-,-
 core_shell_k1,cores,N11d,partial,37,36,0,1,0,definition;networkx,definition;networkx,-,-
 coreness_all,subgroups,N11d,corroborated,37,37,0,0,0,bct;definition;igraph;jgrapht;networkit;networkx;rustworkx;sknetwork,bct;definition;igraph;jgrapht;networkit;networkx;rustworkx;sknetwork,-,-
-coreness_in,subgroups,N11d,partial,16,9,7,0,0,definition;igraph,definition;igraph,-,-
-coreness_out,subgroups,N11d,partial,16,9,7,0,0,definition;igraph,definition;igraph,-,-
+coreness_in,subgroups,N11d,corroborated,16,16,0,0,0,definition;igraph,definition;igraph,-,-
+coreness_out,subgroups,N11d,corroborated,16,16,0,0,0,definition;igraph,definition;igraph,-,-
 could_be_iso_d_perturbed,isomorphism,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 could_be_iso_d_rev,isomorphism,N11c,constant,0,0,0,0,37,-,-,-,-
 could_be_iso_dt_perturbed,isomorphism,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
@@ -884,8 +884,8 @@ matching_max_weight,matching,N11c,corroborated,7,7,0,0,0,definition;jgrapht;netw
 matching_max_weight_card,matching,N11c,corroborated,7,7,0,0,0,definition;jgrapht;networkx,definition;jgrapht;networkx,-,-
 matching_maximal,matching,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 matching_min_weight,matching,N11c,corroborated,7,7,0,0,0,definition;jgrapht;networkx,definition;jgrapht;networkx,-,-
-max_cliques,subgroups,N11d,partial,37,33,4,0,0,definition;igraph;jgrapht;networkit;networkx,definition;igraph;jgrapht;networkit;networkx,-,-
-max_cliques_min3,subgroups,N11d,partial,37,33,4,0,0,definition;igraph;networkit;networkx,definition;igraph;networkit;networkx,-,-
+max_cliques,subgroups,N11d,corroborated,37,37,0,0,0,definition;igraph;jgrapht;networkit;networkx,definition;igraph;jgrapht;networkit;networkx,-,-
+max_cliques_min3,subgroups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkit;networkx,definition;igraph;networkit;networkx,-,-
 max_weight_clique,combinatorial,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 max_weight_clique_nodes,combinatorial,N11c,partial,21,2,19,0,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces,-
 maximal_extendability,bipartite_nx,N11c,partial,21,20,1,0,0,definition;networkx,definition;networkx,-,-
@@ -910,7 +910,7 @@ mixing_matrix_nodes_in,spectral,N11d,partial,16,15,1,0,0,definition;homophily,de
 mixing_matrix_nodes_out,spectral,N11d,partial,16,15,1,0,0,definition;homophily,definition;homophily,-,-
 modularity,subgroups,N11d,corroborated,37,37,0,0,0,cdlib;definition;graspologic;igraph;networkit;networkx;sknetwork,cdlib;definition;graspologic;igraph;networkit;networkx;sknetwork,-,-
 modularity_resolution,subgroups,N11d,corroborated,37,37,0,0,0,definition;graspologic;igraph;networkx;sknetwork,definition;graspologic;igraph;networkx;sknetwork,-,-
-modularity_weighted,subgroups,N11d,corroborated,11,11,0,0,0,definition;graspologic;igraph;networkit;networkx;sknetwork,definition;graspologic;igraph;networkit;networkx;sknetwork,-,-
+modularity_weighted,subgroups,N11d,corroborated,12,12,0,0,0,definition;graspologic;igraph;networkit;networkx;sknetwork,definition;graspologic;igraph;networkit;networkx;sknetwork,-,-
 motif_census_3,descriptive_more,N11d,corroborated,21,21,0,0,0,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-,-
 motif_census_3_directed,descriptive_more,N11d,corroborated,16,16,0,0,0,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-,-
 motif_census_4,descriptive_more,N11d,corroborated,21,21,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
