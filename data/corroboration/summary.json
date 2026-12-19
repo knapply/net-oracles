@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3986,
+  "uncorroborated_rows": 3967,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3986,
+  "uncorroborated_rows": 3967,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32568,
-  "single": 3404,
+  "corroborated": 32587,
+  "single": 3385,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4120,
+  "uncorroborated": 4101,
   "uncorroborated_by_oracle": {
-   "definition": 2526,
+   "definition": 2507,
    "networkx": 1270,
    "igraph": 127,
    "pyigraph": 106,
@@ -1426,6 +1426,19 @@
    "path": "answers/families/temporal_star.toml",
    "graphs": [
     "star8"
+   ],
+   "verified_by": [
+    "worked by hand from the contact table; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "temporal_triangles",
+   "measure": "earliest arrival, latest departure, fastest and shortest time-respecting paths under the strict, bounded-wait, windowed and duration traversal rules; temporal reach; aggregation; burstiness and inter-event times",
+   "cases": 19,
+   "path": "answers/families/temporal_triangles.toml",
+   "graphs": [
+    "two_triangles_isolate"
    ],
    "verified_by": [
     "worked by hand from the contact table; compared with the definition oracle's goldens"
@@ -9137,6 +9150,177 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 38,
+   "of": 38
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
   },
   {
    "family": "nonplanar_embeddings",
@@ -27516,6 +27700,502 @@
    "why": "a tour of one component"
   },
   {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the pair written with the smaller node first (2-0 as 0-2)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a contact ending at the window's start counted (1-2 [0, 1), clipped to 0)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate_window",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "durations not clipped (4-5 lasts 3)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node's B and M written 0"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_pairs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pairs in order of first start (1-2 and 5-3 at 0 first)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "traversal zero (arrival at the contact's start): 0 reaches 1 at 3, 3 reaches 4 at 2"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_duration",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the direct contact only (walks round the triangle missed): 1 reaches 0 at 3"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the bound read as wait < 2: 5 reaches 4 only directly, at 3"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_max_wait",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the direct contact only: 1 reaches 0 at 3"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at the first contact's start (0) instead of the window start"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window start ignored: 1 reaches 2 at 0 by c1"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "traversal zero: every contact takes 0, so 1 to 2 takes 0"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arrival time instead of the travel time: 4 reaches 5 at 6"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arrival time instead of the travel time: 0 reaches 1 at 3"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_inter_event_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "gaps in edge order, not time order (node 0: 3 then 1, gap -2)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal at the last start (3)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the earliest departure instead of the latest: 2 reaches 1 leaving at 0"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no waiting bound: 2 reaches 1 leaving at 1 (c2, then c0 after a wait of 2)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_max_wait",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the direct contact only: 3 reaches 5 leaving at 0"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node counted as reaching itself"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_out_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node itself counted"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "static distance across components taken as 0 instead of inf"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "hops counted as nodes on the walk (2 for a neighbour)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_max_wait",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the diagonal written 1 (a walk of one node counted as a contact)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_strict",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node's diagonal written inf (no walk from it)"
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_window",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the window ignored: 1 reaches 2 by c1"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_random",
    "entry": "pl_embedding",
@@ -28139,7 +28819,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e16b3fbac5f5b620bac3ad37327f856ea219fe5620bef79b16d73047e5d7c190",
+   "sha256": "207a6dce9af72c6b266468da26d2d2fb76adb3a97e5ba92eab9371b40b07b55c",
    "lines": 44072
   }
  }

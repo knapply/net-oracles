@@ -90,6 +90,8 @@ no_reference_entries = 37
 # graphs, each with its search paths (walk_sample_reach).
 # 4005 to 3986 (corroborate-3): known answers for 19 temporal entries on the 10-path's contact
 # sequence, each worked by hand from its contact table (temporal_path).
-uncorroborated_rows = 3986
+# 3986 to 3967 (corroborate-3): the same 19 entries on two triangles and an isolated node, a
+# direct contact against the walk round each triangle (temporal_triangles).
+uncorroborated_rows = 3967
 unexplained_entries = 0
 constant_entries = 52
