@@ -24,10 +24,18 @@ _CHECKED = []
 
 def tool_path() -> str:
     """PATH with the private prefix first. With ORACLE_BOOTSTRAP=1 the prefix is installed from its
-    explicit lock when missing, and a prefix already there is held to that lock once per process
-    (oracle_env.sh: rebuilt if it holds anything else, refused if that fails)."""
+    explicit lock when missing (oracle_env.sh), and a prefix already there is held to that lock
+    once per process (conda_lock.py installed, run here with this interpreter: from Python, `bash`
+    on Windows is the WSL launcher): one that holds anything else is refused."""
     if os.environ.get("ORACLE_BOOTSTRAP") == "1" and not _CHECKED:
-        subprocess.run(["bash", "-c", f"source {ROOT}/tools/oracle_env.sh"], check=True)
+        if not (ENV / "conda-meta").exists():
+            subprocess.run(["bash", "-c", f"source {ROOT}/tools/oracle_env.sh"], check=True)
+        tools = ROOT / "tools"
+        sys.path.insert(0, str(tools))
+        import conda_lock
+        lock = os.environ.get("ORACLE_ENV_LOCK") or str(conda_lock.lock_path(conda_lock.this_subdir()))
+        subprocess.run([sys.executable, str(tools / "conda_lock.py"), "installed", lock, str(ENV)], check=True,
+                       stdout=sys.stderr)
         _CHECKED.append(True)
     return f"{ENV}/bin:{os.environ['PATH']}"
 

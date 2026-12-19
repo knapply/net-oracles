@@ -54,6 +54,19 @@ LINE = re.compile(r"^(https://conda\.anaconda\.org/conda-forge/([a-z0-9-]+)/([A-
 FN = re.compile(r"^(.+)-([^-]+)-([^-]+)\.(?:conda|tar\.bz2)$")
 
 
+def this_subdir() -> str:
+    """The conda subdir of this system, as oracle_env.sh names it."""
+    import platform
+    machine = platform.machine().lower()
+    if sys.platform.startswith("linux"):
+        return "linux-aarch64" if machine in ("aarch64", "arm64") else "linux-64"
+    if sys.platform == "darwin":
+        return "osx-arm64" if machine == "arm64" else "osx-64"
+    if sys.platform == "win32":
+        return "win-64"
+    return "none"
+
+
 def lock_path(subdir: str) -> Path:
     return LOCKS / f"system-{subdir}.conda.lock"
 
