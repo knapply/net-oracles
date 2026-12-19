@@ -695,6 +695,11 @@ distances_weighted_strength:
   oracles:
     definition:
       call: "Floyd-Warshall on lengths 1/w in exact arithmetic"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, so 836 lengths 1/w are
+        negative. A negative edge of an undirected network is a negative cycle (walk along it
+        and back), so shortest paths are not defined: relaxation never settles on a minimum.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = 1 / E(g)$weight)"
     pyigraph:

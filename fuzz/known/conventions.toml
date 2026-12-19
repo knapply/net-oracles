@@ -235,48 +235,6 @@ group = "C16"
 what = "sna on edgeless or one-node networks"
 
 [[key]]
-entry = "network_autocorrelation_correlation"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
-entry = "network_autocorrelation_covariance"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
-entry = "network_autocorrelation_geary"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
-entry = "network_autocorrelation_geary_total"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
-entry = "network_autocorrelation_moran"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
-entry = "network_autocorrelation_moran_in"
-tool = "sna"
-class = "convention"
-group = "C16"
-what = "sna on edgeless or one-node networks"
-
-[[key]]
 entry = "network_error_model"
 tool = "sna"
 class = "convention"

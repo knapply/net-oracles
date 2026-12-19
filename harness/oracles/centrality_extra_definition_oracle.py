@@ -68,7 +68,12 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "centrality_extra"
 MAX_NODES = 80
-UNCAPPED = {"cx_edge_load"}   # one breadth-first search per source: no size cap
+# Polynomial in n (searches from every source, dense linear algebra on n x n matrices): no size
+# cap, so they reach the four real small networks above 80 nodes.
+UNCAPPED = {"cx_edge_load", "cx_betweenness_subset", "cx_current_flow", "cx_current_flow_approx",
+            "cx_current_flow_subset", "cx_current_flow_closeness", "cx_dispersion",
+            "cx_effective_resistance", "cx_kemeny", "cx_laplacian", "cx_load", "cx_percolation",
+            "cx_reaching", "cx_resistance", "cx_second_order", "cx_voterank", "cx_trophic"}
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 

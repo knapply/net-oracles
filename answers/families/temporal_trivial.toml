@@ -1,0 +1,741 @@
+# Known answers: the temporal measures on the trivial contact sequences (no node, no contact, one contact).
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "temporal_trivial"
+title = "Temporal measures on no contact and on one contact"
+area = "temporal"
+measure = "earliest arrival, latest departure, fastest and shortest paths under the duration, strict, bounded-wait and windowed rules; reach in and out; Pan and Saramaki average temporal distance and closeness; aggregation; burstiness and inter-event times"
+covers = ["one node", "isolated nodes (no contact)", "one instantaneous contact", "a window of length 0 (undefined average distance and closeness)", "an empty output (no pair, no event)", "unreachable pairs (inf, and -inf for a latest departure)", "fewer than two inter-event times (undefined B and M)"]
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+(`holme2012temporal`); Pan and Saramaki (2011), Phys. Rev. E 84, 016105, Eqs. 1 and 2
+(`pan2011path`); Goh and Barabasi (2008), EPL 81, 48002, Eqs. 1 and 4 (`goh2008burstiness`). No
+published table exists for these sequences; the values follow from the definitions and the
+conventions of harness/manifest/temporal.yaml."""
+method = """The graphs are harness/fixtures/single_node (n = 1), empty (n = 5, directed) and pair (one arc
+0 -> 1). harness/derived/temporal.py turns edge e into a contact starting at (37 e + 11) mod p,
+p = max(3, floor(m/3) + 2), and lasting DURATIONS[e mod 7] = (0, 1, 0, 2, 3, 0, 1)[e mod 7]: the
+pair's one contact is 0 -> 1 at [2, 2]. The default window runs from the first start to the last
+arrival; with no contact both ends are 0 (the manifest's convention). Matrices are written row by
+row, row = origin; a node reaches itself at the window start (earliest arrival), the window end
+(latest departure) or in 0 (fastest, shortest); no walk is inf, or -inf for a latest departure.
+Pan and Saramaki's average temporal distance is an integral over the window divided by its length,
+so a window of length 0 leaves it undefined (nan)."""
+verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_earliest_arrival_duration"
+derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_earliest_arrival_max_wait"
+derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["-inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_latest_departure_max_wait"
+derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["-inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_earliest_arrival_window"
+derivation = """One node and no contact: n = 1. The window is given, [1, 6]: the diagonal is its start 1; no walk joins two nodes, inf."""
+value = [1]
+[[case.plant]]
+why = "the diagonal at time 0 (the window start ignored)"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_fastest_duration_strict"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_fastest_max_wait"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_in"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_max_wait"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_strict"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_window"
+derivation = """One node and no contact: n = 1. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_reach_in_duration_strict"
+derivation = """One node and no contact: n = 1. No contact, so no node reaches another: 0 each."""
+value = [0]
+[[case.plant]]
+why = "the node counted in its own reach"
+value = [1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_reach_out_max_wait"
+derivation = """One node and no contact: n = 1. No contact, so no node reaches another: 0 each."""
+value = [0]
+[[case.plant]]
+why = "the node counted in its own reach"
+value = [1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_average_distance"
+derivation = """One node and no contact: n = 1. Pan and Saramaki's average temporal distance divides by the window's length; with no contact the default window is [0, 0] (the manifest's convention), so every pair of distinct nodes is 0/0, nan; a node is at distance 0 from itself."""
+value = [0]
+[[case.plant]]
+why = "the distance of a node to itself undefined on a window of length 0"
+value = ["nan"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_closeness"
+derivation = """One node and no contact: n = 1. Temporal closeness averages 1/tau over the window [0, 0] (no contact; the manifest's convention): its length is 0, so nan (and n - 1 = 0)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for a node that reaches nothing"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """One node and no contact: n = 1. Temporal closeness over the default window, [0, 0] with no contact (the manifest's convention): length 0, so nan (and n - 1 = 0)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for a node that reaches nothing"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_closeness_max_wait"
+derivation = """One node and no contact: n = 1. Temporal closeness is a sum over the other nodes divided by n - 1 = 0: nan."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for the empty sum"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_burstiness_nodes"
+derivation = """One node and no contact: n = 1. Every node has no event: (events, B, M) = (0, nan, nan), B undefined with fewer than two inter-event times (Goh and Barabasi 2008)."""
+value = [[0, "nan", "nan"]]
+[[case.plant]]
+why = "B = -1 for no events (sigma = mu = 0 read as perfectly regular)"
+value = [[0, -1, "nan"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_aggregate"
+derivation = """One node and no contact: n = 1. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0, 0, 0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_aggregate_window"
+derivation = """One node and no contact: n = 1. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0, 0, 0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_burstiness_pairs"
+derivation = """One node and no contact: n = 1. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0, 0, "nan", "nan"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_inter_event_nodes"
+derivation = """One node and no contact: n = 1. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_earliest_arrival_duration"
+derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_earliest_arrival_max_wait"
+derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+value = [0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+value = [0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_earliest_arrival_window"
+derivation = """Five nodes and no contact (directed): n = 5. The window is given, [1, 6]: the diagonal is its start 1; no walk joins two nodes, inf."""
+value = [1, "inf", "inf", "inf", "inf", "inf", 1, "inf", "inf", "inf", "inf", "inf", 1, "inf", "inf", "inf", "inf", "inf", 1, "inf", "inf", "inf", "inf", "inf", 1]
+[[case.plant]]
+why = "the diagonal at time 0 (the window start ignored)"
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_fastest_duration_strict"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_fastest_max_wait"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_in"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_max_wait"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_strict"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_shortest_window"
+derivation = """Five nodes and no contact (directed): n = 5. A node reaches itself in no time and no contact (diagonal 0); no walk joins two nodes, inf."""
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+[[case.plant]]
+why = "the diagonal left unreachable"
+value = ["inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_reach_in_duration_strict"
+derivation = """Five nodes and no contact (directed): n = 5. No contact, so no node reaches another: 0 each."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the node counted in its own reach"
+value = [1, 1, 1, 1, 1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_reach_out_max_wait"
+derivation = """Five nodes and no contact (directed): n = 5. No contact, so no node reaches another: 0 each."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the node counted in its own reach"
+value = [1, 1, 1, 1, 1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_average_distance"
+derivation = """Five nodes and no contact (directed): n = 5. Pan and Saramaki's average temporal distance divides by the window's length; with no contact the default window is [0, 0] (the manifest's convention), so every pair of distinct nodes is 0/0, nan; a node is at distance 0 from itself."""
+value = [0, "nan", "nan", "nan", "nan", "nan", 0, "nan", "nan", "nan", "nan", "nan", 0, "nan", "nan", "nan", "nan", "nan", 0, "nan", "nan", "nan", "nan", "nan", 0]
+[[case.plant]]
+why = "unreachable pairs written inf"
+value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_closeness"
+derivation = """Five nodes and no contact (directed): n = 5. Temporal closeness averages 1/tau over the window [0, 0] (no contact; the manifest's convention): its length is 0, so nan."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for a node that reaches nothing"
+value = [0, 0, 0, 0, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """Five nodes and no contact (directed): n = 5. Temporal closeness over the default window, [0, 0] with no contact (the manifest's convention): length 0, so nan."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for a node that reaches nothing"
+value = [0, 0, 0, 0, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_closeness_max_wait"
+derivation = """Five nodes and no contact (directed): n = 5. The window is given, [0, 12], of length 12; no node reaches another, so every sum of 1/tau is empty: 0 / (n - 1) = 0."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "nan for a node that reaches nothing"
+value = ["nan", "nan", "nan", "nan", "nan"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_burstiness_nodes"
+derivation = """Five nodes and no contact (directed): n = 5. Every node has no event: (events, B, M) = (0, nan, nan), B undefined with fewer than two inter-event times (Goh and Barabasi 2008)."""
+value = [[0, "nan", "nan"], [0, "nan", "nan"], [0, "nan", "nan"], [0, "nan", "nan"], [0, "nan", "nan"]]
+[[case.plant]]
+why = "B = -1 for no events (sigma = mu = 0 read as perfectly regular)"
+value = [[0, -1, "nan"], [0, -1, "nan"], [0, -1, "nan"], [0, -1, "nan"], [0, -1, "nan"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_burstiness_nodes_out"
+derivation = """Five nodes and no contact (directed): n = 5. Every node has no event: (0, nan, nan)."""
+value = [[0, "nan", "nan"], [0, "nan", "nan"], [0, "nan", "nan"], [0, "nan", "nan"], [0, "nan", "nan"]]
+[[case.plant]]
+why = "B = -1 for no events"
+value = [[0, -1, "nan"], [0, -1, "nan"], [0, -1, "nan"], [0, -1, "nan"], [0, -1, "nan"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_aggregate"
+derivation = """Five nodes and no contact (directed): n = 5. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0, 0, 0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_aggregate_window"
+derivation = """Five nodes and no contact (directed): n = 5. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0, 0, 0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_burstiness_pairs"
+derivation = """Five nodes and no contact (directed): n = 5. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0, 0, "nan", "nan"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "temporal_inter_event_nodes"
+derivation = """Five nodes and no contact (directed): n = 5. No contact: no pair, no event, so no line."""
+value = []
+[[case.plant]]
+why = "a line for a pair or node with no contact"
+value = [[0, 0]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_earliest_arrival_duration"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Default window [2, 2] (first start 2, last arrival 2 + 0). The contact leaves 0 at 2 and arrives at its end 2: row 0 is (2, 2); 1 reaches nothing (inf) and itself at the window start 2."""
+value = [2, 2, "inf", 2]
+[[case.plant]]
+why = "the diagonal at time 0"
+value = [0, 2, "inf", 0]
+[[case.plant]]
+why = "1 reaching 0 along the arc against its direction"
+value = [2, 2, 2, 2]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_earliest_arrival_max_wait"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Default window [2, 2]; the walk 0 -> 1 has no wait. Row 0 (2, 2); row 1 (inf, 2)."""
+value = [2, 2, "inf", 2]
+[[case.plant]]
+why = "the diagonal at time 0"
+value = [0, 2, "inf", 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_earliest_arrival_window"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Window [1, 6]: the contact at 2 is inside; the diagonal is the window start 1. Row 0 (1, 2); row 1 (inf, 1)."""
+value = [1, 2, "inf", 1]
+[[case.plant]]
+why = "the diagonal at the first start 2 (the window start ignored)"
+value = [2, 2, "inf", 2]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_fastest_duration_strict"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). The one walk 0 -> 1 leaves at 2 and arrives at 2 (duration 0): fastest 0; 1 reaches nothing."""
+value = [0, 0, "inf", 0]
+[[case.plant]]
+why = "arrival time written for the duration"
+value = [0, 2, "inf", 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_fastest_max_wait"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). The one walk 0 -> 1 takes no time: 0; 1 reaches nothing."""
+value = [0, 0, "inf", 0]
+[[case.plant]]
+why = "arrival time written for the duration"
+value = [0, 2, "inf", 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Default window [2, 2]; the diagonal is the window end 2. 0 reaches 1 leaving at 2; 1 reaches nothing: -inf (the maximum over no walk)."""
+value = [2, 2, "-inf", 2]
+[[case.plant]]
+why = "no walk written inf"
+value = [2, 2, "inf", 2]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_latest_departure_max_wait"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Default window [2, 2]; diagonal 2; 0 -> 1 leaves at 2; 1 reaches nothing: -inf."""
+value = [2, 2, "-inf", 2]
+[[case.plant]]
+why = "no walk written inf"
+value = [2, 2, "inf", 2]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_shortest"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). 0 reaches 1 with one contact; 1 reaches nothing."""
+value = [0, 1, "inf", 0]
+[[case.plant]]
+why = "the arc read as undirected"
+value = [0, 1, 1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_shortest_in"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). 0 reaches 1 with one contact; 1 reaches nothing."""
+value = [0, 1, "inf", 0]
+[[case.plant]]
+why = "the arc read as undirected"
+value = [0, 1, 1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_shortest_max_wait"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). 0 reaches 1 with one contact; 1 reaches nothing."""
+value = [0, 1, "inf", 0]
+[[case.plant]]
+why = "the arc read as undirected"
+value = [0, 1, 1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_shortest_strict"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). 0 reaches 1 with one contact; 1 reaches nothing."""
+value = [0, 1, "inf", 0]
+[[case.plant]]
+why = "the arc read as undirected"
+value = [0, 1, 1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_shortest_window"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Window [2, 8]: the contact at 2 is inside, so 0 reaches 1 with one contact; 1 reaches nothing."""
+value = [0, 1, "inf", 0]
+[[case.plant]]
+why = "the contact at the window start left out"
+value = [0, "inf", "inf", 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_reach_in_duration_strict"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Node 1 is reached by 0; 0 by nobody: (0, 1)."""
+value = [0, 1]
+[[case.plant]]
+why = "out-reach written for in-reach"
+value = [1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_reach_out_max_wait"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Node 0 reaches 1; 1 reaches nobody: (1, 0)."""
+value = [1, 0]
+[[case.plant]]
+why = "in-reach written for out-reach"
+value = [0, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_average_distance"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). The default window [2, 2] has length 0, and Pan and Saramaki's average divides by it: nan for both pairs of distinct nodes, 0 on the diagonal."""
+value = [0, "nan", "nan", 0]
+[[case.plant]]
+why = "the latency of the one walk, 0, for 0 -> 1"
+value = [0, 0, "inf", 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_closeness"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). The default window [2, 2] has length 0: closeness is nan for both nodes."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "1/0 read as 0"
+value = [0, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Traversal by duration (0 here): the default window is [2, 2], length 0: nan for both nodes."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "1/0 read as 0"
+value = [0, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_closeness_max_wait"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). The window is given, [0, 12], S = 12. From 0 the only walk leaves at 2 and arrives at 2. A start x in (0, 2] waits for it: latency 2 - x; a start in (2, 12] takes it in the next period, at 2 + 12 = 14: latency 14 - x. The average over (0, 12]: (integral over (0, 2] of (2 - x) + integral over (2, 12] of (14 - x)) / 12 = (2 + 70) / 12 = 6. Closeness of 0: (1/6) / (n - 1) = 1/6; of 1, which reaches nothing, the empty sum 0."""
+value = ["1/6", 0]
+[[case.plant]]
+why = "the walk's own latency 0 used instead of the average"
+value = ["inf", 0]
+[[case.plant]]
+why = "the window read as [2, 12] (no wrap before the first start)"
+value = ["1/5", 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_burstiness_nodes"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Each node has one event (time 2): no inter-event time, so B and M are undefined: (1, nan, nan)."""
+value = [[1, "nan", "nan"], [1, "nan", "nan"]]
+[[case.plant]]
+why = "B = -1 for a single event"
+value = [[1, -1, "nan"], [1, -1, "nan"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_burstiness_nodes_out"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Out-events: 0 has one (time 2), 1 none: (1, nan, nan), (0, nan, nan)."""
+value = [[1, "nan", "nan"], [0, "nan", "nan"]]
+[[case.plant]]
+why = "all events (in and out) counted"
+value = [[1, "nan", "nan"], [1, "nan", "nan"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_burstiness_pairs"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). One pair (0, 1) with one event: (0, 1, 1, nan, nan)."""
+value = [[0, 1, 1, "nan", "nan"]]
+[[case.plant]]
+why = "B = -1 for a single event"
+value = [[0, 1, 1, -1, "nan"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_aggregate"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). One line: (from 0, to 1, 1 contact, total duration 0, first start 2, last end 2)."""
+value = [[0, 1, 1, 0, 2, 2]]
+[[case.plant]]
+why = "the duration counted as one time unit"
+value = [[0, 1, 1, 1, 2, 2]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_aggregate_window"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Window [1, 4): the contact at 2 is active in it; clipped duration min(2, 4) - max(2, 1) = 0: (0, 1, 1, 0, 2, 2)."""
+value = [[0, 1, 1, 0, 2, 2]]
+[[case.plant]]
+why = "an instantaneous contact read as inactive in a window"
+value = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "temporal_inter_event_nodes"
+derivation = """One contact 0 -> 1 at [2, 2] (directed; m = 1, p = 3, s_0 = 11 mod 3 = 2, duration DURATIONS[0] = 0). Each node has one event: no inter-event time, no line."""
+value = []
+[[case.plant]]
+why = "a 0 gap written for a single event"
+value = [[0, 0], [1, 0]]

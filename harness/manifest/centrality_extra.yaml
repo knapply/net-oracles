@@ -403,7 +403,8 @@ cx_load_weighted:
         real networks of the sized tier are covered too.
     definition/cx_load_weighted_definition:
       call: "as cx_load with weighted lengths, every predecessor receiving its share: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
-      only_on: [real_weights_dir, real_weights_und, uniform_weights]
+      only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
+                uniform_weights]
       undefined_reason: >-
         NetworkX's tie rule (networkx_ties) departs from the definition only
         where it fires: pushing load back from a node v, NetworkX's
@@ -411,9 +412,10 @@ cx_load_weighted:
         predecessor list, so the predecessors listed after s get no share,
         which happens when s is one of two or more tied predecessors of v
         (the direct arc s-v as long as a path through another node). On
-        real_weights_dir, real_weights_und and uniform_weights it never
-        fires (no ties in the first two; equal weights in the third, where a
-        neighbour of s has the direct arc as its only shortest path), so the
+        real_small_activsg200, real_small_osm_village, real_weights_dir,
+        real_weights_und and uniform_weights it never fires (no ties in the
+        first four; equal weights in the fifth, where a neighbour of s has
+        the direct arc as its only shortest path), so the
         values are the definition's; it fires for 50, 2, 10 and 44 (source,
         node) pairs of les_miserables, twomode_weighted, weighted_dir and
         weighted_und. The tag negative_weights declares the same on every input with a negative
@@ -483,6 +485,17 @@ cx_cfb_raw:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      differs_on: [real_small_activsg200, real_small_senate_month]
+      reason: >-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
+        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
+        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
+        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
+        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
+        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
+        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
+        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
+        4.9e-11.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
@@ -562,6 +575,18 @@ cx_ecfb_raw:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      differs_on: [real_small_senate_month]
+      reason: >-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
+        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
+        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
+        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
+        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
+        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
+        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
+        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
+        4.9e-11. Here edge 368 of senate_month: the definition 3.5238059336284, NetworkX
+        3.5238059336238 (1.3e-12 relative), from the same solves.
 
 cx_cfb_subset_nx:
   params: {fn: cx_current_flow_subset, networkx: true}
@@ -577,6 +602,17 @@ cx_cfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      differs_on: [real_small_senate_month]
+      reason: >-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
+        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
+        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
+        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
+        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
+        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
+        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
+        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
+        4.9e-11.
     definition:
       call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
       undefined_on: [single_node]
@@ -624,6 +660,18 @@ cx_cfb_approx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      differs_on: [real_small_senate_month]
+      reason: >-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
+        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
+        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
+        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
+        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
+        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
+        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
+        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
+        4.9e-11. Here node 105 of senate_month: the definition 0.026006660519145, NetworkX
+        0.026006660519100 (1.7e-12 relative), from the same solves.
 
 cx_cfc:
   non_numbers: [nan]
@@ -1311,9 +1359,19 @@ cx_load_weighted_definition:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
+    networkx/cx_load_weighted:
+      call: "nx.load_centrality(G, normalized = False, weight = 'weight'): the golden files of cx_load_weighted (NetworkX)"
+      only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
+                uniform_weights]
+      undefined_reason: >-
+        NetworkX's load departs from the definition only where its tie rule
+        fires (a source tied with another predecessor of a node; see
+        cx_load_weighted). On these five networks no source is a tied
+        predecessor, so NetworkX computes the definition; on les_miserables,
+        twomode_weighted, weighted_dir and weighted_und the rule fires.
     sna:
       call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
-      differs_on: [real_weights_dir, real_weights_und]
+      differs_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und]
       reason: >-
         sna's shortest-path counts on valued networks are wrong (finding
         F094; the distances are right): geodist(W,
@@ -1321,8 +1379,14 @@ cx_load_weighted_definition:
         real_weights_und that have one (5 to 0, length 4.085337, one path
         through 9), and loadcent splits by these counts. A four-node graph
         with weights 0-1 2, 0-2 3, 0-3 1, 1-2 5, 1-3 5, 2-3 1 gives 2 paths
-        from 1 to 2 where the only one of length 4 is 1-0-3-2. On the other
-        weighted fixtures sna agrees with the definition oracle.
+        from 1 to 2 where the only one of length 4 is 1-0-3-2. The same
+        excess load shows on activsg200 (19 of 200 nodes, up to 279 above) and
+        osm_village (72 of 106 nodes, up to 52 above, node 101 5181 against
+        5129), where a separate exact count (NetworkX's Dijkstra predecessor
+        lists, one unit sent back from every target and split evenly between
+        predecessors, rational arithmetic) gives the definition oracle's
+        values on every node. On the other weighted fixtures sna agrees with
+        the definition oracle.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1350,13 +1414,22 @@ cx_cfb_subset:
         current over the c(v) pairs (s, t) it ends taken off, c(v) / (2 (n - 1)(n - 2)) (NetworkX
         credits each endpoint 1/2 per pair and subtracts 1 / (n - 2), cx_cfb_subset_nx); the flows
         are NetworkX's own (centrality_extra_networkx_oracle.py)
-      undefined_on: [single_node, real_small_activsg200, real_small_senate_month]
+      undefined_on: [single_node]
       undefined_when: [disconnected, multi_edges]
       undefined_reason: >-
         NetworkX defines the measure for connected simple graphs and raises an error otherwise;
-        on a single node it divides by (n - 1)(n - 2) = 0. activsg200 and senate_month: the
-        definition stops at 80 nodes, so a value here would have no second source;
-        NetworkX's own reading of them is under cx_cfb_subset_nx.
+        on a single node it divides by (n - 1)(n - 2) = 0.
+      differs_on: [real_small_senate_month]
+      reason: >-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
+        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
+        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
+        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
+        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
+        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
+        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
+        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
+        4.9e-11.
 
 cx_ecfb_subset:
   non_numbers: [nan]

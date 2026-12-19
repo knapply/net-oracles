@@ -402,14 +402,22 @@ dm_global_efficiency_weighted:
   oracles:
     definition:
       call: "as dm_global_efficiency with weighted lengths"
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, state_migration: zero weights taken as path lengths put two distinct
         nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
         every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
-        undefined.
+        undefined. senate_month: 836 of its 2,791 edges have negative weight. A negative
+        edge of an undirected network is a negative cycle (walk along it and back), so
+        shortest paths with the weights as lengths are not defined: relaxation never settles
+        on a minimum.
     bctpy:
       call: "bct.efficiency_wei(W summed, local = False)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
+        undirected network is a negative cycle, so shortest paths are not defined (see the
+        definition); the tool's number there (0.592) is not the measure's.
 
 dm_local_efficiency:
   params: {fn: dm_local_efficiency, loop_is_neighbor: true}

@@ -29,6 +29,10 @@
 # traversal = duration, and the fewest-contacts criterion have no tsna
 # counterpart and are skipped.
 #
+# Pan and Saramaki's average temporal distance and temporal closeness
+# (temporal_average_distance, temporal_closeness) under the default rule are
+# integrated from the same departure profiles (see pan_saramaki).
+#
 # Contacts active at a time (temporal_active) and in windows
 # (temporal_windows) are decided by networkDynamic::is.active() on one edge
 # per contact with its spell [start, end) (see nd_slices).
@@ -166,6 +170,9 @@ tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
     as.numeric(p$tdist)
   }
   reach <- numeric(n)
+  # profile[[v]]: one row per departure time s of v, the earliest arrival at
+  # every node over walks that leave v at s or later (tPath from start = s)
+  profile <- vector("list", n)
   for (v in seq_len(n)) {
     d <- path(v, start)
     arrival[v, ] <- ifelse(is.finite(d), start + d, Inf)
@@ -174,17 +181,73 @@ tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
       # departure times of v: starts of its contacts that leave v (either
       # endpoint when undirected), self-loops excluded
       leaves <- if (meta$directed) from == v else (from == v | to == v)
-      for (s in sort(unique(t0[leaves & from != to]))) {
+      deps <- sort(unique(t0[leaves & from != to]))
+      arr <- matrix(Inf, length(deps), n)
+      for (k in seq_along(deps)) {
+        s <- deps[k]
         ds <- path(v, s)
         ok <- is.finite(ds)
         latest[v, ok] <- pmax(latest[v, ok], s)
         fastest[v, ok] <- pmin(fastest[v, ok], ds[ok])
+        arr[k, ok] <- s + ds[ok]
       }
+      profile[[v]] <- list(deps = deps, arrival = arr)
     }
   }
   diag(latest) <- max(t0) + step
   diag(fastest) <- 0
-  list(arrival = arrival, reach = reach, latest = latest, fastest = fastest)
+  list(arrival = arrival, reach = reach, latest = latest, fastest = fastest,
+       profile = profile, lo = start, hi = max(t0) + step)
+}
+
+# Pan and Saramaki's (2011) average temporal distance tau[i, j] from tPath's
+# departure profiles, integrated exactly over the starting time t in the
+# periodic window [lo, hi]: from t the first walk leaves at the next
+# departure time y >= t that still reaches j and arrives at f(y), the
+# earliest arrival tPath finds from start = y; past the last such departure
+# the first walk of the next period arrives at f(lo) + (hi - lo). f is a step
+# function that changes only at the departure times of i, so on each piece
+# (x, y] between consecutive cuts (lo, hi and the departure times) the
+# latency f(y) - t integrates to (y - x) (f(y) - (x + y) / 2). Inf when no
+# walk reaches j; closeness is the mean of 1 / tau over the other nodes,
+# unreachable ones adding 0.
+pan_saramaki <- function(res, n, distances) {
+  lo <- res$lo
+  hi <- res$hi
+  if (n < 2 || is.null(lo) || hi <= lo) {
+    if (distances) {
+      tau <- matrix(NaN, n, n)
+      diag(tau) <- 0
+      return(as.vector(t(tau)))
+    }
+    return(rep(NaN, n))
+  }
+  span <- hi - lo
+  tau <- matrix(Inf, n, n)
+  for (i in seq_len(n)) {
+    pr <- res$profile[[i]]
+    for (j in seq_len(n)) {
+      if (i == j) { tau[i, j] <- 0; next }
+      f <- if (length(pr$deps)) pr$arrival[, j] else numeric()
+      if (!any(is.finite(f))) next
+      first <- min(f)
+      cuts <- sort(unique(c(lo, hi, pr$deps)))
+      total <- 0
+      for (k in seq_len(length(cuts) - 1)) {
+        x <- cuts[k]
+        y <- cuts[k + 1]
+        later <- f[pr$deps >= y]
+        arrive <- min(c(later[is.finite(later)], first + span))
+        total <- total + (y - x) * (arrive - (x + y) / 2)
+      }
+      tau[i, j] <- total / span
+    }
+  }
+  if (distances) return(as.vector(t(tau)))
+  vapply(seq_len(n), function(i) {
+    o <- tau[i, -i]
+    sum(1 / o[is.finite(o)]) / (n - 1)
+  }, 0)
 }
 
 # Contacts with their start and end times (derived/temporal.py): contact e
@@ -261,6 +324,8 @@ tsna_value <- function(res, params, n) {
     if (n < 2) return(NaN)
     return(sum(res$reach) / (n * (n - 1)))
   }
+  if (fn == "temporal_closeness") return(pan_saramaki(res, n, FALSE))
+  if (fn == "temporal_average_distance") return(pan_saramaki(res, n, TRUE))
   NULL
 }
 
@@ -287,7 +352,8 @@ paths_of <- function(fx, step) {
     }, names(manifest))
     profiles <- any(vapply(here, function(v) {
       identical(manifest[[v]]$params$criterion, "latest_departure") ||
-        identical(manifest[[v]]$params$criterion, "fastest")
+        identical(manifest[[v]]$params$criterion, "fastest") ||
+        manifest[[v]]$params$fn %in% c("temporal_closeness", "temporal_average_distance")
     }, TRUE))
     fx$cache[[key]] <- tsna_paths(fx$e, fx$meta, step = step, profiles = profiles)
   }

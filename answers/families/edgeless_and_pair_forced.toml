@@ -1,0 +1,153 @@
+# Known answers: values forced by the definitions on five nodes without ties and on one arc between
+# two nodes (covers, matchings, connectivity, the modularity optimum).
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "edgeless_and_pair_forced"
+title = "Values forced on five isolated nodes and on one arc"
+area = "approximation"
+measure = "vertex and dominating covers, path-growing matching, local and global node connectivity, greedy modularity communities"
+covers = ["no tie", "one tie", "directed input read as its simple undirected graph",
+          "a disconnected network (connectivity 0)", "the unique modularity optimum"]
+source = """Each entry's own definition (harness/manifest) applied to two tiny networks, where it leaves one
+possible value: a cover or matching of no edge is empty and of one edge holds one of its ends or the
+edge; node connectivity (Whitney 1932) is 0 for a
+network that is not connected, and local connectivity between two nodes with no path is 0;
+modularity (Newman and Girvan 2004; resolution gamma as in Reichardt and Bornholdt 2006) of the two
+partitions of one edge is computed below."""
+method = """harness/fixtures/empty: nodes 0..4, directed, no arc. harness/fixtures/pair: nodes 0 and 1,
+one arc 0 -> 1, read as the edge 0-1 by every entry here (simple undirected graph). Both edges.csv
+files are a bare header for empty; pair's has the one line 0,1. Weights of the cover entries follow
+the manifest: vertex cover w(v) = v mod 4 + 1, dominating set w(v) = v mod 3."""
+verified_by = ["worked by hand from the definitions; compared with the goldens"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_vertex_cover"
+derivation = """No edge to cover: the local-ratio method adds only endpoints of edges, and the empty set is a
+cover."""
+value = []
+[[case.plant]]
+why = "every node taken"
+value = [0, 1, 2, 3, 4]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "gt_match_path_growing"
+derivation = """No edge, so both alternating matchings are empty: the matching is empty."""
+value = []
+[[case.plant]]
+why = "an edge index per node (-1 for unmatched)"
+value = [-1, -1, -1, -1, -1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_local_connectivity"
+derivation = """Local node connectivity of (0, 4) and of (4, 1): with no arc there is no path, so no node needs
+removing: 0 and 0."""
+value = [0, 0]
+[[case.plant]]
+why = "undefined (-1) for a pair with no path"
+value = [-1, -1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_node_connectivity_any"
+derivation = """The network is not connected (five isolated nodes), so removing no node disconnects it: node
+connectivity 0."""
+value = [0]
+[[case.plant]]
+why = "n - 1 (the complete graph's value) for want of a separating set"
+value = [4]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """The network is not connected (five isolated nodes), so removing no node disconnects it: node
+connectivity 0."""
+value = [0]
+[[case.plant]]
+why = "n - 1 (the complete graph's value) for want of a separating set"
+value = [4]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_vertex_cover"
+derivation = """One edge 0-1 with weights w(0) = 1, w(1) = 2. The local-ratio step takes the smaller weight, 1,
+off both ends: node 0 reaches 0 and joins the cover, which now covers the edge. Cover {0}, also the
+cover of least weight."""
+value = [0]
+[[case.plant]]
+why = "the heavier end"
+value = [1]
+[[case.plant]]
+why = "both ends"
+value = [0, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ap_dominating_set"
+derivation = """Weights w(0) = 0, w(1) = 1. Node 0 dominates both nodes at cost 0, so the greedy choice takes it
+first and is done: {0}, also the dominating set of least weight."""
+value = [0]
+[[case.plant]]
+why = "both nodes"
+value = [0, 1]
+[[case.plant]]
+why = "the node of larger weight"
+value = [1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "gt_match_path_growing"
+derivation = """One edge (index 0): the path grows from node 0 along it into the first matching, which is the
+heavier: the matching is {edge 0}."""
+value = [0]
+[[case.plant]]
+why = "the empty matching"
+value = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nx_greedy_modularity"
+derivation = """m = 1, both degrees 1. One community: Q = 1/1 - (2/2)^2 = 0. Two singletons: Q = 0 - 2 (1/2)^2
+= -1/2. The greedy merge raises Q, so the answer is one community {0, 1}."""
+value = [0, 0]
+[[case.plant]]
+why = "singletons (no merge)"
+value = [0, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nx_greedy_modularity_res"
+derivation = """Resolution 0.6. One community: Q = 1 - 0.6 (2/2)^2 = 0.4. Two singletons: Q = 0 - 0.6 x 2 (1/2)^2
+= -0.3. The merge raises Q: one community {0, 1}."""
+value = [0, 0]
+[[case.plant]]
+why = "singletons (no merge)"
+value = [0, 1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nx_naive_greedy_exact"
+derivation = """As for nx_greedy_modularity: merging the two singletons raises Q from -1/2 to 0, so there is one
+community, index 0 for both nodes."""
+value = [0, 0]
+[[case.plant]]
+why = "singletons (no merge)"
+value = [0, 1]
+[[case.plant]]
+why = "-1 (the value without edges)"
+value = [-1, -1]

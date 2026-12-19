@@ -55,9 +55,70 @@ no_reference_entries = 37
 # 5479 to 5471 (corroborate-2): NetworKit's GroupCloseness greedy corroborates grpcl_greedy on the
 # connected fixtures where the greedy pick has no tie.
 # 5286 and 5471 to 5197 (merge of main into corroborate-2): both lowerings together.
+# 5197 to 4321 (corroborate-3): the definition oracles of linkpred, paths, distance_measures,
+# spatial, topography, descriptive, roles, twomode, positions, inference, css and core, and the
+# polynomial measures of centrality_extra, spectral and signed, run on the four real small networks
+# above 80 nodes (they stopped at 80): 901 one-source rows there gain the definition as their second
+# source (27 rows without any reference gain one); effective_size_weighted on senate_month declared
+# undefined as constraint_weighted is (Burt's proportions with ties summing to zero or less), and
+# bctpy's dm_global_efficiency_weighted there (lengths with negative cycles).
+# 4321 to 4250 (corroborate-3): known answers for the temporal measures on single_node, empty and
+# pair (temporal_trivial: no contact, one contact), 71 rows.
+# 4250 to 4211 (corroborate-3): known answers on the same three graphs for relational event
+# statistics without events, random walks, vertex orderings, reciprocity, girth, UCINET closeness
+# and information centrality (rem_no_events, walks_trivial, orderings_trivial, no_ties_trivial).
+# 4211 to 4199 (corroborate-3): the definition of gb_aperiodic runs on every directed fixture
+# (NA unless strongly connected, else the gcd of the closed walk lengths up to n), not only up to
+# 12 nodes.
+# 4199 to 4194 (corroborate-3): the definition of gb_mcb_weight above 12 nodes from Horton's
+# candidate cycles (agrees with NetworkX and python-igraph wherever they run).
+# 4194 to 4183 (corroborate-3): known answers for UCINET's closeness centralization on the 11
+# networks with a node that reaches no other or that none reaches
+# (closeness_centralization_unreachable).
+# 4183 to 4110 (corroborate-3): known answers for the planar embedding entries ([-1]) on the 25
+# nonplanar networks, each with a witness (Euler's edge bound or a checked Kuratowski subdivision;
+# nonplanar_embeddings).
+# 4110 to 4071 (corroborate-3): known answers for current-flow, random-walk and tour measures on
+# the disconnected graphs (disconnected_undefined).
+# 4071 to 4043 (corroborate-3): known answers for the bipartite matchings where the top set is not
+# a side, each with an edge inside one side (top_not_a_side).
+# 4043 to 4028 (corroborate-3): known answers for k-factors on 15 graphs with neither a 1-factor nor
+# a 2-factor, each by a counting witness (no_kfactor).
+# 4028 to 4016 (corroborate-3): known answers for the directed girth on 12 graphs with a loop, a
+# reciprocated pair or one ring (directed_girth).
+# 4016 to 4005 (corroborate-3): known answers for the random walk sample's size from node 0 on 11
+# graphs, each with its search paths (walk_sample_reach).
+# 4005 to 3986 (corroborate-3): known answers for 19 temporal entries on the 10-path's contact
+# sequence, each worked by hand from its contact table (temporal_path).
+# 3986 to 3967 (corroborate-3): the same 19 entries on two triangles and an isolated node, a
+# direct contact against the walk round each triangle (temporal_triangles).
+# 3967 to 3961 (corroborate-3): weighted load and its definition entry compared with each other
+# on activsg200, osm_village and the real_weights pair, where NetworkX's tie rule never fires.
+# 3961 to 3956 (corroborate-3): PN centrality on the directed pair and the signed directed ring,
+# solved in closed form (pn_centrality_directed).
+# 3956 to 3938 (corroborate-3): degeneracy and maximum cardinality search orders on the path,
+# the rings, the complete graphs, two triangles, the star and florentine (vertex_orders_small_graphs).
+# 3938 to 3928 (corroborate-3): smallest-last and independent-set greedy colourings of the path,
+# two triangles, complete6, florentine and one node (greedy_colour_small_graphs).
+# 3928 to 3904 (corroborate-3): values forced on one node for 24 entries (covers, colourings,
+# partitions, distances, autocorrelation; one_node_forced).
+# 3904 to 3893 (corroborate-3): values forced on five isolated nodes and on one arc (covers,
+# matchings, connectivity, the modularity optimum; edgeless_and_pair_forced).
+# 3893 to 3888 (corroborate-3): path-growing matchings of the star, complete6, the ring, two
+# triangles and complete5_dir (path_growing_matching).
+# 3888 to 3886 (corroborate-3): the unique 1-factor of the 10-path and 2-factor of the 7-cycle
+# (unique_kfactor).
+# 3886 to 3882 (corroborate-3): no asteroidal triple on one node, complete6 and two triangles, and
+# the junction tree of one node (asteroidal_free_small_graphs).
+# 3882 to 3872 (corroborate-3): the contracted edge lists on path10, two triangles, complete5_dir and
+# pair, and the remaining variant on star8 and complete6, worked by hand.
+# 3872 to 3700 (corroborate-3): regenerated outputs of update run 50424064536 now agree with the
+# definition: tsna temporal_closeness and temporal_average_distance (64), igraph symmetrize mean, min
+# and product (41), sna's nacf with a lag without pairs written NaN (57), sna dichotomize_ge (10).
 # 5197 to 5148 (randomized-layers-2, hosted update run 50433360201): the flat windows
 # label_prop_quality, _retention and _fast retired; label propagation is judged by its seed-sample
 # laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
-uncorroborated_rows = 5148
+# 3700 and 5148 to 3651 (merge of main into randomized-layers-2): both lowerings together.
+uncorroborated_rows = 3651
 unexplained_entries = 0
 constant_entries = 52

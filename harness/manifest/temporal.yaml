@@ -14,7 +14,8 @@
 # (oracles/r_temporal.R): the instantaneous variants, and the variants whose
 # walks never read a contact's end time (traversal zero or a fixed number,
 # no waiting rule, the default window), for earliest arrival, latest
-# departure, fastest walks and reach; tsna lets a path join an interval
+# departure, fastest walks, reach, and Pan and Saramaki's average temporal
+# distance and closeness; tsna lets a path join an interval
 # contact part-way through, so interval contacts are not given to it as
 # such. Activity at a time and in windows is checked against networkDynamic's
 # is.active() on the contacts' spells. Every entry has a known-answer second
@@ -35,7 +36,8 @@
 #   direction   out | in: whether the candidate computes rows by sweeps from
 #               the origins or into the destinations (the matrix is the
 #               same; both code paths are checked).
-#   start, end  window bounds (default: first start, last arrival).
+#   start, end  window bounds (default: first start, last arrival; with no
+#               contact both are 0).
 #   min_wait, max_wait, strict
 #               waiting rule at intermediate nodes: wait >= min_wait (or >
 #               with strict) and wait <= max_wait.
@@ -395,6 +397,13 @@ temporal_closeness:
   oracles:
     definition:
       call: "Pan and Saramaki's Eq. 2 with the latency integrated exactly piece by piece over starting times"
+    tsna:
+      call: "mean over the other nodes of 1 / tau, tau integrated as for temporal_average_distance from tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) for every departure time d of v"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times (oracles/r_temporal.R).
+        tsna gives the earliest arrival from each departure time; the integral over
+        starting times is arithmetic on those arrivals (pan_saramaki).
 
 temporal_closeness_pan_saramaki:
   non_numbers: [nan]
@@ -422,6 +431,14 @@ temporal_average_distance:
   oracles:
     definition:
       call: "Pan and Saramaki's average temporal distance (Eq. 1), all pairs, integrated exactly"
+    tsna:
+      call: "tau[i, j] = sum over the pieces (x, y] between departure times of i of (y - x) (f(y) - (x + y) / 2) / (hi - lo), f(y) the arrival at j of tPath(nd, i, 'fwd', 'earliest.arrive', start = y, end, graph.step.time = 0), the next period's first walk where none leaves later"
+      note: >-
+        With traversal zero a walk never reads a contact's end time, so the contacts
+        are given to tsna as point spells at their start times (oracles/r_temporal.R).
+        The earliest arrival from a starting time changes only at the departure times
+        of the origin, so the integral over starting times is exact arithmetic on
+        tsna's arrivals (pan_saramaki).
 
 temporal_active:
   params: {fn: temporal_active}

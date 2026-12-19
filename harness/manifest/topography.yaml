@@ -932,7 +932,7 @@ eigenvector:
       tolerance: {"rel": 0, "abs": 0.02}
       differs_when: [edgeless]
       differs_on: [multi_loops_und, real_small_activsg200, real_small_borders_africa,
-                   real_small_glottolog_chibchan, real_small_osm_village]
+                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village]
       reason: >-
         Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a
         convergence test, and its result is not the converged eigenvector (about 1e-3 away on most
@@ -944,7 +944,10 @@ eigenvector:
         networks listed Gephi's vector is 0.026 (borders_africa) to 0.5 (activsg200) from the
         converged one that igraph, python-igraph and the definition share to 1e-14 (F014). On the
         directed three it lies closest (0.003 to 0.15) to the power iterate from all ones after 6 to
-        14 steps, so it is an unconverged iterate; its stopping rule is not identified.
+        14 steps, so it is an unconverged iterate; its stopping rule is not identified. go_slim is
+        acyclic (every eigenvalue 0): igraph, python-igraph and the definition give 1 to the 92
+        nodes without an outgoing tie in the mode's direction and 0 to the rest, while Gephi's
+        iterate has decayed to near 0 there.
     definition:
       call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py)"
       undefined_on: [two_triangles_isolate]
@@ -1069,7 +1072,7 @@ eigenvector_weighted_networkx:
       call: "dense eigendecomposition of the weighted adjacency matrix, unit norm"
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
-      tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19
+      tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19; it is theirs that is off (see rustworkx)
       undefined_on: [weighted_dir]
       undefined_reason: >-
         NetworkX's power iteration does not converge on this network.
@@ -1087,12 +1090,27 @@ eigenvector_weighted_networkx:
         supported'). The tag negative_weights declares the same on every input with a negative
         weight (both small networks that have one are listed), so the real networks of the sized
         tier are covered too.
+      differs_on: [real_small_activsg200]
+      reason: >-
+        activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74
+        and 76 (40-digit inverse iteration), which the dense eigendecomposition of the
+        definition oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power
+        iterations of rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step,
+        the second eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there,
+        above the pair tolerance.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]
+      differs_on: [real_small_activsg200]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge. On
+        activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74
+        and 76 (40-digit inverse iteration), which the dense eigendecomposition of the
+        definition oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power
+        iterations of rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step,
+        the second eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there,
+        above the pair tolerance.
 
 eigenvector_undirected:
   params: {fn: eigenvector, mode: all, scale: max, loops: twice}
@@ -1105,8 +1123,8 @@ eigenvector_undirected:
       differs_when: [edgeless]
       differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_osm_village, real_weights_dir,
-                   weighted_dir]
+                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                   real_weights_dir, weighted_dir]
       reason: >-
         Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge;
         the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi,
@@ -1117,7 +1135,8 @@ eigenvector_undirected:
         Gephi exactly (the candidate counts a loop twice). On borders_africa, borders_europe,
         glottolog_chibchan (a tree: bipartite, so the plain iteration never settles) and osm_village
         Gephi lies 0.021 to 0.86 from the union graph's eigenvector, beyond the 0.02 allowance: an
-        unconverged iterate (F014).
+        unconverged iterate (F014). On go_slim it gives 0.040 to node 13, where igraph and the
+        definition give 0 (node 13 is outside the component of the leading eigenvalue).
     definition:
       call: "dense eigendecomposition of A + A^T"
     igraph:
@@ -1157,12 +1176,17 @@ eigenvector_sna:
         sna returns missing values when the leading eigenvector is
         undefined.
       differs_when: [disconnected, edge_case]
+      differs_on: [real_small_osm_village]
       reason: >-
         sna's default iteration is plain power iteration on A, which does
         not converge on periodic graphs (it alternates on bipartite ones,
         hence use.eigen = TRUE for undirected networks), and returns NaN for
         a graph without cycles. When several components share the largest
-        eigenvalue the eigenvector is not unique.
+        eigenvalue the eigenvector is not unique. On osm_village the two
+        largest eigenvalues in modulus are 2.798 and 2.673 (ratio 0.955), so
+        the iteration stops at its convergence test up to 7.9e-10 from the
+        dense eigenvector (node 81: 8.5382e-07 against 8.5462e-07), above
+        the pair tolerance.
 
 eigenvector_ucinet:
   params: {fn: eigenvector, mode: all, scale: unit, loops: ignore, symmetrize: true}

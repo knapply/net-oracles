@@ -1,0 +1,108 @@
+# Known answers: degeneracy and maximum cardinality orderings on one node, isolated nodes and one edge.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "orderings_trivial"
+title = "Vertex orderings on one node, isolated nodes and one edge"
+area = "orderings"
+measure = "degeneracy order (smallest last), maximum cardinality search order and its width"
+covers = ["one node", "isolated nodes (every step a tie)", "one edge (a tie at the start)", "a directed arc read as an undirected edge"]
+source = """Definitions: Matula and Beck (1983), Smallest-last ordering and clustering and graph coloring
+algorithms (`matula1983smallest`); Tarjan and Yannakakis (1984), Simple linear-time algorithms to test
+chordality of graphs (`tarjan1984simple`). The orderings are of the simple undirected graph underlying
+the fixture, ties to the smallest id (harness/manifest/orderings.yaml)."""
+method = """Degeneracy: repeatedly take the node of least remaining degree; maximum cardinality search:
+repeatedly take the unvisited node with the most visited neighbours; the width is the largest number
+of visited neighbours a node has when it is taken. Ties go to the smallest id."""
+verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ord_degeneracy_order"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). One node: the order is (0)."""
+value = [0]
+[[case.plant]]
+why = "an empty order"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ord_mcs_order"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). One node: the order is (0)."""
+value = [0]
+[[case.plant]]
+why = "an empty order"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ord_mcs_width"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). One node, no neighbour: width 0."""
+value = [0]
+[[case.plant]]
+why = "the node counted as its own neighbour"
+value = [1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ord_degeneracy_order"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). Every node has degree 0 at every step; ties go to the smallest id: 0, 1, 2, 3, 4."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "ties to the largest id"
+value = [4, 3, 2, 1, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ord_mcs_order"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). Every node has 0 visited neighbours at every step; ties to the smallest id: 0, 1, 2, 3, 4."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "ties to the largest id"
+value = [4, 3, 2, 1, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ord_mcs_width"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No node has a neighbour: width 0."""
+value = [0]
+[[case.plant]]
+why = "width 1 for an isolated node"
+value = [1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ord_degeneracy_order"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). The underlying undirected graph is the edge 0-1: both have degree 1; the tie goes to 0, then 1 remains."""
+value = [0, 1]
+[[case.plant]]
+why = "ties to the largest id"
+value = [1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ord_mcs_order"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). Both start with 0 visited neighbours; the tie goes to 0; then 1 has one visited neighbour."""
+value = [0, 1]
+[[case.plant]]
+why = "ties to the largest id"
+value = [1, 0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "ord_mcs_width"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). When 1 is visited it has one visited neighbour (0): width 1."""
+value = [1]
+[[case.plant]]
+why = "the arc's direction followed (0 visited first sees no in-neighbour, 1 none out)"
+value = [0]

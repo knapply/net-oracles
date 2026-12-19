@@ -1,0 +1,750 @@
+# Known answers: planar embeddings of graphs that are not planar.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "nonplanar_embeddings"
+title = "Planar embeddings of nonplanar graphs"
+area = "planarity"
+measure = "the planar embedding (rotation system) entries, which write [-1] for a graph that is not planar"
+covers = ["dense graphs over Euler's bound", "sparse graphs with a Kuratowski subdivision", "directed graphs read as undirected", "loops and parallel edges dropped"]
+source = """Kuratowski (1930), Sur le probleme des courbes gauches en topologie: a graph is planar if and
+only if it contains no subdivision of K5 or K3,3; Euler's formula bounds a planar simple graph on
+n >= 3 nodes to 3n - 6 edges, 2n - 4 without triangles (Diestel, Graph Theory, 4.2 and 4.4). The
+entries read the simple undirected graph of the fixture and write [-1] when it is not planar
+(harness/manifest/planarity.yaml, structure_nx.yaml)."""
+method = """For each graph a witness that it is not planar: its edge count above Euler's bound, or a
+Kuratowski subdivision given by its branch nodes and the internally disjoint paths that join them
+(found with NetworkX's get_counterexample and checked edge by edge, path by path, independently of
+it). A graph that is not planar has no planar embedding: every embedding entry is [-1]."""
+verified_by = ["witnesses checked by a script independent of the tools (edges present, paths internally disjoint, the K5 or K3,3 pattern complete); compared with NetworkX's goldens"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "pl_embedding"
+derivation = """harness/fixtures/complete5_dir: 5 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 10 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 9 edges (Euler's formula); 10 > 9, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/complete5_dir: 5 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 10 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 9 edges (Euler's formula); 10 > 9, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "st_embedding"
+derivation = """harness/fixtures/complete5_dir: 5 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 10 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 9 edges (Euler's formula); 10 > 9, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/complete6: 6 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 15 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 12 edges (Euler's formula); 15 > 12, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "davis_twomode"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "pl_embedding"
+derivation = """harness/fixtures/davis_twomode: 32 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 89 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 60 edges; 89 > 60, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "davis_twomode"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/davis_twomode: 32 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 89 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 60 edges; 89 > 60, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "davis_twomode"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "st_embedding"
+derivation = """harness/fixtures/davis_twomode: 32 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 89 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 60 edges; 89 > 60, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "pl_embedding"
+derivation = """harness/fixtures/gnp_dir_dense: 40 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 573 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 114 edges (Euler's formula); 573 > 114, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/gnp_dir_dense: 40 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 573 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 114 edges (Euler's formula); 573 > 114, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "st_embedding"
+derivation = """harness/fixtures/gnp_dir_dense: 40 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 573 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 114 edges (Euler's formula); 573 > 114, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_dir_sparse"
+graph_sha256 = "87d4b8bbb3e77b45f45e9622cbc62ab5f33663256d992a9283e87da107e1fe2c"
+entry = "pl_embedding"
+derivation = """harness/fixtures/gnp_dir_sparse: 60 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 165 edges. It contains a subdivision of K3,3 with the sides [36, 43, 55] and [47, 48, 57], joined by these internally disjoint paths (each step an edge of the graph): 36-47; 36-48; 36-49-33-51-57; 43-42-48; 43-44-45-52-50-31-57; 43-47; 47-55; 48-55; 55-57. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_dir_sparse"
+graph_sha256 = "87d4b8bbb3e77b45f45e9622cbc62ab5f33663256d992a9283e87da107e1fe2c"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/gnp_dir_sparse: 60 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 165 edges. It contains a subdivision of K3,3 with the sides [36, 43, 55] and [47, 48, 57], joined by these internally disjoint paths (each step an edge of the graph): 36-47; 36-48; 36-49-33-51-57; 43-42-48; 43-44-45-52-50-31-57; 43-47; 47-55; 48-55; 55-57. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_dir_sparse"
+graph_sha256 = "87d4b8bbb3e77b45f45e9622cbc62ab5f33663256d992a9283e87da107e1fe2c"
+entry = "st_embedding"
+derivation = """harness/fixtures/gnp_dir_sparse: 60 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 165 edges. It contains a subdivision of K3,3 with the sides [36, 43, 55] and [47, 48, 57], joined by these internally disjoint paths (each step an edge of the graph): 36-47; 36-48; 36-49-33-51-57; 43-42-48; 43-44-45-52-50-31-57; 43-47; 47-55; 48-55; 55-57. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_und_dense"
+graph_sha256 = "4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b"
+entry = "pl_embedding"
+derivation = """harness/fixtures/gnp_und_dense: 30 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 268 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 84 edges (Euler's formula); 268 > 84, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_und_dense"
+graph_sha256 = "4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/gnp_und_dense: 30 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 268 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 84 edges (Euler's formula); 268 > 84, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_und_dense"
+graph_sha256 = "4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b"
+entry = "st_embedding"
+derivation = """harness/fixtures/gnp_und_dense: 30 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 268 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 84 edges (Euler's formula); 268 > 84, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "pl_embedding"
+derivation = """harness/fixtures/gnp_und_sparse: 80 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 115 edges. It contains a subdivision of K3,3 with the sides [42, 47, 70] and [48, 59, 72], joined by these internally disjoint paths (each step an edge of the graph): 42-48; 42-59; 42-77-72; 47-31-58-48; 47-39-59; 47-73-67-72; 48-70; 59-43-70; 70-52-75-41-53-49-72. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/gnp_und_sparse: 80 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 115 edges. It contains a subdivision of K3,3 with the sides [42, 47, 70] and [48, 59, 72], joined by these internally disjoint paths (each step an edge of the graph): 42-48; 42-59; 42-77-72; 47-31-58-48; 47-39-59; 47-73-67-72; 48-70; 59-43-70; 70-52-75-41-53-49-72. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "st_embedding"
+derivation = """harness/fixtures/gnp_und_sparse: 80 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 115 edges. It contains a subdivision of K3,3 with the sides [42, 47, 70] and [48, 59, 72], joined by these internally disjoint paths (each step an edge of the graph): 42-48; 42-59; 42-77-72; 47-31-58-48; 47-39-59; 47-73-67-72; 48-70; 59-43-70; 70-52-75-41-53-49-72. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "karate"
+graph_sha256 = "3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966"
+entry = "pl_embedding"
+derivation = """harness/fixtures/karate: 34 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 78 edges. It contains a subdivision of K3,3 with the sides [23, 27, 31] and [25, 32, 33], joined by these internally disjoint paths (each step an edge of the graph): 23-25; 23-32; 23-33; 25-24-27; 25-31; 27-2-32; 27-33; 31-32; 31-33. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "karate"
+graph_sha256 = "3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/karate: 34 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 78 edges. It contains a subdivision of K3,3 with the sides [23, 27, 31] and [25, 32, 33], joined by these internally disjoint paths (each step an edge of the graph): 23-25; 23-32; 23-33; 25-24-27; 25-31; 27-2-32; 27-33; 31-32; 31-33. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "karate"
+graph_sha256 = "3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966"
+entry = "st_embedding"
+derivation = """harness/fixtures/karate: 34 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 78 edges. It contains a subdivision of K3,3 with the sides [23, 27, 31] and [25, 32, 33], joined by these internally disjoint paths (each step an edge of the graph): 23-25; 23-32; 23-33; 25-24-27; 25-31; 27-2-32; 27-33; 31-32; 31-33. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "les_miserables"
+graph_sha256 = "8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749"
+entry = "pl_embedding"
+derivation = """harness/fixtures/les_miserables: 77 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 254 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 225 edges (Euler's formula); 254 > 225, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "les_miserables"
+graph_sha256 = "8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/les_miserables: 77 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 254 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 225 edges (Euler's formula); 254 > 225, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "les_miserables"
+graph_sha256 = "8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749"
+entry = "st_embedding"
+derivation = """harness/fixtures/les_miserables: 77 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 254 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 225 edges (Euler's formula); 254 > 225, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "multi_loops_dir"
+graph_sha256 = "bfc323dc2db3d9b1b5927c70efd77db57c2cb454d35a1ad953927c340e52fdcb"
+entry = "pl_embedding"
+derivation = """harness/fixtures/multi_loops_dir: 20 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 49 edges. It contains a subdivision of K3,3 with the sides [8, 16, 18] and [10, 12, 13], joined by these internally disjoint paths (each step an edge of the graph): 8-13; 8-10; 8-12; 10-16; 10-17-19-18; 12-7-16; 12-18; 13-9-11-18; 13-16. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "multi_loops_dir"
+graph_sha256 = "bfc323dc2db3d9b1b5927c70efd77db57c2cb454d35a1ad953927c340e52fdcb"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/multi_loops_dir: 20 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 49 edges. It contains a subdivision of K3,3 with the sides [8, 16, 18] and [10, 12, 13], joined by these internally disjoint paths (each step an edge of the graph): 8-13; 8-10; 8-12; 10-16; 10-17-19-18; 12-7-16; 12-18; 13-9-11-18; 13-16. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "multi_loops_dir"
+graph_sha256 = "bfc323dc2db3d9b1b5927c70efd77db57c2cb454d35a1ad953927c340e52fdcb"
+entry = "st_embedding"
+derivation = """harness/fixtures/multi_loops_dir: 20 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 49 edges. It contains a subdivision of K3,3 with the sides [8, 16, 18] and [10, 12, 13], joined by these internally disjoint paths (each step an edge of the graph): 8-13; 8-10; 8-12; 10-16; 10-17-19-18; 12-7-16; 12-18; 13-9-11-18; 13-16. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "pl_embedding"
+derivation = """harness/fixtures/multi_loops_und: 20 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 46 edges. It contains a subdivision of K3,3 with the sides [10, 13, 17] and [14, 16, 18], joined by these internally disjoint paths (each step an edge of the graph): 10-14; 10-16; 10-12-18; 13-16; 13-18; 13-19-9-14; 14-17; 16-17; 17-15-18. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/multi_loops_und: 20 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 46 edges. It contains a subdivision of K3,3 with the sides [10, 13, 17] and [14, 16, 18], joined by these internally disjoint paths (each step an edge of the graph): 10-14; 10-16; 10-12-18; 13-16; 13-18; 13-19-9-14; 14-17; 16-17; 17-15-18. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "st_embedding"
+derivation = """harness/fixtures/multi_loops_und: 20 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 46 edges. It contains a subdivision of K3,3 with the sides [10, 13, 17] and [14, 16, 18], joined by these internally disjoint paths (each step an edge of the graph): 10-14; 10-16; 10-12-18; 13-16; 13-18; 13-19-9-14; 14-17; 16-17; 17-15-18. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_activsg200"
+graph_sha256 = "b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_small_activsg200: 200 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 245 edges. It contains a subdivision of K3,3 with the sides [120, 132, 178] and [121, 177, 187], joined by these internally disjoint paths (each step an edge of the graph): 120-121; 120-177; 120-186-187; 121-45-60-102-105-129-143-161-116-115-132; 121-95-142-79-99-178; 132-127-54-80-177; 132-133-185-82-145-176-57-94-88-187; 177-178; 178-162-110-174-172-173-187. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_activsg200"
+graph_sha256 = "b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_small_activsg200: 200 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 245 edges. It contains a subdivision of K3,3 with the sides [120, 132, 178] and [121, 177, 187], joined by these internally disjoint paths (each step an edge of the graph): 120-121; 120-177; 120-186-187; 121-45-60-102-105-129-143-161-116-115-132; 121-95-142-79-99-178; 132-127-54-80-177; 132-133-185-82-145-176-57-94-88-187; 177-178; 178-162-110-174-172-173-187. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_activsg200"
+graph_sha256 = "b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_small_activsg200: 200 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 245 edges. It contains a subdivision of K3,3 with the sides [120, 132, 178] and [121, 177, 187], joined by these internally disjoint paths (each step an edge of the graph): 120-121; 120-177; 120-186-187; 121-45-60-102-105-129-143-161-116-115-132; 121-95-142-79-99-178; 132-127-54-80-177; 132-133-185-82-145-176-57-94-88-187; 177-178; 178-162-110-174-172-173-187. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_small_bea_use71: 71 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 2346 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 207 edges (Euler's formula); 2346 > 207, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_small_bea_use71: 71 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 2346 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 207 edges (Euler's formula); 2346 > 207, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_small_bea_use71: 71 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 2346 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 207 edges (Euler's formula); 2346 > 207, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_small_borders_africa: 54 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 121 edges. It contains a subdivision of K3,3 with the sides [23, 38, 50] and [30, 43, 49], joined by these internally disjoint paths (each step an edge of the graph): 23-30; 23-43; 23-24-47-37-41-36-49; 30-38; 30-50; 38-43; 38-49; 43-50; 49-50. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_small_borders_africa: 54 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 121 edges. It contains a subdivision of K3,3 with the sides [23, 38, 50] and [30, 43, 49], joined by these internally disjoint paths (each step an edge of the graph): 23-30; 23-43; 23-24-47-37-41-36-49; 30-38; 30-50; 38-43; 38-49; 43-50; 49-50. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_small_borders_africa: 54 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 121 edges. It contains a subdivision of K3,3 with the sides [23, 38, 50] and [30, 43, 49], joined by these internally disjoint paths (each step an edge of the graph): 23-30; 23-43; 23-24-47-37-41-36-49; 30-38; 30-50; 38-43; 38-49; 43-50; 49-50. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_small_borders_europe: 49 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 104 edges. It contains a subdivision of K3,3 with the sides [17, 30, 45] and [26, 41, 48], joined by these internally disjoint paths (each step an edge of the graph): 17-26; 17-48; 17-41; 26-18-30; 26-45; 30-14-15-42-41; 30-48; 41-16-45; 45-48. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_small_borders_europe: 49 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 104 edges. It contains a subdivision of K3,3 with the sides [17, 30, 45] and [26, 41, 48], joined by these internally disjoint paths (each step an edge of the graph): 17-26; 17-48; 17-41; 26-18-30; 26-45; 30-14-15-42-41; 30-48; 41-16-45; 45-48. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_small_borders_europe: 49 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 104 edges. It contains a subdivision of K3,3 with the sides [17, 30, 45] and [26, 41, 48], joined by these internally disjoint paths (each step an edge of the graph): 17-26; 17-48; 17-41; 26-18-30; 26-45; 30-14-15-42-41; 30-48; 41-16-45; 45-48. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_senate_month"
+graph_sha256 = "11430f970ffbc1a3685a0fd25a0a97d550073ea1a35de1dba47ed4684ffbed61"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_small_senate_month: 130 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 2791 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 384 edges (Euler's formula); 2791 > 384, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_senate_month"
+graph_sha256 = "11430f970ffbc1a3685a0fd25a0a97d550073ea1a35de1dba47ed4684ffbed61"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_small_senate_month: 130 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 2791 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 384 edges (Euler's formula); 2791 > 384, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_senate_month"
+graph_sha256 = "11430f970ffbc1a3685a0fd25a0a97d550073ea1a35de1dba47ed4684ffbed61"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_small_senate_month: 130 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 2791 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 384 edges (Euler's formula); 2791 > 384, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_small_state_migration: 52 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 1326 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 150 edges (Euler's formula); 1326 > 150, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_small_state_migration: 52 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 1326 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 150 edges (Euler's formula); 1326 > 150, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_small_state_migration: 52 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 1326 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 150 edges (Euler's formula); 1326 > 150, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_weights_dir: 45 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 199 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 129 edges (Euler's formula); 199 > 129, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_weights_dir: 45 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 199 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 129 edges (Euler's formula); 199 > 129, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_weights_dir: 45 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 199 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 129 edges (Euler's formula); 199 > 129, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_weights_und"
+graph_sha256 = "d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a"
+entry = "pl_embedding"
+derivation = """harness/fixtures/real_weights_und: 45 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 104 edges. It contains a subdivision of K3,3 with the sides [33, 36, 43] and [35, 38, 42], joined by these internally disjoint paths (each step an edge of the graph): 33-35; 33-38; 33-42; 35-27-36; 35-43; 36-29-42; 36-32-34-38; 38-26-41-43; 42-43. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_weights_und"
+graph_sha256 = "d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/real_weights_und: 45 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 104 edges. It contains a subdivision of K3,3 with the sides [33, 36, 43] and [35, 38, 42], joined by these internally disjoint paths (each step an edge of the graph): 33-35; 33-38; 33-42; 35-27-36; 35-43; 36-29-42; 36-32-34-38; 38-26-41-43; 42-43. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "real_weights_und"
+graph_sha256 = "d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a"
+entry = "st_embedding"
+derivation = """harness/fixtures/real_weights_und: 45 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 104 edges. It contains a subdivision of K3,3 with the sides [33, 36, 43] and [35, 38, 42], joined by these internally disjoint paths (each step an edge of the graph): 33-35; 33-38; 33-42; 35-27-36; 35-43; 36-29-42; 36-32-34-38; 38-26-41-43; 42-43. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "southern_women"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "pl_embedding"
+derivation = """harness/fixtures/southern_women: 32 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 89 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 60 edges; 89 > 60, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "southern_women"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/southern_women: 32 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 89 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 60 edges; 89 > 60, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "southern_women"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "st_embedding"
+derivation = """harness/fixtures/southern_women: 32 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 89 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 60 edges; 89 > 60, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "twomode_random"
+graph_sha256 = "82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb"
+entry = "pl_embedding"
+derivation = """harness/fixtures/twomode_random: 21 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 39 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 38 edges; 39 > 38, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "twomode_random"
+graph_sha256 = "82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/twomode_random: 21 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 39 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 38 edges; 39 > 38, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "twomode_random"
+graph_sha256 = "82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb"
+entry = "st_embedding"
+derivation = """harness/fixtures/twomode_random: 21 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 39 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 38 edges; 39 > 38, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "twomode_weighted"
+graph_sha256 = "2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f"
+entry = "pl_embedding"
+derivation = """harness/fixtures/twomode_weighted: 15 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 27 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 26 edges; 27 > 26, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "twomode_weighted"
+graph_sha256 = "2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/twomode_weighted: 15 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 27 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 26 edges; 27 > 26, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "twomode_weighted"
+graph_sha256 = "2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f"
+entry = "st_embedding"
+derivation = """harness/fixtures/twomode_weighted: 15 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 27 edges. It has no triangle, and a planar simple graph without triangles on n >= 3 nodes has at most 2n - 4 = 26 edges; 27 > 26, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "pl_embedding"
+derivation = """harness/fixtures/uniform_weights: 40 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 91 edges. It contains a subdivision of K3,3 with the sides [16, 31, 32] and [17, 23, 36], joined by these internally disjoint paths (each step an edge of the graph): 16-17; 16-30-23; 16-36; 17-31; 17-37-32; 23-26-31; 23-32; 31-36; 32-39-29-34-18-36. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/uniform_weights: 40 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 91 edges. It contains a subdivision of K3,3 with the sides [16, 31, 32] and [17, 23, 36], joined by these internally disjoint paths (each step an edge of the graph): 16-17; 16-30-23; 16-36; 17-31; 17-37-32; 23-26-31; 23-32; 31-36; 32-39-29-34-18-36. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "st_embedding"
+derivation = """harness/fixtures/uniform_weights: 40 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 91 edges. It contains a subdivision of K3,3 with the sides [16, 31, 32] and [17, 23, 36], joined by these internally disjoint paths (each step an edge of the graph): 16-17; 16-30-23; 16-36; 17-31; 17-37-32; 23-26-31; 23-32; 31-36; 32-39-29-34-18-36. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "pl_embedding"
+derivation = """harness/fixtures/weighted_dir: 50 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 222 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 144 edges (Euler's formula); 222 > 144, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/weighted_dir: 50 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 222 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 144 edges (Euler's formula); 222 > 144, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "st_embedding"
+derivation = """harness/fixtures/weighted_dir: 50 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 222 edges. A planar simple graph on n >= 3 nodes has at most 3n - 6 = 144 edges (Euler's formula); 222 > 144, so it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "weighted_und"
+graph_sha256 = "4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41"
+entry = "pl_embedding"
+derivation = """harness/fixtures/weighted_und: 50 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 133 edges. It contains a subdivision of K3,3 with the sides [30, 31, 37] and [38, 43, 45], joined by these internally disjoint paths (each step an edge of the graph): 30-38; 30-43; 30-45; 31-26-28-45; 31-32-43; 31-38; 37-25-45; 37-46-38; 37-47-43. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "weighted_und"
+graph_sha256 = "4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41"
+entry = "pl_embedding_smallest"
+derivation = """harness/fixtures/weighted_und: 50 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 133 edges. It contains a subdivision of K3,3 with the sides [30, 31, 37] and [38, 43, 45], joined by these internally disjoint paths (each step an edge of the graph): 30-38; 30-43; 30-45; 31-26-28-45; 31-32-43; 31-38; 37-25-45; 37-46-38; 37-47-43. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []
+
+[[case]]
+graph = "weighted_und"
+graph_sha256 = "4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41"
+entry = "st_embedding"
+derivation = """harness/fixtures/weighted_und: 50 nodes; its simple undirected graph (directions ignored, loops dropped, parallel edges merged, as the entries read it) has 133 edges. It contains a subdivision of K3,3 with the sides [30, 31, 37] and [38, 43, 45], joined by these internally disjoint paths (each step an edge of the graph): 30-38; 30-43; 30-45; 31-26-28-45; 31-32-43; 31-38; 37-25-45; 37-46-38; 37-47-43. By Kuratowski's theorem it is not planar."""
+value = [-1]
+[[case.plant]]
+why = "an empty embedding written for a graph that is not planar"
+value = []

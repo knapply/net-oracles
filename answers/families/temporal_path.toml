@@ -1,0 +1,557 @@
+# Known answers: the undirected 10-path read as a contact sequence: time-respecting paths under
+# bounded, strict, windowed and duration rules, reach, aggregation and event timing.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "temporal_path"
+title = "The contact sequence of the 10-path"
+area = "temporal"
+measure = "earliest arrival, latest departure, fastest and shortest time-respecting paths under the strict, bounded-wait, windowed and duration traversal rules; temporal reach; aggregation; burstiness and inter-event times"
+covers = ["undirected", "interval contacts (start < end)", "instantaneous contacts (start = end)",
+          "a path that time order cuts into short runs", "strict waits (wait > 0)",
+          "bounded waits (min_wait, max_wait)", "a window that excludes contacts",
+          "traversal zero or the contact's duration", "-inf for no walk (latest departure)",
+          "fewer than two inter-event times (undefined)"]
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+(time-respecting paths, reachability; `holme2012temporal`); Kempe, Kleinberg and Kumar (2002)
+(`kempe2002connectivity`); Goh and Barabasi (2008), Burstiness and memory in complex systems, EPL 81,
+48002, Eqs. 1 and 4 (`goh2008burstiness`). No published table gives these values for this contact
+sequence: the contacts are the harness's own (harness/derived/temporal.py), so the values are worked
+here by hand from the definitions and the conventions of harness/manifest/temporal.yaml."""
+method = """The graph is harness/fixtures/path10: undirected edges 0-1, 1-2, ..., 8-9, edge e joining e and
+e + 1 (e = 0..8). harness/derived/temporal.py turns edge e into a contact with start
+s_e = (37 e + 11) mod p and end s_e + DURATIONS[e mod 7], p = max(3, floor(9/3) + 2) = 5 and
+DURATIONS = (0, 1, 0, 2, 3, 0, 1). Since 37 = 2 (mod 5), s_e = (2 e + 1) mod 5:
+
+    contact  edge   start  end   duration
+    c0       0-1    1      1     0
+    c1       1-2    3      4     1
+    c2       2-3    0      0     0
+    c3       3-4    2      4     2
+    c4       4-5    4      7     3
+    c5       5-6    1      1     0
+    c6       6-7    3      4     1
+    c7       7-8    0      0     0
+    c8       8-9    2      3     1
+
+An undirected contact can be crossed either way. On a path every walk from i to j crosses each edge
+between them, in order; a detour (out along an edge and back) can only use the same contact twice,
+at the same time, so it reaches nothing new and never makes a walk arrive earlier or leave later.
+Under the default rule (traversal zero, waits >= 0) a walk moving right from edge e to edge e + 1
+needs s_(e+1) >= s_e, and moving left from e to e - 1 needs s_(e-1) >= s_e. The starts along the
+path, 1, 3, 0, 2, 4, 1, 3, 0, 2, fall at edges 2-3, 5-6 and 7-8, so the rightward runs are
+0-1-2, 2-3-4-5, 5-6-7 and 7-8-9; leftward, 3-2-1 (c2 at 0 then c1 at 3), 6-5-4 (c5 at 1, c4 at 4)
+and 8-7-6 (c7 at 0, c6 at 3), every other leftward step being one edge. No two adjacent contacts
+share a start time, so every wait in these runs is 2 or 3, never 0. Matrices are written row by
+row, row = origin, column = destination, 100 numbers; inf marks no walk (-inf for a latest
+departure, the maximum over no walk)."""
+verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_earliest_arrival_duration"
+derivation = """Traversal = duration (a walk crossing contact c leaves at its start and arrives at its end),
+waits >= 0. A walk crossing e then e + 1 needs s_(e+1) >= end_e. Rightward: 0 -> 1 at 1, then c1
+(3 >= 1) -> 2 at 4, then c2 at 0 < 4: stop. 2 -> 3 at 0, c3 (2 >= 0) -> 4 at 4, c4 (4 >= 4) -> 5 at
+7, c5 at 1: stop; 3 -> 4 at 4 -> 5 at 7; 4 -> 5 at 7. 5 -> 6 at 1, c6 (3 >= 1) -> 7 at 4, c7 at 0:
+stop; 6 -> 7 at 4. 7 -> 8 at 0, c8 (2 >= 0) -> 9 at 3; 8 -> 9 at 3. Leftward: 1 -> 0 at 1. 2 -> 1
+at 4, c0 at 1: stop. 3 -> 2 at 0, c1 (3 >= 0) -> 1 at 4, c0: stop. 4 -> 3 at 4, c2 at 0: stop.
+5 -> 4 at 7, c3 at 2: stop. 6 -> 5 at 1, c4 (4 >= 1) -> 4 at 7, stop. 7 -> 6 at 4, c5 at 1: stop.
+8 -> 7 at 0, c6 (3 >= 0) -> 6 at 4, stop. 9 -> 8 at 3, c7 at 0: stop. The diagonal is the window
+start, the first start 0; the window end is the last arrival 7, which every walk meets."""
+value = [
+    0, 1, 4, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 0, 4, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 4, 0, 0, 4, 7, "inf", "inf", "inf", "inf",
+    "inf", 4, 0, 0, 4, 7, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 4, 0, 7, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 7, 0, 1, 4, "inf", "inf",
+    "inf", "inf", "inf", "inf", 7, 1, 0, 4, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 4, 0, 0, 3,
+    "inf", "inf", "inf", "inf", "inf", "inf", 4, 0, 0, 3,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 3, 0,
+]
+[[case.plant]]
+why = "traversal zero (arrival at the contact's start): 0 reaches 2 at 3, not 4"
+at = 2
+value = 3
+[[case.plant]]
+why = "the window end taken as the last start (4): 5 reached at 7 would fall outside, so 2 does not reach 5"
+at = 25
+value = "inf"
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_earliest_arrival_max_wait"
+derivation = """Traversal zero, waits between 0 and 2 at every intermediate node. The default rule's runs (see
+the method) with their waits: rightward 0-1-2 waits 2 at 1 (c0 at 1, c1 at 3); 2-3-4-5 waits 2 at 3
+and 2 at 4; 5-6-7 waits 2; 7-8-9 waits 2: all allowed, so the rightward arrivals are the default
+ones (2 at 3 from 0 and 1; 4 at 2 and 5 at 4 from 2 and 3; 5 at 4 from 4; 7 at 3 from 5 and 6; 9 at
+2 from 7 and 8). Leftward, 3-2-1 waits 3 at 2 (c2 at 0, c1 at 3), 6-5-4 waits 3 at 5 (c5 at 1, c4 at
+4) and 8-7-6 waits 3 at 7 (c7 at 0, c6 at 3): all forbidden, and a detour cannot help, since the
+only other contact at the middle node is the one the walk arrived by, at the same time. So 3 does
+not reach 1, 6 does not reach 4, 8 does not reach 6; every one-contact step remains (a neighbour
+at its contact's start). Diagonal: the window start 0."""
+value = [
+    0, 1, 3, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 0, 3, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 3, 0, 0, 2, 4, "inf", "inf", "inf", "inf",
+    "inf", "inf", 0, 0, 2, 4, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 2, 0, 4, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 4, 0, 1, 3, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", 1, 0, 3, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 3, 0, 0, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", 0, 0, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 2, 0,
+]
+[[case.plant]]
+why = "no waiting bound (the default rule): 3 reaches 1 at 3 after waiting 3 at 2"
+at = 31
+value = 3
+[[case.plant]]
+why = "the bound read as wait < 2: no run survives, so 0 does not reach 2"
+at = 2
+value = "inf"
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_earliest_arrival_window"
+derivation = """Window [1, 6], waits between 1 and 3, traversal zero. A walk's first contact must start at 1 or
+later and every later one at least 1 after the previous arrival, so the contacts at time 0, c2 (2-3)
+and c7 (7-8), are never used: the path falls apart into 0-1-2, 3-4-5-6-7 and 8-9. Within them:
+0 -> 1 at 1, then c1 (wait 2) -> 2 at 3; 1 -> 2 at 3; 1 -> 0 at 1; 2 -> 1 at 3, then c0 at 1: stop.
+3 -> 4 at 2, c4 (wait 2) -> 5 at 4, c5 at 1: stop; 4 -> 5 at 4; 4 -> 3 at 2. 5 -> 4 at 4, c3 at 2:
+stop; 5 -> 6 at 1, c6 (wait 2) -> 7 at 3. 6 -> 7 at 3; 6 -> 5 at 1, c4 (wait 3) -> 4 at 4, c3 at 2:
+stop. 7 -> 6 at 3, c5 at 1: stop. 8 -> 9 at 2; 9 -> 8 at 2. Every arrival is at most 6. The
+diagonal is the window start, 1."""
+value = [
+    1, 1, 3, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 1, 3, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 3, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 2, 4, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 2, 1, 4, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 4, 1, 1, 3, "inf", "inf",
+    "inf", "inf", "inf", "inf", 4, 1, 1, 3, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 3, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 2, 1,
+]
+[[case.plant]]
+why = "the diagonal at the first contact's start (0) instead of the window start"
+at = 0
+value = 0
+[[case.plant]]
+why = "the window start ignored: 3 reaches 2 at 0 by c2"
+at = 32
+value = 0
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Latest departure from i of a walk that reaches j: traversal = duration (arrival at the
+contact's end), strict waits (the next contact starts after the arrival). Each edge has one contact,
+so a neighbour is reached by leaving at its contact's start. Two-contact walks need s_(e+1) > end_e
+(rightward) or s_(e-1) > end_e (leftward): rightward c0 (end 1) then c1 (3): 0 reaches 2 leaving
+at 1; c2 (end 0) then c3 (2): 2 reaches 4 leaving at 0, and c3 (end 4) then c4 (starts 4, not
+after 4) fails, so no walk goes on to 5; c5 (end 1) then c6 (3): 5 reaches 7 leaving at 1; c7 (end
+0) then c8 (2): 7 reaches 9 leaving at 0; c1 (end 4) then c2, c4 (end 7) then c5, c6 (end 4) then
+c7 fail. Leftward c2 (end 0) then c1 (3): 3 reaches 1 leaving at 0; c5 (end 1) then c4 (4): 6
+reaches 4 leaving at 1; c7 (end 0) then c6 (3): 8 reaches 6 leaving at 0; c1 then c0, c3 then c2,
+c4 then c3, c6 then c5, c8 then c7 fail (the next start is not after the end). No three-contact
+walk exists. The window ends at the last arrival, 7 (c4's end), which is the diagonal."""
+value = [
+    7, 1, 1, "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf",
+    1, 7, 3, "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 3, 7, 0, 0, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 0, 0, 7, 2, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", 2, 7, 4, "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", 4, 7, 1, 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", 1, 1, 7, 3, "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 3, 7, 0, 0,
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 0, 0, 7, 2,
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 2, 7,
+]
+[[case.plant]]
+why = "waits of zero allowed: c3 ends at 4 and c4 starts at 4, so 2 reaches 5 leaving at 0"
+at = 25
+value = 0
+[[case.plant]]
+why = "the diagonal at the last start (4) instead of the last arrival"
+at = 0
+value = 4
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Traversal zero, waits between 0 and 1. Every two-contact walk on the path waits 2 or 3 at the
+middle node (the runs of the method), and a detour cannot shorten a wait: the middle node's only
+other contact is the one the walk arrived by. So only neighbours are reached, each by leaving at
+the joining contact's start: 0-1 at 1, 1-2 at 3, 2-3 at 0, 3-4 at 2, 4-5 at 4, 5-6 at 1, 6-7 at 3,
+7-8 at 0, 8-9 at 2. The diagonal is the window end, the last arrival, which with traversal zero is
+the last start, 4."""
+value = [
+    4, 1, "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf",
+    1, 4, 3, "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", 3, 4, 0, "-inf", "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", 0, 4, 2, "-inf", "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", 2, 4, 4, "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", 4, 4, 1, "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", "-inf", 1, 4, 3, "-inf", "-inf",
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 3, 4, 0, "-inf",
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 0, 4, 2,
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 2, 4,
+]
+[[case.plant]]
+why = "no waiting bound: 0 reaches 2 leaving at 1"
+at = 2
+value = 1
+[[case.plant]]
+why = "the diagonal at the window start (0)"
+at = 0
+value = 0
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_fastest_duration_strict"
+derivation = """Fastest walk: least arrival minus departure; traversal = duration, strict waits. The walks are
+those of temporal_latest_departure_duration_strict (one contact per edge, so each pair has at most
+one walk). A neighbour takes the joining contact's duration: 0-1 0, 1-2 1, 2-3 0, 3-4 2, 4-5 3,
+5-6 0, 6-7 1, 7-8 0, 8-9 1. Two-contact walks: 0 to 2 leaves at 1 and arrives at 4 (3); 2 to 4
+leaves at 0, arrives at 4 (4); 5 to 7 leaves at 1, arrives at 4 (3); 7 to 9 leaves at 0, arrives
+at 3 (3); 3 to 1 leaves at 0, arrives at 4 (4); 6 to 4 leaves at 1, arrives at 7 (6); 8 to 6 leaves
+at 0, arrives at 4 (4). Diagonal 0."""
+value = [
+    0, 0, 3, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    0, 0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, 0, 0, 4, "inf", "inf", "inf", "inf", "inf",
+    "inf", 4, 0, 0, 2, "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 2, 0, 3, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 3, 0, 0, 3, "inf", "inf",
+    "inf", "inf", "inf", "inf", 6, 0, 0, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, 0, 3,
+    "inf", "inf", "inf", "inf", "inf", "inf", 4, 0, 0, 1,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0,
+]
+[[case.plant]]
+why = "traversal zero (arrival at the start): 0 to 2 leaves at 1 and arrives at 3"
+at = 2
+value = 2
+[[case.plant]]
+why = "waits of zero allowed: 2 reaches 5 by c2, c3 (ends 4) and c4 (starts 4), leaving at 0 and arriving at 7"
+at = 25
+value = 7
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_fastest_max_wait"
+derivation = """Traversal zero, waits between 1 and 2. A one-contact walk takes 0. The default runs with their
+waits (method): rightward 0-1-2 (2), 2-3-4-5 (2 and 2), 5-6-7 (2), 7-8-9 (2) are allowed; the
+leftward runs 3-2-1, 6-5-4 and 8-7-6 wait 3 and are not, and a detour would cross the arriving
+contact again with a wait of 0 < 1. So: 0 to 2 leaves at 1, arrives at 3 (2); 2 to 4 leaves at 0,
+arrives at 2 (2); 2 to 5 leaves at 0, arrives at 4 (4); 3 to 5 leaves at 2, arrives at 4 (2); 5 to 7
+leaves at 1, arrives at 3 (2); 7 to 9 leaves at 0, arrives at 2 (2); every neighbour 0; no other
+pair. Diagonal 0."""
+value = [
+    0, 0, 2, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 0, 0, 2, 4, "inf", "inf", "inf", "inf",
+    "inf", "inf", 0, 0, 0, 2, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 0, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 0, 0, 0, 2, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", 0, 0, 0, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0, 0, 0, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", 0, 0, 0,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 0, 0,
+]
+[[case.plant]]
+why = "the upper wait bound ignored: 3 reaches 1, waiting 3 at 2 (leaves at 0, arrives at 3)"
+at = 31
+value = 3
+[[case.plant]]
+why = "the arrival time reported instead of the travel time: 3 reaches 5 at 4"
+at = 35
+value = 4
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_shortest"
+derivation = """Fewest contacts, default rule (traversal zero, waits >= 0). On a path a walk from i to j crosses
+the |i - j| edges between them, and a detour adds contacts, so the value is |i - j| for every pair
+the default rule connects and inf otherwise. The default runs (method): rightward 0-1-2, 2-3-4-5,
+5-6-7, 7-8-9; leftward 3-2-1, 6-5-4, 8-7-6 and every single edge. So 0 reaches 1, 2; 2 reaches 3,
+4, 5 (and 1 leftward); 3 reaches 4, 5, 2, 1; 5 reaches 6, 7 and 4; 6 reaches 7, 5, 4; 7 reaches 8,
+9, 6; 8 reaches 9, 7, 6; the rest only their neighbours. Diagonal 0."""
+value = [
+    0, 1, 2, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, 0, 1, 2, 3, "inf", "inf", "inf", "inf",
+    "inf", 2, 1, 0, 1, 2, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 1, 0, 1, 2, "inf", "inf",
+    "inf", "inf", "inf", "inf", 2, 1, 0, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, 1, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", 2, 1, 0, 1,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0,
+]
+[[case.plant]]
+why = "static path distance (time order ignored): 0 reaches 3 in 3"
+at = 3
+value = 3
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_shortest_in"
+derivation = """Fewest contacts, default rule (traversal zero, waits >= 0). On a path a walk from i to j crosses
+the |i - j| edges between them, and a detour adds contacts, so the value is |i - j| for every pair
+the default rule connects and inf otherwise. The default runs (method): rightward 0-1-2, 2-3-4-5,
+5-6-7, 7-8-9; leftward 3-2-1, 6-5-4, 8-7-6 and every single edge. So 0 reaches 1, 2; 2 reaches 3,
+4, 5 (and 1 leftward); 3 reaches 4, 5, 2, 1; 5 reaches 6, 7 and 4; 6 reaches 7, 5, 4; 7 reaches 8,
+9, 6; 8 reaches 9, 7, 6; the rest only their neighbours. Diagonal 0. The matrix is the same whether rows are found from
+the origins or columns into the destinations."""
+value = [
+    0, 1, 2, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, 0, 1, 2, 3, "inf", "inf", "inf", "inf",
+    "inf", 2, 1, 0, 1, 2, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 1, 0, 1, 2, "inf", "inf",
+    "inf", "inf", "inf", "inf", 2, 1, 0, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, 1, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", 2, 1, 0, 1,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0,
+]
+[[case.plant]]
+why = "the matrix transposed (column = origin): 1 then reaches 3 in 2"
+at = 13
+value = 2
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_shortest_strict"
+derivation = """Fewest contacts, strict waits (> 0), traversal zero. No two adjacent contacts share a start
+time, so every wait in the default runs is 2 or 3 and the strict rule removes no walk: the matrix
+is that of temporal_shortest, |i - j| for the pairs the runs 0-1-2, 2-3-4-5, 5-6-7, 7-8-9 (rightward)
+and 3-2-1, 6-5-4, 8-7-6 (leftward) or a single edge connect, inf otherwise. Diagonal 0."""
+value = [
+    0, 1, 2, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, 0, 1, 2, 3, "inf", "inf", "inf", "inf",
+    "inf", 2, 1, 0, 1, 2, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 1, 0, 1, 2, "inf", "inf",
+    "inf", "inf", "inf", "inf", 2, 1, 0, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, 1, 2,
+    "inf", "inf", "inf", "inf", "inf", "inf", 2, 1, 0, 1,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0,
+]
+[[case.plant]]
+why = "static path distance (time order ignored): 9 reaches 0 in 9"
+at = 90
+value = 9
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_shortest_max_wait"
+derivation = """Fewest contacts, waits between 0 and 1, traversal zero. Every two-contact walk waits 2 or 3 at
+the middle node and a detour cannot shorten that wait (the middle node's only other contact is the
+arriving one), so only neighbours are reached, in one contact. Diagonal 0."""
+value = [
+    0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, 0, 1, "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", 1, 0, 1, "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 1, 0, 1, "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", 1, 0, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, 1, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, 1,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0,
+]
+[[case.plant]]
+why = "no waiting bound: 0 reaches 2 in two contacts"
+at = 2
+value = 2
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_shortest_window"
+derivation = """Fewest contacts, every contact instantaneous, window [2, 8], traversal zero. A walk's first
+contact starts at 2 or later and each later one no earlier than the previous arrival, so c0 (0-1
+at 1), c2 (2-3 at 0), c5 (5-6 at 1) and c7 (7-8 at 0) are never used: what is left is 1-2 (3), 3-4
+(2), 4-5 (4), 6-7 (3), 8-9 (2). Neighbours along these reach each other in one contact; 3 -> 4 at
+2 then 4 -> 5 at 4 reaches 5 in two; 5 -> 4 at 4 then c3 at 2 fails. Node 0 reaches nothing.
+Diagonal 0."""
+value = [
+    0, "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 0, 1, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", 1, 0, "inf", "inf", "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0, 1, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 0, 1,
+    "inf", "inf", "inf", "inf", "inf", "inf", "inf", "inf", 1, 0,
+]
+[[case.plant]]
+why = "the window ignored (contacts before 2 used): 0 reaches 1"
+at = 1
+value = 1
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_reach_out_max_wait"
+derivation = """Nodes each node reaches by a time-respecting walk with waits between 0 and 1 (traversal zero).
+As in temporal_shortest_max_wait only neighbours are reached: 1 for the ends 0 and 9, 2 for every
+inner node."""
+value = [1, 2, 2, 2, 2, 2, 2, 2, 2, 1]
+[[case.plant]]
+why = "no waiting bound: 0 reaches 1 and 2"
+at = 0
+value = 2
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_reach_in_duration_strict"
+derivation = """Nodes from which each node is reached, traversal = duration, strict waits: the columns of
+temporal_fastest_duration_strict. Node 0 from 1; 1 from 0, 2, 3; 2 from 0, 1, 3; 3 from 2, 4;
+4 from 2, 3, 5, 6; 5 from 4, 6; 6 from 5, 7, 8; 7 from 5, 6, 8; 8 from 7, 9; 9 from 7, 8."""
+value = [1, 3, 3, 2, 4, 2, 3, 3, 2, 2]
+[[case.plant]]
+why = "waits of zero allowed: c3 (ends 4) chains into c4 (starts 4), so 5 is also reached from 2 and 3"
+at = 5
+value = 4
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_aggregate"
+derivation = """One line per pair (from, to, contacts, total duration, first start, last end) in edge order,
+each edge carrying one contact, read off the contact table."""
+value = [
+    [0, 1, 1, 0, 1, 1],
+    [1, 2, 1, 1, 3, 4],
+    [2, 3, 1, 0, 0, 0],
+    [3, 4, 1, 2, 2, 4],
+    [4, 5, 1, 3, 4, 7],
+    [5, 6, 1, 0, 1, 1],
+    [6, 7, 1, 1, 3, 4],
+    [7, 8, 1, 0, 0, 0],
+    [8, 9, 1, 1, 2, 3],
+]
+[[case.plant]]
+why = "durations taken as end + 1 - start (inclusive time units): 0-1 lasts 1"
+at = 3
+value = 1
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_aggregate_window"
+derivation = """Contacts active in [1, 4) (an interval contact [s, e) when s < 4 and e > 1; an instantaneous
+one when 1 <= s < 4): 0-1 at 1, 1-2 [3, 4), 3-4 [2, 4), 5-6 at 1, 6-7 [3, 4), 8-9 [2, 3); not 2-3
+and 7-8 (at 0) nor 4-5 [4, 7). Durations clipped to the window: 0, 1, 2, 0, 1, 1; first starts and
+last ends are the contacts' own."""
+value = [
+    [0, 1, 1, 0, 1, 1],
+    [1, 2, 1, 1, 3, 4],
+    [3, 4, 1, 2, 2, 4],
+    [5, 6, 1, 0, 1, 1],
+    [6, 7, 1, 1, 3, 4],
+    [8, 9, 1, 1, 2, 3],
+]
+[[case.plant]]
+why = "a contact starting at the window's end counted (4-5 [4, 7), clipped to 0)"
+value = [
+    [0, 1, 1, 0, 1, 1],
+    [1, 2, 1, 1, 3, 4],
+    [3, 4, 1, 2, 2, 4],
+    [4, 5, 1, 0, 4, 7],
+    [5, 6, 1, 0, 1, 1],
+    [6, 7, 1, 1, 3, 4],
+    [8, 9, 1, 1, 2, 3],
+]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_burstiness_nodes"
+derivation = """Per node (events, B, M) after Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of the
+node's inter-event times, undefined (nan) with fewer than two; M undefined with fewer than three.
+An event is a contact's start at either end. The end nodes 0 and 9 have one contact each; every
+inner node has two, hence one inter-event time: B and M undefined everywhere."""
+value = [
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+]
+[[case.plant]]
+why = "B of a single gap taken as -1 (sigma = 0)"
+at = 1
+value = [2, -1, "nan"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_burstiness_pairs"
+derivation = """One line per pair in order of first contact (from, to, events, B, M): each of the nine edges has
+one contact, so B and M are undefined (nan)."""
+value = [
+    [0, 1, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [2, 3, 1, "nan", "nan"],
+    [3, 4, 1, "nan", "nan"],
+    [4, 5, 1, "nan", "nan"],
+    [5, 6, 1, "nan", "nan"],
+    [6, 7, 1, "nan", "nan"],
+    [7, 8, 1, "nan", "nan"],
+    [8, 9, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "pairs in order of first start (2-3 and 7-8 at 0 first)"
+at = 0
+value = [2, 3, 1, "nan", "nan"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "temporal_inter_event_nodes"
+derivation = """(node, inter-event time) for consecutive events of each node, events at the starts of its
+contacts: node 1 at 1, 3 (gap 2); 2 at 0, 3 (3); 3 at 0, 2 (2); 4 at 2, 4 (2); 5 at 1, 4 (3); 6 at
+1, 3 (2); 7 at 0, 3 (3); 8 at 0, 2 (2); the ends 0 and 9 have one event."""
+value = [
+    [1, 2],
+    [2, 3],
+    [3, 2],
+    [4, 2],
+    [5, 3],
+    [6, 2],
+    [7, 3],
+    [8, 2],
+]
+[[case.plant]]
+why = "gaps in edge order, not time order (node 2: 3 then 0, gap -3)"
+at = 1
+value = [2, -3]

@@ -37,7 +37,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "topography"
-MAX_NODES = 80
+MAX_NODES = 200
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None  # no path
 

@@ -1,0 +1,238 @@
+# Known answers: degeneracy and maximum cardinality search orders, and the search's width, on the
+# path, the rings, the complete graphs, two triangles, the star and the Florentine families.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "vertex_orders_small_graphs"
+title = "Degeneracy and maximum cardinality search orders on small graphs"
+area = "orderings"
+measure = "vertex orderings (ord_degeneracy_order, ord_mcs_order, ord_mcs_width)"
+covers = ["undirected", "directed fixtures read as their simple undirected graph",
+          "reciprocated arcs merged into one edge", "ties broken by the smallest id",
+          "isolated node", "remaining (not original) degrees", "a closing edge counted at the last visit"]
+source = """Degeneracy order: Matula and Beck (1983), Smallest-last ordering and clustering and graph
+coloring algorithms, Journal of the ACM 30(3) (`matula1983smallest`; repeatedly remove a node of least
+remaining degree). Maximum cardinality search: Tarjan and Yannakakis (1984), Simple linear-time
+algorithms to test chordality of graphs, SIAM Journal on Computing 13(3) (`tarjan1984simple`;
+repeatedly visit an unvisited node with the most visited neighbours). Neither publishes these graphs;
+the ties are broken as the manifest entries state (the smallest id), so the values are worked here
+from the definitions."""
+method = """The simple undirected graph of the fixture (harness/manifest/orderings.yaml: loops dropped,
+parallel edges merged, directions ignored). Degeneracy order: list the nodes in the order they are
+removed, each time removing a node of least degree among the nodes left, the smallest id among
+equals. Maximum cardinality search: visit first the smallest id (all counts are 0), then each time
+the unvisited node with the most visited neighbours, the smallest id among equals; the width is the
+largest such count at a visit.
+
+path10: the path 0-1-...-9. star8: centre 0, leaves 1..7. two_triangles_isolate: triangles 0 1 2 and
+3 4 5, node 6 alone. complete6: every pair of 0..5 joined. complete5_dir: every ordered pair of 0..4
+an arc, so the simple undirected graph is the complete graph on 5 nodes. cycle7_dir: arcs i -> i + 1
+(mod 7), the undirected 7-cycle. florentine (harness/fixtures/florentine, 15 nodes, 20 edges):
+neighbours 0: 1; 1: 0 5 6 7 8 9; 2: 3 4 5; 3: 2 4 11; 4: 2 3 6 11; 5: 1 2; 6: 1 4 7; 7: 1 6 12;
+8: 1 12 13; 9: 1 10; 10: 9; 11: 3 4 12; 12: 7 8 11 14; 13: 8; 14: 12."""
+verified_by = ["worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ord_degeneracy_order"
+derivation = """Degrees 1 2 2 2 2 2 2 2 2 1. The ends 0 and 9 have degree 1: remove 0. Then 1 and 9 have
+degree 1: remove 1. Each removal leaves the next node and 9 at degree 1, so 2, 3, ..., 8 follow; then
+9. Order 0 1 2 3 4 5 6 7 8 9."""
+value = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[[case.plant]]
+why = "ties broken by the largest id: 9 first, then down the path"
+value = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ord_mcs_order"
+derivation = """Visit 0; only 1 has a visited neighbour: visit 1; then only 2: and so on down the path.
+Order 0 1 2 3 4 5 6 7 8 9."""
+value = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[[case.plant]]
+why = "the search started from the node of largest degree (1)"
+value = [1, 0, 2, 3, 4, 5, 6, 7, 8, 9]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits of the order 0 1 ... 9 are 0 1 1 1 1 1 1 1 1 1: width 1."""
+value = [1]
+[[case.plant]]
+why = "the count read as the degree of the visited node (2 for an inner node)"
+value = [2]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ord_mcs_order"
+derivation = """Visit 0 (the centre, smallest id); every leaf then has one visited neighbour, and visiting a
+leaf changes no other count: visit 1, 2, ..., 7. Order 0 1 2 3 4 5 6 7."""
+value = [0, 1, 2, 3, 4, 5, 6, 7]
+[[case.plant]]
+why = "leaves visited first, as by least degree"
+value = [1, 0, 2, 3, 4, 5, 6, 7]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits are 0 1 1 1 1 1 1 1: width 1."""
+value = [1]
+[[case.plant]]
+why = "the count read as the visited node's degree (7 for the centre)"
+value = [7]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ord_degeneracy_order"
+derivation = """Degrees 2 2 2 2 2 2 0. Remove 6 (degree 0). All the rest have degree 2: remove 0; then 1
+and 2 have degree 1: remove 1; then 2 has degree 0: remove 2. Then 3, 4, 5 (degree 2): remove 3, then
+4 (degree 1), then 5. Order 6 0 1 2 3 4 5."""
+value = [6, 0, 1, 2, 3, 4, 5]
+[[case.plant]]
+why = "the isolated node left to the end (ties by id only)"
+value = [0, 1, 2, 3, 4, 5, 6]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ord_degeneracy_order"
+derivation = """Every node has the same degree at every step (5, then 4, ...), so each removal takes the
+smallest id left. Order 0 1 2 3 4 5."""
+value = [0, 1, 2, 3, 4, 5]
+[[case.plant]]
+why = "ties broken by the largest id"
+value = [5, 4, 3, 2, 1, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ord_mcs_order"
+derivation = """After k visits every unvisited node has k visited neighbours, so each visit takes the
+smallest id left. Order 0 1 2 3 4 5."""
+value = [0, 1, 2, 3, 4, 5]
+[[case.plant]]
+why = "ties broken by the largest id after the first visit"
+value = [0, 5, 4, 3, 2, 1]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits are 0 1 2 3 4 5: width 5."""
+value = [5]
+[[case.plant]]
+why = "the width taken as the number of nodes"
+value = [6]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ord_degeneracy_order"
+derivation = """The 20 arcs merge into the 10 edges of the complete graph on 0..4: every node has the same
+degree at every step, so each removal takes the smallest id left. Order 0 1 2 3 4."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "ties broken by the largest id"
+value = [4, 3, 2, 1, 0]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ord_mcs_order"
+derivation = """The complete graph on 0..4: after k visits every unvisited node has k visited neighbours,
+so each visit takes the smallest id left. Order 0 1 2 3 4."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "ties broken by the largest id after the first visit"
+value = [0, 4, 3, 2, 1]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits are 0 1 2 3 4: width 4 (a reciprocated pair is one edge)."""
+value = [4]
+[[case.plant]]
+why = "arcs counted, not edges: each visited neighbour counted twice (8)"
+value = [8]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ord_degeneracy_order"
+derivation = """The undirected 7-cycle: every degree is 2. Remove 0; then 1 and 6 have degree 1: remove 1;
+then 2 and 6: remove 2; and so on, the path that is left losing its smaller end each time.
+Order 0 1 2 3 4 5 6."""
+value = [0, 1, 2, 3, 4, 5, 6]
+[[case.plant]]
+why = "ties broken by the largest id"
+value = [6, 5, 4, 3, 2, 1, 0]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ord_mcs_order"
+derivation = """Visit 0; then 1 and 6 have one visited neighbour: visit 1; then 2 and 6 have one: visit 2;
+and so on to 5; then 6 has two (0 and 5). Order 0 1 2 3 4 5 6."""
+value = [0, 1, 2, 3, 4, 5, 6]
+[[case.plant]]
+why = "only successors counted as neighbours, with 0's predecessor 6 taken first by largest id"
+value = [0, 6, 5, 4, 3, 2, 1]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits of 0 1 2 3 4 5 6 are 0 1 1 1 1 1 2: the last node closes the
+ring. Width 2."""
+value = [2]
+[[case.plant]]
+why = "the closing edge missed (the cycle read as a path)"
+value = [1]
+
+[[case]]
+graph = "florentine"
+graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
+entry = "ord_degeneracy_order"
+derivation = """Degrees 0:1 1:6 2:3 3:3 4:4 5:2 6:3 7:3 8:3 9:2 10:1 11:3 12:4 13:1 14:1. Remove 0 (degree 1;
+1 drops to 5), 10 (9 drops to 1), 9 (degree 1; 1 drops to 4), 13 (8 drops to 2), 14 (12 drops to 3).
+Now the least is 2: 5 and 8; remove 5 (1 drops to 3, 2 to 2). Least 2: 2 and 8; remove 2 (3 drops to
+2, 4 to 3). Least 2: 3 and 8; remove 3 (4 drops to 2, 11 to 2). Least 2: 4, 8 and 11; remove 4 (6
+drops to 2, 11 to 1). Remove 11 (degree 1; 12 drops to 2). Least 2: 6, 8 and 12 (1 and 7 have 3);
+remove 6 (1 and 7 drop to 2). Now 1, 7, 8, 12 all have 2 (the ring 1-7-12-8-1): remove 1, then 7
+and 8 have 1: remove 7, then 8 (1), then 12 (0). Order 0 10 9 13 14 5 2 3 4 11 6 1 7 8 12."""
+value = [0, 10, 9, 13, 14, 5, 2, 3, 4, 11, 6, 1, 7, 8, 12]
+[[case.plant]]
+why = "ordered by original degree (the smallest id among equals) instead of remaining degree"
+value = [0, 10, 13, 14, 5, 9, 2, 3, 6, 7, 8, 11, 4, 12, 1]
+
+[[case]]
+graph = "florentine"
+graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
+entry = "ord_mcs_order"
+derivation = """Visit 0; 1 has one visited neighbour: visit 1. Then 5, 6, 7, 8, 9 have 1: visit 5. Then 2,
+6, 7, 8, 9 have 1: visit 2. Then 3, 4, 6, 7, 8, 9 have 1: visit 3. Then 4 has 2 (2, 3): visit 4. Then
+6 (1, 4) and 11 (3, 4) have 2: visit 6. Then 7 (1, 6) and 11 have 2: visit 7. Then 11 has 2, 12 has
+1: visit 11. Then 12 has 2 (7, 11): visit 12. Then 8 has 2 (1, 12): visit 8. Then 9, 13 and 14 have
+1, 10 has 0: visit 9, then 10 (1), 13, 14. Order 0 1 5 2 3 4 6 7 11 12 8 9 10 13 14."""
+value = [0, 1, 5, 2, 3, 4, 6, 7, 11, 12, 8, 9, 10, 13, 14]
+[[case.plant]]
+why = "breadth-first order from 0 (neighbours by id) instead of the most visited neighbours"
+value = [0, 1, 5, 6, 7, 8, 9, 2, 4, 12, 13, 10, 3, 11, 14]
+
+[[case]]
+graph = "florentine"
+graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
+entry = "ord_mcs_width"
+derivation = """The counts at the visits of the order above are 0 1 1 1 1 2 2 2 2 2 2 1 1 1 1: width 2."""
+value = [2]
+[[case.plant]]
+why = "the width taken as the degeneracy plus one (3)"
+value = [3]
