@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3928,
+  "uncorroborated_rows": 3904,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3928,
+  "uncorroborated_rows": 3904,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 982,
+  "corroborated": 986,
   "no-reference": 37,
-  "partial": 423,
+  "partial": 419,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32626,
-  "single": 3355,
+  "corroborated": 32650,
+  "single": 3331,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4119,
+  "uncorroborated": 4095,
   "uncorroborated_by_oracle": {
-   "definition": 2470,
-   "networkx": 1268,
+   "definition": 2455,
+   "networkx": 1259,
    "igraph": 127,
    "pyigraph": 106,
    "sna": 74,
@@ -265,8 +265,8 @@
    "partial": 3
   },
   "positions": {
-   "corroborated": 3,
-   "partial": 9
+   "corroborated": 5,
+   "partial": 7
   },
   "random_walks": {
    "constant": 3,
@@ -286,8 +286,8 @@
    "partial": 6
   },
   "roles": {
-   "corroborated": 27,
-   "partial": 14
+   "corroborated": 29,
+   "partial": 12
   },
   "sbm": {
    "corroborated": 12
@@ -363,7 +363,7 @@
   "N11a": 41,
   "N11b": 82,
   "N11c": 105,
-  "N11d": 240
+  "N11d": 236
  },
  "no_second_source": {
   "kinds": {
@@ -1181,6 +1181,19 @@
    ],
    "verified_by": [
     "worked by hand from the edge files"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "one_node_forced",
+   "measure": "dominating and vertex covers, connected dominating set, colourings, chordal cliques, community and role partitions, connected pieces, CONCOR, balanced triads, the leading eigenvector, structural equivalence distances, network autocorrelation",
+   "cases": 24,
+   "path": "answers/families/one_node_forced.toml",
+   "graphs": [
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the goldens"
    ],
    "signed_by": []
   },
@@ -7150,6 +7163,15 @@
    "of": 2
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "single_node",
    "entry": "ap_nx_anneal",
@@ -7193,6 +7215,24 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "balanced_triads",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "blockmodel_single_node",
@@ -7267,6 +7307,24 @@
    "of": 1
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "concor",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "concor_depth2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
    "entry": "core_periphery_minres",
@@ -7279,6 +7337,15 @@
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
    "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "eigenvector_ucinet",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -7483,6 +7550,15 @@
    "of": 1
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "latent_single_node",
    "fixture": "single_node",
    "entry": "latent_loglik_case_control_all",
@@ -7526,6 +7602,96 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leading_eigen_membership",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_correlation",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_covariance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_geary",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_moran",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_greedy_modularity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_label_propagation",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -7576,6 +7742,24 @@
    "family": "orderings_trivial",
    "fixture": "single_node",
    "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "regular_equivalence",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "regular_equivalence_seed",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -7762,6 +7946,33 @@
    "of": 1
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_cds",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_chordal_order",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_coloring",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "no_kfactor",
    "fixture": "single_node",
    "entry": "st_kfactor_edges",
@@ -7775,6 +7986,24 @@
    "fixture": "single_node",
    "entry": "st_tsp",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_euclidean",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_hamming",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -23123,6 +23352,27 @@
    "why": "the set check failed"
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the empty set (no edge to dominate)"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "single_node",
    "entry": "ap_nx_anneal",
@@ -23184,6 +23434,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the diameter check failed"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node itself taken"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "balanced_triads",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "balanced_triads",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined (nan) for want of triples"
   },
   {
    "family": "blockmodel_single_node",
@@ -23334,6 +23616,48 @@
    "why": "colours numbered from 1"
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "concor",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "concor",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no block (the correlation of one profile undefined)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "concor_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "concor_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no block (the correlation of one profile undefined)"
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
    "entry": "core_periphery_minres",
@@ -23354,6 +23678,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a unit coreness reported"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "eigenvector_ucinet",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "eigenvector_ucinet",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "eigenvector_ucinet",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for a node without ties"
   },
   {
    "family": "epidemic_isolated_nodes",
@@ -23833,6 +24188,27 @@
    "why": "nan for an isolate"
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "label_prop_semisync",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no partition (the node left out)"
+  },
+  {
    "family": "latent_single_node",
    "fixture": "single_node",
    "entry": "latent_loglik_case_control_all",
@@ -23988,6 +24364,196 @@
    "why": "the node's pair with itself counted (eta = alpha, distance 0), and l after the move reported for its change"
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leading_eigen_membership",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leading_eigen_membership",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no partition (the node left out)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leiden_connected",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pieces counted as edges of the groups (0)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "leiden_connected_cpm",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "pieces counted as edges of the groups (0)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_correlation",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 at lag 0 (a variable's correlation with itself)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_covariance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_covariance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_covariance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 at a lag with no pairs (sna's convention)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_geary",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 at lag 0 (no differences between a node and itself)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "network_autocorrelation_moran",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 at lag 0"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_greedy_modularity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_greedy_modularity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no partition (the node left out)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no partition (the node left out)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_label_propagation",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "nx_label_propagation",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no partition (the node left out)"
+  },
+  {
    "family": "nx_communities_seeded_forced",
    "fixture": "single_node",
    "entry": "nx_leiden_seeded",
@@ -24123,6 +24689,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the node counted as its own neighbour"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "regular_equivalence",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "regular_equivalence",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no class (no tie types)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "regular_equivalence_seed",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "regular_equivalence_seed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no class (no tie types)"
   },
   {
    "family": "rem_no_events",
@@ -24615,6 +25223,69 @@
    "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_cds",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the empty set (no edge)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_chordal_order",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_chordal_order",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no clique (no edge)"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_coloring",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_coloring",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "colours numbered from 1"
+  },
+  {
    "family": "no_kfactor",
    "fixture": "single_node",
    "entry": "st_kfactor_edges",
@@ -24655,6 +25326,58 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_euclidean",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_euclidean",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_euclidean",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined (nan): no third node to compare over"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_hamming",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "structural_equivalence_hamming",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined (nan): no third node to compare over"
   },
   {
    "family": "temporal_trivial",
@@ -29931,7 +30654,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "edfd4c9d461e4d45f3d7522071039097b544773c43b04da1003020b623819ae4",
+   "sha256": "8df2456e59cb7ea3389cf7eddb92dc2ac1d03c2ad4f3092d3b9cede77ca5f075",
    "lines": 44072
   }
  }

@@ -138,6 +138,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `pn_centrality_directed` | PN centrality, sent and received ties, signs from weights or the rule | `pair`, `cycle7_dir` | 5 | received for sent ties; each node's own tie only (signnet 1.1.0 on a directed graph); a positive tie read as negative |
 | `vertex_orders_small_graphs` | degeneracy and maximum cardinality search orders and the search's width | `path10`, `star8`, `two_triangles_isolate`, `complete6`, `complete5_dir`, `cycle7_dir`, `florentine` | 18 | ties by the largest id; original instead of remaining degrees; breadth-first order; the search started at the largest degree; counts read as degrees; arcs counted twice; the ring's closing edge missed |
 | `greedy_colour_small_graphs` | smallest-last and independent-set greedy colourings | `path10`, `two_triangles_isolate`, `complete6`, `florentine`, `single_node` | 10 | coloured in the removal order; the other strategy's colouring; largest-first order; colours numbered from 1 |
+| `one_node_forced` | covers, dominating sets, colourings, chordal cliques, community and role partitions, CONCOR, balanced triads, the leading eigenvector, structural equivalence, network autocorrelation | `single_node` | 24 | empty or extra sets; colours from 1; no partition; nan where a sum over nothing is 0; 0 or 1 at a 0 / 0 lag; sna's 0 at a lag with no pairs |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.
