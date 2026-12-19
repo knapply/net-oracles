@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3882,
+  "uncorroborated_rows": 3872,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3882,
+  "uncorroborated_rows": 3872,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32672,
-  "single": 3309,
+  "corroborated": 32682,
+  "single": 3299,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4073,
+  "uncorroborated": 4063,
   "uncorroborated_by_oracle": {
-   "definition": 2447,
+   "definition": 2437,
    "networkx": 1245,
    "igraph": 127,
    "pyigraph": 106,
@@ -1201,12 +1201,16 @@
   {
    "id": "nx_shims_contraction_input",
    "measure": "contracted edge lists (nxs_contracted_loops_input, nxs_contracted_noloops_input)",
-   "cases": 4,
+   "cases": 14,
    "path": "answers/families/nx_shims_contraction_input.toml",
    "graphs": [
+    "complete5_dir",
     "complete6",
     "cycle7_dir",
-    "star8"
+    "pair",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
    ],
    "verified_by": [
     "worked by hand from the edge files"
@@ -1874,6 +1878,24 @@
    "of": 8
   },
   {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete5_dir",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 41,
+   "of": 41
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete5_dir",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 38,
+   "of": 38
+  },
+  {
    "family": "vertex_orders_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ord_degeneracy_order",
@@ -2466,6 +2488,15 @@
    "outcome": "agree",
    "positions": 35,
    "of": 35
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete6",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 32,
+   "of": 32
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -5528,6 +5559,24 @@
    "of": 1
   },
   {
+   "family": "nx_shims_contraction_input",
+   "fixture": "pair",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "pair",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "orderings_trivial",
    "fixture": "pair",
    "entry": "ord_degeneracy_order",
@@ -6633,6 +6682,24 @@
    "outcome": "agree",
    "positions": 10,
    "of": 10
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "path10",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "path10",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 29,
+   "of": 29
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -8986,6 +9053,15 @@
   {
    "family": "nx_shims_contraction_input",
    "fixture": "star8",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "star8",
    "entry": "nxs_contracted_noloops_input",
    "against": "definition",
    "outcome": "agree",
@@ -9837,6 +9913,24 @@
    "outcome": "agree",
    "positions": 30,
    "of": 30
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "two_triangles_isolate",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "two_triangles_isolate",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -10829,6 +10923,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "no set of five"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete5_dir",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete5_dir",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop dropped"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete5_dir",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete5_dir",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop kept"
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -12097,6 +12233,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the merged pairs listed again"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete6",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "complete6",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop kept"
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -18952,6 +19109,38 @@
    "why": "0 reported for the empty sum"
   },
   {
+   "family": "nx_shims_contraction_input",
+   "fixture": "pair",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "pair",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop dropped"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "pair",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop kept"
+  },
+  {
    "family": "orderings_trivial",
    "fixture": "pair",
    "entry": "ord_degeneracy_order",
@@ -22117,6 +22306,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "alternate nodes"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "path10",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "path10",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 9 kept, not renamed"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "path10",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "path10",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a spurious loop"
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -27708,6 +27939,27 @@
   {
    "family": "nx_shims_contraction_input",
    "fixture": "star8",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "star8",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the loop dropped"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "star8",
    "entry": "nxs_contracted_noloops_input",
    "against": "definition",
    "plant": "ulp",
@@ -29781,6 +30033,48 @@
    "why": "fluid communities run"
   },
   {
+   "family": "nx_shims_contraction_input",
+   "fixture": "two_triangles_isolate",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "two_triangles_isolate",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a spurious loop"
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "two_triangles_isolate",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nx_shims_contraction_input",
+   "fixture": "two_triangles_isolate",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an edge lost"
+  },
+  {
    "family": "vertex_orders_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ord_degeneracy_order",
@@ -31384,7 +31678,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4b9d63cb6cc52b62e2a09ffd8310d4c5bad3370e9bd3cdfc28c696be3a14fa70",
+   "sha256": "bb8f8d754b86f2290a324211bb61be5785a901fabd5e99398866861f034897bc",
    "lines": 44072
   }
  }

@@ -110,6 +110,8 @@ no_reference_entries = 37
 # (unique_kfactor).
 # 3886 to 3882 (corroborate-3): no asteroidal triple on one node, complete6 and two triangles, and
 # the junction tree of one node (asteroidal_free_small_graphs).
-uncorroborated_rows = 3882
+# 3882 to 3872 (corroborate-3): the contracted edge lists on path10, two triangles, complete5_dir and
+# pair, and the remaining variant on star8 and complete6, worked by hand.
+uncorroborated_rows = 3872
 unexplained_entries = 0
 constant_entries = 52

@@ -143,6 +143,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `path_growing_matching` | path-growing matching (Drake and Hougardy) under the stated start and tie rules | `kite`, `path10`, `star8`, `complete6`, `cycle7_dir`, `two_triangles_isolate`, `complete5_dir` | 7 | the last edge on ties; the lighter or, on equal weight, the second matching kept; a new path continuing the alternation |
 | `unique_kfactor` | the k-factor entry where each factor is unique | `path10`, `cycle7_dir` | 2 | the other alternate edges; a maximum matching for a missing 1-factor |
 | `asteroidal_free_small_graphs` | asteroidal triple; junction tree | `single_node`, `complete6`, `two_triangles_isolate` | 4 | a triple ignoring adjacency or the path condition; a degenerate triple; no tree without edges |
+| `nx_shims_contraction_input` | the edge list after contracting the last node into node 0, with and without the loop | `cycle7_dir`, `star8`, `complete6`, `path10`, `two_triangles_isolate`, `complete5_dir`, `pair` | 14 | in-arcs and out-arcs swapped; the loop kept or dropped; merged pairs listed again; the last node not renamed |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

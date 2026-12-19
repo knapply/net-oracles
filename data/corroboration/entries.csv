@@ -985,10 +985,10 @@ nxs_cd_index_delta1,nx_shims,N11c,partial,16,1,0,15,0,definition;networkx,defini
 nxs_cd_index_delta3_weighted,nx_shims,N11c,partial,16,1,0,15,0,definition;networkx,definition;networkx,-,-
 nxs_colliders_order,nx_shims,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_colliders_set,nx_shims,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
-nxs_contracted_loops_input,nx_shims,N11c,partial,37,2,35,0,0,answers:nx_shims_contraction_input;definition,answers:nx_shims_contraction_input;definition,nx_shims_contraction_input,-
+nxs_contracted_loops_input,nx_shims,N11c,partial,37,7,30,0,0,answers:nx_shims_contraction_input;definition,answers:nx_shims_contraction_input;definition,nx_shims_contraction_input,-
 nxs_contracted_loops_order,nx_shims,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_contracted_loops_set,nx_shims,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-nxs_contracted_noloops_input,nx_shims,N11c,partial,37,2,35,0,0,answers:nx_shims_contraction_input;definition,answers:nx_shims_contraction_input;definition,nx_shims_contraction_input,-
+nxs_contracted_noloops_input,nx_shims,N11c,partial,37,7,30,0,0,answers:nx_shims_contraction_input;definition,answers:nx_shims_contraction_input;definition,nx_shims_contraction_input,-
 nxs_contracted_noloops_order,nx_shims,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_contracted_noloops_set,nx_shims,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_cycle_basis,nx_shims,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
