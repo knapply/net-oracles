@@ -7,6 +7,10 @@
 #                                     to /opt/micromamba-unrelocated-prefix (NUL-padded, as conda
 #                                     rewrites it on install)
 #   sha256-unsigned-micromamba-SUBDIR the rewritten binary before its ad hoc signature (osx-arm64)
+# On osx-arm64 the installed binary is the unsigned pin signed ad hoc by macOS's codesign, whose
+# signature differs from the release's (made by sigtool on Linux); its sha256 is the one macOS's
+# codesign gave on the hosted macos-latest runner (platforms run 50449039914, 19 December 2026), the
+# unsigned pin having passed. A codesign that signs otherwise is refused until checked and pinned.
 # Bytes with any other sha256, at any step, are refused.
 #
 # Audit, 19 December 2026. Until then this lock pinned the release assets of
@@ -39,5 +43,5 @@ sha256-micromamba-linux-64 443d1d661dae658b6759b11202ab3f914678e4a0fff571d27c0d5
 sha256-micromamba-linux-aarch64 5a4b89f59e08f077d2110b791b803ee0984478e2768fe3274d9300ee6bff603d
 sha256-micromamba-osx-64 7145a006d7885546b4e3fdfb5115eafa8a8a19b7e11f3d1fdb7ae3ac25bae2dc
 sha256-unsigned-micromamba-osx-arm64 df1b2fabab9b3e26a00786a61d685fdc5974cab4ab090ac2fd05e166b4a65e1c
-sha256-micromamba-osx-arm64 ac64879196cd2dac613001da3ca6692d50a2ae1610abea22de054de24dae6476
+sha256-micromamba-osx-arm64 329d6032b4c91b402d46b02b9fdc078d1162bec1b4efc128d680fd85b4210805
 sha256-micromamba-win-64 f8b4284bd4eb1134122eaf93b3ea6c7be567e596de5829e1a6f478e34e41974a
