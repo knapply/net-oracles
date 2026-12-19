@@ -1,12 +1,47 @@
 # micromamba, the installer of the conda environments (graph-tool.conda.lock) and of the native
-# tools' prefix (harness/tools/oracle_env.sh). Release assets of mamba-org/micromamba-releases, tag
-# VERSION-0. `sha256` is micromamba-linux-64; `sha256-ASSET` the other platforms' assets. Each hash
-# was checked against the .sha256 file the release publishes next to its asset. A download whose
-# hash is not the pinned one is refused.
+# tools' prefix (harness/tools/oracle_env.sh), installed only by harness/tools/micromamba.sh.
+# Source: the conda-forge package micromamba-VERSION-BUILD.tar.bz2 of each subdir
+# (conda.anaconda.org/conda-forge/SUBDIR/), whose bytes cannot be replaced under its name.
+#   sha256-package-SUBDIR             the package, as in conda-forge's repodata.json of that subdir
+#   sha256-micromamba-SUBDIR          the binary as installed: unpacked, its build prefix rewritten
+#                                     to /opt/micromamba-unrelocated-prefix (NUL-padded, as conda
+#                                     rewrites it on install)
+#   sha256-unsigned-micromamba-SUBDIR the rewritten binary before its ad hoc signature (osx-arm64)
+# On osx-arm64 the installed binary is the unsigned pin signed ad hoc by macOS's codesign, whose
+# signature differs from the release's (made by sigtool on Linux); its sha256 is the one macOS's
+# codesign gave on the hosted macos-latest runner (platforms run 50449039914, 19 December 2026), the
+# unsigned pin having passed. A codesign that signs otherwise is refused until checked and pinned.
+# Bytes with any other sha256, at any step, are refused.
+#
+# Audit, 19 December 2026. Until then this lock pinned the release assets of
+# mamba-org/micromamba-releases, tag 2.10.0-0. Those assets were rebuilt and replaced in place on
+# 18 December 2026, and the hosted oracle run 50428637884 (26ac13681) refused them:
+#   asset                     pinned until 19 Dec                                               published since 18 Dec
+#   micromamba-linux-64       701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd  now 443d1d661dae658b6759b11202ab3f914678e4a0fff571d27c0d574182d1b520
+#   micromamba-linux-aarch64  3bb56786e21b9b24024f599fe9185b4a59dc3f9f59937a42311ee583adbbb23c  now 5a4b89f59e08f077d2110b791b803ee0984478e2768fe3274d9300ee6bff603d
+#   micromamba-osx-64         8421462a1ef1df9f7acd114f9e2a24c1332ce4f4e29f44465b4acb44e2755172  now 7145a006d7885546b4e3fdfb5115eafa8a8a19b7e11f3d1fdb7ae3ac25bae2dc
+#   micromamba-osx-arm64      c547639f5caf742236641c362746abb4a3505774753ecd08fe341643670c4c01  now ac64879196cd2dac613001da3ca6692d50a2ae1610abea22de054de24dae6476
+#   micromamba-win-64         f8b4284bd4eb1134122eaf93b3ea6c7be567e596de5829e1a6f478e34e41974a  unchanged
+# Upstream's reason (micromamba-releases commit 46a25b902b6f, PR 114, 16 Dec 2026): the released
+# binaries kept conda-forge's build prefix (OpenSSL's OPENSSLDIR and MODULESDIR), so they looked
+# up openssl.cnf under /home/conda/... or /Users/runner/..., which a local user of that name could
+# create; the release now rewrites the prefix to /opt/micromamba-unrelocated-prefix and signs the
+# osx-arm64 binary again. Commit 9161cfa3f150 (PR 115, 18 Dec 2026) added a forced rebuild of an
+# existing tag, which replaced 2.10.0-0's assets. conda-forge has one build of 2.10.0 (build 0,
+# 26 Oct 2026), unchanged. Checked here without running anything: the old pins are the binaries of
+# the packages below byte for byte, and the rewrite above turns them into the new assets byte for
+# byte on linux-64, linux-aarch64 and osx-64; win-64 has no prefix to rewrite; on osx-arm64 the
+# rewrite gives the unsigned pin below, the release differing by its signature only.
 version 2.10.0
-sha256 701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd
-sha256-micromamba-linux-64 701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd
-sha256-micromamba-linux-aarch64 3bb56786e21b9b24024f599fe9185b4a59dc3f9f59937a42311ee583adbbb23c
-sha256-micromamba-osx-arm64 c547639f5caf742236641c362746abb4a3505774753ecd08fe341643670c4c01
-sha256-micromamba-osx-64 8421462a1ef1df9f7acd114f9e2a24c1332ce4f4e29f44465b4acb44e2755172
+build 0
+sha256-package-linux-64 9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b
+sha256-package-linux-aarch64 890bc4906e6ab17f1b393f0da21547f75e000078e573a156316ec925b92a4a4c
+sha256-package-osx-64 17b20c4271d65c030a5c86788f5ca86eb575187209f626edabdb8c6a875c6838
+sha256-package-osx-arm64 acef4eaab19ec2174ad5a449e5aad981ca326270db819502ff096a92fc31caa6
+sha256-package-win-64 6283f25f8142606d86e81a43c7103b5d4f1d5c2027e3f9d7326eff23b33930d8
+sha256-micromamba-linux-64 443d1d661dae658b6759b11202ab3f914678e4a0fff571d27c0d574182d1b520
+sha256-micromamba-linux-aarch64 5a4b89f59e08f077d2110b791b803ee0984478e2768fe3274d9300ee6bff603d
+sha256-micromamba-osx-64 7145a006d7885546b4e3fdfb5115eafa8a8a19b7e11f3d1fdb7ae3ac25bae2dc
+sha256-unsigned-micromamba-osx-arm64 df1b2fabab9b3e26a00786a61d685fdc5974cab4ab090ac2fd05e166b4a65e1c
+sha256-micromamba-osx-arm64 329d6032b4c91b402d46b02b9fdc078d1162bec1b4efc128d680fd85b4210805
 sha256-micromamba-win-64 f8b4284bd4eb1134122eaf93b3ea6c7be567e596de5829e1a6f478e34e41974a
