@@ -12,6 +12,7 @@
     "no_two_paths",
     "onemode",
     "symmetric_nodes",
+    "three_nodes",
     "weighted"
   ],
   "source": "case lr_qap--sna--b9086284"

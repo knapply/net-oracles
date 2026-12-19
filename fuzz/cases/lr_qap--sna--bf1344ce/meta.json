@@ -13,6 +13,7 @@
     "not_strongly_connected",
     "onemode",
     "symmetric_nodes",
+    "three_nodes",
     "weighted"
   ],
   "source": "case lr_qap--sna--bf1344ce"

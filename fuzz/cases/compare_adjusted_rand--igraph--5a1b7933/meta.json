@@ -11,7 +11,8 @@
     "no_two_paths",
     "not_strongly_connected",
     "onemode",
-    "symmetric_nodes"
+    "symmetric_nodes",
+    "three_nodes"
   ],
   "source": "case compare_adjusted_rand--igraph--5a1b7933"
 }

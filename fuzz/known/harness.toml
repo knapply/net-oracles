@@ -60,16 +60,9 @@ against = ["igraph"]
 when = ["symmetric_nodes"]
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
-# Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
-[[key]]
-entry = "cx_communicability"
-tool = "*"
-class = "harness"
-group = "H5"
-when = ["disconnected"]
-within = {rel = 1.0e-9, abs = 1.0e-4}
-what = "Communicability in double precision: where the largest entry of exp(A) is 7.2e9 (a 27-node clique), the entries between components, exactly 0, come out as rounding noise up to 6e-6 in every tool, over the comparison's absolute tolerance of 1e-10"
-
+# Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
+# (cx_communicability between components) retired 18 December 2026: the comparison judges those
+# entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
 [[key]]
 entry = "eigenvector_ucinet"
 tool = "sna"

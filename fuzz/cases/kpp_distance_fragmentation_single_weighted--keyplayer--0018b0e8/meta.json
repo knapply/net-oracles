@@ -10,6 +10,7 @@
     "no_two_paths",
     "onemode",
     "symmetric_nodes",
+    "three_nodes",
     "weighted"
   ],
   "source": "case kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8"

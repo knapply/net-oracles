@@ -944,6 +944,13 @@ cx_communicability:
   params: {fn: cx_communicability}
   applies_to: undirected
   tolerance: {rel: 1.0e-09, abs: 1.0e-10}
+  # exp(A) is block diagonal over the connected components: an entry of two nodes in different
+  # components is exactly 0, and every double-precision tool leaves rounding there of the size
+  # of eps times the largest entry (4.7e-4 where exp(A) reaches 6.8e11, fuzz seed 20261218303,
+  # m000_isolates), which no absolute tolerance fixed in advance holds. The fuzz triage and replay judge such an entry against 0
+  # on each side within (n + lambda) eps exp(lambda), lambda_max(A) bounded from the graph
+  # (fuzz/compare.py); every other entry, an isolated node's diagonal of 1 included, as below.
+  between_components: exp
   oracles:
     definition:
       call: "scipy.linalg.expm of the binary adjacency"

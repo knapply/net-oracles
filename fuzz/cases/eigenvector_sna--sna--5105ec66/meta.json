@@ -5,7 +5,8 @@
   "tags": [
     "bipartite",
     "not_strongly_connected",
-    "onemode"
+    "onemode",
+    "three_nodes"
   ],
   "source": "case eigenvector_sna--sna--5105ec66"
 }
