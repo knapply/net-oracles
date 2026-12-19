@@ -74,6 +74,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "published": [],
     "pyigraph": [("python-igraph", "env:pyigraph", "igraph")],
     "remstats": [("remstats", "r", "remstats"), ("remstimate", "r", "remstimate"), ("remify", "r", "remify")],
+    "reticula": [("reticula", "env:reticula", "reticula")],
     "rsiena": [("RSiena", "r", "RSiena")],
     "rustworkx": [("rustworkx", "env:rustworkx", "rustworkx")],
     "s2": [("s2", "r", "s2")],

@@ -1,0 +1,5 @@
+# reticula oracle (temporal_reticula_oracle.py)
+# Every package pinned (19 December 2026); an upgrade is a deliberate, dated change that
+# remeasures or revalidates the tool (direction.md).
+PyYAML==6.0.4
+reticula==0.13.0
