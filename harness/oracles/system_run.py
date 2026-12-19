@@ -24,12 +24,16 @@ _CHECKED = []
 
 def tool_path() -> str:
     """PATH with the private prefix first. With ORACLE_BOOTSTRAP=1 the prefix is installed from its
-    explicit lock when missing (oracle_env.sh), and a prefix already there is held to that lock
-    once per process (conda_lock.py installed, run here with this interpreter: from Python, `bash`
-    on Windows is the WSL launcher): one that holds anything else is refused."""
+    explicit lock when missing and held to that lock once per process: through oracle_env.sh, which
+    waits on its lock file while another script installs the prefix (scripts run in parallel), then
+    checks it; on Windows (no flock, and from Python `bash` is the WSL launcher; the workflow
+    bootstraps once before the scripts run) with conda_lock.py installed run by this interpreter.
+    A prefix that holds anything but its lock is refused."""
     if os.environ.get("ORACLE_BOOTSTRAP") == "1" and not _CHECKED:
-        if not (ENV / "conda-meta").exists():
-            subprocess.run(["bash", "-c", f"source {ROOT}/tools/oracle_env.sh"], check=True)
+        if os.name != "nt":
+            subprocess.run(["bash", "-c", f"source {ROOT}/tools/oracle_env.sh"], check=True, stdout=sys.stderr)
+            _CHECKED.append(True)
+            return os.pathsep.join([str(d) for d in prefix_dirs()] + [os.environ["PATH"]])
         tools = ROOT / "tools"
         sys.path.insert(0, str(tools))
         import conda_lock
