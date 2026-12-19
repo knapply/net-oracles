@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3886,
+  "uncorroborated_rows": 3882,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3886,
+  "uncorroborated_rows": 3882,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,17 +33,17 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32668,
-  "single": 3313,
+  "corroborated": 32672,
+  "single": 3309,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4077,
+  "uncorroborated": 4073,
   "uncorroborated_by_oracle": {
    "definition": 2447,
-   "networkx": 1249,
+   "networkx": 1245,
    "igraph": 127,
    "pyigraph": 106,
    "sna": 74,
@@ -581,6 +581,21 @@
    ],
    "verified_by": [
     "worked by hand from the definitions and NetworkX's published procedures, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "asteroidal_free_small_graphs",
+   "measure": "asteroidal triple (the triple, or -1 when none exists); junction tree",
+   "cases": 4,
+   "path": "answers/families/asteroidal_free_small_graphs.toml",
+   "graphs": [
+    "complete6",
+    "single_node",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand; compared with NetworkX's goldens"
    ],
    "signed_by": []
   },
@@ -2511,6 +2526,15 @@
    "fixture": "complete6",
    "entry": "spinglass_quality",
    "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "complete6",
+   "entry": "st_asteroidal",
+   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8132,6 +8156,15 @@
    "of": 1
   },
   {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "st_cds",
@@ -8153,6 +8186,15 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "st_coloring",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_junction",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -9894,6 +9936,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "disconnected_undefined",
@@ -12235,6 +12286,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the singletons: -6 (5/30)^2"
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "complete6",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "complete6",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first three nodes, ignoring adjacency"
   },
   {
    "family": "structure_nx_small_graphs",
@@ -25776,6 +25848,27 @@
    "why": "the block the node leaves kept as an empty block after the move: the partition prior then counts two labels for one node, ln ((2, 1)) = ln 2 more"
   },
   {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node itself written as a (degenerate) triple"
+  },
+  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "st_cds",
@@ -25837,6 +25930,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "colours numbered from 1"
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_junction",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_junction",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no tree for a graph without edges"
   },
   {
    "family": "no_kfactor",
@@ -30046,6 +30160,27 @@
    "why": "five nodes assumed (the reach not checked)"
   },
   {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an independent triple taken as asteroidal without the path condition"
+  },
+  {
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "st_cds",
@@ -31249,7 +31384,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "aaa521e3728965a8c0ded24f1e8714a75cbf198c96419154a4d180b40aac3333",
+   "sha256": "4b9d63cb6cc52b62e2a09ffd8310d4c5bad3370e9bd3cdfc28c696be3a14fa70",
    "lines": 44072
   }
  }

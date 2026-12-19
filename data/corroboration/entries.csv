@@ -1321,7 +1321,7 @@ spinglass_energy,communities,N11b,partial,21,15,2,4,0,definition;igraph,definiti
 spinglass_energy_simple,communities,N11b,partial,21,16,2,3,0,definition;igraph,definition;igraph,-,-
 spinglass_quality,communities,N11b,partial,17,2,15,0,0,answers:spinglass_forced;igraph,answers:spinglass_forced;igraph,spinglass_forced,-
 square_clustering,matching,N11c,partial,37,21,16,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
-st_asteroidal,structure_nx,N11c,partial,21,2,19,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
+st_asteroidal,structure_nx,N11c,partial,21,5,16,0,0,answers:asteroidal_free_small_graphs;answers:structure_nx_small_graphs;networkx,answers:asteroidal_free_small_graphs;answers:structure_nx_small_graphs;networkx,asteroidal_free_small_graphs;structure_nx_small_graphs,-
 st_asteroidal_valid,structure_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 st_at_free,structure_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 st_cds,structure_nx,N11c,partial,21,6,15,0,0,answers:disconnected_undefined;answers:one_node_forced;answers:structure_nx_small_graphs;networkx,answers:disconnected_undefined;answers:one_node_forced;answers:structure_nx_small_graphs;networkx,disconnected_undefined;one_node_forced;structure_nx_small_graphs,-
@@ -1337,7 +1337,7 @@ st_embedding_euler,structure_nx,N11c,corroborated,37,37,0,0,0,definition;network
 st_fill,structure_nx,N11c,partial,21,2,19,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
 st_hampath,structure_nx,N11c,partial,16,1,15,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
 st_intersection,structure_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
-st_junction,structure_nx,N11c,partial,21,1,20,0,0,answers:structure_nx_small_graphs;networkx,answers:structure_nx_small_graphs;networkx,structure_nx_small_graphs,-
+st_junction,structure_nx,N11c,partial,21,2,19,0,0,answers:asteroidal_free_small_graphs;answers:structure_nx_small_graphs;networkx,answers:asteroidal_free_small_graphs;answers:structure_nx_small_graphs;networkx,asteroidal_free_small_graphs;structure_nx_small_graphs,-
 st_junction_valid,structure_nx,N11c,constant,0,0,0,0,21,-,-,-,-
 st_kfactor,structure_nx,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 st_kfactor_edges,structure_nx,N11c,partial,35,20,15,0,0,answers:no_kfactor;answers:structure_nx_small_graphs;answers:unique_kfactor;networkx,answers:no_kfactor;answers:structure_nx_small_graphs;answers:unique_kfactor;networkx,no_kfactor;structure_nx_small_graphs;unique_kfactor,-

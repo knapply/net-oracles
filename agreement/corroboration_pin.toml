@@ -108,6 +108,8 @@ no_reference_entries = 37
 # triangles and complete5_dir (path_growing_matching).
 # 3888 to 3886 (corroborate-3): the unique 1-factor of the 10-path and 2-factor of the 7-cycle
 # (unique_kfactor).
-uncorroborated_rows = 3886
+# 3886 to 3882 (corroborate-3): no asteroidal triple on one node, complete6 and two triangles, and
+# the junction tree of one node (asteroidal_free_small_graphs).
+uncorroborated_rows = 3882
 unexplained_entries = 0
 constant_entries = 52
