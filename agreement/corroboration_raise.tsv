@@ -56,8 +56,6 @@ row	real_small_activsg200	concor_depth2
 row	real_small_activsg200	conn_k_components
 row	real_small_activsg200	css_consensus_romney_batchelder
 row	real_small_activsg200	cx_cfb_approx
-row	real_small_activsg200	cx_load_weighted
-row	real_small_activsg200	cx_load_weighted_definition
 row	real_small_activsg200	cx_reaching_global_weighted
 row	real_small_activsg200	cx_reaching_local_weighted
 row	real_small_activsg200	epi_seir_discrete
@@ -802,8 +800,6 @@ row	real_small_osm_village	concor_depth2
 row	real_small_osm_village	coreness_in
 row	real_small_osm_village	coreness_out
 row	real_small_osm_village	css_consensus_romney_batchelder
-row	real_small_osm_village	cx_load_weighted
-row	real_small_osm_village	cx_load_weighted_definition
 row	real_small_osm_village	dichotomize_ge
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	epi_seir_discrete

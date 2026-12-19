@@ -403,7 +403,8 @@ cx_load_weighted:
         real networks of the sized tier are covered too.
     definition/cx_load_weighted_definition:
       call: "as cx_load with weighted lengths, every predecessor receiving its share: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
-      only_on: [real_weights_dir, real_weights_und, uniform_weights]
+      only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
+                uniform_weights]
       undefined_reason: >-
         NetworkX's tie rule (networkx_ties) departs from the definition only
         where it fires: pushing load back from a node v, NetworkX's
@@ -411,9 +412,10 @@ cx_load_weighted:
         predecessor list, so the predecessors listed after s get no share,
         which happens when s is one of two or more tied predecessors of v
         (the direct arc s-v as long as a path through another node). On
-        real_weights_dir, real_weights_und and uniform_weights it never
-        fires (no ties in the first two; equal weights in the third, where a
-        neighbour of s has the direct arc as its only shortest path), so the
+        real_small_activsg200, real_small_osm_village, real_weights_dir,
+        real_weights_und and uniform_weights it never fires (no ties in the
+        first four; equal weights in the fifth, where a neighbour of s has
+        the direct arc as its only shortest path), so the
         values are the definition's; it fires for 50, 2, 10 and 44 (source,
         node) pairs of les_miserables, twomode_weighted, weighted_dir and
         weighted_und. The tag negative_weights declares the same on every input with a negative
@@ -1350,6 +1352,16 @@ cx_load_weighted_definition:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
+    networkx/cx_load_weighted:
+      call: "nx.load_centrality(G, normalized = False, weight = 'weight'): the golden files of cx_load_weighted (NetworkX)"
+      only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
+                uniform_weights]
+      undefined_reason: >-
+        NetworkX's load departs from the definition only where its tie rule
+        fires (a source tied with another predecessor of a node; see
+        cx_load_weighted). On these five networks no source is a tied
+        predecessor, so NetworkX computes the definition; on les_miserables,
+        twomode_weighted, weighted_dir and weighted_und the rule fires.
     sna:
       call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
       differs_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und]

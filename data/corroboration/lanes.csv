@@ -278,8 +278,7 @@ N11d,centrality_extra,cx_ebc_subset_proportional,cx_betweenness_subset,partial,3
 N11d,centrality_extra,cx_ecfb,cx_current_flow,partial,21,20,answers:disconnected_undefined;definition;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb_raw,cx_current_flow,partial,21,20,answers:disconnected_undefined;definition;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb_subset,cx_current_flow_subset,partial,21,20,answers:disconnected_undefined;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,centrality_extra,cx_load_weighted,cx_load,partial,9,3,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
-N11d,centrality_extra,cx_load_weighted_definition,cx_load,partial,9,5,definition;sna,run: networkx (already an oracle of this measure on other entries); documented: pyigraph
+N11d,centrality_extra,cx_load_weighted,cx_load,partial,9,5,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_percolation,cx_percolation,partial,37,36,definition;networkx,documented: graphtool
 N11d,centrality_extra,cx_reaching_global_weighted,cx_reaching,partial,4,1,answers:reaching_uniform_weights;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_reaching_local_weighted,cx_reaching,partial,4,1,answers:reaching_uniform_weights;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"

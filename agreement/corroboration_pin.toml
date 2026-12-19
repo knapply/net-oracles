@@ -92,6 +92,8 @@ no_reference_entries = 37
 # sequence, each worked by hand from its contact table (temporal_path).
 # 3986 to 3967 (corroborate-3): the same 19 entries on two triangles and an isolated node, a
 # direct contact against the walk round each triangle (temporal_triangles).
-uncorroborated_rows = 3967
+# 3967 to 3961 (corroborate-3): weighted load and its definition entry compared with each other
+# on activsg200, osm_village and the real_weights pair, where NetworkX's tie rule never fires.
+uncorroborated_rows = 3961
 unexplained_entries = 0
 constant_entries = 52
