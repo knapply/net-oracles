@@ -8,7 +8,17 @@
 # 2. An oracle that is not a tool of data/tools.json is named here under
 #    [[source]], with its lineage and why.
 # 3. A wrapper whose measures call another library is that library under
-#    [[wrapper]] (all its entries, or the entries listed).
+#    [[source]]
+id = "cdindex"
+lineage = "cdindex"
+why = "the cdindex package of Funk (Funk and Owen-Smith 2017), the CD index's authors' own C code"
+
+[[source]]
+id = "eon"
+lineage = "eon"
+why = "EoN, Epidemics on Networks (Miller and Ting 2019), its own Gillespie simulation code"
+
+[[wrapper]] (all its entries, or the entries listed).
 # 4. The definition oracle (harness/oracles/AREA_definition_oracle.py) is this
 #    repository's own code: lineage `definition`. When the script of an area
 #    imports the Python package of a tool that is also an oracle of that area,
