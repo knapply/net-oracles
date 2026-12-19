@@ -163,11 +163,11 @@ clustering_zero,descriptive,N11d,corroborated,37,37,0,0,0,bct;boost;definition;g
 cocitation,descriptive_more,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 color_connected_sequential_bfs,matching,N11c,partial,21,20,0,1,0,definition;networkx,definition;networkx,-,-
 color_connected_sequential_dfs,matching,N11c,partial,21,20,0,1,0,definition;networkx,definition;networkx,-,-
-color_independent_set,matching,N11c,partial,21,2,19,0,0,answers:greedy_colour_orders;definition,answers:greedy_colour_orders;definition,greedy_colour_orders,-
+color_independent_set,matching,N11c,partial,21,7,14,0,0,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,greedy_colour_orders;greedy_colour_small_graphs,-
 color_independent_set_valid,matching,N11c,constant,0,0,0,0,21,-,-,-,-
 color_largest_first,matching,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 color_saturation_largest_first,matching,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-color_smallest_last,matching,N11c,partial,21,2,19,0,0,answers:greedy_colour_orders;definition,answers:greedy_colour_orders;definition,greedy_colour_orders,-
+color_smallest_last,matching,N11c,partial,21,7,14,0,0,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,greedy_colour_orders;greedy_colour_small_graphs,-
 color_smallest_last_valid,matching,N11c,constant,0,0,0,0,21,-,-,-,-
 compactness,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 compactness_weighted,groups,N11d,corroborated,9,9,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-

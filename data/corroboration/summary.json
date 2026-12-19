@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3938,
+  "uncorroborated_rows": 3928,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3938,
+  "uncorroborated_rows": 3928,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32616,
-  "single": 3365,
+  "corroborated": 32626,
+  "single": 3355,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4129,
+  "uncorroborated": 4119,
   "uncorroborated_by_oracle": {
-   "definition": 2480,
+   "definition": 2470,
    "networkx": 1268,
    "igraph": 127,
    "pyigraph": 106,
@@ -899,6 +899,23 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "greedy_colour_small_graphs",
+   "measure": "greedy colourings (color_smallest_last, color_independent_set)",
+   "cases": 10,
+   "path": "answers/families/greedy_colour_small_graphs.toml",
+   "graphs": [
+    "complete6",
+    "florentine",
+    "path10",
+    "single_node",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -2037,6 +2054,24 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "complete6",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "complete6",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -4035,6 +4070,24 @@
    "outcome": "agree",
    "positions": 25,
    "of": 25
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "florentine",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 15,
+   "of": 15
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "florentine",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 15,
+   "of": 15
   },
   {
    "family": "top_not_a_side",
@@ -6152,6 +6205,24 @@
    "of": 7
   },
   {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "path10",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "path10",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
    "family": "current_flow_subset_small_graphs",
    "fixture": "path10",
    "entry": "cx_cfb_subset",
@@ -7172,6 +7243,24 @@
    "family": "no_ties_trivial",
    "fixture": "single_node",
    "entry": "closeness_ucinet",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "single_node",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "single_node",
+   "entry": "color_smallest_last",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -8868,6 +8957,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -10721,6 +10828,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "node 5 for node 4"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "complete6",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "complete6",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the smallest-last colouring"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "complete6",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "complete6",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "coloured in the removal order instead of its reverse"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -15205,6 +15354,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the diagonal left unreachable"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "florentine",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "florentine",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the smallest-last colouring"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "florentine",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "florentine",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "largest-first order (degree descending) instead of smallest-last"
   },
   {
    "family": "top_not_a_side",
@@ -20643,6 +20834,48 @@
    "why": "the larger cost taken on 3-4"
   },
   {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "path10",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "path10",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the smallest-last colouring"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "path10",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "path10",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "coloured in the removal order instead of its reverse"
+  },
+  {
    "family": "current_flow_subset_small_graphs",
    "fixture": "path10",
    "entry": "cx_cfb_subset",
@@ -23057,6 +23290,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1 for the only node"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "single_node",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "single_node",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "colours numbered from 1"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "single_node",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "single_node",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "colours numbered from 1"
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -27134,6 +27409,48 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "color_independent_set",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the smallest-last colouring"
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "greedy_colour_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "color_smallest_last",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "coloured in the removal order instead of its reverse"
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "core_periphery_minres",
@@ -29614,7 +29931,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "702cc4798d4c937e560133ff2d9207e22e52373fa8d191ef2a55ef4ba6529759",
+   "sha256": "edfd4c9d461e4d45f3d7522071039097b544773c43b04da1003020b623819ae4",
    "lines": 44072
   }
  }
