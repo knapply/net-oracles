@@ -8,7 +8,7 @@ import shutil
 import tempfile
 import unittest
 
-from runner import candidate, config, known_run, verify
+from runner import candidate, config, known_run, randomized, verify
 
 EXAMPLE = os.path.join(config.REPO, "examples", "candidate-networkx")
 
@@ -80,6 +80,30 @@ class AnchorTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("anchor: expect/reasons.toml added", out.getvalue())
 
+
+    def test_the_randomized_lane_is_held_to_the_protected_digests(self):
+        # the plant: a candidate that rewrote one pinned digest of expect/randomized.tsv (so that layer
+        # (d) would pass an answer that is not the pinned one) fails before anything runs
+        p = os.path.join(self.cand, "expect", randomized.EXPECT)
+        with open(p) as f:
+            lines = f.read().splitlines()
+        i = next(k for k, x in enumerate(lines) if x and not x.startswith("#"))
+        key, fx, digest = lines[i].split("\t")
+        lines[i] = "\t".join((key, fx, "0" * len(digest)))
+        with open(p, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = randomized.main(["--candidate", self.cand, "--base", self.base, "--out", os.path.join(self.d, "o")])
+        self.assertEqual(rc, 1)
+        self.assertIn("anchor: expect/randomized.tsv changed", out.getvalue())
+        # anchored, the lane reads the copy's digests, whatever the candidate's directory holds after
+        shutil.copy(os.path.join(self.base, "expect", randomized.EXPECT), p)
+        c = candidate.load(self.cand)
+        self.assertEqual(candidate.apply_anchor(c, self.base, emit=lambda s: None), [])
+        with open(p, "w") as f:
+            f.write("")
+        self.assertEqual(randomized.load_pins(c)[(key, fx)], digest)
 
 class BudgetTests(unittest.TestCase):
     def test_counts_over_the_budget_fail(self):
