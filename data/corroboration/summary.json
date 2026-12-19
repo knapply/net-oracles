@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3296,
+  "uncorroborated_rows": 2922,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3296,
+  "uncorroborated_rows": 2922,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 965,
+  "rows": 848,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1015,
+  "corroborated": 1029,
   "no-reference": 37,
-  "partial": 391,
+  "partial": 377,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33275,
-  "single": 2829,
-  "split": 467,
+  "corroborated": 33649,
+  "single": 2486,
+  "split": 436,
   "unchecked": 6094
  },
  "vectors": {
-  "value": 81634,
-  "uncorroborated": 3312,
+  "value": 82119,
+  "uncorroborated": 2938,
   "uncorroborated_by_oracle": {
-   "definition": 2221,
+   "definition": 1847,
    "networkx": 874,
    "pyigraph": 78,
    "igraph": 58,
@@ -165,8 +165,7 @@
   },
   "epidemics": {
    "constant": 1,
-   "corroborated": 5,
-   "partial": 3
+   "corroborated": 8
   },
   "ergm": {
    "corroborated": 30,
@@ -249,8 +248,8 @@
   },
   "nx_shims": {
    "constant": 1,
-   "corroborated": 52,
-   "partial": 7
+   "corroborated": 54,
+   "partial": 5
   },
   "orderings": {
    "corroborated": 2,
@@ -271,12 +270,12 @@
   },
   "random_walks": {
    "constant": 3,
-   "corroborated": 2,
-   "partial": 3
+   "corroborated": 3,
+   "partial": 2
   },
   "rem": {
-   "corroborated": 34,
-   "partial": 17
+   "corroborated": 35,
+   "partial": 16
   },
   "resilience": {
    "corroborated": 13,
@@ -326,8 +325,8 @@
    "partial": 3
   },
   "temporal": {
-   "corroborated": 20,
-   "partial": 22
+   "corroborated": 27,
+   "partial": 15
   },
   "topography": {
    "corroborated": 38,
@@ -361,9 +360,9 @@
   }
  },
  "lanes": {
-  "N11a": 39,
-  "N11b": 82,
-  "N11c": 100,
+  "N11a": 31,
+  "N11b": 78,
+  "N11c": 98,
   "N11d": 215
  },
  "no_second_source": {
@@ -3276,6 +3275,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival",
    "against": "definition",
    "outcome": "agree",
@@ -3393,6 +3401,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_fastest",
    "against": "definition",
    "outcome": "agree",
@@ -3420,6 +3437,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_fastest_in",
    "against": "definition",
    "outcome": "agree",
@@ -3440,6 +3466,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -3476,6 +3511,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_latest_departure_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -3530,6 +3574,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -3629,6 +3682,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -3942,6 +4004,15 @@
   {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
    "entry": "epi_si_discrete",
    "against": "definition",
    "outcome": "agree",
@@ -3962,6 +4033,15 @@
    "fixture": "empty",
    "entry": "epi_sir_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -4007,6 +4087,15 @@
    "fixture": "empty",
    "entry": "epi_sis_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -4248,6 +4337,15 @@
   {
    "family": "rem_no_events",
    "fixture": "empty",
+   "entry": "rem_recency_reciprocal",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
    "entry": "rem_shared_in_product",
    "against": "definition",
    "outcome": "agree",
@@ -4286,6 +4384,15 @@
    "fixture": "empty",
    "entry": "rw_end",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rw_end",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -4410,6 +4517,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -4437,6 +4553,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -4446,8 +4571,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 25,
    "of": 25
@@ -4473,6 +4616,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -4484,6 +4636,15 @@
    "fixture": "empty",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -4529,6 +4690,15 @@
    "fixture": "empty",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 25,
    "of": 25
@@ -6381,6 +6551,15 @@
   {
    "family": "walks_trivial",
    "fixture": "pair",
+   "entry": "rw_end",
+   "against": "pyigraph",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
    "entry": "rws_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -6588,6 +6767,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -6615,6 +6803,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -6624,8 +6821,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 4,
    "of": 4
@@ -6651,6 +6866,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -6662,6 +6886,15 @@
    "fixture": "pair",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 2,
    "of": 2
@@ -6707,6 +6940,15 @@
    "fixture": "pair",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 4,
    "of": 4
@@ -7344,6 +7586,15 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -7353,8 +7604,26 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 100,
    "of": 100
@@ -7380,6 +7649,15 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -7391,6 +7669,15 @@
    "fixture": "path10",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 10,
    "of": 10
@@ -7436,6 +7723,15 @@
    "fixture": "path10",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 100,
    "of": 100
@@ -8127,6 +8423,15 @@
   {
    "family": "epidemic_isolated_nodes",
    "fixture": "single_node",
+   "entry": "epi_seir_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
    "entry": "epi_si_discrete",
    "against": "definition",
    "outcome": "agree",
@@ -8147,6 +8452,15 @@
    "fixture": "single_node",
    "entry": "epi_sir_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -8201,6 +8515,15 @@
    "fixture": "single_node",
    "entry": "epi_sis_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -8550,6 +8873,15 @@
   {
    "family": "rem_no_events",
    "fixture": "single_node",
+   "entry": "rem_recency_reciprocal",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
    "entry": "rem_shared_in_product",
    "against": "definition",
    "outcome": "agree",
@@ -8588,6 +8920,15 @@
    "fixture": "single_node",
    "entry": "rw_end",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rw_end",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8892,6 +9233,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -8919,6 +9269,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -8928,8 +9287,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8955,6 +9332,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -8966,6 +9352,15 @@
    "fixture": "single_node",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -9011,6 +9406,15 @@
    "fixture": "single_node",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -9819,6 +10223,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -9864,6 +10277,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -9873,8 +10295,26 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 64,
    "of": 64
@@ -9900,6 +10340,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -9911,6 +10360,15 @@
    "fixture": "star8",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -9956,6 +10414,15 @@
    "fixture": "star8",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 64,
    "of": 64
@@ -10647,6 +11114,15 @@
   {
    "family": "rem_two_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "rem_shared_in_product",
    "against": "definition",
    "outcome": "agree",
@@ -10818,6 +11294,15 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -10827,8 +11312,26 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -10854,6 +11357,15 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -10865,6 +11377,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -10910,6 +11431,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -32354,7 +32884,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "86500f377723e62a3d9107c3771497aace17139dc0789b8232c35cd70e4769ea",
+   "sha256": "c833f587937505676daa9013773bf691f86aa8bcbe4e6950a754f642c6a88858",
    "lines": 44093
   }
  }

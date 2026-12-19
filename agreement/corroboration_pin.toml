@@ -132,6 +132,15 @@ no_reference_entries = 37
 # script wrote before: it reproduces every committed definition file byte for byte and now runs
 # on the real small networks, agreeing with igraph on coreness_in, coreness_out, max_cliques and
 # max_cliques_min3 there (22 rows).
-uncorroborated_rows = 3296
+# 3296 to 2922 (corroborate-4, hosted update run 50529021599): second sources that agree on
+# every row they answer: reticula's temporal clusters and event graph for the seven temporal
+# entries with a strictly positive wait (shortest, fastest, latest departure and reach with strict
+# waits, Pan and Saramaki closeness, the earliest arrival window, fastest walks waiting 1 to 2;
+# 212), EoN's Gillespie simulation for the continuous SIS and SIR curves (51), graph-tool's SIRState
+# with exposed nodes for the discrete SEIR curve again (35), remstats' dyad recency read at the
+# reversed dyad for rem_recency_reciprocal (33), the cdindex package for nxs_cd_index_delta0 and
+# delta1 (30, split before: NetworkX's window differs), python-igraph's random walks for rw_end and
+# rw_end_weighted (13).
+uncorroborated_rows = 2922
 unexplained_entries = 0
 constant_entries = 52
