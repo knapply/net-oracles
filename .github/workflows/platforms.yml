@@ -61,7 +61,10 @@ jobs:
         run: |
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          grep -qx 'plants 84, flagged 84  ([0-9]* s)' selftest.txt
+          # every plant of runner/selftest.py PLANTS, at its exact outcome: the count is read from that
+          # list (never written here), and the selftest fails on a plant run that is not in it or missing
+          n=$(python -m runner selftest --count | tr -d '\r')
+          grep -qx "plants $n, flagged $n  ([0-9]* s)" selftest.txt
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: |
