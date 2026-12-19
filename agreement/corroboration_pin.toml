@@ -102,6 +102,8 @@ no_reference_entries = 37
 # two triangles, complete6, florentine and one node (greedy_colour_small_graphs).
 # 3928 to 3904 (corroborate-3): values forced on one node for 24 entries (covers, colourings,
 # partitions, distances, autocorrelation; one_node_forced).
-uncorroborated_rows = 3904
+# 3904 to 3893 (corroborate-3): values forced on five isolated nodes and on one arc (covers,
+# matchings, connectivity, the modularity optimum; edgeless_and_pair_forced).
+uncorroborated_rows = 3893
 unexplained_entries = 0
 constant_entries = 52

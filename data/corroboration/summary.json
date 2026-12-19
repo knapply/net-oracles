@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3904,
+  "uncorroborated_rows": 3893,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3904,
+  "uncorroborated_rows": 3893,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,17 +33,17 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32650,
-  "single": 3331,
+  "corroborated": 32661,
+  "single": 3320,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4095,
+  "uncorroborated": 4084,
   "uncorroborated_by_oracle": {
-   "definition": 2455,
-   "networkx": 1259,
+   "definition": 2452,
+   "networkx": 1251,
    "igraph": 127,
    "pyigraph": 106,
    "sna": 74,
@@ -813,6 +813,20 @@
    ],
    "verified_by": [
     "worked by hand from NetworkX's published procedure, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "edgeless_and_pair_forced",
+   "measure": "vertex and dominating covers, path-growing matching, local and global node connectivity, greedy modularity communities",
+   "cases": 11,
+   "path": "answers/families/edgeless_and_pair_forced.toml",
+   "graphs": [
+    "empty",
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions; compared with the goldens"
    ],
    "signed_by": []
   },
@@ -3419,9 +3433,45 @@
    "of": 5
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_node_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any_networkx",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -3435,6 +3485,15 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "bmatching_forced",
@@ -3638,6 +3697,15 @@
    "family": "group_closeness_greedy_traces",
    "fixture": "empty",
    "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "gt_match_path_growing",
    "against": "definition",
    "outcome": "agree",
    "positions": 0,
@@ -4931,6 +4999,15 @@
    "of": 5
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_local_connectivity",
@@ -5028,6 +5105,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "bmatching_forced",
@@ -5228,6 +5314,15 @@
    "of": 1
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "io_text_readings",
    "fixture": "pair",
    "entry": "io_dimacs",
@@ -5300,6 +5395,24 @@
    "of": 2
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_greedy_modularity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nx_communities_seeded_forced",
    "fixture": "pair",
    "entry": "nx_leiden_seeded",
@@ -5307,6 +5420,15 @@
    "outcome": "agree",
    "positions": 8,
    "of": 8
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_naive_greedy_exact",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "prominent_group_undefined",
@@ -14038,6 +14160,27 @@
    "why": "only the weight-0 nodes"
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "undefined (-1) for a pair with no path"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_node_connectivity",
@@ -14059,6 +14202,48 @@
    "why": "1 per node"
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "n - 1 (the complete graph's value) for want of a separating set"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "n - 1 (the complete graph's value) for want of a separating set"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_treewidth",
@@ -14078,6 +14263,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one bag of all nodes"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every node taken"
   },
   {
    "family": "bmatching_forced",
@@ -14604,6 +14800,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an edge index per node (-1 for unmatched)"
   },
   {
    "family": "no_ties_trivial",
@@ -17436,6 +17643,38 @@
    "why": "one node"
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "both nodes"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_dominating_set",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node of larger weight"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_local_connectivity",
@@ -17623,6 +17862,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the width check failed"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the heavier end"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_vertex_cover",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "both ends"
   },
   {
    "family": "bmatching_forced",
@@ -18076,6 +18347,27 @@
    "why": "k = 3 taken without the n - 1 bound (both nodes)"
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the empty matching"
+  },
+  {
    "family": "io_text_readings",
    "fixture": "pair",
    "entry": "io_dimacs",
@@ -18305,6 +18597,48 @@
    "why": "the two nodes split"
   },
   {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_greedy_modularity",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_greedy_modularity",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "singletons (no merge)"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_greedy_modularity_res",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "singletons (no merge)"
+  },
+  {
    "family": "nx_communities_seeded_forced",
    "fixture": "pair",
    "entry": "nx_leiden_seeded",
@@ -18324,6 +18658,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "modularity merged the pair"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_naive_greedy_exact",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_naive_greedy_exact",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "singletons (no merge)"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "nx_naive_greedy_exact",
+   "against": "networkx",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "-1 (the value without edges)"
   },
   {
    "family": "prominent_group_undefined",
@@ -30654,7 +31020,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8df2456e59cb7ea3389cf7eddb92dc2ac1d03c2ad4f3092d3b9cede77ca5f075",
+   "sha256": "e70572762b58dac611ecbae5c3fa2d6a9a87288d6ae4bf64bd0caade9eca587f",
    "lines": 44072
   }
  }
