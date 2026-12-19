@@ -37,11 +37,43 @@ def tool_path() -> str:
         subprocess.run([sys.executable, str(tools / "conda_lock.py"), "installed", lock, str(ENV)], check=True,
                        stdout=sys.stderr)
         _CHECKED.append(True)
-    return f"{ENV}/bin:{os.environ['PATH']}"
+    return os.pathsep.join([str(d) for d in prefix_dirs()] + [os.environ["PATH"]])
+
+
+def prefix_dirs() -> list[Path]:
+    """Where the prefix keeps its programs: bin, and the JDK's own bin, which is the only place
+    conda-forge's OpenJDK puts java on macOS (its activation script, which conda would run, adds
+    it); on Windows Library/bin and Library/lib/jvm/bin. The PATH was once joined with ':' on every
+    system and named ENV/bin alone, so macOS and Windows ran the runner's own JDK (21 and 17) in
+    place of the prefix's, recorded as a platform difference."""
+    if os.name == "nt":
+        return [ENV / "Library" / "bin", ENV / "Library" / "lib" / "jvm" / "bin", ENV / "Scripts", ENV]
+    return [ENV / "bin", ENV / "lib" / "jvm" / "bin"]
+
+
+def java_home() -> Path:
+    return ENV / ("Library/lib/jvm" if os.name == "nt" else "lib/jvm")
+
+
+# tools only the prefix may provide: one found elsewhere is the runner's, at a version no lock holds
+FROM_PREFIX = {"java", "javac", "octave"}
 
 
 def which(name: str) -> str | None:
-    return shutil.which(name, path=tool_path())
+    """The program `name` on the prefix's PATH. A tool of FROM_PREFIX found outside the prefix fails
+    the script when the prefix is bootstrapped (ORACLE_BOOTSTRAP=1: the workflows), and is treated
+    as missing otherwise."""
+    found = shutil.which(name, path=tool_path())
+    if found and name in FROM_PREFIX:
+        try:
+            inside = Path(found).resolve().is_relative_to(ENV.resolve())
+        except OSError:
+            inside = False
+        if not inside:
+            if os.environ.get("ORACLE_BOOTSTRAP") == "1":
+                raise SystemExit(f"{name} resolves to {found}, outside the pinned prefix {ENV}: refused")
+            return None
+    return found
 
 
 def skip(reason: str) -> None:
@@ -50,7 +82,8 @@ def skip(reason: str) -> None:
 
 
 def run(cmd, **kw) -> subprocess.CompletedProcess:
-    env = dict(os.environ, PATH=tool_path(), OCTAVE_HOME=str(ENV))  # conda Octave needs its prefix told
+    # conda Octave needs its prefix told; the JVM its home (what the package's activation sets)
+    env = dict(os.environ, PATH=tool_path(), OCTAVE_HOME=str(ENV), JAVA_HOME=str(java_home()))
     r = subprocess.run(cmd, text=True, capture_output=True, env=env, **kw)
     if r.returncode:
         sys.stderr.write(r.stdout[-3000:] + r.stderr[-6000:])

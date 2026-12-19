@@ -100,6 +100,54 @@ class Format(Tmp):
         self.assertIn('conda_lock.py" installed "$SYSLOCK" "$ORACLE_ENV"', text)
 
 
+@unittest.skipIf(os.name == "nt", "the plant writes POSIX executables")
+class PrefixTools(unittest.TestCase):
+    """harness/oracles/system_run.py: java, javac and octave come from the prefix or not at all. On
+    macOS conda-forge's OpenJDK keeps java in lib/jvm/bin only, and the PATH named ENV/bin alone
+    (joined with ':', which Windows does not read), so macOS and Windows ran the runner's JDK."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "harness" / "oracles"))
+        import system_run
+        self.sr = system_run
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, True)
+        self.keep = (system_run.ENV, list(system_run._CHECKED), os.environ.get("PATH"), os.environ.get("ORACLE_BOOTSTRAP"))
+        self.addCleanup(self.restore)
+        system_run.ENV = self.d / "env"
+        system_run._CHECKED[:] = [True]                 # the lock check is Installed's
+        self.outside = self.d / "runner-jdk"
+        self.exe(self.outside / "java")
+        os.environ["PATH"] = str(self.outside) + os.pathsep + os.environ.get("PATH", "")
+
+    def restore(self):
+        self.sr.ENV, self.sr._CHECKED[:] = self.keep[0], self.keep[1]
+        for k, v in (("PATH", self.keep[2]), ("ORACLE_BOOTSTRAP", self.keep[3])):
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def exe(self, p):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("#!/bin/sh\n")
+        p.chmod(0o755)
+
+    def test_the_prefix_jdk_bin_is_searched(self):
+        self.exe(self.sr.ENV / "lib" / "jvm" / "bin" / "java")
+        self.assertEqual(self.sr.which("java"), str(self.sr.ENV / "lib" / "jvm" / "bin" / "java"))
+
+    def test_plant_the_runner_jdk_is_refused_in_the_workflows(self):
+        os.environ["ORACLE_BOOTSTRAP"] = "1"
+        with self.assertRaises(SystemExit) as e:
+            self.sr.which("java")
+        self.assertIn("outside the pinned prefix", str(e.exception))
+
+    def test_plant_the_runner_jdk_is_missing_elsewhere(self):
+        os.environ.pop("ORACLE_BOOTSTRAP", None)
+        self.assertIsNone(self.sr.which("java"))
+
+
 @unittest.skipUnless(os.environ.get("MICROMAMBA"), "MICROMAMBA names no micromamba binary")
 class ThroughMicromamba(Tmp):
     """oracle_env.sh with a one-package lock (ORACLE_ENV_LOCK): the pinned bytes install; a lock whose
