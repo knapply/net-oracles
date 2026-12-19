@@ -408,6 +408,10 @@ def canonical(values, mode: str):
     sets       a collection of groups (such as cliques): order within and
                between groups does not matter
     ge, le     as values (a bound: the comparison is one-sided)
+    distribution  a seed sample, one line per seed: the order of the lines does not matter, so
+               the lines are sorted as tuples (numbers in order, NaN last), the form
+               runner/references.py gives the same mode; two samples are judged by their laws in
+               the randomized lane (harness/randomized.md), never value by value
     """
     if mode in ("values", "ge", "le"):
         return list(values)
@@ -419,6 +423,10 @@ def canonical(values, mode: str):
     if mode == "sets":
         groups = [v if isinstance(v, tuple) else (v,) for v in values]
         return sorted(tuple(sorted(g)) for g in groups)
+    if mode == "distribution":
+        rows = [v if isinstance(v, tuple) else (v,) for v in values]
+        return sorted(rows, key=lambda r: (any(x != x for x in r),
+                                           tuple((x != x, 0.0 if x != x else x) for x in r)))
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
