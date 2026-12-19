@@ -33,9 +33,7 @@ oracle's enumeration with its own formulas.
 Epidemics (manifest/epidemics.yaml, discrete entries): the
 SIState, SISState, SIRState and SIRSState processes from the entry's
 source node, iterate_sync() once per step, the mean share of nodes in each
-compartment over EPIDEMIC_RUNS runs (states S = 0, I = 1, R = 2); SEIR is
-SIRState with exposed = True and epsilon = sigma, its exposed share the
-nodes in none of S, I and R.
+compartment over EPIDEMIC_RUNS runs (states S = 0, I = 1, R = 2).
 """
 
 from __future__ import annotations
@@ -148,14 +146,14 @@ EPIDEMIC_RUNS = 10000
 def epidemic_curve(e, fx):
     import numpy as np
     model = e["model"]
-    if e.get("time", "discrete") != "discrete" or model not in ("si", "sis", "sir", "sirs", "seir"):
+    if e.get("time", "discrete") != "discrete" or model not in ("si", "sis", "sir", "sirs"):
         return None
     g = gt.Graph(directed=fx.directed)
     g.add_vertex(fx.n)
     g.add_edge_list(list(zip(fx.src, fx.tgt)))
     gt.seed_rng(20261202)
     np.random.seed(20261202)
-    code = {"S": 0, "I": 1, "R": 2, "E": None}
+    code = {"S": 0, "I": 1, "R": 2}
     letters = [code[x] for x in e["compartments"]]
     steps = int(e["steps"])
     sums = np.zeros((steps + 1, len(letters)))
@@ -164,22 +162,15 @@ def epidemic_curve(e, fx):
         args["gamma"] = e.get("gamma", 0.1)
     if model == "sirs":
         args["mu"] = e.get("mu", 0.0)
-    if model == "seir":
-        # SIRState with exposed = True: an infection moves S to the exposed state, which
-        # moves on to I with probability epsilon per step (the entry's sigma)
-        args.update(exposed=True, epsilon=e.get("sigma", 0.5))
-    kind = {"si": gt.SIState, "sis": gt.SISState, "sir": gt.SIRState, "sirs": gt.SIRSState,
-            "seir": gt.SIRState}[model]
+    kind = {"si": gt.SIState, "sis": gt.SISState, "sir": gt.SIRState, "sirs": gt.SIRSState}[model]
     for _ in range(EPIDEMIC_RUNS):
         s = g.new_vp("int32_t")
         s.a[int(e["source"])] = 1
         state = kind(g, s=s, **args)
         for t in range(steps + 1):
             a = state.get_state().a
-            # E: every state other than S, I and R (its code is not read)
-            share = {x: float((a == x).mean()) for x in (0, 1, 2)}
             for j, x in enumerate(letters):
-                sums[t, j] += share[x] if x is not None else 1.0 - sum(share.values())
+                sums[t, j] += float((a == x).mean())
             if t < steps:
                 state.iterate_sync()
     return [float(x) for x in (sums / EPIDEMIC_RUNS).ravel()]

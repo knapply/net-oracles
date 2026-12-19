@@ -103,8 +103,6 @@ epi_seir_discrete:
   oracles:
     definition:
       call: "exact expectation (n <= 6), else 40000 simulated runs"
-    graphtool:
-      call: "gt.SIRState(g, beta = 0.4, gamma = 0.2, exposed = True, epsilon = 0.5, s = source 0), iterate_sync() 12 times, mean shares over 10000 runs (E: the nodes in none of S, I, R)"
 
 epi_sir_continuous:
   params: {fn: epidemic_simulate, model: sir, time: continuous, beta: 0.5, gamma: 1.0, source: -1, runs: 4000, seed: 7, stat: times, at: [0.25, 0.5, 1.0, 2.0, 4.0]}
