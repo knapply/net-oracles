@@ -46,6 +46,52 @@ declared on its oracle side (`differs_on`/`differs_when` with the reason) and re
 Fixtures with loops, parallel edges, zero or negative weights, or no edge are left out: the
 objectives are defined on the simple graph and the tools disagree on those cases by convention.
 
+## Entries and their sources
+
+A law with one source is no established answer, so an entry comes in only with two libraries (or a
+library and the definition oracle) whose samples agree by law on the lane fixtures
+(`python3 -m runner randomized --references`; scripts/corroboration.py counts them).
+
+| entry | sources | where a law differs, and why |
+|---|---|---|
+| louvain_seeds | python-igraph, NetworkX | florentine, twomode_random: tie and visit order, documented by neither tool |
+| label_prop_seeds (dominance) | python-igraph, definition | none |
+| label_prop_retention_seeds | NetworkX, python-igraph, definition | none |
+| label_prop_fast_seeds | NetworkX, definition | python-igraph: its queue starts in node order, not a random one (below) |
+
+The definition oracle (harness/oracles/communities_definition_oracle.py) runs each label
+propagation rule as its paper states it, with Python's own generator, in exact arithmetic, and
+imports no network library.
+
+python-igraph's fast variant (igraph's C core, variant `fast`) follows the law of Traag and
+Subelj's algorithm with the queue started in index order, where the paper and NetworkX start it in
+a random order: the definition's rule with that start has igraph's law on every lane fixture, and
+with the random start does not on les_miserables (Kolmogorov-Smirnov p about 1e-69 on the
+modularity, means 0.320 and 0.513); runner/tests/test_layers.py (IgraphFastStart) checks both. Its
+side is declared different on every fixture, since 200 seeds separate the laws on some fixtures
+only.
+
+### Leiden: no second source yet
+
+The Leiden method iterated to a stable iteration has one library whose samples pass every property
+of the method on every lane fixture and whose law no other library shares, so its three seed-sample
+entries (modularity, weighted modularity, CPM at 0.1; runner/tests/test_layers.py holds their
+blocks) wait. Each candidate source was run on the 18 lane fixtures with 200 seeds against
+python-igraph 1.0.0's `community_leiden(n_iterations = -1)` (Holm at 0.001 over the four tests of
+a fixture; harness/tools/seed_laws.py reproduces each figure):
+
+| library | properties | law against python-igraph | the reason, from its documentation or source |
+|---|---|---|---|
+| NetworkX 3.7 `leiden_communities` | not node-optimal (karate: 125 of 200 seeds leave a node whose move gains) | differs | stops when an iteration gains at most 1e-7 and returns its refined partition |
+| scikit-network 0.33.5 `Leiden` (tolerances 0) | not node-optimal (karate: 26 of 40 seeds) | differs on 12 of 18 (40 seeds) | stops on a tolerance and does not iterate to a stable iteration |
+| leidenalg 0.12.0 (GPL: run as a black box) | all hold | differs: modularity on real_small_activsg200 (p 1e-4), real_weights_und (p 1e-5), twomode_weighted (p 3e-5); weighted on real_small_activsg200 (p 2e-24), real_weights_und (p 9e-12), weighted_und (p 3e-8); CPM groups on real_small_activsg200 (p 4e-7); its mean is the lower each time | its documentation: the refinement merges a subcommunity only into one that improves the quality, the best, and does not check that it is well connected to the rest of its community; igraph's refinement draws among the improving ones at random (its `beta`) |
+| NetworKit 11.3 `ParallelLeiden` (one thread, iterations until stable, `setSeed(s)`) | all hold | differs on davis_twomode and southern_women (p 1e-19), florentine (p 8e-9), real_weights_und (p 2e-4); modularity only, no CPM | its source: the refinement moves a singleton to the neighbouring subcommunity of largest gain (greedy), after its own well-connectedness tests |
+
+leidenalg and NetworKit also differ from each other (davis_twomode p 1e-21, florentine p 3e-10,
+twomode_random p 5e-8), so the three implementations of the converged method have three laws: the
+outcome of the Leiden method is not uniquely defined beyond its properties, which layer (b) checks
+on any candidate already.
+
 ## The candidate
 
 entries.toml maps each entry it implements under `[randomized]`; the call receives the graph and

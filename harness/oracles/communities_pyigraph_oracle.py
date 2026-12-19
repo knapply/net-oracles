@@ -56,8 +56,10 @@ the edges in file order, unweighted).
   with positive weights, as the manifest declares): community_leiden run to
   convergence (n_iterations=-1) with the modularity or CPM objective,
   community_multilevel (Blondel et al. 2008, the Louvain method) at the
-  entry's resolution, or community_label_propagation (Raghavan et al. 2007,
-  the dominance rule). The quality is igraph's own: g.modularity of the
+  entry's resolution, or the label propagation of the C core with the entry's
+  variant (GraphBase.community_label_propagation(variant = 'dominance',
+  'retention' or 'fast'): Raghavan et al. 2007, and the fast variant of Traag
+  and Subelj 2023). The quality is igraph's own: g.modularity of the
   partition at the entry's resolution (with the weights when weighted), or
   for CPM the quality community_leiden reports, (1/2m) sum_ij (A_ij - gamma)
   delta; groups is the number of groups.
@@ -176,9 +178,11 @@ def seed_sample(e, fx):
         elif e["fn"] == "louvain_modularity":
             cl = g.community_multilevel(weights=w, resolution=res)
             q = g.modularity(cl.membership, weights=w, resolution=res)
-        elif e["fn"] == "label_propagation" and e.get("variant") == "dominance":
-            cl = g.community_label_propagation(weights=w)
-            q = g.modularity(cl.membership, weights=w)
+        elif e["fn"] == "label_propagation" and e.get("variant") in ("dominance", "retention", "fast"):
+            # the variant argument of the C core's label propagation, exposed on GraphBase only
+            memb = ig.GraphBase.community_label_propagation(g, weights=w, variant=e["variant"])
+            out.append((float(g.modularity(memb, weights=w)), float(len(set(memb)))))
+            continue
         else:
             return None
         out.append((float(q), float(len(set(cl.membership)))))

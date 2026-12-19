@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import sys
 import unittest
 from fractions import Fraction
 
@@ -134,23 +135,33 @@ class Tests(unittest.TestCase):
             layers.blocks([1.5, 1.0])
 
 
-# The lane's blocks of methods with one reference library so far (no seed-sample entry yet: a
-# law with one source is no established answer), held here on the same fixtures as louvain_seeds.
+# The lane's blocks of the Leiden method, with one reference library whose law the others do not
+# share (no seed-sample entry yet: a law with one source is no established answer; the evidence is
+# in harness/randomized.md), held here on the same fixtures as louvain_seeds.
 LEIDEN = {"returns": "quality_labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
           "properties": ["connected", "node_optimal", "merge_optimal"], "slack": 1e-10}
-LPA = {"returns": "labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
-       "properties": ["dominant"]}
 BLOCKS = {"leiden_modularity": LEIDEN, "leiden_modularity_weighted": dict(LEIDEN, weighted=True),
-          "leiden_cpm": dict(LEIDEN, objective="cpm", resolution=0.1), "label_prop": LPA}
+          "leiden_cpm": dict(LEIDEN, objective="cpm", resolution=0.1)}
 
 
 def lane_graphs(entry_key):
-    spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}["louvain_seeds"]
+    specs = {k: s for _a, k, s in refs.load_manifest(HARNESS)}
+    spec = specs.get(entry_key) or specs["louvain_seeds"]
     if entry_key in BLOCKS:
         spec = dict(spec, randomized=BLOCKS[entry_key])
     for gid, g in sorted(randomized.lane_fixtures(HARNESS, spec).items()):
         og = objects.Graph.from_csv(g["path"], g["n"], g["directed"], g["weighted"])
         yield gid, og, spec
+
+
+class _Fx:
+    """An objects.Graph read as the oracles read a fixture (n, src, tgt, weights, weighted)."""
+
+    def __init__(self, og):
+        self.n, self.weighted = og.n, og.weighted
+        self.src = [a for a, _b, _w in og.edges]
+        self.tgt = [b for _a, b, _w in og.edges]
+        self.weights = [w for _a, _b, w in og.edges]
 
 
 class ReferencePartitions(unittest.TestCase):
@@ -197,14 +208,20 @@ class ReferencePartitions(unittest.TestCase):
             G, w = graph(og, r)
             return labels(nx.community.fast_label_propagation_communities(G, weight=w, seed=s), og.n)
         self._check("louvain_seeds", louvain)
-        self._check("label_prop", lpa)
-        self._check("label_prop", fast)
+        self._check("label_prop_retention_seeds", lpa)
+        self._check("label_prop_fast_seeds", fast)
 
     def test_pyigraph(self):
         try:
             import igraph as ig
         except ImportError:
             self.skipTest("python-igraph is not installed")
+
+        def run_lpa(og, r, s, variant):
+            g = ig.Graph(n=og.n, edges=[(a, b) for a, b, _w in og.edges])
+            w = [x for _a, _b, x in og.edges] if r.get("weighted") else None
+            random.seed(s)
+            return ig.GraphBase.community_label_propagation(g, weights=w, variant=variant)
 
         def run(fn):
             def go(og, r, s):
@@ -219,7 +236,65 @@ class ReferencePartitions(unittest.TestCase):
                                                                     n_iterations=-1)))
         self._check("leiden_cpm", run(lambda g, w, r: g.community_leiden(
             objective_function="CPM", weights=w, n_iterations=-1, resolution=r["resolution"])))
-        self._check("label_prop", run(lambda g, w, r: g.community_label_propagation(weights=w)))
+        for key, variant in (("label_prop_seeds", "dominance"), ("label_prop_retention_seeds", "retention"),
+                             ("label_prop_fast_seeds", "fast")):
+            self._check(key, lambda og, r, s, variant=variant: [float(x) for x in run_lpa(og, r, s, variant)])
+
+    def test_definition(self):
+        sys.path.insert(0, os.path.join(HARNESS, "oracles"))
+        import communities_definition_oracle as d
+
+        def run(variant):
+            def go(og, r, s):
+                adj = d.adjacency(_Fx(og), bool(r.get("weighted")))
+                return [float(x) for x in d.RULES[variant](adj, random.Random(s))]
+            return go
+        for key, variant in (("label_prop_seeds", "dominance"), ("label_prop_retention_seeds", "retention"),
+                             ("label_prop_fast_seeds", "fast")):
+            self._check(key, run(variant))
+
+
+class IgraphFastStart(unittest.TestCase):
+    """The reason on the pyigraph side of label_prop_fast_seeds: igraph's fast variant follows the law
+    of the queue started in index order. The definition oracle's rule with that start has the law of
+    igraph's golden seed samples on every lane fixture (Holm over all tests at the entry's alpha), and
+    with the paper's random start it does not on les_miserables."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(HARNESS, "oracles"))
+        import communities_definition_oracle as d
+        self.d = d
+        self.spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}["label_prop_fast_seeds"]
+
+    def _sample(self, og, start):
+        r = self.spec["randomized"]
+        g = layers.SimpleGraph.from_objects_graph(og, False)
+        adj = self.d.adjacency(_Fx(og), False)
+        out = []
+        for s in range(r["seeds"]):
+            lab = [float(x) for x in self.d.fast(adj, random.Random(s), start)]
+            out.append(tuple(layers.statistic(n, g, lab, r) for n in r["statistics"]))
+        return out
+
+    def _pvalues(self, a, b):
+        return [p for j in range(len(self.spec["randomized"]["statistics"]))
+                for _t, _x, p in layers.two_sample([t[j] for t in a], [t[j] for t in b])]
+
+    def test_index_start_has_igraphs_law(self):
+        ps, n = [], 0
+        for gid, og, _spec in lane_graphs("label_prop_fast_seeds"):
+            ig = randomized.reference_sample(HARNESS, "pyigraph", gid, "label_prop_fast_seeds")
+            if ig is None:
+                continue
+            n += 1
+            ps += self._pvalues(self._sample(og, "index"), ig)
+        self.assertGreaterEqual(n, 15)
+        self.assertFalse(any(layers.holm(ps, self.spec["randomized"]["alpha"])))
+
+    def test_random_start_has_not(self):
+        og = dict((gid, og) for gid, og, _s in lane_graphs("label_prop_fast_seeds"))["les_miserables"]
+        ig = randomized.reference_sample(HARNESS, "pyigraph", "les_miserables", "label_prop_fast_seeds")
+        self.assertLess(min(self._pvalues(self._sample(og, "random"), ig)), 1e-20)
 
 
 class AgreementByLaw(unittest.TestCase):

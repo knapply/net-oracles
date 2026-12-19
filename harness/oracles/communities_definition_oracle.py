@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Definition oracle for the communities area: seed samples of label propagation (the randomized
+lane, harness/randomized.md), each rule run as its paper states it, in exact arithmetic, with
+Python's own generator (random.Random(seed)) for every draw. Shares no code with the candidate or
+the other oracles; no network library is imported.
+
+- Dominance rule (Raghavan, Albert and Kumara 2007, section III): every node starts with a label
+  of its own; each sweep visits the nodes in a fresh random order (random.shuffle), and a visited
+  node with neighbours takes a label of largest total weight among its neighbours' labels, drawn
+  uniformly among the tied ones (random.choice over them, in increasing label order) whether or
+  not its own label is one of them. The run stops after a sweep at whose end every node's label
+  is of largest weight among its neighbours'.
+- Retention rule (the same, but a node whose label is already of largest weight keeps it; the
+  run stops after a sweep without change, which is the same stopping state).
+- Fast label propagation (Traag and Subelj 2023, Scientific Reports 13, 2701, Algorithm 1): a
+  queue holds every node in a random order (random.shuffle); the first node in it is taken out
+  and, when it has neighbours, takes a label of largest weight among its neighbours' drawn
+  uniformly among the tied ones; when its label changed, every neighbour whose label differs from
+  the new one and that is not in the queue is appended, in increasing node order. The run stops
+  when the queue is empty.
+
+For each seed 0..N-1 (the entry's `seeds`) one line `quality groups`: the modularity of the
+partition at resolution 1 (Newman and Girvan 2004), sum over groups of W_c / m - (K_c / 2m)^2 in
+exact rational arithmetic, and the number of groups. Written only on simple graphs with positive
+weights and an edge (the lane's inputs, as the manifest declares).
+
+    python3 oracles/communities_definition_oracle.py
+"""
+
+from __future__ import annotations
+
+import random
+import sys
+from collections import deque
+from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import DEFINITION_VERSION, applies  # noqa: E402
+import unit  # noqa: E402
+
+ORACLE = "definition"
+AREA = "communities"
+
+
+def adjacency(fx, weighted):
+    """[{u: w}] of the simple undirected graph (loops left out, parallel weights added)."""
+    adj = [dict() for _ in range(fx.n)]
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a == b:
+            continue
+        w = Fraction(fx.weights[i]) if weighted and fx.weighted else Fraction(1)
+        adj[a][b] = adj[a].get(b, Fraction(0)) + w
+        adj[b][a] = adj[b].get(a, Fraction(0)) + w
+    return adj
+
+
+def heaviest(adj, lab, v):
+    """The labels of largest total weight among v's neighbours, in increasing order."""
+    score = {}
+    for u, w in adj[v].items():
+        score[lab[u]] = score.get(lab[u], Fraction(0)) + w
+    top = max(score.values())
+    return [c for c in sorted(score) if score[c] == top]
+
+
+def sweeps(adj, rng, retain):
+    """Raghavan et al.'s asynchronous label propagation: the dominance rule, or with `retain` the
+    retention rule."""
+    n = len(adj)
+    lab = list(range(n))
+    while True:
+        order = list(range(n))
+        rng.shuffle(order)
+        for v in order:
+            if not adj[v]:
+                continue
+            best = heaviest(adj, lab, v)
+            if retain and lab[v] in best:
+                continue
+            lab[v] = rng.choice(best)
+        if all(not adj[v] or lab[v] in heaviest(adj, lab, v) for v in range(n)):
+            return lab
+
+
+def fast(adj, rng, start="random"):
+    """Traag and Subelj's fast label propagation (a queue of the nodes whose label may change). With
+    start = "index" the queue starts with the nodes in index order instead of a random one: not the
+    paper's rule, but the one whose law python-igraph's fast variant follows (runner/tests/test_layers.py
+    shows the agreement; the manifest's reason on label_prop_fast_seeds cites it)."""
+    n = len(adj)
+    lab = list(range(n))
+    order = list(range(n))
+    if start == "random":
+        rng.shuffle(order)
+    queue, queued = deque(order), set(order)
+    while queue:
+        v = queue.popleft()
+        queued.discard(v)
+        if not adj[v]:
+            continue
+        new = rng.choice(heaviest(adj, lab, v))
+        if new != lab[v]:
+            lab[v] = new
+            for u in sorted(adj[v]):
+                if lab[u] != new and u not in queued:
+                    queue.append(u)
+                    queued.add(u)
+    return lab
+
+
+def modularity(adj, lab):
+    """Newman's modularity of the partition, exactly; None without an edge."""
+    k = [sum(d.values(), Fraction(0)) for d in adj]
+    two_m = sum(k, Fraction(0))
+    if two_m == 0:
+        return None
+    inside, strength = Fraction(0), {}
+    for v, d in enumerate(adj):
+        strength[lab[v]] = strength.get(lab[v], Fraction(0)) + k[v]
+        for u, w in d.items():
+            if lab[u] == lab[v]:
+                inside += w          # each inside edge twice: 2 W_c
+    return inside / two_m - sum(x * x for x in strength.values()) / (two_m * two_m)
+
+
+RULES = {"dominance": lambda adj, rng: sweeps(adj, rng, False),
+         "retention": lambda adj, rng: sweeps(adj, rng, True),
+         "fast": fast}
+
+
+def seed_sample(e, fx):
+    rule = RULES.get(e.get("variant"))
+    if rule is None:
+        return None
+    adj = adjacency(fx, bool(e.get("weighted")))
+    out = []
+    for s in range(int(e["seeds"])):
+        lab = rule(adj, random.Random(s))
+        q = modularity(adj, lab)
+        if q is None:
+            return None
+        out.append((float(q), float(len(set(lab)))))
+    return out
+
+
+def version() -> str:
+    return DEFINITION_VERSION
+
+
+def cell(variant, v, fx):
+    e = v["params"]
+    ospec = v["oracles"].get(ORACLE)
+    if ospec is None or e.get("fn") != "label_propagation" or e.get("output") != "seed_sample":
+        return None
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    if not applies(v, fx) or fx.name in ospec.get("undefined_on", []) \
+            or tags & set(ospec.get("undefined_when", [])):
+        return None
+    return seed_sample(e, fx)
+
+
+if __name__ == "__main__":
+    sys.exit(unit.main(__name__))

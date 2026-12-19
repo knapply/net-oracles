@@ -456,8 +456,10 @@ def reference_rows(refs_dir):
     try:
         import json as _json
         with open(os.path.join(config.REPO, "data", "tools.json")) as f:
-            library = {k: (v or {}).get("library", k) for k, v in _json.load(f).items()}
-    except (OSError, ValueError, AttributeError):
+            tools = _json.load(f)
+        # data/tools.json is a list of tools (id, library); two oracles of one library are one source
+        library = {t["id"]: t.get("library") or t["id"] for t in tools if isinstance(t, dict) and "id" in t}
+    except (OSError, ValueError):
         library = {}
     corpus = verify.corpus(refs_dir)
     rows = []
