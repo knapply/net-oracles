@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3872,
+  "uncorroborated_rows": 3700,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3872,
+  "uncorroborated_rows": 3700,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1145,
+  "rows": 1086,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,30 +26,30 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 986,
+  "corroborated": 997,
   "no-reference": 37,
-  "partial": 419,
+  "partial": 408,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32682,
-  "single": 3299,
-  "split": 573,
+  "corroborated": 32854,
+  "single": 3235,
+  "split": 465,
   "unchecked": 6090
  },
  "vectors": {
-  "value": 81006,
-  "uncorroborated": 4063,
+  "value": 81080,
+  "uncorroborated": 3783,
   "uncorroborated_by_oracle": {
-   "definition": 2437,
+   "definition": 2265,
    "networkx": 1245,
-   "igraph": 127,
    "pyigraph": 106,
-   "sna": 74,
+   "igraph": 86,
    "ergm": 34,
    "infomap": 18,
    "cdlib": 9,
+   "sna": 7,
    "nauty": 3,
    "bctpy": 2,
    "gephi": 2,
@@ -151,8 +151,8 @@
    "partial": 7
   },
   "descriptive_more": {
-   "corroborated": 23,
-   "partial": 7
+   "corroborated": 26,
+   "partial": 4
   },
   "distance_measures": {
    "corroborated": 15,
@@ -200,8 +200,8 @@
    "uncorroborated": 1
   },
   "inference": {
-   "corroborated": 5,
-   "partial": 12
+   "corroborated": 11,
+   "partial": 6
   },
   "io_formats": {
    "corroborated": 25,
@@ -325,8 +325,8 @@
    "partial": 7
   },
   "temporal": {
-   "corroborated": 18,
-   "partial": 24
+   "corroborated": 20,
+   "partial": 22
   },
   "topography": {
    "corroborated": 38,
@@ -360,10 +360,10 @@
   }
  },
  "lanes": {
-  "N11a": 41,
+  "N11a": 39,
   "N11b": 82,
   "N11c": 105,
-  "N11d": 236
+  "N11d": 227
  },
  "no_second_source": {
   "kinds": {
@@ -3023,6 +3023,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_average_distance",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -3052,6 +3061,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_closeness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_closeness",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -4076,6 +4094,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_average_distance",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -4105,6 +4132,15 @@
    "fixture": "empty",
    "entry": "temporal_closeness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_closeness",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -6155,6 +6191,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_average_distance",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -6184,6 +6229,15 @@
    "fixture": "pair",
    "entry": "temporal_closeness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_closeness",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 2,
    "of": 2
@@ -8333,6 +8387,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_average_distance",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -8353,6 +8416,15 @@
    "fixture": "single_node",
    "entry": "temporal_closeness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_closeness",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -9179,6 +9251,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_average_distance",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_burstiness_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -9199,6 +9280,15 @@
    "fixture": "star8",
    "entry": "temporal_closeness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_closeness",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -31678,7 +31768,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "bb8f8d754b86f2290a324211bb61be5785a901fabd5e99398866861f034897bc",
+   "sha256": "1dfb613fc1907796a2f8a9594217e6400441eda36a307b512f34a5ff171d5382",
    "lines": 44072
   }
  }

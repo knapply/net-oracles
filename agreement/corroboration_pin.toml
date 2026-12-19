@@ -112,6 +112,9 @@ no_reference_entries = 37
 # the junction tree of one node (asteroidal_free_small_graphs).
 # 3882 to 3872 (corroborate-3): the contracted edge lists on path10, two triangles, complete5_dir and
 # pair, and the remaining variant on star8 and complete6, worked by hand.
-uncorroborated_rows = 3872
+# 3872 to 3700 (corroborate-3): regenerated outputs of update run 50424064536 now agree with the
+# definition: tsna temporal_closeness and temporal_average_distance (64), igraph symmetrize mean, min
+# and product (41), sna's nacf with a lag without pairs written NaN (57), sna dichotomize_ge (10).
+uncorroborated_rows = 3700
 unexplained_entries = 0
 constant_entries = 52
