@@ -16,7 +16,8 @@ A second group of variants has no R call: python-igraph as a second source
 for entries that NetworkX or the definition oracle alone computed
 (answers/lanes.md): personalized PageRank (walks), the center and periphery
 by eccentricity over the nodes each node reaches (distance_measures), the
-edge betweenness of a source and target subset (centrality_extra),
+edge betweenness of a source and target subset (centrality_extra), the end
+nodes of random walks (random_walks),
 betweenness over the lightest of parallel edges (topography), and the
 complement with loops of the fixed graphs of derived/generators_ext.py
 (written on the one fixture that carries them).
@@ -275,6 +276,30 @@ def key_player(fx, e):
     return [max(vals) if vals else math.nan]
 
 
+def random_walk_ends(fx, weighted, walks=20000, steps=4):
+    """Share of the end nodes of `walks` walks of `steps` moves from node 0 by igraph's
+    random_walk (stuck = "return": a walk ends at a node with no way out). igraph is given
+    the arcs as a directed graph: an undirected edge is two arcs and an undirected loop one,
+    as the measure counts them (undirected, igraph would take a loop twice). None with a
+    negative weight, which igraph refuses (no transition probability)."""
+    arcs, w = [], []
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        x = fx.weights[i] if weighted else 1.0
+        arcs.append((a, b))
+        w.append(x)
+        if not fx.directed and a != b:
+            arcs.append((b, a))
+            w.append(x)
+    if weighted and any(x < 0 for x in w):
+        return None
+    g = ig.Graph(n=fx.n, edges=arcs, directed=True)
+    count = [0] * fx.n
+    for _ in range(walks):
+        count[g.random_walk(0, steps, mode="out", stuck="return",
+                            weights=w if weighted else None)[-1]] += 1
+    return [c / walks for c in count]
+
+
 def betweenness_lightest(fx):
     """Weighted betweenness after merging parallel edges into the lightest
     (igraph's simplify(combine_edges = 'min')), loops dropped."""
@@ -531,6 +556,8 @@ def compute(variant: str, spec: dict, fx):
         "constraint_weighted": lambda: g.constraint(weights=w),
         # second sources with no R call (see the docstring)
         "walks_ppr_exact": lambda: personalized_pagerank(fx, 0.15, False),
+        "rw_end": lambda: random_walk_ends(fx, False) if n else None,
+        "rw_end_weighted": lambda: random_walk_ends(fx, True) if n else None,
         "walks_ppr_push": lambda: personalized_pagerank(fx, 0.15, False),
         "walks_ppr_push_weighted": lambda: personalized_pagerank(fx, 0.3, True),
         "dm_center_reachable": lambda: eccentric_nodes(fx, min),
