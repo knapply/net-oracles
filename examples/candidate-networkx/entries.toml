@@ -18,6 +18,11 @@ gt_match_upper_bound = {fn = "max_weight_matching"}
 degree_all_preset = {fn = "degree", mode = "all"}
 degree_all_head = {fn = "degree", mode = "all", lines = [0, 1, 2]}
 
+# Entries with a seed sample (runner/randomized.py): the adapter answers each seed of
+# settings.seeds with a block (its length, the reported quality where `quality`, a label per node).
+[randomized]
+louvain_seeds = {fn = "louvain", quality = true}
+
 # The candidate's own budget on the sized tier (pin.toml [sized.*]), a size per cost class of
 # sizes/limits.yaml: linear n + m, paths n * m, dense n. A sized row over it, or of a class not
 # named, is planned as size_limited and not run (expect/budget.toml caps them). Kept small so the

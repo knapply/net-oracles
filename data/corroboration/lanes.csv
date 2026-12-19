@@ -440,8 +440,8 @@ N11d,steiner,steiner_mehlhorn,steiner_tree,partial,21,10,networkx;rustworkx,docu
 N11d,steiner,steiner_mehlhorn_weighted,steiner_tree,partial,7,4,networkx;rustworkx,documented: jgrapht
 N11d,subgroups,coreness_in,coreness,partial,16,9,definition;igraph,run: bct bctpy jgrapht networkit networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: boost graphtool sna ucinet
 N11d,subgroups,coreness_out,coreness,partial,16,9,definition;igraph,run: bct bctpy jgrapht networkit networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: boost graphtool sna ucinet
-N11d,subgroups,louvain_modularity,louvain_modularity,partial,19,18,definition;networkx,documented: bct igraph networkit pyigraph sknetwork ucinet
-N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,19,18,definition;networkx,documented: bct igraph networkit pyigraph sknetwork ucinet
+N11d,subgroups,louvain_modularity,louvain_modularity,partial,19,18,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
+N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,19,18,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
 N11d,subgroups,louvain_quality_weighted,louvain_quality,partial,7,6,gephi;igraph;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,subgroups,max_cliques,max_cliques,partial,37,33,definition;igraph;jgrapht;networkit;networkx,documented: boost graphtool sknetwork ucinet
 N11d,subgroups,max_cliques_min3,max_cliques,partial,37,33,definition;igraph;networkit;networkx,run: jgrapht (already an oracle of this measure on other entries); documented: boost graphtool sknetwork ucinet

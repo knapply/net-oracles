@@ -846,6 +846,7 @@ louvain_modularity_weighted,subgroups,N11d,corroborated,5,5,0,0,0,definition;net
 louvain_quality,subgroups,N11d,corroborated,21,21,0,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
 louvain_quality_resolution,subgroups,N11d,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
 louvain_quality_weighted,subgroups,N11d,partial,7,6,1,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
+louvain_seeds,communities,N11b,corroborated,16,16,0,0,0,igraph;networkx,igraph;networkx,-,-
 lp_adamic_adar_all,linkpred,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 lp_adamic_adar_non_edges,linkpred,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 lp_cn_sh_all,linkpred,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

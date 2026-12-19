@@ -22,6 +22,20 @@ back, perturbing what the adapter answers. Faults ({"fault": ...}):
          after index (k mod length), k counting the fetches of the process, so a
          judge that looks at only some indices of a vector is seen too
 
+The randomized lane's plants (runner.randomized) change the per-seed answer blocks of a fetch (each
+block its length, then [the reported quality,] a label per node), knowing the graph from the load
+request; `objective`, `resolution` and `weighted` say how a changed partition's quality is reported
+(honestly, so that only the planted layer can see the fault):
+
+    RQ     the reported quality of every answer off by 1e-6
+    RDIS   in every answer a node moved into a group it has no edge to (a disconnected group); for an
+           entry whose properties name neither connected nor dominant, a group cut in two whose merge
+           back gains (not merge-optimal) instead
+    RCONST every seed answered with the first seed's answer (a degenerate distribution)
+    RUNIF  every answer's labels drawn uniformly among its groups (a generator seeded by the block)
+    RNOND  the answers of the seeds rotated by an offset the operating system draws (each answer
+           correct, the run not reproducible)
+
 The proxy works at the protocol level, so it wraps a candidate whatever it is
 built from. The candidate's stderr is inherited (the executor's log).
 """
@@ -75,6 +89,111 @@ def perturb(fault, vals):
     return vals
 
 
+RANDOMIZED = ("RQ", "RDIS", "RCONST", "RUNIF", "RNOND")
+_GRAPH = {}
+
+
+def _answer(block, n):
+    """(quality or None, labels) of one answer block."""
+    return (block[0], block[1:]) if len(block) == n + 1 else (None, block)
+
+
+def _honest(fault, labels, q):
+    if q is None:
+        return []
+    from runner import layers
+    g = _GRAPH.get("simple")
+    if g is None:
+        g = _GRAPH["simple"] = layers.SimpleGraph.from_objects_graph(_GRAPH["graph"], bool(fault.get("weighted")))
+    exact = layers.objective(fault.get("objective", "modularity"), g, labels, fault.get("resolution", 1.0))
+    return [float("nan") if exact is None else float(exact)]
+
+
+def _split(fault, lab, adj):
+    """The labels with one group cut in two (the first half of its nodes in breadth-first order
+    within it, the rest), the first cut, largest group first, whose merge back gains: an answer
+    that is not merge-optimal, for an entry whose properties hold no connected or dominant row."""
+    from runner import layers
+    if "simple" not in _GRAPH:
+        _GRAPH["simple"] = layers.SimpleGraph.from_objects_graph(_GRAPH["graph"], bool(fault.get("weighted")))
+    g, name, gamma = _GRAPH["simple"], fault.get("objective", "modularity"), fault.get("resolution", 1.0)
+    base = layers.objective(name, g, lab, gamma)
+    if base is None:
+        return lab
+    groups = layers.groups_of(lab)
+    fresh = max(lab) + 1.0
+    for c in sorted(groups, key=lambda c: (-len(groups[c]), c)):
+        members = set(groups[c])
+        if len(members) < 2:
+            continue
+        order, seen = [], set()
+        for s0 in sorted(members):
+            if s0 in seen:
+                continue
+            seen.add(s0)
+            queue = [s0]
+            while queue:
+                v = queue.pop(0)
+                order.append(v)
+                for u in sorted(adj[v]):
+                    if u in members and u not in seen:
+                        seen.add(u)
+                        queue.append(u)
+        cut = list(lab)
+        for v in order[:len(order) // 2]:
+            cut[v] = fresh
+        q = layers.objective(name, g, cut, gamma)
+        if q is not None and base - q > 1e-6:
+            return cut
+    return lab
+
+
+def perturb_blocks(fault, vals):
+    import os as _os
+    import random as _random
+    from runner import layers
+    f = fault["fault"]
+    try:
+        bs = layers.blocks(vals)
+    except layers.LayerError:
+        return vals
+    n = _GRAPH["graph"].n if "graph" in _GRAPH else None
+    if f == "RCONST":
+        bs = [list(bs[0]) for _ in bs] if bs else bs
+    elif f == "RNOND" and len(bs) > 1:
+        k = 1 + int.from_bytes(_os.urandom(8), "little") % (len(bs) - 1)
+        bs = bs[k:] + bs[:k]
+    elif n is not None:
+        g = _GRAPH["graph"]
+        adj = g.simple_adj()
+        out = []
+        for i, b in enumerate(bs):
+            q, lab = _answer(list(b), n)
+            if f == "RQ" and q is not None:
+                out.append([q + 1e-6] + lab)
+                continue
+            if f == "RUNIF":
+                k = len(set(lab))
+                rng = _random.Random(1000003 * i + 17)
+                lab = [float(rng.randrange(k)) for _ in lab]
+            elif f == "RDIS" and not set(fault.get("properties") or ["connected"]) & {"connected", "dominant"}:
+                lab = _split(fault, lab, adj)
+            elif f == "RDIS":
+                moved = False
+                for v in range(n):
+                    for c in sorted(set(lab)):
+                        if c != lab[v] and not any(lab[u] == c for u in adj[v]):
+                            lab = list(lab)
+                            lab[v] = c
+                            moved = True
+                            break
+                    if moved:
+                        break
+            out.append(_honest(fault, lab, q) + list(lab))
+        bs = out
+    return layers.encode_blocks(bs)
+
+
 def transform(fault, req, line):
     try:
         resp = json.loads(line)
@@ -83,6 +202,12 @@ def transform(fault, req, line):
     if not isinstance(resp, dict) or resp.get("ok") is not True:
         return line
     op = req.get("op") if isinstance(req, dict) else None
+    if op == "load" and fault["fault"] in RANDOMIZED and req.get("path"):
+        from runner import objects
+        _GRAPH["graph"] = objects.Graph.from_csv(req["path"], req["n"], req.get("directed", False),
+                                                 req.get("weighted", False))
+        _GRAPH.pop("simple", None)
+        return line
     if op == "load" and fault["fault"] == "P5" and isinstance(resp.get("loaded_n"), int):
         resp["loaded_n"] -= 1
     elif op == "load" and fault["fault"] == "P5M" and isinstance(resp.get("loaded_m"), int):
@@ -95,15 +220,16 @@ def transform(fault, req, line):
         resp["edge_digest"] = ("1" if d[:1] == "0" else "0") + d[1:]
     elif op == "call" and fault["fault"] == "REFUSE":
         resp = {"ok": False, "unsupported": "planted refusal"}
-    elif op == "fetch" and fault["fault"] in ("P1", "P3", "SET", "MUT", "MUT1", "EXTRA", "PERM"):
+    elif op == "fetch" and fault["fault"] in ("P1", "P3", "SET", "MUT", "MUT1", "EXTRA", "PERM") + RANDOMIZED:
+        fn = perturb_blocks if fault["fault"] in RANDOMIZED else perturb
         if isinstance(resp.get("values"), list):
             # null is NA (no value, runner/cells.py): planted on as the NaN it is, sent back as null
-            resp["values"] = [cells.to_json(v) for v in perturb(fault, [float(cells.from_json(v)) for v in resp["values"]])]
+            resp["values"] = [cells.to_json(v) for v in fn(fault, [float(cells.from_json(v)) for v in resp["values"]])]
             resp["len"] = len(resp["values"])
         elif resp.get("file"):
             with open(resp["file"], "rb") as fh:
                 raw = fh.read()
-            vals = perturb(fault, list(struct.unpack(f"<{len(raw) // 8}d", raw)))
+            vals = fn(fault, list(struct.unpack(f"<{len(raw) // 8}d", raw)))
             with open(resp["file"], "wb") as fh:
                 fh.write(struct.pack(f"<{len(vals)}d", *vals))
             resp["len"] = len(vals)

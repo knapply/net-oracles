@@ -18,6 +18,9 @@ flat vectors:
     partition  group labels are arbitrary: relabelled by first appearance
     sets       a collection of groups: order within and between groups does not matter
     ge, le     as values (the ordered comparison is made by verify.py)
+    distribution  a seed sample, one line per seed (`quality groups`): the order of the lines does
+               not matter (sorted); two samples are compared by runner.layers.two_sample, never value
+               by value (runner/randomized.py, harness/randomized.md)
 
 A grouped vector (one where some element is not a single number) is written as
 a header, -inf and the number of groups, then each group as its length followed
@@ -35,7 +38,7 @@ import os
 
 from runner import cells, schema
 
-MODES = ("values", "sorted", "partition", "sets", "ge", "le")
+MODES = ("values", "sorted", "partition", "sets", "ge", "le", "distribution")
 PACK_SCHEMA = 1
 
 
@@ -402,6 +405,8 @@ def canonical(values, mode):
         return values
     if mode == "sorted":
         return sorted(values, key=_nanlast)
+    if mode == "distribution":
+        return sorted((v if isinstance(v, tuple) else (v,) for v in values), key=_nanlast)
     if mode == "partition":
         seen = {}
         out = []

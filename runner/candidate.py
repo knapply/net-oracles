@@ -9,6 +9,8 @@
                      as `build`), env (extra variables for the child), threads
     entries.toml     [verify]: manifest entry key -> call spec the adapter understands
                      [known]:  known-answer entry -> call spec
+                     [randomized]: manifest entry with a seed sample -> call spec (runner.randomized:
+                               the call also carries `seeds`, one answer block per seed)
                      [sized]:  optional, the candidate's own budget on the sized tier, a size per
                                cost class of sizes/limits.yaml (linear = n + m, paths = n * m,
                                dense = n); a sized row over it, or of a class it does not name, is
@@ -106,6 +108,7 @@ class Candidate:
             ent = {}
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
+        self.randomized_entries = dict(ent.get("randomized", {}))
         self.sized_caps = _sized_caps(ent)
         self.expect = os.path.join(self.dir, "expect")
         self.overlay = os.path.join(self.dir, OVERLAY)
@@ -141,6 +144,7 @@ class Candidate:
         ent = _toml(os.path.join(base, "entries.toml")) or {}
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
+        self.randomized_entries = dict(ent.get("randomized", {}))
         self.sized_caps = _sized_caps(ent)
         self.pin = _toml(os.path.join(base, "pin.toml"))
         self.expect = os.path.join(base, "expect")
