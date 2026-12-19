@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3893,
+  "uncorroborated_rows": 3888,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3893,
+  "uncorroborated_rows": 3888,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32661,
-  "single": 3320,
+  "corroborated": 32666,
+  "single": 3315,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4084,
+  "uncorroborated": 4079,
   "uncorroborated_by_oracle": {
-   "definition": 2452,
+   "definition": 2447,
    "networkx": 1251,
    "igraph": 127,
    "pyigraph": 106,
@@ -1229,11 +1229,16 @@
   {
    "id": "path_growing_matching",
    "measure": "approximate weighted matching by path growing (gt_match_path_growing)",
-   "cases": 2,
+   "cases": 7,
    "path": "answers/families/path_growing_matching.toml",
    "graphs": [
+    "complete5_dir",
+    "complete6",
+    "cycle7_dir",
     "kite",
-    "path10"
+    "path10",
+    "star8",
+    "two_triangles_isolate"
    ],
    "verified_by": [
     "worked by hand from the edge files"
@@ -1813,6 +1818,15 @@
    "of": 3
   },
   {
+   "family": "path_growing_matching",
+   "fixture": "complete5_dir",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "complete5_dir",
    "entry": "k_plexes_2",
@@ -2203,6 +2217,15 @@
    "family": "group_closeness_greedy_traces",
    "fixture": "complete6",
    "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "complete6",
+   "entry": "gt_match_path_growing",
    "against": "definition",
    "outcome": "agree",
    "positions": 3,
@@ -2761,6 +2784,15 @@
    "family": "group_closeness_greedy_traces",
    "fixture": "cycle7_dir",
    "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "cycle7_dir",
+   "entry": "gt_match_path_growing",
    "against": "definition",
    "outcome": "agree",
    "positions": 3,
@@ -8662,6 +8694,15 @@
    "of": 3
   },
   {
+   "family": "path_growing_matching",
+   "fixture": "star8",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -9461,6 +9502,15 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "two_triangles_isolate",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "tsp_heuristic_tours",
@@ -10635,6 +10685,27 @@
    "why": "ties to the larger id"
   },
   {
+   "family": "path_growing_matching",
+   "fixture": "complete5_dir",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "complete5_dir",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the second matching kept when the two weigh the same"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "complete5_dir",
    "entry": "k_plexes_2",
@@ -11421,6 +11492,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the last ids"
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "complete6",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "complete6",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the lighter matching kept"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -12709,6 +12801,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the second member taken next to the first"
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "cycle7_dir",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "cycle7_dir",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the second matching kept when the two weigh the same"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -26893,6 +27006,27 @@
    "why": "leaves before the centre"
   },
   {
+   "family": "path_growing_matching",
+   "fixture": "star8",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "star8",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the last edge in the file taken on ties"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -28753,6 +28887,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the greedy run on the disconnected graph with unreachable nodes ignored (one node per component)"
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "two_triangles_isolate",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "path_growing_matching",
+   "fixture": "two_triangles_isolate",
+   "entry": "gt_match_path_growing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the second path continuing the alternation (3-4 into the second matching)"
   },
   {
    "family": "tsp_heuristic_tours",
@@ -31020,7 +31175,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e70572762b58dac611ecbae5c3fa2d6a9a87288d6ae4bf64bd0caade9eca587f",
+   "sha256": "1ec57c479dd8ce010b4d9b0778ee3f847f282b5a943958708f20928ac2a39470",
    "lines": 44072
   }
  }

@@ -684,7 +684,7 @@ gt_is_clique_first3,graph_theory,N11c,corroborated,37,37,0,0,0,definition;igraph
 gt_is_complete,graph_theory,N11c,corroborated,37,37,0,0,0,definition;igraph,definition;igraph,-,-
 gt_match_greedy,graph_theory,N11c,corroborated,37,37,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 gt_match_half_bound,graph_theory,N11c,no-reference,0,0,0,0,0,-,-,-,bound
-gt_match_path_growing,graph_theory,N11c,partial,37,4,33,0,0,answers:edgeless_and_pair_forced;answers:path_growing_matching;definition,answers:edgeless_and_pair_forced;answers:path_growing_matching;definition,edgeless_and_pair_forced;path_growing_matching,-
+gt_match_path_growing,graph_theory,N11c,partial,37,9,28,0,0,answers:edgeless_and_pair_forced;answers:path_growing_matching;definition,answers:edgeless_and_pair_forced;answers:path_growing_matching;definition,edgeless_and_pair_forced;path_growing_matching,-
 gt_match_upper_bound,graph_theory,N11c,no-reference,0,0,0,0,0,-,-,-,bound
 gt_match_valid,graph_theory,N11c,corroborated,37,37,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 gt_plfit_alpha,graph_theory,N11c,corroborated,37,37,0,0,0,definition;powerlaw,definition;powerlaw,-,-

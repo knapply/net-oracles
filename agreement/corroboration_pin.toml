@@ -104,6 +104,8 @@ no_reference_entries = 37
 # partitions, distances, autocorrelation; one_node_forced).
 # 3904 to 3893 (corroborate-3): values forced on five isolated nodes and on one arc (covers,
 # matchings, connectivity, the modularity optimum; edgeless_and_pair_forced).
-uncorroborated_rows = 3893
+# 3893 to 3888 (corroborate-3): path-growing matchings of the star, complete6, the ring, two
+# triangles and complete5_dir (path_growing_matching).
+uncorroborated_rows = 3888
 unexplained_entries = 0
 constant_entries = 52
