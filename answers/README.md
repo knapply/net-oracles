@@ -136,6 +136,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `reaching_uniform_weights` | weighted local and global reaching centrality with every weight equal | `uniform_weights` | 2 | the normalized form (divided by the mean edge weight); the path to itself adds 0 |
 | `regular_equivalence_uniform_weights` | weighted regular equivalence with every weight equal | `uniform_weights` | 1 | tie types from total weights; the greatest regular relation |
 | `pn_centrality_directed` | PN centrality, sent and received ties, signs from weights or the rule | `pair`, `cycle7_dir` | 5 | received for sent ties; each node's own tie only (signnet 1.1.0 on a directed graph); a positive tie read as negative |
+| `vertex_orders_small_graphs` | degeneracy and maximum cardinality search orders and the search's width | `path10`, `star8`, `two_triangles_isolate`, `complete6`, `complete5_dir`, `cycle7_dir`, `florentine` | 18 | ties by the largest id; original instead of remaining degrees; breadth-first order; the search started at the largest degree; counts read as degrees; arcs counted twice; the ring's closing edge missed |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

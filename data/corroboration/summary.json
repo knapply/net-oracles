@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3956,
+  "uncorroborated_rows": 3938,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3956,
+  "uncorroborated_rows": 3938,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32598,
-  "single": 3383,
+  "corroborated": 32616,
+  "single": 3365,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4147,
+  "uncorroborated": 4129,
   "uncorroborated_by_oracle": {
-   "definition": 2498,
+   "definition": 2480,
    "networkx": 1268,
    "igraph": 127,
    "pyigraph": 106,
@@ -1530,6 +1530,25 @@
    "signed_by": []
   },
   {
+   "id": "vertex_orders_small_graphs",
+   "measure": "vertex orderings (ord_degeneracy_order, ord_mcs_order, ord_mcs_width)",
+   "cases": 18,
+   "path": "answers/families/vertex_orders_small_graphs.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "cycle7_dir",
+    "florentine",
+    "path10",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "walk_sample_reach",
    "measure": "the random walk sample's checks and size, [1, min(5, reach)] (harness/manifest/random_walks.yaml, rws_nodes)",
    "cases": 11,
@@ -1766,6 +1785,33 @@
    "outcome": "agree",
    "positions": 8,
    "of": 8
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "nonplanar_embeddings",
@@ -2308,6 +2354,33 @@
    "of": 35
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "complete6",
    "entry": "pl_embedding",
@@ -2675,6 +2748,33 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "planarity_small_graphs",
@@ -3950,6 +4050,33 @@
    "fixture": "florentine",
    "entry": "nx_hk_mates",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 15,
+   "of": 15
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 15,
+   "of": 15
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_mcs_width",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -6223,6 +6350,33 @@
    "of": 10
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
@@ -8293,6 +8447,24 @@
    "of": 8
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "star8",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "star8",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "spinglass_forced",
    "fixture": "star8",
    "entry": "spinglass_quality",
@@ -9083,6 +9255,15 @@
    "outcome": "agree",
    "positions": 30,
    "of": 30
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "vertex_order_tie_rules",
@@ -10036,6 +10217,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "no set of five"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties broken by the largest id"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties broken by the largest id after the first visit"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "arcs counted, not edges: each visited neighbour counted twice (8)"
   },
   {
    "family": "nonplanar_embeddings",
@@ -11180,6 +11424,69 @@
    "why": "the merged pairs listed again"
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties broken by the largest id"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties broken by the largest id after the first visit"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "complete6",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the width taken as the number of nodes"
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "complete6",
    "entry": "pl_embedding",
@@ -11996,6 +12303,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the loop kept"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties broken by the largest id"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "only successors counted as neighbours, with 0's predecessor 6 taken first by largest id"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the closing edge missed (the cycle read as a path)"
   },
   {
    "family": "planarity_small_graphs",
@@ -14877,6 +15247,69 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty matching"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ordered by original degree (the smallest id among equals) instead of remaining degree"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "breadth-first order from 0 (neighbours by id) instead of the most visited neighbours"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "florentine",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the width taken as the degeneracy plus one (3)"
   },
   {
    "family": "no_kfactor",
@@ -20620,6 +21053,69 @@
    "why": "alternate nodes"
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ties broken by the largest id: 9 first, then down the path"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the search started from the node of largest degree (1)"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "path10",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the count read as the degree of the visited node (2 for an inner node)"
+  },
+  {
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
@@ -25566,6 +26062,48 @@
    "why": "the centre kept to the end (original degrees)"
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "star8",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "star8",
+   "entry": "ord_mcs_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "leaves visited first, as by least degree"
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "star8",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "star8",
+   "entry": "ord_mcs_width",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the count read as the visited node's degree (7 for the centre)"
+  },
+  {
    "family": "spinglass_forced",
    "fixture": "star8",
    "entry": "spinglass_quality",
@@ -27494,6 +28032,27 @@
    "why": "fluid communities run"
   },
   {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "vertex_orders_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_degeneracy_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node left to the end (ties by id only)"
+  },
+  {
    "family": "vertex_order_tie_rules",
    "fixture": "two_triangles_isolate",
    "entry": "ord_mcs_order",
@@ -29055,7 +29614,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "0d742fcff8cccb31ffea668c5e7ba47040881895ec65ed7949aeb45770049ffb",
+   "sha256": "702cc4798d4c937e560133ff2d9207e22e52373fa8d191ef2a55ef4ba6529759",
    "lines": 44072
   }
  }

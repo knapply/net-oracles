@@ -1055,14 +1055,14 @@ ord_bellman_ford,traversal,N11c,partial,36,35,1,0,0,definition;networkx,definiti
 ord_bfs_preds,traversal,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 ord_bidir_bfs,traversal,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 ord_bidir_dijkstra,traversal,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
-ord_degeneracy_order,orderings,N11c,partial,37,5,32,0,0,answers:orderings_trivial;answers:vertex_order_tie_rules;definition,answers:orderings_trivial;answers:vertex_order_tie_rules;definition,orderings_trivial;vertex_order_tie_rules,-
+ord_degeneracy_order,orderings,N11c,partial,37,11,26,0,0,answers:orderings_trivial;answers:vertex_order_tie_rules;answers:vertex_orders_small_graphs;definition,answers:orderings_trivial;answers:vertex_order_tie_rules;answers:vertex_orders_small_graphs;definition,orderings_trivial;vertex_order_tie_rules;vertex_orders_small_graphs,-
 ord_degeneracy_width,orderings,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 ord_dijkstra_preds,traversal,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 ord_dijkstra_unit,traversal,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 ord_dijkstra_weighted,traversal,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 ord_mcs_chordal,orderings,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-ord_mcs_order,orderings,N11c,partial,37,5,32,0,0,answers:orderings_trivial;answers:vertex_order_tie_rules;definition,answers:orderings_trivial;answers:vertex_order_tie_rules;definition,orderings_trivial;vertex_order_tie_rules,-
-ord_mcs_width,orderings,N11c,partial,37,5,32,0,0,answers:orderings_trivial;answers:vertex_order_tie_rules;definition,answers:orderings_trivial;answers:vertex_order_tie_rules;definition,orderings_trivial;vertex_order_tie_rules,-
+ord_mcs_order,orderings,N11c,partial,37,11,26,0,0,answers:orderings_trivial;answers:vertex_order_tie_rules;answers:vertex_orders_small_graphs;definition,answers:orderings_trivial;answers:vertex_order_tie_rules;answers:vertex_orders_small_graphs;definition,orderings_trivial;vertex_order_tie_rules;vertex_orders_small_graphs,-
+ord_mcs_width,orderings,N11c,partial,37,11,26,0,0,answers:orderings_trivial;answers:vertex_order_tie_rules;answers:vertex_orders_small_graphs;definition,answers:orderings_trivial;answers:vertex_order_tie_rules;answers:vertex_orders_small_graphs;definition,orderings_trivial;vertex_order_tie_rules;vertex_orders_small_graphs,-
 pagerank,spectral,N11d,corroborated,37,37,0,0,0,definition;gephi;graphblas;igraph;networkit;rustworkx;sknetwork,definition;gephi;graphblas;igraph;networkit;rustworkx;sknetwork,-,-
 pagerank_networkx,spectral,N11d,corroborated,37,37,0,0,0,definition;graphblas;jgrapht;networkit;networkx;rustworkx;sknetwork,definition;graphblas;jgrapht;networkit;networkx;rustworkx;sknetwork,-,-
 pagerank_networkx_damping_050,spectral,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

@@ -96,6 +96,8 @@ no_reference_entries = 37
 # on activsg200, osm_village and the real_weights pair, where NetworkX's tie rule never fires.
 # 3961 to 3956 (corroborate-3): PN centrality on the directed pair and the signed directed ring,
 # solved in closed form (pn_centrality_directed).
-uncorroborated_rows = 3956
+# 3956 to 3938 (corroborate-3): degeneracy and maximum cardinality search orders on the path,
+# the rings, the complete graphs, two triangles, the star and florentine (vertex_orders_small_graphs).
+uncorroborated_rows = 3938
 unexplained_entries = 0
 constant_entries = 52
