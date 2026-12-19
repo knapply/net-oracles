@@ -6,12 +6,10 @@ and Swart 2008).
   `nx.community.label_propagation_communities` (deterministic) on the
   simple undirected graph.
 - Partition quality: the mean modularity, over seeds 1 to `seeds`, of the
-  partitions of `asyn_lpa_communities` (label propagation; a node keeps
-  a dominant label, and the method stops after a sweep without change,
-  which is the candidate's retention variant),
-  `fast_label_propagation_communities`, `asyn_fluidc` (fluid
-  communities), and `leiden_communities` (with the modularity metric),
-  each evaluated with `nx.community.modularity` on the multigraph.
+  partitions of `asyn_fluidc` (fluid communities) and `leiden_communities`
+  (with the modularity metric), each evaluated with
+  `nx.community.modularity` on the multigraph. (Label propagation is
+  checked by its seed samples instead, below.)
 - Fixed points of label propagation (exact property): the fraction of nodes
   whose label is dominant among their neighbours (by total weight when
   weighted; a node without neighbours counts as dominant) in NetworkX's own
@@ -38,7 +36,8 @@ and Swart 2008).
   partition of the simple graph (written only on simple graphs with positive
   weights, as the manifest declares): `louvain_communities` and
   `leiden_communities` (modularity or CPM) at the entry's resolution,
-  `asyn_lpa_communities` (the retention rule) and
+  `asyn_lpa_communities` (the retention rule: a node keeps a dominant
+  label, and the run stops after a sweep without change) and
   `fast_label_propagation_communities`. The quality is
   `nx.community.modularity` at the entry's resolution, or for CPM (1/2m)
   sum_ij (A_ij - gamma) delta (cpm_quality); groups is the number of groups.
@@ -190,18 +189,6 @@ def compute(spec: dict, fx):
         if output == "membership" and variant == "semi_synchronous":
             groups = nx.community.label_propagation_communities(simple(fx))
             return labels_of(groups, fx.n)
-        if output == "quality":
-            g = simple(fx, weighted)
-            if variant == "retention":
-                def run(s):
-                    return nx.community.asyn_lpa_communities(g, weight=weight, seed=s)
-            elif variant == "fast":
-                def run(s):
-                    return nx.community.fast_label_propagation_communities(g, weight=weight,
-                                                                           seed=s)
-            else:
-                return None
-            return mean_modularity(fx, run, e["seeds"], weighted)
         return None
     if fn == "fluid_communities" and e.get("output") == "groups":
         g = simple(fx)
