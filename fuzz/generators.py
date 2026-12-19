@@ -197,6 +197,8 @@ FAMILIES = ["empty", "single", "isolates", "path", "cycle", "star", "clique", "g
 
 # Part of the seed string: a new value draws new graphs from the same seeds.
 SALT = "net-oracles-fuzz"
+# The largest core of an isolates graph in the large and mid tiers: that of gnp_dense (500 nodes).
+ISOLATES_CORE_MAX = 500
 # Families a tier cannot hold (they have at most a few nodes): drawn as gnp_sparse.
 SMALL_ONLY = ("empty", "single")
 
@@ -227,6 +229,13 @@ def draw(seed: int, tier: str, family: str | None = None) -> FuzzGraph:
         edges = [(0, 0)] * rng.randint(0, 2)
     elif fam == "isolates":
         k = rng.randint(1, max(1, n // 2)) if n else 0
+        if tier in ("large", "mid") and n - k > ISOLATES_CORE_MAX:
+            # the core is G(core, 1/2), as dense as gnp_dense, so it is bounded as gnp_dense is: the
+            # node count stays, the nodes beyond the bound are isolates. Unbounded, a core of up to
+            # 3000 nodes drew up to 4.5 million arcs (seed 20261218707, l003_isolates: 1006 nodes,
+            # 505424 arcs: each build of its fuzz pack took 23 min against 6 to 11 for other seeds,
+            # and the pack job passed its 60-minute limit twice)
+            k = n - ISOLATES_CORE_MAX
         core = n - k
         edges = gnp(rng, core, directed, 0.5)
         edges = relabel(rng, n, edges)

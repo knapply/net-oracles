@@ -13,13 +13,17 @@ common.py (Python; and unit.py for a unit, whose loop is the shared one),
 every helper module of harness/ and harness/oracles/ it imports (directly or through
 another helper), the lock its tools are installed from (tools/locks/main.txt, its
 environment's oracles/envs/NAME.txt or the conda lock, tools/locks/r.txt, or
-tools/oracle_env.sh for the native tools: a lock also moves what no script imports
+tools/oracle_env.sh and its explicit lock tools/locks/system-linux-64.conda.lock for the native
+tools: a lock also moves what no script imports
 directly, such as NumPy under NetworkX), the fixtures and derived data, its area's
 manifest file (or every manifest file for a script not named after an
 area), and the installed versions of the packages the script imports
 (read in the interpreter that runs it), so an upgraded tool reruns too. The hash of those inputs and the oracles the
-script wrote are kept in golden/.hashes/<script>.json (one
-small committed file per script). A script whose hash is unchanged is
+script declares (declared_oracles: ORACLE of a unit, the run_oracle calls of an R script) are kept
+in golden/.hashes/<script>.json (one small committed file per script). The record is a function
+of the script's text and its inputs alone: the same inputs always write the same bytes, whatever
+ran beside it (it once listed every VERSION file that moved while the script ran, so a neighbour's
+oracle entered it and update diffs depended on the order of the run). A script whose hash is unchanged is
 skipped only if the golden files of every oracle it wrote are present.
 
 Each Python oracle that needs its own environment says so in its first
@@ -235,8 +239,21 @@ def input_hash(script: Path, cmd: list[str]) -> str:
     return h.hexdigest()
 
 
-def versions() -> dict[str, float]:
-    return {p.parent.name: p.stat().st_mtime for p in GOLDEN.glob("*/VERSION")}
+R_RUN_RE = re.compile(r"^\s*run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
+UNIT_ORACLE_RE = re.compile(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", re.M)
+
+
+def declared_oracles(script: Path) -> list[str] | None:
+    """The oracles a script writes by its own text, sorted: ORACLE of a Python unit, the run_oracle
+    calls of an R script (harness/unit.py reads them the same way). None when it declares none."""
+    text = script.read_text()
+    found = R_RUN_RE.findall(text) if script.suffix == ".R" else UNIT_ORACLE_RE.findall(text)
+    return sorted(set(found)) or None
+
+
+def record_text(digest: str, oracles: list[str]) -> str:
+    """The bytes of an input record: the same for the same inputs."""
+    return json.dumps({"inputs": digest, "oracles": sorted(set(oracles))}, indent=1) + "\n"
 
 
 def record_path(script: Path) -> Path:
@@ -256,16 +273,20 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
         record_oracles: list[str] | None = None) -> tuple[str, str, str]:
     """Runs one script; returns (name, status, output). `env` adds to the script's environment (a
     hosted job points NETORACLES_FIXTURES_DIR at its share of the fixtures,
-    scripts/oracle_jobs.py); `record_oracles`, when given, is the list of oracles its input record
-    names, in place of the VERSION files that moved while it ran (which counts a neighbour's too,
-    so the jobs that share a script would each write another record)."""
+    scripts/oracle_jobs.py). Its input record names the oracles it declares (declared_oracles;
+    `record_oracles`, when given, in their place), never the VERSION files that moved while it ran,
+    which counted a neighbour's too. A script that declares none fails before it runs."""
     cmd, why = interpreter(script)
     if cmd is None:
         return script.name, "skipped", why
+    oracles = sorted(record_oracles) if record_oracles is not None else declared_oracles(script)
+    if not oracles:
+        return script.name, "FAILED (no oracle declared)", (
+            "declares no oracle (ORACLE = \"...\" of a unit, run_oracle(\"...\") of an R script), "
+            "so its input record could name none")
     digest = input_hash(script, cmd)
     if not force and up_to_date(script, digest):
         return script.name, "unchanged", ""
-    before = versions()
     t0 = time.monotonic()
     # A script that does not end must not hold its job for hours: after this many
     # minutes it is stopped and reported as FAILED (its outputs stay as they were).
@@ -287,21 +308,13 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
         return script.name, "skipped", out
     if p.returncode:
         return script.name, f"FAILED ({secs:.0f}s)", out
-    after = versions()
-    # Oracles whose VERSION this script (or one running alongside it) wrote.
-    # Counting a neighbour's oracle too only makes the check stricter.
-    wrote = sorted(o for o, t in after.items() if before.get(o) != t)
-    if record_oracles is not None:
-        wrote = sorted(record_oracles)
     HASHES.mkdir(parents=True, exist_ok=True)
-    record_path(script).write_text(
-        json.dumps({"inputs": digest, "oracles": wrote}, indent=1) + "\n", newline="")
+    record_path(script).write_text(record_text(digest, oracles), newline="")
     return script.name, f"ran ({secs:.0f}s)", out
 
 
 def rehash(scripts: list[Path]) -> int:
-    """Records the current input hash next to the oracles each script wrote,
-    keeping the oracle list of its existing record; runs nothing."""
+    """Records the current input hash next to the oracles each script declares; runs nothing."""
     counts = {"rehashed": 0, "unchanged": 0, "skipped": 0}
     for script in scripts:
         cmd, why = interpreter(script)
@@ -314,12 +327,11 @@ def rehash(scripts: list[Path]) -> int:
             print(f"== {script.name}: skipped ({why or 'no record'})")
             continue
         digest = input_hash(script, cmd)
-        if old.get("inputs") == digest:
+        text = record_text(digest, declared_oracles(script) or old.get("oracles", []))
+        if record_path(script).read_text() == text:
             counts["unchanged"] += 1
             continue
-        record_path(script).write_text(
-            json.dumps({"inputs": digest, "oracles": old.get("oracles", [])}, indent=1) + "\n",
-            newline="")
+        record_path(script).write_text(text, newline="")
         counts["rehashed"] += 1
     print(f"oracle scripts: {counts['rehashed']} rehashed, {counts['unchanged']} unchanged, "
           f"{counts['skipped']} skipped (nothing was run)")

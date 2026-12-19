@@ -59,9 +59,10 @@ script of the small corpus on every fixture exactly once (`jobs --check`, and th
 - r-KofN: every R script, on the fixtures of share K: the fixtures are packed by the R scripts'
   measured time on each (their `timing` lines), so that the job's adapter protocol step serves
   the R tools on the same fixtures the job's scripts just wrote.
-A script that runs on a share of the fixtures writes its input record (golden/.hashes) with the
-oracles it declares (ORACLE of a unit, the run_oracle calls of an R script) rather than every
-VERSION that moved while it ran, so the jobs that share it write the same record. In an update
+Every script, whole or run on a share of the fixtures, writes its input record (golden/.hashes)
+with the oracles it declares (ORACLE of a unit, the run_oracle calls of an R script) rather than
+every VERSION that moved while it ran, so the same inputs write the same record whatever ran beside
+it, and the jobs that share a script write the same record. In an update
 run, whether a script reruns is decided once before its pieces start. `times` rebuilds the
 timing table from the report-*.json files of a run's artifacts.
 
@@ -933,11 +934,10 @@ UNIT_ORACLE_RE = re.compile(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", re.M)
 
 
 def declared_oracles(script: Path) -> list[str] | None:
-    """The oracles a script writes by its own text: ORACLE of a Python unit, the run_oracle calls of
-    an R script (harness/unit.py reads them the same way). None when it declares none."""
-    text = script.read_text()
-    found = R_RUN_RE.findall(text) if script.suffix == ".R" else UNIT_ORACLE_RE.findall(text)
-    return sorted(set(found)) or None
+    """The oracles a script writes by its own text (harness/run_oracles.py declared_oracles)."""
+    sys.path.insert(0, str(HARNESS))
+    import run_oracles
+    return run_oracles.declared_oracles(script)
 
 
 def _share_dir(root: Path, fixtures: tuple[str, ...]) -> Path:
