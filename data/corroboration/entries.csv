@@ -888,7 +888,7 @@ max_cliques,subgroups,N11d,partial,37,33,4,0,0,definition;igraph;jgrapht;network
 max_cliques_min3,subgroups,N11d,partial,37,33,4,0,0,definition;igraph;networkit;networkx,definition;igraph;networkit;networkx,-,-
 max_weight_clique,combinatorial,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 max_weight_clique_nodes,combinatorial,N11c,partial,21,2,19,0,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces,-
-maximal_extendability,bipartite_nx,N11c,partial,21,6,15,0,0,definition;networkx,definition;networkx,-,-
+maximal_extendability,bipartite_nx,N11c,partial,21,20,1,0,0,definition;networkx,definition;networkx,-,-
 mean_distance,descriptive,N11d,corroborated,37,37,0,0,0,bct;definition;gephi;igraph;networkx,bct;definition;gephi;igraph;networkx,-,-
 mean_distance_all,descriptive,N11d,corroborated,16,16,0,0,0,definition;gephi;igraph,definition;gephi;igraph,-,-
 mean_distance_connected,descriptive,N11d,corroborated,37,37,0,0,0,definition;igraph,definition;igraph,-,-

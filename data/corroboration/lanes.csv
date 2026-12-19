@@ -120,7 +120,7 @@ N11b,trees_random,rst_edge_freq_nx,random_spanning_tree,partial,21,3,definition;
 N11b,trees_random,rst_edge_freq_nx_weighted,random_spanning_tree,partial,6,1,definition;networkx,documented: boost graphtool igraph
 N11b,trees_random,rst_pair_freq,random_spanning_tree,partial,21,17,definition;networkx,documented: boost graphtool igraph
 N11b,trees_random,rst_valid,random_spanning_tree,partial,21,16,definition;networkx,documented: boost graphtool igraph
-N11c,bipartite_nx,maximal_extendability,maximal_extendability,partial,21,6,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,bipartite_nx,maximal_extendability,maximal_extendability,partial,21,20,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,bipartite_nx,nx_eppstein,nx_eppstein,partial,21,16,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,bipartite_nx,nx_hk_mates,nx_hk_mates,partial,21,16,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,bipartite_nx,projection_count,projection,partial,37,36,definition;networkx,documented: graphtool

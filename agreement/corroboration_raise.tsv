@@ -90,7 +90,6 @@ row	real_small_activsg200	lr_qap_p
 row	real_small_activsg200	map_equation
 row	real_small_activsg200	map_equation_weighted
 row	real_small_activsg200	max_weight_clique_nodes
-row	real_small_activsg200	maximal_extendability
 row	real_small_activsg200	nx_cliques_order
 row	real_small_activsg200	nx_edge_current_flow_partition
 row	real_small_activsg200	nx_greedy_modularity
@@ -827,7 +826,6 @@ row	real_small_senate_month	leiden_quality
 row	real_small_senate_month	louvain_quality_weighted
 row	real_small_senate_month	map_equation
 row	real_small_senate_month	max_weight_clique_nodes
-row	real_small_senate_month	maximal_extendability
 row	real_small_senate_month	nx_cliques_order
 row	real_small_senate_month	nx_edge_current_flow_partition
 row	real_small_senate_month	nx_eppstein
