@@ -876,6 +876,14 @@ def part_cache(tmp, cfg, res, keys):
     st.close()
 
 
+def part_randomized(tmp, cfg, res):
+    """The randomized lane's plants (runner/randomized.py): a correct randomized method on karate
+    passes every layer, and each planted fault is flagged at its layer."""
+    from runner import randomized
+    for pid, expect, got, note, ok in randomized.selftest(tmp, cfg):
+        res.add(pid, expect, got, note, ok=ok)
+
+
 def main(only=None, verbose=False):
     t0 = time.monotonic()
     cfg = config.load(overrides={"pool": {"jobs": max(2, min(4, portable.usable_cpus()))},
@@ -898,6 +906,8 @@ def main(only=None, verbose=False):
             keys = part_keys(tmp, cfg, res)
         if only is None or {"F15", "F16", "F17"} & set(only):
             part_cache(tmp, cfg, res, keys)
+        if only is None or any(p.startswith("R") for p in only):
+            part_randomized(tmp, cfg, res)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for line in res.lines:

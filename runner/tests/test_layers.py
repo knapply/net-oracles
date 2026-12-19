@@ -1,0 +1,272 @@
+"""The randomized lane's checks (runner/layers.py): the objectives on hand-derived values, each
+property against a planted fault, the tests against SciPy and against laws known to agree or
+differ, and the properties on the reference tools' own partitions of every lane fixture (NetworkX
+here; python-igraph where it is installed). Pure functions; no candidate."""
+import json
+import math
+import os
+import random
+import unittest
+from fractions import Fraction
+
+from runner import config, layers, objects, randomized, references as refs
+
+HARNESS = os.path.join(config.REPO, "harness")
+# two triangles 0-1-2 and 3-4-5 joined by the edge 2-3
+BARBELL = [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)]
+SPLIT = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+
+
+def g6(weighted=False):
+    return layers.SimpleGraph(6, [(a, b, 2.0) for a, b in BARBELL] if weighted else BARBELL, weighted)
+
+
+class Objectives(unittest.TestCase):
+    def test_modularity_by_hand(self):
+        # m = 7; each triangle holds 3 edges and strength 7: 6/7 - 2 (7/14)^2 = 5/14
+        self.assertEqual(layers.modularity(g6(), SPLIT), Fraction(5, 14))
+        self.assertEqual(layers.modularity(g6(True), SPLIT), Fraction(5, 14))      # weights scale out
+        self.assertEqual(layers.modularity(g6(), [0.0] * 6), 0)
+        # gamma 0.5: 6/7 - 0.5 * 1/2
+        self.assertEqual(layers.modularity(g6(), SPLIT, 0.5), Fraction(6, 7) - Fraction(1, 4))
+
+    def test_cpm_and_energy_by_hand(self):
+        # (2 W - gamma sum n_c^2) / 2m = (12 - 0.1 * 18) / 14 with gamma the double nearest 0.1
+        g = Fraction(0.1)
+        self.assertEqual(layers.cpm(g6(), SPLIT, 0.1), (12 - g * 18) / 14)
+        # H = -(W - sum_c sum_{i<j in c} k_i k_j / 2m): in each triangle k = 2, 2, 3: pairs 4 + 6 + 6
+        self.assertEqual(layers.spinglass_energy(g6(), SPLIT), -(6 - Fraction(32, 14)))
+        # H = -(m Q + sum k^2 / 4m) (the manifest's identity)
+        q = layers.modularity(g6(), SPLIT)
+        self.assertEqual(layers.spinglass_energy(g6(), SPLIT), -(7 * q + Fraction(4 + 4 + 9 + 9 + 4 + 4, 28)))
+
+    def test_no_edge_is_undefined(self):
+        g = layers.SimpleGraph(3, [(0, 0)])
+        self.assertIsNone(layers.modularity(g, [0.0, 1.0, 2.0]))
+        self.assertEqual(layers.recompute_check(g, [0.0, 1.0, 2.0], math.nan, {"objective": "modularity"})[0], True)
+
+    def test_recompute_tolerance(self):
+        spec = {"objective": "modularity", "tol": 1e-12}
+        self.assertTrue(layers.recompute_check(g6(), SPLIT, 5 / 14, spec)[0])
+        self.assertFalse(layers.recompute_check(g6(), SPLIT, 5 / 14 + 1e-9, spec)[0])
+        self.assertFalse(layers.recompute_check(g6(), SPLIT, math.nan, spec)[0])
+
+
+class Properties(unittest.TestCase):
+    spec = {"objective": "modularity", "resolution": 1.0, "slack": 1e-10,
+            "properties": ["connected", "node_optimal", "merge_optimal", "dominant"]}
+
+    def test_the_split_has_every_property(self):
+        self.assertEqual([ok for _n, ok, _d in layers.property_checks(g6(), SPLIT, self.spec)], [True] * 5)
+
+    def test_planted_faults(self):
+        # node 5 moved into the other triangle's group: that group falls in pieces, node 5 gains by
+        # moving back, and its label is not its neighbours'
+        bad = [0.0, 0.0, 0.0, 1.0, 1.0, 0.0]
+        got = {n: ok for n, ok, _d in layers.property_checks(g6(), bad, self.spec)}
+        self.assertEqual(got, {"partition": True, "connected": False, "node_optimal": False,
+                               "merge_optimal": True, "dominant": False})
+        # one triangle split in two: merging them back gains
+        got = {n: ok for n, ok, _d in layers.property_checks(g6(), [0.0, 0.0, 2.0, 1.0, 1.0, 1.0], self.spec)}
+        self.assertFalse(got["merge_optimal"])
+        self.assertFalse(got["node_optimal"])
+        self.assertTrue(got["connected"])
+
+    def test_not_a_partition(self):
+        got = layers.property_checks(g6(), [0.0] * 5, self.spec)
+        self.assertEqual([ok for _n, ok, _d in got], [False] * 5)
+        got = layers.property_checks(g6(), [0.0] * 5 + [math.inf], self.spec)
+        self.assertFalse(got[0][1])
+
+    def test_groups_k_and_cpm_moves(self):
+        self.assertTrue(layers.prop_groups_k(g6(), SPLIT, {"k": 2})[0])
+        self.assertFalse(layers.prop_groups_k(g6(), SPLIT, {"k": 3})[0])
+        # at CPM gamma 0.1 every node of the split is placed optimally; at gamma 5 a singleton wins
+        self.assertTrue(layers.prop_node_optimal(g6(), SPLIT, {"objective": "cpm", "resolution": 0.1})[0])
+        self.assertFalse(layers.prop_node_optimal(g6(), SPLIT, {"objective": "cpm", "resolution": 5.0})[0])
+
+
+class Tests(unittest.TestCase):
+    def test_against_scipy(self):
+        from scipy import stats
+        rng = random.Random(3)
+        for shift in (0.0, 0.2, 1.0):
+            a = [rng.gauss(0, 1) for _ in range(200)]
+            b = [rng.gauss(shift, 1) for _ in range(180)]
+            d, p = layers.ks_2samp(a, b)
+            ref = stats.ks_2samp(a, b, method="asymp")
+            self.assertAlmostEqual(d, ref.statistic, places=12)
+            # Stephens' correction is a little more conservative than SciPy's plain asymptotics
+            self.assertGreaterEqual(p, ref.pvalue * 0.5)
+            self.assertLessEqual(p, max(ref.pvalue * 3, 1e-300))
+        for df, x in ((1, 3.84), (5, 11.07), (12, 40.0), (3, 0.5)):
+            self.assertAlmostEqual(layers.gammaincc(df / 2, x / 2), stats.chi2.sf(x, df), places=10)
+        a = [1] * 50 + [2] * 30 + [3] * 20
+        b = [1] * 30 + [2] * 40 + [3] * 30
+        stat, df, p = layers.chi2_homogeneity(a, b)
+        ref = stats.chi2_contingency([[50, 30, 20], [30, 40, 30]], correction=False)
+        self.assertAlmostEqual(stat, ref.statistic, places=10)
+        self.assertEqual(df, ref.dof)
+        self.assertAlmostEqual(p, ref.pvalue, places=10)
+
+    def test_laws(self):
+        rng = random.Random(5)
+        outcomes = [0.40, 0.41, 0.42]
+        a = [rng.choice(outcomes) for _ in range(200)]
+        b = [rng.choice(outcomes) for _ in range(200)]
+        self.assertTrue(all(p > 0.01 for _t, _x, p in layers.two_sample(a, b)))
+        # always the most frequent answer, or one of the three uniformly at another weight
+        self.assertTrue(any(p < 1e-6 for _t, _x, p in layers.two_sample([0.41] * 200, a)))
+        c = [rng.choices(outcomes, [0.6, 0.3, 0.1])[0] for _ in range(200)]
+        self.assertTrue(any(p < 1e-6 for _t, _x, p in layers.two_sample(c, a)))
+
+    def test_holm(self):
+        self.assertEqual(layers.holm([0.0001, 0.02, 0.0004, 0.9], 0.001), [True, False, False, False])
+        self.assertEqual(layers.holm([0.0001, 0.0002], 0.001), [True, True])
+        self.assertEqual(layers.holm([], 0.001), [])
+
+    def test_blocks_round_trip(self):
+        bs = [[0.4, 0.0, 1.0], [], [0.3, 1.0, 1.0]]
+        self.assertEqual(layers.blocks(layers.encode_blocks(bs)), bs)
+        with self.assertRaises(layers.LayerError):
+            layers.blocks([3.0, 1.0])
+        with self.assertRaises(layers.LayerError):
+            layers.blocks([1.5, 1.0])
+
+
+# The lane's blocks of methods with one reference library so far (no seed-sample entry yet: a
+# law with one source is no established answer), held here on the same fixtures as louvain_seeds.
+LEIDEN = {"returns": "quality_labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
+          "properties": ["connected", "node_optimal", "merge_optimal"], "slack": 1e-10}
+LPA = {"returns": "labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
+       "properties": ["dominant"]}
+BLOCKS = {"leiden_modularity": LEIDEN, "leiden_modularity_weighted": dict(LEIDEN, weighted=True),
+          "leiden_cpm": dict(LEIDEN, objective="cpm", resolution=0.1), "label_prop": LPA}
+
+
+def lane_graphs(entry_key):
+    spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}["louvain_seeds"]
+    if entry_key in BLOCKS:
+        spec = dict(spec, randomized=BLOCKS[entry_key])
+    for gid, g in sorted(randomized.lane_fixtures(HARNESS, spec).items()):
+        og = objects.Graph.from_csv(g["path"], g["n"], g["directed"], g["weighted"])
+        yield gid, og, spec
+
+
+class ReferencePartitions(unittest.TestCase):
+    """Every property of an entry holds on the reference tools' own partitions of every lane
+    fixture (20 seeds each): the checks accept what a correct method returns."""
+
+    def _check(self, key, run, seeds=20):
+        n = 0
+        for gid, og, spec in lane_graphs(key):
+            r = spec["randomized"]
+            g = layers.SimpleGraph.from_objects_graph(og, bool(r.get("weighted")))
+            for s in range(seeds):
+                lab = run(og, r, s)
+                for name, ok, detail in layers.property_checks(g, lab, r):
+                    self.assertTrue(ok, f"{key} {gid} seed {s}: {name}: {detail}")
+            n += 1
+        self.assertGreater(n, 3, key)
+
+    def test_networkx(self):
+        import networkx as nx
+
+        def graph(og, r):
+            G = nx.Graph()
+            G.add_nodes_from(range(og.n))
+            G.add_weighted_edges_from((a, b, w if r.get("weighted") else 1.0) for a, b, w in og.edges)
+            return G, ("weight" if r.get("weighted") else None)
+
+        def labels(groups, n):
+            lab = [0.0] * n
+            for i, c in enumerate(groups):
+                for v in c:
+                    lab[v] = float(i)
+            return lab
+
+        def louvain(og, r, s):
+            G, w = graph(og, r)
+            return labels(nx.community.louvain_communities(G, weight=w, resolution=r["resolution"], seed=s), og.n)
+
+        def lpa(og, r, s):
+            G, w = graph(og, r)
+            return labels(nx.community.asyn_lpa_communities(G, weight=w, seed=s), og.n)
+
+        def fast(og, r, s):
+            G, w = graph(og, r)
+            return labels(nx.community.fast_label_propagation_communities(G, weight=w, seed=s), og.n)
+        self._check("louvain_seeds", louvain)
+        self._check("label_prop", lpa)
+        self._check("label_prop", fast)
+
+    def test_pyigraph(self):
+        try:
+            import igraph as ig
+        except ImportError:
+            self.skipTest("python-igraph is not installed")
+
+        def run(fn):
+            def go(og, r, s):
+                g = ig.Graph(n=og.n, edges=[(a, b) for a, b, _w in og.edges])
+                w = [x for _a, _b, x in og.edges] if r.get("weighted") else None
+                random.seed(s)
+                return [float(x) for x in fn(g, w, r).membership]
+            return go
+        self._check("louvain_seeds", run(lambda g, w, r: g.community_multilevel(weights=w)))
+        for key in ("leiden_modularity", "leiden_modularity_weighted"):
+            self._check(key, run(lambda g, w, r: g.community_leiden(objective_function="modularity", weights=w,
+                                                                    n_iterations=-1)))
+        self._check("leiden_cpm", run(lambda g, w, r: g.community_leiden(
+            objective_function="CPM", weights=w, n_iterations=-1, resolution=r["resolution"])))
+        self._check("label_prop", run(lambda g, w, r: g.community_label_propagation(weights=w)))
+
+
+class AgreementByLaw(unittest.TestCase):
+    """scripts/agreement.py compares two seed samples by law: igraph's and NetworkX's Louvain agree
+    on karate and differ on florentine (the manifest's differs_on, with its reason)."""
+
+    def test_louvain(self):
+        import sys
+        sys.path.insert(0, os.path.join(config.REPO, "scripts"))
+        import agreement
+        spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}["louvain_seeds"]
+        self.assertIn("florentine", spec["oracles"]["networkx"]["differs_on"])
+
+        def side(oracle, fx):
+            path = refs.golden_path(HARNESS, oracle, fx, "louvain_seeds")
+            return refs.mode_values(refs.parse_golden(path), "distribution")
+        got = {fx: agreement.compare_sides(spec, side("pyigraph", fx), side("networkx", fx), False, False, {})[0]
+               for fx in ("karate", "florentine")}
+        self.assertEqual(got, {"karate": "agree", "florentine": "differs"})
+
+
+class ManifestSpecs(unittest.TestCase):
+    def test_every_block_is_valid_and_samples_are_read(self):
+        n = 0
+        for _a, key, spec in randomized.entries(HARNESS):
+            self.assertEqual(randomized.spec_problems(key, spec), [], key)
+            if not spec["randomized"].get("statistics"):
+                continue
+            for gid in randomized.lane_fixtures(HARNESS, spec):
+                for oracle in spec["oracles"]:
+                    smp = randomized.reference_sample(HARNESS, oracle, gid, key)
+                    if smp is not None:
+                        n += 1
+                        self.assertEqual(len(smp), spec["randomized"]["seeds"], (key, gid, oracle))
+                        self.assertTrue(all(len(t) == len(spec["randomized"]["statistics"]) for t in smp))
+        self.assertGreaterEqual(n, 30)
+
+    def test_spec_problems(self):
+        base = {"compare": "distribution", "randomized": {
+            "returns": "quality_labels", "objective": "modularity", "properties": ["connected"],
+            "statistics": ["quality"], "seeds": 200, "alpha": 0.001}}
+        self.assertEqual(randomized.spec_problems("e", base), [])
+        bad = json.loads(json.dumps(base))
+        bad["randomized"].update(alpha=0.2, seeds=10, properties=["nope"], extra=1)
+        self.assertEqual(len(randomized.spec_problems("e", bad)), 4)
+        self.assertTrue(randomized.spec_problems("e", {"compare": "distribution"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

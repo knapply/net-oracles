@@ -32,7 +32,9 @@ and rel apart: each side's tolerance bounds its distance from the value, so
 two sides within it may lie twice as far apart (the fuzz triage uses the
 same rule). The comparison is runner.judge.compare (NaN matches NaN only,
 equal infinities match); a `partial` side is compared where it publishes a
-value. Outcomes:
+value. An entry compared as a distribution (a seed sample, harness/randomized.md) is
+compared by law instead (compare_distribution: two-sample tests per statistic, Holm at the
+entry's alpha). Outcomes:
 
     agree       equal within the pair's tolerance
     constant    equal, on an entry whose every reference output in the pack is
@@ -315,6 +317,46 @@ def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
     return ("agree", "") if oc == Outcome.match else ("differs", f"{oc}: {detail}")
 
 
+def unflatten(v: list) -> list[tuple]:
+    """The groups of a flat vector (runner.references.flatten), each a tuple."""
+    if not v or v[0] != -math.inf:
+        return [(x,) for x in v]
+    out, i = [], 2
+    while i < len(v):
+        n = int(v[i])
+        out.append(tuple(v[i + 1:i + 1 + n]))
+        i += 1 + n
+    return out
+
+
+def compare_distribution(spec: dict, va, vb) -> tuple[str, str]:
+    """(agree | differs, detail) of two seed samples (compare: distribution, harness/randomized.md):
+    the law of each statistic, two tests each (runner.layers.two_sample), Holm at the entry's alpha.
+    Equal values are no requirement: two correct tools draw different seeds."""
+    from runner import layers
+    a, b = unflatten(va), unflatten(vb)
+    if not a and not b:
+        return "vacuous", ""
+    names = (spec.get("randomized") or {}).get("statistics") or ["value"]
+    alpha = float((spec.get("randomized") or {}).get("alpha", 0.001))
+    tests = []
+    for j, name in enumerate(names):
+        # rounded as the randomized lane rounds: two tools' float sums of one partition agree
+        xa = [round(t[j], layers.STAT_DIGITS) for t in a if len(t) > j]
+        xb = [round(t[j], layers.STAT_DIGITS) for t in b if len(t) > j]
+        tests += [(name, t, x, p) for t, x, p in layers.two_sample(xa, xb)]
+    rej = layers.holm([p for *_r, p in tests], alpha)
+    bad = [f"{n} {t} {x:.3g} (p {p:.2g})" for (n, t, x, p), r in zip(tests, rej) if r]
+    return ("differs", "distribution: " + "; ".join(bad)) if bad else ("agree", "")
+
+
+def compare_sides(spec: dict, va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
+    """compare_values, or compare_distribution for an entry compared as a distribution."""
+    if spec.get("compare") == "distribution":
+        return compare_distribution(spec, va, vb)
+    return compare_values(va, vb, pa, pb, tol)
+
+
 def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None) -> list[dict]:
     """Known keys explaining a disagreement of sides a and b (the fuzz triage's rule). A key
     bound by `within` ({rel, abs}) explains it only when `values` (va, vb, pa, pb) lie within."""
@@ -382,7 +424,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     va, vb = A["values"], B["values"]
                     if plant is not None:
                         va, vb = plant(p, va, vb)
-                    oc, detail = compare_values(va, vb, A["partial"], B["partial"], tol)
+                    oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
                     if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
                         oc = "constant"

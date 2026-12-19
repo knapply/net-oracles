@@ -475,9 +475,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
                 A, B = sides[a], sides[b]
                 if A["lin"] == B["lin"]:
                     continue
-                oc, _d = agr.compare_values(A["values"], B["values"], A["partial"], B["partial"],
-                                            agr.pair_tol(A["row"], B["row"], agr.precision(spec, a),
-                                                         agr.precision(spec, b)))
+                oc, _d = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"],
+                                           agr.pair_tol(A["row"], B["row"], agr.precision(spec, a),
+                                                        agr.precision(spec, b)))
                 # two empty vectors (the agreement lane's `vacuous`) are the same answer: sides of
                 # class value that both write no entry (no cut point, no bridge, an empty center)
                 if oc in ("agree", "vacuous"):

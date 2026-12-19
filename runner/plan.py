@@ -38,7 +38,7 @@ class PlanError(ValueError):
 
 
 # verify and known compare values, bench times, none plans a records-only cell (never a pass)
-JUDGE_KINDS = ("verify", "known", "bench", "none")
+JUDGE_KINDS = ("verify", "known", "bench", "none", "randomized")
 
 
 def H(*parts):

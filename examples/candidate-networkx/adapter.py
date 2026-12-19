@@ -125,7 +125,37 @@ def _fixture_values(call, h):
     raise Unsupported(f"call {call!r}")
 
 
+def _seed_answers(call, h, seeds):
+    """The randomized lane's answer (runner/randomized.py): for each seed, a block of its length,
+    then the reported quality when the call asks for it, then a label per node."""
+    g = nx.Graph()
+    g.add_nodes_from(range(h.n))
+    for a, b, w in zip(h.src, h.tgt, h.w):
+        if a != b:
+            g.add_edge(a, b, weight=w if call.get("weighted") else 1.0)
+    weight = "weight" if call.get("weighted") else None
+    res = float(call.get("resolution", 1.0))
+    out = []
+    for s in seeds:
+        if call["fn"] == "louvain":
+            groups = nx.community.louvain_communities(g, weight=weight, resolution=res, seed=s)
+        elif call["fn"] == "lpa_retention":
+            groups = nx.community.asyn_lpa_communities(g, weight=weight, seed=s)
+        elif call["fn"] == "lpa_fast":
+            groups = nx.community.fast_label_propagation_communities(g, weight=weight, seed=s)
+        else:
+            raise Unsupported(f"call {call!r}")
+        groups = [set(c) for c in groups]
+        block = _labels(groups, h.n)
+        if call.get("quality"):
+            block = [float(nx.community.modularity(g, groups, weight=weight, resolution=res))] + block
+        out += [float(len(block))] + block
+    return out
+
+
 def measure(entry, settings, h):
+    if isinstance(h, Fixture) and "seeds" in settings:
+        return _seed_answers(settings["call"], h, settings["seeds"])
     if isinstance(h, Fixture):
         vals = _fixture_values(settings["call"], h)
         if "lines" in settings["call"]:                # an overlay row on chosen lines of a golden

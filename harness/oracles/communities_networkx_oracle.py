@@ -33,6 +33,15 @@ and Swart 2008).
   docstring prints the directed n_C^2), the same objective at the same gamma.
 - Partition comparison: NetworkX has none of these measures, so none are
   written.
+- Seed samples (the randomized lane, harness/randomized.md): for each seed
+  0..N-1 (the entry's `seeds`), one line `quality groups` of NetworkX's
+  partition of the simple graph (written only on simple graphs with positive
+  weights, as the manifest declares): `louvain_communities` and
+  `leiden_communities` (modularity or CPM) at the entry's resolution,
+  `asyn_lpa_communities` (the retention rule) and
+  `fast_label_propagation_communities`. The quality is
+  `nx.community.modularity` at the entry's resolution, or for CPM (1/2m)
+  sum_ij (A_ij - gamma) delta (cpm_quality); groups is the number of groups.
 
     python3 oracles/communities_networkx_oracle.py
 """
@@ -50,7 +59,7 @@ import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = None
-MEASURES = {"label_propagation", "fluid_communities", "leiden", "girvan_newman_cut"}
+MEASURES = {"label_propagation", "fluid_communities", "leiden", "girvan_newman_cut", "louvain_modularity"}
 
 
 def multigraph(fx):
@@ -121,9 +130,39 @@ def cpm_quality(fx, groups, gamma):
     return (2 * inside - gamma * sum(x * x for x in sizes)) / (2 * m)
 
 
+def seed_sample(e, fx):
+    """[(quality, groups)] of NetworkX's partition for each seed 0..seeds-1."""
+    weighted = bool(e.get("weighted"))
+    weight = "weight" if weighted else None
+    g = simple(fx, weighted)
+    res = float(e.get("resolution", 1.0))
+    out = []
+    for s in range(int(e["seeds"])):
+        if e["fn"] == "louvain_modularity":
+            groups = nx.community.louvain_communities(g, weight=weight, resolution=res, seed=s)
+        elif e["fn"] == "leiden":
+            metric = "cpm" if e.get("objective") == "cpm" else "modularity"
+            groups = nx.community.leiden_communities(g, weight=weight, resolution=res, seed=s, metric=metric)
+        elif e["fn"] == "label_propagation" and e.get("variant") == "retention":
+            groups = nx.community.asyn_lpa_communities(g, weight=weight, seed=s)
+        elif e["fn"] == "label_propagation" and e.get("variant") == "fast":
+            groups = nx.community.fast_label_propagation_communities(g, weight=weight, seed=s)
+        else:
+            return None
+        groups = [set(c) for c in groups]
+        if e.get("objective") == "cpm":
+            q = cpm_quality(fx, groups, res)
+        else:
+            q = nx.community.modularity(g, groups, weight=weight, resolution=res)
+        out.append((float(q), float(len(groups))))
+    return out
+
+
 def compute(spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
+    if e.get("output") == "seed_sample":
+        return seed_sample(e, fx)
     weighted = e.get("weighted", False)
     weight = "weight" if weighted else None
     if fn == "girvan_newman_cut":
@@ -208,6 +247,8 @@ def cell(variant, spec, fx):
     if spec["params"]["fn"] not in MEASURES:
         return None
     if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None
+    if spec["params"].get("output") == "seed_sample" and unit.declared_undefined(spec["oracles"][ORACLE], fx):
         return None
     return compute(spec, fx)
 

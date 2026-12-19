@@ -45,7 +45,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "rerun", "rerun_reason"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
-              "oracles", "note", "other_side", "object", "non_numbers"}
+              "oracles", "note", "other_side", "object", "non_numbers", "randomized"}
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -156,6 +156,15 @@ def object_problems(p: str, spec: dict) -> list[str]:
     return out
 
 
+def randomized_problems(key, spec) -> list[str]:
+    """The `randomized:` block's problems (harness/randomized.md), as runner/randomized.py reads it."""
+    root = str(Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from runner import randomized
+    return randomized.spec_problems(key, spec)
+
+
 def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems = duplicate_keys()
     fixtures = set(fixture_names()) | sized_names()
@@ -183,6 +192,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                 problems.append(f"{p}: needs params: {{fn: ...}}")
             if "object" in spec:
                 problems += object_problems(p, spec)
+            if "randomized" in spec or spec.get("compare") == "distribution":
+                problems += [f"{where}: {x}" for x in randomized_problems(key, spec)]
             if spec.get("applies_to") not in APPLIES:
                 problems.append(f"{p}: applies_to must be one of {sorted(APPLIES)}")
             tol = spec.get("tolerance")

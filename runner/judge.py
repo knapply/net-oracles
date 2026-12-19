@@ -277,6 +277,9 @@ def _judge_one(j, by_key, blobs, cfg):
             return mk(Outcome.missing, "no record for the baseline cell")
         outcome, detail, headline = judge_bench(subj, base, cfg, j)
         return mk(outcome, detail, headline=headline)
+    if j.kind == "randomized":
+        # the layered checks need every cell of the row at once: runner.randomized judges them
+        return mk(Outcome.missing, "a randomized-lane row is judged by runner.randomized")
     # verify and known
     if subj["status"] != Status.ok:
         return mk(blocked(subj["status"]), subj["detail"])
