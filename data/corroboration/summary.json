@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3888,
+  "uncorroborated_rows": 3886,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3888,
+  "uncorroborated_rows": 3886,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,17 +33,17 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32666,
-  "single": 3315,
+  "corroborated": 32668,
+  "single": 3313,
   "split": 573,
   "unchecked": 6090
  },
  "vectors": {
   "value": 81006,
-  "uncorroborated": 4079,
+  "uncorroborated": 4077,
   "uncorroborated_by_oracle": {
    "definition": 2447,
-   "networkx": 1251,
+   "networkx": 1249,
    "igraph": 127,
    "pyigraph": 106,
    "sna": 74,
@@ -1564,6 +1564,20 @@
    "signed_by": []
   },
   {
+   "id": "unique_kfactor",
+   "measure": "the k-factor entry for k = 1 and 2 (the factor's edge count and edges, or -1 when none exists)",
+   "cases": 2,
+   "path": "answers/families/unique_kfactor.toml",
+   "graphs": [
+    "cycle7_dir",
+    "path10"
+   ],
+   "verified_by": [
+    "worked by hand; compared with NetworkX's goldens"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "vertex_order_tie_rules",
    "measure": "vertex orderings (ord_degeneracy_order, ord_mcs_order, ord_mcs_width)",
    "cases": 6,
@@ -2896,6 +2910,15 @@
    "outcome": "agree",
    "positions": 7,
    "of": 7
+  },
+  {
+   "family": "unique_kfactor",
+   "fixture": "cycle7_dir",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
   },
   {
    "family": "temporal_contacts",
@@ -6658,6 +6681,15 @@
    "outcome": "agree",
    "positions": 11,
    "of": 11
+  },
+  {
+   "family": "unique_kfactor",
+   "fixture": "path10",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
   },
   {
    "family": "structure_nx_small_graphs",
@@ -13073,6 +13105,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1 / (1 - c a) for the one received tie (signnet 1.1.0 on a directed graph)"
+  },
+  {
+   "family": "unique_kfactor",
+   "fixture": "cycle7_dir",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "unique_kfactor",
+   "fixture": "cycle7_dir",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a maximum matching written for k = 1 (three edges) instead of -1"
   },
   {
    "family": "temporal_contacts",
@@ -22162,6 +22215,27 @@
    "why": "elimination numbers given although no fill is needed (node 9 numbered 10)"
   },
   {
+   "family": "unique_kfactor",
+   "fixture": "path10",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "unique_kfactor",
+   "fixture": "path10",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the other alternate edges (1-2, ..., 7-8), which leave 0 and 9 unmatched"
+  },
+  {
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_tsp",
@@ -31175,7 +31249,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "1ec57c479dd8ce010b4d9b0778ee3f847f282b5a943958708f20928ac2a39470",
+   "sha256": "aaa521e3728965a8c0ded24f1e8714a75cbf198c96419154a4d180b40aac3333",
    "lines": 44072
   }
  }

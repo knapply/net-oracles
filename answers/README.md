@@ -141,6 +141,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `one_node_forced` | covers, dominating sets, colourings, chordal cliques, community and role partitions, CONCOR, balanced triads, the leading eigenvector, structural equivalence, network autocorrelation | `single_node` | 24 | empty or extra sets; colours from 1; no partition; nan where a sum over nothing is 0; 0 or 1 at a 0 / 0 lag; sna's 0 at a lag with no pairs |
 | `edgeless_and_pair_forced` | vertex and dominating covers, path-growing matching, local and global node connectivity, greedy modularity communities | `empty`, `pair` | 11 | every node or both ends taken; the heavier end; -1 or n - 1 where connectivity is 0; singletons kept |
 | `path_growing_matching` | path-growing matching (Drake and Hougardy) under the stated start and tie rules | `kite`, `path10`, `star8`, `complete6`, `cycle7_dir`, `two_triangles_isolate`, `complete5_dir` | 7 | the last edge on ties; the lighter or, on equal weight, the second matching kept; a new path continuing the alternation |
+| `unique_kfactor` | the k-factor entry where each factor is unique | `path10`, `cycle7_dir` | 2 | the other alternate edges; a maximum matching for a missing 1-factor |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.
