@@ -123,7 +123,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        set: [base, envs, graph-tool, system, r]
+        set: [base-a, base-b, envs, graph-tool, system, r]
     defaults:
       run:
         shell: bash
