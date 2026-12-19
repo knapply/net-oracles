@@ -57,7 +57,8 @@ GOT=$(sha256 "$TMP/pkg.tar.bz2")
 
 # 2. the binary, its build prefix rewritten
 mkdir "$TMP/pkg"
-tar -xjf "$TMP/pkg.tar.bz2" -C "$TMP/pkg"
+# relative names: GNU tar reads a name with a colon (D:/a/_temp under Git Bash) as host:file
+(cd "$TMP" && tar -xjf pkg.tar.bz2 -C pkg)
 BIN="$TMP/pkg/$MEMBER"
 [ -f "$BIN" ] || refuse "the package micromamba-$VERSION-$BUILD ($SUBDIR) has no $MEMBER"
 # info/has_prefix: one line "PLACEHOLDER MODE PATH" per file conda rewrites on install
