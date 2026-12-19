@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5197,
+  "uncorroborated_rows": 5148,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5197,
+  "uncorroborated_rows": 5148,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 2074,
+  "rows": 2068,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,26 +26,26 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 759,
+  "corroborated": 762,
   "no-reference": 37,
-  "partial": 647,
+  "partial": 644,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 31333,
-  "single": 4602,
+  "corroborated": 31379,
+  "single": 4553,
   "split": 595,
-  "unchecked": 6135
+  "unchecked": 6138
  },
  "vectors": {
-  "value": 79629,
-  "uncorroborated": 5321,
+  "value": 79714,
+  "uncorroborated": 5272,
   "uncorroborated_by_oracle": {
    "definition": 2682,
-   "networkx": 1848,
-   "igraph": 178,
+   "networkx": 1816,
    "scipy": 164,
+   "igraph": 161,
    "pyigraph": 158,
    "sna": 154,
    "ergm": 34,
@@ -115,9 +115,9 @@
   },
   "communities": {
    "constant": 5,
-   "corroborated": 8,
+   "corroborated": 11,
    "no-reference": 5,
-   "partial": 34
+   "partial": 31
   },
   "community_nx": {
    "corroborated": 8,
@@ -369,7 +369,7 @@
  },
  "lanes": {
   "N11a": 41,
-  "N11b": 83,
+  "N11b": 80,
   "N11c": 117,
   "N11d": 451
  },
@@ -622,8 +622,8 @@
   },
   {
    "id": "community_quality_forced",
-   "measure": "label_prop_quality, label_prop_quality_fast, label_prop_quality_retention, leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; connected pieces of the groups) (communities.yaml)",
-   "cases": 27,
+   "measure": "leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; connected pieces of the groups) (communities.yaml)",
+   "cases": 18,
    "path": "answers/families/community_quality_forced.toml",
    "graphs": [
     "complete6",
@@ -1799,33 +1799,6 @@
    "outcome": "agree",
    "positions": 9,
    "of": 9
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "community_quality_forced",
@@ -5241,33 +5214,6 @@
   {
    "family": "community_quality_forced",
    "fixture": "star8",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
    "entry": "label_prop_semisync",
    "against": "networkx",
    "outcome": "agree",
@@ -5930,33 +5876,6 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "community_quality_forced",
@@ -7275,99 +7194,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the size limit read as at most 5"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -6 (5/30)^2"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -6 (5/30)^2"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -6 (5/30)^2"
   },
   {
    "family": "community_quality_forced",
@@ -15773,99 +15599,6 @@
   {
    "family": "community_quality_forced",
    "fixture": "star8",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
    "entry": "label_prop_semisync",
    "against": "networkx",
    "plant": "ulp",
@@ -17482,99 +17215,6 @@
   {
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality",
-   "against": "igraph",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the two triangles as one community: 0"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_fast",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the two triangles as one community: 0"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "label_prop_quality_retention",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the two triangles as one community: 0"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
    "entry": "label_prop_semisync",
    "against": "networkx",
    "plant": "ulp",
@@ -18533,7 +18173,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "ad8db0e8fb4b3c6f112846eb76271a5aa212b1ee09a498ab5bdc666d20545067",
+   "sha256": "5a4c40101e835499ddbd9fd012758b9c67832ed8129c829c5e13edb340d14c33",
    "lines": 44093
   }
  }

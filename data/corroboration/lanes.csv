@@ -43,17 +43,14 @@ N11a,temporal,temporal_shortest_window,temporal_paths,partial,37,2,answers:tempo
 N11b,communities,compare_adjusted_rand,compare_partitions,partial,37,36,cdlib;definition;igraph,documented: networkit
 N11b,communities,compare_ami,compare_partitions,partial,37,28,cdlib;definition,run: igraph (already an oracle of this measure on other entries); documented: networkit pyigraph
 N11b,communities,compare_split_join,compare_partitions,partial,37,28,definition;igraph,run: cdlib (already an oracle of this measure on other entries); documented: networkit
-N11b,communities,fluid_groups,fluid_communities,partial,21,19,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
+N11b,communities,fluid_groups,fluid_communities,partial,21,19,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
 N11b,communities,infomap_codelength,infomap,partial,34,22,definition;infomap,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_native,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_native_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_partition,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_partition_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_quality,infomap,no-reference,0,0,-,run: infomap (already an oracle of this measure on other entries)
-N11b,communities,label_prop_quality,label_propagation,partial,20,3,answers:community_quality_forced;igraph,run: networkx (already an oracle of this measure on other entries); documented: jgrapht networkit sknetwork ucinet
-N11b,communities,label_prop_quality_fast,label_propagation,partial,18,2,answers:community_quality_forced;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
-N11b,communities,label_prop_quality_retention,label_propagation,partial,18,2,answers:community_quality_forced;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
-N11b,communities,label_prop_semisync,label_propagation,partial,20,3,answers:community_quality_forced;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht networkit pyigraph sknetwork ucinet
+N11b,communities,label_prop_semisync,label_propagation,partial,20,3,answers:community_quality_forced;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: jgrapht networkit sknetwork ucinet
 N11b,communities,leiden_connected,leiden,partial,19,3,answers:community_quality_forced;definition,run: igraph networkx pyigraph (already an oracle of this measure on other entries); documented: networkit sknetwork ucinet
 N11b,communities,leiden_connected_cpm,leiden,partial,19,3,answers:community_quality_forced;definition,run: igraph networkx pyigraph (already an oracle of this measure on other entries); documented: networkit sknetwork ucinet
 N11b,communities,leiden_cpm,leiden,partial,20,12,answers:community_quality_forced;definition;igraph,run: networkx (already an oracle of this measure on other entries); documented: networkit sknetwork ucinet

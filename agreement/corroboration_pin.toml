@@ -55,6 +55,9 @@ no_reference_entries = 37
 # 5479 to 5471 (corroborate-2): NetworKit's GroupCloseness greedy corroborates grpcl_greedy on the
 # connected fixtures where the greedy pick has no tie.
 # 5286 and 5471 to 5197 (merge of main into corroborate-2): both lowerings together.
-uncorroborated_rows = 5197
+# 5197 to 5148 (randomized-layers-2, hosted update run 50433360201): the flat windows
+# label_prop_quality, _retention and _fast retired; label propagation is judged by its seed-sample
+# laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
+uncorroborated_rows = 5148
 unexplained_entries = 0
 constant_entries = 52
