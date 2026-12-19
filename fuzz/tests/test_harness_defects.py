@@ -162,17 +162,23 @@ class MinimumCycleBasisEnumeration(unittest.TestCase):
     on fuzz graphs it ran past the manifest's 12 nodes and cycles_of stopped at its limit of
     10^6 cycles: on a 21-node graph with 50 edges (2.5 million cycles) the candidates were
     incomplete and the total was 91 where NetworkX's basis, and an exact Horton computation,
-    weigh 90 (fuzz run 49057219814). The definition now gives no value there."""
+    weigh 90 (fuzz run 49057219814). Above 12 nodes the definition now takes Horton's
+    candidate cycles (one per root and non-tree edge), which contain a minimum cycle basis."""
 
     def setUp(self):
         import common
         import traversal_b_definition_oracle as tb
         self.spec, self.tb = common.load_manifest()["gb_mcb_weight"], tb
 
-    def test_no_value_beyond_twelve_nodes(self):
+    def test_horton_beyond_twelve_nodes(self):
+        # The 13-cycle has one cycle, of weight 13.
         g = graph(13, [(i, (i + 1) % 13) for i in range(13)], False)
         g.weighted, g.weights = True, [1.0] * 13
-        self.assertIsNone(self.tb.compute(self.spec, g))
+        self.assertEqual(self.tb.compute(self.spec, g), [13.0])
+        # A 13-cycle with the chord 0-6 (weight 1): cycles of 7 and 8 edges, basis weight 15.
+        g = graph(13, [(i, (i + 1) % 13) for i in range(13)] + [(0, 6)], False)
+        g.weighted, g.weights = True, [1.0] * 14
+        self.assertEqual(self.tb.compute(self.spec, g), [15.0])
 
     def test_small_graphs_unchanged(self):
         g = graph(4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)], False)
@@ -183,9 +189,10 @@ class MinimumCycleBasisEnumeration(unittest.TestCase):
 class CycleEnumerationLimit(unittest.TestCase):
     """gb_cycle_count wrote the length of cycles_of's list after it stopped at its limit of
     10^6 cycles: 9669955 on a 12-node graph with 57 edges where NetworkX, and an exact
-    count by dynamic programming over node subsets, give 10481730 (fuzz run 49071975394). cycles_of now gives nothing when it stops early, and gb_cycle_count and
-    gb_aperiodic, which read every cycle, give no value. The test lowers the limit so a
-    5-node graph reaches it."""
+    count by dynamic programming over node subsets, give 10481730 (fuzz run 49071975394). cycles_of now gives nothing when it stops early, and gb_cycle_count,
+    which reads every cycle, gives no value; gb_aperiodic takes the gcd over closed walk
+    lengths up to n instead, which is the same. The test lowers the limit so a 5-node graph
+    reaches it."""
 
     def setUp(self):
         import common
@@ -205,7 +212,8 @@ class CycleEnumerationLimit(unittest.TestCase):
         self.assertIsNone(self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False)))
 
     def test_aperiodic(self):
-        self.assertIsNone(self.tb.compute(self.manifest["gb_aperiodic"], self.complete(True)))
+        # Cycles of lengths 2 and 3: aperiodic, read from closed walks once cycles_of stops.
+        self.assertEqual(self.tb.compute(self.manifest["gb_aperiodic"], self.complete(True)), [1.0])
 
     def test_below_the_limit(self):
         self.tb.cycles_of.__defaults__ = self.saved
@@ -228,7 +236,7 @@ class EnumerationNodeCaps(unittest.TestCase):
         for directed in (False, True):
             g = graph(13, [(i, i + 1) for i in range(12)], directed)
             g.weighted, g.weights = True, [1.0] * 12
-            for e in ("gb_aperiodic", "gb_antichain_width", "gb_maxflow", "gb_edge_disjoint",
+            for e in ("gb_antichain_width", "gb_maxflow", "gb_edge_disjoint",
                       "gb_node_disjoint", "gb_stoer_wagner", "gb_k_edge_subgraphs"):
                 with self.subTest(entry=e, directed=directed):
                     self.assertIsNone(tb.compute(self.manifest[e], g))

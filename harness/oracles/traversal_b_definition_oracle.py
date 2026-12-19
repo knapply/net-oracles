@@ -177,10 +177,12 @@ def aperiodic(fx):
     if n == 0 or any(len(reach(adj, v)) != n for v in range(n)):
         return NONE
     g = 0
-    if n <= ENUM_MAX_NODES:
-        for c in cycles_of(fx):
+    every = cycles_of(fx) if n <= ENUM_MAX_NODES else None
+    if every is not None:
+        for c in every:
             g = gcd(g, len(c))
     else:
+        # Above ENUM_MAX_NODES, or when cycles_of stopped at its limit of cycles.
         for v in range(n):
             front = {v}
             for k in range(1, n + 1):
