@@ -19,11 +19,16 @@ ROOT = Path(__file__).resolve().parent.parent
 ENV = Path(os.environ.get("ORACLE_ENV", Path.home() / ".cache" / "oracle-env"))
 
 
+_CHECKED = []
+
+
 def tool_path() -> str:
-    """PATH with the private prefix first, bootstrapping it if requested
-    (ORACLE_BOOTSTRAP=1) and missing."""
-    if os.environ.get("ORACLE_BOOTSTRAP") == "1" and not (ENV / "conda-meta").exists():
+    """PATH with the private prefix first. With ORACLE_BOOTSTRAP=1 the prefix is installed from its
+    explicit lock when missing, and a prefix already there is held to that lock once per process
+    (oracle_env.sh: rebuilt if it holds anything else, refused if that fails)."""
+    if os.environ.get("ORACLE_BOOTSTRAP") == "1" and not _CHECKED:
         subprocess.run(["bash", "-c", f"source {ROOT}/tools/oracle_env.sh"], check=True)
+        _CHECKED.append(True)
     return f"{ENV}/bin:{os.environ['PATH']}"
 
 
