@@ -225,25 +225,14 @@ jobs:
           printf 'env-graph-tool\t%s\tinstall-env-graph-tool.log\n' "$s" >> out/install.tsv
           echo "graph-tool: $s"; tail -n 5 "$log"
 
-      # The native tools' private prefix (harness/tools/oracle_env.sh), bootstrapped once here.
+      # The native tools' private prefix (harness/tools/oracle_env.sh), bootstrapped once here from
+      # this platform's explicit lock (harness/tools/locks/system-SUBDIR.conda.lock: every package
+      # pinned by sha256; a platform's lock leaves out what conda-forge does not build there, such as
+      # Octave on Windows, and the tools that need it are recorded unavailable per script).
       - name: Install (native tools)
         if: ${{ matrix.set == 'system' }}
         run: |
-          # A default package conda-forge has no build of here is left out (recorded as
-          # "partial" with its name), and the tools that need it fail, recorded per script.
-          skip=""
-          for try in 1 2 3 4; do
-            if ORACLE_ENV_SKIP="$skip" bash -c 'source harness/tools/oracle_env.sh' > out/install-system.log 2>&1; then
-              if [ -n "$skip" ]; then s=partial; else s=ok; fi
-              break
-            fi
-            s=failed
-            miss=$(sed -n 's/.*─ \([A-Za-z0-9_.-]*\) .* does not exist.*/\1/p' out/install-system.log | sort -u | tr '\n' ' ')
-            [ -n "$miss" ] || break
-            skip="$skip $miss"
-            rm -rf "$HOME/.cache/oracle-env"
-          done
-          [ -z "$skip" ] || echo "no conda-forge package on $OS, left out:$skip" >> out/install-system.log
+          if bash -c 'source harness/tools/oracle_env.sh' > out/install-system.log 2>&1; then s=ok; else s=failed; fi
           printf 'system\t%s\tinstall-system.log\n' "$s" >> out/install.tsv
           echo "system: $s"; tail -n 5 out/install-system.log
 

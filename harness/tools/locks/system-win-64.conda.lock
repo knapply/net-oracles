@@ -1,0 +1,38 @@
+# Explicit conda lock of the native tools' prefix for win-64 (harness/tools/oracle_env.sh),
+# written by `python3 harness/tools/conda_lock.py make` from its SPECS:
+#   openjdk=25.0.2 libboost-devel=1.92.0 nauty=2.9.3 cmake=4.5.1 make=4.4.1 cxx-compiler=2.0.0
+# solved on conda-forge alone with CONDA_OVERRIDE_WIN=10.0; 33 packages, each pinned by its sha256.
+@EXPLICIT
+https://conda.anaconda.org/conda-forge/win-64/_openmp_mutex-4.5-20_gnu.conda#sha256:8a1cee28bd0ee7451ada1cd50b64720e57e17ff994fc62dd8329bef570d382e4
+https://conda.anaconda.org/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda#sha256:04767466ee9227c9c57ab2c6503e0149177d34111c7418d2f420297acb1eb229
+https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-h4c7d964_0.conda#sha256:9e92b9ee484d3042c22db7d6b731f57e821c96f793c05531b37fd714c6041d48
+https://conda.anaconda.org/conda-forge/win-64/cmake-4.5.1-hfcf3192_1.conda#sha256:865ead7d3a7efc67f01a133aa43cb150f80098be178c5f876d7a2960d6451851
+https://conda.anaconda.org/conda-forge/win-64/cxx-compiler-2.0.0-h1c1089f_1.conda#sha256:2297aa67104356b41d07c060f556bee7e811ea29cad9fdb76c23f33498e81076
+https://conda.anaconda.org/conda-forge/win-64/icu-79.1-h5112557_0.conda#sha256:f5ffc5548ff51e7fb8949eca909b919ff465401f8d8a79f5fec1d11f9d27b832
+https://conda.anaconda.org/conda-forge/win-64/krb5-1.22.3-h1676fb6_1.conda#sha256:0344f9b048e744bbf672c3d2c22eb75b72db576b637f30a1b7817e449168127d
+https://conda.anaconda.org/conda-forge/win-64/libboost-1.92.0-h1fe4b00_5.conda#sha256:cdf9469c64858b6857d2abcec63a59cbaba8029b64e38100225e7f819505141d
+https://conda.anaconda.org/conda-forge/win-64/libboost-devel-1.92.0-h3237392_5.conda#sha256:286a9d2fbbcbd11c36d8de0bb3ca561ed5476a6c1780e5f72ba16ec59cf2cb4a
+https://conda.anaconda.org/conda-forge/noarch/libboost-headers-1.92.0-h7428d3b_5.conda#sha256:c1d2104456124c16b83096ff454c974137f149770cc6302a3d32f6ce4131d742
+https://conda.anaconda.org/conda-forge/win-64/libcurl-8.24.0-hbbc124c_0.conda#sha256:f9c3bfd734192f0a85d3e9b44c57223df2c651729c147105790966bc51ad3451
+https://conda.anaconda.org/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda#sha256:3821f2020adeeb3f9f43d25a160f97f062b75406cc66e651af62620eaeccd53b
+https://conda.anaconda.org/conda-forge/win-64/libgcc-16.2.0-h110b43a_8.conda#sha256:828ee6b74b515adc493b388e2f8c254e9d29fd1abf86d9d735883bc9bb89d9b2
+https://conda.anaconda.org/conda-forge/win-64/libgomp-16.2.0-h8ee18e1_8.conda#sha256:44cba56dc757b4bff56862cd4874d5ca47b12c3a8384b2407d11baf88892591f
+https://conda.anaconda.org/conda-forge/win-64/libiconv-1.18-hc1393d2_3.conda#sha256:35e04e3ddac7720fc7c550a1c9f998604299d6a7bd1f3ec9b2825d825061daa2
+https://conda.anaconda.org/conda-forge/win-64/liblzma-5.8.5-h6590445_0.conda#sha256:c8704a72b5f515d1d952fcc0b9ded8c1b525b67443dd3968c7b382aecede0345
+https://conda.anaconda.org/conda-forge/win-64/libpsl-0.23.1-h6a2ebfe_4.conda#sha256:3a14bc81330d0ba81ea71b0a3bfab799a66d7a0fd067ed8d27f1c1385bba5ed0
+https://conda.anaconda.org/conda-forge/win-64/libssh2-1.11.1-h432faae_3.conda#sha256:385fd9888530f1d7d5ed6c8ba141e470c2cc82e4a64e44bd3caa94e330442a41
+https://conda.anaconda.org/conda-forge/win-64/libuv-1.52.1-h6a83c73_1.conda#sha256:0d62467380061cd0fa4b27e579c805a95c7ef55a41ecb067de0c4d2d42490c66
+https://conda.anaconda.org/conda-forge/win-64/libwinpthread-12.0.0.r688.g6b2176247.1-h57928b3_0.conda#sha256:bab5558663cb0e964988b859abd69d0f2380b6ea9f140495ab543e51af13635d
+https://conda.anaconda.org/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda#sha256:49fabae8c6e54e79121eebd0e627f564c6680ae7b7c8bf8c49a604f3002a8a42
+https://conda.anaconda.org/conda-forge/win-64/make-4.4.1-h29ce079_4.conda#sha256:81086f78db91dc8a740ff144857facf859b9cb46bf8169fb268db87257937501
+https://conda.anaconda.org/conda-forge/win-64/nauty-2.9.3-hdf863ae_1.conda#sha256:518c42e5db89e1e8c6a58e78b73e0b2f227ad7a92343120b6da973dc79022fc0
+https://conda.anaconda.org/conda-forge/win-64/openjdk-25.0.2-h56f2b75_26.conda#sha256:a13178e1b567fdd349e58742d15e77956c646335930fffcd6e9b231f5bee688f
+https://conda.anaconda.org/conda-forge/win-64/openssl-4.1.1-hcddeb53_0.conda#sha256:a862eae048594707fe783c50b22b22642bdb1986559a9b4beeced6890ba4a127
+https://conda.anaconda.org/conda-forge/win-64/symlink-exe-runtime-1.0-h6590445_3.conda#sha256:1e2c89d017249d4ce4b84a4700a61f5dae0acf15d45b6295610edf3b4417810f
+https://conda.anaconda.org/conda-forge/win-64/ucrt-10.0.28000.0-h57928b3_0.conda#sha256:46c94185993682f9173d51757b10e4d1856b5c32bc9e4fc77f6be5bba9a14e77
+https://conda.anaconda.org/conda-forge/win-64/vc-14.5-h17caf24_46.conda#sha256:791a1c2304b9bf130e83e9a2bf623271453d4d1ad3add64aeef573cca9664245
+https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-h0e191be_46.conda#sha256:8291fefd950b3cab8770327ce3db243bb9c6cbe9a4fb9e635dd260bb2bb514d7
+https://conda.anaconda.org/conda-forge/win-64/vcomp14-14.52.37029-h54d7a3b_46.conda#sha256:a4f93f374563607c7411bd1538e49bcfee42f82fb07bfd7891cb692937aafff8
+https://conda.anaconda.org/conda-forge/win-64/vs2022_win-64-19.44.35207-h549d598_46.conda#sha256:00437580de01356f7563046690a4973ecd5322b1819d165b372b70664464d601
+https://conda.anaconda.org/conda-forge/noarch/vswhere-3.1.7-h40126e0_1.conda#sha256:b72270395326dc56de9bd6ca82f63791b3c8c9e2b98e25242a9869a4ca821895
+https://conda.anaconda.org/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda#sha256:695ba7625e42c1daf7d8bc1182ffa323c3792c56bda054bf29a2a4536b40b039

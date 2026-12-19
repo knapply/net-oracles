@@ -58,6 +58,11 @@ class InputHash(unittest.TestCase):
         env = ROOT / "harness" / "oracles" / "envs" / "infomap.txt"
         self.assertNotEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", env))
         self.assertEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", locks / "main.txt"))
+        # the native tools' explicit lock of the platform that writes the reference outputs
+        system = locks / "system-linux-64.conda.lock"
+        self.assertNotEqual(self.digest("bct_oracle.py"), self.digest("bct_oracle.py", system))
+        self.assertNotEqual(self.digest("gephi_oracle.py"), self.digest("gephi_oracle.py", system))
+        self.assertEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", system))
 
 
 if __name__ == "__main__":

@@ -199,6 +199,9 @@ def input_hash(script: Path, cmd: list[str]) -> str:
     lock = lock_of(script)
     if lock is not None:
         add(lock)
+        if lock.name == "oracle_env.sh":
+            # the explicit lock it installs on the platform that writes the reference outputs
+            add(HERE / "tools" / "locks" / "system-linux-64.conda.lock")
     for d in (HERE / "fixtures", HERE / "derived"):
         for p in sorted(d.rglob("*")):
             # Bytecode caches are written when a script or check imports
