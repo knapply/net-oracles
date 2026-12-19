@@ -115,6 +115,15 @@ no_reference_entries = 37
 # 3872 to 3700 (corroborate-3): regenerated outputs of update run 50424064536 now agree with the
 # definition: tsna temporal_closeness and temporal_average_distance (64), igraph symmetrize mean, min
 # and product (41), sna's nacf with a lag without pairs written NaN (57), sna dichotomize_ge (10).
-uncorroborated_rows = 3700
+# 3700 to 3332 (corroborate-4): definitions written apart from NetworkX's code for procedures whose
+# result follows from stated tie rules in node order: White and Newman's greedy node connectivity
+# (ap_node_connectivity, _any, _any_networkx, ap_local_connectivity; 117), the local ratio vertex
+# cover and greedy weighted dominating set (57), minimum fill-in treewidth and Greedy++ (58), the
+# Kuratowski subgraph by NetworkX's deletion order with the path-addition planarity test
+# (st_counterexample, pl_kuratowski_nx; 70), MCS-M (st_fill, 19), Guha and Khuller's connected
+# dominating set (st_cds, 15), perfection above 16 nodes from bipartiteness or a found odd hole
+# (st_perfect, 14); the approximation definition no longer imports NetworkX, so its anneal checks
+# count as their own source (ap_nx_anneal_valid, 16).
+uncorroborated_rows = 3332
 unexplained_entries = 0
 constant_entries = 52

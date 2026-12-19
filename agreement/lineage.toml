@@ -57,14 +57,6 @@ entries = "*"
 why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
 
 [[shared]]
-area = "approximation"
-oracle = "definition"
-lineage = "networkx"
-imports = ["networkx"]
-entries = "*"
-why = "approximation_definition_oracle.py reruns NetworkX's own procedures (nx.approximation.local_node_connectivity and the like): the same code as the networkx oracle, so one source"
-
-[[shared]]
 area = "centrality_extra"
 oracle = "definition"
 lineage = "networkx"

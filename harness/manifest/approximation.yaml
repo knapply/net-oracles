@@ -16,9 +16,11 @@ ap_node_connectivity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
-      undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      call: "White and Newman's greedy on the simple graph: from the least degree, the least greedy count of node-independent paths (shortest paths by alternating breadth-first searches from both ends, the source's first, neighbours in node order, meeting at the first node seen from both; their nodes removed) from the pivot (least degree, first in node order) to each node not adjacent, and between non-adjacent pairs of its neighbours, each capped by the running bound; 0 if disconnected"
+      note: >-
+        A heuristic's result is defined by its procedure and tie rules; the definition
+        oracle states them and is written apart from NetworkX's code
+        (oracles/approximation_definition_oracle.py).
     networkx:
       call: "nx.approximation.node_connectivity(G_sorted)"
 
@@ -28,7 +30,7 @@ ap_node_connectivity_any:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "NetworkX's procedure (pivot of least NetworkX degree, local searches by nx.approximation.local_node_connectivity with the running bound as cutoff) started from the least loop-free degree, least of out- and in-degree in a digraph"
+      call: "the greedy of ap_node_connectivity on the fixture as given (direction and loops kept, parallel edges merged; pivot of least NetworkX degree, ordered pairs of its in- and out-neighbours in a digraph) started from the least loop-free degree, least of out- and in-degree in a digraph"
       undefined_when: [null_graph]
       undefined_reason: node connectivity is undefined for a graph without nodes
     networkx:
@@ -43,6 +45,10 @@ ap_node_connectivity_any_networkx:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: "the greedy of ap_node_connectivity_any started from NetworkX's least degree (a loop counted twice, out- plus in-degree in a digraph)"
+      undefined_when: [null_graph]
+      undefined_reason: node connectivity is undefined for a graph without nodes
     networkx:
       call: "nx.approximation.node_connectivity(G) on the fixture as given (directed kept, loops kept, parallel edges merged)"
       undefined_when: [null_graph]
@@ -54,9 +60,11 @@ ap_local_connectivity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
-      undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      call: "the greedy count of node-independent paths of ap_node_connectivity from 0 to n - 1, then from n - 1 to 1 capped at 2; [-1, -1] below three nodes"
+      note: >-
+        A heuristic's result is defined by its procedure and tie rules; the definition
+        oracle states them and is written apart from NetworkX's code
+        (oracles/approximation_definition_oracle.py).
     networkx:
       call: "[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]"
 
@@ -66,9 +74,11 @@ ap_dominating_set:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
-      undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      call: "greedy weighted dominating set (Vazirani 2001), w(v) = v mod 3: repeatedly the node whose closed neighbourhood costs least per newly covered node (exact fractions, first in node order on ties), sorted"
+      note: >-
+        A heuristic's result is defined by its procedure and tie rules; the definition
+        oracle states them and is written apart from NetworkX's code
+        (oracles/approximation_definition_oracle.py).
     networkx:
       call: "sorted(nx.approximation.min_weighted_dominating_set(G_sorted, weight = 'w')) with w(v) = v mod 3"
 
@@ -78,9 +88,11 @@ ap_vertex_cover:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
-      undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      call: "local ratio (Bar-Yehuda and Even 1985), w(v) = v mod 4 + 1: edges (u < v) in lexicographic order; an uncovered edge takes the end of smaller residual weight (u on ties) and lowers the other's by it; sorted"
+      note: >-
+        A heuristic's result is defined by its procedure and tie rules; the definition
+        oracle states them and is written apart from NetworkX's code
+        (oracles/approximation_definition_oracle.py).
     networkx:
       call: "sorted(nx.approximation.min_weighted_vertex_cover(G_sorted, weight = 'w')) with w(v) = v mod 4 + 1"
 
@@ -90,9 +102,11 @@ ap_treewidth:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
-      undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      call: "minimum fill-in elimination (fewest missing edges among the neighbours, ties to the smaller degree then node order; stop when what is left is a clique): (width, number of distinct bags)"
+      note: >-
+        A heuristic's result is defined by its procedure and tie rules; the definition
+        oracle states them and is written apart from NetworkX's code
+        (oracles/approximation_definition_oracle.py).
     networkx:
       call: "(width, bags) of nx.approximation.treewidth_min_fill_in(G_sorted)"
 
@@ -102,9 +116,11 @@ ap_densest:
   tolerance: {rel: 1.0e-15, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
-      undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      call: "Greedy++ (Boob et al. 2020), two passes peeling the node of least load plus current degree (first queued on ties), its degree added to its load: (best density m / n, size of the first set reaching it)"
+      note: >-
+        A heuristic's result is defined by its procedure and tie rules; the definition
+        oracle states them and is written apart from NetworkX's code
+        (oracles/approximation_definition_oracle.py).
     networkx:
       call: "nx.approximation.densest_subgraph(G_sorted, 2, method = 'greedy++'): (density, size)"
 
