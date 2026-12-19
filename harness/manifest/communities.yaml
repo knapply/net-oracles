@@ -305,55 +305,8 @@ label_prop_fixed_point_weighted:
         so the value is 1; NetworkX's own partition (seed 1) on the simple graph
         it ran on shows it on another lineage (communities_networkx_oracle.py).
 
-# Mean modularity over seeds 1 to 100 of each tool's own partitions.
-# Label propagation varies a great deal from run to run (on networks
-# with little community structure the dominance rule often ends with a
-# single group), so 100 seeds are used and the tolerance of 0.05 only
-# asserts that neither implementation is meaningfully better. Against
-# NetworkX 3.7 over 200 seeds the means agree within 0.025 except on
-# uniform_weights (fast variant, 0.04). The retention and fast variants
-# are compared with NetworkX only: igraph's C library has them, but its R
-# package (2.3.4, the current CRAN release) has no lpa_variant argument.
-label_prop_quality:
-  non_numbers: [nan]
-  params: {fn: label_propagation, variant: dominance, output: quality, seeds: 100}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    igraph:
-      call: "mean over set.seed(1..100) of modularity(g, cluster_label_prop(g, weights = NA))"
-      differs_when: [loops]
-      reason: &lpa_igraph_loops >-
-        the candidate ignores self-loops (a node never reads its own label);
-        igraph documents no rule for loops, but its mean on multi_loops_und
-        (0.258) is what a node that reads its own label once per loop
-        gives (0.265 over 300 simulated runs, against 0.206 with loops
-        ignored), as NetworkX does
-
-label_prop_quality_retention:
-  non_numbers: [nan]
-  params: {fn: label_propagation, variant: retention, output: quality, seeds: 100}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    networkx:
-      call: "mean over seeds of modularity(G, asyn_lpa_communities(simple graph, seed = s))"
-      differs_when: [edge_case, loops, multi_edges]
-      reason: &lpa_simple >-
-        NetworkX runs on the simple graph here, while the candidate counts
-        parallel edges with their multiplicity; without edges modularity
-        is undefined (the candidate reports -1, NetworkX 0)
-
-label_prop_quality_fast:
-  non_numbers: [nan]
-  params: {fn: label_propagation, variant: fast, output: quality, seeds: 100}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    networkx:
-      call: "mean over seeds of modularity(G, fast_label_propagation_communities(simple graph, seed = s))"
-      differs_when: [edge_case, loops, multi_edges]
-      reason: *lpa_simple
+# Mean modularity over seeds of label propagation is checked by law instead: the seed-sample
+# entries label_prop_seeds, label_prop_retention_seeds and label_prop_fast_seeds (below).
 
 # ---- Infomap ----------------------------------------------------------------
 
@@ -669,7 +622,10 @@ leiden_quality:
       # reference <= 1 + |reference|
       other_side: {abs: 1, rel: 1}
       differs_when: [edge_case, loops, multi_edges]
-      reason: *lpa_simple
+      reason: >-
+        NetworkX runs on the simple graph here, while the candidate counts
+        parallel edges with their multiplicity; without edges modularity
+        is undefined (the candidate reports -1, NetworkX 0)
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
       undefined_on: [single_node]

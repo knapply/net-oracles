@@ -1426,16 +1426,10 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity; without edges modularity is undefined (the reference reports -1, NetworkX 0)",
-       "source": "conventions.json label_propagation / label_prop_quality_fast",
+       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "source": "conventions.json label_propagation / label_prop_semisync",
        "measure": "label_propagation",
        "finding": "F029"
-      },
-      "igraph": {
-       "status": "differs",
-       "behaviour": "the reference ignores self-loops (a node never reads its own label); igraph documents no rule for loops, but its mean on multi_loops_und (0.258) is what a node that reads its own label once per loop gives (0.265 over 300 simulated runs, against 0.206 with loops ignored), as NetworkX does",
-       "source": "conventions.json label_propagation / label_prop_quality",
-       "measure": "label_propagation"
       }
      }
     },
@@ -1445,8 +1439,8 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity;",
-       "source": "conventions.json label_propagation / label_prop_quality_fast",
+       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "source": "conventions.json label_propagation / label_prop_semisync",
        "measure": "label_propagation",
        "finding": "F029"
       }
