@@ -192,7 +192,7 @@ jobs:
         run: |
           set -euo pipefail
           mm="$RUNNER_TEMP/micromamba"
-          bash harness/tools/micromamba.sh "$mm"     # the pinned release; other bytes are refused
+          bash harness/tools/micromamba.sh "$mm"     # the pinned conda-forge package and binary; other bytes are refused
           "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
           mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
           ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"

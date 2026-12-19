@@ -2,13 +2,17 @@
 named by a full commit sha with the release it is in a comment (a tag can be moved to other code; a
 commit cannot); a workflow that writes (any `write` permission) runs on a named runner image, not one
 that moves; every package `pip install` names outside a lock is pinned by version; and the installer of
-the conda environments, micromamba, comes only through harness/tools/micromamba.sh, which refuses bytes
-whose sha256 is not the one in harness/tools/locks/micromamba.txt. Each rule has a plant."""
+the conda environments, micromamba, comes only through harness/tools/micromamba.sh, from the conda-forge
+package (immutable under its name) and never from the release assets of micromamba-releases (replaced in
+place on 18 December 2026), and the script refuses a package, binary or version that is not the one in
+harness/tools/locks/micromamba.txt. Each rule has a plant."""
 import hashlib
+import io
 import os
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -75,8 +79,15 @@ def unpinned_pip(text: str) -> list[str]:
 
 def unchecked_micromamba(text: str) -> list[str]:
     """A micromamba that does not come through harness/tools/micromamba.sh: the setup action (it takes
-    whatever release is newest and checks no hash)."""
-    return [line.strip() for line in text.splitlines() if "setup-micromamba" in line]
+    whatever release is newest and checks no hash), or a download of a release asset of
+    micromamba-releases (whose bytes can be replaced under the same name, as on 18 December 2026)."""
+    return [line.strip() for line in text.splitlines()
+            if "setup-micromamba" in line or "micromamba-releases/releases" in line]
+
+
+def installers() -> list[Path]:
+    """The files that may install micromamba: every workflow and the harness's shell tools."""
+    return workflow_files() + sorted((ROOT / "harness" / "tools").glob("*.sh"))
 
 
 class Workflows(unittest.TestCase):
@@ -93,7 +104,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
 
     def test_micromamba_only_through_the_checked_script(self):
-        bad = {str(p.relative_to(ROOT)): unchecked_micromamba(p.read_text()) for p in workflow_files()}
+        bad = {str(p.relative_to(ROOT)): unchecked_micromamba(p.read_text()) for p in installers()}
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
 
     # ---- plants: the workflows as they were before the fix
@@ -123,40 +134,101 @@ class Workflows(unittest.TestCase):
     def test_plant_setup_micromamba(self):
         self.assertEqual(len(unchecked_micromamba("      - uses: mamba-org/setup-micromamba@v2\n")), 1)
 
+    def test_plant_a_release_asset(self):
+        # oracle_env.sh and platforms.yml before 19 December 2026
+        self.assertEqual(len(unchecked_micromamba(
+            '      "https://github.com/mamba-org/micromamba-releases/releases/download/$V-0/$A" -o "$MM"\n')), 1)
+
+
+PLACEHOLDER = b"/home/conda/feedstock_root/build_artifacts/micromamba_1/_h_env_placehold_placehold_placehold"
+NEW_PREFIX = b"/opt/micromamba-unrelocated-prefix"
+
+
+def relocated(data: bytes) -> bytes:
+    """conda's rewrite of a binary file's prefix, written apart from the script's: each NUL-terminated
+    string holding the placeholder gets every placeholder replaced and NULs to its old length."""
+    def one(m: re.Match) -> bytes:
+        n = m.group().count(PLACEHOLDER)
+        return m.group().replace(PLACEHOLDER, NEW_PREFIX) + b"\0" * ((len(PLACEHOLDER) - len(NEW_PREFIX)) * n)
+    return re.sub(re.escape(PLACEHOLDER) + rb"[^\0]*\0", one, data)
+
+
+def binary(version: str) -> bytes:
+    """A stand-in micromamba: a shell script that prints its version, then two strings holding the
+    build prefix (one of them twice) the way a conda-forge binary holds its OpenSSL directories."""
+    return (b"#!/bin/sh\necho " + version.encode() + b"\nexit 0\n"
+            + PLACEHOLDER + b"/ssl\0" + PLACEHOLDER + b"/lib:" + PLACEHOLDER + b"/lib64\0tail\0")
+
+
+def package(bin_bytes: bytes) -> bytes:
+    """A conda package (.tar.bz2) holding bin/micromamba and its info/has_prefix line."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:bz2") as tar:
+        for name, data in (("bin/micromamba", bin_bytes),
+                           ("info/has_prefix", PLACEHOLDER + b" binary bin/micromamba\n")):
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), 0o755
+            tar.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
 
 class MicromambaScript(unittest.TestCase):
     """harness/tools/micromamba.sh against a lock of its own (a copy of the script next to a test lock),
-    served from a local file: the pinned bytes are installed, any others refused and not written."""
+    the package served from a local file: the pinned package becomes the pinned binary; a package, a
+    binary or a version other than the pinned ones is refused and nothing is written."""
 
-    def run_script(self, blob: bytes, pinned: bytes):
+    def run_script(self, served: bytes, pinned_pkg: bytes, pinned_bin: bytes, version: str = "9.9.9"):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, True)
         (d / "tools" / "locks").mkdir(parents=True)
         shutil.copy(SCRIPT, d / "tools" / "micromamba.sh")
-        sha = hashlib.sha256(pinned).hexdigest()
-        assets = ("linux-64", "linux-aarch64", "osx-arm64", "osx-64", "win-64")
         (d / "tools" / "locks" / "micromamba.txt").write_text(
-            "version 9.9.9\n" + "".join(f"sha256-micromamba-{a} {sha}\n" for a in assets))
-        (d / "served").write_bytes(blob)
+            f"version {version}\nbuild 0\n"
+            f"sha256-package-linux-64 {hashlib.sha256(pinned_pkg).hexdigest()}\n"
+            f"sha256-micromamba-linux-64 {hashlib.sha256(pinned_bin).hexdigest()}\n")
+        (d / "served").write_bytes(served)
         out = d / "bin" / "micromamba"
-        env = dict(os.environ, MICROMAMBA_URL=(d / "served").as_uri())
+        env = dict(os.environ, MICROMAMBA_URL=(d / "served").as_uri(), MICROMAMBA_SUBDIR="linux-64")
         r = subprocess.run(["bash", str(d / "tools" / "micromamba.sh"), str(out)], capture_output=True, text=True, env=env)
         return r, out
 
-    @unittest.skipUnless(shutil.which("curl") and shutil.which("bash"), "needs curl and bash")
-    def test_pinned_bytes_are_installed(self):
-        r, out = self.run_script(b"the pinned installer\n", b"the pinned installer\n")
+    def refused(self, r, out: Path, why: str) -> None:
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("refused", r.stderr)
+        self.assertIn(why, r.stderr)
+        self.assertFalse(out.exists())
+        self.assertEqual(sorted(p.name for p in out.parent.iterdir()), [])   # nothing left behind
+
+    @unittest.skipUnless(all(map(shutil.which, ("curl", "bash", "tar", "perl"))), "needs curl, bash, tar and perl")
+    def test_pinned_package_is_installed_relocated(self):
+        pkg = package(binary("9.9.9"))
+        want = relocated(binary("9.9.9"))
+        self.assertNotIn(PLACEHOLDER, want)
+        self.assertEqual(len(want), len(binary("9.9.9")))
+        r, out = self.run_script(pkg, pkg, want)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(out.read_bytes(), b"the pinned installer\n")
+        self.assertEqual(out.read_bytes(), want)
         self.assertTrue(os.access(out, os.X_OK))
 
-    @unittest.skipUnless(shutil.which("curl") and shutil.which("bash"), "needs curl and bash")
-    def test_plant_other_bytes_are_refused(self):
-        r, out = self.run_script(b"another installer\n", b"the pinned installer\n")
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("refused", r.stderr)
-        self.assertFalse(out.exists())
-        self.assertFalse(Path(str(out) + ".part").exists())
+    @unittest.skipUnless(all(map(shutil.which, ("curl", "bash", "tar", "perl"))), "needs curl, bash, tar and perl")
+    def test_plant_a_replaced_package_is_refused(self):
+        # the package served is not the pinned one: what happened to the release assets on 18 Dec
+        r, out = self.run_script(package(binary("9.9.9") + b"rebuilt"), package(binary("9.9.9")),
+                                 relocated(binary("9.9.9")))
+        self.refused(r, out, "the package micromamba-9.9.9-0 (linux-64) has sha256")
+
+    @unittest.skipUnless(all(map(shutil.which, ("curl", "bash", "tar", "perl"))), "needs curl, bash, tar and perl")
+    def test_plant_a_binary_other_than_pinned_is_refused(self):
+        # the pinned package, but the binary pin is of the unrelocated bytes (the lock before 19 Dec)
+        pkg = package(binary("9.9.9"))
+        r, out = self.run_script(pkg, pkg, binary("9.9.9"))
+        self.refused(r, out, "bin/micromamba of micromamba-9.9.9-0 (linux-64) has sha256")
+
+    @unittest.skipUnless(all(map(shutil.which, ("curl", "bash", "tar", "perl"))), "needs curl, bash, tar and perl")
+    def test_plant_another_version_is_refused(self):
+        pkg = package(binary("9.9.8"))
+        r, out = self.run_script(pkg, pkg, relocated(binary("9.9.8")))
+        self.refused(r, out, "reports version '9.9.8', the pin is 9.9.9")
 
 
 if __name__ == "__main__":
