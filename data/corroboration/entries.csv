@@ -1121,9 +1121,9 @@ pl_layout_valid,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;network
 pl_outerplanar,planarity,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 pl_outerplanar_valid,planarity,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 pl_planar,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;networkx,boost;definition;networkx,-,-
-pn_centrality,signed,N11d,partial,36,23,0,13,0,definition;signnet,definition;signnet,-,-
-pn_centrality_signed,signed,N11d,partial,36,23,0,13,0,definition;signnet,definition;signnet,-,-
-pn_centrality_signed_in,signed,N11d,partial,16,3,0,13,0,definition;signnet,definition;signnet,-,-
+pn_centrality,signed,N11d,partial,36,24,0,12,0,answers:pn_centrality_directed;definition;signnet,answers:pn_centrality_directed;definition;signnet,pn_centrality_directed,-
+pn_centrality_signed,signed,N11d,partial,36,25,0,11,0,answers:pn_centrality_directed;definition;signnet,answers:pn_centrality_directed;definition;signnet,pn_centrality_directed,-
+pn_centrality_signed_in,signed,N11d,partial,16,5,0,11,0,answers:pn_centrality_directed;definition;signnet,answers:pn_centrality_directed;definition;signnet,pn_centrality_directed,-
 project_first,twomode,N11d,corroborated,4,4,0,0,0,definition;igraph;networkx;tnet,definition;igraph;networkx;tnet,-,-
 project_first_correlation,twomode,N11d,corroborated,4,4,0,0,0,definition;networkx,definition;networkx,-,-
 project_first_cosine,twomode,N11d,corroborated,4,4,0,0,0,definition;networkx,definition;networkx,-,-

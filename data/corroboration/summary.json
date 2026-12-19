@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3961,
+  "uncorroborated_rows": 3956,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3961,
+  "uncorroborated_rows": 3956,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -33,22 +33,22 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32593,
+  "corroborated": 32598,
   "single": 3383,
-  "split": 578,
+  "split": 573,
   "unchecked": 6090
  },
  "vectors": {
-  "value": 80949,
-  "uncorroborated": 4095,
+  "value": 81006,
+  "uncorroborated": 4147,
   "uncorroborated_by_oracle": {
-   "definition": 2503,
+   "definition": 2498,
    "networkx": 1268,
    "igraph": 127,
    "pyigraph": 106,
+   "sna": 74,
    "ergm": 34,
    "infomap": 18,
-   "sna": 17,
    "cdlib": 9,
    "nauty": 3,
    "bctpy": 2,
@@ -1211,6 +1211,20 @@
    ],
    "verified_by": [
     "worked by hand from the definitions"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "pn_centrality_directed",
+   "measure": "PN centrality (Everett and Borgatti), sent and received ties, signs from the weights or from the rule",
+   "cases": 5,
+   "path": "answers/families/pn_centrality_directed.toml",
+   "graphs": [
+    "cycle7_dir",
+    "pair"
+   ],
+   "verified_by": [
+    "solved by hand in exact fractions; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -2670,6 +2684,24 @@
    "outcome": "agree",
    "positions": 21,
    "of": 21
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "temporal_contacts",
@@ -5136,6 +5168,33 @@
    "outcome": "agree",
    "positions": 4,
    "of": 4
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "rem_single_event",
@@ -11960,6 +12019,79 @@
    "why": "node 6's rotation started at its larger neighbour"
   },
   {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 / (1 - c a_i) for each node's own tie (signnet 1.1.0 on a directed graph): 12/11 and 6/7"
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "received ties instead of sent ones"
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "cycle7_dir",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 / (1 - c a) for the one received tie (signnet 1.1.0 on a directed graph)"
+  },
+  {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
    "entry": "temporal_active",
@@ -17445,6 +17577,110 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the arc kept one way only (node 1 with no neighbour)"
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "received ties instead of sent ones"
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 / (1 - c a) for each node's own tie (signnet 1.1.0 on a directed graph): node 0 gets 2"
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc taken as negative (-2): x_0 = 1 - 1 = 0"
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "pn_centrality_directed",
+   "fixture": "pair",
+   "entry": "pn_centrality_signed_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "sent ties instead of received ones"
   },
   {
    "family": "rem_single_event",
@@ -28819,7 +29055,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4256bdc4215ed159fa8bd23062f9e52d72c06f291dae3962d2448e4752d75f38",
+   "sha256": "0d742fcff8cccb31ffea668c5e7ba47040881895ec65ed7949aeb45770049ffb",
    "lines": 44072
   }
  }

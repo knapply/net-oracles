@@ -94,6 +94,8 @@ no_reference_entries = 37
 # direct contact against the walk round each triangle (temporal_triangles).
 # 3967 to 3961 (corroborate-3): weighted load and its definition entry compared with each other
 # on activsg200, osm_village and the real_weights pair, where NetworkX's tie rule never fires.
-uncorroborated_rows = 3961
+# 3961 to 3956 (corroborate-3): PN centrality on the directed pair and the signed directed ring,
+# solved in closed form (pn_centrality_directed).
+uncorroborated_rows = 3956
 unexplained_entries = 0
 constant_entries = 52

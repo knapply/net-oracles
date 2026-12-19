@@ -412,9 +412,9 @@ N11d,roles,regular_equivalence,regular_equivalence,partial,37,36,definition;sna,
 N11d,roles,regular_equivalence_seed,regular_equivalence,partial,37,36,definition;sna,documented: blockmodeling ucinet
 N11d,roles,regular_equivalence_weighted,regular_equivalence,partial,12,1,answers:regular_equivalence_uniform_weights;definition,run: sna (already an oracle of this measure on other entries); documented: blockmodeling ucinet
 N11d,signed,balanced_triads,,partial,33,27,definition;ergm,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,signed,pn_centrality,pn_centrality,partial,36,23,definition;signnet,documented: ucinet
-N11d,signed,pn_centrality_signed,pn_centrality,partial,36,23,definition;signnet,documented: ucinet
-N11d,signed,pn_centrality_signed_in,pn_centrality,partial,16,3,definition;signnet,documented: ucinet
+N11d,signed,pn_centrality,pn_centrality,partial,36,24,answers:pn_centrality_directed;definition;signnet,documented: ucinet
+N11d,signed,pn_centrality_signed,pn_centrality,partial,36,25,answers:pn_centrality_directed;definition;signnet,documented: ucinet
+N11d,signed,pn_centrality_signed_in,pn_centrality,partial,16,5,answers:pn_centrality_directed;definition;signnet,documented: ucinet
 N11d,similarity,ged,ged,partial,10,7,definition;networkx,documented: jgrapht
 N11d,similarity,ged_labels,ged,partial,10,7,definition;networkx,documented: jgrapht
 N11d,similarity,ged_node_labels,ged,partial,10,7,definition;networkx,documented: jgrapht
