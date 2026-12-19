@@ -141,10 +141,26 @@ igraph_values <- function(variant, e, g, gs, W, Wd, meta) {
         weak = {
           unit_ties(igraph::as_undirected(gs, mode = "collapse"))
         },
-        max = , min = , sum = , mean = , product = {
+        max = , sum = {
           u <- igraph::as_undirected(wg, mode = "collapse",
                                      edge.attr.comb = list(weight = comb[[1]]))
           m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE)
+          tie_rows(m)
+        },
+        # The candidate reads an absent direction as weight 0. min(a, 0) and a * 0 leave no
+        # tie where only one direction exists (for a > 0), so igraph's mutual mode, which keeps
+        # the pairs with both directions, gives the same ties; (a + 0) / 2 is half of igraph's
+        # summed weight.
+        min = , product = {
+          u <- igraph::as_undirected(wg, mode = "mutual",
+                                     edge.attr.comb = list(weight = comb[[1]]))
+          m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE)
+          tie_rows(m)
+        },
+        mean = {
+          u <- igraph::as_undirected(wg, mode = "collapse",
+                                     edge.attr.comb = list(weight = "sum"))
+          m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE) / 2
           tie_rows(m)
         },
         NULL)
@@ -186,7 +202,10 @@ sna_values <- function(variant, e, m0, W, Wd, meta, tie) {
     },
     dichotomize = {
       if (e$by == "cutoff" && e$rule == "ge") {
-        sna_dich(W, "cutoff", e$value, meta$directed)
+        # "at least c" as -W <= -c (leq = TRUE): sna makes the comparison, exactly; an
+        # absent pair (0) is never at least c > 0
+        pair_rows(sna::event2dichot(-W, method = "absolute", thresh = -e$value, leq = TRUE),
+                  meta$directed)
       } else if (e$by == "cutoff" && e$rule %in% c("lt", "ne")) {
         sna_dich_strict(W, tie, e$rule, e$value, meta$directed)
       } else if (e$by == "density") {

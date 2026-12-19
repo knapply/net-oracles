@@ -129,8 +129,19 @@ effective_size_weighted:
   oracles:
     definition:
       call: "Burt's formula in exact arithmetic with weights as tie strengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for constraint_weighted: on senate_month 836 of the 2,791 edges have negative
+        weight, the ties of 4 of the 130 nodes sum to exactly zero and 33 more have a negative
+        total, so Burt's proportional tie strengths p_iq = z_iq / sum_k z_ik, which weigh the
+        redundancy of every contact, are not proportions or not defined (the definition
+        oracle writes no value).
     networkx:
       call: "nx.effective_size(G, weight = 'weight')"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        As for the definition: with ties summing to zero or less Burt's proportions are not
+        defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]
       reason: >-
         Burt's effective size counts a node's neighbours; NetworkX's weighted

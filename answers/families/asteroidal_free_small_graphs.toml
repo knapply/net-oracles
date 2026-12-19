@@ -1,0 +1,62 @@
+# Known answers: graphs without an asteroidal triple (one node, the complete graph, two triangles and
+# an isolate), and the junction tree of one node.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "asteroidal_free_small_graphs"
+title = "No asteroidal triple on one node, complete6 and two triangles; the junction tree of one node"
+area = "structure_nx"
+measure = "asteroidal triple (the triple, or -1 when none exists); junction tree"
+covers = ["fewer than three nodes", "no independent triple", "an independent triple across components (no connecting path)", "one clique"]
+source = """An asteroidal triple is three pairwise non-adjacent nodes such that each two are joined by a path
+avoiding the closed neighbourhood of the third (Lekkerkerker and Boland 1962); the entry writes -1
+when none exists (harness/manifest/structure_nx.yaml, st_asteroidal). A junction tree of a chordal
+graph has its maximal cliques as nodes, joined through their separators (Jensen and Jensen 1994);
+the entry writes each node as (0, members) and each sepset as (1, members), then the edges."""
+method = """The simple undirected graph of the fixture. For no asteroidal triple it is enough that no
+independent triple exists, or that for every independent triple some pair has no path at all."""
+verified_by = ["worked by hand; compared with NetworkX's goldens"]
+signed_by = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_asteroidal"
+derivation = """One node: no triple of nodes at all, so none is asteroidal: -1."""
+value = [-1]
+[[case.plant]]
+why = "the node itself written as a (degenerate) triple"
+value = [0, 0, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "st_asteroidal"
+derivation = """Every two nodes are adjacent, so no three are pairwise non-adjacent: -1."""
+value = [-1]
+[[case.plant]]
+why = "the first three nodes, ignoring adjacency"
+value = [0, 1, 2]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "st_asteroidal"
+derivation = """An independent triple takes at most one node from each triangle (0 1 2 and 3 4 5) and the
+isolated node 6, so it is {a, b, 6} with a in the first triangle and b in the second. No path joins
+a and b (different components), so no such triple is asteroidal: -1."""
+value = [-1]
+[[case.plant]]
+why = "an independent triple taken as asteroidal without the path condition"
+value = [0, 3, 6]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_junction"
+derivation = """One node is chordal with the single maximal clique {0}: the junction tree is that one clique
+node, (0, 0), with no sepset and no edge."""
+value = [[0, 0]]
+[[case.plant]]
+why = "no tree for a graph without edges"
+value = []

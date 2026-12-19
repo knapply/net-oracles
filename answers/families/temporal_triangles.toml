@@ -1,0 +1,469 @@
+# Known answers: two disjoint triangles and an isolated node read as a contact sequence:
+# time-respecting paths under bounded, strict, windowed and duration rules, reach, aggregation and
+# event timing.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "temporal_triangles"
+title = "The contact sequence of two triangles and an isolated node"
+area = "temporal"
+measure = "earliest arrival, latest departure, fastest and shortest time-respecting paths under the strict, bounded-wait, windowed and duration traversal rules; temporal reach; aggregation; burstiness and inter-event times"
+covers = ["undirected", "a direct contact against a two-contact walk round a triangle",
+          "interval contacts (start < end)", "instantaneous contacts (start = end)",
+          "strict waits (wait > 0)", "bounded waits (min_wait, max_wait)",
+          "a window that excludes contacts", "traversal zero or the contact's duration",
+          "an isolated node (no events)", "fewer than two inter-event times (undefined)"]
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+(time-respecting paths, reachability; `holme2012temporal`); Kempe, Kleinberg and Kumar (2002)
+(`kempe2002connectivity`); Goh and Barabasi (2008), Burstiness and memory in complex systems, EPL 81,
+48002, Eqs. 1 and 4 (`goh2008burstiness`). No published table gives these values for this contact
+sequence: the contacts are the harness's own (harness/derived/temporal.py), so the values are worked
+here by hand from the definitions and the conventions of harness/manifest/temporal.yaml."""
+method = """The graph is harness/fixtures/two_triangles_isolate: undirected edges 0-1, 1-2, 2-0, 3-4, 4-5,
+5-3 (edge e the e-th line of edges.csv) and node 6 with no edge. harness/derived/temporal.py turns
+edge e into a contact with start s_e = (37 e + 11) mod p and end s_e + DURATIONS[e mod 7],
+p = max(3, floor(6/3) + 2) = 4 and DURATIONS = (0, 1, 0, 2, 3, 0, 1). Since 37 = 1 (mod 4),
+s_e = (e + 3) mod 4:
+
+    contact  edge   start  end   duration
+    c0       0-1    3      3     0
+    c1       1-2    0      1     1
+    c2       2-0    1      1     0
+    c3       3-4    2      4     2
+    c4       4-5    3      6     3
+    c5       5-3    0      0     0
+
+An undirected contact can be crossed either way. Each pair inside a triangle is joined by one
+contact, so a walk from i to j is either that contact or goes round through the third node k
+(contact i-k, then k-j). A longer walk would cross some contact twice in a row (out and back at the
+same time), which no rule here lets it gain from. Node 6 reaches nothing and nothing reaches it;
+the two triangles never meet. Matrices are written row by row, row = origin, column = destination,
+49 numbers; inf marks no walk (-inf for a latest departure, the maximum over no walk)."""
+verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_earliest_arrival_duration"
+derivation = """Traversal = duration (arrival at the contact's end), waits >= 0. The direct contact arrives at
+its end: 0-1 at 3, 1-2 at 1, 2-0 at 1, 3-4 at 4, 4-5 at 6, 5-3 at 0. Round the third node: 1 to 0
+by c1 (arrives at 2 at 1) then c2 (starts 1 >= 1) arrives at 1, before the direct 3; 5 to 4 by c5
+(at 3 at 0) then c3 (starts 2) arrives at 4, before the direct 6. Every other detour fails (0 to 1:
+c2 ends 1, c1 starts 0; 4 to 5: c3 ends 4, c5 starts 0; 2 to 1: c2 ends 1, c0 starts 3, arriving at
+3, after the direct 1; the rest are no faster). The diagonal is the window start, the first start
+0."""
+value = [
+    0, 3, 1, "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf",
+    1, 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 4, 0, "inf",
+    "inf", "inf", "inf", 4, 0, 6, "inf",
+    "inf", "inf", "inf", 0, 4, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "traversal zero (arrival at the contact's start): 0 reaches 1 at 3, 3 reaches 4 at 2"
+at = 25
+value = 2
+[[case.plant]]
+why = "the direct contact only (walks round the triangle missed): 1 reaches 0 at 3"
+at = 7
+value = 3
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_earliest_arrival_max_wait"
+derivation = """Traversal zero, waits between 0 and 2. The direct contact arrives at its start: 0-1 at 3, 1-2
+at 0, 2-0 at 1, 3-4 at 2, 4-5 at 3, 5-3 at 0. Round the third node: 1 to 0 by c1 at 0 then c2 at 1
+(wait 1) arrives at 1, before the direct 3; 5 to 4 by c5 at 0 then c3 at 2 (wait 2, allowed)
+arrives at 2, before the direct 3. No other detour arrives earlier. Diagonal 0."""
+value = [
+    0, 3, 1, "inf", "inf", "inf", "inf",
+    1, 0, 0, "inf", "inf", "inf", "inf",
+    1, 0, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 2, 0, "inf",
+    "inf", "inf", "inf", 2, 0, 3, "inf",
+    "inf", "inf", "inf", 0, 2, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the bound read as wait < 2: 5 reaches 4 only directly, at 3"
+at = 39
+value = 3
+[[case.plant]]
+why = "the direct contact only: 1 reaches 0 at 3"
+at = 7
+value = 3
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_earliest_arrival_window"
+derivation = """Window [1, 6], waits between 1 and 3, traversal zero. A walk's first contact starts at 1 or
+later and each later one at least 1 after the previous arrival, so c1 (1-2 at 0) and c5 (5-3 at 0)
+are never used. Left: 0-1 at 3, 2-0 at 1, 3-4 at 2, 4-5 at 3. Directly: 0 and 1 meet at 3, 0 and 2
+at 1, 3 and 4 at 2, 4 and 5 at 3. Two contacts: 2 -> 0 at 1, then c0 (wait 2) -> 1 at 3; 3 -> 4 at
+2, then c4 (wait 1) -> 5 at 3; but 1 -> 0 at 3 then c2 (at 1) and 5 -> 4 at 3 then c3 (at 2) fail,
+so 1 does not reach 2 and 5 does not reach 3. The diagonal is the window start 1."""
+value = [
+    1, 3, 1, "inf", "inf", "inf", "inf",
+    3, 1, "inf", "inf", "inf", "inf", "inf",
+    1, 3, 1, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 1, 2, 3, "inf",
+    "inf", "inf", "inf", 2, 1, 3, "inf",
+    "inf", "inf", "inf", "inf", 3, 1, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 1,
+]
+[[case.plant]]
+why = "the diagonal at the first contact's start (0) instead of the window start"
+at = 0
+value = 0
+[[case.plant]]
+why = "the window start ignored: 1 reaches 2 at 0 by c1"
+at = 9
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Latest departure, traversal = duration, strict waits (the next contact starts after the
+previous one ends). The direct contact leaves at its start: 0-1 at 3, 1-2 at 0, 2-0 at 1, 3-4 at 2,
+4-5 at 3, 5-3 at 0. Round the third node, allowed only when the second contact starts after the
+first ends: 2 to 0 by c1 (ends 1) then c0 (starts 3) leaves at 0; 2 to 1 by c2 (ends 1) then c0
+(3) leaves at 1; 3 to 4 by c5 (ends 0) then c4 (3) leaves at 0; 5 to 4 by c5 (ends 0) then c3 (2)
+leaves at 0. None leaves later than the direct contact except 2 to 1 (1 against 0). The rest fail:
+1 to 0 by c1 (ends 1) then c2 (starts 1, not after); 0 to 1, 0 to 2, 1 to 2, 3 to 5, 4 to 3, 4 to
+5, 5 to 3 meet an earlier start. The diagonal is the window end, the last arrival 6."""
+value = [
+    6, 3, 1, "-inf", "-inf", "-inf", "-inf",
+    3, 6, 0, "-inf", "-inf", "-inf", "-inf",
+    1, 1, 6, "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", 6, 2, 0, "-inf",
+    "-inf", "-inf", "-inf", 2, 6, 3, "-inf",
+    "-inf", "-inf", "-inf", 0, 3, 6, "-inf",
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 6,
+]
+[[case.plant]]
+why = "the diagonal at the last start (3)"
+at = 0
+value = 3
+[[case.plant]]
+why = "the earliest departure instead of the latest: 2 reaches 1 leaving at 0"
+at = 15
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Latest departure, traversal zero, waits between 0 and 1. The direct contact leaves at its start:
+0-1 at 3, 1-2 at 0, 2-0 at 1, 3-4 at 2, 4-5 at 3, 5-3 at 0. Round the third node with a wait of at
+most 1: 1 to 0 by c1 at 0 then c2 at 1 (leaves 0, before the direct 3); 3 to 5 by c3 at 2 then c4
+at 3 (wait 1) leaves at 2, after the direct 0. Others wait too long or go back in time (2 to 1 by
+c2 at 1 then c0 at 3 waits 2; 2 to 0 by c1 at 0 then c0 at 3 waits 3; 3 to 4 by c5 at 0 then c4 at
+3 waits 3; 5 to 4 by c5 at 0 then c3 at 2 waits 2). The diagonal is the window end, the last start
+3."""
+value = [
+    3, 3, 1, "-inf", "-inf", "-inf", "-inf",
+    3, 3, 0, "-inf", "-inf", "-inf", "-inf",
+    1, 0, 3, "-inf", "-inf", "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, 2, 2, "-inf",
+    "-inf", "-inf", "-inf", 2, 3, 3, "-inf",
+    "-inf", "-inf", "-inf", 0, 3, 3, "-inf",
+    "-inf", "-inf", "-inf", "-inf", "-inf", "-inf", 3,
+]
+[[case.plant]]
+why = "no waiting bound: 2 reaches 1 leaving at 1 (c2, then c0 after a wait of 2)"
+at = 15
+value = 1
+[[case.plant]]
+why = "the direct contact only: 3 reaches 5 leaving at 0"
+at = 26
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_fastest_duration_strict"
+derivation = """Fastest walk (least arrival minus departure), traversal = duration, strict waits. The direct
+contact takes its duration: 0-1 0, 1-2 1, 2-0 0, 3-4 2, 4-5 3, 5-3 0. The walks round the third node
+(temporal_latest_departure_duration_strict: 2 to 0 leaves at 0, arrives at 3; 2 to 1 leaves at 1,
+arrives at 3; 3 to 4 leaves at 0, arrives at 4; 5 to 4 leaves at 0, arrives at 4) take 3, 2, 4 and
+4, longer than the direct contact each time. So every pair in a triangle takes its contact's
+duration. Diagonal 0."""
+value = [
+    0, 0, 0, "inf", "inf", "inf", "inf",
+    0, 0, 1, "inf", "inf", "inf", "inf",
+    0, 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 2, 0, "inf",
+    "inf", "inf", "inf", 2, 0, 3, "inf",
+    "inf", "inf", "inf", 0, 3, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "traversal zero: every contact takes 0, so 1 to 2 takes 0"
+at = 9
+value = 0
+[[case.plant]]
+why = "the arrival time instead of the travel time: 4 reaches 5 at 6"
+at = 33
+value = 6
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_fastest_max_wait"
+derivation = """Fastest walk, traversal zero, waits between 1 and 2. Every pair in a triangle is joined by a
+contact, which with traversal zero takes 0; no walk is faster. Node 6 and the pairs across the
+triangles have no walk. Diagonal 0."""
+value = [
+    0, 0, 0, "inf", "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 0, 0, "inf",
+    "inf", "inf", "inf", 0, 0, 0, "inf",
+    "inf", "inf", "inf", 0, 0, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the arrival time instead of the travel time: 0 reaches 1 at 3"
+at = 1
+value = 3
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_shortest"
+derivation = """Fewest contacts, default rule. Every pair in a triangle is joined by one contact: 1. The
+triangles never meet and node 6 has no contact: inf. Diagonal 0."""
+value = [
+    0, 1, 1, "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf",
+    1, 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 1, "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf",
+    "inf", "inf", "inf", 1, 1, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "static distance across components taken as 0 instead of inf"
+at = 3
+value = 0
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_shortest_in"
+derivation = """Fewest contacts, default rule, found into each destination. Every pair in a triangle is joined
+by one contact: 1; the triangles never meet and node 6 has no contact: inf. Diagonal 0."""
+value = [
+    0, 1, 1, "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf",
+    1, 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 1, "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf",
+    "inf", "inf", "inf", 1, 1, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "hops counted as nodes on the walk (2 for a neighbour)"
+at = 1
+value = 2
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_shortest_strict"
+derivation = """Fewest contacts, strict waits. Every pair in a triangle is joined by one contact, which needs no
+wait: 1. The triangles never meet and node 6 has no contact: inf. Diagonal 0."""
+value = [
+    0, 1, 1, "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf",
+    1, 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 1, "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf",
+    "inf", "inf", "inf", 1, 1, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the isolated node's diagonal written inf (no walk from it)"
+at = 48
+value = "inf"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_shortest_max_wait"
+derivation = """Fewest contacts, waits between 0 and 1. Every pair in a triangle is joined by one contact,
+which needs no wait: 1. The triangles never meet and node 6 has no contact: inf. Diagonal 0."""
+value = [
+    0, 1, 1, "inf", "inf", "inf", "inf",
+    1, 0, 1, "inf", "inf", "inf", "inf",
+    1, 1, 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 1, "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf",
+    "inf", "inf", "inf", 1, 1, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the diagonal written 1 (a walk of one node counted as a contact)"
+at = 0
+value = 1
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_shortest_window"
+derivation = """Fewest contacts, contacts instantaneous, window [2, 8]. A walk's first contact starts at 2 or
+later and each later one no earlier than the previous arrival, so c1 (1-2 at 0), c2 (2-0 at 1) and
+c5 (5-3 at 0) are never used. Left: 0-1 at 3, 3-4 at 2, 4-5 at 3. 0 and 1 reach each other in one;
+3 and 4, 4 and 5 likewise; 3 -> 4 at 2 then 4 -> 5 at 3 reaches 5 in two; 5 -> 4 at 3 then c3 at
+2 fails, so 5 does not reach 3. Node 2 is cut off. Diagonal 0."""
+value = [
+    0, 1, "inf", "inf", "inf", "inf", "inf",
+    1, 0, "inf", "inf", "inf", "inf", "inf",
+    "inf", "inf", 0, "inf", "inf", "inf", "inf",
+    "inf", "inf", "inf", 0, 1, 2, "inf",
+    "inf", "inf", "inf", 1, 0, 1, "inf",
+    "inf", "inf", "inf", "inf", 1, 0, "inf",
+    "inf", "inf", "inf", "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the window ignored: 1 reaches 2 by c1"
+at = 9
+value = 1
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_reach_out_max_wait"
+derivation = """Nodes each node reaches with waits between 0 and 1: as in temporal_shortest_max_wait, every
+node of a triangle reaches the other two; node 6 none."""
+value = [2, 2, 2, 2, 2, 2, 0]
+[[case.plant]]
+why = "the node itself counted"
+at = 0
+value = 3
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_reach_in_duration_strict"
+derivation = """Nodes from which each node is reached, traversal = duration, strict waits: every pair in a
+triangle is joined by a contact, so each triangle node is reached from the other two; node 6 from
+none."""
+value = [2, 2, 2, 2, 2, 2, 0]
+[[case.plant]]
+why = "the isolated node counted as reaching itself"
+at = 6
+value = 1
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_aggregate"
+derivation = """One line per pair (from, to, contacts, total duration, first start, last end) in edge order, the
+pair written as in the edge list, each edge carrying one contact, read off the contact table."""
+value = [
+    [0, 1, 1, 0, 3, 3],
+    [1, 2, 1, 1, 0, 1],
+    [2, 0, 1, 0, 1, 1],
+    [3, 4, 1, 2, 2, 4],
+    [4, 5, 1, 3, 3, 6],
+    [5, 3, 1, 0, 0, 0],
+]
+[[case.plant]]
+why = "the pair written with the smaller node first (2-0 as 0-2)"
+at = 2
+value = [0, 2, 1, 0, 1, 1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_aggregate_window"
+derivation = """Contacts active in [1, 4) (an interval contact [s, e) when s < 4 and e > 1; an instantaneous
+one when 1 <= s < 4): 0-1 at 3, 2-0 at 1, 3-4 [2, 4), 4-5 [3, 6); not 1-2 [0, 1), which ends at
+the window's start, nor 5-3 at 0. Durations clipped to the window: 0, 0, 2, 1."""
+value = [
+    [0, 1, 1, 0, 3, 3],
+    [2, 0, 1, 0, 1, 1],
+    [3, 4, 1, 2, 2, 4],
+    [4, 5, 1, 1, 3, 6],
+]
+[[case.plant]]
+why = "a contact ending at the window's start counted (1-2 [0, 1), clipped to 0)"
+value = [
+    [0, 1, 1, 0, 3, 3],
+    [1, 2, 1, 0, 0, 1],
+    [2, 0, 1, 0, 1, 1],
+    [3, 4, 1, 2, 2, 4],
+    [4, 5, 1, 1, 3, 6],
+]
+[[case.plant]]
+why = "durations not clipped (4-5 lasts 3)"
+at = 3
+value = [4, 5, 1, 3, 3, 6]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_burstiness_nodes"
+derivation = """Per node (events, B, M) after Goh and Barabasi (2008): B = (sigma - mu) / (sigma + mu) of the
+inter-event times, undefined (nan) with fewer than two; M undefined with fewer than three. Every
+triangle node has two contacts, hence one inter-event time: B and M undefined. Node 6 has no
+event."""
+value = [
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [0, "nan", "nan"],
+]
+[[case.plant]]
+why = "the isolated node's B and M written 0"
+at = 6
+value = [0, 0, 0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_burstiness_pairs"
+derivation = """One line per pair in order of first contact (from, to, events, B, M): each edge has one contact,
+so B and M are undefined (nan)."""
+value = [
+    [0, 1, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [2, 0, 1, "nan", "nan"],
+    [3, 4, 1, "nan", "nan"],
+    [4, 5, 1, "nan", "nan"],
+    [5, 3, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "pairs in order of first start (1-2 and 5-3 at 0 first)"
+at = 0
+value = [1, 2, 1, "nan", "nan"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "temporal_inter_event_nodes"
+derivation = """(node, inter-event time) for consecutive events of each node, an event at the start of each of
+its contacts: node 0 at 1, 3 (gap 2); 1 at 0, 3 (3); 2 at 0, 1 (1); 3 at 0, 2 (2); 4 at 2, 3 (1);
+5 at 0, 3 (3); node 6 has none."""
+value = [
+    [0, 2],
+    [1, 3],
+    [2, 1],
+    [3, 2],
+    [4, 1],
+    [5, 3],
+]
+[[case.plant]]
+why = "gaps in edge order, not time order (node 0: 3 then 1, gap -2)"
+at = 0
+value = [0, -2]

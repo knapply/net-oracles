@@ -1,0 +1,140 @@
+# Known answers: reciprocity, distances, girth, closeness and information centrality where there is no tie or one arc.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "no_ties_trivial"
+title = "Measures of a network with no tie, one node or one arc"
+area = "descriptive"
+measure = "reciprocity (arc, dyad ratio, correlation), mean incoming distance, girth, UCINET closeness and its centralization, information centrality"
+covers = ["no tie (0/0 undefined)", "one node", "one arc (no cycle, not strongly connected)", "isolates"]
+source = """Definitions: Wasserman and Faust (1994), Social Network Analysis, sections 13.2 (reciprocity) and
+5.2 (closeness centralization) (`wasserman1994social`); Garlaschelli and Loffredo (2004),
+Patterns of link reciprocity in directed networks, PRL 93, 268701 (`garlaschelli2004patterns`);
+Stephenson and Zelen (1989), Rethinking centrality (`stephenson1989rethinking`); Diestel, Graph
+Theory, 1.3 (girth). The values follow from the definitions and the conventions written in
+harness/manifest/descriptive.yaml, topography.yaml, roles.yaml and cycles.yaml."""
+method = """A ratio whose denominator counts ties or pairs that do not exist is 0/0 and undefined (nan). A
+graph without a cycle has infinite girth, written -2. UCINET's closeness centralization needs every
+node to reach every other and n >= 3. Information centrality gives an isolate 0."""
+verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "reciprocity"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No arc: reciprocated arcs over arcs is 0/0, undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for a network without arcs"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "reciprocity_ratio"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No dyad has a tie: mutual over non-null dyads is 0/0, undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for a network without ties"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "reciprocity_correlation"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). Every x_ij is 0: the correlation of two constant vectors is 0/0, undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for a network without ties"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mean_distance_in"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No pair of distinct nodes is joined: the mean of no finite distance is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no finite distance"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cyc_girth"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No edge, so no cycle: the girth is infinite, written -2."""
+value = [-2]
+[[case.plant]]
+why = "0 for no cycle"
+value = [0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "cyc_girth"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). One arc 0 -> 1 and no way back: no cycle, girth infinite, written -2."""
+value = [-2]
+[[case.plant]]
+why = "the arc read as a 2-cycle"
+value = [2]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_closeness_ucinet"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). Closeness centralization in UCINET's convention needs n >= 3 (the maximum (n - 1)(n - 2)/(2n - 3) is 0 below that): undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for one node"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_closeness_ucinet"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No node reaches another: UCINET's closeness centralization needs every node to reach every other, so it is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no centralization"
+value = [0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "centralization_closeness_ucinet"
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). Node 1 reaches nobody and n = 2 < 3: undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "1 for a star of one leaf"
+value = [1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "closeness_ucinet"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). (n - 1) / (sum of distances) = 0 / 0 for one node: undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "1 for the only node"
+value = [1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "information_centrality"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). An isolate's information centrality is 0 (harness/manifest/roles.yaml; Stephenson and Zelen's formula needs a connected graph)."""
+value = [0]
+[[case.plant]]
+why = "nan for an isolate"
+value = ["nan"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "information_centrality"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). Every node is an isolate: 0 each (harness/manifest/roles.yaml)."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "nan for an isolate"
+value = ["nan", "nan", "nan", "nan", "nan"]

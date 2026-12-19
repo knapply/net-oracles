@@ -39,7 +39,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "descriptive"
-MAX_NODES = 80
+MAX_NODES = 200
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 INF = None  # no path
@@ -156,7 +156,8 @@ def transitivity(fx, undefined):
 
 
 def local(fx, weighting):
-    """Local coefficients as exact values or floats; None below two neighbors."""
+    """Local coefficients as exact values or floats; None below two neighbors (and, for Barrat's,
+    at a strength of zero)."""
     nb = neighbor_sets(fx)
     w = weight_matrix(fx) if weighting != "none" else None
 
@@ -176,6 +177,9 @@ def local(fx, weighting):
             out.append(Fraction(adjacent, k * (k - 1)))
         elif weighting == "barrat":
             s = sum(wt(i, j) for j in nb[i])
+            if s == 0:           # signed weights summing to zero: the ratio has no value
+                out.append(None)
+                continue
             total = sum((wt(i, j) + wt(i, h)) / 2 for j, h in ordered if h in nb[j])
             out.append(total / (s * (k - 1)))
         elif weighting == "onnela":

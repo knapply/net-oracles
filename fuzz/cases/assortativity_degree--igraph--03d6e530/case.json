@@ -1,0 +1,9 @@
+{
+ "also": [
+  "assortativity_degree_undirected"
+ ],
+ "class": "harness",
+ "entry": "assortativity_degree",
+ "group": "H1",
+ "tool": "igraph"
+}

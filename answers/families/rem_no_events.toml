@@ -1,0 +1,137 @@
+# Known answers: relational event statistics on a stream without events.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "rem_no_events"
+title = "Relational event statistics on a stream without events"
+area = "rem"
+measure = "closure statistics under the product rule (cyclic, transitive, transitive with decay, shared incoming and outgoing partners) and the recency of the reciprocal dyad"
+covers = ["no event (one node; five isolated nodes)", "an empty output"]
+source = """Definitions: Butts (2008), A relational event framework for social action
+(`butts2008relational`). The statistics are written one line per event; a stream with no event
+has no line. No published table is needed: the value follows from the event stream alone."""
+method = """harness/derived/rem.py makes edge e of a fixture occur 1 + (7 e + 3) mod 3 times. The fixtures
+single_node and empty have no edge, so their streams have no event and every statistic's output
+is empty."""
+verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_cyclic_product"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for cyclic closure (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_transitive_product"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for transitive closure (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_transitive_product_decay"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for transitive closure with decay (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_shared_in_product"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for shared incoming partners (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_shared_out_product"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for shared outgoing partners (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_recency_reciprocal"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for recency of the reciprocal dyad."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_cyclic_product"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for cyclic closure (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_transitive_product"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for transitive closure (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_transitive_product_decay"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for transitive closure with decay (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_shared_in_product"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for shared incoming partners (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_shared_out_product"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for shared outgoing partners (product rule)."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rem_recency_reciprocal"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). harness/derived/rem.py makes edge e occur 1 + (7 e + 3) mod 3 times: with no edge the stream has no event, so no line is written for recency of the reciprocal dyad."""
+value = []
+[[case.plant]]
+why = "a line of zeros for a stream without events"
+value = [[0, 0, 0]]
