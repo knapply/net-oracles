@@ -115,7 +115,6 @@ N11b,models_fit,sbm_fit_dc_vs_graphtool,sbm_fit,no-reference,0,0,-,"known-answer
 N11b,models_fit,sbm_fit_vs_graphtool,sbm_fit,no-reference,0,0,-,"known-answer family (graphs whose maximum likelihood estimate has a closed form (edges-only, dyad-independent models))"
 N11b,random_walks,rw_end,random_walk,partial,37,26,answers:walks_trivial;definition;networkx,documented: igraph pyigraph rustworkx
 N11b,random_walks,rw_end_weighted,random_walk,partial,12,8,definition;networkx,documented: igraph pyigraph rustworkx
-N11b,random_walks,rws_nodes,random_walk_sampling,partial,37,26,answers:walks_trivial;definition;networkx,documented: boost jgrapht
 N11b,random_walks,rws_visits_weighted,random_walk_sampling,partial,12,10,definition;networkx,documented: boost jgrapht
 N11b,trees_random,rst_chi_square,random_spanning_tree,no-reference,0,0,-,run: networkx (already an oracle of this measure on other entries); documented: boost graphtool igraph
 N11b,trees_random,rst_edge_freq,random_spanning_tree,partial,21,17,definition;networkx,documented: boost graphtool igraph

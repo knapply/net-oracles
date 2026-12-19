@@ -1236,7 +1236,7 @@ rw_end,random_walks,N11b,partial,37,26,11,0,0,answers:walks_trivial;definition;n
 rw_end_weighted,random_walks,N11b,partial,12,8,4,0,0,definition;networkx,definition;networkx,-,-
 rw_valid,random_walks,N11b,constant,0,0,0,0,37,-,-,-,-
 rw_valid_weighted,random_walks,N11b,constant,0,0,0,0,10,-,-,-,-
-rws_nodes,random_walks,N11b,partial,37,26,11,0,0,answers:walks_trivial;definition;networkx,answers:walks_trivial;definition;networkx,walks_trivial,-
+rws_nodes,random_walks,N11b,corroborated,37,37,0,0,0,answers:walk_sample_reach;answers:walks_trivial;definition;networkx,answers:walk_sample_reach;answers:walks_trivial;definition;networkx,walk_sample_reach;walks_trivial,-
 rws_nodes_weighted,random_walks,N11b,constant,0,0,0,0,10,-,-,-,-
 rws_visits,random_walks,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 rws_visits_weighted,random_walks,N11b,partial,12,10,2,0,0,definition;networkx,definition;networkx,-,-

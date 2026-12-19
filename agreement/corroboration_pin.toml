@@ -86,6 +86,8 @@ no_reference_entries = 37
 # a 2-factor, each by a counting witness (no_kfactor).
 # 4028 to 4016 (corroborate-3): known answers for the directed girth on 12 graphs with a loop, a
 # reciprocated pair or one ring (directed_girth).
-uncorroborated_rows = 4016
+# 4016 to 4005 (corroborate-3): known answers for the random walk sample's size from node 0 on 11
+# graphs, each with its search paths (walk_sample_reach).
+uncorroborated_rows = 4005
 unexplained_entries = 0
 constant_entries = 52

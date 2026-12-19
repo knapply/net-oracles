@@ -305,7 +305,6 @@ row	real_small_bea_use71	rem_transitive_product
 row	real_small_bea_use71	rem_transitive_product_decay
 row	real_small_bea_use71	rw_end
 row	real_small_bea_use71	rw_end_weighted
-row	real_small_bea_use71	rws_nodes
 row	real_small_bea_use71	rws_visits_weighted
 row	real_small_bea_use71	simrank_weighted
 row	real_small_bea_use71	square_clustering
@@ -414,7 +413,6 @@ row	real_small_borders_africa	rem_shared_out_product
 row	real_small_borders_africa	rem_transitive_product
 row	real_small_borders_africa	rem_transitive_product_decay
 row	real_small_borders_africa	rw_end
-row	real_small_borders_africa	rws_nodes
 row	real_small_borders_africa	square_clustering
 row	real_small_borders_africa	st_coloring
 row	real_small_borders_africa	st_counterexample
@@ -511,7 +509,6 @@ row	real_small_borders_europe	rem_shared_out_product
 row	real_small_borders_europe	rem_transitive_product
 row	real_small_borders_europe	rem_transitive_product_decay
 row	real_small_borders_europe	rw_end
-row	real_small_borders_europe	rws_nodes
 row	real_small_borders_europe	square_clustering
 row	real_small_borders_europe	st_coloring
 row	real_small_borders_europe	st_counterexample
@@ -620,7 +617,6 @@ row	real_small_glottolog_chibchan	rem_shared_out_product
 row	real_small_glottolog_chibchan	rem_transitive_product
 row	real_small_glottolog_chibchan	rem_transitive_product_decay
 row	real_small_glottolog_chibchan	rw_end
-row	real_small_glottolog_chibchan	rws_nodes
 row	real_small_glottolog_chibchan	square_clustering
 row	real_small_glottolog_chibchan	st_coloring
 row	real_small_glottolog_chibchan	st_counterexample
@@ -753,7 +749,6 @@ row	real_small_go_slim	rem_shared_out_product
 row	real_small_go_slim	rem_transitive_product
 row	real_small_go_slim	rem_transitive_product_decay
 row	real_small_go_slim	rw_end
-row	real_small_go_slim	rws_nodes
 row	real_small_go_slim	square_clustering
 row	real_small_go_slim	st_coloring
 row	real_small_go_slim	st_counterexample

@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4016,
+  "uncorroborated_rows": 4005,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4016,
+  "uncorroborated_rows": 4005,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1154,
+  "rows": 1149,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 980,
+  "corroborated": 981,
   "no-reference": 37,
-  "partial": 425,
+  "partial": 424,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32538,
-  "single": 3434,
+  "corroborated": 32549,
+  "single": 3423,
   "split": 582,
   "unchecked": 6090
  },
  "vectors": {
   "value": 80942,
-  "uncorroborated": 4150,
+  "uncorroborated": 4139,
   "uncorroborated_by_oracle": {
-   "definition": 2556,
+   "definition": 2545,
    "networkx": 1270,
    "igraph": 127,
    "pyigraph": 106,
@@ -270,8 +270,8 @@
   },
   "random_walks": {
    "constant": 3,
-   "corroborated": 1,
-   "partial": 4
+   "corroborated": 2,
+   "partial": 3
   },
   "rem": {
    "corroborated": 34,
@@ -361,7 +361,7 @@
  },
  "lanes": {
   "N11a": 41,
-  "N11b": 83,
+  "N11b": 82,
   "N11c": 105,
   "N11d": 241
  },
@@ -1486,6 +1486,29 @@
    ],
    "verified_by": [
     "worked by hand from the definitions, step by step as printed"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "walk_sample_reach",
+   "measure": "the random walk sample's checks and size, [1, min(5, reach)] (harness/manifest/random_walks.yaml, rws_nodes)",
+   "cases": 11,
+   "path": "answers/families/walk_sample_reach.toml",
+   "graphs": [
+    "gnp_dir_sparse",
+    "gnp_und_sparse",
+    "multi_loops_dir",
+    "multi_loops_und",
+    "real_small_bea_use71",
+    "real_small_borders_africa",
+    "real_small_borders_europe",
+    "real_small_glottolog_chibchan",
+    "real_small_go_slim",
+    "two_triangles_isolate",
+    "weighted_dir"
+   ],
+   "verified_by": [
+    "search paths read off the edge lists; compared with the definition oracle's goldens"
    ],
    "signed_by": []
   },
@@ -3955,6 +3978,15 @@
    "of": 1
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_dir_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_sparse",
    "entry": "st_embedding",
@@ -4151,6 +4183,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_und_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "disconnected_undefined",
@@ -4414,6 +4455,15 @@
    "of": 1
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "multi_loops_dir",
    "entry": "st_embedding",
@@ -4565,6 +4615,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_und",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "disconnected_undefined",
@@ -6241,6 +6300,15 @@
    "of": 1
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_bea_use71",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_bea_use71",
    "entry": "st_embedding",
@@ -6286,6 +6354,15 @@
    "of": 1
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_africa",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_borders_africa",
    "entry": "st_embedding",
@@ -6340,6 +6417,15 @@
    "of": 1
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_europe",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_borders_europe",
    "entry": "st_embedding",
@@ -6367,6 +6453,15 @@
    "of": 1
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "no_kfactor",
    "fixture": "real_small_glottolog_chibchan",
    "entry": "st_kfactor_edges",
@@ -6383,6 +6478,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_go_slim",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "no_kfactor",
@@ -8806,6 +8910,15 @@
    "of": 50
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "two_triangles_isolate",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "st_cds",
@@ -9020,6 +9133,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "weighted_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "nonplanar_embeddings",
@@ -14447,6 +14569,38 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_dir_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_dir_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_dir_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_sparse",
    "entry": "st_embedding",
@@ -14828,6 +14982,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_und_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_und_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "gnp_und_sparse",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
   },
   {
    "family": "disconnected_undefined",
@@ -15419,6 +15605,38 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "multi_loops_dir",
    "entry": "st_embedding",
@@ -15695,6 +15913,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_und",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_und",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "multi_loops_und",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
   },
   {
    "family": "disconnected_undefined",
@@ -20124,6 +20374,38 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_bea_use71",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_bea_use71",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_bea_use71",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_bea_use71",
    "entry": "st_embedding",
@@ -20230,6 +20512,38 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_africa",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_africa",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_africa",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_borders_africa",
    "entry": "st_embedding",
@@ -20357,6 +20671,38 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_europe",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_europe",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_borders_europe",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_borders_europe",
    "entry": "st_embedding",
@@ -20421,6 +20767,38 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "five nodes assumed (the reach not checked)"
+  },
+  {
    "family": "no_kfactor",
    "fixture": "real_small_glottolog_chibchan",
    "entry": "st_kfactor_edges",
@@ -20462,6 +20840,38 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_go_slim",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_go_slim",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "real_small_go_slim",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "five nodes assumed (the reach not checked)"
   },
   {
    "family": "no_kfactor",
@@ -26310,6 +26720,38 @@
    "why": "the minimum rule with decay (rem_transitive_decay) at event 5: min(L 2^(-4/5), L 2^(-1/5)) = L 2^(-4/5)"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "two_triangles_isolate",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "two_triangles_isolate",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "two_triangles_isolate",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "five nodes assumed (the reach not checked)"
+  },
+  {
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "st_cds",
@@ -26857,6 +27299,38 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "walk_sample_reach",
+   "fixture": "weighted_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "weighted_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the start not counted"
+  },
+  {
+   "family": "walk_sample_reach",
+   "fixture": "weighted_dir",
+   "entry": "rws_nodes",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole reach instead of at most five"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "weighted_dir",
    "entry": "st_embedding",
@@ -26985,7 +27459,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "94366af9958adfa54c4acc1c36ddbf60c44e1128bd1558f6264bd06e88a238d7",
+   "sha256": "6331152e4e05ccd3c2f9245b50c5435d7c6012a3eebb3e56fecfb2bfa9269b19",
    "lines": 44072
   }
  }
