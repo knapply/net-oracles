@@ -351,6 +351,7 @@ map_equation_weighted:
         on senate_month, -156 on bea_use71)
 
 infomap_codelength:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -412,6 +413,7 @@ infomap_codelength:
 # differences in directed flow conventions.
 
 infomap_native:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: undirected
   compare: le
@@ -425,6 +427,7 @@ infomap_native:
       undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
 
 infomap_native_weighted:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -443,6 +446,7 @@ infomap_native_weighted:
         on senate_month)
 
 infomap_partition:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: any
   compare: le
@@ -454,6 +458,7 @@ infomap_partition:
       other_side: {abs: 0, rel: 1}
 
 infomap_partition_weighted:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
   applies_to: any
   requires_weights: true
@@ -494,6 +499,7 @@ infomap_quality:
 # ---- Leiden -------------------------------------------------------------------
 
 leiden_modularity:
+  randomized: {returns: value}
   params: {fn: leiden, objective: modularity, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -534,6 +540,7 @@ leiden_modularity:
         43 (p 0.003), multi_loops_und 185 of 200.
 
 leiden_modularity_weighted:
+  randomized: {returns: value}
   params: {fn: leiden, objective: modularity, weighted: true, seed: 1}
   applies_to: undirected
   requires_weights: true
@@ -559,6 +566,7 @@ leiden_modularity_weighted:
         against the candidate's 0.42562 in 15.
 
 leiden_cpm:
+  randomized: {returns: value}
   params: {fn: leiden, objective: cpm, resolution: 0.1, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -588,6 +596,7 @@ leiden_cpm:
         the others by wider leads.
 
 leiden_connected:
+  randomized: {returns: value}
   params: {fn: leiden, objective: modularity, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -596,6 +605,7 @@ leiden_connected:
       call: "number of connected pieces of the induced subgraphs of the candidate's groups (equal to the number of groups exactly when every group is connected)"
 
 leiden_connected_cpm:
+  randomized: {returns: value}
   params: {fn: leiden, objective: cpm, resolution: 0.05, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -654,6 +664,7 @@ leiden_cpm_quality:
 # ---- Spinglass ------------------------------------------------------------------
 
 spinglass_energy:
+  randomized: {returns: value}
   params: {fn: spinglass, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -680,6 +691,7 @@ spinglass_energy:
         weighted_und -50.289 in 10 against -48.647).
 
 spinglass_energy_simple:
+  randomized: {returns: value}
   params: {fn: spinglass, null_model: simple, gamma: 0.5, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -706,6 +718,16 @@ spinglass_quality:
   non_numbers: [nan]
   params: {fn: spinglass, output: quality, seeds: 10}
   applies_to: undirected
+  # The randomized lane (harness/randomized.md) on the candidate's partitions seed by seed: (a) the
+  # energy it reports is the Hamiltonian of the partition it returns, (b) a partition, (d) the same
+  # bytes again. Simulated annealing guarantees no other property, and no second library's law yet.
+  randomized:
+    returns: quality_labels
+    objective: spinglass_energy
+    resolution: 1.0
+    weighted: false
+    tol: 1.0e-12
+    skip_tags: [disconnected]
   tolerance: {rel: 0, abs: 0.02}
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable; the
@@ -778,6 +800,7 @@ optimal_modularity_resolution:
 # ---- Fluid communities --------------------------------------------------------------
 
 fluid_groups:
+  randomized: {returns: value}
   params: {fn: fluid_communities, k: 3, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -791,6 +814,16 @@ fluid_quality:
   non_numbers: [nan]
   params: {fn: fluid_communities, k: 3, output: quality, seeds: 20}
   applies_to: undirected
+  # The randomized lane on the candidate's partitions seed by seed: (b) exactly k groups (a fluid
+  # community never empties: Pares et al. 2017; NetworkX's and igraph's partitions keep k on every
+  # connected lane fixture, runner/tests/test_layers.py), (d) the same bytes again. Its groups need
+  # not be connected (NetworkX and igraph both return disconnected ones on karate and les_miserables).
+  randomized:
+    returns: labels
+    weighted: false
+    properties: [groups_k]
+    k: 3
+    skip_tags: [disconnected]
   tolerance: {rel: 0, abs: 0.05}
   oracles:
     networkx:

@@ -71,6 +71,14 @@ modularity, means 0.320 and 0.513); runner/tests/test_layers.py (IgraphFastStart
 side is declared different on every fixture, since 200 seeds separate the laws on some fixtures
 only.
 
+Entries checked without a reference law (no `statistics`, so no layer (c)):
+
+| entry | layers | why no more |
+|---|---|---|
+| spinglass_quality | (a) the reported energy is the partition's Hamiltonian, (b) partition, (d) | simulated annealing guarantees no other property; one library (igraph) |
+| fluid_quality | (b) exactly k groups, (d) | fluid groups need not be connected (NetworkX's and igraph's are not, on karate and les_miserables); the two libraries' laws are untested |
+| the communities entries that fix a seed (Leiden, spinglass, fluid, Infomap: `randomized: {returns: value}`) | (d) | the answer of one seed, compared value by value in the verify lane |
+
 ### Leiden: no second source yet
 
 The Leiden method iterated to a stable iteration has one library whose samples pass every property

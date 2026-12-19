@@ -211,6 +211,11 @@ class ReferencePartitions(unittest.TestCase):
         self._check("label_prop_retention_seeds", lpa)
         self._check("label_prop_fast_seeds", fast)
 
+        def fluid(og, r, s):
+            G, _w = graph(og, r)
+            return labels(nx.community.asyn_fluidc(G, r["k"], seed=s), og.n)
+        self._check("fluid_quality", fluid)
+
     def test_pyigraph(self):
         try:
             import igraph as ig
@@ -239,6 +244,8 @@ class ReferencePartitions(unittest.TestCase):
         for key, variant in (("label_prop_seeds", "dominance"), ("label_prop_retention_seeds", "retention"),
                              ("label_prop_fast_seeds", "fast")):
             self._check(key, lambda og, r, s, variant=variant: [float(x) for x in run_lpa(og, r, s, variant)])
+        self._check("fluid_quality", run(lambda g, w, r: g.community_fluid_communities(r["k"])))
+        self._check("spinglass_quality", run(lambda g, w, r: g.community_spinglass(weights=w)), seeds=5)
 
     def test_definition(self):
         sys.path.insert(0, os.path.join(HARNESS, "oracles"))
