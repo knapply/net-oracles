@@ -13865,55 +13865,6 @@
   ]
  },
  {
-  "measure": "fluid_communities",
-  "variant": "fluid_quality",
-  "manifest": "manifest.d/communities.yaml",
-  "tool": "igraph",
-  "scope": "undirected",
-  "weights_required": false,
-  "call": "mean over set.seed(1..20) of modularity(g, cluster_fluid_communities(simplify(g), 3))",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
-  "undefined_when": [
-   "disconnected",
-   "edge_case"
-  ],
-  "only_on": [],
-  "dimensions": [
-   "defaults"
-  ],
-  "note": "both tools reject disconnected networks (the reference reports -1); igraph also rejects the trivial ones",
-  "tolerance": {
-   "rel": 0.0,
-   "abs": 0.05
-  }
- },
- {
-  "measure": "fluid_communities",
-  "variant": "fluid_quality",
-  "manifest": "manifest.d/communities.yaml",
-  "tool": "networkx",
-  "scope": "undirected",
-  "weights_required": false,
-  "call": "mean over seeds of modularity(G, asyn_fluidc(simple graph, 3, seed = s))",
-  "outcome": "differs",
-  "differs_when": [
-   "directed",
-   "undirected"
-  ],
-  "undefined_when": [],
-  "only_on": [],
-  "dimensions": [
-   "direction",
-   "ties"
-  ],
-  "note": "Fluid communities are randomized and the two procedures draw from different generators; the mean modularity over 20 seeds agrees on the corpus but not on every graph (0.505 against 0.560 on a 60-node tree). The comparison is statistical, not per run.",
-  "tolerance": {
-   "rel": 0.0,
-   "abs": 0.05
-  }
- },
- {
   "measure": "fragmentation",
   "variant": "fragmentation",
   "manifest": "manifest.d/topography.yaml",

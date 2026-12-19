@@ -169,7 +169,11 @@ def compare(a, b, alpha=0.001):
 def main():
     ref, cands, obj, res, w, props, slack = sys.argv[1], sys.argv[2].split(","), sys.argv[3], float(sys.argv[4]), sys.argv[5] == "w", sys.argv[6].split(",") if sys.argv[6] != "-" else [], float(sys.argv[7])
     for gid, og in fixtures(w).items():
-        a, ba = sample(ref, og, w, obj, res, props, slack)
+        try:
+            a, ba = sample(ref, og, w, obj, res, props, slack)
+        except Exception as e:      # a tool that refuses the input (fluid: a disconnected graph)
+            print(f"{gid:24s} {ref}: refused ({str(e)[:80]})")
+            continue
         line = [f"{gid:24s} {ref}: bad={ba} meanQ={sum(t[0] for t in a)/len(a):.5f}"]
         for c in cands:
             b, bb = sample(c, og, w, obj, res, props, slack)
@@ -196,6 +200,22 @@ def definition(rule, **kw):
     return go
 
 
+def t_ig_fluid(og, w, s, obj, res):
+    import igraph as ig
+    d = simple_edges(og, False)
+    g = ig.Graph(n=og.n, edges=list(d), directed=False)
+    random.seed(s)
+    return g.community_fluid_communities(3).membership
+
+
+def t_nx_fluid(og, w, s, obj, res):
+    import networkx as nx
+    G, _ww = nxg(og, False)
+    return nxlabels(nx.community.asyn_fluidc(G, 3, seed=s), og.n)
+
+
+TOOLS["ig_fluid"] = t_ig_fluid
+TOOLS["nx_fluid"] = t_nx_fluid
 TOOLS["def_dom"] = definition("dominance")
 TOOLS["def_ret"] = definition("retention")
 TOOLS["def_fast"] = definition("fast")

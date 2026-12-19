@@ -964,8 +964,8 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "both tools reject disconnected networks (the reference reports -1);",
-       "source": "conventions.json fluid_communities / fluid_quality"
+       "behaviour": "python-igraph refuses a disconnected network ('Fluid community detection supports only connected graphs'), as NetworkX does",
+       "source": "manifest communities.yaml fluid_seeds (python-igraph: undefined_when disconnected)"
       }
      }
     },

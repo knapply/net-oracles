@@ -59,7 +59,8 @@ the edges in file order, unweighted).
   entry's resolution, or the label propagation of the C core with the entry's
   variant (GraphBase.community_label_propagation(variant = 'dominance',
   'retention' or 'fast'): Raghavan et al. 2007, and the fast variant of Traag
-  and Subelj 2023). The quality is igraph's own: g.modularity of the
+  and Subelj 2023), or community_fluid_communities with the entry's k (Pares
+  et al. 2017; one line, the modularity, only on connected graphs). The quality is igraph's own: g.modularity of the
   partition at the entry's resolution (with the weights when weighted), or
   for CPM the quality community_leiden reports, (1/2m) sum_ij (A_ij - gamma)
   delta; groups is the number of groups.
@@ -178,6 +179,10 @@ def seed_sample(e, fx):
         elif e["fn"] == "louvain_modularity":
             cl = g.community_multilevel(weights=w, resolution=res)
             q = g.modularity(cl.membership, weights=w, resolution=res)
+        elif e["fn"] == "fluid_communities":
+            memb = g.community_fluid_communities(int(e["k"])).membership
+            out.append((float(g.modularity(memb)),))
+            continue
         elif e["fn"] == "label_propagation" and e.get("variant") in ("dominance", "retention", "fast"):
             # the variant argument of the C core's label propagation, exposed on GraphBase only
             memb = ig.GraphBase.community_label_propagation(g, weights=w, variant=e["variant"])

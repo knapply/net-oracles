@@ -58,6 +58,7 @@ library and the definition oracle) whose samples agree by law on the lane fixtur
 | label_prop_seeds (dominance) | python-igraph, definition | none |
 | label_prop_retention_seeds | NetworkX, python-igraph, definition | none |
 | label_prop_fast_seeds | NetworkX, definition | python-igraph: its queue starts in node order, not a random one (below) |
+| fluid_seeds (k = 3) | python-igraph, NetworkX | none (connected fixtures only: the method needs a connected network); layer (b) checks exactly k groups, which need not be connected |
 
 The definition oracle (harness/oracles/communities_definition_oracle.py) runs each label
 propagation rule as its paper states it, with Python's own generator, in exact arithmetic, and
@@ -76,7 +77,6 @@ Entries checked without a reference law (no `statistics`, so no layer (c)):
 | entry | layers | why no more |
 |---|---|---|
 | spinglass_quality | (a) the reported energy is the partition's Hamiltonian, (b) partition, (d) | simulated annealing guarantees no other property; one library (igraph) |
-| fluid_quality | (b) exactly k groups, (d) | fluid groups need not be connected (NetworkX's and igraph's are not, on karate and les_miserables); the two libraries' laws are untested |
 | the communities entries that fix a seed (Leiden, spinglass, fluid, Infomap: `randomized: {returns: value}`) | (d) | the answer of one seed, compared value by value in the verify lane |
 
 ### Leiden: no second source yet

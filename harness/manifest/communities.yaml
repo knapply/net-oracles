@@ -810,36 +810,8 @@ fluid_groups:
     networkx:
       call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); -1 where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
 
-fluid_quality:
-  non_numbers: [nan]
-  params: {fn: fluid_communities, k: 3, output: quality, seeds: 20}
-  applies_to: undirected
-  # The randomized lane on the candidate's partitions seed by seed: (b) exactly k groups (a fluid
-  # community never empties: Pares et al. 2017; NetworkX's and igraph's partitions keep k on every
-  # connected lane fixture, runner/tests/test_layers.py), (d) the same bytes again. Its groups need
-  # not be connected (NetworkX and igraph both return disconnected ones on karate and les_miserables).
-  randomized:
-    returns: labels
-    weighted: false
-    properties: [groups_k]
-    k: 3
-    skip_tags: [disconnected]
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    networkx:
-      call: "mean over seeds of modularity(G, asyn_fluidc(simple graph, 3, seed = s))"
-      differs_when: [directed, undirected]
-      reason: >-
-        Fluid communities are randomized and the two procedures draw from
-        different generators; the mean modularity over 20 seeds agrees on the
-        corpus but not on every graph (0.505 against 0.560 on a 60-node tree).
-        The comparison is statistical, not per run.
-    igraph:
-      call: "mean over set.seed(1..20) of modularity(g, cluster_fluid_communities(simplify(g), 3))"
-      undefined_when: [disconnected, edge_case]
-      undefined_reason: >-
-        both tools reject disconnected networks (the candidate reports -1);
-        igraph also rejects the trivial ones
+# The mean modularity over seeds of fluid communities is checked by law instead: fluid_seeds
+# (the randomized lane, below).
 
 # ---- Voronoi communities ----------------------------------------------------------------
 
@@ -1142,6 +1114,38 @@ label_prop_fast_seeds:
         0.320 against NetworkX's 0.513). Elsewhere the gap is small (karate: chi-square p 2e-7 against
         NetworkX's sample, none against the definition's at 200 seeds), so the side is declared on
         every fixture rather than on those where 200 seeds happen to separate the laws.
+
+fluid_seeds:
+  params: {fn: fluid_communities, k: 3, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized:
+    returns: labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    # A fluid community never empties (Pares et al. 2017), so a run on a connected network ends with
+    # exactly k groups; they need not be connected (NetworkX's and igraph's are not, on karate and
+    # les_miserables). The method is defined on connected networks only.
+    properties: [groups_k]
+    k: 3
+    statistics: [quality]
+    seeds: 200
+    alpha: 0.001
+    skip_tags: [disconnected]
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_fluid_communities(3) after random.seed(s), s = 0..199; g.modularity of the partition"
+      undefined_when: &fluid_off [loops, multi_edges, negative_weights, zero_weights, edgeless, disconnected]
+      undefined_reason: &fluid_off_reason >-
+        The randomized lane runs on simple graphs with positive weights and at least one edge
+        (harness/randomized.md), and fluid communities are defined on connected networks only
+        (both tools refuse a disconnected one).
+    networkx:
+      call: "nx.community.asyn_fluidc(simple graph, 3, seed = s), s = 0..199; nx.community.modularity of the partition"
+      undefined_when: *fluid_off
+      undefined_reason: *fluid_off_reason
 
 # ---- Partition comparison ------------------------------------------------------------------
 # The two fixed partitions floor(3 v / n) and (7 v) mod 4 of each fixture's
