@@ -1,6 +1,7 @@
 {
- "inputs": "2e7063fc85a1d57c392b080de9b0ce2e1a22f91f3435305bc38e0bcd8a727643",
+ "inputs": "86baf3b389e864b32f52d1f83d1dbd6c392da342bc55f85cd8272a8af6a49b1d",
  "oracles": [
+  "definition",
   "networkx"
  ]
 }
