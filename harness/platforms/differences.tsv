@@ -1,8 +1,25 @@
 platform	tool	measure	input	kind	max_abs	max_rel	detail
 linux	sf	VERSION	*	version			sf 1.1.3 (GEOS 3.12.1) -> sf 1.1.3 (GEOS 3.14.1)
+macos	ergm	ergm_sim_dyadind_undirected	complete6	differs	0.515	0.0119	
+macos	ergm	ergm_sim_dyadind_undirected	davis_twomode	differs	1.27	0.000853	
 macos	ergm	ergm_sim_dyadind_undirected	florentine	differs	0.125	0.00469	
+macos	ergm	ergm_sim_dyadind_undirected	gnp_und_dense	differs	2.95	0.00174	
+macos	ergm	ergm_sim_dyadind_undirected	gnp_und_sparse	differs	26.4	0.00217	
 macos	ergm	ergm_sim_dyadind_undirected	karate	differs	3.47	0.00188	
+macos	ergm	ergm_sim_dyadind_undirected	kite	differs	0.524	0.00465	
+macos	ergm	ergm_sim_dyadind_undirected	les_miserables	differs	5.03	0.00141	
+macos	ergm	ergm_sim_dyadind_undirected	multi_loops_und	differs	2.87	0.00402	
+macos	ergm	ergm_sim_dyadind_undirected	path10	differs	0.0727	0.00152	
+macos	ergm	ergm_sim_dyadind_undirected	real_small_activsg200	differs	139	0.00249	
+macos	ergm	ergm_sim_dyadind_undirected	real_small_senate_month	differs	59.4	0.00181	
+macos	ergm	ergm_sim_dyadind_undirected	real_weights_und	differs	5.06	0.00143	
 macos	ergm	ergm_sim_dyadind_undirected	southern_women	differs	1.27	0.000853	
+macos	ergm	ergm_sim_dyadind_undirected	star8	differs	0.404	0.00957	
+macos	ergm	ergm_sim_dyadind_undirected	two_triangles_isolate	differs	0.598	0.0147	
+macos	ergm	ergm_sim_dyadind_undirected	twomode_random	differs	2.87	0.00374	
+macos	ergm	ergm_sim_dyadind_undirected	twomode_weighted	differs	0.26	0.00516	
+macos	ergm	ergm_sim_dyadind_undirected	uniform_weights	differs	2.92	0.00411	
+macos	ergm	ergm_sim_dyadind_undirected	weighted_und	differs	0.691	0.00144	
 macos	gephi	ERRORS	*	differs	0	0	rows 1 -> 8; added: two_triangles_isolate louvain_quality run 2 did not finish in 30 s | two_triangles_isolate louvain_quality run 11 did not finish in 30 s | two_triangles_isolate louvain_quality run 12 did not finish in 30 s
 macos	gephi	VERSION	*	version			"Gephi toolkit 0.11.3 (openjdk version ""25.0.1-internal"" 2025-10-21) -> Gephi toolkit 0.11.3 (openjdk version ""21.0.13.1"" 2026-11-17 LTS)"
 macos	gephi	louvain_quality	davis_twomode	differs	0.00071	0.00216	

@@ -9,7 +9,7 @@ linux	centiserve	67	0	34	0	0	0	0	0	0	0	0
 linux	cpnet	58	0	0	102	0	0	0	0	0	0	0
 linux	definition	31328	0	1297	0	0	0	0	0	0	0	0
 linux	egor	90	0	0	0	0	0	0	0	0	0	0
-linux	ergm	429	0	20	0	0	0	0	0	0	0	0
+linux	ergm	455	0	27	0	0	0	0	0	0	0	0
 linux	gephi	876	0	0	0	0	0	0	0	0	0	0
 linux	graphblas	622	0	5	0	0	0	0	0	0	0	0
 linux	graphtool	490	0	179	18	0	0	0	0	0	0	0
@@ -50,7 +50,7 @@ macos	centiserve	21	0	80	0	0	0	0	0	0	0	0
 macos	cpnet	27	0	0	133	0	0	0	0	0	0	0
 macos	definition	29737	0	2888	0	0	0	0	0	0	0	0
 macos	egor	90	0	0	0	0	0	0	0	0	0	0
-macos	ergm	314	0	132	0	0	3	0	0	0	0	0
+macos	ergm	329	0	133	0	0	20	0	0	0	0	0
 macos	gephi	857	0	0	0	0	19	0	1	1	0	0
 macos	graphblas	534	0	93	0	0	0	0	0	0	0	0
 macos	graphtool	307	0	179	24	0	177	0	0	0	0	0
@@ -89,7 +89,7 @@ windows	centiserve	0	63	38	0	0	0	0	0	0	0	0
 windows	cpnet	39	0	0	121	0	0	0	0	0	0	0
 windows	definition	29469	0	2286	0	0	0	0	0	0	0	0
 windows	egor	0	88	2	0	0	0	0	0	0	0	0
-windows	ergm	0	422	27	0	0	0	0	0	0	0	0
+windows	ergm	0	428	54	0	0	0	0	0	0	0	0
 windows	gephi	855	3	0	0	0	19	0	0	1	0	0
 windows	graphblas	589	0	38	0	0	0	0	0	0	0	0
 windows	graspologic	95	0	0	0	0	0	0	0	0	0	0
