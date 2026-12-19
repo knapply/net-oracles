@@ -9,7 +9,8 @@ force on the simple graph.
 
 This oracle shares no code or algorithmic idea with the candidate: it is
 deliberately slow and simple (exact arithmetic, brute force), so it runs
-only on fixtures of at most MAX_NODES nodes. Each fit has a hard time limit
+only on fixtures of at most MAX_NODES nodes (PN centrality, one linear solve,
+runs on every network). Each fit has a hard time limit
 of 300 seconds (signal.alarm).
 
     python3 oracles/signed_definition_oracle.py
@@ -30,6 +31,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "signed"
 MAX_NODES = 80
+UNCAPPED = {"pn_centrality"}   # one linear solve: no size cap
 CELL_TIME_LIMIT = 300
 
 
@@ -134,7 +136,7 @@ def version() -> str:
 def cell(variant, v, fx):
     signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
-    if fx.n > MAX_NODES:
+    if fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED:
         return None
     signal.alarm(CELL_TIME_LIMIT)
     try:

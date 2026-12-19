@@ -37,7 +37,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "paths"
-MAX_NODES = 80
+MAX_NODES = 200
 MAX_NODES_ENUMERATION = 10
 ENUM_MAX_STEPS = 2_000_000  # paths listed one by one (count_paths) before giving up
 INFINITE = math.inf      # unreachable: written inf (reference format 2)

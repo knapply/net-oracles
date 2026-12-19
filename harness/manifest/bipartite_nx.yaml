@@ -10,7 +10,8 @@
 # (Lakhal and Litzler 1998, `lakhal1998polynomial`), as NetworkX 3.7
 # defines them. Format: see ../README.md; runners, derived inputs, and
 # encodings in the candidate's adapter. Candidate and oracles read the
-# simple graph of each fixture.
+# simple graph of each fixture. `top`, the side an entry names, is the set of
+# nodes of type 0 of a two-mode fixture, else the even-numbered nodes.
 
 bipartite_color:
   params: {fn: bipartite_color}

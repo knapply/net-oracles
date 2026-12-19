@@ -1,0 +1,162 @@
+# Known answers: UCINET's closeness centralization where some node cannot reach another.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "closeness_centralization_unreachable"
+title = "UCINET closeness centralization of networks that are not strongly connected"
+area = "topography"
+measure = "Freeman's closeness centralization in UCINET's convention (out-closeness, maximum (n - 1)(n - 2)/(2n - 3))"
+covers = ["a node with no outgoing arc", "a node with no incoming arc", "isolated nodes", "several components"]
+source = """Definitions: Freeman (1978), Centrality in social networks: conceptual clarification
+(`freeman1978centrality`); Wasserman and Faust (1994), section 5.2 (`wasserman1994social`). Closeness
+is the inverse of a sum of distances; where a node cannot reach another that sum is infinite, and
+the centralization in UCINET's convention, which reads every distance, is undefined
+(harness/manifest/topography.yaml, centralization_closeness_ucinet)."""
+method = """For each graph, one node that reaches no other node, or that no other node reaches, read off
+the edge list (its out- or in-degree to other nodes is 0); one such node makes a distance infinite,
+so the centralization is undefined (nan)."""
+verified_by = ["worked by hand from the edge lists; compared with the definition oracle's goldens"]
+signed_by = []
+
+[[case]]
+graph = "gnp_dir_sparse"
+graph_sha256 = "87d4b8bbb3e77b45f45e9622cbc62ab5f33663256d992a9283e87da107e1fe2c"
+entry = "centralization_closeness_ucinet"
+derivation = """60 nodes, directed. Node 1 has no outgoing arc (it reaches no other node), and node 9 no incoming arc (no other node reaches it). So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "centralization_closeness_ucinet"
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more; an isolated node reaches no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "multi_loops_dir"
+graph_sha256 = "bfc323dc2db3d9b1b5927c70efd77db57c2cb454d35a1ad953927c340e52fdcb"
+entry = "centralization_closeness_ucinet"
+derivation = """20 nodes, directed. Nodes 7 and 14 have no incoming arc other than a loop: no other node reaches them. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "centralization_closeness_ucinet"
+derivation = """20 nodes, undirected. Node 1 has no edge to another node (at most loops): it reaches no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "centralization_closeness_ucinet"
+derivation = """71 nodes, directed. Nodes 47, 58 and 66 have no outgoing arc to another node: they reach no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "centralization_closeness_ucinet"
+derivation = """54 nodes, directed. Node 10 has no arc to or from another node: it reaches no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "centralization_closeness_ucinet"
+derivation = """49 nodes, directed. Node 5 has no outgoing arc to another node: it reaches no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "real_small_glottolog_chibchan"
+graph_sha256 = "49c68182efe03139a54e4d06d8db8937076b1afb6f6c7da3797c446e9891dafe"
+entry = "centralization_closeness_ucinet"
+derivation = """59 nodes, directed (a classification tree). Node 0 has no outgoing arc: it reaches no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "real_small_go_slim"
+graph_sha256 = "c3380fc8458addceee583209ab1d89da53e8bb477384853a189d893c5f350166"
+entry = "centralization_closeness_ucinet"
+derivation = """140 nodes, directed. Nodes 2, 3 and 4 have no arc to or from another node: they reach no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "centralization_closeness_ucinet"
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "centralization_closeness_ucinet"
+derivation = """50 nodes, directed. Node 7 has no outgoing arc to another node: it reaches no other node. So some distance is infinite and the centralization is undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: unreachable pairs ignored and no centralization reported"
+value = [0]
+[[case.plant]]
+why = "1: the maximum of the convention, a star's value"
+value = [1]

@@ -39,7 +39,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "inference"
-MAX_NODES = 80
+MAX_NODES = 200
 MAX_EXACT = 8
 CELL_TIME_LIMIT = 300
 TIE_EPS = 1e-10
@@ -378,6 +378,11 @@ def lnam(fx, e):
     # rho in (-1 / r, 1 / r), r the largest absolute row sum of W (it bounds
     # the spectral radius, so I - rho W is non-singular there).
     r = float(np.abs(w).sum(axis=1).max()) if n else 0.0
+    if n and (w < 0).any():
+        # Signed weights: the absolute row sums overstate the spectral radius (100 against 2.30
+        # on real_small_senate_month, where the maximum would sit on the bound), so the
+        # spectral radius itself bounds the interval.
+        r = float(np.abs(np.linalg.eigvals(w)).max())
     hi = 1.0 / r if r > 0 else 1.0
     lo = -hi
     grid = np.linspace(lo, hi, 2001)[1:-1]

@@ -39,7 +39,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = None
-MAX_NODES = 80
+MAX_NODES = 200
 NEAR_ZERO = 1e-6
 STALL = 1e-12
 FUNCTIONS = {"constraint", "effective_size", "efficiency", "brokerage",

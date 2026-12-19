@@ -198,14 +198,16 @@ symmetrize_min:
   oracles:
     definition: *symmetrize_definition
     igraph:
-      call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'min')): the ties with their combined weight, weight 0 dropped"
-      differs_when: [directed]
+      call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'mutual', edge.attr.comb = list(weight = 'min')): the ties with their combined weight, weight 0 dropped"
+      note: >-
+        The candidate reads an absent direction as 0, so min(a, 0) leaves no tie where one
+        direction is missing (a > 0); igraph's mutual mode keeps exactly the pairs with both
+        directions. igraph's collapse mode would keep a one-direction tie with weight a.
+      differs_when: [negative_weights]
       reason: >-
-        igraph combines the weights of the edges between a pair that exist
-        (a tie with one direction keeps that weight), where the candidate reads
-        the missing direction as 0 and combines a with 0: min and product
-        leave no tie, and mean halves the weight. Undirected networks have both
-        entries equal and agree.
+        A negative entry without its reverse: the candidate's min(a, 0) = a keeps the tie, which
+        igraph's mutual mode drops (bea_use71; every other tie is equal, measured on all 35
+        fixtures with edges).
 
 symmetrize_sum:
   params: {fn: symmetrize, method: sum}
@@ -223,14 +225,11 @@ symmetrize_mean:
   oracles:
     definition: *symmetrize_definition
     igraph:
-      call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'mean')): the ties with their combined weight, weight 0 dropped"
-      differs_when: [directed]
-      reason: >-
-        igraph combines the weights of the edges between a pair that exist
-        (a tie with one direction keeps that weight), where the candidate reads
-        the missing direction as 0 and combines a with 0: min and product
-        leave no tie, and mean halves the weight. Undirected networks have both
-        entries equal and agree.
+      call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'sum')), weights halved: the ties with their combined weight, weight 0 dropped"
+      note: >-
+        The candidate reads an absent direction as 0, so the mean of a and the missing
+        direction is a / 2: half of igraph's sum over the arcs present (igraph's own mean
+        combination would keep a).
 
 symmetrize_product:
   params: {fn: symmetrize, method: product}
@@ -239,14 +238,11 @@ symmetrize_product:
   oracles:
     definition: *symmetrize_definition
     igraph:
-      call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'prod')): the ties with their combined weight, weight 0 dropped"
-      differs_when: [directed]
-      reason: >-
-        igraph combines the weights of the edges between a pair that exist
-        (a tie with one direction keeps that weight), where the candidate reads
-        the missing direction as 0 and combines a with 0: min and product
-        leave no tie, and mean halves the weight. Undirected networks have both
-        entries equal and agree.
+      call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'mutual', edge.attr.comb = list(weight = 'prod')): the ties with their combined weight, weight 0 dropped"
+      note: >-
+        The candidate reads an absent direction as 0, so a * 0 leaves no tie where one direction
+        is missing; igraph's mutual mode keeps exactly the pairs with both directions (its
+        collapse mode would keep a one-direction tie with weight a).
 
 symmetrize_upper:
   params: {fn: symmetrize, method: upper}
@@ -326,13 +322,11 @@ dichotomize_ge:
     definition:
       call: "the distinct pairs (parallel weights summed in input order, loops kept) whose weight is at least 2"
     sna:
-      call: "sna::event2dichot(W, method = 'absolute', thresh = 2, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
-      differs_when: [integer_weights, multi_edges]
-      reason: >-
-        sna keeps the cells strictly above the threshold, the candidate the cells
-        at least 2: a tie of weight exactly 2 (a pair of parallel edges, or an
-        integer weight) is kept by the candidate only. Real weights equal to 2 do
-        not occur in the fixtures.
+      call: "sna::event2dichot(-W, method = 'absolute', thresh = -2, leq = TRUE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
+      note: >-
+        event2dichot(W, thresh = 2) keeps the cells strictly above 2; the candidate keeps
+        those at least 2, so the script asks sna for -W <= -2 (leq = TRUE), the same cells
+        with sna making every comparison. An absent pair (0) is never at least 2.
 
 dichotomize_lt:
   params: {fn: dichotomize, by: cutoff, rule: lt, value: 2.0}

@@ -51,7 +51,7 @@ from spatial_points import EARTH_RADIUS_M, partition, points  # noqa: E402
 
 ORACLE = "definition"
 AREA = "spatial"
-MAX_NODES = 80
+MAX_NODES = 200
 getcontext().prec = 60
 D = Decimal
 

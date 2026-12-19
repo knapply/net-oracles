@@ -101,8 +101,6 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
     if fx.name not in _SHARED:      # one fixture at a time: its adjacency and hop distances
         _SHARED.clear()
         a = adjacency(fx)

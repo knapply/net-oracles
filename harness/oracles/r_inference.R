@@ -225,7 +225,16 @@ compute <- function(variant, spec, fx) {
       lag_max <- as.integer(e$lag_max)
       ac <- function(v) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = e$kind,
                                              neighborhood.type = e$neighborhood, mode = mode))
-      if (!isTRUE(e$exhaustive)) return(limited(ac(y)))
+      if (!isTRUE(e$exhaustive)) {
+        out <- limited(ac(y))
+        # A lag with no pairs at that distance (S0 = 0) has no value; nacf reports 0 there,
+        # so such a lag is written NaN. The pairs are nacf's own: sna::neighborhood, as nacf
+        # builds them (partial, the same neighborhood type and mode).
+        nb <- sna::neighborhood(m, order = lag_max, neighborhood.type = e$neighborhood,
+                                mode = mode, partial = TRUE, return.all = TRUE)
+        for (l in seq_len(lag_max)) if (sum(nb[l, , ]) == 0) out[l + 1L] <- NaN
+        return(out)
+      }
       if (!(fx$name %in% unlist(spec$oracles$sna$only_on))) return(NULL)
       # Exhaustive: nacf of every relabeling of y (Heap's algorithm, from
       # the stats section below); a lag with no pairs at that geodesic
