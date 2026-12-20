@@ -395,3 +395,20 @@ group = "O24"
 against = ["definition"]
 when = ["two_nodes", "three_nodes"]
 what = "homophily's node E-I index reads the folded node-by-group table of mixing_matrix_nodes (O24): on edges 0 - 2, 1 - 2 and a loop at 1 (groups 0, 1, 2) it gives (1, 0, NaN) where the ties give (1, -1/3, 1)"
+
+# Triaged from a deep fuzz of seed 20261220404 (main d75614626, s015_messy); fuzz.md, O25.
+[[key]]
+entry = "vf2pp_iso_labels"
+tool = "networkx"
+class = "oracle_bug"
+group = "O25"
+when = ["loops"]
+what = "NetworkX's VF2++ misses isomorphisms of directed graphs with self-loops (F119): when a looped node is popped while backtracking, _restore_Tinout_Di puts it back in T1_tilde and in T1_in at once (it is its own successor), and the look-ahead then rejects valid pairs; on arcs 0 -> 0, 0 -> 1, 2 -> 1, 2 -> 2 with labels 0, 1, 0 it finds the identity only, where the swap of 0 and 2 is a second label-preserving automorphism (the definition oracle, nauty and NetworkX's own VF2 give 2)"
+
+[[key]]
+entry = "vf2pp_iso"
+tool = "networkx"
+class = "oracle_bug"
+group = "O25"
+when = ["loops"]
+what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy, or finds none (F111, real_small_bea_use71)"
