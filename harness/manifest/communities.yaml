@@ -479,6 +479,22 @@ infomap_quality:
   params: {fn: infomap, trials: 10, output: quality, seeds: 5, as_directed: true}
   applies_to: undirected
   compare: le
+  # The randomized lane (harness/randomized.md) on the candidate's partitions seed by seed, with
+  # the map equation igraph's cluster_infomap minimizes here (every link both ways, teleportation
+  # 0.15 to nodes, recorded): (a) the codelength it reports is the map equation of the partition it
+  # returns, within 1e-9 bits (R igraph 1.6.0 reports codelengths up to 9.2e-10 from the exact value,
+  # its visit rates being iterated; Infomap's within 6.6e-13), (b) a partition no merge of two
+  # linked modules shortens by more than Infomap's core-loop threshold 1e-10 (the method ends with
+  # the modules moved as nodes until no move gains; R igraph 1.6.0 and Infomap 2.16.0 hold it on
+  # every seed of every lane fixture, and neither holds node optimality nor connected modules), (d)
+  # the same bytes again. No second library shares igraph's law (harness/randomized.md, Infomap).
+  randomized:
+    returns: quality_labels
+    objective: map_equation_teleport
+    weighted: false
+    tol: 1.0e-9
+    properties: [merge_optimal]
+    slack: 1.0e-10
   tolerance: {rel: 0, abs: 0.02}
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable. Both
@@ -1037,6 +1053,53 @@ louvain_seeds:
       undefined_reason: *lane_off_reason
       differs_on: *louvain_law
       reason: *louvain_law_reason
+
+louvain_seeds_weighted:
+  params: {fn: louvain_modularity, resolution: 1.0, weighted: true, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  requires_weights: true
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized:
+    <<: *louvain_lane
+    weighted: true
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_multilevel(weights = the edge weights, resolution = 1) after random.seed(s), s = 0..199; g.modularity(weights) of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    networkx:
+      call: "nx.community.louvain_communities(simple graph, weight = 'weight', resolution = 1, seed = s), s = 0..199; nx.community.modularity(weight = 'weight') of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+
+louvain_seeds_resolution:
+  params: {fn: louvain_modularity, resolution: 0.5, weighted: false, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized:
+    <<: *louvain_lane
+    resolution: 0.5
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_multilevel(weights = None, resolution = 0.5) after random.seed(s), s = 0..199; g.modularity(resolution = 0.5) of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_on: [florentine]
+      reason: &louvain_half_reason >-
+        Not unique, as for louvain_seeds: the law of the Louvain method's outcome depends on how
+        ties between equal gains are broken and in which order nodes are visited, which neither
+        tool documents. At resolution 0.5 python-igraph 1.0.0 and NetworkX 3.7 reach florentine's
+        outcomes with frequencies that differ beyond chance (chi-square p 1e-21 on the modularity
+        of 200 seeds each; means 0.5771 and 0.5714), and agree on every other lane fixture
+        (harness/tools/seed_laws.py; NetworKit 11.3's PLM has python-igraph's law there, p 0.36).
+    networkx:
+      call: "nx.community.louvain_communities(simple graph, weight = None, resolution = 0.5, seed = s), s = 0..199; nx.community.modularity(resolution = 0.5) of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_on: [florentine]
+      reason: *louvain_half_reason
 
 label_prop_seeds:
   params: {fn: label_propagation, variant: dominance, output: seed_sample, seeds: 200}

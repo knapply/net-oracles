@@ -53,6 +53,149 @@ class Objectives(unittest.TestCase):
         self.assertFalse(layers.recompute_check(g6(), SPLIT, math.nan, spec)[0])
 
 
+def _h(xs):
+    """-sum x log2 x over the positive x."""
+    return -sum(x * math.log2(x) for x in xs if x > 0)
+
+
+class MapEquation(unittest.TestCase):
+    """The two-level map equation (Rosvall and Bergstrom 2008) on cases worked by hand:
+    L = q log q - 2 sum q_c log q_c - sum p log p + sum (q_c + P_c) log(q_c + P_c)."""
+
+    def test_undirected_by_hand(self):
+        # barbell: m = 7, p = (2, 2, 3, 3, 2, 2) / 14; each triangle exits by one link: q_c = 1/14,
+        # P_c = 1/2, q = 1/7
+        p = [x / 14 for x in (2, 2, 3, 3, 2, 2)]
+        want = (1 / 7) * math.log2(1 / 7) - 4 * (1 / 14) * math.log2(1 / 14) + _h(p) \
+            + 2 * (1 / 14 + 1 / 2) * math.log2(1 / 14 + 1 / 2)
+        self.assertAlmostEqual(layers.map_equation(g6(), SPLIT), want, delta=1e-15)
+        self.assertAlmostEqual(layers.map_equation(g6(True), SPLIT), want, delta=1e-15)   # weights scale out
+        # one module: no exit, L = H(p); singletons: q_v = p_v, L = 2 + H(p)
+        self.assertAlmostEqual(layers.map_equation(g6(), [0.0] * 6), _h(p), delta=1e-15)
+        self.assertAlmostEqual(layers.map_equation(g6(), [float(v) for v in range(6)]), 2 + _h(p), delta=1e-14)
+        self.assertIsNone(layers.map_equation(layers.SimpleGraph(3, []), [0.0, 1.0, 2.0]))
+
+    def test_directed_cycle_by_hand(self):
+        # the 3-cycle 0 -> 1 -> 2 -> 0: p uniform by symmetry; one module never exits (L = log2 3);
+        # each singleton exits by its link and by teleporting elsewhere: q_v = (1/3)(1 - tau / 3)
+        tau = layers.MAP_TAU
+        fl = layers.teleport_flow(3, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
+        for x in fl.p:
+            self.assertAlmostEqual(x, 1 / 3, delta=1e-16)
+        self.assertAlmostEqual(layers.map_equation_of(fl, [0.0] * 3), math.log2(3), delta=1e-15)
+        q = (1 / 3) * (1 - tau / 3)
+        want = 3 * q * math.log2(3 * q) - 6 * q * math.log2(q) + math.log2(3) + 3 * (q + 1 / 3) * math.log2(q + 1 / 3)
+        self.assertAlmostEqual(layers.map_equation_of(fl, [0.0, 1.0, 2.0]), want, delta=1e-14)
+
+    def test_dangling_node_by_hand(self):
+        # 0 -> 1 only: node 1 always teleports (to 0 or 1 with probability 1/2 each), node 0 with
+        # probability tau. p_0 = (tau p_0 + p_1) / 2 gives p_1 = (2 - tau) p_0, p_0 = 1 / (3 - tau).
+        tau = layers.MAP_TAU
+        fl = layers.teleport_flow(2, [(0, 1, 1.0)])
+        p0 = 1 / (3 - tau)
+        self.assertAlmostEqual(fl.p[0], p0, delta=1e-16)
+        self.assertAlmostEqual(fl.p[1], (2 - tau) * p0, delta=1e-16)
+        q0, q1 = p0 * (tau / 2 + 1 - tau), (2 - tau) * p0 / 2
+        want = ((q0 + q1) * math.log2(q0 + q1) - 2 * (q0 * math.log2(q0) + q1 * math.log2(q1)) + _h(fl.p)
+                + (q0 + fl.p[0]) * math.log2(q0 + fl.p[0]) + (q1 + fl.p[1]) * math.log2(q1 + fl.p[1]))
+        self.assertAlmostEqual(layers.map_equation_of(fl, [0.0, 1.0]), want, delta=1e-14)
+
+    def test_both_ways_is_the_directed_flow(self):
+        # the teleport objective on an undirected graph is the directed flow of both directions
+        g = g6()
+        fl = layers.teleport_flow(6, [(a, b, 1.0) for a, b in BARBELL] + [(b, a, 1.0) for a, b in BARBELL])
+        self.assertAlmostEqual(layers.map_equation_teleport(g, SPLIT), layers.map_equation_of(fl, SPLIT), delta=1e-15)
+        # the teleportation lengthens the description of the split (exits that teleport)
+        self.assertGreater(layers.map_equation_teleport(g, SPLIT), layers.map_equation(g, SPLIT))
+
+    def test_against_the_definition_oracle(self):
+        # harness/oracles/map_equation.py (a second implementation: numpy's linear solve for the
+        # directed flow) on random partitions of every lane fixture, weighted and not
+        sys.path.insert(0, os.path.join(HARNESS, "oracles"))
+        try:
+            import map_equation as me
+        except ImportError:
+            self.skipTest("numpy is not installed")
+        r, n = random.Random(5), 0
+        for gid, og, _spec in lane_graphs("louvain_seeds"):
+            for w in (False, True):
+                g = layers.SimpleGraph.from_objects_graph(og, w)
+                arcs = layers.both_ways(g)
+                und = _Fx(og)
+                und.weights = [float(g.adj[a][b]) for a, b in zip(und.src, und.tgt)]
+                und.directed = False
+                d = type("D", (), {})()
+                d.n, d.directed = g.n, True
+                d.src, d.tgt, d.weights = [a for a, _b, _w in arcs], [b for _a, b, _w in arcs], [float(x) for *_ab, x in arcs]
+                for _ in range(3):
+                    lab = [float(r.randrange(4)) for _ in range(g.n)]
+                    self.assertAlmostEqual(layers.map_equation(g, lab), me.map_equation(und, lab, True), delta=1e-12, msg=gid)
+                    self.assertAlmostEqual(layers.map_equation_teleport(g, lab), me.map_equation(d, lab, True),
+                                           delta=1e-12, msg=gid)
+                    n += 1
+        self.assertGreater(n, 40)
+
+    def test_moves_and_merges_against_recomputation(self):
+        # the gains of layer (b) equal the change of the recomputed map equation, best move and merge
+        og = dict((gid, og) for gid, og, _s in lane_graphs("louvain_seeds"))["karate"]
+        g = layers.SimpleGraph.from_objects_graph(og, False)
+        r = random.Random(2)
+        for name in ("map_equation", "map_equation_teleport"):
+            lab = [float(r.randrange(5)) for _ in range(g.n)]
+            L0 = layers.objective(name, g, lab, 1.0)
+            best = max(L0 - layers.objective(name, g, lab[:v] + [B] + lab[v + 1:], 1.0)
+                       for v in range(g.n) for B in {lab[u] for u in g.adj[v]} | {99.0} if B != lab[v])
+            self.assertAlmostEqual(layers._gains_node(g, lab, name, 1)[0], best, delta=1e-12)
+            pairs = {tuple(sorted((lab[v], lab[u]))) for v in range(g.n) for u in g.adj[v] if lab[u] != lab[v]}
+            best = max(L0 - layers.objective(name, g, [a if x == b else x for x in lab], 1.0) for a, b in pairs)
+            self.assertAlmostEqual(layers._gains_merge(g, lab, name, 1)[0], best, delta=1e-12)
+
+    def test_properties_on_the_barbell(self):
+        spec = {"objective": "map_equation", "properties": ["node_optimal", "merge_optimal"], "slack": 1e-10}
+        self.assertEqual([ok for _n, ok, _d in layers.property_checks(g6(), SPLIT, spec)], [True] * 3)
+        # one triangle cut in two: merging it back shortens the description
+        got = {n: ok for n, ok, _d in layers.property_checks(g6(), [0.0, 0.0, 2.0, 1.0, 1.0, 1.0], spec)}
+        self.assertFalse(got["merge_optimal"])
+        self.assertFalse(got["node_optimal"])
+        spec = dict(spec, objective="map_equation_teleport")
+        self.assertTrue(layers.prop_merge_optimal(g6(), SPLIT, spec)[0])
+        self.assertFalse(layers.prop_merge_optimal(g6(), [0.0, 0.0, 2.0, 1.0, 1.0, 1.0], spec)[0])
+
+    def test_recompute_of_a_reported_codelength(self):
+        spec = {"objective": "map_equation", "tol": 1e-12}
+        L = layers.map_equation(g6(), SPLIT)
+        self.assertTrue(layers.recompute_check(g6(), SPLIT, L, spec)[0])
+        self.assertFalse(layers.recompute_check(g6(), SPLIT, L + 1e-9, spec)[0])
+
+
+class Spinglass(unittest.TestCase):
+    """The Hamiltonian of Reichardt and Bornholdt (2006) at gamma as igraph's community_spinglass
+    defines it: H = -sum_{i<j} (A_ij - gamma k_i k_j / 2m) delta(c_i, c_j)."""
+
+    def test_gamma_by_hand(self):
+        # barbell split: 6 links inside; per triangle the pairs' k_i k_j sum to 4 + 6 + 6 = 16
+        for gamma in (0.5, 1.0, 2.0):
+            want = -(6 - Fraction(gamma) * 32 / 14)
+            self.assertEqual(layers.spinglass_energy(g6(), SPLIT, gamma), want)
+
+    def test_against_igraphs_modularity(self):
+        # H = -(m Q_gamma + gamma sum_i k_i^2 / 4m), Q_gamma igraph's modularity at resolution gamma
+        try:
+            import igraph as ig
+        except ImportError:
+            self.skipTest("python-igraph is not installed")
+        og = dict((gid, og) for gid, og, _s in lane_graphs("louvain_seeds"))["karate"]
+        g = layers.SimpleGraph.from_objects_graph(og, False)
+        G = ig.Graph(n=og.n, edges=[(a, b) for a, b, _w in og.edges])
+        r = random.Random(3)
+        sq = sum(float(k) ** 2 for k in g.k)
+        for gamma in (0.5, 1.0, 1.5):
+            lab = [r.randrange(4) for _ in range(g.n)]
+            q = G.modularity(lab, resolution=gamma)
+            want = -(float(g.m) * q + gamma * sq / (4 * float(g.m)))
+            self.assertAlmostEqual(float(layers.spinglass_energy(g, [float(x) for x in lab], gamma)), want, delta=1e-12)
+
+
 class Properties(unittest.TestCase):
     spec = {"objective": "modularity", "resolution": 1.0, "slack": 1e-10,
             "properties": ["connected", "node_optimal", "merge_optimal", "dominant"]}

@@ -23,6 +23,9 @@ strategy:
   distance tables, removing the largest (ties within a relative 1e-9 go to
   the lexicographically first edge, the candidate's documented rule) and
   keeping the component partition of highest exact modularity.
+- Louvain modularity: the exact modularity of NetworkX's own Louvain
+  partition (seed 1) of the fixture, layer (a) of the randomized lane on that
+  partition (NetworkX supplies the partition only).
 - Leading eigenvector (Newman 2006): numpy's symmetric eigensolver on each
   generalized modularity matrix, with the candidate's documented rules. When
   an eigenvalue used for a decision is degenerate, or a component of the
@@ -73,7 +76,7 @@ AREA = None
 MEASURES = {"n_cliques", "n_clans", "k_plexes", "lambda_connectivity", "lambda_sets",
             "factions_errors", "factions_correlation", "girvan_newman", "leading_eigen",
             "fast_greedy", "core_periphery", "core_periphery_continuous", "compactness",
-            "small_world_observed"}
+            "small_world_observed", "louvain_modularity"}
 # Enumerations stop beyond this many sets; the fixture is then skipped.
 MAX_SETS = 300_000
 # Exhaustive searches are limited to this many partitions or cores.
@@ -326,6 +329,28 @@ def modularity(a, labels, gamma=Fraction(1)):
             if labels[i] == labels[j]:
                 q += a[i][j] - gamma * k[i] * k[j] / two_m
     return q / two_m
+
+
+def louvain_modularity(fx, e):
+    """Layer (a) of the randomized lane on NetworkX's Louvain partition: the exact modularity, at the
+    entry's resolution, of the partition NetworkX's louvain_communities(seed = 1) returns on the
+    fixture's network (loops and parallel edges kept, a loop adding 2w to its node's degree). The
+    partition is NetworkX's (a heuristic's draw, used here as data); the quality is the definition's.
+    NaN without edges (0 / 0)."""
+    import networkx as nx
+    weighted = bool(e.get("weighted", False))
+    g = nx.MultiGraph()
+    g.add_nodes_from(range(fx.n))
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        g.add_edge(a, b, weight=fx.weights[i] if weighted else 1.0)
+    res = e.get("resolution", 1.0)
+    groups = nx.community.louvain_communities(g, weight="weight" if weighted else None, resolution=res, seed=1)
+    labels = [0] * fx.n
+    for c, members in enumerate(groups):
+        for v in members:
+            labels[v] = c
+    q = modularity(modularity_matrix(fx, weighted, False), labels, Fraction(res))
+    return [math.nan if q is None else float(q)]
 
 
 def component_labels(n, edges):
@@ -836,6 +861,8 @@ def compute(spec: dict, fx):
         if e.get("fit", "minres") == "minres":
             return minres_cp(fx, e.get("weighted", False), e.get("output", "residual"))
         return continuous_cp(fx, e.get("weighted", False))
+    if fn == "louvain_modularity" and "output" not in e:
+        return louvain_modularity(fx, e)
     if fn == "compactness":
         return compactness(fx, e.get("weighted", False))
     if fn == "small_world_observed":

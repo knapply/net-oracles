@@ -89,8 +89,8 @@ def spec_problems(key, spec):
     for p in r.get("properties", []):
         if p not in layers.PROPERTIES:
             out.append(f"{key}: randomized: unknown property {p!r}")
-        if p in ("node_optimal", "merge_optimal") and r.get("objective") not in ("modularity", "cpm"):
-            out.append(f"{key}: randomized: {p} needs objective modularity or cpm")
+        if p in ("node_optimal", "merge_optimal") and r.get("objective") not in ("modularity", "cpm", *layers.FLOWS):
+            out.append(f"{key}: randomized: {p} needs objective modularity, cpm or a map equation")
         if p == "groups_k" and not isinstance(r.get("k"), int):
             out.append(f"{key}: randomized: groups_k needs an integer k")
     if ret == "value" and (r.get("properties") or r.get("statistics")):
