@@ -244,11 +244,33 @@ class VerifyLane(unittest.TestCase):
 
     def test_planted_faults_fail_the_row(self):
         x = valid(path10(), "hubs", "max", [0.3, 1.0])
-        for bad in (x * 2, -x, np.r_[x[:-1], 0.5], x[:-1]):
+        for bad in (x * 2, -x, np.r_[x[:-1], 0.5]):
             out, detail, _cls = verify.settle(self.meta(), list(bad), [], {"abs": 2e-12, "rel": 5e-11}, None, None)
             self.assertEqual(out, Outcome.mismatch_value, detail)
+        for bad in (x[:-1], np.r_[x, 0.0]):      # a value dropped or appended: the shape, as for any vector
+            out, detail, _cls = verify.settle(self.meta(), list(bad), [], {"abs": 2e-12, "rel": 5e-11}, None, None)
+            self.assertEqual(out, Outcome.mismatch_shape, detail)
         out, _d, _c = verify.settle(self.meta(), [float("nan")] * 10, [], {"abs": 2e-12, "rel": 5e-11}, None, None)
         self.assertEqual(out, Outcome.mismatch_value)
+
+
+    def test_a_swap_is_planted_only_where_it_leaves_the_subspace(self):
+        """The replay mutants' PERM_RAW: on path10 swapping two hubs of different value leaves the
+        subspace and is planted as a fault; on cycle7_dir every nonnegative vector of max 1 is in it, so
+        no swap is a fault and none is planted."""
+        from runner import replay
+        row = {"tol": {"abs": 2e-12, "rel": 5e-11}}
+        m = dict(self.meta(), mode="plain", fixture="path10", entry="hits_hubs")
+        x = list(valid(path10(), "hubs", "max", [0.3, 1.0]))
+        opts, expected = replay.fault_options("PERM_RAW", m, row, x, [], [str(v) for v in x], False)
+        self.assertEqual(expected, "fail")
+        sw = list(x)
+        sw[opts["i"]], sw[opts["j"]] = sw[opts["j"]], sw[opts["i"]]
+        self.assertEqual(verify.subspace_outcome(m, sw)[0], Outcome.mismatch_value)
+        c = dict(m, fixture="cycle7_dir", subspace=dict(m["subspace"], dir=os.path.join(FIXTURES, "cycle7_dir")))
+        y = [1.0, 0.5, 0.25, 1.0, 0.0, 0.75, 0.5]
+        self.assertEqual(verify.subspace_outcome(c, y)[0], Outcome.match)
+        self.assertIsNone(replay.fault_options("PERM_RAW", c, row, y, [], [str(v) for v in y], False))
 
 
 class EvidenceTable(unittest.TestCase):

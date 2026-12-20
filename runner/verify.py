@@ -1323,6 +1323,9 @@ def subspace_outcome(meta, ours):
     every index (a refusal) is no answer: the value is defined there."""
     s, p = meta["subspace"], meta["params"]
     sp = hsmod.not_unique({"uniqueness": s["uniqueness"], "params": p}, s["dir"])
+    n = sp.n
+    if len(ours) != n:
+        return Outcome.mismatch_shape, f"length {len(ours)}, the graph has {n} nodes", str(Outcome.mismatch_shape)
     ok, why = hsmod.subspace_check(sp, ours, p["which"], p["scale"], s["rel"], s["abs"])
     if ok:
         return Outcome.match, "not uniquely defined: in the leading singular subspace", SUBSPACE_CHECKED

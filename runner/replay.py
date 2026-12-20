@@ -407,6 +407,16 @@ def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
         return None
     target = f"{meta['fixture']}/{meta['entry']}"
     if fault == "PERM_RAW":
+        if meta["decl"] == "subspace":
+            # a value that is not unique: a swap is a fault only where the swapped vector leaves the
+            # leading singular subspace (on cycle7_dir every nonnegative vector is in it)
+            for i in range(len(ours)):
+                for j in range(i + 1, min(len(ours), i + 64)):
+                    sw = list(ours)
+                    sw[i], sw[j] = sw[j], sw[i]
+                    if sw != list(ours) and verify.subspace_outcome(meta, sw)[0] != verify.Outcome.match:
+                        return {"kind": "PERM_RAW", "i": i, "j": j, "target": target}, "fail"
+            return None
         if mode in ("sorted", "sets"):
             return {"kind": "PERM_RAW", "i": 0, "j": len(raw_lines) - 1, "target": target}, "pass"
         if mode == "partition":
