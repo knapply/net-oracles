@@ -10,6 +10,12 @@ Modes (manifest `compare`):
     sets       a collection of groups: order within and between groups does not matter
     ge, le     a bound: the subject must be at least (ge) or at most (le) the
                oracle's value, within tolerance (heuristic optimizers)
+    distribution  a seed sample, one line per seed (`quality groups`): two correct tools draw
+               different seeds, so two samples are judged by the law of each column, never value
+               by value: the two tests of the randomized lane's layer (c) per column
+               (runner.layers.two_sample, on values rounded to layers.STAT_DIGITS), Holm at
+               alpha 0.001, the rule scripts/agreement.py compare_distribution applies
+               (harness/randomized.md)
 
 NaN matches NaN only, NA (no value) NA only; an infinity matches only the same infinity. A tolerance admits
 |a - b| <= abs + rel * max(|a|, |b|).
@@ -48,6 +54,7 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
 from runner import cells  # noqa: E402
 
 BOUNDS = ("ge", "le")
+LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
 EPS = 2.0 ** -52
 BETWEEN_COMPONENTS = ("exp",)
 
@@ -144,6 +151,8 @@ def canonical(values, mode: str):
         return list(values)
     if mode == "sorted":
         return sorted(values, key=_key)
+    if mode == "distribution":
+        return sorted((v if isinstance(v, tuple) else (v,) for v in values), key=_gkey)
     if mode == "partition":
         seen: dict = {}
         # a NaN or NA label is no label: kept as it is (it matches only the same non-number)
@@ -258,11 +267,34 @@ def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None) ->
     return ""
 
 
+def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
+    """(agree, detail) of two seed samples: per column, the two tests of layer (c)
+    (runner.layers.two_sample) on values rounded as the randomized lane rounds them, Holm over all
+    tests at alpha. Equal values are no requirement."""
+    from runner import layers
+    rows_a = [v if isinstance(v, tuple) else (v,) for v in (a or [])]
+    rows_b = [v if isinstance(v, tuple) else (v,) for v in (b or [])]
+    if not rows_a or not rows_b:
+        return (not rows_a and not rows_b), "" if not rows_a and not rows_b else \
+            f"seed sample of {len(rows_a)} lines against {len(rows_b)}"
+    tests = []
+    for j in range(max(len(r) for r in rows_a + rows_b)):
+        xa = [round(r[j], layers.STAT_DIGITS) for r in rows_a if len(r) > j]
+        xb = [round(r[j], layers.STAT_DIGITS) for r in rows_b if len(r) > j]
+        tests += [(j, t, x, p) for t, x, p in layers.two_sample(xa, xb)]
+    rej = layers.holm([p for *_r, p in tests], alpha)
+    bad = [f"column {j} {t} {x:.3g} (p {p:.2g})" for (j, t, x, p), r in zip(tests, rej) if r]
+    return (False, "distribution: " + "; ".join(bad)) if bad else (True, "")
+
+
 def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, partial_b: bool = False,
             names: tuple[str, str] = ("a", "b"), between=None) -> tuple[bool, str]:
     """(agree, detail) of the values a and b under mode and tolerance; a side
     marked partial is compared only where it has a value (not NaN). `between`: see agree (mode
-    values, no partial side)."""
+    values, no partial side). A seed sample (mode distribution) is judged by its law (same_law),
+    never value by value."""
+    if mode == "distribution":
+        return same_law(a, b)
     base = "values" if mode in BOUNDS else mode
     a, b = uniform(a, base), uniform(b, base)
     try:
