@@ -150,7 +150,8 @@ The Hamiltonian of Reichardt and Bornholdt (2006), H = -sum_{i<j} (A_ij - gamma 
 delta(c_i, c_j), with gamma as igraph's `community_spinglass` takes it (runner/tests/test_layers.py,
 Spinglass, checks H = -(m Q_gamma + gamma sum_i k_i^2 / 4m) against igraph's modularity at three
 gammas). Its partitions hold no property beyond being a partition: on python-igraph's own (20
-seeds a fixture, `seed_laws.py ig_spinglass -`), node optimality fails on 13 of 16 connected lane
+seeds a fixture, `seed_laws.py ig_spinglass -`, the properties read on modularity, of which H at
+gamma 1 is a decreasing affine function), node optimality fails on 12 of the 16 connected lane
 fixtures, merge optimality on 12, and connected groups on real_small_activsg200. No other library
 implements the method: NetworkX, NetworKit, scikit-network and leidenalg have no spin-glass
 community search, and R igraph runs the same C code as python-igraph (one lineage, not a second
