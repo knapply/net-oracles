@@ -89,11 +89,16 @@ jobs:
               --out "known-mutation-$m" 2>"known-mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Randomized measures (the example candidate with its plants, the references, mutation)
+        env:
+          BASE: ${{ steps.base.outputs.dir }}
+          ACCEPT: ${{ steps.base.outputs.accept }}
         run: |
           set -o pipefail
           # harness/randomized.md: layers (a) to (d) on every seed, the five plants each flagged,
-          # the reference tools' samples against each other, and every mutation survivor explained
-          python -m runner randomized --candidate examples/candidate-networkx -q | tee -a "$GITHUB_STEP_SUMMARY"
+          # the reference tools' samples against each other, and every mutation survivor explained;
+          # the pinned digests of expect/randomized.tsv are read from the protected copy (--base)
+          python -m runner randomized --candidate examples/candidate-networkx --base "$BASE" $ACCEPT -q \
+            | tee -a "$GITHUB_STEP_SUMMARY"
           python -m runner randomized --references -q | tee -a "$GITHUB_STEP_SUMMARY"
           for m in all one; do
             python -m runner randomized --candidate examples/candidate-networkx --mutate "$m" -q | tee -a "$GITHUB_STEP_SUMMARY"

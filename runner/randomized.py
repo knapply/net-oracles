@@ -3,6 +3,8 @@
     python3 -m runner randomized --candidate DIR [--refs DIR | --pack FILE --pack-sha256 HEX]
     python3 -m runner randomized --references [--refs DIR]          # reference tools against each other
     python3 -m runner randomized --candidate DIR --write-expect       # pin the answers' digests
+    python3 -m runner randomized --candidate DIR --base COPY [--accept-expect-change]
+                                     # held to a protected copy of entries.toml, pin.toml and expect/
     python3 -m runner randomized --candidate DIR --mutate [all|one]   # the mutation run
 
 A manifest entry with a `randomized:` block is judged here, for the candidate entries.toml maps it
@@ -456,8 +458,10 @@ def reference_rows(refs_dir):
     try:
         import json as _json
         with open(os.path.join(config.REPO, "data", "tools.json")) as f:
-            library = {k: (v or {}).get("library", k) for k, v in _json.load(f).items()}
-    except (OSError, ValueError, AttributeError):
+            tools = _json.load(f)
+        # data/tools.json is a list of tools (id, library); two oracles of one library are one source
+        library = {t["id"]: t.get("library") or t["id"] for t in tools if isinstance(t, dict) and "id" in t}
+    except (OSError, ValueError):
         library = {}
     corpus = verify.corpus(refs_dir)
     rows = []
@@ -545,6 +549,12 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, help="seeds per answer (default: each entry's own; fewer is a quick run)")
     ap.add_argument("--references", action="store_true", help="the reference tools' samples against each other")
     ap.add_argument("--write-expect", action="store_true", help="write the candidate's expect/randomized.tsv")
+    ap.add_argument("--base", default=None,
+                    help="a protected copy of the candidate's entries.toml, pin.toml and expect/ (its "
+                         "randomized.tsv digests among them): read from there, and the run fails when the "
+                         "candidate's copies differ")
+    ap.add_argument("--accept-expect-change", action="store_true",
+                    help="with --base: print the diff of the anchored files for review and use the candidate's")
     ap.add_argument("--no-canaries", action="store_true")
     ap.add_argument("--mutate", nargs="?", const="all", choices=sorted(MUTATIONS))
     ap.add_argument("-q", "--quiet", action="store_true")
@@ -562,11 +572,24 @@ def main(argv=None):
         return _report(rows, t0)
     if not args.candidate:
         ap.error("--candidate DIR (or --references)")
+    if args.accept_expect_change and not args.base:
+        ap.error("--accept-expect-change needs --base (the copy the change is reviewed against)")
+    if args.write_expect and args.base:
+        ap.error("--write-expect writes the candidate's own expect/; it refuses --base")
     try:
         cand = candmod.load(args.candidate)
+        # what the lane is held to (expect/randomized.tsv, the [randomized] map of entries.toml) is
+        # read from the protected copy, as in `verify --gate` and `known`: a candidate that rewrote its
+        # own pinned digests fails here instead of passing layer (d) against them
+        anchor = candmod.apply_anchor(cand, args.base, args.accept_expect_change) if args.base else []
     except candmod.CandidateError as e:
         print(f"INFRA randomized: {e}")
         return 2
+    if anchor:
+        for p in anchor:
+            print(f"FAIL {p}")
+        print("gate fails")
+        return 1
     cfg = config.load()
     out_dir = args.out or tempfile.mkdtemp(prefix="runner-randomized-")
     if args.write_expect:
