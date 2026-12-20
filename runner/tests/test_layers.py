@@ -350,7 +350,9 @@ class ReferencePartitions(unittest.TestCase):
         def fast(og, r, s):
             G, w = graph(og, r)
             return labels(nx.community.fast_label_propagation_communities(G, weight=w, seed=s), og.n)
-        self._check("louvain_seeds", louvain)
+        for key in ("louvain_seeds", "louvain_seeds_weighted", "louvain_seeds_resolution", "louvain_modularity",
+                    "louvain_modularity_weighted", "louvain_modularity_resolution"):
+            self._check(key, louvain)
         self._check("label_prop_retention_seeds", lpa)
         self._check("label_prop_fast_seeds", fast)
 
@@ -378,7 +380,9 @@ class ReferencePartitions(unittest.TestCase):
                 random.seed(s)
                 return [float(x) for x in fn(g, w, r).membership]
             return go
-        self._check("louvain_seeds", run(lambda g, w, r: g.community_multilevel(weights=w)))
+        for key in ("louvain_seeds", "louvain_seeds_weighted", "louvain_seeds_resolution", "louvain_modularity",
+                    "louvain_modularity_weighted", "louvain_modularity_resolution"):
+            self._check(key, run(lambda g, w, r: g.community_multilevel(weights=w, resolution=r["resolution"])))
         for key in ("leiden_modularity", "leiden_modularity_weighted"):
             self._check(key, run(lambda g, w, r: g.community_leiden(objective_function="modularity", weights=w,
                                                                     n_iterations=-1)))
@@ -389,6 +393,38 @@ class ReferencePartitions(unittest.TestCase):
             self._check(key, lambda og, r, s, variant=variant: [float(x) for x in run_lpa(og, r, s, variant)])
         self._check("fluid_seeds", run(lambda g, w, r: g.community_fluid_communities(r["k"])))
         self._check("spinglass_quality", run(lambda g, w, r: g.community_spinglass(weights=w)), seeds=5)
+
+    def test_infomap(self):
+        # infomap_quality's block on Infomap's own partitions with its flow (every link both ways,
+        # teleportation 0.15 to nodes, recorded): merge optimal, and the codelength Infomap reports is
+        # the map equation of its partition within the entry's tol (layer (a) on a second library)
+        try:
+            from infomap import Infomap
+        except ImportError:
+            self.skipTest("infomap is not installed")
+        import warnings
+        reported = []
+
+        def run(og, r, s):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                im = Infomap(two_level=True, directed=True, silent=True, num_trials=10, seed=s + 1,
+                             recorded_teleportation=True, teleportation_probability=0.15, to_nodes=True)
+                for v in range(og.n):
+                    im.add_node(v)
+                for a, b, _w in og.edges:
+                    im.add_link(a, b, 1.0)
+                    im.add_link(b, a, 1.0)
+                im.run()
+                mods = im.get_modules()
+                lab = [float(mods[v]) for v in range(og.n)]
+                reported.append((og, r, lab, im.codelength))
+            return lab
+        self._check("infomap_quality", run, seeds=5)
+        for og, r, lab, length in reported:
+            g = layers.SimpleGraph.from_objects_graph(og, False)
+            ok, detail = layers.recompute_check(g, lab, length, r)
+            self.assertTrue(ok, detail)
 
     def test_definition(self):
         sys.path.insert(0, os.path.join(HARNESS, "oracles"))
