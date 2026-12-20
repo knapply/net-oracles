@@ -8,7 +8,11 @@ complement (n <= 16), AT-freeness from the definition of an asteroidal
 triple, and chordality by repeatedly removing simplicial nodes (Fulkerson
 and Gross 1965), the treewidth from the largest clique by enumeration,
 planarity by the path-addition algorithm of Demoucron, Malgrange and
-Pertuiset (1964) on each biconnected block, and the maximum locally
+Pertuiset (1964) on each biconnected block, the Kuratowski subgraph left by
+NetworkX's edge-deletion order, the MCS-M chordal completion (Berry, Blair,
+Heggernes and Peyton 2004), Guha and Khuller's greedy connected dominating
+set, perfection above 16 nodes from bipartiteness or an odd hole found among
+the induced paths, and the maximum locally
 (2, l)-connected subgraph from Chung and Lu's definition by removing
 failing edges until none fails.
 Shares no code with the candidate. Inputs and encodings:
@@ -184,13 +188,68 @@ def induced_odd_cycle(n, adj):
     return False
 
 
+def two_colourable(adj):
+    side = {}
+    for r in sorted(adj):
+        if r in side:
+            continue
+        side[r] = 0
+        stack = [r]
+        while stack:
+            x = stack.pop()
+            for y in adj[x]:
+                if y not in side:
+                    side[y] = 1 - side[x]
+                    stack.append(y)
+                elif side[y] == side[x]:
+                    return False
+    return True
+
+
+def odd_hole_witness(adj, longest=7):
+    """An induced cycle of odd length 5 .. longest, or None: induced paths
+    grown from their least node through larger nodes, each new node adjacent
+    to the path's last node only (and to its first when it closes the cycle)."""
+    def grow(path):
+        last = path[-1]
+        for w in sorted(adj[last]):
+            if w <= path[0] or w in path or any(w in adj[p] for p in path[1:-1]):
+                continue
+            size = len(path) + 1
+            if len(path) >= 2 and path[0] in adj[w]:
+                if size >= 5 and size % 2 == 1:
+                    return path + [w]
+                continue
+            if size < longest:
+                found = grow(path + [w])
+                if found:
+                    return found
+        return None
+
+    for s in sorted(adj):
+        found = grow([s])
+        if found:
+            return found
+    return None
+
+
 @measure("st_perfect")
 def _perf(fx, e):
-    if fx.n > MAX_PERFECT:
-        return None
+    """Perfect exactly when neither the graph nor its complement has an
+    induced odd cycle of length at least 5 (the strong perfect graph theorem,
+    Chudnovsky, Robertson, Seymour and Thomas 2006): every node subset is
+    searched up to 16 nodes; above that a bipartite graph is perfect (Konig
+    1916) and a graph or complement with such a cycle among its induced
+    paths of up to 7 nodes is not; otherwise no value."""
     succ, _ = arcs(fx, False)
     comp = {v: set(range(fx.n)) - succ[v] - {v} for v in range(fx.n)}
-    return [int(not induced_odd_cycle(fx.n, succ) and not induced_odd_cycle(fx.n, comp))]
+    if fx.n <= MAX_PERFECT:
+        return [int(not induced_odd_cycle(fx.n, succ) and not induced_odd_cycle(fx.n, comp))]
+    if two_colourable(succ):
+        return [1]
+    if odd_hole_witness(succ) or odd_hole_witness(comp):
+        return [0]
+    return None
 
 
 @measure("st_at_free")
@@ -217,16 +276,23 @@ def _at(fx, e):
     return [1]
 
 
-@measure("st_chordal")
-def _ch(fx, e):
-    succ, _ = arcs(fx, False)
-    alive = set(range(fx.n))
+def is_chordal(succ):
+    """Chordal exactly when simplicial nodes can be removed until none is left."""
+    alive = set(succ)
     while alive:
         simplicial = next((v for v in sorted(alive)
                            if all(b in succ[a] for a, b in itertools.combinations(succ[v] & alive, 2))), None)
         if simplicial is None:
-            return [0, -1]
+            return False
         alive.remove(simplicial)
+    return True
+
+
+@measure("st_chordal")
+def _ch(fx, e):
+    succ, _ = arcs(fx, False)
+    if not is_chordal(succ):
+        return [0, -1]
     best = 0
 
     def grow(c, cand):
@@ -379,6 +445,116 @@ def _planar(fx, e):
 @measure("st_kuratowski")
 def _kur(fx, e):
     return [-1 if _planar(fx, e)[0] else 1]
+
+
+def planar_pairs(n, pairs):
+    adj = {v: set() for v in range(n)}
+    for a, b in pairs:
+        adj[a].add(b)
+        adj[b].add(a)
+    return all(block_planar(b) for b in blocks(n, adj))
+
+
+def kuratowski_by_deletion(n, order):
+    """The edges left by deleting, in the given order, every edge whose
+    deletion leaves the graph nonplanar; None when the graph is planar.
+    What is left is nonplanar and every edge of it is needed, so it is a
+    subdivision of K5 or K3,3 (Kuratowski 1930); which one depends only on
+    the order, not on the planarity test. A simple graph with n >= 3 nodes and
+    more than 3n - 6 edges is nonplanar (Euler), so no test runs there."""
+    pairs = sorted(set(order))
+    if planar_pairs(n, pairs):
+        return None
+    left = set(pairs)
+    for p in order:
+        left.discard(p)
+        if (n < 3 or len(left) <= 3 * n - 6) and planar_pairs(n, sorted(left)):
+            left.add(p)
+    return sorted(left)
+
+
+@measure("st_counterexample")
+def _counterexample(fx, e):
+    """NetworkX's deletion order on the graph built from its sorted edges:
+    the edges (u, v), u < v, in lexicographic order."""
+    k = kuratowski_by_deletion(fx.n, sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}))
+    return [-1] if k is None else [x for p in k for x in p]
+
+
+@measure("st_fill")
+def _fill(fx, e):
+    """MCS-M (Berry, Blair, Heggernes and Peyton 2004): number the nodes from n
+    down to 1, each time the unnumbered node z of largest weight (the first in
+    node order on ties); every unnumbered y adjacent to z, or joined to z by a
+    path whose inner nodes are unnumbered with weight below y's, gains one
+    (after the step) and, when not adjacent, the fill edge zy. A chordal graph
+    is returned as it is, every node numbered 0 (NetworkX's convention).
+    Rows: the number of fill edges, then each node's number."""
+    succ, _ = arcs(fx, False)
+    if is_chordal(succ):
+        return [0] + [0] * fx.n
+    weight = {v: 0 for v in range(fx.n)}
+    alpha, unnumbered, fill = {}, list(range(fx.n)), set()
+    for i in range(fx.n, 0, -1):
+        z = max(unnumbered, key=lambda v: weight[v])
+        unnumbered.remove(z)
+        alpha[z] = i
+        gain = []
+        for y in unnumbered:
+            if z in succ[y]:
+                gain.append(y)
+                continue
+            inner = {x for x in unnumbered if weight[x] < weight[y]}
+            seen, stack, joined = {y}, [y], False
+            while stack and not joined:
+                for t in succ[stack.pop()]:
+                    if t == z:
+                        joined = True
+                        break
+                    if t in inner and t not in seen:
+                        seen.add(t)
+                        stack.append(t)
+            if joined:
+                gain.append(y)
+                fill.add(frozenset((y, z)))
+        for y in gain:
+            weight[y] += 1
+    return [len(fill)] + [alpha[v] for v in range(fx.n)]
+
+
+@measure("st_cds")
+def _cds(fx, e):
+    """Guha and Khuller's (1998) greedy connected dominating set: start from
+    a node of largest degree (the first in node order), which sees its
+    neighbours; repeatedly add the seen node, not yet added, with the most
+    unseen neighbours (the first seen on ties), which sees them (in node
+    order). -1 when the graph is disconnected."""
+    succ, _ = arcs(fx, False)
+    if fx.n == 0:
+        return []
+    seen, stack = {0}, [0]
+    while stack:
+        for y in succ[stack.pop()]:
+            if y not in seen:
+                seen.add(y)
+                stack.append(y)
+    if len(seen) < fx.n:
+        return [-1]
+    if fx.n == 1:
+        return [0]
+    root = max(range(fx.n), key=lambda v: len(succ[v]))
+    unseen = set(range(fx.n)) - {root}
+    first_seen = {root: 0}
+    pool, chosen = [root], set()
+    while unseen:
+        u = max(pool, key=lambda v: (len(succ[v] & unseen), -first_seen[v]))
+        pool.remove(u)
+        for v in sorted(succ[u] & unseen):
+            unseen.remove(v)
+            first_seen[v] = len(first_seen)
+            pool.append(v)
+        chosen.add(u)
+    return sorted(chosen)
 
 
 @measure("st_embedding_euler")
