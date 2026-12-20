@@ -234,7 +234,7 @@ def draw(seed: int, tier: str, family: str | None = None) -> FuzzGraph:
             # node count stays, the nodes beyond the bound are isolates. Unbounded, a core of up to
             # 3000 nodes drew up to 4.5 million arcs (seed 20261218707, l003_isolates: 1006 nodes,
             # 505424 arcs: each build of its fuzz pack took 23 min against 6 to 11 for other seeds,
-            # and the pack job passed its 60-minute limit twice)
+            # and the pack job passed its 60-minute limit twice; the job limit is now 150 min, fuzz.yml)
             k = n - ISOLATES_CORE_MAX
         core = n - k
         edges = gnp(rng, core, directed, 0.5)
