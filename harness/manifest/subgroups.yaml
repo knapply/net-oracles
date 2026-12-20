@@ -400,6 +400,8 @@ louvain_modularity:
         Not unique, as for the definition's side (every fixture listed but single_node). On
         single_node NetworkX returns 0 for a network without edges, where the modularity is 0 / 0
         (NaN).
+      size_limit: {nodes: 500}
+      size_reason: &louvain_size_reason "not unique on the sized tier: NetworkX 3.7 seeds 1 to 5 reach 4 or 5 different modularities on each of the nine mid networks its packs held (harness/randomized.md), so a seed-1 value is no reference there"
 
 louvain_modularity_resolution:
   non_numbers: [nan]
@@ -422,6 +424,8 @@ louvain_modularity_resolution:
                    real_small_activsg200, real_weights_und, single_node, southern_women, twomode_weighted,
                    uniform_weights, weighted_und]
       reason: *louvain_nx_reason
+      size_limit: {nodes: 500}
+      size_reason: *louvain_size_reason
 
 # Partition quality. Each tool's Louvain implementation is run with seeds
 # 1 to 20 and the mean modularity of its partitions (evaluated on the same

@@ -186,7 +186,12 @@ differences are of the same kind, listed by `git diff` on the two entries). 4 fi
 new (real_small_activsg200 and real_small_senate_month at both resolutions). The 10 files of
 louvain_modularity_weighted are removed with the entry: on none of its five fixtures does the
 outcome have one modularity, so it had no reference value, and louvain_seeds_weighted judges the
-candidate's weighted Louvain by all four layers.
+candidate's weighted Louvain by all four layers. On the sized tier the NetworkX packs held the
+candidate's values too (kept with the candidates' scripts). There the outcome is not unique
+either: NetworkX 3.7's seeds 1 to 5 reach 4 or 5 different modularities on each of the nine mid
+networks (mid_dense_und_1000 0.06814 to 0.07184, mid_sbm_und_4000 0.45708 to 0.48108, and so on),
+so the NetworkX side of both entries runs on the small corpus only (size_limit 500 nodes) and the
+sized values leave the packs as not planned.
 
 ## The candidate
 
