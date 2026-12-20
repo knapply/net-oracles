@@ -644,6 +644,21 @@ def _report(rows, t0):
 SELFTEST_ENTRY = "stub_seeds"
 SELFTEST_FIXTURE = "davis_twomode"     # the stub reaches 9 outcomes in 100 seeds, none in more than 30
 SELFTEST_SEEDS = 100
+# harness/fixtures/davis_twomode, carried in the runner because a released runner holds no harness/
+# fixtures; runner/tests/test_randomized_fixture.py keeps the copy equal to the fixture
+SELFTEST_EDGES = (
+    (0, 18), (0, 19), (0, 20), (0, 21), (0, 22), (0, 23), (0, 25), (0, 26), (1, 18), (1, 19),
+    (1, 20), (1, 22), (1, 23), (1, 24), (1, 25), (2, 19), (2, 20), (2, 21), (2, 22), (2, 23),
+    (2, 24), (2, 25), (2, 26), (3, 18), (3, 20), (3, 21), (3, 22), (3, 23), (3, 24), (3, 25),
+    (4, 20), (4, 21), (4, 22), (4, 24), (5, 20), (5, 22), (5, 23), (5, 25), (6, 22), (6, 23),
+    (6, 24), (6, 25), (7, 23), (7, 25), (7, 26), (8, 22), (8, 24), (8, 25), (8, 26), (9, 24),
+    (9, 25), (9, 26), (9, 29), (10, 25), (10, 26), (10, 27), (10, 29), (11, 25), (11, 26),
+    (11, 27), (11, 29), (11, 30), (11, 31), (12, 24), (12, 25), (12, 26), (12, 27), (12, 29),
+    (12, 30), (12, 31), (13, 23), (13, 24), (13, 26), (13, 27), (13, 28), (13, 29), (13, 30),
+    (13, 31), (14, 24), (14, 25), (14, 27), (14, 28), (14, 29), (15, 25), (15, 26), (16, 26),
+    (16, 28), (17, 26), (17, 28),
+)
+SELFTEST_TYPE = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
 
 
 def selftest_world(tmp, seeds=SELFTEST_SEEDS):
@@ -651,14 +666,15 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
     sample of runner.adapters.stub_random over seeds 0..seeds-1) and a candidate that is the same
     method (runner.adapters.stub_random, answering the lane's own seeds): correct in law."""
     import json
-    import shutil
     from runner.adapters import stub_random
     refs_dir = os.path.join(tmp, "randomized-refs")
-    src = os.path.join(config.REPO, "harness", "fixtures", SELFTEST_FIXTURE)
     dst = os.path.join(refs_dir, "fixtures", SELFTEST_FIXTURE)
     os.makedirs(dst)
-    for name in ("edges.csv", "meta.json"):
-        shutil.copy(os.path.join(src, name), dst)
+    with open(os.path.join(dst, "edges.csv"), "w") as f:
+        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in SELFTEST_EDGES))
+    with open(os.path.join(dst, "meta.json"), "w") as f:
+        json.dump({"n": len(SELFTEST_TYPE), "directed": False, "weighted": False,
+                   "tags": ["bipartite", "symmetric_nodes", "twomode"], "type": list(SELFTEST_TYPE)}, f)
     os.makedirs(os.path.join(refs_dir, "manifest"))
     with open(os.path.join(refs_dir, "manifest", "selftest.yaml"), "w") as f:
         f.write(f"""{SELFTEST_ENTRY}:
