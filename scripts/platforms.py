@@ -21,7 +21,9 @@ message in the job's annotations: macOS arm64 runners are short at times, and a 
 too long is cancelled before its first step), at most up to attempt 3. A run that failed on its
 own is left as it is.
 
-Sets (one CI job each per platform): base (base-1..4: the main interpreter), envs (the isolated
+Sets (one CI job each per platform): base-a and base-b (the first and second half of base-1..4: the
+main interpreter; one job ran 5 h 45 min on Windows in run 50511720460 and was stopped at the job
+limit of 345 min, so the groups are split across two jobs), envs (the isolated
 Python environments but graph-tool), graph-tool, system (native tools) and r. Only the pinned small
 inputs (harness/fixtures) are run: the sized tier is not.
 
@@ -87,7 +89,7 @@ import oracle_jobs as oj  # noqa: E402  (the oracle workflow's comparison rules)
 
 DATA = ROOT / "harness" / "platforms"
 PLATFORMS = ("linux", "macos", "windows")
-SETS = ("base", "envs", "graph-tool", "system", "r")
+SETS = ("base-a", "base-b", "envs", "graph-tool", "system", "r")
 KINDS = ("identical", "equal_values", "within_tolerance", "bound", "documented_input", "differs", "new", "removed",
          "version", "unavailable", "fails")
 STRICT = {"differs", "new", "removed", "version", "unavailable", "fails"}
@@ -103,8 +105,10 @@ SIZE_SLACK = 0.005
 
 def set_groups(name: str) -> list[str]:
     small = [g for g in oj.groups() if not g.startswith("sized-")]
-    if name == "base":
-        return [g for g in small if g.startswith("base-")]
+    if name in ("base-a", "base-b"):
+        base = [g for g in small if g.startswith("base-")]
+        half = (len(base) + 1) // 2
+        return base[:half] if name == "base-a" else base[half:]
     if name == "envs":
         return [g for g in small if g.startswith("env-") and g != "env-graph-tool"]
     if name == "graph-tool":
@@ -363,6 +367,7 @@ def rows_of(runs: dict) -> tuple[list[dict], dict, list[str]]:
         c = counts.setdefault((platform, tool), {})
         c[kind] = c.get(kind, 0) + n
 
+    seen_paths: set[tuple[str, str]] = set()
     for (os_name, set_name), r in sorted(runs.items()):
         bad_oracles = set()
         for s in r["scripts"]:
@@ -377,6 +382,11 @@ def rows_of(runs: dict) -> tuple[list[dict], dict, list[str]]:
                              "detail": _one_line(f"{s['reason']} (oracles {', '.join(s['oracles']) or '?'})", 480)})
                 count(os_name, "script:" + s["script"], kind)
         for f in r["files"]:
+            # an oracle's VERSION or ERRORS.tsv can be written by the scripts of two sets of one
+            # platform (base-a and base-b): one row for it
+            if (os_name, f["path"]) in seen_paths:
+                continue
+            seen_paths.add((os_name, f["path"]))
             where = oj.parse_path(f["path"])
             if where:
                 tool, fixture, entry = where

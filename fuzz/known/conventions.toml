@@ -309,6 +309,14 @@ when = ["negative_weights"]
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
+entry = "clustering_barrat"
+tool = "*"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
 entry = "constraint_weighted"
 tool = "*"
 class = "convention"

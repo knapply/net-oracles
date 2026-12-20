@@ -190,3 +190,13 @@ class = "harness"
 group = "H16"
 solve_bound = "bonacich"
 what = "With beta = 1 the solve of (I - A) x = A 1 is ill-conditioned when an eigenvalue of A lies near 1 (m009_sbm: 1.0101, condition number 8.27e3), and both double-precision sides round the small elements past the pair tolerance (rel 4e-12): at node 9 the exact value is -0.031579737095235697 (mpmath, 40 digits), the definition gives -0.031579737095003904 (2.3e-13 off), igraph -0.031579737095663 (4.3e-13); over the vector they lie 1.5e-12 and 2.7e-12 (2-norm) from the exact one. The key explains a pair only within twice the solve's a priori rounding bound, (2 n kappa + n) eps sqrt(n) per element, from the graph (fuzz/compare.py solve_bound): 9.5e-9 per side there"
+
+# Triaged from fuzz run 50577511501 (seed 20261218707, m006_gnp_dense and l003_isolates; fuzz.md, H16).
+[[key]]
+entry = "bonacich_sna"
+tool = "sna"
+against = ["definition"]
+class = "harness"
+group = "H16"
+solve_bound = "bonacich"
+what = "The same ill-conditioned solve as bonacich_unit on the 0/1 adjacency without loops (m006_gnp_dense: 159 nodes, condition number 3.61e4): at node 94 the exact value is -0.73379896088987609 (mpmath, 40 digits), the definition gives -0.7337989608897875 (8.9e-14 off), sna's dense LU -0.7337989608653784 (2.4e-11, past the pair tolerance of rel 1e-11 and abs 2e-12); over the vector sna lies 9.9e-11 (2-norm) from the exact one, about kappa eps sqrt(n) = 1.0e-10. Explained only within twice the solve's a priori bound from the graph (fuzz/compare.py solve_bound): 3.2e-8 per side there"
