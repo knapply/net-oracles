@@ -115,6 +115,10 @@ no_reference_entries = 37
 # 3872 to 3700 (corroborate-3): regenerated outputs of update run 50424064536 now agree with the
 # definition: tsna temporal_closeness and temporal_average_distance (64), igraph symmetrize mean, min
 # and product (41), sna's nacf with a lag without pairs written NaN (57), sna dichotomize_ge (10).
-uncorroborated_rows = 3700
+# 5197 to 5148 (randomized-layers-2, hosted update run 50433360201): the flat windows
+# label_prop_quality, _retention and _fast retired; label propagation is judged by its seed-sample
+# laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
+# 3700 and 5148 to 3651 (merge of main into randomized-layers-2): both lowerings together.
+uncorroborated_rows = 3651
 unexplained_entries = 0
 constant_entries = 52

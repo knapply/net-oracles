@@ -556,7 +556,7 @@ flow_min_cut_smallest,flow,N11c,corroborated,35,35,0,0,0,definition;igraph;netwo
 flow_min_node_cut,flow,N11c,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 flow_min_node_cut_weighted,flow,N11c,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 fluid_groups,communities,N11b,partial,21,19,2,0,0,definition;networkx,definition;networkx,-,-
-fluid_quality,communities,N11b,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
+fluid_seeds,communities,N11b,corroborated,16,16,0,0,0,igraph;networkx,igraph;networkx,-,-
 fragmentation,topography,N11d,corroborated,37,37,0,0,0,definition;igraph,definition;igraph,-,-
 fragmentation_strong,topography,N11d,corroborated,16,16,0,0,0,definition;igraph,definition;igraph,-,-
 gb_antichain_width,traversal_b,N11c,corroborated,16,16,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
@@ -794,14 +794,14 @@ kpp_m_reach_optimum_k3,resilience,N11d,partial,37,35,2,0,0,definition;igraph;key
 kpp_m_reach_single,resilience,N11d,corroborated,37,37,0,0,0,definition;keyplayer,definition;keyplayer,-,-
 krackhardt_dimensions,descriptive_more,N11d,corroborated,37,37,0,0,0,definition;networkx;sna,definition;networkx;sna,-,-
 krackhardt_lubness,descriptive_more,N11d,corroborated,37,37,0,0,0,definition;networkx;sna,definition;networkx;sna,-,-
+label_prop_fast_seeds,communities,N11b,corroborated,18,18,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 label_prop_fixed_point,communities,N11b,constant,0,0,0,0,21,-,-,-,-
 label_prop_fixed_point_fast,communities,N11b,constant,0,0,0,0,21,-,-,-,-
 label_prop_fixed_point_retention,communities,N11b,constant,0,0,0,0,21,-,-,-,-
 label_prop_fixed_point_semisync,communities,N11b,constant,0,0,0,0,21,-,-,-,-
 label_prop_fixed_point_weighted,communities,N11b,constant,0,0,0,0,7,-,-,-,-
-label_prop_quality,communities,N11b,partial,20,3,17,0,0,answers:community_quality_forced;igraph,answers:community_quality_forced;igraph,community_quality_forced,-
-label_prop_quality_fast,communities,N11b,partial,18,2,16,0,0,answers:community_quality_forced;networkx,answers:community_quality_forced;networkx,community_quality_forced,-
-label_prop_quality_retention,communities,N11b,partial,18,2,16,0,0,answers:community_quality_forced;networkx,answers:community_quality_forced;networkx,community_quality_forced,-
+label_prop_retention_seeds,communities,N11b,corroborated,18,18,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
+label_prop_seeds,communities,N11b,corroborated,18,18,0,0,0,definition;igraph,definition;igraph,-,-
 label_prop_semisync,communities,N11b,partial,20,4,16,0,0,answers:community_quality_forced;answers:one_node_forced;networkx,answers:community_quality_forced;answers:one_node_forced;networkx,community_quality_forced;one_node_forced,-
 lambda_connectivity,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 lambda_sets,groups,N11d,partial,37,36,1,0,0,definition;networkx,definition;networkx,-,-
