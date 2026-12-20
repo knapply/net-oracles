@@ -239,5 +239,58 @@ class Resistance(NeedsNumpy):
         self.assertIsNone(compare.conditioned_bound("resistance", 3, edges, False, {"weighted": True}))
 
 
+class CurrentFlowCloseness(NeedsNumpy):
+    """cx_cfc on the 427-node path of fuzz/cases/information_centrality--sna--44b25893 (L + J has
+    condition number 7.9e6): the exact value at node v is 1 / sum_u d(u, v), the path a tree of
+    unit resistances."""
+
+    def setUp(self):
+        super().setUp()
+        case = ROOT / "fuzz" / "cases" / "information_centrality--sna--44b25893"
+        import json
+        meta = json.loads((case / "meta.json").read_text())
+        self.graph = (meta["n"], compare.weighted_edges((case / "edges.csv").read_text()), meta["directed"])
+
+    def exact(self):
+        n, edges, _ = self.graph
+        adj = defaultdict(set)
+        for a, b, _w in edges:
+            if a != b:
+                adj[a].add(b)
+                adj[b].add(a)
+        out = []
+        for s in range(n):
+            d, stack = {s: 0}, [s]
+            while stack:
+                v = stack.pop()
+                for u in adj[v]:
+                    if u not in d:
+                        d[u] = d[v] + 1
+                        stack.append(u)
+            out.append(Fraction(1, sum(d.values())))
+        return out
+
+    def test_the_bound_holds_an_inverse_and_flags_a_fault(self):
+        n, edges, _ = self.graph
+        exact = self.exact()
+        b = compare.conditioned_bound("closeness", n, edges, False, {"fn": "cx_current_flow_closeness"})
+        c = np.zeros((n, n))
+        for u, v, _w in edges:
+            c[u, v] += 1.0
+            c[v, u] += 1.0
+        lap = np.diag(c.sum(axis=1)) - c
+        j = np.full((n, n), 1.0 / n)
+        y = np.linalg.inv(lap + j) - j
+        d = np.diag(y)
+        ours = 1.0 / (d[:, None] + d[None, :] - 2 * y).sum(axis=1)
+        for v in range(n):
+            self.assertLessEqual(abs(Fraction(float(ours[v])) - exact[v]), Fraction(b[v]))
+        ex = [float(x) for x in exact]
+        self.assertEqual(outcome("cx_cfc", ex, [float(x) for x in ours], self.graph, b="networkx")[0], "agree")
+        planted = list(ex)
+        planted[200] += 2.1 * b[200]
+        self.assertEqual(outcome("cx_cfc", ex, planted, self.graph, b="networkx")[0], "differs")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -147,7 +147,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # singular to working precision (its smallest singular value or Laplacian eigenvalue below its
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
-CONDITIONED = ("bonacich", "resistance", "kirchhoff")
+CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness")
 CONDITIONED_MAX = 1e-6
 U = EPS / 2
 
@@ -271,7 +271,9 @@ def _laplacian_bound(kind, n, edges, directed, params):
     """Resistance distances R_ij = (e_i - e_j)^T L^+ (e_i - e_j) per connected component (kind
     resistance, row i element j; infinite between components, judged exactly), and the
     Kirchhoff index (effective graph resistance) sum_{i<j} R_ij (kind kirchhoff, one number,
-    connected graphs only). Weights are resistances (conductance 1 / w), the entries' default;
+    connected graphs only), and current-flow closeness 1 / S_i or information centrality m / S_i,
+    S_i = sum_j R_ij over the m nodes with ties (kind closeness: one component; an isolate's
+    information centrality is 0, judged exactly). Weights are resistances (conductance 1 / w), the entries' default;
     unweighted, parallel edges are counted, and the 0/1 reading is bounded as well.
 
     Derivation. Let Y = L^+ of a component of m nodes, lam_2 and lam_max its smallest nonzero and
@@ -287,13 +289,19 @@ def _laplacian_bound(kind, n, edges, directed, params):
     The Kirchhoff index is n tr(Y) on a connected graph: a perturbation E moves it by at most n
     t lam_max (||Y'||_F ||Y||_F + 1) (the trace of Y' E Y, and the J/n of a method that inverts L
     + J/n), and a sum of the n (n - 1) / 2 resistances rounds by gamma_N times the sum, plus the
-    rounding of forming each term."""
+    rounding of forming each term. S_i moves by at most sum_j of the bounds of R_ij plus
+    2 gamma_m S_i (its sum, and the trace and row sums of information centrality's formula
+    1 / (C_ii + (T - 2 R) / m), C = (L + J)^-1, the same value), and v = scale / S by v dS / (S -
+    dS) plus the division's 2u; a method that inverts L + J is perturbed relative to its norm,
+    max(lam_max, m), which replaces lam_max there."""
     import numpy as np
     weighted = bool(params.get("weighted"))
-    if directed:
+    if kind == "closeness":
+        c = _closeness_conductances(n, edges, directed, params)
+    elif directed:
         return None
-    as_res = params.get("weights_as", "distance") == "distance"
-    c = _conductances(n, edges, params, as_res)
+    else:
+        c = _conductances(n, edges, params, params.get("weights_as", "distance") == "distance")
     if c is None:
         return None
     readings = [c] + ([np.minimum(c, 1.0)] if not weighted and c.max(initial=0.0) > 1.0 else [])
@@ -303,6 +311,12 @@ def _laplacian_bound(kind, n, edges, directed, params):
     k = max(labels, default=-1) + 1
     if kind == "kirchhoff" and (n < 2 or k != 1):
         return None
+    if kind == "closeness":
+        # one component of the nodes with ties; information centrality gives an isolate 0 (bound 0)
+        sizes = [labels.count(q) for q in range(k)]
+        if sum(1 for x in sizes if x > 1) != 1 or (params.get("fn") != "information_centrality" and k != 1):
+            return None
+        close = np.zeros(n)
     total = 0.0
     for cr in readings:
         kf_bound = 0.0
@@ -325,6 +339,9 @@ def _laplacian_bound(kind, n, edges, directed, params):
             y = np.linalg.inv(lap + j) - j
             y = (y + y.T) / 2
             pad = 1 + 4 * m * U * kappa
+            # a method that inverts L + J (information centrality's formula) is perturbed relative
+            # to ||L + J|| = max(lam_max, m)
+            lscale = max(lmax, float(m)) if kind == "closeness" else lmax
             z = np.linalg.norm(y, axis=0)
             zp = z + t * kappa / (lam2 * (1 - t * kappa))
             dy = np.abs(np.diag(y))
@@ -333,8 +350,19 @@ def _laplacian_bound(kind, n, edges, directed, params):
             sq = np.sqrt(dy)
             form = (3 * U / (1 - 3 * U) * (dy[:, None] + dy[None, :] + 2 * np.abs(y)) + 4 * U * rmax
                     + m * U / (1 - m * U) * (sq[:, None] + sq[None, :]) ** 2)
-            b = (t * lmax * (zp[:, None] + zp[None, :]) ** 2 + form) * pad
+            b = (t * lscale * (zp[:, None] + zp[None, :]) ** 2 + form) * pad
             np.fill_diagonal(b, 0.0)
+            if kind == "closeness":
+                ssum = r.sum(axis=1)
+                gm = m * U / (1 - m * U)
+                ds = (b.sum(axis=1) + 2 * gm * ssum) * pad
+                if not np.all(ds <= CONDITIONED_MAX * ssum):
+                    return None
+                scale = float(m) if params.get("fn") == "information_centrality" else 1.0
+                val = scale / ssum
+                bc = val * ds / (ssum - ds) + 2 * U * val
+                close[nodes] = np.maximum(close[nodes], bc)
+                continue
             if kind == "resistance":
                 if not (b.max() <= CONDITIONED_MAX * max(rmax, 1e-300)):
                     return None
@@ -352,7 +380,33 @@ def _laplacian_bound(kind, n, edges, directed, params):
         total = max(total, kf_bound)
     if kind == "kirchhoff":
         return [total]
+    if kind == "closeness":
+        return [float(v) for v in close]
     return [tuple(float(v) for v in row) for row in out]
+
+
+def _closeness_conductances(n, edges, directed, params):
+    """Conductances of current-flow closeness and information centrality: weights are
+    conductances, parallel edges summed (unweighted: counted; the 0/1 reading is bounded too),
+    loops left out, ties of weight 0 dropped; on a directed graph (information centrality) the
+    larger of the two directions' totals, as the definition oracle reads it. None for a weight
+    that is negative or not finite."""
+    import numpy as np
+    weighted = bool(params.get("weighted"))
+    if params.get("weights_as", "strength") != "strength":
+        return None
+    tot = np.zeros((n, n))
+    for a, b, w in edges:
+        a, b = int(a), int(b)
+        if a == b:
+            continue
+        if weighted and not (math.isfinite(w) and w >= 0):
+            return None
+        g = w if weighted else 1.0
+        tot[a, b] += g
+        if not directed:
+            tot[b, a] += g
+    return np.maximum(tot, tot.T) if directed else tot
 
 
 def _labels(c) -> list[int]:

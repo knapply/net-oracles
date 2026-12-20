@@ -55,7 +55,8 @@ BETWEEN_COMPONENTS = {"exp"}
 # under the tolerance is judged again within the per-element rounding bound a correct
 # double-precision method may leave, from the graph's conditioning (fuzz/compare.py
 # conditioned_bound). The kind names the system and must match the entry's function.
-CONDITIONED = {"bonacich": "bonacich", "resistance": "cx_resistance", "kirchhoff": "cx_effective_resistance"}
+CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
+               "closeness": ("cx_current_flow_closeness", "information_centrality")}
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -233,10 +234,10 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
             if "conditioned" in spec:
                 kind = spec["conditioned"]
                 params = spec.get("params") or {}
-                if (kind not in CONDITIONED or params.get("fn") != CONDITIONED[kind]
+                if (kind not in CONDITIONED or params.get("fn") not in CONDITIONED[kind]
                         or spec.get("compare", "values") != "values"
                         or (kind == "bonacich" and ("exponent" not in params or params.get("weighted")))
-                        or (kind != "bonacich" and spec.get("applies_to") != "undirected")
+                        or (kind in ("resistance", "kirchhoff") and spec.get("applies_to") != "undirected")
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
