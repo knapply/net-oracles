@@ -351,7 +351,7 @@ class ReferencePartitions(unittest.TestCase):
             G, w = graph(og, r)
             return labels(nx.community.fast_label_propagation_communities(G, weight=w, seed=s), og.n)
         for key in ("louvain_seeds", "louvain_seeds_weighted", "louvain_seeds_resolution", "louvain_modularity",
-                    "louvain_modularity_weighted", "louvain_modularity_resolution"):
+                    "louvain_modularity_resolution"):
             self._check(key, louvain)
         self._check("label_prop_retention_seeds", lpa)
         self._check("label_prop_fast_seeds", fast)
@@ -381,7 +381,7 @@ class ReferencePartitions(unittest.TestCase):
                 return [float(x) for x in fn(g, w, r).membership]
             return go
         for key in ("louvain_seeds", "louvain_seeds_weighted", "louvain_seeds_resolution", "louvain_modularity",
-                    "louvain_modularity_weighted", "louvain_modularity_resolution"):
+                    "louvain_modularity_resolution"):
             self._check(key, run(lambda g, w, r: g.community_multilevel(weights=w, resolution=r["resolution"])))
         for key in ("leiden_modularity", "leiden_modularity_weighted"):
             self._check(key, run(lambda g, w, r: g.community_leiden(objective_function="modularity", weights=w,

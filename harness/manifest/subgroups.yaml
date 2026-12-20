@@ -351,18 +351,20 @@ modularity_weighted:
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
 
-# Louvain partitions legitimately differ between implementations (and between seeds of one), so no
-# tool's partition or its modularity is a reference for the candidate's. The randomized lane
-# (harness/randomized.md) judges the candidate's own partitions seed by seed: (a) the modularity it
-# reports is the exact modularity of the partition it returns, (b) no merge of two groups gains
-# more than 1e-7 (the Louvain method ends when no aggregated node gains by moving; NetworkX's
-# stopping threshold), (d) the same bytes again; the law of its partitions is judged in
-# louvain_seeds, louvain_seeds_weighted and louvain_seeds_resolution. The reference files are
-# layer (a) on NetworkX's own partition (louvain_communities with seed 1, on the fixture's network
-# with loops and parallel edges kept): NetworkX's modularity of it and the definition's exact
-# recompute, a cross-check of the two modularity functions. They were once the modularity of the
-# candidate's seed-1 partition, written by no script; where NetworkX's partition has another
-# modularity the files changed (harness/randomized.md, "Louvain modularity").
+# Louvain partitions legitimately differ between implementations (and between seeds of one), so a
+# tool's seed-1 modularity is a reference only where every outcome of the method has one
+# modularity. The randomized lane (harness/randomized.md) judges the candidate's own partitions
+# seed by seed: (a) the modularity it reports is the exact modularity of the partition it returns,
+# (b) no merge of two groups gains more than 1e-7 (the Louvain method ends when no aggregated node
+# gains by moving; NetworkX's stopping threshold), (d) the same bytes again; the law of its
+# partitions is judged in louvain_seeds, louvain_seeds_weighted and louvain_seeds_resolution. The
+# reference files are layer (a) on each oracle's own seed-1 partition: the definition's Louvain
+# method as Blondel et al. state it, in exact arithmetic (groups_definition_oracle.py), and
+# NetworkX's louvain_communities (communities_networkx_oracle.py), on the fixture's network with
+# loops and parallel edges kept. Each side is held where the value is unique (100 seeds each of
+# NetworkX and python-igraph, and 30 of the definition, reach one modularity there) and declared
+# elsewhere. The files once held the modularity of the candidate's own seed-1 partition, written
+# by no script (harness/randomized.md, "Louvain modularity").
 louvain_modularity:
   non_numbers: [nan]
   params: {fn: louvain_modularity, resolution: 1.0, weighted: false, seed: 1}
@@ -378,43 +380,26 @@ louvain_modularity:
     slack: 1.0e-7
   oracles:
     definition:
-      call: "exact modularity of NetworkX's Louvain partition louvain_communities(G, weight = None, seed = 1) of the fixture's network, a loop adding 2 to its node's degree (groups_definition_oracle.py); NaN without edges"
-      differs_when: [undirected]
+      call: "exact modularity of the definition's Louvain partition (Blondel et al. 2008, random.Random(1), exact gains) of the fixture's network, a loop adding 2 to its node's degree (groups_definition_oracle.py); NaN without edges"
+      differs_on: &louvain_draw [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                                 multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
+                                 real_weights_und, southern_women, twomode_random, twomode_weighted,
+                                 uniform_weights, weighted_und]
       reason: &louvain_own_reason >-
-        Another partition: the file holds the modularity of NetworkX's seed-1 partition, a draw of
-        one heuristic's random stream, and the candidate's seed-1 partition is a draw of its own
-        (the same value only where both reach a partition of equal modularity). The candidate's
-        reported modularity is recomputed from its own partition by layer (a) of the randomized
-        lane, for every seed.
+        Not unique: the Louvain method's outcomes here have several modularities (100 seeds each of
+        NetworkX 3.7 and python-igraph 1.0.0 reach more than one), so the value of a seed-1
+        partition is one draw of one implementation's random stream, and the candidate's is a draw
+        of its own. The candidate's reported modularity is recomputed from its own partition by
+        layer (a) of the randomized lane, for every seed.
     networkx:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges"
-      differs_when: [undirected]
-      reason: *louvain_own_reason
-
-louvain_modularity_weighted:
-  params: {fn: louvain_modularity, resolution: 1.0, weighted: true, seed: 1}
-  applies_to: undirected
-  requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  randomized:
-    <<: *louvain_own
-    weighted: true
-  oracles:
-    definition:
-      call: "exact weighted modularity of NetworkX's Louvain partition louvain_communities(G, weight = 'weight', seed = 1) (groups_definition_oracle.py)"
-      undefined_when: [negative_weights]
-      undefined_reason: &louvain_negative >-
-        A negative weight is no part of modularity's null model (a node's strength can be zero or
-        negative), and the Louvain method's gains assume none; python-igraph and R igraph refuse
-        such a network for Louvain and modularity alike.
-      differs_when: [undirected]
-      reason: *louvain_own_reason
-    networkx:
-      call: "nx.community.modularity(G, louvain_communities(G, weight = 'weight', seed = 1), weight = 'weight') (communities_networkx_oracle.py)"
-      undefined_when: [negative_weights]
-      undefined_reason: *louvain_negative
-      differs_when: [undirected]
-      reason: *louvain_own_reason
+      differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                   multi_loops_und, path10, real_small_activsg200, real_small_senate_month, real_weights_und,
+                   single_node, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: &louvain_nx_reason >-
+        Not unique, as for the definition's side (every fixture listed but single_node). On
+        single_node NetworkX returns 0 for a network without edges, where the modularity is 0 / 0
+        (NaN).
 
 louvain_modularity_resolution:
   non_numbers: [nan]
@@ -426,13 +411,17 @@ louvain_modularity_resolution:
     resolution: 0.5
   oracles:
     definition:
-      call: "exact modularity (resolution 1/2) of NetworkX's Louvain partition louvain_communities(G, weight = None, resolution = 0.5, seed = 1) (groups_definition_oracle.py); NaN without edges"
-      differs_when: [undirected]
+      call: "exact modularity (resolution 1/2) of the definition's Louvain partition at resolution 1/2 (groups_definition_oracle.py); NaN without edges"
+      differs_on: &louvain_draw_half [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
+                                      multi_loops_und, path10, real_small_activsg200, real_weights_und,
+                                      southern_women, twomode_weighted, uniform_weights, weighted_und]
       reason: *louvain_own_reason
     networkx:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges"
-      differs_when: [undirected]
-      reason: *louvain_own_reason
+      differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, multi_loops_und, path10,
+                   real_small_activsg200, real_weights_und, single_node, southern_women, twomode_weighted,
+                   uniform_weights, weighted_und]
+      reason: *louvain_nx_reason
 
 # Partition quality. Each tool's Louvain implementation is run with seeds
 # 1 to 20 and the mean modularity of its partitions (evaluated on the same

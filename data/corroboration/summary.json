@@ -33,13 +33,13 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33695,
+  "corroborated": 33671,
   "single": 2437,
   "split": 436,
-  "unchecked": 6097
+  "unchecked": 6121
  },
  "vectors": {
-  "value": 82204,
+  "value": 82175,
   "uncorroborated": 2889,
   "uncorroborated_by_oracle": {
    "definition": 1847,
@@ -109,7 +109,7 @@
   },
   "communities": {
    "constant": 5,
-   "corroborated": 11,
+   "corroborated": 13,
    "no-reference": 5,
    "partial": 31
   },
@@ -321,7 +321,7 @@
    "partial": 13
   },
   "subgroups": {
-   "corroborated": 12,
+   "corroborated": 10,
    "partial": 3
   },
   "temporal": {
@@ -32524,7 +32524,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "9b1f44ce4f43589e3fb2c9fda79dd423a94a1ca03afab0d3e781b4c50928ae07",
+   "sha256": "b83f73b2142dc799d5392832feb292f1214efc66648dc09301e6eb9b8dc7ea51",
    "lines": 44093
   }
  }

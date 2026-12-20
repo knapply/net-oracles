@@ -18935,15 +18935,13 @@
   "weights_required": false,
   "call": "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [
-   "undirected"
-  ],
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "ties"
   ],
-  "note": "Another partition: the file holds the modularity of NetworkX's seed-1 partition, a draw of one heuristic's random stream, and the candidate's seed-1 partition is a draw of its own (the same value only where both reach a partition of equal modularity). The candidate's reported modularity is recomputed from its own partition by layer (a) of the randomized lane, for every seed.",
+  "note": "Not unique, as for the definition's side (every fixture listed but single_node). On single_node NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18958,40 +18956,13 @@
   "weights_required": false,
   "call": "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [
-   "undirected"
-  ],
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "ties"
   ],
-  "note": "Another partition: the file holds the modularity of NetworkX's seed-1 partition, a draw of one heuristic's random stream, and the candidate's seed-1 partition is a draw of its own (the same value only where both reach a partition of equal modularity). The candidate's reported modularity is recomputed from its own partition by layer (a) of the randomized lane, for every seed.",
-  "tolerance": {
-   "rel": 1e-12,
-   "abs": 1e-14
-  }
- },
- {
-  "measure": "louvain_modularity",
-  "variant": "louvain_modularity_weighted",
-  "manifest": "manifest.d/subgroups.yaml",
-  "tool": "networkx",
-  "scope": "undirected",
-  "weights_required": true,
-  "call": "nx.community.modularity(G, louvain_communities(G, weight = 'weight', seed = 1), weight = 'weight') (communities_networkx_oracle.py)",
-  "outcome": "differs",
-  "differs_when": [
-   "undirected"
-  ],
-  "undefined_when": [
-   "negative_weights"
-  ],
-  "only_on": [],
-  "dimensions": [
-   "ties"
-  ],
-  "note": "Another partition: the file holds the modularity of NetworkX's seed-1 partition, a draw of one heuristic's random stream, and the candidate's seed-1 partition is a draw of its own (the same value only where both reach a partition of equal modularity). The candidate's reported modularity is recomputed from its own partition by layer (a) of the randomized lane, for every seed.",
+  "note": "Not unique, as for the definition's side (every fixture listed but single_node). On single_node NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14

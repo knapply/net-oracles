@@ -840,13 +840,13 @@ leiden_cpm_quality,communities,N11b,corroborated,21,21,0,0,0,igraph;networkx,igr
 leiden_modularity,communities,N11b,partial,20,12,5,3,0,answers:community_quality_forced;definition;igraph,answers:community_quality_forced;definition;igraph,community_quality_forced,-
 leiden_modularity_weighted,communities,N11b,partial,6,3,2,1,0,definition;igraph,definition;igraph,-,-
 leiden_quality,communities,N11b,partial,20,3,17,0,0,answers:community_quality_forced;igraph,answers:community_quality_forced;igraph,community_quality_forced,-
-louvain_modularity,subgroups,N11d,partial,19,18,0,1,0,definition;networkx,definition;networkx,-,-
-louvain_modularity_resolution,subgroups,N11d,partial,19,18,0,1,0,definition;networkx,definition;networkx,-,-
-louvain_modularity_weighted,subgroups,N11d,corroborated,5,5,0,0,0,definition;networkx,definition;networkx,-,-
+louvain_modularity,subgroups,N11d,partial,5,4,0,1,0,definition;networkx,definition;networkx,-,-
+louvain_modularity_resolution,subgroups,N11d,partial,8,7,0,1,0,definition;networkx,definition;networkx,-,-
 louvain_quality,subgroups,N11d,corroborated,21,21,0,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
-louvain_quality_resolution,subgroups,N11d,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
 louvain_quality_weighted,subgroups,N11d,partial,7,6,1,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
 louvain_seeds,communities,N11b,corroborated,16,16,0,0,0,igraph;networkx,igraph;networkx,-,-
+louvain_seeds_resolution,communities,N11b,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
+louvain_seeds_weighted,communities,N11b,corroborated,6,6,0,0,0,igraph;networkx,igraph;networkx,-,-
 lp_adamic_adar_all,linkpred,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 lp_adamic_adar_non_edges,linkpred,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 lp_cn_sh_all,linkpred,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

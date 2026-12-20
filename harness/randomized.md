@@ -80,7 +80,7 @@ Entries checked without a reference law (no `statistics`, so no layer (c)):
 |---|---|---|
 | spinglass_quality | (a) the reported energy is the partition's Hamiltonian, (b) partition, (d) | simulated annealing guarantees no other property; one library (below) |
 | infomap_quality | (a) the reported codelength is the partition's map equation (both-ways flow with teleportation), (b) merge optimal, (d) | no second library shares igraph's law (below) |
-| louvain_modularity, _weighted, _resolution | (a) the reported modularity, (b) merge optimal, (d), on the seeds of the lane | the law is judged in the louvain_seeds entries; these keep the candidate's own partitions checked where a reference file once held them (below) |
+| louvain_modularity, _resolution | (a) the reported modularity, (b) merge optimal, (d), on the seeds of the lane | the law is judged in the louvain_seeds entries; the seed-1 value is held to references only where it is unique (below) |
 | the communities entries that fix a seed (Leiden, spinglass, fluid, Infomap: `randomized: {returns: value}`) | (d) | the answer of one seed, compared value by value in the verify lane |
 
 ### Leiden: no second source yet
@@ -164,21 +164,29 @@ only its (GPL) source states. So spinglass_quality keeps its flat window, with l
 louvain_modularity, _weighted and _resolution compared the candidate's seed-1 modularity with
 reference files that held the modularity of the candidate's own seed-1 partition (the manifest's
 "exact modularity of the candidate's Louvain partition"), files no script wrote: a pin of the
-candidate's own output. They are now judged by the lane, layers (a), (b) merge optimal and (d), on
-the candidate's partitions for every seed; the law is judged by the louvain_seeds entries. The
-reference files are written by scripts as layer (a) on NetworkX's own partition
-(louvain_communities with seed 1 on the fixture's network): NetworkX's modularity of it
-(communities_networkx_oracle.py) and the exact modularity of it (groups_definition_oracle.py), the
-two sides of each file agreeing within the entry's tolerance, and every side declared to differ
-from the candidate's value (another partition). Of the 96 files the scripts now write, 42 are
-byte for byte the earlier ones (where NetworkX's seed-1 partition has the modularity the
-candidate's had: complete6, florentine, karate, kite, path10, single_node, star8,
-two_triangles_isolate, and parts of the others); 44 earlier files change, each because NetworkX's
-partition differs from the candidate's (davis_twomode and southern_women 0.31366 to 0.30912,
-gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_weights_und, twomode_random,
-twomode_weighted, uniform_weights, weighted_und, at the resolutions and weights the old files had);
-10 files are new (real_small_activsg200 at every variant, real_small_senate_month unweighted at
-both resolutions; its weighted variant is declared undefined for its negative weights).
+candidate's own output. Each value is now layer (a) on an oracle's own seed-1 partition, written by
+a script: NetworkX's modularity of louvain_communities(seed = 1) (communities_networkx_oracle.py),
+and the exact modularity of the definition's own Louvain partition (groups_definition_oracle.py:
+the method as Blondel et al. 2008 state it, random node order from random.Random(1), exact gains,
+aggregation until a level moves nothing; it imports no network library). A seed's modularity is a
+reference only where the method's outcome has one modularity: 100 seeds each of NetworkX and
+python-igraph and 30 of the definition reach a single value on complete6, kite, star8,
+two_triangles_isolate (and single_node, no edge: NaN) at resolution 1, and on those and
+gnp_und_dense, real_small_senate_month and twomode_random at resolution 0.5; every other fixture is
+declared on both sides (differs_on, not unique). The candidate is judged on every fixture by the
+lane: layers (a), (b) merge optimal and (d) on its partitions for every seed, its law in the
+louvain_seeds entries.
+
+Of the earlier 86 files, the 38 unweighted files of each side compare byte for byte as follows.
+On each side 19 are unchanged, among them every file of a fixture with one modularity, and 19
+differ, each on a declared fixture where the oracle's own seed-1 partition is another local
+optimum than the candidate's (davis_twomode and southern_women at resolution 1: candidate
+0.31365989142785, NetworkX 0.30911501073096831, the definition 0.33183941421537683; the other
+differences are of the same kind, listed by `git diff` on the two entries). 4 files per side are
+new (real_small_activsg200 and real_small_senate_month at both resolutions). The 10 files of
+louvain_modularity_weighted are removed with the entry: on none of its five fixtures does the
+outcome have one modularity, so it had no reference value, and louvain_seeds_weighted judges the
+candidate's weighted Louvain by all four layers.
 
 ## The candidate
 
