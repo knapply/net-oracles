@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """Definition oracle for NetworkX's approximation package. The approximate
-values are heuristics, so the definitions checked are the guarantees the
-heuristics share with their definitions: for node connectivity, exact
-node connectivity bounds the approximation from above (written as the
-exact value only where the approximation is exact by construction, the
-minimum degree bound being tight); for the remaining measures the
-definition oracle has no independent value (see the manifest). Inputs and
-encodings: the candidate's adapter.
+values are heuristics, defined by their procedures and tie rules, which the
+manifest states: White and Newman's greedy node-independent paths (node and
+local connectivity), Vazirani's greedy weighted dominating set, Bar-Yehuda
+and Even's local ratio vertex cover, the minimum fill-in elimination ordering
+and Greedy++ densest subgraphs, each written here from its published
+description and stated tie rules, apart from NetworkX's code (no NetworkX
+import). The clique size bound is the clique number where the greedy is exact
+by construction, and the validity entries hold by construction. The Ramsey
+recursions, the minimum-degree decomposition and the seeded procedures follow
+Python's set order or NetworkX's draws and have no value here (see the
+manifest). Inputs and encodings: the candidate's adapter.
 
     python3 oracles/approximation_definition_oracle.py
 """
 
 from __future__ import annotations
 
+import heapq
+import itertools
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -32,47 +39,302 @@ def measure(name):
     return wrap
 
 
+def simple_adjacency(fx):
+    """Neighbour sets of the simple undirected graph (loops dropped, parallel
+    edges merged)."""
+    adj = {v: set() for v in range(fx.n)}
+    for a, b in zip(fx.src, fx.tgt):
+        if a != b:
+            adj[a].add(b)
+            adj[b].add(a)
+    return adj
+
+
+class Graph:
+    """Successor and predecessor lists in node order and NetworkX's degree
+    (a loop counted twice; out- plus in-degree in a digraph)."""
+
+    def __init__(self, fx, simple=True):
+        self.directed = fx.directed and not simple
+        self.succ = {v: [] for v in range(fx.n)}
+        self.pred = {v: [] for v in range(fx.n)} if self.directed else self.succ
+        if self.directed:
+            for a, b in sorted(set(zip(fx.src, fx.tgt))):
+                self.succ[a].append(b)
+                self.pred[b].append(a)
+            self.degree = {v: len(self.succ[v]) + len(self.pred[v]) for v in self.succ}
+        else:
+            pairs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b or not simple}
+            for a, b in sorted(pairs):
+                self.succ[a].append(b)
+                if a != b:
+                    self.succ[b].append(a)
+            for v in self.succ:
+                self.succ[v].sort()
+            self.degree = {v: len(self.succ[v]) + (v in self.succ[v]) for v in self.succ}
+
+    def neighbours(self, v):
+        return self.pred[v] + self.succ[v] if self.directed else self.succ[v]
+
+    def connected(self):
+        if not self.succ:
+            return True
+        seen, stack = {0}, [0]
+        while stack:
+            x = stack.pop()
+            for y in self.neighbours(x):
+                if y not in seen:
+                    seen.add(y)
+                    stack.append(y)
+        return len(seen) == len(self.succ)
+
+
+def meeting_path(g, s, t, removed):
+    """A shortest s-t path avoiding the removed nodes, found by two
+    breadth-first searches that alternate a level at a time, the search from s
+    first: each level scans its nodes in the order they were reached and
+    their successors (predecessors, from t) in node order, and the first node
+    reached from both sides joins the two halves. None when there is none."""
+    back = {s: None}
+    ahead = {t: None}
+    fronts = ([s], [t])
+    level = 0
+    while fronts[0] and fronts[1]:
+        side = level % 2
+        level += 1
+        reached, nbrs = (back, g.succ) if side == 0 else (ahead, g.pred)
+        other = ahead if side == 0 else back
+        grown = []
+        for x in fronts[side]:
+            for y in nbrs[x]:
+                if y in removed:
+                    continue
+                if y not in reached:
+                    reached[y] = x
+                    grown.append(y)
+                if y in other:
+                    path, z = [], y
+                    while z is not None:
+                        path.append(z)
+                        z = back[z]
+                    path.reverse()
+                    z = ahead[y]
+                    while z is not None:
+                        path.append(z)
+                        z = ahead[z]
+                    return path
+        fronts = (grown, fronts[1]) if side == 0 else (fronts[0], grown)
+    return None
+
+
+def disjoint_paths(g, s, t, cutoff=None):
+    """White and Newman's (2001) greedy count of node-independent s-t paths:
+    take a shortest path (meeting_path), remove its nodes (s and t too: later
+    paths meet in between), repeat; at most min(out-degree of s, in-degree of
+    t) (NetworkX's degrees in an undirected graph) and at most the cutoff."""
+    bound = min(len(g.succ[s]), len(g.pred[t])) if g.directed else min(g.degree[s], g.degree[t])
+    if cutoff is not None:
+        bound = min(bound, cutoff)
+    k, removed = 0, set()
+    while k < bound:
+        path = meeting_path(g, s, t, removed)
+        if path is None:
+            break
+        removed |= set(path)
+        k += 1
+    return k
+
+
+def greedy_connectivity(g, start):
+    """0 if disconnected (weakly, in a digraph); else from the bound `start`
+    the least greedy count over the pivot v (least NetworkX degree, first in
+    node order) and each node not adjacent to it, and over each pair of its
+    neighbours not adjacent (ordered pairs in a digraph), each count capped
+    by the running bound. The least over all pairs does not depend on the
+    order they are taken in."""
+    if not g.connected():
+        return 0
+    v = min(g.succ, key=lambda u: (g.degree[u], u))
+    k = start(g, v)
+    near = g.neighbours(v)
+    for w in sorted(set(g.succ) - set(near) - {v}):
+        k = min(k, disjoint_paths(g, v, w, k))
+    for i, x in enumerate(near):
+        for j, y in enumerate(near):
+            if (i < j or (g.directed and i != j)) and x != y and y not in g.succ[x]:
+                k = min(k, disjoint_paths(g, x, y, k))
+    return k
+
+
+@measure("ap_node_connectivity")
+def _nc(fx, e):
+    """The greedy approximation on the simple undirected graph, from the
+    least degree."""
+    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])]
+
+
 @measure("ap_node_connectivity_any")
 def _nc_any(fx, e):
-    """White and Newman's greedy path packing as NetworkX runs it (pivot of
-    least NetworkX degree, first in node order; its non-neighbours, then
-    non-adjacent pairs of its neighbours), started from the least loop-free
-    degree (least of out- and in-degree in a digraph), which bounds the node
-    connectivity: the candidate's `simple` start. The local searches are
-    NetworkX's public local_node_connectivity."""
-    import itertools
-
-    import networkx as nx
-    from networkx.algorithms import approximation as apx
-
-    if fx.n == 0 or e.get("start", "simple") != "simple":
+    """The same procedure on the fixture as given (direction and loops kept,
+    parallel edges merged), from the least loop-free degree (least of out-
+    and in-degree in a digraph: the candidate's `simple` start, a bound on
+    the node connectivity) or from NetworkX's least degree (`networkx`)."""
+    if fx.n == 0:
         return None
-    g = nx.DiGraph() if fx.directed else nx.Graph()
-    g.add_nodes_from(range(fx.n))
-    pairs = set(zip(fx.src, fx.tgt)) if fx.directed else \
-        {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)}
-    g.add_edges_from(sorted(pairs))
-    if not (nx.is_weakly_connected(g) if fx.directed else nx.is_connected(g)):
-        return [0]
+    g = Graph(fx, simple=False)
+    if e.get("start", "simple") == "networkx":
+        return [greedy_connectivity(g, lambda g, v: g.degree[v])]
 
-    def loop_free(v, nbrs):
-        return sum(1 for w in nbrs if w != v)
+    def loop_free(g, v):
+        def lf(nbrs, u):
+            return sum(1 for w in nbrs[u] if w != u)
+        if g.directed:
+            return min(min(lf(g.succ, u), lf(g.pred, u)) for u in g.succ)
+        return min(lf(g.succ, u) for u in g.succ)
 
-    if fx.directed:
-        k = min(min(loop_free(v, g.successors(v)), loop_free(v, g.predecessors(v))) for v in g)
-        nbrs = lambda v: list(itertools.chain(g.predecessors(v), g.successors(v)))  # noqa: E731
-        pairs_of = itertools.permutations
-    else:
-        k = min(loop_free(v, g.neighbors(v)) for v in g)
-        nbrs = lambda v: list(g.neighbors(v))  # noqa: E731
-        pairs_of = itertools.combinations
-    v = min(g, key=lambda u: (g.degree(u), u))
-    for w in sorted(set(g) - set(nbrs(v)) - {v}):
-        k = min(k, apx.local_node_connectivity(g, v, w, cutoff=k))
-    for x, y in pairs_of(nbrs(v), 2):
-        if y not in g[x] and x != y:
-            k = min(k, apx.local_node_connectivity(g, x, y, cutoff=k))
-    return [k]
+    return [greedy_connectivity(g, loop_free)]
+
+
+@measure("ap_local_connectivity")
+def _lc(fx, e):
+    """The greedy count from 0 to n - 1, then from n - 1 to 1 capped at 2, on the
+    simple undirected graph ([-1, -1] below three nodes)."""
+    if fx.n < 3:
+        return [-1, -1]
+    g = Graph(fx)
+    return [disjoint_paths(g, 0, fx.n - 1), disjoint_paths(g, fx.n - 1, 1, 2)]
+
+
+@measure("ap_vertex_cover")
+def _vc(fx, e):
+    """Bar-Yehuda and Even's (1985) local ratio with node weights v mod 4 + 1:
+    the edges (u < v) in lexicographic order; an edge not yet covered takes
+    the end of smaller residual weight (u on ties) into the cover and lowers
+    the other end's residual weight by it. Sorted."""
+    adj = simple_adjacency(fx)
+    left = {v: v % 4 + 1 for v in adj}
+    cover = set()
+    for u in sorted(adj):
+        for v in sorted(w for w in adj[u] if w > u):
+            if u in cover or v in cover:
+                continue
+            if left[u] <= left[v]:
+                cover.add(u)
+                left[v] -= left[u]
+            else:
+                cover.add(v)
+                left[u] -= left[v]
+    return sorted(cover)
+
+
+@measure("ap_dominating_set")
+def _ds(fx, e):
+    """Vazirani's (2001) greedy weighted dominating set with node weights
+    v mod 3: repeatedly take the node, not yet taken, whose closed
+    neighbourhood costs least per node it newly covers (exactly, as a
+    fraction; the first in node order on ties; when none covers a new node,
+    the first left), until every node is covered. Sorted."""
+    adj = simple_adjacency(fx)
+    uncovered = set(adj)
+    left = {v: adj[v] | {v} for v in adj}
+    taken = []
+    while uncovered:
+        best = None
+        for v in sorted(left):
+            k = len(left[v] & uncovered)
+            if k and (best is None or Fraction(v % 3, k) < best[0]):
+                best = (Fraction(v % 3, k), v)
+        v = min(left) if best is None else best[1]
+        taken.append(v)
+        uncovered -= left.pop(v)
+    return sorted(taken)
+
+
+def eliminate(adj, pick):
+    """Elimination game: remove the node `pick` names, joining its neighbours
+    into a clique, until it names none. The bags: what is left, then each
+    eliminated node with its neighbours at elimination, last eliminated
+    first. Returns the width (largest bag less one) and the distinct bags."""
+    adj = {v: set(w) for v, w in adj.items()}
+    stack = []
+    v = pick(adj)
+    while v is not None:
+        nbrs = adj.pop(v)
+        for a in nbrs:
+            adj[a] |= nbrs - {a}
+            adj[a].discard(v)
+        stack.append(nbrs | {v})
+        v = pick(adj)
+    bags = [frozenset(adj)]
+    for bag in reversed(stack):
+        if frozenset(bag) not in bags:
+            bags.append(frozenset(bag))
+    return max(len(b) for b in bags) - 1, bags
+
+
+def least_fill_in(adj):
+    """The node whose neighbours miss the fewest edges among themselves, ties
+    to the smaller degree and then the first in node order; none when what is
+    left is a clique."""
+    if not adj:
+        return None
+    order = sorted(adj, key=lambda v: (len(adj[v]), v))
+    if len(adj[order[0]]) == len(adj) - 1:
+        return None
+    best = None
+    for v in order:
+        fill = sum(1 for a in adj[v] for b in adj[v] if a < b and b not in adj[a])
+        if best is None or fill < best[0]:
+            best = (fill, v)
+    return best[1]
+
+
+@measure("ap_treewidth")
+def _tw(fx, e):
+    """The minimum fill-in elimination ordering (Bodlaender and Koster 2010)
+    on the simple graph: (width, number of distinct bags)."""
+    w, bags = eliminate(simple_adjacency(fx), least_fill_in)
+    return [(w, len(bags))]
+
+
+@measure("ap_densest")
+def _dn(fx, e):
+    """Greedy++ (Boob et al. 2020), two passes: each pass peels the node of
+    least load plus current degree (the first queued on ties, a node queued
+    again when its value falls), adding its current degree to its load; the
+    best density m / n seen over both passes (floating point, as the ratio is
+    taken) and the size of the first node set reaching it. (0.0, 0) without
+    edges."""
+    adj = simple_adjacency(fx)
+    m = sum(len(a) for a in adj.values()) // 2
+    if m == 0:
+        return [(0.0, 0)]
+    load = {v: 0 for v in adj}
+    best, size = 0.0, 0
+    for _ in range(2):
+        queue, value, ticket = [], {}, itertools.count()
+        degree = {v: len(adj[v]) for v in adj}
+        for v in adj:
+            value[v] = load[v] + degree[v]
+            heapq.heappush(queue, (value[v], next(ticket), v))
+        left, edges = set(adj), m
+        while left:
+            if edges / len(left) > best:
+                best, size = edges / len(left), len(left)
+            while True:
+                val, _, v = heapq.heappop(queue)
+                if value.get(v) == val:
+                    break
+            del value[v]
+            load[v] += degree[v]
+            for w in sorted(adj[v]):
+                if w in left and w != v:
+                    degree[w] -= 1
+                    edges -= 1
+                    value[w] = load[w] + degree[w]
+                    heapq.heappush(queue, (value[w], next(ticket), w))
+            left.discard(v)
+    return [(best, size)]
 
 
 @measure("ap_large_clique_size")

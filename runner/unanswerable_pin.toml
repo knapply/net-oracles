@@ -18,4 +18,7 @@
 # sna's valued path counts and power iteration, Gephi, rustworkx and graphblas-algorithms
 # unconverged, the network autocorrelation lags without pairs on go_slim); distances and
 # efficiency with weights as lengths declared undefined on senate_month (negative cycles).
-unanswerable_rows = 500
+# 500 to 427 (corroborate-4): subgroups_definition_oracle.py, new, answers the definition's rows of
+# coreness, maximal cliques, clique number and modularity on the real small networks; replay run
+# 50550652143.
+unanswerable_rows = 427

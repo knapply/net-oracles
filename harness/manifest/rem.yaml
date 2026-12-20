@@ -198,6 +198,10 @@ rem_recency_reciprocal:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: remstats::remstats(reh, tie_effects = ~ recencyContinue(), memory = "full"), read at the reversed dyad (receiver, sender)
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
 
 rem_recency_sender_out:
   params: {fn: rem_statistic, stat: recency_sender_out}

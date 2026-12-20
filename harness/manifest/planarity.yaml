@@ -93,9 +93,11 @@ pl_kuratowski_nx:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's edge-deletion order picks the subgraph)"
-      undefined_when: [directed, undirected]
-      undefined_reason: which Kuratowski subgraph is found is defined by NetworkX's deletion procedure
+      call: "delete the edges node by node, each node's edges to larger nodes in the order the pair first appears in the fixture, each unless its deletion leaves the graph planar (path addition on each block); the sorted edges left, flat, or [-1] if planar"
+      note: >-
+        The edges left depend only on the deletion order, which is NetworkX's on the
+        graph built edge by edge in the fixture's order, not on the planarity test
+        (oracles/planarity_definition_oracle.py).
     networkx:
       call: "sorted edges (u < v) of nx.get_counterexample(G), flat, or [-1] if planar"
 

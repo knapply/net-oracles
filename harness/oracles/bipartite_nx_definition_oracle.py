@@ -376,6 +376,67 @@ def perfect_matchings_exist(n, edges, removed):
     return ok(sum(1 << v for v in removed))
 
 
+def _matching_size(left, nb, removed):
+    """Size of a maximum matching avoiding the nodes in `removed`, by augmenting
+    paths from each left node in turn (Kuhn 1955)."""
+    match = {}
+
+    def augment(u, seen):
+        for w in nb[u]:
+            if w in removed or w in seen:
+                continue
+            seen.add(w)
+            if w not in match or augment(match[w], seen):
+                match[w] = u
+                return True
+        return False
+
+    return sum(1 for u in left if u not in removed and augment(u, set()))
+
+
+PAIR_CAP = 20000
+
+
+def _me_large(n, cover):
+    """Extendability of a double cover too large to enumerate, straight from the
+    definition where a small witness decides it: -1 when the cover is
+    disconnected, has no perfect matching, or has an edge in no perfect
+    matching (not 1-extendable); 1 when it is 1-extendable and some two
+    disjoint edges lie in no perfect matching (found among the first PAIR_CAP
+    pairs in sorted order); None (declined) otherwise."""
+    nb = {v: [] for v in range(n)}
+    for u, w in cover:
+        nb[u].append(w)
+        nb[w].append(u)
+    seen, stack = {0}, [0]
+    while stack:
+        for w in nb[stack.pop()]:
+            if w not in seen:
+                seen.add(w)
+                stack.append(w)
+    left = list(range(0, n, 2))
+    half = n // 2
+    if len(seen) < n or _matching_size(left, nb, frozenset()) < half:
+        return [-1]
+
+    def extends(m):
+        removed = frozenset(x for edge in m for x in edge)
+        return _matching_size(left, nb, removed) == half - len(m)
+
+    if not all(extends([edge]) for edge in cover):
+        return [-1]
+    pairs = 0
+    for e, f in itertools.combinations(cover, 2):
+        if len({*e, *f}) < 4:
+            continue
+        pairs += 1
+        if pairs > PAIR_CAP:
+            return None
+        if not extends([e, f]):
+            return [1]
+    return None
+
+
 @measure("maximal_extendability")
 def _me(fx, e):
     succ, _ = sets(fx)
@@ -383,7 +444,7 @@ def _me(fx, e):
     n = 2 * fx.n
     cover = [(2 * a, 2 * b + 1) for a, b in edges] + [(2 * b, 2 * a + 1) for a, b in edges]
     if n > 20:
-        return None
+        return _me_large(n, sorted(cover))
     nb = {v: set() for v in range(n)}
     for u, v in cover:
         nb[u].add(v)

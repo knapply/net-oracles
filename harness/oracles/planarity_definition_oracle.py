@@ -4,8 +4,9 @@
 simple undirected graph underlying the fixture (code shared with
 structure_nx_definition_oracle.py, which has no code in common with the
 candidate), outerplanarity by the apex graph (Chartrand and Harary 1967: G is
-outerplanar exactly when G plus a node joined to every node is planar), and
-the properties every correct embedding, Kuratowski certificate and drawing
+outerplanar exactly when G plus a node joined to every node is planar),
+NetworkX's Kuratowski subgraph by its edge-deletion order (the edges left
+depend on the order alone, not on the planarity test), and the properties every correct embedding, Kuratowski certificate and drawing
 has (expected values of the validity entries; the checkers themselves are
 in ../planarity_check.py and are run on NetworkX's and Boost's results by
 the other oracles). Inputs and encodings: the candidate's adapter.
@@ -22,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
-from structure_nx_definition_oracle import block_planar, blocks  # noqa: E402
+from structure_nx_definition_oracle import block_planar, blocks, kuratowski_by_deletion  # noqa: E402
 
 ORACLE = "definition"
 AREA = "planarity"
@@ -77,6 +78,22 @@ def _darts(fx, e):
 @measure("pl_kuratowski_valid")
 def _kuratowski(fx, e):
     return [-1] if planar(fx.n, pairs_of(fx)) else [1, 1]
+
+
+@measure("pl_kuratowski_nx")
+def _kuratowski_nx(fx, e):
+    """NetworkX's deletion order on the graph built edge by edge in the
+    fixture's order: node by node, each node's edges to larger nodes in the
+    order the pair first appears in the fixture (an edge to a smaller node
+    was tested from that node)."""
+    nbrs = {v: [] for v in range(fx.n)}
+    for a, b in zip(fx.src, fx.tgt):
+        if a != b and b not in nbrs[a]:
+            nbrs[a].append(b)
+            nbrs[b].append(a)
+    order = [(u, v) for u in range(fx.n) for v in nbrs[u] if v > u]
+    k = kuratowski_by_deletion(fx.n, order)
+    return [-1] if k is None else [x for p in k for x in p]
 
 
 @measure("pl_outerplanar")
