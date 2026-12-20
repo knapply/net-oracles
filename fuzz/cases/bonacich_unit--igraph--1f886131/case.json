@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "bonacich_unit",
+ "group": "H16",
+ "tool": "igraph"
+}
