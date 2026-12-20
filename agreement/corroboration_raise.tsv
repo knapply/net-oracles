@@ -92,7 +92,6 @@ row	real_small_activsg200	nx_label_propagation
 row	real_small_activsg200	nx_leiden_seeded
 row	real_small_activsg200	nx_louvain_seeded
 row	real_small_activsg200	nx_seeded_labels
-row	real_small_activsg200	nxo_prominent_greedy
 row	real_small_activsg200	nxo_prominent_value
 row	real_small_activsg200	nxs_contracted_loops_input
 row	real_small_activsg200	nxs_contracted_noloops_input
@@ -186,7 +185,6 @@ row	real_small_bea_use71	nx_leiden_seeded
 row	real_small_bea_use71	nx_louvain_seeded
 row	real_small_bea_use71	nx_seeded_labels
 row	real_small_bea_use71	nxo_directed_clustering_weighted
-row	real_small_bea_use71	nxo_prominent_greedy
 row	real_small_bea_use71	nxo_prominent_group
 row	real_small_bea_use71	nxs_cd_index_delta3_weighted
 row	real_small_bea_use71	nxs_contracted_loops_input
@@ -291,7 +289,6 @@ row	real_small_borders_africa	nx_leiden_seeded
 row	real_small_borders_africa	nx_louvain_seeded
 row	real_small_borders_africa	nx_naive_greedy_exact
 row	real_small_borders_africa	nx_seeded_labels
-row	real_small_borders_africa	nxo_prominent_greedy
 row	real_small_borders_africa	nxs_cd_index_delta3_weighted
 row	real_small_borders_africa	nxs_contracted_loops_input
 row	real_small_borders_africa	nxs_contracted_noloops_input
@@ -351,7 +348,6 @@ row	real_small_borders_europe	nx_leiden_seeded
 row	real_small_borders_europe	nx_louvain_seeded
 row	real_small_borders_europe	nx_naive_greedy_exact
 row	real_small_borders_europe	nx_seeded_labels
-row	real_small_borders_europe	nxo_prominent_greedy
 row	real_small_borders_europe	nxo_prominent_group
 row	real_small_borders_europe	nxs_cd_index_delta3_weighted
 row	real_small_borders_europe	nxs_contracted_loops_input
@@ -417,7 +413,6 @@ row	real_small_glottolog_chibchan	nx_louvain_seeded
 row	real_small_glottolog_chibchan	nx_lukes_partitioning
 row	real_small_glottolog_chibchan	nx_naive_greedy_exact
 row	real_small_glottolog_chibchan	nx_seeded_labels
-row	real_small_glottolog_chibchan	nxo_prominent_greedy
 row	real_small_glottolog_chibchan	nxo_prominent_group
 row	real_small_glottolog_chibchan	nxs_cd_index_delta3_weighted
 row	real_small_glottolog_chibchan	nxs_contracted_loops_input
@@ -508,7 +503,6 @@ row	real_small_go_slim	nx_leiden_seeded
 row	real_small_go_slim	nx_louvain_seeded
 row	real_small_go_slim	nx_naive_greedy_exact
 row	real_small_go_slim	nx_seeded_labels
-row	real_small_go_slim	nxo_prominent_greedy
 row	real_small_go_slim	nxp_eigenvector
 row	real_small_go_slim	nxp_katz
 row	real_small_go_slim	nxs_cd_index_delta3_weighted
@@ -580,7 +574,6 @@ row	real_small_osm_village	nx_label_propagation
 row	real_small_osm_village	nx_leiden_seeded
 row	real_small_osm_village	nx_louvain_seeded
 row	real_small_osm_village	nx_seeded_labels
-row	real_small_osm_village	nxo_prominent_greedy
 row	real_small_osm_village	nxo_prominent_group
 row	real_small_osm_village	nxs_cd_index_delta3_weighted
 row	real_small_osm_village	nxs_contracted_loops_input
@@ -681,7 +674,6 @@ row	real_small_senate_month	nx_label_propagation
 row	real_small_senate_month	nx_leiden_seeded
 row	real_small_senate_month	nx_louvain_seeded
 row	real_small_senate_month	nx_seeded_labels
-row	real_small_senate_month	nxo_prominent_greedy
 row	real_small_senate_month	nxo_prominent_group
 row	real_small_senate_month	nxo_prominent_value
 row	real_small_senate_month	nxs_contracted_loops_input
@@ -780,7 +772,6 @@ row	real_small_state_migration	nx_leiden_seeded
 row	real_small_state_migration	nx_louvain_seeded
 row	real_small_state_migration	nx_naive_greedy_exact
 row	real_small_state_migration	nx_seeded_labels
-row	real_small_state_migration	nxo_prominent_greedy
 row	real_small_state_migration	nxo_prominent_group
 row	real_small_state_migration	nxs_cd_index_delta3_weighted
 row	real_small_state_migration	nxs_contracted_loops_input

@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2694,
+  "uncorroborated_rows": 2658,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2694,
+  "uncorroborated_rows": 2658,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 798,
+  "rows": 789,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1038,
+  "corroborated": 1039,
   "no-reference": 37,
-  "partial": 368,
+  "partial": 367,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33692,
-  "single": 2258,
+  "corroborated": 33719,
+  "single": 2222,
   "split": 436,
-  "unchecked": 6279
+  "unchecked": 6288
  },
  "vectors": {
-  "value": 82022,
-  "uncorroborated": 2710,
+  "value": 82041,
+  "uncorroborated": 2674,
   "uncorroborated_by_oracle": {
    "definition": 1847,
-   "networkx": 663,
+   "networkx": 627,
    "pyigraph": 78,
    "igraph": 41,
    "ergm": 34,
@@ -238,8 +238,8 @@
    "corroborated": 1
   },
   "nx_order": {
-   "corroborated": 11,
-   "partial": 5,
+   "corroborated": 12,
+   "partial": 4,
    "uncorroborated": 1
   },
   "nx_power": {
@@ -362,7 +362,7 @@
  "lanes": {
   "N11a": 31,
   "N11b": 75,
-  "N11c": 93,
+  "N11c": 92,
   "N11d": 214
  },
  "no_second_source": {
@@ -6052,6 +6052,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "prominent_group_undefined",
@@ -20170,7 +20179,7 @@
    "family": "prominent_group_undefined",
    "fixture": "pair",
    "entry": "nxo_prominent_greedy",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -32614,7 +32623,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "083629385c589c24ed818a42fae95da3041598986aa1310232850aca6a23763c",
+   "sha256": "68d3270348f0df0cbfdfd0e21791935968ccc06dd4cdab8598c22d758660e03a",
    "lines": 44093
   }
  }

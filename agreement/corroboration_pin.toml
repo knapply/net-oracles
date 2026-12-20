@@ -155,6 +155,10 @@ no_reference_entries = 37
 # 2710 to 2694 (corroborate-5): NetworkX's square_clustering on directed graphs is wrong (F118:
 # it mixes successor and predecessor sets), so its 16 directed rows, its values alone, are no
 # reference.
-uncorroborated_rows = 2694
+# 2694 to 2658 (corroborate-5): the definition's greedy prominent group (Puzis et al. 2007, exact
+# group betweenness with endpoints at each step) agrees with NetworkX's nxo_prominent_greedy on
+# the 28 fixtures without a tie, the NA rows included; on the 9 with a tie at some step the group
+# is not uniquely defined (both sides declared, scripts/order_dependence.py).
+uncorroborated_rows = 2658
 unexplained_entries = 0
 constant_entries = 52

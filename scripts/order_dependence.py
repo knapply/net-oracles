@@ -17,7 +17,8 @@ witness.
 The comparison is on the whole encoded answer after mapping back (sets compared as sets where the
 encoding sorts them, orders and orientations as given): ap_nx_ramsey's sets and clique list,
 ap_tw_min_degree's width, bags and tree, st_hampath's path, st_chordal_order's clique sequence,
-st_junction's nodes in order and tree, st_asteroidal's triple, st_mwm_pairs' oriented pairs.
+st_junction's nodes in order and tree, st_asteroidal's triple, st_mwm_pairs' oriented pairs,
+nxo_prominent_greedy's value and group in the order the greedy search added its members.
 
     python3 scripts/order_dependence.py list     # entry, fixture, witness renaming (or none)
     python3 scripts/order_dependence.py check    # the differs_on lists equal the witnessed fixtures
@@ -76,6 +77,10 @@ def triple(out, m):
     return "none" if list(out) == [-1] else frozenset(m[x] for x in out)
 
 
+def value_group(out, m):
+    return tuple(out) if len(out) != 2 else (out[0], tuple(m[x] for x in out[1]))
+
+
 def oriented_pairs(out, m):
     it = iter(out)
     res = []
@@ -93,6 +98,7 @@ ENTRIES = {
     "st_junction": ("structure_nx_networkx_oracle", junction),
     "st_asteroidal": ("structure_nx_networkx_oracle", triple),
     "st_mwm_pairs": ("structure_nx_networkx_oracle", oriented_pairs),
+    "nxo_prominent_greedy": ("nx_order_networkx_oracle", value_group),
 }
 
 
@@ -110,7 +116,8 @@ def renamings(n):
 def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
     """{fixture: index of the first renaming that changes the answer, or None}."""
     modname, canon = ENTRIES[entry]
-    f = __import__(modname).MEASURES[entry]
+    mod = __import__(modname)
+    f = mod.MEASURES[entry] if hasattr(mod, "MEASURES") else (lambda fx, e: mod.compute(fx, e))
     spec = manifest[entry]
     out = {}
     for name in common.fixture_names():
