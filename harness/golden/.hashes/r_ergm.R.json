@@ -1,12 +1,6 @@
 {
  "inputs": "56049d28390c58dc84d9d5f37accfff4c9acd7c3ebfbfaa13c52499c5316ad2d",
  "oracles": [
-  "blockmodeling",
-  "ergm",
-  "igraph",
-  "s2",
-  "sf",
-  "sna",
-  "stats"
+  "ergm"
  ]
 }

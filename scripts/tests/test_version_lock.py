@@ -76,6 +76,30 @@ class Tree(unittest.TestCase):
         self.version("sf", "sf 1.1.4 (GEOS 3.12.1)")
         self.assertEqual(len(vl.check_golden(self.root, self.claims)), 1)
 
+    def test_plant_a_native_tool_that_moved_under_its_lock(self):
+        """OpenJDK 25.0.1 to 25.0.2, Octave 10.3 to 11.3, Boost: the native tools' explicit lock
+        (system-linux-64.conda.lock) holds what the VERSION files record, in the tools' own words."""
+        url = "https://conda.anaconda.org/conda-forge/linux-64/"
+        (self.root / "harness/tools/locks/system-linux-64.conda.lock").write_text(
+            "@EXPLICIT\n" + "".join(f"{url}{fn}#sha256:{'0' * 64}\n" for fn in (
+                "openjdk-25.0.2-h1602c4f_26.conda", "octave-11.3.0-pl5321h0848daa_0.conda",
+                "libboost-devel-1.92.0-hdab9b82_3.conda")))
+        claims = {"gephi": [("openjdk version", "conda:system", "openjdk")],
+                  "bct": [("Octave", "conda:system", "octave")],
+                  "boost": [("boost", "conda:system", "libboost-devel")]}
+        self.version("gephi", 'Gephi toolkit 0.11.3 (openjdk version "25.0.2-internal" 2026-01-20)')
+        self.version("bct", "Octave 11.3.0, BCT 2019_03_03")
+        self.version("boost", "boost 1_92")
+        for t in ("networkx", "sknetwork", "sf"):
+            shutil.rmtree(self.root / "harness" / "golden" / t)
+        self.assertEqual(vl.check_golden(self.root, claims), [])
+        self.version("gephi", 'Gephi toolkit 0.11.3 (openjdk version "25.0.1-internal" 2025-10-21)')
+        self.version("bct", "Octave 10.3.0, BCT 2019_03_03")
+        self.version("boost", "boost 1_91")
+        errs = vl.check_golden(self.root, claims)
+        self.assertEqual(len(errs), 3, errs)
+        self.assertTrue(any("openjdk version 25.0.1-internal, the lock (conda:system) installs 25.0.2" in e for e in errs))
+
     def test_plant_a_stale_sized_pack(self):
         self.pack("a", "networkit 11.2.2")
         errs, _ = vl.check_sized(self.root, {}, self.sized)

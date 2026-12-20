@@ -29,6 +29,8 @@ def main(argv):
     st = sub.add_parser("selftest", help="run the planted faults through the real executor and judge")
     st.add_argument("--only", help="comma-separated plant ids")
     st.add_argument("-v", "--verbose", action="store_true", help="print executor progress lines")
+    st.add_argument("--count", action="store_true",
+                    help="print the number of plants a full selftest runs (len(PLANTS)) and exit")
     sub.add_parser("known", help="known answers through the NetworkX adapter and a candidate", add_help=False)
     sub.add_parser("verify", help="a candidate on the small corpus against a reference pack", add_help=False)
     sub.add_parser("randomized", help="the layered checks of the randomized measures", add_help=False)
@@ -54,5 +56,8 @@ def main(argv):
     args = ap.parse_args(argv)
     if args.cmd == "selftest":
         from runner import selftest
+        if args.count:
+            print(len(selftest.PLANTS))
+            return 0
         return selftest.main(only=args.only.split(",") if args.only else None, verbose=args.verbose)
     return cmd_run(args)

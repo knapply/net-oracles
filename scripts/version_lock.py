@@ -7,7 +7,8 @@ A reference output names the tool that computed it in harness/golden/<tool>/VERS
 pack (harness/golden-sized/<tool>/*.json.gz) in its `version` field. The workflows install every tool
 from a lock: harness/tools/locks/main.txt (the main interpreter), harness/oracles/envs/<env>.txt (each
 isolated Python environment), harness/tools/locks/r.txt (R and its packages), the explicit conda lock
-of graph-tool, and harness/tools/locks/downloads.txt (the jars and the BCT archive). A rerun's VERSION
+of graph-tool and of the native tools (system-linux-64.conda.lock: OpenJDK, Octave, Boost), and
+harness/tools/locks/downloads.txt (the jars and the BCT archive). A rerun's VERSION
 that differs from the committed one already fails `oracle_jobs.py compare`; this check closes the
 other side: a committed VERSION or pack that names a version no lock installs (a tool that reports a
 stale version string, a lock bumped without regenerating, a pack carried over from an older run).
@@ -35,13 +36,15 @@ LOCKS = HARNESS / "tools" / "locks"
 STALE = HARNESS / "version_stale.tsv"
 
 # tool directory -> [(name as the VERSION text writes it, lock, package in that lock)]
-# lock: "main", "env:NAME", "r", "conda:graph-tool", "download"
+# lock: "main", "env:NAME", "r", "conda:graph-tool", "conda:system" (the native tools' explicit lock
+# of linux-64, harness/tools/locks/system-linux-64.conda.lock, the platform that writes the outputs),
+# "download"
 CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "backbone": [("backbone", "r", "backbone")],
-    "bct": [("BCT", "download", "BCT")],
+    "bct": [("BCT", "download", "BCT"), ("Octave", "conda:system", "octave")],
     "bctpy": [("bctpy", "env:bctpy", "bctpy")],
     "blockmodeling": [("blockmodeling", "r", "blockmodeling")],
-    "boost": [],
+    "boost": [("boost", "conda:system", "libboost-devel")],
     "cdindex": [("cdindex", "env:cdindex", "cdindex")],
     "cdlib": [("cdlib", "env:cdlib", "cdlib")],
     "centiserve": [("centiserve", "r", "centiserve")],
@@ -50,7 +53,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "egor": [("egor", "r", "egor")],
     "eon": [("EoN", "env:eon", "EoN")],
     "ergm": [("ergm", "r", "ergm"), ("network", "r", "network")],
-    "gephi": [("Gephi toolkit", "download", "gephi-toolkit")],
+    "gephi": [("Gephi toolkit", "download", "gephi-toolkit"), ("openjdk version", "conda:system", "openjdk")],
     "graphblas": [("graphblas-algorithms", "env:graphblas", "graphblas-algorithms"),
                   ("python-graphblas", "env:graphblas", "python-graphblas"),
                   ("SuiteSparse:GraphBLAS", "env:graphblas", "suitesparse-graphblas")],
@@ -61,7 +64,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "igraph": [("igraph", "r", "igraph")],
     "influencer": [("influenceR", "r", "influenceR")],
     "infomap": [("infomap", "env:infomap", "infomap")],
-    "jgrapht": [("JGraphT", "download", "jgrapht-core")],
+    "jgrapht": [("JGraphT", "download", "jgrapht-core"), ("openjdk version", "conda:system", "openjdk")],
     "keyplayer": [("keyplayer", "r", "keyplayer")],
     "latentnet": [("latentnet", "r", "latentnet")],
     "manynet": [("netrics", "r", "netrics"), ("manynet", "r", "manynet")],
@@ -90,10 +93,6 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
 
 # components a VERSION names that no lock pins: (tool, name) -> why
 UNLOCKED = {
-    ("bct", "Octave"): "conda-forge `octave`, installed unpinned by harness/tools/oracle_env.sh",
-    ("boost", "boost"): "conda-forge `libboost-devel`, installed unpinned by harness/tools/oracle_env.sh",
-    ("gephi", "openjdk"): "conda-forge `openjdk`, installed unpinned by harness/tools/oracle_env.sh",
-    ("jgrapht", "openjdk"): "conda-forge `openjdk`, installed unpinned by harness/tools/oracle_env.sh",
     ("nauty", "nauty"): "the nauty release bundled in the pinned pynauty wheel (held through pynauty)",
     ("sf", "GEOS"): "the system library of the runner image (ubuntu-24.04), not a lock",
     ("definition", "definition"): "direct evaluation in the repository's own code: no tool",
@@ -156,6 +155,8 @@ def locked(lock: str, package: str, root: Path = ROOT) -> str | None:
         table = _r(locks / "r.txt")
     elif lock == "conda:graph-tool":
         table = _conda(locks / "graph-tool.conda.lock")
+    elif lock == "conda:system":
+        table = _conda(locks / "system-linux-64.conda.lock")
     elif lock == "download":
         table = _downloads(locks / "downloads.txt")
     else:
@@ -167,11 +168,15 @@ def same_version(recorded: str, lock: str, pinned: str) -> bool:
     """R writes package versions with dots where the lock may keep the CRAN dash (sf 1.1-3 is 1.1.3)."""
     if lock == "r":
         return recorded.replace("-", ".") == pinned.replace("-", ".")
+    if lock == "conda:system":
+        # Boost writes its version 1_92, the JVM 25.0.2-internal (conda-forge's build of OpenJDK)
+        r = re.sub(r"-internal$", "", recorded.replace("_", "."))
+        return pinned == r or pinned.startswith(r + ".")
     return recorded == pinned
 
 
 def recorded_version(text: str, name: str) -> str | None:
-    m = re.search(r"(?:^|[\s(,;])" + re.escape(name) + r"[ _](\d[^\s,;()]*)", text)
+    m = re.search(r"(?:^|[\s(,;])" + re.escape(name) + r"[ _]\"?(\d[^\s,;()\"]*)", text)
     return m.group(1) if m else None
 
 
