@@ -6,12 +6,9 @@ and Swart 2008).
   `nx.community.label_propagation_communities` (deterministic) on the
   simple undirected graph.
 - Partition quality: the mean modularity, over seeds 1 to `seeds`, of the
-  partitions of `asyn_lpa_communities` (label propagation; a node keeps
-  a dominant label, and the method stops after a sweep without change,
-  which is the candidate's retention variant),
-  `fast_label_propagation_communities`, `asyn_fluidc` (fluid
-  communities), and `leiden_communities` (with the modularity metric),
-  each evaluated with `nx.community.modularity` on the multigraph.
+  partitions of `leiden_communities` (with the modularity metric), evaluated
+  with `nx.community.modularity` on the multigraph. (Label propagation and
+  fluid communities are checked by their seed samples instead, below.)
 - Fixed points of label propagation (exact property): the fraction of nodes
   whose label is dominant among their neighbours (by total weight when
   weighted; a node without neighbours counts as dominant) in NetworkX's own
@@ -38,8 +35,10 @@ and Swart 2008).
   partition of the simple graph (written only on simple graphs with positive
   weights, as the manifest declares): `louvain_communities` and
   `leiden_communities` (modularity or CPM) at the entry's resolution,
-  `asyn_lpa_communities` (the retention rule) and
-  `fast_label_propagation_communities`. The quality is
+  `asyn_lpa_communities` (the retention rule: a node keeps a dominant
+  label, and the run stops after a sweep without change),
+  `fast_label_propagation_communities`, and `asyn_fluidc` with the entry's k
+  (one line, the modularity, on connected graphs only). The quality is
   `nx.community.modularity` at the entry's resolution, or for CPM (1/2m)
   sum_ij (A_ij - gamma) delta (cpm_quality); groups is the number of groups.
 
@@ -147,6 +146,10 @@ def seed_sample(e, fx):
             groups = nx.community.asyn_lpa_communities(g, weight=weight, seed=s)
         elif e["fn"] == "label_propagation" and e.get("variant") == "fast":
             groups = nx.community.fast_label_propagation_communities(g, weight=weight, seed=s)
+        elif e["fn"] == "fluid_communities":
+            groups = [set(c) for c in nx.community.asyn_fluidc(g, int(e["k"]), seed=s)]
+            out.append((float(nx.community.modularity(g, groups)),))
+            continue
         else:
             return None
         groups = [set(c) for c in groups]
@@ -190,34 +193,12 @@ def compute(spec: dict, fx):
         if output == "membership" and variant == "semi_synchronous":
             groups = nx.community.label_propagation_communities(simple(fx))
             return labels_of(groups, fx.n)
-        if output == "quality":
-            g = simple(fx, weighted)
-            if variant == "retention":
-                def run(s):
-                    return nx.community.asyn_lpa_communities(g, weight=weight, seed=s)
-            elif variant == "fast":
-                def run(s):
-                    return nx.community.fast_label_propagation_communities(g, weight=weight,
-                                                                           seed=s)
-            else:
-                return None
-            return mean_modularity(fx, run, e["seeds"], weighted)
         return None
     if fn == "fluid_communities" and e.get("output") == "groups":
         g = simple(fx)
         if fx.n < e["k"] or not nx.is_connected(g):
             return [-1.0]
         return [len(list(nx.community.asyn_fluidc(g, e["k"], seed=1)))]
-    if fn == "fluid_communities" and e.get("output") == "quality":
-        g = simple(fx)
-        if fx.n < 2:
-            return [math.nan]  # no edge: modularity is 0 / 0
-        if not nx.is_connected(g) or e["k"] > fx.n:
-            return [-1.0]
-
-        def run(s):
-            return nx.community.asyn_fluidc(g, e["k"], seed=s)
-        return mean_modularity(fx, run, e["seeds"], False)
     if fn == "leiden" and e.get("output") == "mean_quality" \
             and e.get("objective", "modularity") == "modularity":
         g = simple(fx, weighted)

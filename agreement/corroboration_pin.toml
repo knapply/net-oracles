@@ -141,6 +141,11 @@ no_reference_entries = 37
 # reversed dyad for rem_recency_reciprocal (33), the cdindex package for nxs_cd_index_delta0 and
 # delta1 (30, split before: NetworkX's window differs), python-igraph's random walks for rw_end and
 # rw_end_weighted (13).
-uncorroborated_rows = 2922
+# 5197 to 5148 (randomized-layers-2, hosted update run 50433360201): the flat windows
+# label_prop_quality, _retention and _fast retired; label propagation is judged by its seed-sample
+# laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
+# 3700 and 5148 to 3651 (merge of main into randomized-layers-2): both lowerings together.
+# 2922 and 3651 to 2873 (merge of main into corroborate-4): both lowerings together.
+uncorroborated_rows = 2873
 unexplained_entries = 0
 constant_entries = 52

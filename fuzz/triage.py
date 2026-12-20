@@ -37,7 +37,11 @@ any), `when`: graph tags of which the graph must carry at least one
 disagreement the key explains (default any size): a key bound by `within`
 explains the pair only where the two sides differ by at most abs + rel *
 max(|a|, |b|) element by element, so a disagreement that grows past the
-size recorded is no longer known. Classes: `oracle_bug` (a tool, or the oracle script
+size recorded is no longer known. In place of `within` a key may carry
+`solve_bound` (`bonacich`): the size is then derived per graph from the graph
+alone, twice compare.solve_bound (the rounding a backward stable solve of
+I - beta A can leave on an element, from the condition number), and the key
+explains nothing on a graph that leaves no such bound. Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
 (the comparison itself: a tolerance, an undefined value one side does not
@@ -77,8 +81,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, between_of, compare, documented, read_edges, read_values,  # noqa: E402
-                     tolerance, undefined)
+from compare import (BOUNDS, SOLVE_BOUNDS, between_of, compare, documented, read_edges,  # noqa: E402
+                     read_values, solve_bound, tolerance, undefined)
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -112,6 +116,9 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
             if w is not None and not (isinstance(w, dict) and set(w) <= {"rel", "abs"} and w
                                       and all(isinstance(x, (int, float)) and x >= 0 for x in w.values())):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` is not {{rel, abs}}")
+            if "solve_bound" in r and (r["solve_bound"] not in SOLVE_BOUNDS or w is not None):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `solve_bound` is not one of "
+                                 f"{', '.join(SOLVE_BOUNDS)}, or comes with `within`")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -211,7 +218,8 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 if oc == "differs":
                     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
                     size = within_fn(st[a], st[b], spec.get("compare", "values"),
-                                     bool(oa.get("partial")), bool(ob.get("partial")), between)
+                                     bool(oa.get("partial")), bool(ob.get("partial")), between,
+                                     solve_of(gdir / g, meta, spec, blocks))
                     status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
@@ -235,9 +243,28 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
 
 
-def within_fn(va, vb, mode, pa=False, pb=False, between=None):
-    """fits(key): whether the two values differ by no more than the key's `within`."""
+def solve_of(gpath: Path, meta: dict, spec: dict, cache: dict):
+    """solve(kind): compare.solve_bound of the graph for the entry's exponent (beta), computed
+    once per graph and beta."""
+    def solve(kind: str):
+        beta = float((spec.get("params") or {}).get("exponent", 1.0))
+        k = ("solve", kind, beta)
+        if k not in cache:
+            cache[k] = solve_bound(kind, meta["n"], read_edges((gpath / "edges.csv").read_text()),
+                                   meta["directed"], beta)
+        return cache[k]
+    return solve
+
+
+def within_fn(va, vb, mode, pa=False, pb=False, between=None, solve=None):
+    """fits(key): whether the two values differ by no more than the key's `within`, or for a key
+    with `solve_bound`, by no more than twice compare.solve_bound of the graph element by element
+    (each side within it of the exact value); such a key explains nothing where the graph leaves no
+    bound or none is given."""
     def fits(r: dict) -> bool:
+        if "solve_bound" in r:
+            bound = solve(r["solve_bound"]) if solve is not None else None
+            return bound is not None and compare(va, vb, mode, 0.0, 2 * bound, pa, pb)[0]
         w = r.get("within")
         if w is None:
             return True
@@ -256,7 +283,7 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tu
             against = r.get("against")
             if r in recs or "when" in r and not set(r["when"]) & set(tags):
                 continue
-            if "within" in r and not (fits is not None and fits(r)):
+            if ("within" in r or "solve_bound" in r) and not (fits is not None and fits(r)):
                 continue
             if against is None or other in against:
                 recs.append(r)

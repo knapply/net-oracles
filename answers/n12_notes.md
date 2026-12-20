@@ -60,8 +60,7 @@ Batch 3:
   distances); igraph assigns equidistant nodes at random (karate: 181 partitions in 200 seeds)
   and computes the edge clustering coefficient of the complete digraph as 1 where the candidate
   uses the undirected K5's 4/3. It agrees on 19 of the 26 simple fixtures.
-- Known-answer families: `community_quality_forced` (`label_prop_quality`,
-  `label_prop_quality_fast`, `label_prop_quality_retention`, `label_prop_semisync`,
+- Known-answer families: `community_quality_forced` (`label_prop_semisync`,
   `leiden_quality`, `leiden_modularity`, `leiden_cpm`, `leiden_connected`,
   `leiden_connected_cpm`), `steiner_kou_small_graphs` (`steiner_kou`),
   `group_closeness_greedy_traces` (`grpcl_greedy`).

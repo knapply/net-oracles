@@ -305,55 +305,8 @@ label_prop_fixed_point_weighted:
         so the value is 1; NetworkX's own partition (seed 1) on the simple graph
         it ran on shows it on another lineage (communities_networkx_oracle.py).
 
-# Mean modularity over seeds 1 to 100 of each tool's own partitions.
-# Label propagation varies a great deal from run to run (on networks
-# with little community structure the dominance rule often ends with a
-# single group), so 100 seeds are used and the tolerance of 0.05 only
-# asserts that neither implementation is meaningfully better. Against
-# NetworkX 3.7 over 200 seeds the means agree within 0.025 except on
-# uniform_weights (fast variant, 0.04). The retention and fast variants
-# are compared with NetworkX only: igraph's C library has them, but its R
-# package (2.3.4, the current CRAN release) has no lpa_variant argument.
-label_prop_quality:
-  non_numbers: [nan]
-  params: {fn: label_propagation, variant: dominance, output: quality, seeds: 100}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    igraph:
-      call: "mean over set.seed(1..100) of modularity(g, cluster_label_prop(g, weights = NA))"
-      differs_when: [loops]
-      reason: &lpa_igraph_loops >-
-        the candidate ignores self-loops (a node never reads its own label);
-        igraph documents no rule for loops, but its mean on multi_loops_und
-        (0.258) is what a node that reads its own label once per loop
-        gives (0.265 over 300 simulated runs, against 0.206 with loops
-        ignored), as NetworkX does
-
-label_prop_quality_retention:
-  non_numbers: [nan]
-  params: {fn: label_propagation, variant: retention, output: quality, seeds: 100}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    networkx:
-      call: "mean over seeds of modularity(G, asyn_lpa_communities(simple graph, seed = s))"
-      differs_when: [edge_case, loops, multi_edges]
-      reason: &lpa_simple >-
-        NetworkX runs on the simple graph here, while the candidate counts
-        parallel edges with their multiplicity; without edges modularity
-        is undefined (the candidate reports -1, NetworkX 0)
-
-label_prop_quality_fast:
-  non_numbers: [nan]
-  params: {fn: label_propagation, variant: fast, output: quality, seeds: 100}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    networkx:
-      call: "mean over seeds of modularity(G, fast_label_propagation_communities(simple graph, seed = s))"
-      differs_when: [edge_case, loops, multi_edges]
-      reason: *lpa_simple
+# Mean modularity over seeds of label propagation is checked by law instead: the seed-sample
+# entries label_prop_seeds, label_prop_retention_seeds and label_prop_fast_seeds (below).
 
 # ---- Infomap ----------------------------------------------------------------
 
@@ -398,6 +351,7 @@ map_equation_weighted:
         on senate_month, -156 on bea_use71)
 
 infomap_codelength:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -459,6 +413,7 @@ infomap_codelength:
 # differences in directed flow conventions.
 
 infomap_native:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: undirected
   compare: le
@@ -472,6 +427,7 @@ infomap_native:
       undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
 
 infomap_native_weighted:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -490,6 +446,7 @@ infomap_native_weighted:
         on senate_month)
 
 infomap_partition:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: any
   compare: le
@@ -501,6 +458,7 @@ infomap_partition:
       other_side: {abs: 0, rel: 1}
 
 infomap_partition_weighted:
+  randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
   applies_to: any
   requires_weights: true
@@ -541,6 +499,7 @@ infomap_quality:
 # ---- Leiden -------------------------------------------------------------------
 
 leiden_modularity:
+  randomized: {returns: value}
   params: {fn: leiden, objective: modularity, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -581,6 +540,7 @@ leiden_modularity:
         43 (p 0.003), multi_loops_und 185 of 200.
 
 leiden_modularity_weighted:
+  randomized: {returns: value}
   params: {fn: leiden, objective: modularity, weighted: true, seed: 1}
   applies_to: undirected
   requires_weights: true
@@ -606,6 +566,7 @@ leiden_modularity_weighted:
         against the candidate's 0.42562 in 15.
 
 leiden_cpm:
+  randomized: {returns: value}
   params: {fn: leiden, objective: cpm, resolution: 0.1, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -635,6 +596,7 @@ leiden_cpm:
         the others by wider leads.
 
 leiden_connected:
+  randomized: {returns: value}
   params: {fn: leiden, objective: modularity, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -643,6 +605,7 @@ leiden_connected:
       call: "number of connected pieces of the induced subgraphs of the candidate's groups (equal to the number of groups exactly when every group is connected)"
 
 leiden_connected_cpm:
+  randomized: {returns: value}
   params: {fn: leiden, objective: cpm, resolution: 0.05, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -669,7 +632,10 @@ leiden_quality:
       # reference <= 1 + |reference|
       other_side: {abs: 1, rel: 1}
       differs_when: [edge_case, loops, multi_edges]
-      reason: *lpa_simple
+      reason: >-
+        NetworkX runs on the simple graph here, while the candidate counts
+        parallel edges with their multiplicity; without edges modularity
+        is undefined (the candidate reports -1, NetworkX 0)
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
       undefined_on: [single_node]
@@ -698,6 +664,7 @@ leiden_cpm_quality:
 # ---- Spinglass ------------------------------------------------------------------
 
 spinglass_energy:
+  randomized: {returns: value}
   params: {fn: spinglass, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -724,6 +691,7 @@ spinglass_energy:
         weighted_und -50.289 in 10 against -48.647).
 
 spinglass_energy_simple:
+  randomized: {returns: value}
   params: {fn: spinglass, null_model: simple, gamma: 0.5, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -750,6 +718,16 @@ spinglass_quality:
   non_numbers: [nan]
   params: {fn: spinglass, output: quality, seeds: 10}
   applies_to: undirected
+  # The randomized lane (harness/randomized.md) on the candidate's partitions seed by seed: (a) the
+  # energy it reports is the Hamiltonian of the partition it returns, (b) a partition, (d) the same
+  # bytes again. Simulated annealing guarantees no other property, and no second library's law yet.
+  randomized:
+    returns: quality_labels
+    objective: spinglass_energy
+    resolution: 1.0
+    weighted: false
+    tol: 1.0e-12
+    skip_tags: [disconnected]
   tolerance: {rel: 0, abs: 0.02}
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable; the
@@ -822,6 +800,7 @@ optimal_modularity_resolution:
 # ---- Fluid communities --------------------------------------------------------------
 
 fluid_groups:
+  randomized: {returns: value}
   params: {fn: fluid_communities, k: 3, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -831,26 +810,8 @@ fluid_groups:
     networkx:
       call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); -1 where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
 
-fluid_quality:
-  non_numbers: [nan]
-  params: {fn: fluid_communities, k: 3, output: quality, seeds: 20}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.05}
-  oracles:
-    networkx:
-      call: "mean over seeds of modularity(G, asyn_fluidc(simple graph, 3, seed = s))"
-      differs_when: [directed, undirected]
-      reason: >-
-        Fluid communities are randomized and the two procedures draw from
-        different generators; the mean modularity over 20 seeds agrees on the
-        corpus but not on every graph (0.505 against 0.560 on a 60-node tree).
-        The comparison is statistical, not per run.
-    igraph:
-      call: "mean over set.seed(1..20) of modularity(g, cluster_fluid_communities(simplify(g), 3))"
-      undefined_when: [disconnected, edge_case]
-      undefined_reason: >-
-        both tools reject disconnected networks (the candidate reports -1);
-        igraph also rejects the trivial ones
+# The mean modularity over seeds of fluid communities is checked by law instead: fluid_seeds
+# (the randomized lane, below).
 
 # ---- Voronoi communities ----------------------------------------------------------------
 
@@ -1076,6 +1037,115 @@ louvain_seeds:
       undefined_reason: *lane_off_reason
       differs_on: *louvain_law
       reason: *louvain_law_reason
+
+label_prop_seeds:
+  params: {fn: label_propagation, variant: dominance, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: &lpa_lane
+    returns: labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    # Label propagation stops only when every node holds a label of largest weight among its
+    # neighbours' (Raghavan, Albert and Kumara 2007).
+    properties: [dominant]
+    statistics: [quality, groups]
+    seeds: 200
+    alpha: 0.001
+  oracles:
+    pyigraph:
+      call: "python-igraph: GraphBase.community_label_propagation(weights = None, variant = 'dominance') after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    definition:
+      call: "Raghavan, Albert and Kumara's dominance rule as the paper states it (communities_definition_oracle.py): sweeps in a fresh random order, each node drawing uniformly among its neighbours' heaviest labels, until every label is of largest weight; random.Random(s), s = 0..199; exact modularity and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+
+label_prop_retention_seeds:
+  params: {fn: label_propagation, variant: retention, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: *lpa_lane
+  oracles:
+    networkx:
+      call: "nx.community.asyn_lpa_communities(simple graph, weight = None, seed = s), s = 0..199 (a node keeps a dominant label: the retention rule); nx.community.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    pyigraph:
+      call: "python-igraph: GraphBase.community_label_propagation(weights = None, variant = 'retention') after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    definition:
+      call: "the retention rule (communities_definition_oracle.py): sweeps in a fresh random order, a node keeping its label when it is among its neighbours' heaviest and drawing uniformly among them otherwise, until a sweep changes nothing; random.Random(s), s = 0..199; exact modularity and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+
+label_prop_fast_seeds:
+  params: {fn: label_propagation, variant: fast, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized: *lpa_lane
+  oracles:
+    networkx:
+      call: "nx.community.fast_label_propagation_communities(simple graph, weight = None, seed = s), s = 0..199; nx.community.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    definition:
+      call: "Traag and Subelj's fast label propagation, Algorithm 1 of the paper (communities_definition_oracle.py): a queue of every node in random order, each node taken out drawing uniformly among its neighbours' heaviest labels and, when its label changed, queueing its neighbours of another label; random.Random(s), s = 0..199; exact modularity and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+    pyigraph:
+      call: "python-igraph: GraphBase.community_label_propagation(weights = None, variant = 'fast') after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_when: [undirected]
+      reason: >-
+        Another start: igraph's fast variant follows the law of a queue that starts with the nodes
+        in index order, where the paper (Traag and Subelj 2023, Algorithm 1) and NetworkX start it in
+        a random order, so igraph's law depends on how the nodes are numbered. The definition oracle's
+        rule run with the queue started in index order has igraph's law on every lane fixture, and
+        started in random order it does not (runner/tests/test_layers.py, IgraphFastStart: on
+        les_miserables Kolmogorov-Smirnov p about 1e-69 on the modularity of 200 seeds, igraph's mean
+        0.320 against NetworkX's 0.513). Elsewhere the gap is small (karate: chi-square p 2e-7 against
+        NetworkX's sample, none against the definition's at 200 seeds), so the side is declared on
+        every fixture rather than on those where 200 seeds happen to separate the laws.
+
+fluid_seeds:
+  params: {fn: fluid_communities, k: 3, output: seed_sample, seeds: 200}
+  applies_to: undirected
+  compare: distribution
+  tolerance: {rel: 0, abs: 0}
+  randomized:
+    returns: labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    # A fluid community never empties (Pares et al. 2017), so a run on a connected network ends with
+    # exactly k groups; they need not be connected (NetworkX's and igraph's are not, on karate and
+    # les_miserables). The method is defined on connected networks only.
+    properties: [groups_k]
+    k: 3
+    statistics: [quality]
+    seeds: 200
+    alpha: 0.001
+    skip_tags: [disconnected]
+  oracles:
+    pyigraph:
+      call: "python-igraph: community_fluid_communities(3) after random.seed(s), s = 0..199; g.modularity of the partition"
+      undefined_when: &fluid_off [loops, multi_edges, negative_weights, zero_weights, edgeless, disconnected]
+      undefined_reason: &fluid_off_reason >-
+        The randomized lane runs on simple graphs with positive weights and at least one edge
+        (harness/randomized.md), and fluid communities are defined on connected networks only
+        (both tools refuse a disconnected one).
+    networkx:
+      call: "nx.community.asyn_fluidc(simple graph, 3, seed = s), s = 0..199; nx.community.modularity of the partition"
+      undefined_when: *fluid_off
+      undefined_reason: *fluid_off_reason
 
 # ---- Partition comparison ------------------------------------------------------------------
 # The two fixed partitions floor(3 v / n) and (7 v) mod 4 of each fixture's

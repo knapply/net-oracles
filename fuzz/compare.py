@@ -122,6 +122,53 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
     return labels, (n + ub) * EPS * scale
 
 
+SOLVE_BOUNDS = ("bonacich",)
+# A solve bound is used only where it still leaves digits: at most 1e-6 of the vector's norm.
+SOLVE_BOUND_MAX = 1e-6
+
+
+def solve_bound(kind: str, n: int, edges, directed: bool, beta: float) -> float | None:
+    """An a priori bound, from the graph alone, on how far one double-precision tool's value of an
+    element of a Bonacich power vector may lie from the exact value (known key field
+    `solve_bound`; fuzz.md, H16). None when the graph leaves no such bound (I - beta A singular
+    to working precision, or a bound over SOLVE_BOUND_MAX of the norm: no digits left to judge).
+
+    The vector is c = s x with x the solution of (I - beta A) x = A 1 and s the scale that gives
+    ||c||_2 = sqrt(n) (igraph's power_centrality, and the definition oracle with it). A backward
+    stable solve (LU with partial pivoting) returns x^ with ||x^ - x|| <= c(n) kappa eps ||x||,
+    kappa = sigma_max / sigma_min of I - beta A (2-norm), c(n) taken as n as in the bound of
+    `between_components` above. Scaling x^ to norm sqrt(n) at most doubles that relative error
+    and rounds once per element (n eps more), so every element of each side lies within
+    (2 n kappa + n) eps sqrt(n) of the exact one, and two sides within twice that. The singular
+    values come from numpy's SVD, whose absolute error is about n eps sigma_max: sigma_min is
+    taken that much lower, never from the values judged (numpy, pinned in packs/requirements.txt
+    with the version of runner/requirements.txt). A computes with the arcs as given,
+    parallel arcs counted, loops left out (the entry's loops: ignore); where a graph has
+    parallel arcs, the 0/1 reading is bounded as well and the larger bound kept."""
+    if kind not in SOLVE_BOUNDS:
+        raise ValueError(f"unknown solve_bound {kind!r}")
+    if n < 1:
+        return None
+    import numpy as np
+    counted = np.zeros((n, n))
+    for a, b in edges:
+        a, b = int(a), int(b)
+        if a == b:
+            continue
+        counted[a, b] += 1.0
+        if not directed:
+            counted[b, a] += 1.0
+    readings = [counted] + ([np.minimum(counted, 1.0)] if counted.max(initial=0.0) > 1.0 else [])
+    bound = 0.0
+    for adj in readings:
+        s = np.linalg.svd(np.eye(n) - beta * adj, compute_uv=False)
+        low = s[-1] - n * EPS * s[0]
+        if not low > 0:
+            return None
+        bound = max(bound, (2 * n * (s[0] / low) + n) * EPS * math.sqrt(n))
+    return bound if bound <= SOLVE_BOUND_MAX * math.sqrt(n) else None
+
+
 def near_zero(x, bound: float) -> bool:
     """x is a number within bound of the exact value 0 (not NaN, NA or an infinity)."""
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and abs(x) <= bound
