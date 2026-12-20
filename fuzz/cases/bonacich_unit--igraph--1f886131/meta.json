@@ -1,9 +1,0 @@
-{
-  "n": 189,
-  "directed": true,
-  "weighted": false,
-  "tags": [
-    "onemode"
-  ],
-  "source": "case bonacich_unit--igraph--1f886131"
-}

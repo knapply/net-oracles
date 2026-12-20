@@ -21,7 +21,13 @@ from the value, so two sides may be twice as far apart), a `partial` side
 only where it has a value; on an entry that declares `between_components`
 (communicability), an element of two nodes in different components, exactly 0,
 is judged against 0 on each side at the rounding scale of exp(A) computed from
-the graph (fuzz/compare.py). Outcomes: `agree`; `bound` (either side is a
+the graph (fuzz/compare.py); on an entry that declares `conditioned` (a linear
+solve: Bonacich power, resistance distances, the Kirchhoff index), a pair that
+differs under the tolerance still agrees where every element lies within the
+sum of the two sides' conditioned bounds, computed from the graph alone
+(compare.conditioned_bound: the rounding a correct double-precision method may
+leave on that element, from its sensitivity to a backward error of n u), and
+is counted as agreeing under a conditioned bound. Outcomes: `agree`; `bound` (either side is a
 one-sided bound, compare ge or le: a heuristic tool, not ordered against
 another); `documented` (the graph's tags meet either side's differs_when, or
 it is listed in differs_on or pending_on); `differs`.
@@ -37,11 +43,7 @@ any), `when`: graph tags of which the graph must carry at least one
 disagreement the key explains (default any size): a key bound by `within`
 explains the pair only where the two sides differ by at most abs + rel *
 max(|a|, |b|) element by element, so a disagreement that grows past the
-size recorded is no longer known. In place of `within` a key may carry
-`solve_bound` (`bonacich`): the size is then derived per graph from the graph
-alone, twice compare.solve_bound (the rounding a backward stable solve of
-I - beta A can leave on an element, from the condition number), and the key
-explains nothing on a graph that leaves no such bound. Classes: `oracle_bug` (a tool, or the oracle script
+size recorded is no longer known. Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
 (the comparison itself: a tolerance, an undefined value one side does not
@@ -81,8 +83,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, SOLVE_BOUNDS, between_of, compare, documented, read_edges,  # noqa: E402
-                     read_values, solve_bound, tolerance, undefined)
+from compare import (BOUNDS, between_of, compare, conditioned_of, documented, read_edges,  # noqa: E402
+                     read_values, tolerance, undefined)
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -116,9 +118,6 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
             if w is not None and not (isinstance(w, dict) and set(w) <= {"rel", "abs"} and w
                                       and all(isinstance(x, (int, float)) and x >= 0 for x in w.values())):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` is not {{rel, abs}}")
-            if "solve_bound" in r and (r["solve_bound"] not in SOLVE_BOUNDS or w is not None):
-                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `solve_bound` is not one of "
-                                 f"{', '.join(SOLVE_BOUNDS)}, or comes with `within`")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -137,10 +136,14 @@ def tags_of(meta: dict) -> set[str]:
     return set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
 
 
-def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None) -> tuple[str, str]:
+def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None) -> tuple[str, str]:
     """`between`: the graph's components and rounding bound (compare.between_of) for an entry
     that declares `between_components`: an element of two nodes in different components, exactly
-    0, is judged against 0 on each side within that bound (fuzz/compare.py)."""
+    0, is judged against 0 on each side within that bound (fuzz/compare.py). `cond`: for an entry
+    that declares `conditioned`, a function giving the graph's per-element pair bounds
+    (compare.conditioned_of, None where the graph leaves none); a pair that differs under the
+    tolerance agrees when every element lies within it or within its bound (detail
+    "conditioned")."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
     if ma in BOUNDS or mb in BOUNDS:
@@ -151,6 +154,12 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None) -> tuple
                          bool(ob.get("partial")), (a, b), between)
     if ok:
         return "agree", ""
+    bounds = cond() if cond is not None and mode == "values" else None
+    if bounds is not None:
+        ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
+                             bool(ob.get("partial")), (a, b), None, bounds)
+        if ok:
+            return "agree", "conditioned"
     if documented(oa, graph, tags) or documented(ob, graph, tags):
         return "documented", detail
     return "differs", detail
@@ -205,9 +214,12 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 for b in have[i + 1:]:
                     oa = (spec["oracles"][a] or {})
                     ob = (spec["oracles"][b] or {})
-                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between)
+                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
+                                                    cond_of(gdir / g, meta, spec, blocks))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
+                if detail == "conditioned":
+                    counts["agree under a conditioned bound"] += 1
                 if oc == "agree" or oc == "bound":
                     continue
                 row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
@@ -218,8 +230,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 if oc == "differs":
                     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
                     size = within_fn(st[a], st[b], spec.get("compare", "values"),
-                                     bool(oa.get("partial")), bool(ob.get("partial")), between,
-                                     solve_of(gdir / g, meta, spec, blocks))
+                                     bool(oa.get("partial")), bool(ob.get("partial")), between)
                     status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
@@ -243,28 +254,24 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
 
 
-def solve_of(gpath: Path, meta: dict, spec: dict, cache: dict):
-    """solve(kind): compare.solve_bound of the graph for the entry's exponent (beta), computed
-    once per graph and beta."""
-    def solve(kind: str):
-        beta = float((spec.get("params") or {}).get("exponent", 1.0))
-        k = ("solve", kind, beta)
+def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
+    """None for an entry without `conditioned`, else a function giving compare.conditioned_of of the
+    graph, computed once per graph, kind and parameters (only when a pair differs under the
+    tolerance)."""
+    if not spec.get("conditioned"):
+        return None
+
+    def cond():
+        k = ("conditioned", spec["conditioned"], json.dumps(spec.get("params") or {}, sort_keys=True))
         if k not in cache:
-            cache[k] = solve_bound(kind, meta["n"], read_edges((gpath / "edges.csv").read_text()),
-                                   meta["directed"], beta)
+            cache[k] = conditioned_of(spec, meta["n"], (gpath / "edges.csv").read_text(), meta["directed"])
         return cache[k]
-    return solve
+    return cond
 
 
-def within_fn(va, vb, mode, pa=False, pb=False, between=None, solve=None):
-    """fits(key): whether the two values differ by no more than the key's `within`, or for a key
-    with `solve_bound`, by no more than twice compare.solve_bound of the graph element by element
-    (each side within it of the exact value); such a key explains nothing where the graph leaves no
-    bound or none is given."""
+def within_fn(va, vb, mode, pa=False, pb=False, between=None):
+    """fits(key): whether the two values differ by no more than the key's `within`."""
     def fits(r: dict) -> bool:
-        if "solve_bound" in r:
-            bound = solve(r["solve_bound"]) if solve is not None else None
-            return bound is not None and compare(va, vb, mode, 0.0, 2 * bound, pa, pb)[0]
         w = r.get("within")
         if w is None:
             return True
@@ -283,7 +290,7 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tu
             against = r.get("against")
             if r in recs or "when" in r and not set(r["when"]) & set(tags):
                 continue
-            if ("within" in r or "solve_bound" in r) and not (fits is not None and fits(r)):
+            if "within" in r and not (fits is not None and fits(r)):
                 continue
             if against is None or other in against:
                 recs.append(r)

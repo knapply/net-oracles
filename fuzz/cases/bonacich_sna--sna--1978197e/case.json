@@ -1,6 +1,0 @@
-{
- "class": "harness",
- "entry": "bonacich_sna",
- "group": "H16",
- "tool": "sna"
-}

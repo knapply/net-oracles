@@ -122,36 +122,93 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
     return labels, (n + ub) * EPS * scale
 
 
-SOLVE_BOUNDS = ("bonacich",)
-# A solve bound is used only where it still leaves digits: at most 1e-6 of the vector's norm.
-SOLVE_BOUND_MAX = 1e-6
+# Conditioned tolerances (manifest `conditioned`; fuzz.md, "Conditioned tolerances"). An entry whose
+# value is the solution of a linear system of the graph (Bonacich power, resistance distances,
+# the Kirchhoff index) is exact only up to the rounding a double-precision method leaves, and that
+# rounding grows with the conditioning of the system: on an ill-conditioned graph two correct
+# tools differ by more than any flat tolerance set from the fixtures. conditioned_bound gives, per
+# element and from the graph alone (never from the values judged), how far one correct side may
+# lie from the exact value; two sides agree on an element within the flat tolerance or within the
+# sum of their two bounds.
+#
+# The model. A correct double-precision method returns the exact value of a nearby problem: the
+# matrix it inverts or factors (I - beta A, or the Laplacian L) carries a perturbation E with
+# ||E||_2 <= TAU ||matrix||_2 (and the right-hand side one of relative size TAU), TAU = n u, u the
+# unit roundoff 2^-53: the normwise backward error of LU with partial pivoting, of an explicit
+# inverse and of the symmetric eigensolver are all bounded by a modest multiple of n u in their
+# normwise forms (golub2013matrix: the error analyses of Gaussian elimination, of inversion and of
+# the symmetric QR algorithm), and the multiple n is the one between_components above takes. The
+# bound of an element is the exact effect of such a perturbation on that element, from the
+# element's own sensitivity (a row norm of the inverse, a column of the pseudo-inverse), not
+# from the condition number of the whole matrix; plus the rounding of the few operations that
+# form the element from the solution. Measured over the fuzz graphs, the tools leave at most
+# 0.3 n u (definition oracle), 1.9 n u (igraph) and 14 n u (sna, which solves through an explicit
+# inverse) of the backward error this model allows at TAU = u (fuzz.md). A system that is
+# singular to working precision (its smallest singular value or Laplacian eigenvalue below its
+# own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
+# scale: no digits are left to judge.
+CONDITIONED = ("bonacich", "resistance", "kirchhoff")
+CONDITIONED_MAX = 1e-6
+U = EPS / 2
 
 
-def solve_bound(kind: str, n: int, edges, directed: bool, beta: float) -> float | None:
-    """An a priori bound, from the graph alone, on how far one double-precision tool's value of an
-    element of a Bonacich power vector may lie from the exact value (known key field
-    `solve_bound`; fuzz.md, H16). None when the graph leaves no such bound (I - beta A singular
-    to working precision, or a bound over SOLVE_BOUND_MAX of the norm: no digits left to judge).
+def tau(n: int) -> float:
+    """The normwise backward error allowed a correct double-precision method on n unknowns."""
+    return max(n, 1) * U
 
-    The vector is c = s x with x the solution of (I - beta A) x = A 1 and s the scale that gives
-    ||c||_2 = sqrt(n) (igraph's power_centrality, and the definition oracle with it). A backward
-    stable solve (LU with partial pivoting) returns x^ with ||x^ - x|| <= c(n) kappa eps ||x||,
-    kappa = sigma_max / sigma_min of I - beta A (2-norm), c(n) taken as n as in the bound of
-    `between_components` above. Scaling x^ to norm sqrt(n) at most doubles that relative error
-    and rounds once per element (n eps more), so every element of each side lies within
-    (2 n kappa + n) eps sqrt(n) of the exact one, and two sides within twice that. The singular
-    values come from numpy's SVD, whose absolute error is about n eps sigma_max: sigma_min is
-    taken that much lower, never from the values judged (numpy, pinned in packs/requirements.txt
-    with the version of runner/requirements.txt). A computes with the arcs as given,
-    parallel arcs counted, loops left out (the entry's loops: ignore); where a graph has
-    parallel arcs, the 0/1 reading is bounded as well and the larger bound kept."""
-    if kind not in SOLVE_BOUNDS:
-        raise ValueError(f"unknown solve_bound {kind!r}")
-    if n < 1:
+
+def weighted_edges(text: str) -> list[tuple[int, int, float]]:
+    """(from, to, weight) of an edges.csv; weight 1 where the file has none."""
+    lines = text.splitlines()
+    head = lines[0].split(",") if lines else []
+    wi = head.index("weight") if "weight" in head else None
+    out = []
+    for ln in lines[1:]:
+        if not ln.strip():
+            continue
+        f = ln.split(",")
+        w = float(f[wi]) if wi is not None and wi < len(f) and f[wi] not in ("", "NA") else 1.0
+        out.append((int(f[0]), int(f[1]), w))
+    return out
+
+
+def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None):
+    """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
+    node-by-node matrix), on how far one correct double-precision side may lie from the exact
+    value; None where the graph leaves no such bound. edges: (from, to, weight) triples."""
+    if kind not in CONDITIONED:
+        raise ValueError(f"unknown conditioned kind {kind!r}")
+    params = params or {}
+    try:
+        if kind == "bonacich":
+            return _bonacich_bound(n, edges, directed, params)
+        return _laplacian_bound(kind, n, edges, directed, params)
+    except (ArithmeticError, ValueError):
+        return None
+
+
+def _bonacich_bound(n, edges, directed, params):
+    """Bonacich power c = s x, (I - beta A) x = A 1, scaled to ||c||_2 = sqrt(n) with s > 0
+    (igraph's power_centrality, sna's bonpow and the definition oracle). A = the arcs i -> j
+    as given (mode out), loops left out; parallel arcs counted, and where there are any the 0/1
+    reading as well (the bounds of the two readings, element by element the larger).
+
+    Derivation. Let M = I - beta A, b = A 1, and let a side be the exact solution x' of
+    (M + E) x' = b + f, ||E|| <= t ||M||, ||f|| <= t ||b|| (t = TAU). Then x' - x = (M + E)^-1
+    (f - E x), so |x'_i - x_i| <= ||row i of (M + E)^-1||_2 t (||M|| ||x|| + ||b||) exactly, and
+    ||row i of (M + E)^-1|| <= ||row i of M^-1|| + ||M^-1||^2 t ||M|| / (1 - t kappa). The scale
+    s = sqrt(n) / ||x|| moves c_i by at most s (|dx_i| + |c_i| ||dx|| / sqrt(n)) to first order
+    (the projection of dx off c), and the last division and multiplication round c_i by 2u.
+    A method that applies an explicit inverse X to b (sna) also rounds the product, by
+    gamma_n (|X| |b|)_i on element i. Every quantity is computed from the graph in double precision; the inverse and the SVD carry
+    a relative error of about n u kappa, so the bound is taken (1 + 4 n u kappa) larger and only
+    where n u kappa < 0.01, sigma_min lowered by n eps sigma_max (the SVD's own error)."""
+    if params.get("weighted") or "exponent" not in params or n < 1:
         return None
     import numpy as np
+    beta = float(params["exponent"])
     counted = np.zeros((n, n))
-    for a, b in edges:
+    for a, b, _w in edges:
         a, b = int(a), int(b)
         if a == b:
             continue
@@ -159,14 +216,163 @@ def solve_bound(kind: str, n: int, edges, directed: bool, beta: float) -> float 
         if not directed:
             counted[b, a] += 1.0
     readings = [counted] + ([np.minimum(counted, 1.0)] if counted.max(initial=0.0) > 1.0 else [])
-    bound = 0.0
+    t = tau(n)
+    out = np.zeros(n)
     for adj in readings:
-        s = np.linalg.svd(np.eye(n) - beta * adj, compute_uv=False)
-        low = s[-1] - n * EPS * s[0]
-        if not low > 0:
+        m = np.eye(n) - beta * adj
+        b = adj.sum(axis=1)
+        sv = np.linalg.svd(m, compute_uv=False)
+        low = sv[-1] - n * EPS * sv[0]
+        if not low > 0 or not b.any():
             return None
-        bound = max(bound, (2 * n * (s[0] / low) + n) * EPS * math.sqrt(n))
-    return bound if bound <= SOLVE_BOUND_MAX * math.sqrt(n) else None
+        kappa = sv[0] / low
+        if n * U * kappa >= 0.01 or t * kappa >= 0.5:
+            return None
+        inv = np.linalg.inv(m)
+        x = np.linalg.solve(m, b)
+        nx_ = float(np.linalg.norm(x))
+        if not nx_ > 0:
+            return None
+        s = math.sqrt(n) / nx_
+        c = x * s
+        rows = np.linalg.norm(inv, axis=1) + t * sv[0] / (low * low * (1 - t * kappa))
+        pert = t * (sv[0] * nx_ + float(np.linalg.norm(b)))
+        # an explicit inverse X applied to b rounds element i by gamma_n (|X| |b|)_i besides
+        prod = n * U / (1 - n * U) * (np.abs(inv) @ np.abs(b)) * (1 + t * kappa / (1 - t * kappa))
+        dx = rows * pert + prod
+        dxn = pert / (low * (1 - t * kappa)) + float(np.linalg.norm(prod))   # ||dx||_2
+        bound = s * (dx + np.abs(c) * dxn / nx_) + 2 * U * np.abs(c)
+        out = np.maximum(out, bound * (1 + 4 * n * U * kappa))
+    if not out.max() <= CONDITIONED_MAX * math.sqrt(n):
+        return None
+    return [float(v) for v in out]
+
+
+def _conductances(n, edges, params, as_resistance):
+    """Laplacian conductance matrix of an undirected graph: parallel edges summed, loops left out;
+    weights read as resistances (conductance 1 / w) or as conductances. None when a weight is not
+    positive and finite (the measures are undefined there: the manifest's negative_weights)."""
+    import numpy as np
+    c = np.zeros((n, n))
+    weighted = bool(params.get("weighted"))
+    for a, b, w in edges:
+        a, b = int(a), int(b)
+        if a == b:
+            continue
+        if weighted and not (math.isfinite(w) and w > 0):
+            return None
+        g = (1.0 / w if as_resistance else w) if weighted else 1.0
+        c[a, b] += g
+        c[b, a] += g
+    return c
+
+
+def _laplacian_bound(kind, n, edges, directed, params):
+    """Resistance distances R_ij = (e_i - e_j)^T L^+ (e_i - e_j) per connected component (kind
+    resistance, row i element j; infinite between components, judged exactly), and the
+    Kirchhoff index (effective graph resistance) sum_{i<j} R_ij (kind kirchhoff, one number,
+    connected graphs only). Weights are resistances (conductance 1 / w), the entries' default;
+    unweighted, parallel edges are counted, and the 0/1 reading is bounded as well.
+
+    Derivation. Let Y = L^+ of a component of m nodes, lam_2 and lam_max its smallest nonzero and
+    largest Laplacian eigenvalues, kappa = lam_max / lam_2, and let a side be computed from
+    Y' = (L + E)^+ (or (L + E + J/m)^-1 - J/m, the same to first order on the component), ||E||
+    <= t lam_max. Then Y' - Y = -Y' E Y, so |Y'_kl - Y_kl| <= t lam_max ||Y' e_k|| ||Y e_l||, and
+    ||Y' e_k|| <= z_k + t kappa / (lam_2 (1 - t kappa)), z_k = ||Y e_k||_2. R_ij = Y_ii + Y_jj -
+    2 Y_ij then moves by at most t lam_max (z'_i + z'_j)^2 (each of the four terms, whatever
+    the cancellation between them), and forming it rounds by gamma_3 (|Y_ii| + |Y_jj| + 2 |Y_ij|),
+    padded by 4u max R for a method that grounds a node instead (whose entries reach max R), and
+    by gamma_m (sqrt(Y_ii) + sqrt(Y_jj))^2 for one that sums the m terms of an eigendecomposition
+    (sum_k (v_ik - v_jk)^2 / lam_k; Y_kl from its terms, |Y_kl| <= sqrt(Y_kk Y_ll) term by term).
+    The Kirchhoff index is n tr(Y) on a connected graph: a perturbation E moves it by at most n
+    t lam_max (||Y'||_F ||Y||_F + 1) (the trace of Y' E Y, and the J/n of a method that inverts L
+    + J/n), and a sum of the n (n - 1) / 2 resistances rounds by gamma_N times the sum, plus the
+    rounding of forming each term."""
+    import numpy as np
+    weighted = bool(params.get("weighted"))
+    if directed:
+        return None
+    as_res = params.get("weights_as", "distance") == "distance"
+    c = _conductances(n, edges, params, as_res)
+    if c is None:
+        return None
+    readings = [c] + ([np.minimum(c, 1.0)] if not weighted and c.max(initial=0.0) > 1.0 else [])
+    t = tau(n)
+    out = np.zeros((n, n))
+    labels = _labels(c)
+    k = max(labels, default=-1) + 1
+    if kind == "kirchhoff" and (n < 2 or k != 1):
+        return None
+    total = 0.0
+    for cr in readings:
+        kf_bound = 0.0
+        for q in range(k):
+            nodes = [v for v in range(n) if labels[v] == q]
+            m = len(nodes)
+            if m < 2:
+                continue
+            sub = cr[np.ix_(nodes, nodes)]
+            lap = np.diag(sub.sum(axis=1)) - sub
+            lam = np.linalg.eigvalsh(lap)
+            lmax = lam[-1] * (1 + m * EPS)
+            lam2 = lam[1] - m * EPS * lam[-1]
+            if not lam2 > 0:
+                return None
+            kappa = lmax / lam2
+            if m * U * kappa >= 0.01 or t * kappa >= 0.5:
+                return None
+            j = np.full((m, m), 1.0 / m)
+            y = np.linalg.inv(lap + j) - j
+            y = (y + y.T) / 2
+            pad = 1 + 4 * m * U * kappa
+            z = np.linalg.norm(y, axis=0)
+            zp = z + t * kappa / (lam2 * (1 - t * kappa))
+            dy = np.abs(np.diag(y))
+            r = dy[:, None] + dy[None, :] - 2 * y
+            rmax = float(np.abs(r).max())
+            sq = np.sqrt(dy)
+            form = (3 * U / (1 - 3 * U) * (dy[:, None] + dy[None, :] + 2 * np.abs(y)) + 4 * U * rmax
+                    + m * U / (1 - m * U) * (sq[:, None] + sq[None, :]) ** 2)
+            b = (t * lmax * (zp[:, None] + zp[None, :]) ** 2 + form) * pad
+            np.fill_diagonal(b, 0.0)
+            if kind == "resistance":
+                if not (b.max() <= CONDITIONED_MAX * max(rmax, 1e-300)):
+                    return None
+                idx = np.ix_(nodes, nodes)
+                out[idx] = np.maximum(out[idx], b)
+            else:
+                fy = float(np.linalg.norm(y))
+                fyp = fy + t * kappa * math.sqrt(m) / (lam2 * (1 - t * kappa))
+                kf = float(np.sum(np.triu(r, 1)))
+                npairs = m * (m - 1) // 2
+                gam = npairs * U / (1 - npairs * U)
+                kf_bound = (m * t * lmax * (fyp * fy + 1) + gam * kf + float(np.sum(np.triu(form, 1)))) * pad
+                if not kf_bound <= CONDITIONED_MAX * kf:
+                    return None
+        total = max(total, kf_bound)
+    if kind == "kirchhoff":
+        return [total]
+    return [tuple(float(v) for v in row) for row in out]
+
+
+def _labels(c) -> list[int]:
+    """Connected component of every node of a conductance matrix (a nonzero entry joins)."""
+    n = c.shape[0]
+    lab = [-1] * n
+    k = 0
+    for s in range(n):
+        if lab[s] >= 0:
+            continue
+        lab[s] = k
+        stack = [s]
+        while stack:
+            v = stack.pop()
+            for w in c[v].nonzero()[0]:
+                if lab[w] < 0:
+                    lab[w] = k
+                    stack.append(int(w))
+        k += 1
+    return lab
 
 
 def near_zero(x, bound: float) -> bool:
@@ -174,14 +380,16 @@ def near_zero(x, bound: float) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and abs(x) <= bound
 
 
-def close(a: float, b: float, rel: float, abs_: float) -> bool:
+def close(a: float, b: float, rel: float, abs_: float, bound: float = 0.0) -> bool:
+    """a and b agree within abs_ + rel * max(|a|, |b|), or, both finite, within `bound` (the
+    sum of the two sides' conditioned bounds of the element; 0 without one)."""
     if a != a or b != b:                  # NaN matches NaN only, NA (no value) NA only
         return a != a and b != b and cells.is_na(a) == cells.is_na(b)
     if a == b:                            # also inf == inf
         return True
     if math.isinf(a) or math.isinf(b):    # an infinity matches only itself (a relative
         return False                      # tolerance of an infinity is infinite)
-    return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
+    return abs(a - b) <= abs_ + rel * max(abs(a), abs(b)) or abs(a - b) <= bound
 
 
 def _key(x):
@@ -210,12 +418,17 @@ def canonical(values, mode: str):
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
-def agree(ours, theirs, rel: float, abs_: float, mode: str = "values", between=None) -> bool:
+def agree(ours, theirs, rel: float, abs_: float, mode: str = "values", between=None, cond=None) -> bool:
     """`between`: (labels, bound) of components_and_scale, for an entry of mode values whose row
     i, element j is the pair i, j: an element of two nodes in different components agrees when
-    both sides are within bound of 0, every other element as without it."""
+    both sides are within bound of 0, every other element as without it. `cond`: per-element
+    bounds shaped as the values (mode values), the sum of the two sides' conditioned bounds."""
     if len(ours) != len(theirs):
         return False
+    if cond is not None and mode == "values":
+        if len(cond) != len(ours):
+            return False
+        return all(_cond_close(a, b, rel, abs_, k) for a, b, k in zip(ours, theirs, cond))
     if between is not None and mode == "values":
         return all(row_agrees(i, a, b, rel, abs_, between) for i, (a, b) in enumerate(zip(ours, theirs)))
     if mode in BOUNDS:
@@ -237,6 +450,13 @@ def agree(ours, theirs, rel: float, abs_: float, mode: str = "values", between=N
         elif not close(a, b, rel, abs_):
             return False
     return True
+
+
+def _cond_close(a, b, rel, abs_, k) -> bool:
+    if isinstance(a, tuple) or isinstance(b, tuple) or isinstance(k, tuple):
+        a, b, k = (v if isinstance(v, tuple) else (v,) for v in (a, b, k))
+        return len(a) == len(b) == len(k) and all(close(x, y, rel, abs_, z) for x, y, z in zip(a, b, k))
+    return close(a, b, rel, abs_, k)
 
 
 def row_agrees(i: int, a, b, rel: float, abs_: float, between) -> bool:
@@ -263,6 +483,20 @@ def tolerance(spec: dict, ospec: dict) -> tuple[float, float]:
     t = ospec.get("tolerance") if "tolerance" in ospec else spec.get("tolerance") or {}
     t = t or {}
     return float(t.get("rel", 0)), float(t.get("abs", 0))
+
+
+def conditioned_of(spec: dict, n: int, edges_text: str, directed: bool):
+    """The per-element pair bounds (twice conditioned_bound: each side within it of the exact
+    value) when the entry declares `conditioned`, else None."""
+    kind = spec.get("conditioned")
+    if kind is None:
+        return None
+    if kind not in CONDITIONED:
+        raise ValueError(f"unknown conditioned kind {kind!r}")
+    b = conditioned_bound(kind, n, weighted_edges(edges_text), directed, spec.get("params") or {})
+    if b is None:
+        return None
+    return [tuple(2 * v for v in x) if isinstance(x, tuple) else 2 * x for x in b]
 
 
 def between_of(spec: dict, n: int, edges, directed: bool):
@@ -292,9 +526,20 @@ def documented(ospec: dict, graph: str, tags: set[str]) -> bool:
             or bool(tags & set(ospec.get("differs_when", []))))
 
 
-def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None) -> str:
+def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None, cond=None) -> str:
     if len(o) != len(t):
         return f"length {len(o)} vs {len(t)}"
+    if cond is not None:
+        if len(cond) != len(o):
+            return f"length {len(o)} vs a conditioned bound of {len(cond)}"
+        for i, (x, y, k) in enumerate(zip(o, t, cond)):
+            if not _cond_close(x, y, rel, abs_, k):
+                xs, ys, ks = (v if isinstance(v, tuple) else (v,) for v in (x, y, k))
+                for j, (p, q, z) in enumerate(zip(xs, ys, ks)):
+                    if not close(p, q, rel, abs_, z):
+                        at = f"index {i}, {j}" if isinstance(x, tuple) else f"index {i}"
+                        return f"{at} (conditioned bound {z:.3g}): {a_name} {p!r}, {b_name} {q!r}"[:300]
+        return ""
     for i, (x, y) in enumerate(zip(o, t)):
         if between is not None:
             if not row_agrees(i, x, y, rel, abs_, between):
@@ -335,11 +580,11 @@ def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
 
 
 def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, partial_b: bool = False,
-            names: tuple[str, str] = ("a", "b"), between=None) -> tuple[bool, str]:
+            names: tuple[str, str] = ("a", "b"), between=None, cond=None) -> tuple[bool, str]:
     """(agree, detail) of the values a and b under mode and tolerance; a side
     marked partial is compared only where it has a value (not NaN). `between`: see agree (mode
-    values, no partial side). A seed sample (mode distribution) is judged by its law (same_law),
-    never value by value."""
+    values, no partial side). `cond`: per-element conditioned bounds (mode values), see agree. A
+    seed sample (mode distribution) is judged by its law (same_law), never value by value."""
     if mode == "distribution":
         return same_law(a, b)
     base = "values" if mode in BOUNDS else mode
@@ -350,12 +595,16 @@ def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, p
         return False, f"uncomparable: {e}"[:300]
     if mode != "values" or partial_a or partial_b:
         between = None
+    if mode != "values":
+        cond = None
     if (partial_a or partial_b) and base == "values" and len(o) == len(t):
         keep = [i for i in range(len(o))
                 if (not partial_a or o[i] == o[i]) and (not partial_b or t[i] == t[i])]
         o, t = [o[i] for i in keep], [t[i] for i in keep]
+        if cond is not None and len(cond) == len(a):
+            cond = [cond[i] for i in keep]
     try:
-        ok = agree(o, t, rel, abs_, mode, between)
+        ok = agree(o, t, rel, abs_, mode, between, cond)
     except TypeError as e:
         return False, f"uncomparable: {e}"[:300]
-    return ok, "" if ok else first_difference(o, t, rel, abs_, *names, between=between)
+    return ok, "" if ok else first_difference(o, t, rel, abs_, *names, between=between, cond=cond)

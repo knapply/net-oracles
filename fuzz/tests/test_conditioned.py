@@ -1,0 +1,243 @@
+"""Conditioned tolerances on linear solves (manifest `conditioned`; fuzz.md, "Conditioned tolerances").
+
+The graphs are drawn again from their fuzz seeds (fuzz/generators.py), so these tests pin their
+inputs without copies:
+
+- m009_sbm of seed 20261220000 (graph seed 20261220009, sbm): bonacich_unit; I - A has condition
+  number 8.27e3. Solved at 40 digits (mpmath), node 9 is -0.031579737095235697; the definition
+  oracle gave -0.031579737095003904 and igraph -0.031579737095663 (push fuzz run 50551268529),
+  past the pair tolerance.
+- m006_gnp_dense of seed 20261218707 (graph seed 20261218713, gnp_dense): bonacich_sna, condition
+  number 3.61e4; at node 94 the exact value is -0.73379896088987609, the definition gave
+  -0.7337989608897875 and sna -0.7337989608653784 (fuzz run 50577511501).
+- m001_path of seed 20261220606 (graph seed 20261220607, path; 117 nodes, one pair of parallel
+  edges, fractional resistances): a tree, so resistance distances are sums of edge resistances
+  and are computed here exactly in rationals; its Laplacian has condition number 1.1e5. The
+  definition oracle gave the Kirchhoff index 664168.9177275088 and NetworkX 664168.9177260305
+  (deep fuzz of seed 20261220606), 2.2e-12 apart (relative), past the pair tolerance of 2e-12;
+  the exact value is 664168.91772735...
+
+Each test holds the bound above what the tools left, and shows that a fault just above it, on
+one element, is still a disagreement, as are a sign flip and a singular system.
+"""
+import functools
+import math
+import sys
+import unittest
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT / "harness")]
+import compare  # noqa: E402
+import generators  # noqa: E402
+import triage  # noqa: E402
+
+try:
+    import numpy as np
+except ImportError:      # pragma: no cover
+    np = None
+
+EXACT_9, DEFINITION_9, IGRAPH_9 = -0.031579737095235697, -0.031579737095003904, -0.031579737095663
+EXACT_94, DEFINITION_94, SNA_94 = -0.73379896088987609, -0.7337989608897875, -0.7337989608653784
+KF_DEFINITION, KF_NETWORKX = 664168.9177275088, 664168.9177260305
+
+
+@functools.lru_cache(maxsize=None)
+def drawn(seed, family):
+    g = generators.draw(seed, "medium", family)
+    w = g.weights or [1.0] * len(g.edges)
+    return g.n, [(a, b, x) for (a, b), x in zip(g.edges, w)], g.directed
+
+
+@functools.lru_cache(maxsize=None)
+def manifest():
+    return triage.load_manifest(ROOT / "harness" / "manifest")
+
+
+def edges_text(edges):
+    return "from,to,weight\n" + "".join(f"{a},{b},{w!r}\n" for a, b, w in edges)
+
+
+def outcome(entry, va, vb, graph, a="definition", b="igraph"):
+    """pair_outcome of the entry's two oracles on the graph's values, with its conditioned bound."""
+    spec = manifest()[entry]
+    n, edges, directed = graph
+    o = spec["oracles"]
+    cond = lambda: compare.conditioned_of(spec, n, edges_text(edges), directed)  # noqa: E731
+    return triage.pair_outcome(spec, o[a] or {}, o[b] or {}, va, vb, "g", set(), a, b, None, cond)
+
+
+def bonacich(graph, simple=False):
+    """The scores in double precision (numpy's LU), scaled to norm sqrt(n)."""
+    n, edges, _ = graph
+    a = np.zeros((n, n))
+    for u, v, _w in edges:
+        if u != v:
+            a[u, v] = 1.0 if simple else a[u, v] + 1.0
+    x = np.linalg.solve(np.eye(n) - a, a @ np.ones(n))
+    return [float(v) for v in x * math.sqrt(n / float(x @ x))]
+
+
+class NeedsNumpy(unittest.TestCase):
+    def setUp(self):
+        if np is None:
+            self.skipTest("numpy")
+
+
+class BonacichUnit(NeedsNumpy):
+    graph = property(lambda self: drawn(20261220009, "sbm"))
+
+    def bound(self):
+        n, edges, directed = self.graph
+        return compare.conditioned_bound("bonacich", n, edges, directed, {"exponent": 1.0})
+
+    def test_the_bound_holds_the_tools_and_is_tight(self):
+        b = self.bound()
+        self.assertGreater(b[9], abs(IGRAPH_9 - EXACT_9))
+        self.assertGreater(b[9], abs(DEFINITION_9 - EXACT_9))
+        # 6.0e-10, against 9.5e-9 for every element under the former a priori bound (H16)
+        self.assertLess(b[9], 7e-10)
+        self.assertLess(b[9], 2e-8 * abs(EXACT_9))
+
+    def test_the_tools_agree_under_the_bound_only(self):
+        va = bonacich(self.graph)
+        vd, vi = list(va), list(va)
+        vd[9], vi[9] = DEFINITION_9, IGRAPH_9
+        spec = manifest()["bonacich_unit"]
+        o = spec["oracles"]
+        self.assertEqual(triage.pair_outcome(spec, o["definition"], o["igraph"], vd, vi, "g", set(),
+                                             "definition", "igraph")[0], "differs")
+        self.assertEqual(outcome("bonacich_unit", vd, vi, self.graph), ("agree", "conditioned"))
+
+    def test_plant_a_fault_just_above_the_bound(self):
+        va = bonacich(self.graph)
+        b = self.bound()
+        below, above = list(va), list(va)
+        below[9] += 1.9 * b[9]
+        above[9] += 2.1 * b[9]
+        self.assertEqual(outcome("bonacich_unit", va, below, self.graph)[0], "agree")
+        self.assertEqual(outcome("bonacich_unit", va, above, self.graph)[0], "differs")
+
+    def test_plant_a_fault_the_former_bound_explained(self):
+        # 1e-7 relative on node 9: within the former key's 2 * 9.5e-9, past the new bound
+        va = bonacich(self.graph)
+        vb = list(va)
+        vb[9] *= 1 + 1e-7
+        self.assertEqual(outcome("bonacich_unit", va, vb, self.graph)[0], "differs")
+
+    def test_plant_a_sign_flip(self):
+        va = bonacich(self.graph)
+        self.assertEqual(outcome("bonacich_unit", va, [-v for v in va], self.graph)[0], "differs")
+
+    def test_a_singular_system_has_no_bound(self):
+        # a directed 2-cycle: A has the eigenvalue 1, so I - A is singular
+        graph = (3, [(0, 1, 1.0), (1, 0, 1.0), (1, 2, 1.0)], True)
+        self.assertIsNone(compare.conditioned_bound("bonacich", 3, graph[1], True, {"exponent": 1.0}))
+        self.assertEqual(outcome("bonacich_unit", [1.0, 1.0, 1.0], [1.0, 1.0, 1.0 + 1e-9], graph)[0],
+                         "differs")
+
+
+class BonacichSna(NeedsNumpy):
+    graph = property(lambda self: drawn(20261218713, "gnp_dense"))
+
+    def test_the_bound_holds_sna(self):
+        n, edges, directed = self.graph
+        b = compare.conditioned_bound("bonacich", n, edges, directed, {"exponent": 1.0, "simple": True})
+        self.assertGreater(b[94], abs(SNA_94 - EXACT_94))
+        self.assertLess(b[94], 3.5e-9)          # 3.0e-9; the former bound was 3.2e-8
+        va = bonacich(self.graph, simple=True)
+        vd, vs = list(va), list(va)
+        vd[94], vs[94] = DEFINITION_94, SNA_94
+        self.assertEqual(outcome("bonacich_sna", vd, vs, self.graph, b="sna"), ("agree", "conditioned"))
+        vs[94] = va[94] + 2.1 * b[94]
+        self.assertEqual(outcome("bonacich_sna", va, vs, self.graph, b="sna")[0], "differs")
+
+
+@functools.lru_cache(maxsize=None)
+def exact_resistance():
+    """Resistance distances of m001_path in rationals: a tree whose parallel edges join in
+    parallel (conductances 1 / w summed), so R_ij is the sum of the edge resistances on the path."""
+    n, edges, _ = drawn(20261220607, "path")
+    cond = defaultdict(Fraction)
+    for a, b, w in edges:
+        if a != b:
+            cond[(min(a, b), max(a, b))] += 1 / Fraction(w)
+    adj = defaultdict(dict)
+    for (a, b), c in cond.items():
+        adj[a][b] = adj[b][a] = 1 / c
+    r = []
+    for s in range(n):
+        d, stack = {s: Fraction(0)}, [s]
+        while stack:
+            v = stack.pop()
+            for u, x in adj[v].items():
+                if u not in d:
+                    d[u] = d[v] + x
+                    stack.append(u)
+        r.append([d[t] for t in range(n)])
+    return r, sum(r[i][j] for i in range(n) for j in range(i + 1, n))
+
+
+class Resistance(NeedsNumpy):
+    graph = property(lambda self: drawn(20261220607, "path"))
+
+    def test_the_kirchhoff_index_of_the_two_tools(self):
+        n, edges, _ = self.graph
+        _, kf = exact_resistance()
+        (k,) = compare.conditioned_bound("kirchhoff", n, edges, False, {"weighted": True})
+        for v in (KF_DEFINITION, KF_NETWORKX):
+            self.assertLess(abs(Fraction(v) - kf), k)
+        self.assertLess(k, 1e-9 * float(kf))        # 6.4e-4, 9.6e-10 relative
+        self.assertEqual(outcome("cx_effective_resistance_weighted", [KF_DEFINITION], [KF_NETWORKX],
+                                 self.graph, b="networkx"), ("agree", "conditioned"))
+        self.assertEqual(outcome("cx_effective_resistance_weighted", [float(kf)], [float(kf) + 2.1 * k],
+                                 self.graph, b="networkx")[0], "differs")
+
+    def test_the_matrix_of_a_double_precision_inverse(self):
+        n, edges, _ = self.graph
+        r, _ = exact_resistance()
+        b = compare.conditioned_bound("resistance", n, edges, False, {"weighted": True})
+        c = np.zeros((n, n))
+        for u, v, w in edges:
+            c[u, v] += 1 / w
+            c[v, u] += 1 / w
+        lap = np.diag(c.sum(axis=1)) - c
+        j = np.full((n, n), 1.0 / n)
+        y = np.linalg.inv(lap + j) - j
+        d = np.diag(y)
+        ours = d[:, None] + d[None, :] - 2 * y
+        np.fill_diagonal(ours, 0.0)
+        for i in range(n):
+            for k in range(n):
+                self.assertLessEqual(abs(Fraction(float(ours[i, k])) - r[i][k]), Fraction(b[i][k]))
+        exact = [tuple(float(x) for x in row) for row in r]
+        mine = [tuple(float(x) for x in row) for row in ours]
+        self.assertEqual(outcome("cx_resistance_weighted", exact, mine, self.graph, b="networkx")[0], "agree")
+        planted = [list(row) for row in exact]
+        planted[1][40] += 2.1 * b[1][40]
+        planted[40][1] += 2.1 * b[40][1]
+        self.assertEqual(outcome("cx_resistance_weighted", exact, [tuple(x) for x in planted], self.graph,
+                                 b="networkx")[0], "differs")
+
+    def test_between_components_only_infinity(self):
+        edges = [(0, 1, 2.0), (2, 3, 0.5)]
+        b = compare.conditioned_bound("resistance", 4, edges, False, {"weighted": True})
+        self.assertEqual(b[0][2], 0.0)
+        inf = math.inf
+        exact = [(0.0, 2.0, inf, inf), (2.0, 0.0, inf, inf), (inf, inf, 0.0, 0.5), (inf, inf, 0.5, 0.0)]
+        wrong = [list(r) for r in exact]
+        wrong[0][2] = wrong[2][0] = 1e300
+        self.assertFalse(compare.agree(exact, [tuple(r) for r in wrong], 0.0, 0.0, "values", None,
+                                       compare.conditioned_of(manifest()["cx_resistance_weighted"], 4,
+                                                              edges_text(edges), False)))
+        self.assertIsNone(compare.conditioned_bound("kirchhoff", 4, edges, False, {"weighted": True}))
+
+    def test_negative_weights_have_no_bound(self):
+        edges = [(0, 1, 1.0), (1, 2, 1.0), (0, 2, -2.0)]
+        self.assertIsNone(compare.conditioned_bound("resistance", 3, edges, False, {"weighted": True}))
+
+
+if __name__ == "__main__":
+    unittest.main()

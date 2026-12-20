@@ -830,6 +830,10 @@ cx_resistance:
   params: {fn: cx_resistance}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve: a pair that differs under the tolerance is judged again within the rounding
+  # a correct double-precision method may leave on each element, from the graph's conditioning
+  # (fuzz/compare.py conditioned_bound; fuzz.md, conditioned tolerances).
+  conditioned: resistance
   oracles:
     definition:
       call: "L+_ii + L+_jj - 2 L+_ij per component (numpy pseudo-inverse), Inf between components"
@@ -870,6 +874,10 @@ cx_resistance_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve: a pair that differs under the tolerance is judged again within the rounding
+  # a correct double-precision method may leave on each element, from the graph's conditioning
+  # (fuzz/compare.py conditioned_bound; fuzz.md, conditioned tolerances).
+  conditioned: resistance
   oracles:
     definition:
       call: "as cx_resistance with resistances w"
@@ -894,6 +902,10 @@ cx_effective_resistance:
   params: {fn: cx_effective_resistance}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve: a pair that differs under the tolerance is judged again within the rounding
+  # a correct double-precision method may leave on each element, from the graph's conditioning
+  # (fuzz/compare.py conditioned_bound; fuzz.md, conditioned tolerances).
+  conditioned: kirchhoff
   oracles:
     definition:
       call: "sum of resistance distances over unordered pairs"
@@ -905,6 +917,10 @@ cx_effective_resistance_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve: a pair that differs under the tolerance is judged again within the rounding
+  # a correct double-precision method may leave on each element, from the graph's conditioning
+  # (fuzz/compare.py conditioned_bound; fuzz.md, conditioned tolerances).
+  conditioned: kirchhoff
   oracles:
     definition:
       call: "as cx_effective_resistance with resistances w"

@@ -46,11 +46,16 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
-              "between_components"}
+              "between_components", "conditioned"}
 # `between_components: exp`: an undirected node-by-node matrix (row i, element j for the pair i, j)
 # compared by values, whose entries between connected components are exactly 0 (communicability,
 # exp(A)); fuzz/compare.py judges those against 0 at the rounding scale of exp(A).
 BETWEEN_COMPONENTS = {"exp"}
+# `conditioned: <kind>`: the value solves a linear system of the graph, and a pair that differs
+# under the tolerance is judged again within the per-element rounding bound a correct
+# double-precision method may leave, from the graph's conditioning (fuzz/compare.py
+# conditioned_bound). The kind names the system and must match the entry's function.
+CONDITIONED = {"bonacich": "bonacich", "resistance": "cx_resistance", "kirchhoff": "cx_effective_resistance"}
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -225,6 +230,17 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                            for o in (spec.get("oracles") or {}).values())):
                 problems.append(f"{p}: between_components must be one of {sorted(BETWEEN_COMPONENTS)}, on an "
                                 "undirected entry compared by values on every side, none partial")
+            if "conditioned" in spec:
+                kind = spec["conditioned"]
+                params = spec.get("params") or {}
+                if (kind not in CONDITIONED or params.get("fn") != CONDITIONED[kind]
+                        or spec.get("compare", "values") != "values"
+                        or (kind == "bonacich" and ("exponent" not in params or params.get("weighted")))
+                        or (kind != "bonacich" and spec.get("applies_to") != "undirected")
+                        or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
+                    problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
+                                    "function compared by values (bonacich: an unweighted exponent; the "
+                                    "Laplacian kinds: undirected)")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:
