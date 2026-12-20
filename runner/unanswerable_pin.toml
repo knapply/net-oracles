@@ -21,4 +21,7 @@
 # 500 to 427 (corroborate-4): subgroups_definition_oracle.py, new, answers the definition's rows of
 # coreness, maximal cliques, clique number and modularity on the real small networks; replay run
 # 50550652143.
-unanswerable_rows = 427
+# 427 to 413 (randomized-layers-3): the definition's and NetworkX's louvain_modularity files are
+# written by their scripts on activsg200 and senate_month too, louvain_quality_resolution and
+# louvain_modularity_weighted are retired; replay run 50671101016 counted 413.
+unanswerable_rows = 413
