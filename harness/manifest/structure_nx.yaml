@@ -230,6 +230,24 @@ st_mwm_pairs:
       undefined_reason: which optimal matching is returned, and each pair's orientation, are defined by NetworkX's procedure
     networkx:
       call: "sorted oriented pairs of max_weight_matching(G), then of (G, True), then of min_weight_matching(G), each list with its length first"
+      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+        multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
+        southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal
+        matching is returned and the orientation of each pair, set by the order in which
+        Python iterates the nodes, which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. st_mwm judges the matchings'
+        weights and sizes, which do not depend on the order (on some listed fixtures only the
+        orientation of the pairs changes).
 
 st_kfactor:
   params: {fn: st_kfactor}
@@ -398,6 +416,18 @@ st_asteroidal:
       undefined_reason: which asteroidal triple is found first follows NetworkX's iteration over Python sets
     networkx:
       call: "nx.find_asteroidal_triple(G): the triple, or [-1]"
+      differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows which
+        asteroidal triple is found first, set by the order in which Python iterates the
+        nodes, which NetworkX does not document. On each listed fixture NetworkX's own
+        procedure, run on the same graph with its nodes renamed and its answer mapped back,
+        gives another answer (scripts/order_dependence.py names the renaming), so several
+        answers fit the procedure and none may stand as the reference. On the fixtures not
+        listed no renaming changed it. st_asteroidal_valid checks whether a triple exists,
+        which does not depend on the order.
 
 st_asteroidal_valid:
   params: {fn: st_asteroidal_valid}
@@ -420,6 +450,21 @@ st_hampath:
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order
     networkx:
       call: "nx.tournament.hamiltonian_path(G) on the simple digraph"
+      differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
+        multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which the nodes are inserted, set by the order in which Python iterates the nodes,
+        which NetworkX does not document. On each listed fixture NetworkX's own procedure,
+        run on the same graph with its nodes renamed and its answer mapped back, gives
+        another answer (scripts/order_dependence.py names the renaming), so several answers
+        fit the procedure and none may stand as the reference. On the fixtures not listed no
+        renaming changed it. No property holds for every answer here: the procedure is
+        published for tournaments, and on the corpus' directed graphs, none of them a
+        tournament, the answer need not be a Hamiltonian path; the row is NetworkX's
+        insertion order only.
 
 st_chordal_order:
   params: {fn: st_chordal_order}
@@ -432,6 +477,20 @@ st_chordal_order:
       undefined_reason: the order of the cliques follows NetworkX's maximum cardinality search over Python sets
     networkx:
       call: "nx.chordal_graph_cliques(nx.complete_to_chordal_graph(G)[0]): each clique sorted, in NetworkX's order"
+      differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
+        twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows which
+        completion the maximum cardinality search makes and the order of the cliques, set by
+        the order in which Python iterates the nodes, which NetworkX does not document. On
+        each listed fixture NetworkX's own procedure, run on the same graph with its nodes
+        renamed and its answer mapped back, gives another answer
+        (scripts/order_dependence.py names the renaming), so several answers fit the
+        procedure and none may stand as the reference. On the fixtures not listed no
+        renaming changed it. st_chordal judges chordality and treewidth, which do not depend
+        on the order.
 
 st_junction:
   params: {fn: st_junction}
@@ -444,6 +503,20 @@ st_junction:
       undefined_reason: among the maximum-weight spanning trees of the clique graph NetworkX returns the one its order picks
     networkx:
       call: "nx.junction_tree(G): per node (0 clique / 1 sepset, members), then (-1, i, j) per edge, in NetworkX's order"
+      differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
+        twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows which
+        maximum-weight clique tree is returned and the order of its nodes, set by the order
+        in which Python iterates the nodes, which NetworkX does not document. On each listed
+        fixture NetworkX's own procedure, run on the same graph with its nodes renamed and
+        its answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. st_junction_valid checks the
+        candidate's junction tree (cliques cover every edge, sepsets are the intersections
+        of their cliques, running intersection).
 
 st_junction_valid:
   params: {fn: st_junction_valid}

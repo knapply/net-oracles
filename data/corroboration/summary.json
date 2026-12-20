@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2873,
+  "uncorroborated_rows": 2694,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2873,
+  "uncorroborated_rows": 2694,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 842,
+  "rows": 798,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1032,
+  "corroborated": 1038,
   "no-reference": 37,
-  "partial": 374,
+  "partial": 368,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33695,
-  "single": 2437,
+  "corroborated": 33692,
+  "single": 2258,
   "split": 436,
-  "unchecked": 6097
+  "unchecked": 6279
  },
  "vectors": {
-  "value": 82204,
-  "uncorroborated": 2889,
+  "value": 82022,
+  "uncorroborated": 2710,
   "uncorroborated_by_oracle": {
    "definition": 1847,
-   "networkx": 842,
+   "networkx": 663,
    "pyigraph": 78,
    "igraph": 41,
    "ergm": 34,
@@ -68,9 +68,9 @@
   },
   "approximation": {
    "constant": 4,
-   "corroborated": 8,
+   "corroborated": 9,
    "no-reference": 2,
-   "partial": 4,
+   "partial": 3,
    "uncorroborated": 1
   },
   "assortativity": {
@@ -225,8 +225,8 @@
   },
   "matching": {
    "constant": 3,
-   "corroborated": 10,
-   "partial": 5
+   "corroborated": 11,
+   "partial": 4
   },
   "models_fit": {
    "constant": 9,
@@ -317,8 +317,8 @@
   },
   "structure_nx": {
    "constant": 2,
-   "corroborated": 17,
-   "partial": 13
+   "corroborated": 21,
+   "partial": 9
   },
   "subgroups": {
    "corroborated": 12,
@@ -362,8 +362,8 @@
  "lanes": {
   "N11a": 31,
   "N11b": 75,
-  "N11c": 98,
-  "N11d": 215
+  "N11c": 93,
+  "N11d": 214
  },
  "no_second_source": {
   "kinds": {
@@ -834,7 +834,7 @@
   {
    "id": "edgeless_and_pair_forced",
    "measure": "vertex and dominating covers, path-growing matching, local and global node connectivity, greedy modularity communities",
-   "cases": 11,
+   "cases": 12,
    "path": "answers/families/edgeless_and_pair_forced.toml",
    "graphs": [
     "empty",
@@ -1220,7 +1220,7 @@
   {
    "id": "one_node_forced",
    "measure": "dominating and vertex covers, connected dominating set, colourings, chordal cliques, community and role partitions, connected pieces, CONCOR, balanced triads, the leading eigenvector, structural equivalence distances, network autocorrelation",
-   "cases": 24,
+   "cases": 26,
    "path": "answers/families/one_node_forced.toml",
    "graphs": [
     "single_node"
@@ -4387,6 +4387,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "temporal_trivial",
@@ -8223,6 +8232,15 @@
    "of": 1
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 14,
+   "of": 14
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "single_node",
    "entry": "ap_nx_random_valid",
@@ -9085,6 +9103,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "disconnected_undefined",
@@ -16733,6 +16760,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one pair of isolated nodes matched"
   },
   {
    "family": "temporal_trivial",
@@ -25303,6 +25351,27 @@
    "why": "four tours checked"
   },
   {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_nx_ramsey",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "empty independent sets"
+  },
+  {
    "family": "approximation_small_graphs",
    "fixture": "single_node",
    "entry": "ap_nx_random_valid",
@@ -27235,6 +27304,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_mwm_pairs",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a loop taken as a pair"
   },
   {
    "family": "disconnected_undefined",
@@ -32524,7 +32614,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "9b1f44ce4f43589e3fb2c9fda79dd423a94a1ca03afab0d3e781b4c50928ae07",
+   "sha256": "083629385c589c24ed818a42fae95da3041598986aa1310232850aca6a23763c",
    "lines": 44093
   }
  }

@@ -1732,5 +1732,19 @@
   "references": [
    "estrada2008communicability"
   ]
+ },
+ {
+  "id": "F118",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "square_clustering",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "square_clustering on a DiGraph mixes successor and predecessor sets and can count fewer possible squares than squares",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 1), (0, 2), (1, 3), (2, 3), (3, 1), (3, 2)])\nnx.square_clustering(G)[0]  # 0: one square counted over -1 possible\nH = nx.DiGraph([(0, 1), (0, 2), (1, 3), (2, 3)])\nnx.square_clustering(H)[0]  # 0: the square 0-1-3-2 is not counted\nnx.square_clustering(H.to_undirected())[0]  # 1.0",
+  "observed": "On G, node 0 counts squares = 1 (1 and 2 share the node 3, found as a successor of 1 whose own successors are 1 and 2) and potential = 2 - 2 - 0 - 1 = -1 possible squares, so it returns 0; on H, where 3 is a common successor of 0's successors, the square is not counted at all (0). On the corpus the directed fixtures (complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, weighted_dir, real_weights_dir and the seven directed real small networks; empty and pair have no pair of neighbours) were NetworkX's values alone.",
+  "expected": "No value: the formula of Lind et al. (2005) and Zhang et al. (2008) that NetworkX documents is stated for undirected graphs, and no published directed form exists. Under any reading the number of possible squares is at least the number of squares, so a value of 0 with a square present (G) and a square left uncounted (H) are wrong; the undirected reading of H gives 1.",
+  "evidence": "NetworkX's closed form (BSD source, square_clustering) runs on a DiGraph with G._adj, the successor sets: a successor u of v is taken to have v as a neighbour (its degree less one, uw_count) whether or not u links back, the common corners x are counted through x's own successors (the predecessors of v's successors), and x is looked for only among the successors of v's successors. No other tool computes the measure on directed graphs (graphblas-algorithms stops with KeyError 'degrees+'; the definition is declared undefined there), so NetworkX's directed values are not a reference (manifest matching.yaml, square_clustering).",
+  "references": []
  }
 ]

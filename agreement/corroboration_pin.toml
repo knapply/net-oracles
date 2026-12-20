@@ -146,6 +146,15 @@ no_reference_entries = 37
 # laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
 # 3700 and 5148 to 3651 (merge of main into randomized-layers-2): both lowerings together.
 # 2922 and 3651 to 2873 (merge of main into corroborate-4): both lowerings together.
-uncorroborated_rows = 2873
+# 2873 to 2710 (corroborate-5): the order-dependent NetworkX values are declared not uniquely
+# defined where renaming the nodes changes NetworkX's own answer (scripts/order_dependence.py):
+# ap_nx_ramsey, ap_tw_min_degree, st_hampath, st_chordal_order, st_junction, st_asteroidal and
+# st_mwm_pairs on 166 fixtures (differs_on), judged by their property entries; their rows on the
+# fixtures where no renaming changes the answer stay; three forced known answers on one node and
+# on the edgeless graph (ap_nx_ramsey, st_mwm_pairs).
+# 2710 to 2694 (corroborate-5): NetworkX's square_clustering on directed graphs is wrong (F118:
+# it mixes successor and predecessor sets), so its 16 directed rows, its values alone, are no
+# reference.
+uncorroborated_rows = 2694
 unexplained_entries = 0
 constant_entries = 52

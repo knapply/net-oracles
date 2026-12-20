@@ -259,9 +259,18 @@ square_clustering:
     definition:
       call: "the published pairwise formula sum q / sum (a + q) over neighbour pairs (matching_definition_oracle.py)"
       undefined_when: [directed]
-      undefined_reason: the pairwise formula is stated for undirected graphs; NetworkX's closed form with successor sets is compared directly
+      undefined_reason: the pairwise formula is stated for undirected graphs, and no published directed form exists (NetworkX's directed values are wrong, F118)
     networkx:
       call: "nx.square_clustering(G)"
+      differs_when: [directed]
+      reason: >-
+        F118: on a DiGraph NetworkX's closed form mixes successor and predecessor
+        sets (a successor is taken to link back to the node, the common corners are
+        counted through their own successors) and can count fewer possible squares
+        than squares: DiGraph 0->1, 0->2, 1->3, 2->3, 3->1, 3->2 gives node 0 one
+        square over -1 possible, written 0. The published formula is stated for
+        undirected graphs and no other tool computes a directed form, so its
+        directed values are not a reference.
     graphblas:
       call: "nx.square_clustering(G simple, backend = 'graphblas')"
       differs_when: [multi_edges]
