@@ -105,7 +105,8 @@ EFFECTS <- c(inertia = "inertia", reciprocity = "reciprocity",
              sender_out = "outdegreeSender", sender_in = "indegreeSender",
              receiver_out = "outdegreeReceiver", receiver_in = "indegreeReceiver",
              transitive = "otp", cyclic = "itp", shared_out = "osp", shared_in = "isp",
-             recency_dyad = "recencyContinue", recency_sender_out = "recencySendSender",
+             recency_dyad = "recencyContinue", recency_reciprocal = "recencyContinue",
+             recency_sender_out = "recencySendSender",
              recency_sender_in = "recencyReceiveSender",
              recency_receiver_out = "recencySendReceiver",
              recency_receiver_in = "recencyReceiveReceiver")
@@ -183,6 +184,11 @@ run_statistic <- function(ev, n, spec) {
   if (nrow(a) != max(tp)) stop(sprintf("%d rows of statistics for %d time points", nrow(a), max(tp)))
   key <- paste(r$snd, r$rcv)
   obs <- match(paste(r$actors[ev$sender + 1L], r$actors[ev$receiver + 1L]), key)
+  # The reciprocal recency of (s, r) is the dyad recency of (r, s): the observed
+  # event reads remstats' recencyContinue at the reversed dyad. Sums over the
+  # risk set (every ordered pair) are the same either way.
+  if (identical(spec$stat, "recency_reciprocal"))
+    obs <- match(paste(r$actors[ev$receiver + 1L], r$actors[ev$sender + 1L]), key)
   cs <- decay_scale(spec)
   lapply(seq_len(nrow(ev)), function(k) {
     r <- tp[k]

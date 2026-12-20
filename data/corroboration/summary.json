@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3651,
+  "uncorroborated_rows": 2873,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 3651,
+  "uncorroborated_rows": 2873,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1080,
+  "rows": 842,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,26 +26,26 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1001,
+  "corroborated": 1032,
   "no-reference": 37,
-  "partial": 405,
+  "partial": 374,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 32916,
-  "single": 3186,
-  "split": 465,
-  "unchecked": 6098
+  "corroborated": 33695,
+  "single": 2437,
+  "split": 436,
+  "unchecked": 6097
  },
  "vectors": {
-  "value": 81243,
-  "uncorroborated": 3734,
+  "value": 82204,
+  "uncorroborated": 2889,
   "uncorroborated_by_oracle": {
-   "definition": 2265,
-   "networkx": 1213,
-   "pyigraph": 106,
-   "igraph": 69,
+   "definition": 1847,
+   "networkx": 842,
+   "pyigraph": 78,
+   "igraph": 41,
    "ergm": 34,
    "infomap": 18,
    "cdlib": 9,
@@ -68,8 +68,9 @@
   },
   "approximation": {
    "constant": 4,
+   "corroborated": 8,
    "no-reference": 2,
-   "partial": 12,
+   "partial": 4,
    "uncorroborated": 1
   },
   "assortativity": {
@@ -164,8 +165,7 @@
   },
   "epidemics": {
    "constant": 1,
-   "corroborated": 5,
-   "partial": 3
+   "corroborated": 8
   },
   "ergm": {
    "corroborated": 30,
@@ -248,8 +248,8 @@
   },
   "nx_shims": {
    "constant": 1,
-   "corroborated": 52,
-   "partial": 7
+   "corroborated": 54,
+   "partial": 5
   },
   "orderings": {
    "corroborated": 2,
@@ -261,8 +261,8 @@
    "partial": 20
   },
   "planarity": {
-   "corroborated": 7,
-   "partial": 3
+   "corroborated": 8,
+   "partial": 2
   },
   "positions": {
    "corroborated": 5,
@@ -270,12 +270,12 @@
   },
   "random_walks": {
    "constant": 3,
-   "corroborated": 2,
-   "partial": 3
+   "corroborated": 3,
+   "partial": 2
   },
   "rem": {
-   "corroborated": 34,
-   "partial": 17
+   "corroborated": 35,
+   "partial": 16
   },
   "resilience": {
    "corroborated": 13,
@@ -317,16 +317,16 @@
   },
   "structure_nx": {
    "constant": 2,
-   "corroborated": 13,
-   "partial": 17
+   "corroborated": 17,
+   "partial": 13
   },
   "subgroups": {
-   "corroborated": 8,
-   "partial": 7
+   "corroborated": 12,
+   "partial": 3
   },
   "temporal": {
-   "corroborated": 20,
-   "partial": 22
+   "corroborated": 27,
+   "partial": 15
   },
   "topography": {
    "corroborated": 38,
@@ -360,10 +360,10 @@
   }
  },
  "lanes": {
-  "N11a": 39,
-  "N11b": 79,
-  "N11c": 105,
-  "N11d": 227
+  "N11a": 31,
+  "N11b": 75,
+  "N11c": 98,
+  "N11d": 215
  },
  "no_second_source": {
   "kinds": {
@@ -1674,10 +1674,28 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -1701,6 +1719,15 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_node_connectivity_any_networkx",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_node_connectivity_any_networkx",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -1710,10 +1737,28 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -1944,7 +1989,25 @@
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "pl_kuratowski_nx",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "st_counterexample",
+   "against": "definition",
    "outcome": "agree",
    "positions": 20,
    "of": 20
@@ -1980,10 +2043,28 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -1998,10 +2079,28 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_local_connectivity",
    "against": "networkx",
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -2106,6 +2205,15 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -2137,6 +2245,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "approximation_small_graphs",
@@ -2601,10 +2718,28 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "approximation_small_graphs",
@@ -2619,10 +2754,28 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_local_connectivity",
    "against": "networkx",
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -2655,10 +2808,28 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_node_connectivity_any_networkx",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_node_connectivity_any_networkx",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "approximation_small_graphs",
@@ -2695,6 +2866,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "approximation_small_graphs",
@@ -3068,6 +3248,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_earliest_arrival",
    "against": "definition",
    "outcome": "agree",
@@ -3185,6 +3374,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_fastest",
    "against": "definition",
    "outcome": "agree",
@@ -3212,6 +3410,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_fastest_in",
    "against": "definition",
    "outcome": "agree",
@@ -3232,6 +3439,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -3268,6 +3484,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_latest_departure_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -3322,6 +3547,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -3428,6 +3662,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_shortest_window",
    "against": "definition",
    "outcome": "agree",
@@ -3519,7 +3762,25 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_densest",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_dominating_set",
+   "against": "definition",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -3537,10 +3798,28 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_local_connectivity",
    "against": "networkx",
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -3573,6 +3852,15 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_node_connectivity_any_networkx",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_node_connectivity_any_networkx",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -3582,10 +3870,28 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "empty",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "empty",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "edgeless_and_pair_forced",
@@ -3671,6 +3977,15 @@
   {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
+   "entry": "epi_seir_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
    "entry": "epi_si_discrete",
    "against": "definition",
    "outcome": "agree",
@@ -3691,6 +4006,15 @@
    "fixture": "empty",
    "entry": "epi_sir_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sir_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -3736,6 +4060,15 @@
    "fixture": "empty",
    "entry": "epi_sis_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "empty",
+   "entry": "epi_sis_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -3977,6 +4310,15 @@
   {
    "family": "rem_no_events",
    "fixture": "empty",
+   "entry": "rem_recency_reciprocal",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
    "entry": "rem_shared_in_product",
    "against": "definition",
    "outcome": "agree",
@@ -4015,6 +4357,15 @@
    "fixture": "empty",
    "entry": "rw_end",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "empty",
+   "entry": "rw_end",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -4139,6 +4490,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -4166,6 +4526,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -4175,8 +4544,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 25,
    "of": 25
@@ -4202,6 +4589,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -4213,6 +4609,15 @@
    "fixture": "empty",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 5,
    "of": 5
@@ -4258,6 +4663,15 @@
    "fixture": "empty",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 25,
+   "of": 25
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 25,
    "of": 25
@@ -4630,6 +5044,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_cds",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "disconnected_undefined",
@@ -5067,6 +5490,15 @@
    "family": "disconnected_undefined",
    "fixture": "multi_loops_und",
    "entry": "st_cds",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_cds",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -5112,10 +5544,28 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "edgeless_and_pair_forced",
@@ -5130,10 +5580,28 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
    "against": "networkx",
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -5148,6 +5616,15 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_node_connectivity_any",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_node_connectivity_any_networkx",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -5193,6 +5670,15 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -5224,6 +5710,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "edgeless_and_pair_forced",
+   "fixture": "pair",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "edgeless_and_pair_forced",
@@ -6029,6 +6524,15 @@
   {
    "family": "walks_trivial",
    "fixture": "pair",
+   "entry": "rw_end",
+   "against": "pyigraph",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "pair",
    "entry": "rws_nodes",
    "against": "definition",
    "outcome": "agree",
@@ -6236,6 +6740,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -6263,6 +6776,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -6272,8 +6794,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 4,
    "of": 4
@@ -6299,6 +6839,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -6310,6 +6859,15 @@
    "fixture": "pair",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 2,
    "of": 2
@@ -6362,11 +6920,29 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_shortest_window",
    "against": "definition",
    "outcome": "agree",
    "positions": 4,
    "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "approximation_small_graphs",
@@ -6381,6 +6957,15 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_dominating_set",
    "against": "networkx",
    "outcome": "agree",
    "positions": 4,
@@ -6390,10 +6975,28 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_local_connectivity",
    "against": "networkx",
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -6453,6 +7056,15 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -6484,6 +7096,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "approximation_small_graphs",
@@ -6759,6 +7380,15 @@
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "path10",
+   "entry": "pl_kuratowski_nx",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -6777,6 +7407,15 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_cds",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "path10",
+   "entry": "st_cds",
    "against": "networkx",
    "outcome": "agree",
    "positions": 8,
@@ -6786,10 +7425,28 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_counterexample",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "path10",
+   "entry": "st_counterexample",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "path10",
+   "entry": "st_fill",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
   },
   {
    "family": "structure_nx_small_graphs",
@@ -6902,6 +7559,15 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -6911,8 +7577,26 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 100,
    "of": 100
@@ -6938,6 +7622,15 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -6949,6 +7642,15 @@
    "fixture": "path10",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 10,
    "of": 10
@@ -6994,6 +7696,15 @@
    "fixture": "path10",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 100,
+   "of": 100
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 100,
    "of": 100
@@ -7470,6 +8181,15 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_dominating_set",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -7519,6 +8239,15 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "one_node_forced",
@@ -7667,6 +8396,15 @@
   {
    "family": "epidemic_isolated_nodes",
    "fixture": "single_node",
+   "entry": "epi_seir_discrete",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
    "entry": "epi_si_discrete",
    "against": "definition",
    "outcome": "agree",
@@ -7687,6 +8425,15 @@
    "fixture": "single_node",
    "entry": "epi_sir_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sir_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -7741,6 +8488,15 @@
    "fixture": "single_node",
    "entry": "epi_sis_continuous",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "epidemic_isolated_nodes",
+   "fixture": "single_node",
+   "entry": "epi_sis_continuous",
+   "against": "eon",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -8090,6 +8846,15 @@
   {
    "family": "rem_no_events",
    "fixture": "single_node",
+   "entry": "rem_recency_reciprocal",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
    "entry": "rem_shared_in_product",
    "against": "definition",
    "outcome": "agree",
@@ -8128,6 +8893,15 @@
    "fixture": "single_node",
    "entry": "rw_end",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "walks_trivial",
+   "fixture": "single_node",
+   "entry": "rw_end",
+   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8254,6 +9028,15 @@
    "fixture": "single_node",
    "entry": "st_asteroidal",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "st_cds",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8423,6 +9206,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -8450,6 +9242,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -8459,8 +9260,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8486,6 +9305,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -8497,6 +9325,15 @@
    "fixture": "single_node",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8542,6 +9379,15 @@
    "fixture": "single_node",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8613,6 +9459,15 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_densest",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -8622,7 +9477,25 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_dominating_set",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8650,6 +9523,15 @@
    "fixture": "star8",
    "entry": "ap_node_connectivity_any",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8694,6 +9576,15 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -8725,6 +9616,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "approximation_small_graphs",
@@ -9135,6 +10035,15 @@
    "family": "structure_nx_small_graphs",
    "fixture": "star8",
    "entry": "st_cds",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "star8",
+   "entry": "st_cds",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -9260,6 +10169,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_closeness_pan_saramaki",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_earliest_arrival_duration",
    "against": "definition",
    "outcome": "agree",
@@ -9305,6 +10223,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -9314,8 +10241,26 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 64,
    "of": 64
@@ -9341,6 +10286,15 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -9352,6 +10306,15 @@
    "fixture": "star8",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -9404,11 +10367,29 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 64,
+   "of": 64
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_shortest_window",
    "against": "definition",
    "outcome": "agree",
    "positions": 64,
    "of": 64
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_densest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "approximation_small_graphs",
@@ -9423,10 +10404,28 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_dominating_set",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_dominating_set",
    "against": "networkx",
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "approximation_small_graphs",
@@ -9441,7 +10440,25 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_node_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_node_connectivity_any_networkx",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -9486,6 +10503,15 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_treewidth",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_treewidth",
    "against": "networkx",
    "outcome": "agree",
    "positions": 5,
@@ -9517,6 +10543,15 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_vertex_cover",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -9998,6 +11033,15 @@
   {
    "family": "rem_two_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "rem_recency_reciprocal",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "rem_shared_in_product",
    "against": "definition",
    "outcome": "agree",
@@ -10053,10 +11097,28 @@
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "st_cds",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_cds",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_fill",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
   },
   {
    "family": "structure_nx_small_graphs",
@@ -10151,6 +11213,15 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_earliest_arrival_window",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_fastest_duration_strict",
    "against": "definition",
    "outcome": "agree",
@@ -10160,8 +11231,26 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_fastest_max_wait",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_fastest_max_wait",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -10187,6 +11276,15 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_latest_departure_duration_strict",
+   "against": "reticula",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_latest_departure_max_wait",
    "against": "definition",
    "outcome": "agree",
@@ -10198,6 +11296,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "temporal_reach_in_duration_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_reach_in_duration_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -10243,6 +11350,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "temporal_shortest_strict",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 49,
+   "of": 49
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_shortest_strict",
+   "against": "reticula",
    "outcome": "agree",
    "positions": 49,
    "of": 49
@@ -10505,7 +11621,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10515,7 +11631,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -10525,7 +11641,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10536,7 +11652,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10546,7 +11662,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10578,7 +11694,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10588,7 +11704,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10599,7 +11715,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10609,7 +11725,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10620,7 +11736,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -10630,7 +11746,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete5_dir",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11084,7 +12200,7 @@
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11094,7 +12210,7 @@
    "family": "planarity_small_graphs",
    "fixture": "complete5_dir",
    "entry": "pl_kuratowski_nx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11105,7 +12221,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "complete5_dir",
    "entry": "st_counterexample",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11115,7 +12231,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "complete5_dir",
    "entry": "st_counterexample",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11168,7 +12284,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11178,7 +12294,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -11188,7 +12304,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11199,7 +12315,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11209,7 +12325,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11220,7 +12336,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11230,7 +12346,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11241,7 +12357,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11252,7 +12368,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11262,7 +12378,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11399,7 +12515,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11409,7 +12525,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11462,7 +12578,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -11472,7 +12588,7 @@
    "family": "approximation_small_graphs",
    "fixture": "complete6",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12490,7 +13606,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12500,7 +13616,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -12510,7 +13626,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12521,7 +13637,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12531,7 +13647,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12542,7 +13658,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12552,7 +13668,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12563,7 +13679,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12573,7 +13689,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12605,7 +13721,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12615,7 +13731,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12626,7 +13742,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12636,7 +13752,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12689,7 +13805,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -12699,7 +13815,7 @@
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14422,7 +15538,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14432,7 +15548,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -14442,7 +15558,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14453,7 +15569,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14463,7 +15579,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14474,7 +15590,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14484,7 +15600,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14495,7 +15611,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14505,7 +15621,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14537,7 +15653,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14547,7 +15663,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14558,7 +15674,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14568,7 +15684,7 @@
    "family": "approximation_small_graphs",
    "fixture": "empty",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -14579,7 +15695,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -16890,7 +18006,7 @@
    "family": "disconnected_undefined",
    "fixture": "gnp_und_sparse",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -16900,7 +18016,7 @@
    "family": "disconnected_undefined",
    "fixture": "gnp_und_sparse",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17821,7 +18937,7 @@
    "family": "disconnected_undefined",
    "fixture": "multi_loops_und",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17831,7 +18947,7 @@
    "family": "disconnected_undefined",
    "fixture": "multi_loops_und",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17926,7 +19042,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17936,7 +19052,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -17946,7 +19062,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17957,7 +19073,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17967,7 +19083,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17978,7 +19094,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17989,7 +19105,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17999,7 +19115,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18010,7 +19126,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18020,7 +19136,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18052,7 +19168,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18062,7 +19178,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18115,7 +19231,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18125,7 +19241,7 @@
    "family": "approximation_small_graphs",
    "fixture": "pair",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18178,7 +19294,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18188,7 +19304,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -18199,7 +19315,7 @@
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21490,7 +22606,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21500,7 +22616,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -21510,7 +22626,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21521,7 +22637,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21532,7 +22648,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21542,7 +22658,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21553,7 +22669,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21564,7 +22680,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21574,7 +22690,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21585,7 +22701,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21595,7 +22711,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21606,7 +22722,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21680,7 +22796,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21690,7 +22806,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21743,7 +22859,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21753,7 +22869,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21764,7 +22880,7 @@
    "family": "approximation_small_graphs",
    "fixture": "path10",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22332,7 +23448,7 @@
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22342,7 +23458,7 @@
    "family": "planarity_small_graphs",
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22374,7 +23490,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22384,7 +23500,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22395,7 +23511,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_counterexample",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22405,7 +23521,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_counterexample",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22416,7 +23532,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_fill",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -22426,7 +23542,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "path10",
    "entry": "st_fill",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -24127,7 +25243,7 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -24137,7 +25253,7 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -24211,7 +25327,7 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26019,7 +27135,7 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26029,7 +27145,7 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26756,7 +27872,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26766,7 +27882,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -26776,7 +27892,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26787,7 +27903,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26797,7 +27913,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26808,7 +27924,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26818,7 +27934,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26850,7 +27966,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26860,7 +27976,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26913,7 +28029,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26923,7 +28039,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26976,7 +28092,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26986,7 +28102,7 @@
    "family": "approximation_small_graphs",
    "fixture": "star8",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -27931,7 +29047,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "star8",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -27941,7 +29057,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "star8",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28624,7 +29740,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28634,7 +29750,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -28644,7 +29760,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28655,7 +29771,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_densest",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28666,7 +29782,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28676,7 +29792,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_dominating_set",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28687,7 +29803,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28697,7 +29813,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_local_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28708,7 +29824,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28718,7 +29834,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_node_connectivity",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28729,7 +29845,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28739,7 +29855,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_node_connectivity_any_networkx",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28792,7 +29908,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28802,7 +29918,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_treewidth",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28855,7 +29971,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28865,7 +29981,7 @@
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ap_vertex_cover",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -30208,7 +31324,7 @@
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -30218,7 +31334,7 @@
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "st_cds",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -30229,7 +31345,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "st_fill",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -30239,7 +31355,7 @@
    "family": "structure_nx_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "st_fill",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31408,7 +32524,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "31eb72196a7024961853ffe962b127c60870b422855afc5c077cdae02608863b",
+   "sha256": "9b1f44ce4f43589e3fb2c9fda79dd423a94a1ca03afab0d3e781b4c50928ae07",
    "lines": 44093
   }
  }

@@ -401,6 +401,8 @@ nxs_cd_index_delta1:
   oracles:
     definition:
       call: "mean over the papers published after the node and at most delta after it that cite the node or a reference of it: -1 (cites the node and a reference), +1 (the node only), 0 (a reference only)"
+    cdindex:
+      call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 1, time = 'time'), nan if it raises (0 / 0)"
       differs_when: [directed]
@@ -453,6 +455,8 @@ nxs_cd_index_delta0:
   oracles:
     definition:
       call: "as nxs_cd_index_delta1, window of length 0"
+    cdindex:
+      call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 0, time = 'time')"
       differs_when: [directed]

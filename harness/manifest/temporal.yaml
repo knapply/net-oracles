@@ -18,7 +18,10 @@
 # distance and closeness; tsna lets a path join an interval
 # contact part-way through, so interval contacts are not given to it as
 # such. Activity at a time and in windows is checked against networkDynamic's
-# is.active() on the contacts' spells. Every entry has a known-answer second
+# is.active() on the contacts' spells. The entries whose waiting rule asks
+# for a strictly positive wait (strict, or min_wait 1 on these integer times)
+# are also checked against reticula's temporal clusters and event graphs
+# (oracles/temporal_reticula_oracle.py). Every entry has a known-answer second
 # source in answers/families/ (temporal_contacts, temporal_star).
 #
 # Non-finite results are written as inf (no walk; -inf for a latest
@@ -139,6 +142,10 @@ temporal_earliest_arrival_window:
   oracles:
     definition:
       call: "earliest arrival in [1, 6] over walks waiting between 1 and 3"
+    reticula:
+      call: "earliest time in out_cluster(net, limited_waiting_time(3), event) over first contacts leaving at or after 1, arrivals after 6 dropped"
+      note: >-
+        A smallest wait of 1 on integer times is reticula's strictly positive wait.
 
 temporal_earliest_arrival_instantaneous:
   non_numbers: [inf]
@@ -190,6 +197,8 @@ temporal_latest_departure_duration_strict:
   oracles:
     definition:
       call: "latest departure, each contact starting after the previous one ends (Pan and Saramaki 2011)"
+    reticula:
+      call: "latest start of a first contact whose out_cluster(net, simple, event) reaches v"
 
 temporal_latest_departure_max_wait:
   non_numbers: [-inf]
@@ -240,6 +249,8 @@ temporal_fastest_duration_strict:
   oracles:
     definition:
       call: "fastest walks, each contact starting after the previous one ends"
+    reticula:
+      call: "least earliest time in out_cluster(net, simple, event) minus the first contact's start"
 
 temporal_fastest_max_wait:
   non_numbers: [inf]
@@ -249,6 +260,10 @@ temporal_fastest_max_wait:
   oracles:
     definition:
       call: "fastest walks waiting between 1 and 2 at each node"
+    reticula:
+      call: "least earliest time in out_cluster(net, limited_waiting_time(2), event) minus the first contact's start"
+      note: >-
+        A smallest wait of 1 on integer times is reticula's strictly positive wait.
 
 temporal_shortest:
   non_numbers: [inf]
@@ -276,6 +291,8 @@ temporal_shortest_strict:
   oracles:
     definition:
       call: "fewest contacts over walks with strictly increasing times"
+    reticula:
+      call: "1 + shortest_path_lengths_from(event_graph(net, simple), event), the least over first contacts"
 
 temporal_shortest_max_wait:
   non_numbers: [inf]
@@ -373,6 +390,8 @@ temporal_reach_in_duration_strict:
   oracles:
     definition:
       call: "source set over walks in which each contact starts after the previous one ends"
+    reticula:
+      call: "origins whose first contacts' out_cluster(net, simple, event) reaches v"
 
 temporal_reachability_ratio:
   non_numbers: [nan]
@@ -413,6 +432,8 @@ temporal_closeness_pan_saramaki:
   oracles:
     definition:
       call: "temporal closeness with Pan and Saramaki's path rule (each contact starts after the previous one ends)"
+    reticula:
+      call: "mean of 1 / tau over the other nodes, tau integrated over starting times from the earliest times in out_cluster(net, simple, event) for every first contact"
 
 temporal_closeness_max_wait:
   non_numbers: [nan]

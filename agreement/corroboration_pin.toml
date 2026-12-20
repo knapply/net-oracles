@@ -115,10 +115,37 @@ no_reference_entries = 37
 # 3872 to 3700 (corroborate-3): regenerated outputs of update run 50424064536 now agree with the
 # definition: tsna temporal_closeness and temporal_average_distance (64), igraph symmetrize mean, min
 # and product (41), sna's nacf with a lag without pairs written NaN (57), sna dichotomize_ge (10).
+# 3700 to 3332 (corroborate-4): definitions written apart from NetworkX's code for procedures whose
+# result follows from stated tie rules in node order: White and Newman's greedy node connectivity
+# (ap_node_connectivity, _any, _any_networkx, ap_local_connectivity; 117), the local ratio vertex
+# cover and greedy weighted dominating set (57), minimum fill-in treewidth and Greedy++ (58), the
+# Kuratowski subgraph by NetworkX's deletion order with the path-addition planarity test
+# (st_counterexample, pl_kuratowski_nx; 70), MCS-M (st_fill, 19), Guha and Khuller's connected
+# dominating set (st_cds, 15), perfection above 16 nodes from bipartiteness or a found odd hole
+# (st_perfect, 14); the approximation definition no longer imports NetworkX, so its anneal checks
+# count as their own source (ap_nx_anneal_valid, 16).
+# 3332 to 3318 (corroborate-4): maximal_extendability's definition decides larger double covers
+# from witnesses (disconnected, no perfect matching, an edge in none: -1; two disjoint edges in
+# none: 1), agreeing with NetworkX on 14 more fixtures.
+# 3318 to 3296 (corroborate-4): subgroups_definition_oracle.py, new, writes the subgroups
+# definitions (core numbers, maximal cliques, clique number, modularity of blocks3), which no
+# script wrote before: it reproduces every committed definition file byte for byte and now runs
+# on the real small networks, agreeing with igraph on coreness_in, coreness_out, max_cliques and
+# max_cliques_min3 there (22 rows).
+# 3296 to 2922 (corroborate-4, hosted update run 50529021599): second sources that agree on
+# every row they answer: reticula's temporal clusters and event graph for the seven temporal
+# entries with a strictly positive wait (shortest, fastest, latest departure and reach with strict
+# waits, Pan and Saramaki closeness, the earliest arrival window, fastest walks waiting 1 to 2;
+# 212), EoN's Gillespie simulation for the continuous SIS and SIR curves (51), graph-tool's SIRState
+# with exposed nodes for the discrete SEIR curve again (35), remstats' dyad recency read at the
+# reversed dyad for rem_recency_reciprocal (33), the cdindex package for nxs_cd_index_delta0 and
+# delta1 (30, split before: NetworkX's window differs), python-igraph's random walks for rw_end and
+# rw_end_weighted (13).
 # 5197 to 5148 (randomized-layers-2, hosted update run 50433360201): the flat windows
 # label_prop_quality, _retention and _fast retired; label propagation is judged by its seed-sample
 # laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
 # 3700 and 5148 to 3651 (merge of main into randomized-layers-2): both lowerings together.
-uncorroborated_rows = 3651
+# 2922 and 3651 to 2873 (merge of main into corroborate-4): both lowerings together.
+uncorroborated_rows = 2873
 unexplained_entries = 0
 constant_entries = 52
