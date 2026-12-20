@@ -1,0 +1,17 @@
+# EoN oracle (epidemics_eon_oracle.py)
+# Every package pinned (19 December 2026, the versions of the powerlaw environment where shared);
+# an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
+contourpy==1.4.0
+cycler==0.12.1
+EoN==2.0
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+networkx==3.7
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+PyYAML==6.0.4
+scipy==1.18.1

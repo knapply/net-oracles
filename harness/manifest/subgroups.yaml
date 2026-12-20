@@ -104,7 +104,7 @@ max_cliques:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "every clique built in increasing node order, kept when no node extends it"
+      call: "Bron and Kerbosch's backtracking with Tomita's pivot on the simple undirected graph without loops (oracles/subgroups_definition_oracle.py)"
     networkx:
       call: "nx.find_cliques(nx.Graph(G)) (undirected simple projection; find_cliques rejects directed graphs and ignores loops)"
     igraph:
@@ -137,7 +137,7 @@ max_cliques_min3:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "maximal cliques by definition, keeping those with at least 3 members"
+      call: "maximal cliques as for max_cliques, keeping those with at least 3 members"
     networkx:
       call: "[c for c in nx.find_cliques(nx.Graph(G)) if len(c) >= 3]"
     igraph:
@@ -159,7 +159,7 @@ clique_number:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "largest clique found by the definition oracle"
+      call: "size of the largest maximal clique"
     networkx:
       call: "max(len(c) for c in nx.find_cliques(nx.Graph(G)))"
     igraph:

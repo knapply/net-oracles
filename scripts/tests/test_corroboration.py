@@ -121,7 +121,7 @@ class Lineage(unittest.TestCase):
         self.assertEqual(co.lineage_of(lin, "bctpy", "e", "a"), "bct")
         self.assertEqual(co.lineage_of(lin, "manynet", "e", "a"), "igraph")
         self.assertEqual(co.lineage_of(lin, "definition", "e", "paths"), "definition")
-        self.assertEqual(co.lineage_of(lin, "definition", "ap_anything", "approximation"), "networkx")
+        self.assertEqual(co.lineage_of(lin, "definition", "ap_anything", "approximation"), "definition")
         self.assertEqual(co.lineage_of(lin, "definition", "cx_cfb_approx", "centrality_extra"), "networkx")
         self.assertEqual(co.lineage_of(lin, "definition", "cx_load", "centrality_extra"), "definition")
         self.assertEqual(co.lineage_of(lin, "published/degree", "e", "a"), "published")
