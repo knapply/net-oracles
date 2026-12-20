@@ -280,11 +280,14 @@ def random_walk_ends(fx, weighted, walks=20000, steps=4):
     """Share of the end nodes of `walks` walks of `steps` moves from node 0 by igraph's
     random_walk (stuck = "return": a walk ends at a node with no way out). igraph is given
     the arcs as a directed graph: an undirected edge is two arcs and an undirected loop one,
-    as the measure counts them (undirected, igraph would take a loop twice). None with a
+    as the measure counts them (undirected, igraph would take a loop twice); arcs of weight 0
+    are left out, as igraph would still take them at a node whose arcs all weigh 0. None with a
     negative weight, which igraph refuses (no transition probability)."""
     arcs, w = [], []
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         x = fx.weights[i] if weighted else 1.0
+        if x == 0:
+            continue       # an arc of weight 0 is never taken; a node left without arcs is a sink
         arcs.append((a, b))
         w.append(x)
         if not fx.directed and a != b:

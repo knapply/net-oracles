@@ -91,6 +91,8 @@ def maximal_cliques(fx):
     or X with most neighbours in P, the smallest on ties) start a branch: every
     maximal clique holds u or a node not adjacent to u (Tomita, Tanaka and
     Takahashi 2006)."""
+    if fx.n == 0:
+        return []          # the null graph has no clique (the empty set is not counted)
     nb = simple_neighbours(fx)
     out = []
 
