@@ -489,7 +489,7 @@ def not_unique(spec: dict, fixture_dir) -> Spectrum | None:
 TABLE_HEADER = ("fixture", "loops", "class", "sigma_1", "multiplicity", "next", "eigen_gap", "certificate")
 
 
-def table_rows(fixtures_root, loops_rules=("twice", "once")) -> list[tuple]:
+def table_rows(fixtures_root, loops_rules=("twice", "once", "ignore")) -> list[tuple]:
     """One row per fixture of `fixtures_root` and loops rule: the evidence of harness/hits_uniqueness.tsv."""
     import os
     out = []

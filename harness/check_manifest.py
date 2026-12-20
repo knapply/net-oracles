@@ -25,8 +25,8 @@ rel}` (both keys, at most the side's tolerance) with `rerun_reason`, the measure
 `sampled`.
 An entry with `uniqueness: hits` (HITS: runner/hits_spectrum.py) declares undefined, on every oracle,
 exactly the fixtures whose leading singular value the classifier finds not simple (and beyond them
-only fixtures without edges), and hits_uniqueness.tsv, the classifier's evidence per fixture, must be
-current. An oracle of such an entry whose values follow another convention than the entry's (Gephi's
+only fixtures without edges), read from hits_uniqueness.tsv, the classifier's evidence per fixture,
+which must be current (recomputed here where NumPy is installed, and by runner/tests). An oracle of such an entry whose values follow another convention than the entry's (Gephi's
 unit length, loops ignored) says so in `convention: {loops, scale}`, read when its own values are
 checked against the leading singular subspace (scripts/oracle_jobs.py compare).
 The `oracles` workflow runs it before any group.
@@ -168,6 +168,19 @@ def object_problems(p: str, spec: dict) -> list[str]:
 
 
 UNIQUENESS_TABLE = Path(__file__).resolve().parent / "hits_uniqueness.tsv"
+UNIQUENESS_KINDS = ("hits",)                 # runner/hits_spectrum.py KINDS
+UNIQUENESS_SCALES = ("max", "sum", "unit")   # runner/hits_spectrum.py SCALES
+
+
+def uniqueness_table() -> dict:
+    """(fixture, loops) -> class, as committed in hits_uniqueness.tsv (plain text: the check runs
+    where only PyYAML is installed)."""
+    out = {}
+    with open(UNIQUENESS_TABLE, encoding="utf-8") as f:
+        rows = [ln.split("\t") for ln in f.read().splitlines() if ln and not ln.startswith("#")]
+    for r in rows[1:]:
+        out[(r[0], r[1])] = r[2]
+    return out
 
 
 def uniqueness_problems(p: str, spec: dict) -> list[str]:
@@ -177,28 +190,29 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     tag of undefined_when), and beyond them only fixtures without edges (no answer at all). The list
     is the classifier's, never a hand choice: a fixture added to the corpus, or a change of the
     classifier, shows up here."""
-    root = str(Path(__file__).resolve().parent.parent)
-    if root not in sys.path:
-        sys.path.insert(0, root)
-    from runner import hits_spectrum
-    from common import FIXTURES, fixture_names, load_fixture
+    from common import fixture_names, load_fixture
     kind = spec["uniqueness"]
-    if kind not in hits_spectrum.KINDS:
-        return [f"{p}: uniqueness must be one of {list(hits_spectrum.KINDS)}"]
+    if kind not in UNIQUENESS_KINDS:
+        return [f"{p}: uniqueness must be one of {list(UNIQUENESS_KINDS)}"]
     params = spec.get("params") or {}
     if (params.get("which") not in ("hubs", "authorities") or params.get("loops", "twice") not in
-            ("twice", "once", "ignore") or params.get("scale") not in hits_spectrum.SCALES):
+            ("twice", "once", "ignore") or params.get("scale") not in UNIQUENESS_SCALES):
         return [f"{p}: uniqueness: hits needs params which (hubs, authorities), loops and scale "
-                f"({', '.join(hits_spectrum.SCALES)})"]
+                f"({', '.join(UNIQUENESS_SCALES)})"]
+    table = uniqueness_table()
     out = []
 
     def classes(prm):
         nonunique, edgeless = set(), set()
+        loops = prm.get("loops", "twice")
         for name in fixture_names():
-            sp = hits_spectrum.fixture_spectrum(FIXTURES / name, prm)
-            if sp.cls in ("not_unique", "unresolved"):
+            cls = table.get((name, loops))
+            if cls is None:
+                out.append(f"{p}: {UNIQUENESS_TABLE.name} has no row for {name} with loops {loops}: "
+                           "regenerate it (python3 -m runner.hits_spectrum table harness/fixtures)")
+            elif cls in ("not_unique", "unresolved"):
                 nonunique.add(name)
-            elif sp.cls == "no_edges":
+            elif cls == "no_edges":
                 edgeless.add(name)
         return nonunique, edgeless
     for oracle, ospec in (spec.get("oracles") or {}).items():
@@ -207,9 +221,9 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
         conv = ospec.get("convention")
         if conv is not None and (not isinstance(conv, dict) or not conv or set(conv) - {"loops", "scale"}
                                  or conv.get("loops", "twice") not in ("twice", "once", "ignore")
-                                 or conv.get("scale", "max") not in hits_spectrum.SCALES):
+                                 or conv.get("scale", "max") not in UNIQUENESS_SCALES):
             out.append(f"{p}: oracle {oracle}: convention takes loops (twice, once, ignore) and scale "
-                       f"({', '.join(hits_spectrum.SCALES)}): the oracle's own, for the subspace check of its values")
+                       f"({', '.join(UNIQUENESS_SCALES)}): the oracle's own, for the subspace check of its values")
         # the entry's value is what the oracle declares undefined, and the oracle's own convention
         # (loops) may join or split blocks: a fixture not unique under either is listed
         nonunique, edgeless = classes(params)
@@ -415,9 +429,14 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
         root = str(Path(__file__).resolve().parent.parent)
         if root not in sys.path:
             sys.path.insert(0, root)
-        from runner import hits_spectrum
-        from common import FIXTURES
-        problems += hits_spectrum.table_problems(FIXTURES, UNIQUENESS_TABLE)
+        try:
+            from runner import hits_spectrum
+        except ImportError as e:      # the workflow's plan job installs PyYAML alone
+            print(f"note: {UNIQUENESS_TABLE.name} not recomputed here ({e}); runner/tests/test_hits_spectrum.py "
+                  "holds it current, and the entries are checked against it as committed")
+        else:
+            from common import FIXTURES
+            problems += hits_spectrum.table_problems(FIXTURES, UNIQUENESS_TABLE)
     allowed = load_open_sides() if allowed_open is None else allowed_open
     found = open_sides(every)
     for key, oracle in sorted(found - allowed):

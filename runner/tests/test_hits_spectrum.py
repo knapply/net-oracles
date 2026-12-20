@@ -283,6 +283,21 @@ class Manifest(unittest.TestCase):
         problems = check_manifest.uniqueness_problems("hits_hubs", bad)
         self.assertEqual(len(problems), 2, problems)
 
+    def test_the_check_reads_the_committed_table_with_the_classifier_constants(self):
+        """check_manifest runs where only PyYAML is installed: it reads the classes from the committed
+        table, whose rows are the classifier's for every loops rule, with the classifier's constants."""
+        _harness()
+        import check_manifest
+        self.assertEqual(check_manifest.UNIQUENESS_KINDS, hs.KINDS)
+        self.assertEqual(check_manifest.UNIQUENESS_SCALES, hs.SCALES)
+        table = check_manifest.uniqueness_table()
+        for name in sorted(os.listdir(FIXTURES)):
+            if not os.path.exists(os.path.join(FIXTURES, name, "meta.json")):
+                continue
+            for loops in ("twice", "once", "ignore"):
+                self.assertEqual(table[(name, loops)], hs.fixture_spectrum(os.path.join(FIXTURES, name),
+                                                                          {"loops": loops}).cls)
+
 
 if __name__ == "__main__":
     unittest.main()
