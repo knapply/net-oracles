@@ -81,6 +81,7 @@ import sys
 import time
 import tomllib
 
+from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import candidate as candmod, cells, config, judge as judgemod, objects as objmod, plan as planmod, \
     references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
@@ -385,6 +386,11 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
                         or ("only_on" in os_ and gid not in os_["only_on"])):
                     decl, reason = "undefined", os_.get("undefined_reason", "")
+                subspace = hsmod.not_unique(spec, os.path.dirname(g["path"])) if decl == "undefined" else None
+                if subspace is not None:
+                    # the value is not unique (runner/hits_spectrum.py): no golden is compared, the
+                    # candidate's vector is judged by the subspace check (settle)
+                    decl, reason = "subspace", "not uniquely defined: " + subspace.summary()
                 src, gvar = refs.golden_source(oracle, key)
                 path = refs.golden_path(refs_dir, src, gid, gvar)
                 if path not in golden_cache:
@@ -405,6 +411,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     known_tags = known_tags | {"listed"}
                 if decl == "undefined":
                     documented = "declared undefined: " + reason
+                elif decl == "subspace":
+                    documented = reason
                 elif gid in os_.get("pending_on", []):
                     decl, documented, waiver = "pending", "pending review: " + str(os_.get("pending_reason", "")), "cell"
                 elif (gid, key, oracle) in declared:
@@ -421,7 +429,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                                         refs_dir, status="garbage", detail=refused)
                     ref = {"cell": rk}
                 elif raw is None:
-                    if decl == "undefined":
+                    if decl in ("undefined", "subspace"):
                         ref = {"value": []}
                     else:
                         rk = schema.digest_of(["ref-unavailable", pin, src, gid, gvar])
@@ -443,6 +451,12 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                             path_rel=os.path.relpath(path, refs_dir).replace(os.sep, "/"), file_sha=fsha, mode=mode,
                             lines=os_.get("lines"), flat=flat, blob=digest, run=run, host=host)
                     ref = {"cell": rk}
+                golden_cell = None
+                if decl == "subspace":
+                    # judged by the subspace check alone: the golden is kept aside (a replay may answer
+                    # with it), never compared
+                    golden_cell = ref.get("cell") if raw is not None and not refused else None
+                    ref = {"value": []}
                 b.spec["rows"].append({
                     "id": rid, "tool": SUBJECT, "graph": gid, "entry": key,
                     "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
@@ -457,6 +471,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "has_golden": raw is not None, "pin_id": rid,
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
+                               "subspace": None if decl != "subspace" else {
+                                   "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
+                                   "rel": rel, "abs": abs_, "golden_cell": golden_cell},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
     known_keys = {k for _a, k, _s in manifest}
@@ -1216,6 +1233,10 @@ MATCH_CONSTANT = "match_constant"
 # a match of the checks the runner computed from the candidate's returned object (runner/objects.py,
 # the entry's `object` declaration): the candidate's object was checked, not its claim
 OBJECT_CHECKED = "object_checked"
+# a match of a value that is not unique (the entry's `uniqueness`): the candidate's vector lies in the
+# leading singular subspace with the convention's sign and scale (runner/hits_spectrum.py), a check of
+# the value itself, never a comparison with one tool's choice
+SUBSPACE_CHECKED = "subspace_checked"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
                      MATCH_CONSTANT)
 
@@ -1228,6 +1249,8 @@ def settle(meta, ours, ref, tol, pin, reason):
     on its own comparison first (the published entries of a partial table included); only then is
     the rest of it held to its pin."""
     special, decl = meta["special"], meta["decl"]
+    if decl == "subspace":
+        return subspace_outcome(meta, ours)
     raw, detail = row_raw(meta, ours, ref, tol)
     if decl is None and raw != Outcome.match:
         return raw, detail, str(raw)
@@ -1290,6 +1313,20 @@ def settle(meta, ours, ref, tol, pin, reason):
             return Outcome.match, "nothing to compare", "vacuous"
         return Outcome.match, "", ONE_SIDED if special in ("ge", "le") else "match"
     return raw, detail, str(raw)
+
+
+def subspace_outcome(meta, ours):
+    """(outcome, detail, class) of a row whose value is not unique (decl "subspace": the entry's
+    `uniqueness`, runner/hits_spectrum.py): the candidate's vector must lie in the leading singular
+    subspace, nonnegative and with the entry's scale, within the row's tolerance (subspace_check).
+    No golden is compared and no pin is needed: the check is a check of the value itself. NaN at
+    every index (a refusal) is no answer: the value is defined there."""
+    s, p = meta["subspace"], meta["params"]
+    sp = hsmod.not_unique({"uniqueness": s["uniqueness"], "params": p}, s["dir"])
+    ok, why = hsmod.subspace_check(sp, ours, p["which"], p["scale"], s["rel"], s["abs"])
+    if ok:
+        return Outcome.match, "not uniquely defined: in the leading singular subspace", SUBSPACE_CHECKED
+    return Outcome.mismatch_value, why + f" (not uniquely defined: {sp.summary()})", str(Outcome.mismatch_value)
 
 
 def value_class(meta, cls):
@@ -2098,7 +2135,8 @@ def main(argv=None):
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
           f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the runner's checks of the candidate's "
-          f"object match); not value-checked {sum(nv.values())}: "
+          f"object match); subspace-checked {summary['classes'].get(SUBSPACE_CHECKED, 0)} (a value that is not "
+          f"unique, in its leading singular subspace); not value-checked {sum(nv.values())}: "
           + (", ".join(f"{n} {c}" for c, n in sorted(nv.items())) or "none"))
     print(f"canaries at their planted outcome {summary['canaries_expected']} of {summary['canaries']}"
           + (f"; not planted (no row of their kind in this selection): {', '.join(summary['canaries_not_planted'])}"

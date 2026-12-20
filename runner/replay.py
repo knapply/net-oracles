@@ -101,6 +101,8 @@ def kind_of(meta, flat, n):
         return "object_check"
     if meta["decl"] == "undefined":
         return "refusal"
+    if meta["decl"] == "subspace":
+        return "subspace"
     if len(flat) > hostmod.INLINE_VALUES:
         return "side_file"
     mode = meta["mode"]
@@ -122,6 +124,8 @@ def tol_of(meta, tol):
         return meta["special"]
     if meta["decl"] in ("differs", "pending"):
         return "declared"
+    if meta["decl"] == "subspace":
+        return "subspace"
     a, r = tol["abs"], tol["rel"]
     return "exact" if a == 0 and r == 0 else "rel" if a == 0 else "abs" if r == 0 else "abs+rel"
 
@@ -158,7 +162,7 @@ def choose(b):
     for ck, rows in cells.items():
         cands = []
         for r, m in rows:
-            rk = m["ref"].get("cell")
+            rk = m["ref"].get("cell") or (m.get("subspace") or {}).get("golden_cell")
             if rk in b.flats and rk not in [c[0] for c in cands]:
                 cands.append((rk, m))
         best = None
@@ -166,6 +170,12 @@ def choose(b):
             flat = b.flats[rk]
             fails = []
             for r, m in rows:
+                if m["decl"] == "subspace":
+                    # a value that is not unique: any answer in the leading singular subspace passes
+                    # (verify.subspace_outcome), whichever oracle's golden it is
+                    if verify.subspace_outcome(m, flat)[0] != Outcome.match:
+                        fails.append((r, m))
+                    continue
                 if not m["has_golden"] and m["decl"] != "undefined":
                     # no golden to judge against: verify blocks the row (input_unavailable) whatever
                     # is answered, even where an empty answer would equal the empty reference
@@ -184,8 +194,11 @@ def choose(b):
             picks[ck] = {"nan": True}
             answers[ck] = [math.nan]
             for r, m in rows:
-                if m["decl"] != "undefined":
+                if m["decl"] not in ("undefined", "subspace"):
                     bad.append({"id": r["id"], "kind": "no_reference", "reason": "no golden of any oracle on this cell"})
+                elif m["decl"] == "subspace":
+                    bad.append({"id": r["id"], "kind": "no_golden",
+                                "reason": "a value that is not unique, and no oracle's golden to answer with"})
         else:
             _s, rk, fails = best
             rec = b.refs[rk]
@@ -193,6 +206,12 @@ def choose(b):
                          "lines": rec["measure"]["settings"]["lines"]}
             answers[ck] = b.flats[rk]
             for r, m in fails:
+                if m["decl"] == "subspace":
+                    _o, detail, _c = verify.subspace_outcome(m, answers[ck])
+                    bad.append({"id": r["id"], "kind": "value",
+                                "reason": f"replayed {rec['subject']['tool']}'s golden, off the leading singular "
+                                          f"subspace: {detail}"})
+                    continue
                 ref = b.flats.get(m["ref"].get("cell"), [])
                 raw, detail = verify.row_raw(m, answers[ck], ref, r["tol"])
                 kind = ("no_golden" if not m["has_golden"] else "shape" if raw == Outcome.mismatch_shape

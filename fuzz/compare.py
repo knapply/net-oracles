@@ -276,6 +276,33 @@ def between_of(spec: dict, n: int, edges, directed: bool):
     return components_and_scale(n, edges)
 
 
+def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None):
+    """The graph's runner.hits_spectrum Spectrum when the entry declares `uniqueness` and the value is
+    not unique on this graph (its leading singular value is repeated, or tied within double
+    precision), else None. `params` overrides the entry's (an oracle's own `convention`)."""
+    kind = spec.get("uniqueness")
+    if kind is None:
+        return None
+    from runner import hits_spectrum
+    if kind not in hits_spectrum.KINDS:
+        raise ValueError(f"unknown uniqueness {kind!r}")
+    sp = hits_spectrum.spectrum_of(n, directed, list(edges), dict(spec.get("params") or {}, **(params or {})))
+    return sp if sp.cls in ("not_unique", "unresolved") else None
+
+
+def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
+    """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
+    valid vector of the oracle's convention: in the leading singular subspace, nonnegative, with its
+    scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check)."""
+    from runner import hits_spectrum
+    params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
+    rel, abs_ = tolerance(spec, ospec)
+    flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
+    if any(isinstance(v, tuple) for v in flat):
+        return False, "not a vector"
+    return hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_)
+
+
 def read_edges(text: str) -> list[tuple[int, int]]:
     """(from, to) of an edges.csv (header from,to[,weight])."""
     lines = text.splitlines()[1:]

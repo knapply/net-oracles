@@ -63,7 +63,19 @@ manifest block (a key the manifest declares as well). A case
 may instead carry a reason it cannot be compared between tools:
 `not_runnable` passes when the tool is the only side with a value (the
 others decline the input), `unstable` when every side has a value (the
-value is not unique, so the tools may or may not differ from run to run).
+value is not unique, so the tools may or may not differ from run to run),
+`not_unique` when the entry declares `uniqueness` and every pair of sides on the
+graph is `subspace` (below).
+
+Values that are not unique. On an entry that declares `uniqueness` (HITS:
+runner/hits_spectrum.py), a graph whose leading singular value is repeated (or
+tied within double precision) has no single answer: every nonnegative vector of
+the leading singular subspace with the convention's scale is one, and each tool
+returns the one its start picks. There two sides are not compared value by
+value: each side is checked against the subspace within its tolerance
+(compare.subspace_valid), and the pair is `subspace` when both pass (counted,
+like `agree`, as no disagreement), else `documented` or `differs`, naming the
+side that is off the subspace, and triaged as any difference.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -82,7 +94,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from compare import (BOUNDS, SOLVE_BOUNDS, between_of, compare, documented, read_edges,  # noqa: E402
-                     read_values, solve_bound, tolerance, undefined)
+                     read_values, solve_bound, subspace_of, subspace_valid, tolerance, undefined)
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -156,6 +168,24 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None) -> tuple
     return "differs", detail
 
 
+def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp) -> tuple[str, str]:
+    """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
+    compare.subspace_of): `subspace` when both are valid vectors of the leading singular subspace
+    (two different answers there are no disagreement), else `documented` (a side's own convention
+    difference) or `differs`, naming the side that is off the subspace."""
+    bad = []
+    for name, o, v in ((a, oa, va), (b, ob, vb)):
+        ok, why = subspace_valid(spec, o, sp, v)
+        if not ok:
+            bad.append(f"{name} {why}")
+    if not bad:
+        return "subspace", ""
+    detail = ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
+    if documented(oa, graph, tags) or documented(ob, graph, tags):
+        return "documented", detail
+    return "differs", detail
+
+
 def side_states(spec, graph, tags, vdir: Path, entry: str):
     """{oracle: values | "undefined" | "notrun"} for the oracles of an entry."""
     out = {}
@@ -180,6 +210,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
     rows: list[dict] = []
     per_graph: dict[str, list[dict]] = defaultdict(list)
     states: dict[tuple[str, str], dict] = {}
+    subspace: dict[tuple[str, str], int] = defaultdict(int)
     for g in graphs:
         meta = json.loads((gdir / g / "meta.json").read_text())
         tags = tags_of(meta)
@@ -195,6 +226,13 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                     blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
                                               meta["directed"])
                 between = blocks[kind]
+            sub = None
+            if spec.get("uniqueness"):
+                kind = ("uniqueness", (spec.get("params") or {}).get("loops", "twice"))
+                if kind not in blocks:
+                    blocks[kind] = subspace_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
+                                               meta["directed"])
+                sub = blocks[kind]
             if g.startswith("case-"):
                 states[(g, entry)] = {o: ("values" if isinstance(v, list) else v) for o, v in st.items()}
             for s in st.values():
@@ -205,10 +243,15 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 for b in have[i + 1:]:
                     oa = (spec["oracles"][a] or {})
                     ob = (spec["oracles"][b] or {})
-                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between)
+                    if sub is not None:
+                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub)
+                    else:
+                        outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between)
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
-                if oc == "agree" or oc == "bound":
+                if oc == "subspace":
+                    subspace[(g, entry)] += 1
+                if oc in ("agree", "bound", "subspace"):
                     continue
                 row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
                        "status": "-", "class": "-", "group": "-"}
@@ -240,7 +283,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
         k["key_status"] = "changed" if st.get("changed") else ("unknown" if st.get("unknown") else "known")
     return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
-            "rows": rows, "cases": check_cases(graphs, per_graph, known, states)}
+            "rows": rows, "cases": check_cases(graphs, per_graph, known, states, subspace)}
 
 
 def solve_of(gpath: Path, meta: dict, spec: dict, cache: dict):
@@ -302,7 +345,7 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tu
     return "known", standing
 
 
-def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
+def check_cases(graphs, per_graph, known, states=None, subspace=None) -> list[dict]:
     out = []
     for g in graphs:
         if not g.startswith("case-"):
@@ -332,6 +375,8 @@ def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
                 res = "not runnable: " + case["not_runnable"]
             elif case.get("unstable") and sides and all(s == "values" for s in sides.values()):
                 res = "unstable: " + case["unstable"]
+            elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 and not rows:
+                res = "not unique: " + case["not_unique"]
             elif rows:
                 res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"
                                                              for r in rows}))
@@ -347,7 +392,7 @@ def check_cases(graphs, per_graph, known, states=None) -> list[dict]:
 
 
 def passed(case: dict) -> bool:
-    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:"))
+    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:"))
 
 
 def summary(res: dict) -> str:

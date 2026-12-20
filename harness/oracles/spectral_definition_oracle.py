@@ -29,10 +29,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from runner import hits_spectrum  # noqa: E402
 
 ORACLE = "definition"
 AREA = "spectral"
 MAX_NODES = 80
+# HITS takes a dense SVD of each block of A (runner/hits_spectrum.py): about a second at 1,000
+# nodes, so the real small networks (up to 200 nodes) are answered too.
+HITS_MAX_NODES = 1000
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 
 
@@ -158,21 +162,19 @@ def bonacich(fx, e):
 
 
 def hits(fx, e):
+    """Hubs or authorities from the leading block of A (runner/hits_spectrum.py): the singular
+    vectors of the one block that reaches sigma_1, zero elsewhere; no answer where sigma_1 is not
+    simple (classify: not_unique or unresolved), NaN without edges."""
     n = fx.n
-    a = adjacency(fx, e.get("weighted", False), e.get("loops", "twice"))
-    if not (a > 0).any():
+    w = fx.weights if e.get("weighted", False) else None
+    sp = hits_spectrum.classify(hits_spectrum.hits_matrix(n, fx.directed, list(zip(fx.src, fx.tgt)),
+                                                          e.get("loops", "twice"), w))
+    if sp.cls == "no_edges":
         return [float("nan")] * n
-    vals, vecs = np.linalg.eigh(a.T @ a)
-    order = np.argsort(vals)[::-1]
-    lead = vals[order[0]]
-    if n > 1 and abs(vals[order[1]] - lead) <= 1e-8 * lead:
+    if sp.cls != "unique":
         return None
-    auth = vecs[:, order[0]]
-    if auth.sum() < 0:
-        auth = -auth
-    auth[np.abs(auth) < 1e-14] = 0.0
-    hubs = a @ auth
-    x = hubs if e["which"] == "hubs" else auth
+    x = hits_spectrum.basis(sp, e["which"])[:, 0]
+    x = np.abs(x)        # the Perron vector of a block: nonnegative, signed by its sum
     scale = e.get("scale", "max")
     x = x / (x.max() if scale == "max" else x.sum() if scale == "sum" else np.linalg.norm(x))
     return list(x)
@@ -391,7 +393,8 @@ UNCAPPED = {"mixing_matrix", "ei_index", "group_shares", "assortativity_values",
 
 
 def cell(variant, v, fx):
-    if fx.n == 0 or (fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED):
+    cap = HITS_MAX_NODES if v["params"]["fn"] == "hits" else MAX_NODES
+    if fx.n == 0 or (fx.n > cap and v["params"]["fn"] not in UNCAPPED):
         return None
     values = compute(fx, v["params"])
     if values is None:
