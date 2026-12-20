@@ -159,6 +159,13 @@ no_reference_entries = 37
 # group betweenness with endpoints at each step) agrees with NetworkX's nxo_prominent_greedy on
 # the 28 fixtures without a tie, the NA rows included; on the 9 with a tie at some step the group
 # is not uniquely defined (both sides declared, scripts/order_dependence.py).
-uncorroborated_rows = 2658
+# 2658 to 2404 (corroborate-5, hosted update run 50632271779): reticula is the second source of
+# the nine temporal entries that allow a wait of zero (temporal_shortest, _in, _max_wait, _window,
+# temporal_earliest_arrival_duration, _max_wait, temporal_latest_departure_max_wait,
+# temporal_reach_out_max_wait, temporal_closeness_max_wait) through a slotted copy of the contacts
+# on which its strict rule is exactly the rule with waits of zero (the proof is in
+# temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
+# senate_month, over its size limit).
+uncorroborated_rows = 2404
 unexplained_entries = 0
 constant_entries = 52
