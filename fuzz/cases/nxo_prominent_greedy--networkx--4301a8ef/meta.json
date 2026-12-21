@@ -1,0 +1,10 @@
+{
+  "n": 11,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "case nxo_prominent_greedy--networkx--4301a8ef"
+}

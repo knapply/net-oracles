@@ -21,7 +21,11 @@
 # is.active() on the contacts' spells. The entries whose waiting rule asks
 # for a strictly positive wait (strict, or min_wait 1 on these integer times)
 # are also checked against reticula's temporal clusters and event graphs
-# (oracles/temporal_reticula_oracle.py). Every entry has a known-answer second
+# (oracles/temporal_reticula_oracle.py), and so are the entries that allow a
+# wait of zero and no other tool serves (fewest contacts, the largest waits,
+# traversal by duration), through a copy of the contacts with N slots per time
+# unit on which reticula's strict rule is exactly the rule with waits of zero
+# (the proof is in that script's docstring). Every entry has a known-answer second
 # source in answers/families/ (temporal_contacts, temporal_star).
 #
 # Non-finite results are written as inf (no walk; -inf for a latest
@@ -107,6 +111,14 @@ temporal_earliest_arrival_duration:
   oracles:
     definition:
       call: "earliest arrival, each contact taking its duration to traverse"
+    reticula:
+      call: "earliest time in out_cluster(slotted net, simple, event) over the first contacts' copies k = 0, each contact arriving at its end"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_earliest_arrival_delay:
   non_numbers: [inf]
@@ -133,6 +145,14 @@ temporal_earliest_arrival_max_wait:
   oracles:
     definition:
       call: "earliest arrival over walks waiting at most 2 at each node"
+    reticula:
+      call: "earliest time in out_cluster(slotted net, limited_waiting_time(2 N), event) over the first contacts' copies k = 0"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_earliest_arrival_window:
   non_numbers: [inf]
@@ -208,6 +228,14 @@ temporal_latest_departure_max_wait:
   oracles:
     definition:
       call: "latest departure over walks waiting at most 1 at each node"
+    reticula:
+      call: "latest start of a first contact whose out_cluster(slotted net, limited_waiting_time(N), event) reaches v"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_fastest:
   non_numbers: [inf]
@@ -273,6 +301,14 @@ temporal_shortest:
   oracles:
     definition:
       call: "fewest contacts over all walks (breadth-first search over arcs)"
+    reticula:
+      call: "1 + shortest_path_lengths_from(event_graph(slotted net, simple), event), the least over the first contacts' copies k = 0"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_shortest_in:
   non_numbers: [inf]
@@ -282,6 +318,14 @@ temporal_shortest_in:
   oracles:
     definition:
       call: "fewest contacts over all walks"
+    reticula:
+      call: "1 + shortest_path_lengths_from(event_graph(slotted net, simple), event), the least over the first contacts' copies k = 0"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_shortest_strict:
   non_numbers: [inf]
@@ -302,6 +346,14 @@ temporal_shortest_max_wait:
   oracles:
     definition:
       call: "fewest contacts over walks waiting at most 1 at each node"
+    reticula:
+      call: "1 + shortest_path_lengths_from(event_graph(slotted net, limited_waiting_time(N)), event), the least over the first contacts' copies k = 0"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_shortest_window:
   non_numbers: [inf]
@@ -311,6 +363,14 @@ temporal_shortest_window:
   oracles:
     definition:
       call: "fewest contacts in [2, 8], all contacts instantaneous"
+    reticula:
+      call: "1 + shortest_path_lengths_from(event_graph(slotted net, simple), event) over first contacts leaving at or after 2, arrivals after 8 dropped"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_reach_out:
   params: {fn: temporal_reach, direction: out}
@@ -382,6 +442,14 @@ temporal_reach_out_max_wait:
   oracles:
     definition:
       call: "set of influence over walks waiting at most 1"
+    reticula:
+      call: "nodes in out_cluster(slotted net, limited_waiting_time(N), event) of the node's first contacts' copies k = 0"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_reach_in_duration_strict:
   params: {fn: temporal_reach, direction: in, traversal: duration, strict: true}
@@ -443,6 +511,14 @@ temporal_closeness_max_wait:
   oracles:
     definition:
       call: "temporal closeness in [0, 12] over walks waiting at most 2"
+    reticula:
+      call: "mean of 1 / tau over the other nodes, tau integrated over starting times in [0, 12] from the earliest times in out_cluster(slotted net, limited_waiting_time(2 N), event)"
+      note: >-
+        reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
+        copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
+        unit, N one more than the most distinct nodes that contacts starting at one time leave).
+      size_limit: {edges: 2750}
+      size_reason: "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
 
 temporal_average_distance:
   non_numbers: [nan, inf]

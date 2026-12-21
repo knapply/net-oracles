@@ -377,6 +377,15 @@ group = "O23"
 when = ["directed"]
 what = "NetworkX's prominent_group overstates the best group on directed graphs (F115): its branch-and-bound updates the path betweenness after each member with one guard for all three correction terms, sigma(x, y), sigma(x, v), sigma(v, y) all nonzero, which is right only when sigma is symmetric; once a member has cut some pairs' path counts to 0 it skips corrections it needs, and the third member's contribution comes out too large: 24 on a strongly connected 5-node digraph whose 20 ordered pairs bound every group (the exact best is 20, and group_betweenness_centrality of NetworkX's own group gives 20)"
 
+# Push fuzz 50680185790 (seed 20261220000, s031_mutual); fuzz.md, O23.
+[[key]]
+entry = "nxo_prominent_greedy"
+tool = "networkx"
+class = "oracle_bug"
+group = "O23"
+when = ["directed"]
+what = "As for nxo_prominent_value_options (F115), with greedy = True: the greedy search updates the path betweenness after each member with the same guard, so on directed graphs the value it reports for its group is too large; on s031_mutual (11 nodes, 44 arcs) NetworkX reports 0.47 for the group [0, 5, 2], whose exact group betweenness (group_betweenness_centrality, NetworkX's own) is 24.714 over 8 * 7 ordered pairs, 0.44, the definition oracle's value"
+
 # Triaged from fuzz run 50300082496 (seed 20261218303, s025_gnp_dense); fuzz.md, O24.
 [[key]]
 entry = "mixing_matrix_nodes"
@@ -395,3 +404,20 @@ group = "O24"
 against = ["definition"]
 when = ["two_nodes", "three_nodes"]
 what = "homophily's node E-I index reads the folded node-by-group table of mixing_matrix_nodes (O24): on edges 0 - 2, 1 - 2 and a loop at 1 (groups 0, 1, 2) it gives (1, 0, NaN) where the ties give (1, -1/3, 1)"
+
+# Triaged from a deep fuzz of seed 20261220404 (main d75614626, s015_messy); fuzz.md, O25.
+[[key]]
+entry = "vf2pp_iso_labels"
+tool = "networkx"
+class = "oracle_bug"
+group = "O25"
+when = ["loops"]
+what = "NetworkX's VF2++ misses isomorphisms of directed graphs with self-loops (F119): when a looped node is popped while backtracking, _restore_Tinout_Di puts it back in T1_tilde and in T1_in at once (it is its own successor), and the look-ahead then rejects valid pairs; on arcs 0 -> 0, 0 -> 1, 2 -> 1, 2 -> 2 with labels 0, 1, 0 it finds the identity only, where the swap of 0 and 2 is a second label-preserving automorphism (the definition oracle, nauty and NetworkX's own VF2 give 2)"
+
+[[key]]
+entry = "vf2pp_iso"
+tool = "networkx"
+class = "oracle_bug"
+group = "O25"
+when = ["loops"]
+what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy, or finds none (F111, real_small_bea_use71)"

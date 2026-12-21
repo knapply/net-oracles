@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "vf2pp_iso_labels",
+ "group": "O25",
+ "tool": "networkx"
+}
