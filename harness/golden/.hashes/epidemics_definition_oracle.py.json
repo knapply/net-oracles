@@ -1,7 +1,6 @@
 {
- "inputs": "e80315b8044adc5d64d3f051c21cd379a447aa8b1ea62073e081a12fe4ba9ca4",
+ "inputs": "deb8898436ed5ffac267f488706c60468c31e945af4be87f448994c88fd8443b",
  "oracles": [
-  "definition",
-  "published"
+  "definition"
  ]
 }

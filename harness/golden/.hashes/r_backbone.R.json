@@ -1,7 +1,6 @@
 {
  "inputs": "ff3e130fce21eb65437a56d913d8b89bfae866c0760029c6e1e2769be4574808",
  "oracles": [
-  "backbone",
-  "s2"
+  "backbone"
  ]
 }

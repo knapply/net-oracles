@@ -15,7 +15,8 @@ comparison sees, a partition that differs only in its sha256, a golden for an in
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
 sized canary, sized rows under both mutations, and a tampered asset refused). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
-plant and "plants N, flagged N".
+plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
+`python -m runner selftest --count` prints their number, which the workflows expect in that line.
 """
 import copy
 import json
@@ -127,14 +128,32 @@ def main_rows():
     return rows
 
 
+# Every plant of a full selftest, in the order it runs: the one source of the plant count. A full run
+# must yield exactly these ids, each once (main fails otherwise), and the workflows read the count
+# from `python -m runner selftest --count` instead of writing a number of their own
+# (scripts/tests/test_workflow_pins.py holds them to that), so a plant lost from the code, or one
+# added without its id here, fails the selftest, and dropping one is a visible change of this list.
+PLANTS = (
+    "P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a",
+    "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
+    "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
+    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VU", "K0", "K2", "KH", "KU",
+    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
+    "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
+    "RMUT",
+)
+
+
 class Result:
     def __init__(self):
         self.lines = []
+        self.ids = []
         self.flagged = 0
 
     def add(self, pid, expect, got, note, ok=None):
         ok = (expect == got) if ok is None else ok
         self.flagged += bool(ok)
+        self.ids.append(pid)
         self.lines.append(f"{pid:<4} {'flagged' if ok else 'MISSED':<8} {note:<42} "
                           f"expected {expect}" + ("" if ok else f", got {got}"))
 
@@ -912,6 +931,27 @@ def main(only=None, verbose=False):
         shutil.rmtree(tmp, ignore_errors=True)
     for line in res.lines:
         print(line)
+    ok_ids = True
+    if only is None:
+        wrong = id_mismatch(res.ids)
+        for what in wrong:
+            print(f"plant list: {what} (runner/selftest.py PLANTS)")
+        ok_ids = not wrong
     n = len(res.lines)
     print(f"plants {n}, flagged {res.flagged}  ({time.monotonic() - t0:.0f} s)")
-    return 0 if n and res.flagged == n else 1
+    return 0 if n and res.flagged == n and ok_ids else 1
+
+
+def id_mismatch(ids):
+    """How the plant ids of a full run differ from PLANTS (each exactly once), or [] when they do not."""
+    out = []
+    missing = [p for p in PLANTS if p not in ids]
+    extra = [p for p in dict.fromkeys(ids) if p not in PLANTS]
+    twice = sorted({p for p in ids if ids.count(p) > 1})
+    if missing:
+        out.append("not run: " + ", ".join(missing))
+    if extra:
+        out.append("not in the list: " + ", ".join(extra))
+    if twice:
+        out.append("run more than once: " + ", ".join(twice))
+    return out

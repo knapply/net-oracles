@@ -202,7 +202,14 @@ jobs:
     needs: [plan, run]
     if: ${{ always() && needs.plan.result == 'success' && needs.run.result != 'cancelled' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Measured: the pack's time follows the bytes of its values, which the large tier's n^2 outputs
+    # dominate. The default plan: 1.1 GB of values, build twice 16 min, verify 6.5 (run 50487280830).
+    # Seed 20261218707, whose four large graphs drew n = 1345 to 2656: 4.05 GB, build twice 40.4 min,
+    # verify 16.7, and the job ended at its old 60-minute limit during the upload (run 50517930091).
+    # fuzz/run.py leaves out any value file over 40 MB, which bounds a large graph by its count of
+    # n^2-sized files times 40 MB: at most about 2.9 GB, so a plan's values stay under about 9 GB,
+    # some 2.1 times that seed: about 125 min. 150 holds that bound.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
