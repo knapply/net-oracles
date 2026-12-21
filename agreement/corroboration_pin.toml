@@ -146,6 +146,26 @@ no_reference_entries = 37
 # laws (label_prop_seeds, label_prop_retention_seeds, label_prop_fast_seeds), each with a second source.
 # 3700 and 5148 to 3651 (merge of main into randomized-layers-2): both lowerings together.
 # 2922 and 3651 to 2873 (merge of main into corroborate-4): both lowerings together.
-uncorroborated_rows = 2873
+# 2873 to 2710 (corroborate-5): the order-dependent NetworkX values are declared not uniquely
+# defined where renaming the nodes changes NetworkX's own answer (scripts/order_dependence.py):
+# ap_nx_ramsey, ap_tw_min_degree, st_hampath, st_chordal_order, st_junction, st_asteroidal and
+# st_mwm_pairs on 166 fixtures (differs_on), judged by their property entries; their rows on the
+# fixtures where no renaming changes the answer stay; three forced known answers on one node and
+# on the edgeless graph (ap_nx_ramsey, st_mwm_pairs).
+# 2710 to 2694 (corroborate-5): NetworkX's square_clustering on directed graphs is wrong (F118:
+# it mixes successor and predecessor sets), so its 16 directed rows, its values alone, are no
+# reference.
+# 2694 to 2658 (corroborate-5): the definition's greedy prominent group (Puzis et al. 2007, exact
+# group betweenness with endpoints at each step) agrees with NetworkX's nxo_prominent_greedy on
+# the 28 fixtures without a tie, the NA rows included; on the 9 with a tie at some step the group
+# is not uniquely defined (both sides declared, scripts/order_dependence.py).
+# 2658 to 2404 (corroborate-5, hosted update run 50632271779): reticula is the second source of
+# the nine temporal entries that allow a wait of zero (temporal_shortest, _in, _max_wait, _window,
+# temporal_earliest_arrival_duration, _max_wait, temporal_latest_departure_max_wait,
+# temporal_reach_out_max_wait, temporal_closeness_max_wait) through a slotted copy of the contacts
+# on which its strict rule is exactly the rule with waits of zero (the proof is in
+# temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
+# senate_month, over its size limit).
+uncorroborated_rows = 2404
 unexplained_entries = 0
 constant_entries = 52

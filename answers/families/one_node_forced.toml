@@ -268,3 +268,28 @@ value = ["nan", "nan", "nan", "nan"]
 [[case.plant]]
 why = "0 at lag 0 (no differences between a node and itself)"
 value = [0, "nan", "nan", "nan"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_nx_ramsey"
+derivation = """On one node every clique and every independent set is {0} or empty, and each routine returns
+a non-empty set: the Ramsey clique and independent set are {0}, clique_removal's independent set is {0}
+with the one clique {0}, max_clique and maximum_independent_set are {0}, and large_clique_size is 1. Each
+set written as its size then its members, the cliques after their number: [1, 0, 1, 0, 1, 0, 1, 1, 0, 1,
+0, 1, 0, 1]."""
+value = [1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1]
+[[case.plant]]
+why = "empty independent sets"
+value = [1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_mwm_pairs"
+derivation = """No edge, so every matching is empty: the maximum-weight matching, the maximum-cardinality one
+and the minimum-weight one each have no pair, written as the length 0 alone: [0, 0, 0]."""
+value = [0, 0, 0]
+[[case.plant]]
+why = "a loop taken as a pair"
+value = [1, 0, 0, 0, 0]
