@@ -60,6 +60,10 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 **Harness files:** [harness/manifest/matching.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/matching.yaml); [harness/golden/graphblas/](https://github.com/knapply/net-oracles/tree/main/harness/golden/graphblas/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f118">F118</a></td><td>NetworkX</td><td>defect</td><td>square_clustering on a DiGraph mixes successor and predecessor sets and can count fewer possible squares than squares</td></tr></tbody></table></div>
+
 **References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
 
 **Tools cited:** [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring)

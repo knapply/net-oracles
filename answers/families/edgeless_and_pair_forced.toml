@@ -151,3 +151,14 @@ value = [0, 1]
 [[case.plant]]
 why = "-1 (the value without edges)"
 value = [-1, -1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_mwm_pairs"
+derivation = """Five nodes and no edge: every matching is empty, so the maximum-weight, maximum-cardinality and
+minimum-weight matchings each have no pair, written as the length 0 alone: [0, 0, 0]."""
+value = [0, 0, 0]
+[[case.plant]]
+why = "one pair of isolated nodes matched"
+value = [1, 0, 1, 0, 0]

@@ -5,7 +5,9 @@ simple undirected graph, and flow hierarchy from strongly connected
 components found by mutual reachability; the prominent group's value
 by exhaustive search over the groups (unweighted: breadth-first path counts;
 weighted, with endpoints and not normalized: exact integer path lengths and
-inclusion-exclusion over the group's members). The ordered results (Kosaraju,
+inclusion-exclusion over the group's members); the greedy prominent group by
+adding, k times, the node of largest exact group betweenness with endpoints,
+declining where two nodes tie. The ordered results (Kosaraju,
 biconnected component edges, label spreading) are compared with NetworkX
 only, whose order they reproduce.
 
@@ -201,6 +203,95 @@ def prominent_value(fx, k):
         best = max(best, total)
     value = best / ((n - k) * (n - k - 1))
     return [two_decimals(value)]
+
+
+def _path_counts(fx):
+    """Adjacency (loops dropped, parallel arcs merged) and, from every source, the
+    breadth-first distances, visiting order and shortest-path counts."""
+    n = fx.n
+    adj = [set() for _ in range(n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            continue
+        adj[a].add(b)
+        if not fx.directed:
+            adj[b].add(a)
+    adj = [sorted(r) for r in adj]
+    searches = []
+    for s in range(n):
+        dist = {s: 0}
+        order = [s]
+        for v in order:
+            for w in adj[v]:
+                if w not in dist:
+                    dist[w] = dist[v] + 1
+                    order.append(w)
+        sigma = dict.fromkeys(order, 0)
+        sigma[s] = 1
+        for v in order:
+            for w in adj[v]:
+                if dist[w] == dist[v] + 1:
+                    sigma[w] += sigma[v]
+        searches.append((dist, order, sigma))
+    return adj, searches
+
+
+def _group_betweenness(adj, searches, inside):
+    """(the sum over ordered pairs s != t outside the group of the share of shortest s-t
+    paths through it, the number of ordered pairs s != t joined by a path with s or t in
+    it), in exact fractions: the paths avoiding the group are counted by a breadth-first
+    pass that never leaves a member."""
+    through, ends = Fraction(0), 0
+    for s, (dist, order, sigma) in enumerate(searches):
+        if s in inside:
+            ends += len(order) - 1
+            continue
+        avoid = dict.fromkeys(order, 0)
+        avoid[s] = 1
+        for v in order:
+            if v in inside:
+                continue
+            for w in adj[v]:
+                if dist[w] == dist[v] + 1:
+                    avoid[w] += avoid[v]
+        for t in order:
+            if t == s:
+                continue
+            if t in inside:
+                ends += 1
+            else:
+                through += Fraction(sigma[t] - avoid[t], sigma[t])
+    return through, ends
+
+
+def prominent_greedy(fx, k):
+    """The greedy prominent group of Puzis, Elovici and Dolev (2007): k times, add the node
+    whose joining gives the largest group betweenness counting the pairs with an endpoint in
+    the group as passing through it (the search NetworkX documents as greedy); then the
+    normalized group betweenness without endpoints over (n - k)(n - k - 1), rounded to two
+    decimals, and the group in the order its members were added. None where two nodes tie
+    for the largest at some step: the group is then not uniquely defined."""
+    if prominent_undefined(fx, k):
+        return [NA]
+    adj, searches = _path_counts(fx)
+    group = []
+    for _ in range(k):
+        best, arg = None, []
+        for v in range(fx.n):
+            if v in group:
+                continue
+            through, ends = _group_betweenness(adj, searches, set(group) | {v})
+            score = through + ends
+            if best is None or score > best:
+                best, arg = score, [v]
+            elif score == best:
+                arg.append(v)
+        if len(arg) > 1:
+            return None
+        group.append(arg[0])
+    through, _ = _group_betweenness(adj, searches, set(group))
+    n = fx.n
+    return [two_decimals(through / ((n - k) * (n - k - 1))), tuple(group)]
 
 
 def two_decimals(value):
@@ -541,6 +632,8 @@ def cell(variant, v, fx):
         if not (e.get("value_only") and e.get("endpoints") and e.get("normalized") is False):
             return None  # the weighted search is written for this one set of options
         vals = prominent_weighted_value(fx, e.get("k", 2))
+    elif e["fn"] == "nxo_prominent" and e.get("greedy"):
+        vals = prominent_greedy(fx, e.get("k", 2))
     elif e["fn"] == "nxo_prominent":
         vals = prominent_value(fx, e.get("k", 2))
     else:

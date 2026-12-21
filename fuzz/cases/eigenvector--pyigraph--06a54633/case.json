@@ -1,6 +1,6 @@
 {
  "class": "oracle_bug",
  "entry": "eigenvector",
- "group": "O25",
+ "group": "O26",
  "tool": "pyigraph"
 }

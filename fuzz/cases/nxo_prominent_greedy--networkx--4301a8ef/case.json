@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "nxo_prominent_greedy",
+ "group": "O23",
+ "tool": "networkx"
+}

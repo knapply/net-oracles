@@ -39,7 +39,7 @@ class PinnedStart(LanczosSVD):
     repeated the returned vector moved from run to run (update runs 50505496089 and 50596091596),
     and on real_small_go_slim, where it is unique, 85 calls in 300 returned a wrong vector (measured
     locally, scikit-network 0.33). With the start pinned the solver is deterministic for a given
-    sequence of calls. The sign rule of HITS.fit is the tool's own and is kept (findings.md, F118)."""
+    sequence of calls. The sign rule of HITS.fit is the tool's own and is kept (findings.md, F120)."""
 
     def fit(self, matrix, n_components, init_vector=None):
         return super().fit(matrix, n_components, init_vector=np.ones(min(matrix.shape)))

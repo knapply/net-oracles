@@ -1,0 +1,13 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes"
+  ],
+  "source": "case vf2pp_iso_labels--networkx--b888a96c"
+}
