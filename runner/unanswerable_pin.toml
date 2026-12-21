@@ -28,5 +28,6 @@
 # 427 to 413 (randomized-layers-3): the definition's and NetworkX's louvain_modularity files are
 # written by their scripts on activsg200 and senate_month too, louvain_quality_resolution and
 # louvain_modularity_weighted are retired; replay run 50671101016 counted 413.
-# Both merged: ceiling kept at the higher 416 until a replay run on the merged head counts the total.
-unanswerable_rows = 416
+# Both merged (hits-uniqueness and randomized-layers-3, with conditioned-tolerances): replay run 50864621677
+# on f77a8ab22 counted 402.
+unanswerable_rows = 402
