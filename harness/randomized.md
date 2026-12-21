@@ -172,8 +172,13 @@ aggregation until a level moves nothing; it imports no network library). A seed'
 reference only where the method's outcome has one modularity: 100 seeds each of NetworkX and
 python-igraph and 30 of the definition reach a single value on complete6, kite, star8,
 two_triangles_isolate (and single_node, no edge: NaN) at resolution 1, and on those and
-gnp_und_dense, real_small_senate_month and twomode_random at resolution 0.5; every other fixture is
-declared on both sides (differs_on, not unique). The candidate is judged on every fixture by the
+gnp_und_dense, real_small_senate_month and twomode_random at resolution 0.5. Both sides are read
+only there (only_on); everywhere else, every other fixture and every graph the fuzz draws, the
+value is declared undefined (not unique), so no tool is compared with another's draw. A first
+version declared the other fixtures as differing (differs_on), and the push fuzz on c6529f225
+(run 50702198354) then compared the two draws on its random graphs: two untriaged keys, on 23 and 20 graphs
+(definition 0.7333 against NetworkX 0.7339 on one graph), each a second local optimum, not a
+fault. The candidate is judged on every fixture by the
 lane: layers (a), (b) merge optimal and (d) on its partitions for every seed, its law in the
 louvain_seeds entries.
 

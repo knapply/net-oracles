@@ -18937,11 +18937,17 @@
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
-  "only_on": [],
+  "only_on": [
+   "complete6",
+   "kite",
+   "single_node",
+   "star8",
+   "two_triangles_isolate"
+  ],
   "dimensions": [
    "ties"
   ],
-  "note": "Not unique, as for the definition's side (every fixture listed but single_node). On single_node NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).",
+  "note": "NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN). Elsewhere the value is not unique (the Louvain method's outcomes have several modularities), so it is read only where it is (only_on).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18958,11 +18964,20 @@
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
-  "only_on": [],
+  "only_on": [
+   "complete6",
+   "gnp_und_dense",
+   "kite",
+   "real_small_senate_month",
+   "single_node",
+   "star8",
+   "two_triangles_isolate",
+   "twomode_random"
+  ],
   "dimensions": [
    "ties"
   ],
-  "note": "Not unique, as for the definition's side (every fixture listed but single_node). On single_node NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).",
+  "note": "NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN). Elsewhere the value is not unique (the Louvain method's outcomes have several modularities), so it is read only where it is (only_on).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
