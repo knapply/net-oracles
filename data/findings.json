@@ -1746,5 +1746,19 @@
   "expected": "The nonnegative leading singular vectors of A: the vector whose nonzero entries are positive",
   "evidence": "HITS.fit takes the leading singular pair from the solver and flips it when more entries are negative than positive, counting entries that are 0 in exact arithmetic but carry rounding residue of either sign (about 1e-16); it then clips negative entries to 0, so a vector of the wrong sign becomes its own residue, normalized. Read from the source (BSD), version 0.33.0, identical in 0.33.5. The harness pins the start vector to ones (harness/oracles/sknetwork_oracle.py), which makes the oracle deterministic and right on every fixture whose vectors are unique, and declares the fixtures whose leading singular value is repeated (runner/hits_spectrum.py, harness/hits_uniqueness.tsv), where the vector is judged by the subspace property",
   "references": []
+ },
+ {
+  "id": "F119",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "eigenvector_centrality on a long directed cycle returns a vector that is 0 at most nodes, or raises an ARPACK error",
+  "reproduction": "import random, igraph\nn = 134\ng = igraph.Graph([(i, (i + 1) % n) for i in range(n)], directed=True)\nrandom.seed(1)\nv = g.eigenvector_centrality(directed=True, weights=None)\nprint(min(v), max(v))   # 0.0 1.0, with a warning that some centralities are nearly zero",
+  "observed": "With random.seed(1) (the harness's seed): all ones up to 114 nodes; from 115 nodes 'LAPACK error in tridiagonal eigenvalue calculation -- ARPACK error' for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (134 nodes: 0 at node 0 and at 90 of the 134 nodes, max 1). Other seeds (2, 3, 4) give all ones at 134 nodes",
+  "expected": "All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate",
+  "evidence": "Run as a black box (GPL: its code was not read). The fuzz triage met it on m002_cycle of seed 20261221404 (134 nodes, relabelled): python-igraph 0 at node 0 where the definition oracle's dense eigendecomposition gives 1 to 3e-14. Not a question of uniqueness: the leading eigenvalue is simple, so the value is defined and the definition is right. Known key O25 (fuzz.md), case eigenvector--pyigraph--06a54633",
+  "references": []
  }
 ]
