@@ -1,7 +1,6 @@
 {
- "inputs": "7fa06cfe097fd33d99941650491099cc2b002f8edce03ccc5391963181ee044f",
+ "inputs": "ab4fa30b2a6214ab40095bb41658b36926fe514c8e0221a3e14a0788281508ae",
  "oracles": [
-  "bct",
   "boost"
  ]
 }
