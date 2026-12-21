@@ -467,15 +467,16 @@ class PageRankPower(NeedsNumpy):
 
     graph = property(lambda self: drawn(20261221815, "gnm"))
 
-    def networkx(self):
+    def networkx(self, graph=None):
         """NetworkX's documented iteration: x <- d (x M + dangling mass p) + (1 - d) p from the
         uniform vector, until the change has 1-norm below n tol."""
-        n, edges, _ = self.graph
+        n, edges, directed = graph or self.graph
+        arcs = [(a, b) for a, b, _w in edges] + ([] if directed else [(b, a) for a, b, _w in edges if a != b])
         out = np.zeros(n)
-        for a, _b, _w in edges:
+        for a, _b in arcs:
             out[a] += 1
         m = np.zeros((n, n))
-        for a, b, _w in edges:
+        for a, b in arcs:
             m[a, b] += 1 / out[a]
         p = np.zeros(n)
         p[0], p[n - 1] = 2 / 3, 1 / 3
@@ -528,6 +529,25 @@ class PageRankPower(NeedsNumpy):
         planted = list(ig)
         planted[20] = nx_[20] + 1.05 * k[20]
         self.assertEqual(outcome(e, nx_, planted, self.graph, a="networkx", b="pyigraph")[0], "differs")
+
+    def test_an_undirected_graph_without_zero_weights(self):
+        """m005_gnp_sparse of seed 20261222202 (graph seed 20261222207; 79 nodes, undirected,
+        disconnected, fractional weights, none 0): NetworkX left 1.0215962400525764e-12 at node 19,
+        outside the restart nodes' component, where python-igraph gave 0."""
+        graph = drawn(20261222207, "gnp_sparse")
+        n, edges, directed = graph
+        self.assertFalse(directed)
+        self.assertTrue(all(w != 0 for _a, _b, w in edges))
+        x = [float(v) for v in self.networkx(graph)]
+        self.assertAlmostEqual(x[19] / 1.0215962400525764e-12, 1.0, delta=1e-6)
+        ig = list(x)
+        ig[19] = 0.0
+        e = "walks_ppr_push"
+        self.assertEqual(outcome(e, x, ig, graph, a="networkx", b="pyigraph"), ("agree", "conditioned"))
+        o = manifest()[e]["oracles"]
+        k = compare.conditioned_of(manifest()[e], n, edges_text(edges), directed, (o["networkx"], o["pyigraph"]))
+        ig[19] = x[19] - 1.05 * k[19]
+        self.assertEqual(outcome(e, x, ig, graph, a="networkx", b="pyigraph")[0], "differs")
 
     def test_a_push_candidate_and_negative_weights(self):
         n, edges, directed = self.graph
