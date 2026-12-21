@@ -1642,7 +1642,7 @@
   "reproduction": "G = nx.DiGraph([(0, 4), (1, 3), (2, 0), (2, 3), (2, 4), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4), (5, 5)]); H = nx.relabel_nodes(G, {v: 5 - v for v in G}); nx.vf2pp_is_isomorphic(G, H)",
   "observed": "False (and vf2pp_all_isomorphisms yields nothing), although H is G relabelled; nx.is_isomorphic(G, H) (VF2) gives True. Reduced from real_small_bea_use71 (64 self-loops), where vf2pp finds no isomorphism to the node-reversed copy and nauty counts 2.",
   "expected": "True: the relabelling i -> 5 - i maps every arc of G onto an arc of H",
-  "evidence": "Without the self-loops vf2pp finds the isomorphisms on bea_use71; the reduction removed nodes and arcs while the failure persisted.",
+  "evidence": "Without the self-loops vf2pp finds the isomorphisms on bea_use71; the reduction removed nodes and arcs while the failure persisted. Cause: F119 (backtracking in _restore_Tinout_Di leaves a looped node in T1_tilde); the fix described there finds the isomorphism.",
   "references": []
  },
  {
@@ -1732,5 +1732,33 @@
   "references": [
    "estrada2008communicability"
   ]
+ },
+ {
+  "id": "F118",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "square_clustering",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "square_clustering on a DiGraph mixes successor and predecessor sets and can count fewer possible squares than squares",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 1), (0, 2), (1, 3), (2, 3), (3, 1), (3, 2)])\nnx.square_clustering(G)[0]  # 0: one square counted over -1 possible\nH = nx.DiGraph([(0, 1), (0, 2), (1, 3), (2, 3)])\nnx.square_clustering(H)[0]  # 0: the square 0-1-3-2 is not counted\nnx.square_clustering(H.to_undirected())[0]  # 1.0",
+  "observed": "On G, node 0 counts squares = 1 (1 and 2 share the node 3, found as a successor of 1 whose own successors are 1 and 2) and potential = 2 - 2 - 0 - 1 = -1 possible squares, so it returns 0; on H, where 3 is a common successor of 0's successors, the square is not counted at all (0). On the corpus the directed fixtures (complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, weighted_dir, real_weights_dir and the seven directed real small networks; empty and pair have no pair of neighbours) were NetworkX's values alone.",
+  "expected": "No value: the formula of Lind et al. (2005) and Zhang et al. (2008) that NetworkX documents is stated for undirected graphs, and no published directed form exists. Under any reading the number of possible squares is at least the number of squares, so a value of 0 with a square present (G) and a square left uncounted (H) are wrong; the undirected reading of H gives 1.",
+  "evidence": "NetworkX's closed form (BSD source, square_clustering) runs on a DiGraph with G._adj, the successor sets: a successor u of v is taken to have v as a neighbour (its degree less one, uw_count) whether or not u links back, the common corners x are counted through x's own successors (the predecessors of v's successors), and x is looked for only among the successors of v's successors. No other tool computes the measure on directed graphs (graphblas-algorithms stops with KeyError 'degrees+'; the definition is declared undefined there), so NetworkX's directed values are not a reference (manifest matching.yaml, square_clustering).",
+  "references": []
+ },
+ {
+  "id": "F119",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "vf2pp",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "VF2++ misses isomorphisms of directed graphs with self-loops: backtracking leaves a looped node in T1_tilde",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 0), (0, 1), (2, 1), (2, 2)])\nnx.set_node_attributes(G, {0: 0, 1: 1, 2: 0}, 'label')\nlist(nx.vf2pp_all_isomorphisms(G, G, node_label='label'))  # [{1: 1, 0: 0, 2: 2}]: the swap of 0 and 2 is missing",
+  "observed": "One label-preserving automorphism (the identity), where the swap 0 <-> 2 maps every arc onto an arc and keeps the labels (nodes 0 and 2 both have label 0, a loop and an arc into 1): nx.is_isomorphic with DiGraphMatcher and a label match finds both, and so do the definition oracle and nauty. A deep fuzz of seed 20261220404 (main d75614626, s015_messy: arcs 1 -> 2, 1 -> 0 and loops at 0 and 2, labels v mod 2) gave definition 2, NetworkX 1 on vf2pp_iso_labels. In 3000 random digraphs of 2 to 6 nodes VF2++ undercounted only on digraphs with a self-loop (9 of 1556, with or without labels); none without loops, none on undirected graphs, and none for the subgraph and monomorphism searches of loop-free patterns.",
+  "expected": "2: the identity and the swap of 0 and 2",
+  "evidence": "NetworkX's BSD source (isomorphism/vf2pp.py, _restore_Tinout_Di): when the pair (u, v) is popped while backtracking, a successor of u is put back in T1_tilde if it is in neither T1 nor T1_in, and u itself is put in T1_in only when the loop over u's successors reaches a covered one. With a loop, u is its own successor; when the loop visits u before the covered successor, u is added to T1_tilde and then to T1_in, so it ends up in both (traced on the case: after the identity is popped, T1_tilde = T2_tilde = {0} while 0 is in T1_in). _feasible_look_ahead then compares |T1_tilde & succ(0)| = 1 with |T2_tilde & succ(2)| = 0 and rejects 0 -> 2. Discarding the popped node from T1_tilde (T2_tilde) after the restore when it is in T1 or T1_in (T2 or T2_in) finds both automorphisms here and the isomorphism of F111 (which this explains), and agrees with DiGraphMatcher on 3000 random digraphs.",
+  "references": []
  }
 ]

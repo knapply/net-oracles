@@ -359,9 +359,36 @@ nxo_prominent_greedy:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: >-
+        three times, the node whose joining gives the largest group betweenness with
+        endpoints (the sum over ordered pairs s != t of the share of shortest s-t paths
+        through the group, a pair with s or t in it counting whole), in exact fractions; then
+        the group betweenness without endpoints over (n - 3)(n - 4), rounded to two decimals,
+        and the group in the order of joining (Puzis, Elovici and Dolev 2007, the successive
+        greedy search NetworkX documents); NA where NetworkX has no answer (as
+        nxo_prominent_value)
+      undefined_on: &prominent_greedy_ties [complete5_dir, complete6, cycle7_dir, kite, path10, real_small_senate_month,
+                    real_small_state_migration, star8, two_triangles_isolate]
+      undefined_reason: >-
+        Not uniquely defined: at some step two nodes give the same largest group betweenness
+        in exact arithmetic, so the greedy search may add either and the group (and on some
+        of these networks the value) depends on which; the definition declines rather than
+        pick one by a tie rule.
     networkx:
       call: "nx.prominent_group(G, 3, greedy = True)"
+      differs_on: *prominent_greedy_ties
+      reason: >-
+        Not uniquely defined on the listed fixtures: two nodes tie for the largest gain at
+        some step (the definition's exact arithmetic finds the tie), and NetworkX's choice
+        follows its sort of nodes by floating-point contribution; on each listed fixture the
+        same procedure on the graph with its nodes renamed, mapped back, gives another
+        answer (scripts/order_dependence.py names the renaming). On the other fixtures the
+        definition finds no tie and no renaming changes NetworkX's answer.
       note: >-
         On a directed graph the greedy search adds members by the same path-betweenness update
         as the exact one, which overstates contributions from the second member on (F115), so
-        its value need not be the group betweenness of the group it returns.
+        its value need not be the group betweenness of the group it returns: on cycle7_dir
+        (listed above for its tie) it reports 1.58, more than any normalized share can be, where
+        the group it returns has 0.92. On the strongly connected directed fixtures without a tie
+        (gnp_dir_dense, osm_village, real_weights_dir) its answer equals the definition's.

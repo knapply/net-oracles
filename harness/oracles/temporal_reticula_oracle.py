@@ -23,6 +23,39 @@ Pan and Saramaki's closeness integrates the latency over starting times
 piece by piece between consecutive departures (arithmetic on reticula's
 arrivals). Inputs and encodings: the candidate's adapter.
 
+Waits of zero (min_wait 0, not strict; traversal zero or duration) are
+served through a slotted copy of the contacts on which reticula's strict rule
+is exactly the non-strict one, proved here and not taken from any other
+source. Let T(s) be the number of distinct nodes that arcs starting at time
+s leave from, and N one more than the largest T(s). Every arc (u, v, s, a)
+becomes the events k = 0 .. min(T(s), N - 1), with cause s N + k and
+effect a N + k when a = s (traversal zero, or an instantaneous contact), a N when a > s; a largest
+wait w becomes limited_waiting_time(w N), and walks start from the copies
+k = 0 only. Slot to time is the floor of slot / N.
+  Slot walk to walk: cause' > effect with |k' - k| < N gives s' > a - 1,
+so s' >= a on integer times; under w N, (t' - t) N + k' - k <= w N gives
+t' - t < w + 1, so t' - t <= w.
+  Walk to slot walk: it suffices to map walks of the shape the optima take.
+Without a largest wait, cutting the walk between two visits of a node keeps
+it valid (the later departure is still no earlier than the first arrival)
+and leaves its last arc, so the earliest arrival, the latest departure, the
+fastest duration, reach and the fewest contacts are all attained by walks
+that leave each node at most once (a cut through the origin moves the first
+contact later, which closeness, a minimum over departures no earlier than the
+starting time, also allows). With a largest wait (traversal zero only), each maximal run of
+arcs at one time t from x to y can be replaced by a simple path from x to y
+at t, or a simple cycle through x when x = y, without changing any wait or
+the arcs either side, and without adding arcs. In both shapes the arcs that
+start at one time s leave distinct nodes, so there are at most T(s) of them.
+Number them k = 0, 1, ... along the walk at each time, starting at 1 after
+an arc of positive duration arriving at that time and at 0 otherwise: k <=
+T(s) <= N - 1, consecutive arcs at one time have k' = k + 1 > k, an arc after a
+positive duration has k' >= 1 > 0, and from (t, k) to (t', 0) with t' > t
+the slot wait (t' - t) N - k lies in [1, (t' - t) N], within w N exactly
+when t' - t <= w. A largest wait is not combined with a duration here (the
+slots would not keep it), and neither is a fixed traversal time (tsna
+serves those).
+
     ~/oracle-envs/reticula/bin/python oracles/temporal_reticula_oracle.py
 """
 
@@ -51,15 +84,25 @@ EDGE = ret.directed_delayed_temporal_edge[ret.int64, ret.double]
 NETWORK = ret.directed_delayed_temporal_network[ret.int64, ret.double]
 
 
-def served(e) -> bool:
-    """reticula's rules ask for a strictly positive wait."""
+def strict_rule(e) -> bool:
+    """reticula's own rules ask for a strictly positive wait."""
     return bool(e.get("strict", False)) or e.get("min_wait", 0) == 1
 
 
-def build(fx, e):
+def served(e) -> bool:
+    """A strictly positive wait, or a wait of zero through the slotted copy (module docstring)."""
+    if strict_rule(e):
+        return True
+    traversal = e.get("traversal", "zero")
+    if e.get("min_wait", 0) != 0 or traversal not in ("zero", "duration"):
+        return False
+    return traversal == "zero" or "max_wait" not in e
+
+
+def arcs_of(fx, e):
     start, end = contact_times(fx, e.get("instantaneous", False))
     traversal = e.get("traversal", "zero")
-    events = []
+    arcs = []
     for c in range(len(fx.src)):
         u, v = fx.src[c], fx.tgt[c]
         if u == v:
@@ -71,33 +114,77 @@ def build(fx, e):
             a = int(end[c])
         else:
             a = s + int(traversal)
-        events.append(EDGE(u, v, float(s), float(a)))
+        arcs.append((u, v, s, a))
         if not fx.directed:
-            events.append(EDGE(v, u, float(s), float(a)))
+            arcs.append((v, u, s, a))
+    return arcs
+
+
+def tails_at(arcs) -> dict:
+    """{start time: number of distinct nodes the arcs starting then leave}."""
+    tails = {}
+    for u, _, s, _ in arcs:
+        tails.setdefault(s, set()).add(u)
+    return {s: len(x) for s, x in tails.items()}
+
+
+def slots(arcs, e) -> int:
+    """N: 1 under reticula's own rule, else one more than the most distinct tails at one start time."""
+    if strict_rule(e):
+        return 1
+    return 1 + max(tails_at(arcs).values(), default=0)
+
+
+def build(fx, e):
+    arcs = arcs_of(fx, e)
+    n_slots = slots(arcs, e)
+    tails = tails_at(arcs)
+    events = []
+    for u, v, s, a in arcs:
+        # the numbers k a walk of the proved shape gives an arc starting at s: 0 .. tails[s]
+        for k in range(min(n_slots, tails[s] + 1)):
+            effect = a * n_slots + (k if a == s else 0)
+            events.append(EDGE(u, v, float(s * n_slots + k), float(effect)))
     if "start" in e:
         lo = Fraction(e["start"])
     else:
-        lo = Fraction(min((int(x.cause_time()) for x in events), default=0))
+        lo = Fraction(min((s for _, _, s, _ in arcs), default=0))
     if "end" in e:
         hi = Fraction(e["end"])
     else:
-        hi = Fraction(max((int(x.effect_time()) for x in events), default=int(lo)))
+        hi = Fraction(max((a for _, _, _, a in arcs), default=int(lo)))
     if "max_wait" in e:
-        adjacency = ret.temporal_adjacency.limited_waiting_time[EDGE](float(e["max_wait"]))
+        adjacency = ret.temporal_adjacency.limited_waiting_time[EDGE](float(e["max_wait"] * n_slots))
     else:
         adjacency = ret.temporal_adjacency.simple[EDGE]()
-    return NETWORK(events), adjacency, lo, hi
+    return Slotted(NETWORK(events), n_slots), adjacency, lo, hi
+
+
+class Slotted:
+    """reticula's network and the number of slots per time unit (1 under its own rule)."""
+
+    def __init__(self, net, n_slots):
+        self.net = net
+        self.n = n_slots
+
+    def time(self, slot) -> Fraction:
+        return Fraction(int(slot) // self.n)
+
+    def out_edges(self, i):
+        return self.net.out_edges(i)
 
 
 def first_contacts(net, i, lo):
-    return [x for x in net.out_edges(i) if Fraction(int(x.cause_time())) >= lo]
+    """The copies k = 0 of the arcs leaving i at or after lo."""
+    return [x for x in net.out_edges(i)
+            if int(x.cause_time()) % net.n == 0 and net.time(x.cause_time()) >= lo]
 
 
 def arrivals(net, adjacency, first, hi):
-    cluster = ret.out_cluster(temporal_network=net, temporal_adjacency=adjacency, event=first)
+    cluster = ret.out_cluster(temporal_network=net.net, temporal_adjacency=adjacency, event=first)
     best = {}
     for v, intervals in cluster.interval_sets().items():
-        t = min(Fraction(int(a)) for a, _ in intervals)
+        t = min(net.time(a) for a, _ in intervals)
         if t <= hi:
             best[v] = t
     return best
@@ -106,7 +193,7 @@ def arrivals(net, adjacency, first, hi):
 def matrix(fx, e, net, adjacency, lo, hi):
     n = fx.n
     criterion = e.get("criterion", "shortest")
-    events = ret.event_graph(net, adjacency) if criterion == "shortest" else None
+    events = ret.event_graph(net.net, adjacency) if criterion == "shortest" else None
     rows = []
     for i in range(n):
         row = [None] * n
@@ -114,10 +201,10 @@ def matrix(fx, e, net, adjacency, lo, hi):
             if criterion == "shortest":
                 for b, hops in ret.shortest_path_lengths_from(events, first).items():
                     v = b.head()
-                    if Fraction(int(b.effect_time())) <= hi and (row[v] is None or hops + 1 < row[v]):
+                    if net.time(b.effect_time()) <= hi and (row[v] is None or hops + 1 < row[v]):
                         row[v] = hops + 1
                 continue
-            dep = Fraction(int(first.cause_time()))
+            dep = net.time(first.cause_time())
             for v, arr in arrivals(net, adjacency, first, hi).items():
                 val = {"earliest_arrival": arr, "fastest": arr - dep,
                        "latest_departure": dep}[criterion]
@@ -140,7 +227,7 @@ def closeness(fx, net, adjacency, lo, hi):
     for i in range(n):
         profile = {}
         for first in first_contacts(net, i, lo):
-            dep = Fraction(int(first.cause_time()))
+            dep = net.time(first.cause_time())
             for v, arr in arrivals(net, adjacency, first, hi).items():
                 profile.setdefault(v, []).append((dep, arr))
         total = Fraction(0)
