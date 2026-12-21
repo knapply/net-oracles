@@ -377,6 +377,15 @@ group = "O23"
 when = ["directed"]
 what = "NetworkX's prominent_group overstates the best group on directed graphs (F115): its branch-and-bound updates the path betweenness after each member with one guard for all three correction terms, sigma(x, y), sigma(x, v), sigma(v, y) all nonzero, which is right only when sigma is symmetric; once a member has cut some pairs' path counts to 0 it skips corrections it needs, and the third member's contribution comes out too large: 24 on a strongly connected 5-node digraph whose 20 ordered pairs bound every group (the exact best is 20, and group_betweenness_centrality of NetworkX's own group gives 20)"
 
+# Push fuzz 50680185790 (seed 20261220000, s031_mutual); fuzz.md, O23.
+[[key]]
+entry = "nxo_prominent_greedy"
+tool = "networkx"
+class = "oracle_bug"
+group = "O23"
+when = ["directed"]
+what = "As for nxo_prominent_value_options (F115), with greedy = True: the greedy search updates the path betweenness after each member with the same guard, so on directed graphs the value it reports for its group is too large; on s031_mutual (11 nodes, 44 arcs) NetworkX reports 0.47 for the group [0, 5, 2], whose exact group betweenness (group_betweenness_centrality, NetworkX's own) is 24.714 over 8 * 7 ordered pairs, 0.44, the definition oracle's value"
+
 # Triaged from fuzz run 50300082496 (seed 20261218303, s025_gnp_dense); fuzz.md, O24.
 [[key]]
 entry = "mixing_matrix_nodes"
