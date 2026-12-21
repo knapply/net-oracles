@@ -743,173 +743,226 @@ hits_authorities:
   non_numbers: [nan]
   params: {fn: hits, which: authorities, loops: twice, scale: max}
   applies_to: any
+  uniqueness: hits
   tolerance: {rel: 5.0e-11, abs: 2.0e-12}
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority' (oracles/system/gephi/Oracle.java)"
+      convention: {loops: ignore, scale: unit}
       differs_when: [directed, undirected]
       reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
-    definition:
-      call: "leading eigenvector of A^T A by dense eigendecomposition, largest 1; no answer when the leading eigenvalue is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Several blocks of the hub-authority graph share the largest
-        singular value (bipartite or disconnected networks, and the directed
-        cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the candidate returns the limit of
-        Kleinberg's iteration from h = 1, as NetworkX's hits() does.
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+    definition:
+      call: "right singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_reason: >-
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
     igraph:
       call: "igraph::authority_score(g, weights = NA)$vector"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
-        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
-        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
-        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
-        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
-        rounding). The leading singular vectors then span a space of dimension 2 or more, and
-        the vector ARPACK returns depends on its starting vector and on the library version, so
-        the reference value is not unique.
-        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
-        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
-        vectors span a space of dimension three and the vector ARPACK returns depends on its starting
-        vector; two hosted runs returned vectors that differ by up to 0.018 in one entry.
-        real_small_senate_month: the network is bipartite, so the leading eigenvalue of A^T A is
-        repeated (measured, numpy eigvalsh: 2771.157469343118 and 2771.157469343117, gap 1.4e-12,
-        rounding); the vector ARPACK returns depends on its starting vector, and two hosted runs
-        returned vectors that differ by up to 0.37 in one entry.
-      differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+      differs_when: [edgeless]
       reason: >-
-        Without ties the scores are undefined (the candidate NaN, igraph fills in
-        values). When several blocks of the hub-authority graph share the
-        largest singular value (bipartite or disconnected networks, and
-        symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the candidate
-        returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
-        hits() does.
+        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
+        On every fixture with edges whose leading singular value is simple igraph agrees
+        with the definition (the tags bipartite, disconnected and symmetric_nodes that this
+        block once waived are not the cause: the repeated singular value is, and the
+        classifier now names those fixtures).
     pyigraph:
       call: "python-igraph: random.seed(1); gu.authority_score(scale=True)"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
-        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
-        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
-        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
-        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
-        rounding). The leading singular vectors then span a space of dimension 2 or more, and
-        the vector ARPACK returns depends on its starting vector and on the library version, so
-        the reference value is not unique.
-        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
-        (measured, numpy eigvalsh of A^T A with the adjacency matrix the oracle reads, 4.000000000000
-        three times, the next is 3), so the leading singular vectors span a space of dimension three and
-        the vector the solver returns depends on its starting vector; two hosted runs returned vectors
-        that differ by up to 1.0 in one entry.
-      differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+      differs_when: [edgeless]
       reason: >-
-        Without ties the scores are undefined (the candidate NaN, igraph fills in
-        values). When several blocks of the hub-authority graph share the
-        largest singular value (bipartite or disconnected networks, and
-        symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the candidate
-        returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
-        hits() does.
+        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
+        On every fixture with edges whose leading singular value is simple python-igraph
+        agrees with the definition.
 
 hits_hubs:
   non_numbers: [nan]
   params: {fn: hits, which: hubs, loops: twice, scale: max}
   applies_to: any
+  uniqueness: hits
   tolerance: {rel: 5.0e-11, abs: 2.0e-12}
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub' (oracles/system/gephi/Oracle.java)"
+      convention: {loops: ignore, scale: unit}
       differs_when: [directed, undirected]
       reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
-    definition:
-      call: "A times the leading eigenvector of A^T A, largest 1; no answer when the leading eigenvalue is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Several blocks of the hub-authority graph share the largest
-        singular value (bipartite or disconnected networks, and the directed
-        cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the candidate returns the limit of
-        Kleinberg's iteration from h = 1, as NetworkX's hits() does.
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+    definition:
+      call: "left singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_reason: >-
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
     igraph:
       call: "igraph::hub_score(g, weights = NA)$vector"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
-        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
-        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
-        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
-        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
-        rounding). The leading singular vectors then span a space of dimension 2 or more, and
-        the vector ARPACK returns depends on its starting vector and on the library version, so
-        the reference value is not unique.
-        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
-        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
-        vectors span a space of dimension three and the vector ARPACK returns depends on its starting
-        vector; two hosted runs returned vectors that differ by up to 0.21 in one entry.
-        real_small_senate_month: the network is bipartite, so the leading eigenvalue of A^T A is
-        repeated (measured, numpy eigvalsh: 2771.157469343118 and 2771.157469343117, gap 1.4e-12,
-        rounding); the vector ARPACK returns depends on its starting vector, and two hosted runs
-        returned vectors that differ by up to 1.0 in one entry.
-      differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+      differs_when: [edgeless]
       reason: >-
-        Without ties the scores are undefined (the candidate NaN, igraph fills in
-        values). When several blocks of the hub-authority graph share the
-        largest singular value (bipartite or disconnected networks, and
-        symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the candidate
-        returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
-        hits() does.
+        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
+        On every fixture with edges whose leading singular value is simple igraph agrees
+        with the definition (the tags bipartite, disconnected and symmetric_nodes that this
+        block once waived are not the cause: the repeated singular value is, and the
+        classifier now names those fixtures).
     pyigraph:
       call: "python-igraph: random.seed(1); gu.hub_score(scale=True)"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        The leading eigenvalue of A^T A is repeated on every listed fixture (measured, numpy
-        eigvalsh of A^T A with the adjacency matrix the oracle reads: cycle7_dir 1 and 1 (A^T A
-        is the identity); davis_twomode and southern_women 45.453325164732 twice; path10
-        3.682507065662 twice; star8 7 and 7; two_triangles_isolate 4 and 4; twomode_random
-        20.383868140604 twice; twomode_weighted 16.905601470173 twice; gaps 0 to 3e-14,
-        rounding). The leading singular vectors then span a space of dimension 2 or more, and
-        the vector ARPACK returns depends on its starting vector and on the library version, so
-        the reference value is not unique.
-        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
-        (measured, numpy eigvalsh of A^T A with the adjacency matrix the oracle reads, 4.000000000000
-        three times, the next is 3), so the leading singular vectors span a space of dimension three and
-        the vector the solver returns depends on its starting vector; two hosted runs returned vectors
-        that differ by up to 0.5 in one entry.
-      differs_when: [edge_case, disconnected, bipartite, symmetric_nodes]
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+      differs_when: [edgeless]
       reason: >-
-        Without ties the scores are undefined (the candidate NaN, igraph fills in
-        values). When several blocks of the hub-authority graph share the
-        largest singular value (bipartite or disconnected networks, and
-        symmetric ones such as the directed cycle, where A^T A = I), the
-        leading eigenvector is not unique and depends on the start; the candidate
-        returns the limit of Kleinberg's iteration from h = 1, as NetworkX's
-        hits() does.
+        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
+        On every fixture with edges whose leading singular value is simple python-igraph
+        agrees with the definition.
 
 hits_authorities_networkx:
   non_numbers: [nan]
   params: {fn: hits, which: authorities, loops: once, scale: sum}
   applies_to: any
+  uniqueness: hits
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
   oracles:
     definition:
-      call: "leading eigenvector of A^T A with undirected loops counted once, sum 1; no answer when the leading eigenvalue is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      call: "right singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Several blocks of the hub-authority graph share the largest
-        singular value (bipartite or disconnected networks, and the directed
-        cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the candidate returns the limit of
-        Kleinberg's iteration from h = 1, as NetworkX's hits() does.
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
     networkx:
       call: "nx.hits(G, normalized = True)[1] on the summed adjacency matrix"
-      undefined_on: [empty, single_node]
+      undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Without edges NetworkX's iteration divides 0 by 0 and fails to
-        converge.
+        empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
+        converge. The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
       tolerance: {rel: 2.0e-11, abs: 1.0e-12}
       note: >-
           NetworkX's power iteration stops at its own tolerance and leaves
@@ -918,47 +971,66 @@ hits_authorities_networkx:
           tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
-      reason: >-
-        When the leading singular value of A is repeated (bipartite or
-        disconnected networks, symmetric ones such as the directed cycle) hub
-        and authority vectors are not unique. rustworkx iterates A^T A from
-        uniform authorities; the candidate, like NetworkX, takes the limit from h
-        = 1, so the two land on different vectors of the same eigenspace.
-      undefined_reason: >-
-        Without edges rx.hits() raises FailedToConverge.
-      differs_when: [disconnected, bipartite, symmetric_nodes]
       undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_reason: >-
+        Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+        rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
+        two land on different vectors of the same subspace; on every fixture whose leading
+        singular value is simple rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS().fit(A).scores_col_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month, real_small_go_slim]
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1"
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
-        input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
-        repeated on every listed fixture (measured, numpy eigvalsh of A^T A with the adjacency
-        matrix the oracle reads: cycle7_dir 1 and 1 (A^T A is the identity); davis_twomode and
-        southern_women 45.453325164732 twice; path10 3.682507065662 twice; star8 7 and 7;
-        two_triangles_isolate 4 and 4; twomode_random 20.383868140604 twice; twomode_weighted
-        16.905601470173 twice; gaps 0 to 3e-14, rounding). The leading singular vectors then
-        span a space of dimension 2 or more, and the vector the sparse SVD solver returns
-        depends on its starting vector and on the library version, so the reference value is not
-        unique.
-        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
-        (measured, numpy eigvalsh of A^T A with the adjacency matrix the oracle reads, 4.000000000000
-        three times, the next is 3), so the leading singular vectors span a space of dimension three and
-        the vector the solver returns depends on its starting vector; two hosted runs returned vectors
-        that differ by up to 0.42 in one entry.
-        real_small_senate_month: the network is bipartite, so its singular values come in pairs and the
-        leading eigenvalue of A^T A is repeated (measured, numpy eigvalsh: 2771.157469343118 and
-        2771.157469343117, gap 1.4e-12, rounding); the vector the sparse solver returns depends on its
-        starting vector, and two hosted runs returned vectors that differ by up to 0.032 in one entry.
-        real_small_go_slim: the leading eigenvalue of A^T A is not repeated (measured, numpy eigvalsh:
-        15.090745934905, then 10), so the exact leading eigenvector is unique and has 3 nonzero entries;
-        the rerun of this entry agrees with it to 2e-16, but the committed value of the earlier hosted
-        run had 12 nonzero entries and differed by up to 0.91 in one entry, so the solver's result is
-        not reproducible and the committed value was not the eigenvector.
+        input matrix is empty'). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+        real_small_glottolog_chibchan is also where scikit-network's own sign rule fails
+        (findings.md): HITS.fit keeps the sign held by more entries of the singular vector,
+        counting the rounding residue (about 1e-16) on the exact zeros, so on a vector with
+        three nonzero entries among 59 it can keep the residue and clip the answer to 0; 99 and
+        118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
       tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_reason: >-
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -971,23 +1043,44 @@ hits_hubs_networkx:
   non_numbers: [nan]
   params: {fn: hits, which: hubs, loops: once, scale: sum}
   applies_to: any
+  uniqueness: hits
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
   oracles:
     definition:
-      call: "A a, sum 1; no answer when the leading eigenvalue is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      call: "left singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated"
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Several blocks of the hub-authority graph share the largest
-        singular value (bipartite or disconnected networks, and the directed
-        cycle, where A^T A = I), so the leading eigenvector is not unique and
-        depends on the starting vector. the candidate returns the limit of
-        Kleinberg's iteration from h = 1, as NetworkX's hits() does.
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
     networkx:
       call: "nx.hits(G, normalized = True)[0] on the summed adjacency matrix"
-      undefined_on: [empty, single_node]
+      undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Without edges NetworkX's iteration divides 0 by 0 and fails to
-        converge.
+        empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
+        converge. The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
       tolerance: {rel: 2.0e-11, abs: 1.0e-12}
       note: >-
           NetworkX's power iteration stops at its own tolerance and leaves
@@ -996,46 +1089,66 @@ hits_hubs_networkx:
           tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
-      reason: >-
-        When the leading singular value of A is repeated (bipartite or
-        disconnected networks, symmetric ones such as the directed cycle) hub
-        and authority vectors are not unique. rustworkx iterates A^T A from
-        uniform authorities; the candidate, like NetworkX, takes the limit from h
-        = 1, so the two land on different vectors of the same eigenspace.
-      undefined_reason: >-
-        Without edges rx.hits() raises FailedToConverge.
-      differs_when: [disconnected, bipartite, symmetric_nodes]
       undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_reason: >-
+        Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+        rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
+        two land on different vectors of the same subspace; on every fixture whose leading
+        singular value is simple rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS().fit(A).scores_row_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_senate_month, real_small_go_slim, real_small_glottolog_chibchan]
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1"
+      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
-        input matrix is empty'). The other eight fixtures: The leading eigenvalue of A^T A is
-        repeated on every listed fixture (measured, numpy eigvalsh of A^T A with the adjacency
-        matrix the oracle reads: cycle7_dir 1 and 1 (A^T A is the identity); davis_twomode and
-        southern_women 45.453325164732 twice; path10 3.682507065662 twice; star8 7 and 7;
-        two_triangles_isolate 4 and 4; twomode_random 20.383868140604 twice; twomode_weighted
-        16.905601470173 twice; gaps 0 to 3e-14, rounding). The leading singular vectors then
-        span a space of dimension 2 or more, and the vector the sparse SVD solver returns
-        depends on its starting vector and on the library version, so the reference value is not
-        unique.
-        real_small_senate_month: the network is bipartite, so its singular values come in pairs and the
-        leading eigenvalue of A^T A is repeated (measured, numpy eigvalsh: 2771.157469343118 and
-        2771.157469343117, gap 1.4e-12, rounding); the vector the sparse solver returns depends on its
-        starting vector, and two hosted runs returned vectors that differ by up to 0.011 in one entry.
-        real_small_go_slim: the leading eigenvalue of A^T A is not repeated (measured, numpy eigvalsh:
-        15.090745934905, then 10), so the exact leading eigenvector is unique and has 18 nonzero
-        entries; the rerun of this entry agrees with it to 2e-16, but the committed value of the earlier
-        hosted run had 24 nonzero entries and differed by up to 0.47 in one entry, so the solver's
-        result is not reproducible and the committed value was not the eigenvector.
-        real_small_glottolog_chibchan: the leading eigenvalue of A^T A is 4 with multiplicity three
-        (measured, numpy eigvalsh, 4.000000000000 three times, the next is 3), so the leading singular
-        vectors span a space of dimension three and the vector the solver returns depends on its
-        starting vector; two hosted runs returned vectors that differ by up to 0.094 in one entry.
+        input matrix is empty'). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
+        real_small_glottolog_chibchan is also where scikit-network's own sign rule fails
+        (findings.md): HITS.fit keeps the sign held by more entries of the singular vector,
+        counting the rounding residue (about 1e-16) on the exact zeros, so on a vector with
+        three nonzero entries among 59 it can keep the residue and clip the answer to 0; 99 and
+        118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
       tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_reason: >-
+        Not uniquely defined: the largest singular value of A is repeated on every listed
+        fixture, because two or more blocks of the hub-authority graph (hub u joined to
+        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
+        network (their matrices are transposes), two equal components, the directed cycle's
+        one-arc blocks (A^T A = I), three equal blocks of value 2 on
+        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
+        subspace is then an answer, and which one a tool returns follows its start vector and
+        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
+        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
+        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
+        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
+        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
+        of this oracle passes where its vector passes that check.
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-

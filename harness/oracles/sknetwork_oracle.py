@@ -20,6 +20,7 @@ from scipy import sparse
 from sknetwork.clustering import get_modularity
 from sknetwork.path import get_distances
 import sknetwork.ranking as ranking
+from sknetwork.linalg import LanczosSVD
 from sknetwork.ranking import HITS, PageRank
 from sknetwork.topology import get_connected_components, get_core_decomposition
 
@@ -29,6 +30,19 @@ from common import NA  # noqa: E402  (no value: written NA)
 
 ORACLE = "sknetwork"
 AREA = None
+
+
+class PinnedStart(LanczosSVD):
+    """scikit-network's default HITS solver with its start vector pinned to ones. HITS() calls
+    LanczosSVD.fit without a start vector, and scipy's svds then draws one from fresh OS entropy
+    (rng=None), so every call started elsewhere: on a graph whose leading singular value is
+    repeated the returned vector moved from run to run (update runs 50505496089 and 50596091596),
+    and on real_small_go_slim, where it is unique, 85 calls in 300 returned a wrong vector (measured
+    locally, scikit-network 0.33). With the start pinned the solver is deterministic for a given
+    sequence of calls. The sign rule of HITS.fit is the tool's own and is kept (findings.md, F120)."""
+
+    def fit(self, matrix, n_components, init_vector=None):
+        return super().fit(matrix, n_components, init_vector=np.ones(min(matrix.shape)))
 
 
 def matrix(fx, *, weighted=False, loops="once", simple=False):
@@ -92,7 +106,7 @@ def compute(variant: str, spec: dict, fx):
         return [float(x) for x in pr.fit_predict(a, **kwargs)]
     if fn == "hits" and e.get("scale") == "sum":
         a = matrix(fx, weighted=wt)
-        h = HITS()
+        h = HITS(solver=PinnedStart())
         h.fit(a)
         x = h.scores_row_ if e["which"] == "hubs" else h.scores_col_
         x = np.abs(np.asarray(x, dtype=float))

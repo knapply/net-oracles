@@ -1,0 +1,9 @@
+{
+ "also": [
+  "hits_authorities"
+ ],
+ "class": "oracle_bug",
+ "entry": "hits_hubs",
+ "group": "O27",
+ "tool": "pyigraph"
+}

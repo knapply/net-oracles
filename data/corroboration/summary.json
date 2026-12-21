@@ -33,13 +33,13 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33973,
+  "corroborated": 33959,
   "single": 1968,
   "split": 436,
-  "unchecked": 6288
+  "unchecked": 6302
  },
  "vectors": {
-  "value": 82356,
+  "value": 82420,
   "uncorroborated": 2420,
   "uncorroborated_by_oracle": {
    "definition": 1593,
@@ -33172,7 +33172,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "49aa63e367a52883561a5bb8143010929524322b9398895518d5c44a34a85009",
+   "sha256": "fe49e18ebc20031b3df7860f26481563406a5979f5681947b3fe6baaf1a29b30",
    "lines": 44093
   }
  }

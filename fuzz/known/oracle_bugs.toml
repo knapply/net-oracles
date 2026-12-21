@@ -421,3 +421,50 @@ class = "oracle_bug"
 group = "O25"
 when = ["loops"]
 what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy, or finds none (F111, real_small_bea_use71)"
+
+# Triaged from a deep fuzz of main 34c54d3d6 (seed 20261221404, m002_cycle); fuzz.md, O26.
+[[key]]
+entry = "eigenvector"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O26"
+against = ["definition", "igraph"]
+when = ["symmetric_nodes"]
+what = "python-igraph's eigenvector centrality on a long directed cycle (F121): every eigenvalue of the cycle has modulus 1, its ARPACK call does not converge from the start Python's random module gives it, and it returns a vector that is 0 at most nodes (134 nodes, random.seed(1): 0 at node 0 and at 90 nodes, max 1) or raises 'LAPACK error in tridiagonal eigenvalue calculation'; the Perron root 1 is simple and the unique eigenvector is all ones, which the definition oracle gives and python-igraph itself gives below 115 nodes"
+
+# Found when the HITS waivers were narrowed (hits-uniqueness, fuzz run 50747857120, case of a two-node digraph); fuzz.md, O27.
+[[key]]
+entry = "hits_hubs"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O27"
+against = ["definition", "igraph"]
+when = ["two_nodes"]
+what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
+
+[[key]]
+entry = "hits_hubs"
+tool = "igraph"
+class = "oracle_bug"
+group = "O27"
+against = ["definition", "pyigraph"]
+when = ["two_nodes"]
+what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+
+[[key]]
+entry = "hits_authorities"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O27"
+against = ["definition", "igraph"]
+when = ["two_nodes"]
+what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
+
+[[key]]
+entry = "hits_authorities"
+tool = "igraph"
+class = "oracle_bug"
+group = "O27"
+against = ["definition", "pyigraph"]
+when = ["two_nodes"]
+what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"

@@ -377,10 +377,10 @@ N11d,spectral,ei_index_group_out,ei_index,partial,16,15,definition;homophily,run
 N11d,spectral,ei_index_node,ei_index,partial,37,26,definition;egor,run: homophily (already an oracle of this measure on other entries); documented: netseg ucinet
 N11d,spectral,ei_index_node_homophily,ei_index,partial,37,35,definition;homophily,run: egor (already an oracle of this measure on other entries); documented: netseg ucinet
 N11d,spectral,group_shares,,partial,37,31,definition;homophily,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,spectral,hits_authorities,hits,partial,24,22,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
-N11d,spectral,hits_authorities_networkx,hits,partial,37,35,definition;graphblas;networkx;rustworkx;sknetwork,run: gephi igraph pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
-N11d,spectral,hits_hubs,hits,partial,24,22,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
-N11d,spectral,hits_hubs_networkx,hits,partial,37,35,definition;graphblas;networkx;rustworkx;sknetwork,run: gephi igraph pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
+N11d,spectral,hits_authorities,hits,partial,27,25,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
+N11d,spectral,hits_authorities_networkx,hits,partial,27,25,definition;graphblas;networkx;rustworkx;sknetwork,run: gephi igraph pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
+N11d,spectral,hits_hubs,hits,partial,27,25,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
+N11d,spectral,hits_hubs_networkx,hits,partial,27,25,definition;graphblas;networkx;rustworkx;sknetwork,run: gephi igraph pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,spectral,katz_alpha_010,katz,partial,37,36,definition;networkx,run: centiserve graphblas igraph rustworkx (already an oracle of this measure on other entries); documented: graphtool jgrapht networkit sknetwork ucinet
 N11d,spectral,katz_weighted,katz,partial,12,10,definition;graphblas;networkx;rustworkx,run: centiserve igraph (already an oracle of this measure on other entries); documented: graphtool jgrapht networkit sknetwork ucinet
 N11d,spectral,mixing_matrix,,partial,37,35,definition;homophily,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"

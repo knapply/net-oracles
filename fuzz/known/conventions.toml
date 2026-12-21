@@ -562,25 +562,6 @@ group = "C31"
 against = ["definition"]
 what = "Relabelings without a finite estimate (perfect separation) under double semi-partialling: the definition leaves them out of the permutation distribution, sna keeps the z glm stops at (|z| < 0.01), so its p-values count those draws as z near 0; on the 4-node path of the case 7, 4 and 7 of the 24 relabelings separate for the three coefficients, and the exact |z| tails are 0.765, 0.900, 0.824 without them and 0.542, 0.750, 0.583 with them at 0 (sna 0.542, 0.777, 0.556; the definition 0.774, 0.902, 0.820)"
 
-# Triaged from fuzz run 49945144228 (seed 20261216317; fuzz.md).
-[[key]]
-entry = "hits_hubs"
-tool = "igraph"
-class = "convention"
-group = "C13"
-against = ["pyigraph"]
-when = ["not_strongly_connected"]
-what = "The leading eigenvalue of A^T A is repeated: two loops (7 -> 26, 26 -> 26, 26 -> 5 and 13 -> 28, 28 -> 28, 28 -> 4) make two isomorphic blocks of the hub-authority graph, each with largest eigenvalue (3 + sqrt 5) / 2 = 2.618, so the hub and authority vectors are any combination of the two and each build of igraph returns its own (R igraph a hub of 0 at node 7, python-igraph 0.618; igraph warns that the solution is not unique); the definition oracle gives no answer there"
-
-[[key]]
-entry = "hits_authorities"
-tool = "igraph"
-class = "convention"
-group = "C13"
-against = ["pyigraph"]
-when = ["not_strongly_connected"]
-what = "The leading eigenvalue of A^T A is repeated: two loops (7 -> 26, 26 -> 26, 26 -> 5 and 13 -> 28, 28 -> 28, 28 -> 4) make two isomorphic blocks of the hub-authority graph, each with largest eigenvalue (3 + sqrt 5) / 2 = 2.618, so the hub and authority vectors are any combination of the two and each build of igraph returns its own (authority of node 4: 0.6180339887 in R igraph, 0.6180177813 in python-igraph); the definition oracle gives no answer there"
-
 # Triaged from the fuzz of seed 20261216303 (fuzz.md).
 [[key]]
 entry = "betweenness_networkx_weighted"

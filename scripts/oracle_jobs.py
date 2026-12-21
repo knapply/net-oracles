@@ -86,7 +86,13 @@ against the committed file: `identical` (byte for byte), `within tolerance`
 manifest says: `compare: sets` and `sorted` ignore row order, `partition`
 ignores group labels, and `ge` / `le` mark a heuristic whose value is only a
 bound, so a rerun is reported as `bound`: its values need not reproduce, its shape (rows, cells,
-numbers, finiteness) must. A differing file on an input that the manifest declares
+numbers, finiteness) must. On an entry that declares `uniqueness` (HITS), a differing file on a
+fixture where the classifier finds the value not unique (runner/hits_spectrum.py: the leading
+singular value is repeated, so every vector of its subspace is an answer and the one a tool returns
+follows its start and the machine's rounding) is reported as `subspace` when the rerun's vector lies
+in the leading singular subspace with the oracle's sign and scale within its tolerance (its block's
+`convention` over the entry's params), and as `differs` otherwise: such a file need not reproduce,
+but it must be an answer. A differing file on an input that the manifest declares
 undefined for this very oracle (`undefined_on`, or `undefined_when` meeting the input's tags in
 the oracle's own block) is reported as `documented input`; another oracle's declaration and a
 `differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
@@ -108,8 +114,8 @@ anything differs, so a scheduled run that cannot reproduce the committed outputs
 as a failure.
 
 `keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
-committed bytes back in every file that compare's REPORT classified `within tolerance` or
-`bound`: the rerun reproduced the committed output by the rule a verify run applies (last
+committed bytes back in every file that compare's REPORT classified `within tolerance`, `bound` or
+`subspace` (a value that is not unique, rewritten as another valid vector): the rerun reproduced the committed output by the rule a verify run applies (last
 digits within the rerun tolerance; a heuristic's bound of the same shape), so it is no change to
 commit. Without this an update run on another CPU or BLAS kernel rewrote hundreds of files of
 rounding noise (run 49449714678: 976 files), and taking its fresh input records (.hashes) meant
@@ -1148,7 +1154,55 @@ def compare_bytes(old: bytes, new: bytes, path: str) -> str:
             a, b = _canonical_partition(a), _canonical_partition(b)
         if _same(a, b, tol, exact_int=not sampled(path)):
             return "within tolerance"
+    if subspace_rule(path) is not None:
+        return "subspace" if subspace_holds(new, path) else "differs"
     return "documented input" if documented_input(path) else "differs"
+
+
+def subspace_rule(path: str):
+    """(entry, oracle block, fixture directory) when `path` is a reference output of an entry that
+    declares `uniqueness` on a fixture where the classifier finds the value not unique
+    (runner/hits_spectrum.py), else None: there a rerun need not reproduce the vector, but the
+    vector must lie in the leading singular subspace (subspace_holds)."""
+    where = parse_path(path)
+    if not where:
+        return None
+    oracle, fixture, key = where
+    e = entries().get(key) or {}
+    if not e.get("uniqueness"):
+        return None
+    d = next((HARNESS / sub / fixture for sub in ("fixtures", "fixtures-extra")
+              if (HARNESS / sub / fixture / "meta.json").exists()), None)
+    if d is None:
+        return None
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import hits_spectrum
+    oe = (e.get("oracles") or {}).get(oracle) or {}
+    params = dict(e.get("params") or {}, **(oe.get("convention") or {}))
+    if hits_spectrum.not_unique({"uniqueness": e["uniqueness"], "params": params}, d) is None:
+        return None
+    return e, oe, d, params
+
+
+def subspace_holds(new: bytes, path: str) -> bool:
+    """Whether the rewritten output `new` is a valid vector of the oracle's convention (its block's
+    `convention` over the entry's params) in the leading singular subspace, within the oracle's
+    tolerance (runner/hits_spectrum.py subspace_check)."""
+    e, oe, d, params = subspace_rule(path)
+    from runner import hits_spectrum
+    rows = _rows(new, path)
+    if not rows or len(rows) < 2:
+        return False
+    try:
+        vals = [float(r[0]) for r in rows[1:]]
+    except (ValueError, IndexError):
+        return False
+    t = oe.get("tolerance") or e.get("tolerance") or {}
+    sp = hits_spectrum.not_unique({"uniqueness": e["uniqueness"], "params": params}, d)
+    ok, _why = hits_spectrum.subspace_check(sp, vals, params["which"], params["scale"],
+                                             float(t.get("rel", 0)), float(t.get("abs", 0)))
+    return ok
 
 
 def changed_outputs(records: bool = False) -> list[str]:
@@ -1166,7 +1220,9 @@ def changed_outputs(records: bool = False) -> list[str]:
     return sorted(paths)
 
 
-KEEP_COMMITTED = ("within tolerance", "bound")   # what a verify run accepts as reproduced
+# what a verify run accepts as reproduced: a value that is not unique (subspace) is reproduced when
+# the rerun's vector is as valid as the committed one, so its committed bytes are kept as well
+KEEP_COMMITTED = ("within tolerance", "bound", "subspace")
 
 
 def keep_committed(paths: list[str]) -> None:
@@ -1209,7 +1265,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     for _, c in data:
         counts[c] = counts.get(c, 0) + 1
     bad = [(p, c) for p, c in data if c in ("differs", "removed")]
-    notes = [(p, c) for p, c in data if c in ("bound", "documented input")]
+    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace")]
     lines = ["| Outcome | Files |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())]
     # every changed file is counted: a run that wrote only a tool's VERSION and its input record
@@ -1245,7 +1301,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     return 1 if bad or versions else 0
 
 
-PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input")   # what compare passes
+PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace")   # what compare passes
 
 
 def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, str]]:

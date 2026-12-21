@@ -21,4 +21,8 @@
 # 500 to 427 (corroborate-4): subgroups_definition_oracle.py, new, answers the definition's rows of
 # coreness, maximal cliques, clique number and modularity on the real small networks; replay run
 # 50550652143.
-unanswerable_rows = 427
+# 427 to 416 (hits-uniqueness): the HITS definition answers its rows on activsg200, go_slim and
+# osm_village (update run 50636834915), and the HITS rows on glottolog_chibchan and senate_month,
+# where the leading singular value is repeated, are judged by the subspace property; replay run
+# 50649981037.
+unanswerable_rows = 416

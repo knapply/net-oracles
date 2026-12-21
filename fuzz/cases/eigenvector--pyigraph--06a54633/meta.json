@@ -1,0 +1,12 @@
+{
+  "n": 134,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case eigenvector--pyigraph--06a54633"
+}
