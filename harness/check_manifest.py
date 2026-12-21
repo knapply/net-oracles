@@ -57,11 +57,11 @@ BETWEEN_COMPONENTS = {"exp"}
 # conditioned_bound). The kind names the system and must match the entry's function.
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
-               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",)}
-# An oracle's `power_tol: t` (on an entry of an eigen kind of `conditioned`): the side runs a power
-# iteration x <- (A + I) x / ||(A + I) x||_2 that stops when ||x_k - x_{k-1}||_1 < n t (NetworkX's
-# and rustworkx's eigenvector_centrality, tol = t), and its conditioned bound is that rule's
-# residual instead of a dense solver's.
+               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr",)}
+# An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
+# iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
+# NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t), and
+# its conditioned bound is what that rule leaves instead of a dense solver's rounding.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -253,10 +253,10 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "signless Laplacian; eigenvector: not simple or symmetrized)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
-                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs")
+                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank")
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_tol must be a number in (0, 1) on an entry "
-                                    "whose conditioned kind is eigenvector or eigenpairs")
+                                    "whose conditioned kind is eigenvector, eigenpairs or pagerank")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:

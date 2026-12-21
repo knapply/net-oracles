@@ -514,6 +514,16 @@ group = "C28"
 when = ["zero_weights"]
 what = "A tie of strength 0 has length 1/0 = Inf: igraph's closeness counts a node reached only through it as reached at infinite distance (closeness 0, the limit of the length growing without bound), while igraph's own distances() report it unreachable; the definition takes it as no tie, so the node is unreached and left out (2 against 0 at node 0 of edges 0-1 strength 2, 0-2 strength 0)"
 
+# Triaged from a deep fuzz of seed 20261221808 (main 3203436cf, s078_power_law); fuzz.md, C22.
+[[key]]
+entry = "information_centrality_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+against = ["definition"]
+when = ["zero_weights"]
+what = "A tie of weight 0 is a tie for NetworkX's connectivity check and no conductance in its Laplacian: where weight-0 ties alone join two parts, the weighted network is disconnected, L + J is singular in exact arithmetic (no conditioned bound exists) and NetworkX returns its rounding, 1.3e-15 to 2.7e-15 at every node (n times NetworkX's value) on edges 5-1 (3), 8-5 (3), 2-5 (3), 7-1 (0), 6-5 (2), 0-7 (1), 4-5 (1), 3-7 (2), where the definition, leaving the weight-0 tie out, finds two parts and declares the value undefined (NaN), as NetworkX itself does on a network disconnected in its edges"
+
 [[key]]
 entry = "information_centrality_weighted"
 tool = "sna"

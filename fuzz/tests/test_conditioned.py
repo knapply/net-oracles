@@ -1,4 +1,4 @@
-"""Conditioned tolerances on linear solves (manifest `conditioned`; fuzz.md, "Conditioned tolerances").
+"""Conditioned tolerances on linear solves, eigenvectors and PageRank (manifest `conditioned`; fuzz.md, "Conditioned tolerances").
 
 The graphs are drawn again from their fuzz seeds (fuzz/generators.py), so these tests pin their
 inputs without copies:
@@ -30,6 +30,10 @@ inputs without copies:
   rustworkx's power iteration (tol 1e-14) stops with 3.4869954724045073e-10 there, which the
   documented stopping rule reproduces here step by step.
 
+- m007_gnm of seed 20261221808 (graph seed 20261221815, gnm; 111 nodes, directed): personalized
+  PageRank, where NetworkX's power iteration (tol 1e-14) leaves 1.26e-12 at node 20, whose exact
+  value is 0 (python-igraph's).
+
 Each test holds the bound above what the tools left, and shows that a fault just above it, on
 one element, is still a disagreement, as are a sign flip and a singular system.
 """
@@ -58,6 +62,7 @@ KF_DEFINITION, KF_NETWORKX = 664168.9177275088, 664168.9177260305
 EXACT_24, DEFINITION_24, NETWORKX_24 = 0.5946034744199236, 0.594603477080806, 0.5946034809149944
 EXACT_0, DEFINITION_0, PYIGRAPH_0 = 0.1715728698902915, 0.17157286551305428, 0.1715728695798968
 RUSTWORKX_7 = 3.4869954724045073e-10
+NETWORKX_PPR_20 = 1.2647446226710707e-12
 
 
 @functools.lru_cache(maxsize=None)
@@ -451,6 +456,90 @@ class EigenPower(NeedsNumpy):
         self.assertEqual(outcome(e, dense, planted, self.graph, b="rustworkx")[0], "differs")
         planted[7] = 0.95 * k[7]
         self.assertEqual(outcome(e, dense, planted, self.graph, b="rustworkx")[0], "agree")
+
+
+
+class PageRankPower(NeedsNumpy):
+    """walks_ppr_push on m007_gnm of seed 20261221808 (graph seed 20261221815, gnm; 111 nodes,
+    directed): node 20 is not reachable from the restart nodes 0 and n - 1, so its exact value is
+    0, which python-igraph gave; NetworkX's pagerank (tol 1e-14) stops with 1.2647446226710707e-12
+    there (deep fuzz of seed 20261221808)."""
+
+    graph = property(lambda self: drawn(20261221815, "gnm"))
+
+    def networkx(self):
+        """NetworkX's documented iteration: x <- d (x M + dangling mass p) + (1 - d) p from the
+        uniform vector, until the change has 1-norm below n tol."""
+        n, edges, _ = self.graph
+        out = np.zeros(n)
+        for a, _b, _w in edges:
+            out[a] += 1
+        m = np.zeros((n, n))
+        for a, b, _w in edges:
+            m[a, b] += 1 / out[a]
+        p = np.zeros(n)
+        p[0], p[n - 1] = 2 / 3, 1 / 3
+        x = np.full(n, 1 / n)
+        for _ in range(100000):
+            last = x
+            x = 0.85 * (x @ m + x[out == 0].sum() * p) + 0.15 * p
+            if np.abs(x - last).sum() < n * 1e-14:
+                return x
+        raise AssertionError("no convergence")
+
+    def reached(self):
+        n, edges, _ = self.graph
+        nbrs = defaultdict(set)
+        for a, b, _w in edges:
+            nbrs[a].add(b)
+        seen, stack = {0, n - 1}, [0, n - 1]
+        while stack:
+            for w in nbrs[stack.pop()]:
+                if w not in seen:
+                    seen.add(w)
+                    stack.append(w)
+        return seen
+
+    def test_the_stopping_rule_explains_networkx(self):
+        n, edges, directed = self.graph
+        self.assertTrue(directed)
+        self.assertNotIn(20, self.reached())
+        x = self.networkx()
+        self.assertAlmostEqual(x[20] / NETWORKX_PPR_20, 1.0, delta=1e-6)
+        params = manifest()["walks_ppr_push"]["params"]
+        b = compare.conditioned_bound("pagerank", n, edges, directed, params, 1e-14)
+        self.assertLessEqual(NETWORKX_PPR_20, b[20])
+        self.assertGreater(NETWORKX_PPR_20, b[20] / 6)
+        # PRPACK has no documented rule: nothing beyond the flat tolerance
+        self.assertEqual(compare.conditioned_bound("pagerank", n, edges, directed, params), [0.0] * n)
+
+    def test_the_pair_and_a_planted_fault(self):
+        n, edges, directed = self.graph
+        nx_ = [float(v) for v in self.networkx()]
+        reach = self.reached()
+        ig = [v if i in reach else 0.0 for i, v in enumerate(nx_)]
+        e = "walks_ppr_push"
+        spec = manifest()[e]
+        o = spec["oracles"]
+        self.assertEqual(triage.pair_outcome(spec, o["networkx"], o["pyigraph"], nx_, ig, "g", set(),
+                                             "networkx", "pyigraph")[0], "differs")
+        self.assertEqual(outcome(e, nx_, ig, self.graph, a="networkx", b="pyigraph"), ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["networkx"], o["pyigraph"]))
+        planted = list(ig)
+        planted[20] = nx_[20] + 1.05 * k[20]
+        self.assertEqual(outcome(e, nx_, planted, self.graph, a="networkx", b="pyigraph")[0], "differs")
+
+    def test_a_push_candidate_and_negative_weights(self):
+        n, edges, directed = self.graph
+        params = manifest()["walks_ppr_push"]["params"]
+        cand = compare.conditioned_bound("pagerank", n, edges, directed, params, None, True)
+        out = defaultdict(int)
+        for a, _b, _w in edges:
+            out[a] += 1
+        push = 1e-13 * sum(max(out[v], 1) for v in range(n))
+        self.assertAlmostEqual(cand[0], push + compare.tau(n) * 1.85 / 0.15, delta=1e-18)
+        weighted = dict(manifest()["walks_ppr_push_weighted"]["params"])
+        self.assertIsNone(compare.conditioned_bound("pagerank", 2, [(0, 1, -1.0)], True, weighted, 1e-14))
 
 
 if __name__ == "__main__":

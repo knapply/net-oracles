@@ -150,11 +150,11 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # singular to working precision (its smallest singular value or Laplacian eigenvalue below its
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
-CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs")
+CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration on t (see _eigen_bound), every other side is a dense
 # (or Krylov to machine precision) eigensolver.
-SIDED = ("eigenvector", "eigenpairs")
+SIDED = ("eigenvector", "eigenpairs", "pagerank")
 CONDITIONED_MAX = 1e-6
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
@@ -191,16 +191,19 @@ def weighted_edges(text: str) -> list[tuple[int, int, float]]:
 
 
 def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None,
-                      power_tol: float | None = None):
+                      power_tol: float | None = None, candidate: bool = False):
     """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
     node-by-node matrix), on how far one correct double-precision side may lie from the exact
     value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
-    (None: a dense eigensolver)."""
+    (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
+    method the entry's parameters name (kind pagerank)."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
     try:
+        if kind == "pagerank":
+            return _pagerank_bound(n, edges, directed, params, power_tol, candidate)
         if kind in SIDED:
             return _eigen_bound(kind, n, edges, directed, params, power_tol)
         if kind == "bonacich":
@@ -269,6 +272,47 @@ def _bonacich_bound(n, edges, directed, params):
     if not out.max() <= CONDITIONED_MAX * math.sqrt(n):
         return None
     return [float(v) for v in out]
+
+
+def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
+    """Personalized PageRank (walks_ppr: damping d = 1 - alpha, a restart distribution p; the
+    values sum to 1), an absolute bound on every element.
+
+    A power iteration x_k = d M x_{k-1} + (1 - d) p, M column-stochastic (dangling nodes sent to
+    p), from any start that sums to 1, that stops when ||x_k - x_{k-1}||_1 < n tol (NetworkX's
+    pagerank, its documented rule): the error e_k = x_k - x obeys e_k = d M e_{k-1}, so ||e_k||_1
+    <= d ||e_{k-1}||_1, and ||e_{k-1}||_1 <= ||x_k - x_{k-1}||_1 + ||e_k||_1 gives ||e_{k-1}||_1 <=
+    n tol / (1 - d); the returned x_k is within d n tol / (1 - d) in the 1-norm, so on every
+    element. The local push of Andersen, Chung and Lang (the candidate's method push, parameter
+    eps) keeps x = q + PPR(r) exactly, q its estimate and r >= 0 its residual, and stops when r(u) <
+    eps d(u) at every node (d(u) the out-degree, or out-strength weighted; a node without one is
+    taken as 1); PPR maps a nonnegative r to a vector of 1-norm at most ||r||_1, so the error is at
+    most eps sum_u max(d(u), 1). Each side is also allowed the rounding of a solve of (I - d M) x
+    = (1 - d) p, whose 1-norm condition number is at most (1 + d) / (1 - d): TAU (1 + d) / (1 - d).
+    An oracle with no documented stopping rule (PRPACK, a black box) is allowed nothing beyond the
+    flat tolerance. Negative weights give no bound."""
+    if n < 1 or "alpha" not in params:
+        return None
+    d = 1.0 - float(params["alpha"])
+    if not 0 <= d < 1:
+        return None
+    weighted = bool(params.get("weighted"))
+    if weighted and any(w < 0 for _a, _b, w in edges):
+        return None
+    rounding = tau(n) * (1 + d) / (1 - d)
+    if power_tol is not None:
+        return [d * n * float(power_tol) / (1 - d) + rounding] * n
+    if not candidate:
+        return [0.0] * n
+    if params.get("method") != "push":
+        return [rounding] * n
+    out = [0.0] * n
+    for a, b, w in edges:
+        x = float(w) if weighted else 1.0
+        out[a] += x
+        if not directed:
+            out[b] += x
+    return [float(params["eps"]) * sum(max(v, 1.0) for v in out) + rounding] * n
 
 
 def _eigen_matrix(kind, n, edges, directed, params):
@@ -698,8 +742,8 @@ def tolerance(spec: dict, ospec: dict) -> tuple[float, float]:
 def conditioned_of(spec: dict, n: int, edges_text: str, directed: bool, sides=(None, None)):
     """The per-element pair bounds (the sum of the two sides' conditioned_bound: each side within
     its own of the exact value) when the entry declares `conditioned`, else None. sides: the two
-    oracles' specs (None for a side with no spec, such as a candidate), which matter to the eigen
-    kinds only (an oracle's `power_tol`)."""
+    oracles' specs (None for the candidate of a replay), which matter to the sided kinds only (an
+    oracle's `power_tol`; the candidate's method)."""
     kind = spec.get("conditioned")
     if kind is None:
         return None
@@ -709,8 +753,10 @@ def conditioned_of(spec: dict, n: int, edges_text: str, directed: bool, sides=(N
     params = spec.get("params") or {}
     if kind in SIDED:
         tols = [power_tol_of(o) for o in sides]
-        ba = conditioned_bound(kind, n, edges, directed, params, tols[0])
-        bb = ba if tols[1] == tols[0] else conditioned_bound(kind, n, edges, directed, params, tols[1])
+        cand = [o is None for o in sides]
+        ba = conditioned_bound(kind, n, edges, directed, params, tols[0], cand[0])
+        bb = ba if (tols[1], cand[1]) == (tols[0], cand[0]) else \
+            conditioned_bound(kind, n, edges, directed, params, tols[1], cand[1])
         if ba is None or bb is None:
             return None
         return [x + y for x, y in zip(ba, bb)]
