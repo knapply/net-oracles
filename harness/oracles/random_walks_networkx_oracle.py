@@ -27,7 +27,9 @@ entries with a `networkx` oracle).
 valid and nodes are written only where NetworkX's walker runs: it fails at a
 node with no way out (division by zero), as for end.
 
-NetworkX reads the fixture as a simple graph (nx.Graph or nx.DiGraph).
+NetworkX reads the fixture as a simple graph (nx.Graph or nx.DiGraph); with weights, the
+weight of a pair is the sum of its parallel edges' weights, the multigraph walk's transition
+weight.
 
     python3 oracles/random_walks_networkx_oracle.py
 """
@@ -54,7 +56,15 @@ def simple(fx, weighted):
     g = nx.DiGraph() if fx.directed else nx.Graph()
     g.add_nodes_from(range(fx.n))
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        g.add_edge(a, b, weight=fx.weights[e] if weighted and fx.weighted else 1.0)
+        if weighted and fx.weighted:
+            # A walker on the multigraph leaves a node along each parallel edge in proportion to
+            # its weight, so a pair's transition weight is the sum of its parallel weights; keeping
+            # only the last one drops a pair whose last parallel edge weighs 0 (fuzz seed
+            # 20261222303, s004_cycle: 0-1 with weights 3, 0, 0).
+            w = fx.weights[e] + (g[a][b]["weight"] if g.has_edge(a, b) else 0.0)
+            g.add_edge(a, b, weight=w)
+        else:
+            g.add_edge(a, b, weight=1.0)
     return g
 
 

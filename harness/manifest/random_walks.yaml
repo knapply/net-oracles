@@ -85,12 +85,10 @@ rw_end_weighted:
     definition:
       call: "as rw_end with arc weights"
     networkx:
-      call: "as rw_end with weight = 'weight'"
+      call: "as rw_end with weight = 'weight', the weight of a pair the sum of its parallel edges' weights (random_walks_networkx_oracle.py)"
       tolerance: {rel: 0, abs: 0.03}
-      differs_when: [multi_edges]
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights, zero_weights]
       undefined_reason: "NetworkX fails at a node with no way out, and at negative or zero total weight"
-      reason: "as rw_end"
     pyigraph:
       call: "as rw_end with weights = the arc weights"
       tolerance: {rel: 0, abs: 0.025}
@@ -118,11 +116,9 @@ rws_visits_weighted:
     definition:
       call: "as rws_visits with arc weights"
     networkx:
-      call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14)"
-      differs_when: [multi_edges]
+      call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14), the weight of a pair the sum of its parallel edges' weights"
       undefined_when: [negative_weights]
       undefined_reason: "negative weights are not transition weights"
-      reason: "as rws_visits"
 
 rws_nodes:
   params: {fn: random_walk_sampling, stat: nodes}
@@ -150,6 +146,6 @@ rws_nodes_weighted:
         so the weighted walk is not defined; the definition writes no step there (an empty
         output), which is no answer to check a candidate against.
     networkx:
-      call: "as rws_nodes with weight = 'weight', reach along arcs of positive weight"
+      call: "as rws_nodes with weight = 'weight', the weight of a pair the sum of its parallel edges' weights, reach along arcs of positive weight"
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]
       undefined_reason: "NetworkX's walker divides by the zero row sum of a node with no way out (isolated or a sink) and fails; a negative weight is no transition probability, so the weighted walk is not defined"
