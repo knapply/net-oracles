@@ -124,9 +124,12 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 
 # Conditioned tolerances (manifest `conditioned`; fuzz.md, "Conditioned tolerances"). An entry whose
 # value is the solution of a linear system of the graph (Bonacich power, resistance distances,
-# the Kirchhoff index) is exact only up to the rounding a double-precision method leaves, and that
-# rounding grows with the conditioning of the system: on an ill-conditioned graph two correct
-# tools differ by more than any flat tolerance set from the fixtures. conditioned_bound gives, per
+# the Kirchhoff index, current-flow closeness) or an eigenvector of a symmetric matrix of it
+# (eigenvector centrality, graph_eigenvectors; _eigen_bound) is exact only up to the rounding a
+# double-precision method leaves (or, for a power iteration, the residual its stopping rule
+# leaves), and that rounding grows with the conditioning of the system: on an ill-conditioned
+# graph two correct tools differ by more than any flat tolerance set from the fixtures.
+# conditioned_bound gives, per
 # element and from the graph alone (never from the values judged), how far one correct side may
 # lie from the exact value; two sides agree on an element within the flat tolerance or within the
 # sum of their two bounds.
@@ -147,14 +150,29 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # singular to working precision (its smallest singular value or Laplacian eigenvalue below its
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
-CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness")
+CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs")
+# The kinds whose bound depends on how each side computes it: an oracle that declares
+# `power_tol: t` stops a power iteration on t (see _eigen_bound), every other side is a dense
+# (or Krylov to machine precision) eigensolver.
+SIDED = ("eigenvector", "eigenpairs")
 CONDITIONED_MAX = 1e-6
+# The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
+# of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
+# ||A||_2) is n 1.1e-8, up to 4.4e-6 at their 400 nodes: a cap of 1e-6 would leave a band of
+# vectors the definition calls unique but no bound could judge, and 1e-5 closes it.
+CONDITIONED_MAX_EIGEN = 1e-5
+EIGEN_MAX_NODES = 2500
 U = EPS / 2
+
+
+# The multiple of u allowed below 32 unknowns: on graphs of 3 and 4 nodes LAPACK's dsyevr (SciPy's
+# eigh, driver evr) left eigenvectors 14 u from the exact ones, beyond n u (fuzz.md).
+TAU_FLOOR = 32
 
 
 def tau(n: int) -> float:
     """The normwise backward error allowed a correct double-precision method on n unknowns."""
-    return max(n, 1) * U
+    return max(n, TAU_FLOOR) * U
 
 
 def weighted_edges(text: str) -> list[tuple[int, int, float]]:
@@ -172,14 +190,19 @@ def weighted_edges(text: str) -> list[tuple[int, int, float]]:
     return out
 
 
-def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None):
+def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None,
+                      power_tol: float | None = None):
     """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
     node-by-node matrix), on how far one correct double-precision side may lie from the exact
-    value; None where the graph leaves no such bound. edges: (from, to, weight) triples."""
+    value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
+    power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
+    (None: a dense eigensolver)."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
     try:
+        if kind in SIDED:
+            return _eigen_bound(kind, n, edges, directed, params, power_tol)
         if kind == "bonacich":
             return _bonacich_bound(n, edges, directed, params)
         return _laplacian_bound(kind, n, edges, directed, params)
@@ -246,6 +269,139 @@ def _bonacich_bound(n, edges, directed, params):
     if not out.max() <= CONDITIONED_MAX * math.sqrt(n):
         return None
     return [float(v) for v in out]
+
+
+def _eigen_matrix(kind, n, edges, directed, params):
+    """The symmetric matrix whose eigenvectors the entry reports, built as the definition oracles
+    build it, and the eigenpairs the entry reports: [(index into eigh's ascending order, form)],
+    form "max" (scaled to largest element 1), "unit" (unit 2-norm) or "pairs" (graph_eigenvectors:
+    the eigenvalues, their simple flags, then each unit vector). None where not symmetric."""
+    import numpy as np
+    if directed or n < 1:
+        return None
+    weighted = bool(params.get("weighted"))
+    a = np.zeros((n, n))
+    if kind == "eigenvector":
+        if params.get("fn") != "eigenvector" or params.get("simple") or params.get("symmetrize"):
+            return None
+        loop = {"twice": 2.0, "once": 1.0, "ignore": 0.0}[params.get("loops", "twice")]
+    else:
+        if params.get("fn") != "graph_eigenvectors" or params.get("kind") not in (
+                "adjacency", "laplacian", "signless_laplacian"):
+            return None
+        loop = 1.0
+    for f, t, w in edges:
+        x = float(w) if weighted else 1.0
+        if f == t:
+            a[f, f] += loop * x
+        else:
+            a[f, t] += x
+            a[t, f] += x
+    if kind == "eigenvector":
+        return a, params.get("scale", "max")
+    d = a.sum(axis=1)
+    m = {"adjacency": a, "laplacian": np.diag(d) - a, "signless_laplacian": np.diag(d) + a}[params["kind"]]
+    return m, "pairs"
+
+
+def _eigen_bound(kind, n, edges, directed, params, power_tol):
+    """Eigenvectors of a symmetric matrix A (eigenvector centrality, kind eigenvector; the
+    eigenpairs of graph_eigenvectors, kind eigenpairs).
+
+    Derivation. Let a side return a unit vector y with residual r = ||A y - theta y||_2 for some
+    theta, and let (lambda, x) be the exact eigenpair nearest, at distance delta from the rest of
+    the spectrum. Write y = c x + s z, z a unit vector orthogonal to x, c >= 0 (the sides sign their
+    vectors by one rule). Projecting A y - theta y = r off x gives s z = R(theta) P r exactly, R(theta)
+    = sum_{j != k} u_j u_j' / (lambda_j - theta), P the projector off x; and |theta - lambda| <= r
+    (Weyl), so |lambda_j - theta| >= |lambda_j - lambda| - r. Hence, element by element,
+    |y_i - c x_i| <= r ||row i of R(lambda)||_2 delta / (delta - r), and 1 - c <= s^2 <= (r /
+    (delta - r))^2 (Davis-Kahan), so |y_i - x_i| <= r ||row i of R|| delta / (delta - r) + (r /
+    (delta - r))^2 |x_i|. The row norm is sqrt(sum_{j != k} u_j(i)^2 / (lambda_j - lambda)^2), the
+    element's own sensitivity: a node whose near-degenerate partner eigenvectors vanish on it is
+    bounded far below the normwise r / delta.
+
+    The residual of a side. A dense or Krylov eigensolver to machine precision returns the exact
+    eigenvector of A + E with ||E||_2 <= TAU ||A||_2 (TAU = n u, as for the linear solves), so r =
+    TAU ||A||_2. A power iteration x_k = (A + I) x_{k-1} / mu_k (NetworkX's eigenvector_centrality
+    and rustworkx's, which add x_{k-1} before normalizing) that stops when ||x_k - x_{k-1}||_1 < n t
+    (their documented rule, t = tol) returns x_k with (A + I) x_k - mu_k x_k = (A + I) (x_k -
+    x_{k-1}), so r <= (||A||_2 + 1) n t, plus the rounding of the products, TAU (|| |A| ||_2 + 1).
+    Scaled to the largest element 1 (eigenvector centrality, scale max) the bound becomes (e_i +
+    |y_i| e) / (x_max - e), e = max_j e_j; the last division, the normalization and a side's own
+    zeroing of elements below 1e-13 (the definition oracle) are added (n + 2) u |y_i| + 1e-13.
+    An eigenvalue is bounded by r. The spectrum and the row norms are computed from the graph with
+    numpy's eigh, whose error relative to delta is about n u ||A|| / delta: the bound is taken (1 +
+    4 n u ||A|| / delta) larger and only where that ratio is below 0.01. A pair whose gap delta is
+    not larger than 2 r has no bound: the side's vector is not determined at its precision (a gap
+    at the rounding level of A is a tie, which the definition oracles report as not unique)."""
+    import numpy as np
+    if n > EIGEN_MAX_NODES:
+        return None
+    built = _eigen_matrix(kind, n, edges, directed, params)
+    if built is None:
+        return None
+    m, form = built
+    vals, vecs = np.linalg.eigh(m)
+    norm = float(np.abs(vals).max())
+    absnorm = float(np.abs(m).sum(axis=1).max())          # >= || |A| ||_2 (symmetric)
+    t = tau(n)
+    if power_tol is None:
+        r = t * norm
+    else:
+        r = (norm + 1.0) * n * float(power_tol) + t * (absnorm + 1.0)
+
+    def unit_bound(k):
+        """(bound on each element of the unit eigenvector k signed as the sides sign it, the
+        signed vector), or None."""
+        others = np.delete(np.arange(n), k)
+        if len(others) == 0:
+            return np.full(n, (n + 2) * U), vecs[:, k]
+        diff = vals[others] - vals[k]
+        delta = float(np.abs(diff).min())
+        if not delta > 2 * r or n * U * norm / delta >= 0.01:
+            return None
+        rows = np.sqrt(((vecs[:, others] / diff) ** 2).sum(axis=1))
+        x = np.abs(vecs[:, k])
+        e = r * rows * delta / (delta - r) + (r / (delta - r)) ** 2 * x
+        return e * (1 + 4 * n * U * norm / delta) + (n + 2) * U * x, vecs[:, k]
+
+    if form in ("max", "unit"):
+        k = int(np.argmax(vals))
+        if vals[k] <= 1e-12:
+            return None
+        got = unit_bound(k)
+        if got is None:
+            return None
+        e, x = got
+        x = np.abs(x)                                       # the Perron vector, signed positive
+        if form == "unit":
+            out = e + 1e-13
+            top = float(x.max())
+        else:
+            em = float(e.max())
+            xm = float(x.max())
+            if not xm > 2 * em:
+                return None
+            y = x / xm
+            out = (e + y * em) / (xm - em) + 2 * U * y + 1e-13 / (xm - em)
+            top = 1.0
+        if not out.max() <= CONDITIONED_MAX_EIGEN * top:
+            return None
+        return [float(v) for v in out]
+    count = min(int(params.get("count", 2)), n)
+    skip = int(params.get("skip", 0))
+    order = list(range(n)) if params.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
+    chosen = order[:count][skip:]
+    values, flags, vectors = [], [], []
+    for k in chosen:
+        values.append(r + 2 * U * abs(float(vals[k])))
+        flags.append(0.0)
+        got = unit_bound(k)
+        if got is None or not got[0].max() <= CONDITIONED_MAX_EIGEN * float(np.abs(got[1]).max()):
+            vectors += [0.0] * n                            # the flat tolerance alone
+        else:
+            vectors += [float(v) for v in got[0]]
+    return values + flags + vectors
 
 
 def _conductances(n, edges, params, as_resistance):
@@ -539,18 +695,35 @@ def tolerance(spec: dict, ospec: dict) -> tuple[float, float]:
     return float(t.get("rel", 0)), float(t.get("abs", 0))
 
 
-def conditioned_of(spec: dict, n: int, edges_text: str, directed: bool):
-    """The per-element pair bounds (twice conditioned_bound: each side within it of the exact
-    value) when the entry declares `conditioned`, else None."""
+def conditioned_of(spec: dict, n: int, edges_text: str, directed: bool, sides=(None, None)):
+    """The per-element pair bounds (the sum of the two sides' conditioned_bound: each side within
+    its own of the exact value) when the entry declares `conditioned`, else None. sides: the two
+    oracles' specs (None for a side with no spec, such as a candidate), which matter to the eigen
+    kinds only (an oracle's `power_tol`)."""
     kind = spec.get("conditioned")
     if kind is None:
         return None
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
-    b = conditioned_bound(kind, n, weighted_edges(edges_text), directed, spec.get("params") or {})
+    edges = weighted_edges(edges_text)
+    params = spec.get("params") or {}
+    if kind in SIDED:
+        tols = [power_tol_of(o) for o in sides]
+        ba = conditioned_bound(kind, n, edges, directed, params, tols[0])
+        bb = ba if tols[1] == tols[0] else conditioned_bound(kind, n, edges, directed, params, tols[1])
+        if ba is None or bb is None:
+            return None
+        return [x + y for x, y in zip(ba, bb)]
+    b = conditioned_bound(kind, n, edges, directed, params)
     if b is None:
         return None
     return [tuple(2 * v for v in x) if isinstance(x, tuple) else 2 * x for x in b]
+
+
+def power_tol_of(ospec) -> float | None:
+    """An oracle's `power_tol` (the stopping tolerance of its power iteration), else None."""
+    t = (ospec or {}).get("power_tol")
+    return None if t is None else float(t)
 
 
 def between_of(spec: dict, n: int, edges, directed: bool):

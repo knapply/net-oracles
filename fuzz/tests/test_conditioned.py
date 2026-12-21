@@ -17,6 +17,19 @@ inputs without copies:
   (deep fuzz of seed 20261220606), 2.2e-12 apart (relative), past the pair tolerance of 2e-12;
   the exact value is 664168.91772735...
 
+- m001_path of seed 20261220808 (graph seed 20261220809, path; 112 nodes, two loops of weight 2
+  holding two localized eigenvectors): the leading eigenvalue of A (loops twice) and of D + A
+  are 6.25e-8 apart from the next. At 45 digits (mpmath.eigsy) the leading eigenvector of D + A
+  is 0.5946034744199236 at node 24 (eig_signless_largest, index 28), where the definition oracle
+  gave 0.594603477080806 and NetworkX 0.5946034809149944; eigenvector centrality (scale max) is
+  0.1715728698902915 at node 0, where the definition gave 0.17157286551305428 and python-igraph
+  0.1715728695798968 (deep fuzz of seed 20261220808).
+- m013_messy of seed 20261220808 (graph seed 20261220821, messy; 39 nodes, disconnected): the
+  Perron vector of the weighted adjacency lives on one node with a loop (5.565848), and node 7
+  lies in a component whose own leading eigenvalue is 5.563316, so its exact centrality is 0;
+  rustworkx's power iteration (tol 1e-14) stops with 3.4869954724045073e-10 there, which the
+  documented stopping rule reproduces here step by step.
+
 Each test holds the bound above what the tools left, and shows that a fault just above it, on
 one element, is still a disagreement, as are a sign flip and a singular system.
 """
@@ -42,6 +55,9 @@ except ImportError:      # pragma: no cover
 EXACT_9, DEFINITION_9, IGRAPH_9 = -0.031579737095235697, -0.031579737095003904, -0.031579737095663
 EXACT_94, DEFINITION_94, SNA_94 = -0.73379896088987609, -0.7337989608897875, -0.7337989608653784
 KF_DEFINITION, KF_NETWORKX = 664168.9177275088, 664168.9177260305
+EXACT_24, DEFINITION_24, NETWORKX_24 = 0.5946034744199236, 0.594603477080806, 0.5946034809149944
+EXACT_0, DEFINITION_0, PYIGRAPH_0 = 0.1715728698902915, 0.17157286551305428, 0.1715728695798968
+RUSTWORKX_7 = 3.4869954724045073e-10
 
 
 @functools.lru_cache(maxsize=None)
@@ -65,7 +81,8 @@ def outcome(entry, va, vb, graph, a="definition", b="igraph"):
     spec = manifest()[entry]
     n, edges, directed = graph
     o = spec["oracles"]
-    cond = lambda: compare.conditioned_of(spec, n, edges_text(edges), directed)  # noqa: E731
+    cond = lambda oa=None, ob=None: compare.conditioned_of(spec, n, edges_text(edges), directed,  # noqa: E731
+                                                            (oa, ob))
     return triage.pair_outcome(spec, o[a] or {}, o[b] or {}, va, vb, "g", set(), a, b, None, cond)
 
 
@@ -290,6 +307,150 @@ class CurrentFlowCloseness(NeedsNumpy):
         planted = list(ex)
         planted[200] += 2.1 * b[200]
         self.assertEqual(outcome("cx_cfc", ex, planted, self.graph, b="networkx")[0], "differs")
+
+
+SIGNLESS = {"fn": "graph_eigenvectors", "kind": "signless_laplacian", "count": 2, "end": "largest"}
+CENTRALITY = {"fn": "eigenvector", "mode": "in", "scale": "max", "loops": "twice"}
+WEIGHTED_UNIT = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}
+
+
+def signed(v):
+    v = v / np.linalg.norm(v)
+    big = np.abs(v).max()
+    first = int(np.nonzero(np.abs(v) >= big * (1 - 1e-6))[0][0])
+    return -v if v[first] < 0 else v
+
+
+class EigenPath(NeedsNumpy):
+    """The leading eigenvectors of m001_path of seed 20261220808 (gap 6.25e-8)."""
+
+    graph = property(lambda self: drawn(20261220809, "path"))
+
+    def pairs(self):
+        """eig_signless_largest's values from numpy's eigh, laid out as the oracles lay them out."""
+        n, edges, directed = self.graph
+        m, _ = compare._eigen_matrix("eigenpairs", n, edges, directed, SIGNLESS)
+        vals, vecs = np.linalg.eigh(m)
+        return [float(vals[-1]), float(vals[-2]), 1.0, 1.0] + [float(x) for x in signed(vecs[:, -1])] + \
+            [float(x) for x in signed(vecs[:, -2])]
+
+    def test_the_signless_bound_holds_the_tools(self):
+        n, edges, directed = self.graph
+        b = compare.conditioned_bound("eigenpairs", n, edges, directed, SIGNLESS)
+        self.assertEqual(len(b), 4 + 2 * n)
+        self.assertEqual(b[2:4], [0.0, 0.0])                # the simple flags: exact
+        for side in (DEFINITION_24, NETWORKX_24, self.pairs()[28]):
+            self.assertLessEqual(abs(side - EXACT_24), b[28])
+        self.assertLess(b[28], 1e-6)                        # the bound is 150 times what they left
+        self.assertGreater(abs(NETWORKX_24 - EXACT_24), b[28] / 100)
+
+    def test_the_signless_pair_agrees_under_the_bound_only(self):
+        n, edges, directed = self.graph
+        va, vb = self.pairs(), self.pairs()
+        va[28], vb[28] = DEFINITION_24, NETWORKX_24
+        spec = manifest()["eig_signless_largest"]
+        o = spec["oracles"]
+        self.assertEqual(triage.pair_outcome(spec, o["definition"], o["networkx"], va, vb, "g", set(),
+                                             "definition", "networkx")[0], "differs")
+        self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx"), ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed)
+        vb[28] = DEFINITION_24 + 0.95 * k[28]
+        self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx")[0], "agree")
+        vb[28] = DEFINITION_24 + 1.05 * k[28]
+        self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx")[0], "differs")
+
+    def test_a_planted_eigenvalue_or_flag_is_still_a_difference(self):
+        n, edges, directed = self.graph
+        k = compare.conditioned_of(manifest()["eig_signless_largest"], n, edges_text(edges), directed)
+        va = self.pairs()
+        self.assertLess(k[0], 1e-12)                       # an eigenvalue gets no wider allowance
+        for i, delta in ((0, 1.01 * (2e-9 + 2e-9 * va[0]) + k[0]), (2, -1.0)):
+            vb = list(va)
+            vb[i] += delta
+            self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx")[0], "differs")
+
+    def test_the_centrality_bound_holds_the_tools(self):
+        n, edges, directed = self.graph
+        b = compare.conditioned_bound("eigenvector", n, edges, directed, CENTRALITY)
+        for side in (DEFINITION_0, PYIGRAPH_0):
+            self.assertLessEqual(abs(side - EXACT_0), b[0])
+        self.assertLess(b[0], 2.5e-7)
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, CENTRALITY)
+        vals, vecs = np.linalg.eigh(m)
+        x = np.abs(vecs[:, -1])
+        ours = [float(v) for v in x / x.max()]
+        self.assertLessEqual(abs(ours[0] - EXACT_0), b[0])
+        va, vb = list(ours), list(ours)
+        va[0], vb[0] = DEFINITION_0, PYIGRAPH_0
+        self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph"), ("agree", "conditioned"))
+        vb[0] = DEFINITION_0 + 2.1 * b[0]
+        self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
+        vb = [-v for v in va]
+        self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
+
+    def test_a_directed_graph_or_a_tie_has_no_bound(self):
+        self.assertIsNone(compare.conditioned_bound("eigenvector", 3, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)],
+                                                    True, CENTRALITY))
+        # two identical triangles: the leading eigenvalue is double, the vector not unique
+        tri = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0), (3, 4, 1.0), (4, 5, 1.0), (5, 3, 1.0)]
+        self.assertIsNone(compare.conditioned_bound("eigenvector", 6, tri, False, CENTRALITY))
+        b = compare.conditioned_bound("eigenpairs", 6, tri, False, SIGNLESS)
+        self.assertEqual(b[4:], [0.0] * 12)                 # each vector: the flat tolerance alone
+
+
+class EigenPower(NeedsNumpy):
+    """eigenvector_weighted_networkx on m013_messy of seed 20261220808: rustworkx's power iteration
+    against the dense definition at node 7, whose exact value is 0."""
+
+    graph = property(lambda self: drawn(20261220821, "messy"))
+
+    def power(self, tol):
+        """rustworkx's (and NetworkX's) rule: x <- (x + A x) / ||.||_2 from all ones, until the
+        change per step has 1-norm below n tol."""
+        n, edges, directed = self.graph
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        x = np.ones(n)
+        for _ in range(10 ** 6):
+            last = x
+            x = last + m @ last
+            x = x / np.linalg.norm(x)
+            if np.abs(x - last).sum() < n * tol:
+                return x
+        raise AssertionError("no convergence")
+
+    def test_the_stopping_rule_explains_rustworkx(self):
+        n, edges, directed = self.graph
+        x = self.power(1e-14)
+        self.assertAlmostEqual(x[7] / RUSTWORKX_7, 1.0, delta=1e-9)
+        dense = compare.conditioned_bound("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        power = compare.conditioned_bound("eigenvector", n, edges, directed, WEIGHTED_UNIT, 1e-14)
+        self.assertLess(dense[7], RUSTWORKX_7 / 50)         # a dense solver's allowance would not hold it
+        self.assertLessEqual(RUSTWORKX_7, power[7])
+        self.assertGreater(RUSTWORKX_7, power[7] / 3)       # and the stopping rule's is tight
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        vals, vecs = np.linalg.eigh(m)
+        exact = np.abs(vecs[:, -1])
+        self.assertTrue(all(abs(x[i] - exact[i]) <= power[i] for i in range(n)))
+
+    def test_the_pair_and_a_planted_fault(self):
+        n, edges, directed = self.graph
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        vals, vecs = np.linalg.eigh(m)
+        dense = [float(v) if abs(v) >= 1e-13 else 0.0 for v in np.abs(vecs[:, -1])]
+        rx = [float(v) for v in self.power(1e-14)]
+        e = "eigenvector_weighted_networkx"
+        self.assertEqual(outcome(e, dense, rx, self.graph, b="rustworkx"), ("agree", "conditioned"))
+        # the same difference between two dense sides is a disagreement: the allowance is the rule's
+        o = manifest()[e]["oracles"]
+        two_dense = compare.conditioned_of(manifest()[e], n, edges_text(edges), directed, (o["definition"], o["networkx"]))
+        self.assertLess(two_dense[7], RUSTWORKX_7 / 25)
+        k = compare.conditioned_of(manifest()[e], n, edges_text(edges), directed,
+                                   (manifest()[e]["oracles"]["definition"], manifest()[e]["oracles"]["rustworkx"]))
+        planted = list(rx)
+        planted[7] = 1.05 * k[7]
+        self.assertEqual(outcome(e, dense, planted, self.graph, b="rustworkx")[0], "differs")
+        planted[7] = 0.95 * k[7]
+        self.assertEqual(outcome(e, dense, planted, self.graph, b="rustworkx")[0], "agree")
 
 
 if __name__ == "__main__":

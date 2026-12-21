@@ -42,7 +42,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
-               "rerun", "rerun_reason"}
+               "rerun", "rerun_reason", "power_tol"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -56,7 +56,12 @@ BETWEEN_COMPONENTS = {"exp"}
 # double-precision method may leave, from the graph's conditioning (fuzz/compare.py
 # conditioned_bound). The kind names the system and must match the entry's function.
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
-               "closeness": ("cx_current_flow_closeness", "information_centrality")}
+               "closeness": ("cx_current_flow_closeness", "information_centrality"),
+               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",)}
+# An oracle's `power_tol: t` (on an entry of an eigen kind of `conditioned`): the side runs a power
+# iteration x <- (A + I) x / ||(A + I) x||_2 that stops when ||x_k - x_{k-1}||_1 < n t (NetworkX's
+# and rustworkx's eigenvector_centrality, tol = t), and its conditioned bound is that rule's
+# residual instead of a dense solver's.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -237,11 +242,21 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                 if (kind not in CONDITIONED or params.get("fn") not in CONDITIONED[kind]
                         or spec.get("compare", "values") != "values"
                         or (kind == "bonacich" and ("exponent" not in params or params.get("weighted")))
+                        or (kind == "eigenpairs" and params.get("kind") not in ("adjacency", "laplacian",
+                                                                                 "signless_laplacian"))
+                        or (kind == "eigenvector" and (params.get("simple") or params.get("symmetrize")))
                         or (kind in ("resistance", "kirchhoff") and spec.get("applies_to") != "undirected")
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
-                                    "Laplacian kinds: undirected)")
+                                    "Laplacian kinds: undirected; eigenpairs: the adjacency, Laplacian or "
+                                    "signless Laplacian; eigenvector: not simple or symmetrized)")
+            for oracle, ospec in (spec.get("oracles") or {}).items():
+                t = (ospec or {}).get("power_tol")
+                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs")
+                                      or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
+                    problems.append(f"{p}: oracle {oracle}: power_tol must be a number in (0, 1) on an entry "
+                                    "whose conditioned kind is eigenvector or eigenpairs")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:

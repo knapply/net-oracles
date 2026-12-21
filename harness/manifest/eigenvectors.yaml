@@ -198,6 +198,9 @@ eig_normalized_embedding:
 eig_signless_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: signless_laplacian, count: 2, end: largest, method: auto}
+  # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
+  # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
+  conditioned: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:

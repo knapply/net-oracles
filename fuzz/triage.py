@@ -22,11 +22,13 @@ only where it has a value; on an entry that declares `between_components`
 (communicability), an element of two nodes in different components, exactly 0,
 is judged against 0 on each side at the rounding scale of exp(A) computed from
 the graph (fuzz/compare.py); on an entry that declares `conditioned` (a linear
-solve: Bonacich power, resistance distances, the Kirchhoff index), a pair that
+solve: Bonacich power, resistance distances, the Kirchhoff index, current-flow
+closeness; or an eigenvector of a symmetric matrix of the graph), a pair that
 differs under the tolerance still agrees where every element lies within the
 sum of the two sides' conditioned bounds, computed from the graph alone
 (compare.conditioned_bound: the rounding a correct double-precision method may
-leave on that element, from its sensitivity to a backward error of n u), and
+leave on that element, from its sensitivity to a backward error of n u, or
+the residual an oracle's declared power_tol leaves), and
 is counted as agreeing under a conditioned bound. Outcomes: `agree`; `bound` (either side is a
 one-sided bound, compare ge or le: a heuristic tool, not ordered against
 another); `documented` (the graph's tags meet either side's differs_when, or
@@ -83,7 +85,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, between_of, compare, conditioned_of, documented, read_edges,  # noqa: E402
+from compare import (BOUNDS, between_of, compare, conditioned_of, documented, power_tol_of, read_edges,  # noqa: E402
                      read_values, tolerance, undefined)
 
 KNOWN = HERE / "known"
@@ -140,8 +142,8 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     """`between`: the graph's components and rounding bound (compare.between_of) for an entry
     that declares `between_components`: an element of two nodes in different components, exactly
     0, is judged against 0 on each side within that bound (fuzz/compare.py). `cond`: for an entry
-    that declares `conditioned`, a function giving the graph's per-element pair bounds
-    (compare.conditioned_of, None where the graph leaves none); a pair that differs under the
+    that declares `conditioned`, a function of the two oracles' specs giving the graph's
+    per-element pair bounds (compare.conditioned_of, None where the graph leaves none); a pair that differs under the
     tolerance agrees when every element lies within it or within its bound (detail
     "conditioned")."""
     mode = spec.get("compare", "values")
@@ -154,7 +156,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
                          bool(ob.get("partial")), (a, b), between)
     if ok:
         return "agree", ""
-    bounds = cond() if cond is not None and mode == "values" else None
+    bounds = cond(oa, ob) if cond is not None and mode == "values" else None
     if bounds is not None:
         ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
                              bool(ob.get("partial")), (a, b), None, bounds)
@@ -256,15 +258,17 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
 
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
     """None for an entry without `conditioned`, else a function giving compare.conditioned_of of the
-    graph, computed once per graph, kind and parameters (only when a pair differs under the
-    tolerance)."""
+    graph, computed once per graph, kind, parameters and the sides' power_tol (only when a pair
+    differs under the tolerance)."""
     if not spec.get("conditioned"):
         return None
 
-    def cond():
-        k = ("conditioned", spec["conditioned"], json.dumps(spec.get("params") or {}, sort_keys=True))
+    def cond(oa=None, ob=None):
+        tols = (power_tol_of(oa), power_tol_of(ob))
+        k = ("conditioned", spec["conditioned"], json.dumps(spec.get("params") or {}, sort_keys=True), tols)
         if k not in cache:
-            cache[k] = conditioned_of(spec, meta["n"], (gpath / "edges.csv").read_text(), meta["directed"])
+            cache[k] = conditioned_of(spec, meta["n"], (gpath / "edges.csv").read_text(), meta["directed"],
+                                      (oa, ob))
         return cache[k]
     return cond
 
