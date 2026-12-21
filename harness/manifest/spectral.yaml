@@ -593,6 +593,10 @@ bonacich_unit:
   params: {fn: bonacich, exponent: 1.0, mode: out, loops: ignore}
   applies_to: any
   tolerance: {rel: 2.0e-12, abs: 1.0e-14}
+  # A linear solve: a pair that differs under the tolerance is judged again within the rounding
+  # a correct double-precision method may leave on each element, from the graph's conditioning
+  # (fuzz/compare.py conditioned_bound; fuzz.md, conditioned tolerances).
+  conditioned: bonacich
   oracles:
     definition:
       call: "as bonacich with beta = 1 (the default of igraph and sna), usually beyond 1 / lambda_max"
@@ -612,6 +616,10 @@ bonacich_sna:
   params: {fn: bonacich, exponent: 1.0, mode: out, loops: ignore, simple: true}
   applies_to: any
   tolerance: {rel: 5.0e-12, abs: 1.0e-14}
+  # A linear solve: a pair that differs under the tolerance is judged again within the rounding
+  # a correct double-precision method may leave on each element, from the graph's conditioning
+  # (fuzz/compare.py conditioned_bound; fuzz.md, conditioned tolerances).
+  conditioned: bonacich
   oracles:
     definition:
       call: "as bonacich_unit on the binary adjacency matrix without its diagonal"

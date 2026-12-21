@@ -924,6 +924,9 @@ harmonic_weighted:
 
 eigenvector:
   params: {fn: eigenvector, mode: in, scale: max, loops: twice}
+  # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
+  # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
+  conditioned: eigenvector
   applies_to: any
   tolerance: {rel: 2.0e-10, abs: 2.0e-11}
   oracles:
@@ -986,6 +989,9 @@ eigenvector:
         where the leading eigenvalue is simple must match.
 eigenvector_networkx:
   params: {fn: eigenvector, mode: in, scale: unit, loops: once}
+  # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
+  # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
+  conditioned: eigenvector
   applies_to: any
   tolerance: {rel: 5.0e-9, abs: 5.0e-10}
   oracles:
@@ -1004,6 +1010,7 @@ eigenvector_networkx:
         eigenvector).
     rustworkx:
       call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
+      power_tol: 1.0e-14
       undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         The pair fixture is one arc, so A is nilpotent and rustworkx's shifted power iteration x <-
@@ -1012,6 +1019,7 @@ eigenvector_networkx:
         rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
+      power_tol: 1.0e-14
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
@@ -1025,6 +1033,9 @@ eigenvector_networkx:
 
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
+  # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
+  # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
+  conditioned: eigenvector
   applies_to: any
   requires_weights: true
   tolerance: {rel: 5.0e-12, abs: 5.0e-13}
@@ -1064,6 +1075,9 @@ eigenvector_weighted:
         no fixture has such a graph.
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
+  # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
+  # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
+  conditioned: eigenvector
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
@@ -1083,6 +1097,7 @@ eigenvector_weighted_networkx:
         between runs by up to 1e-5 and no single reference value exists.
     rustworkx:
       call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      power_tol: 1.0e-14
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1100,6 +1115,7 @@ eigenvector_weighted_networkx:
         above the pair tolerance.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      power_tol: 1.0e-14
       differs_when: [multi_edges]
       differs_on: [real_small_activsg200]
       reason: >-

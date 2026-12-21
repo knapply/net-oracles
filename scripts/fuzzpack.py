@@ -476,7 +476,7 @@ def cells(files: dict[str, bytes]) -> list[tuple[str, str]]:
 
 
 def replay(files: dict[str, bytes], cand: Path) -> dict:
-    from compare import between_of, compare, read_edges, read_values
+    from compare import between_of, compare, conditioned_of, read_edges, read_values
     import triage
     with tempfile.TemporaryDirectory() as tmp:
         write_dir({k: v for k, v in files.items() if k.startswith("known/")}, Path(tmp))
@@ -510,6 +510,18 @@ def replay(files: dict[str, bytes], cand: Path) -> dict:
                 between = blocks[g]
             ok, detail = compare(ours, theirs, r["compare"], r["rel"], r["abs"], False,
                                  bool(ospec.get("partial")) and r["flags"] == "partial", ("candidate", o), between)
+            if not ok and man[e].get("conditioned") and r["compare"] == "values":
+                # a linear solve or an eigenvector: each side within its conditioned bound of the exact value
+                ck = ("conditioned", g, e, o)
+                if ck not in blocks:
+                    meta = json.loads(files[f"graphs/{g}/meta.json"])
+                    # the candidate is held to a dense solver's bound, the oracle to its own
+                    blocks[ck] = conditioned_of(man[e], meta["n"], files[f"graphs/{g}/edges.csv"].decode(),
+                                                meta["directed"], (None, ospec))
+                if blocks[ck] is not None:
+                    ok, detail = compare(ours, theirs, r["compare"], r["rel"], r["abs"], False,
+                                         bool(ospec.get("partial")) and r["flags"] == "partial",
+                                         ("candidate", o), None, blocks[ck])
             if ok:
                 rec["outcome"] = "match"
             else:

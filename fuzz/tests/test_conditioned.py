@@ -1,0 +1,566 @@
+"""Conditioned tolerances on linear solves, eigenvectors and PageRank (manifest `conditioned`; fuzz.md, "Conditioned tolerances").
+
+The graphs are drawn again from their fuzz seeds (fuzz/generators.py), so these tests pin their
+inputs without copies:
+
+- m009_sbm of seed 20261220000 (graph seed 20261220009, sbm): bonacich_unit; I - A has condition
+  number 8.27e3. Solved at 40 digits (mpmath), node 9 is -0.031579737095235697; the definition
+  oracle gave -0.031579737095003904 and igraph -0.031579737095663 (push fuzz run 50551268529),
+  past the pair tolerance.
+- m006_gnp_dense of seed 20261218707 (graph seed 20261218713, gnp_dense): bonacich_sna, condition
+  number 3.61e4; at node 94 the exact value is -0.73379896088987609, the definition gave
+  -0.7337989608897875 and sna -0.7337989608653784 (fuzz run 50577511501).
+- m001_path of seed 20261220606 (graph seed 20261220607, path; 117 nodes, one pair of parallel
+  edges, fractional resistances): a tree, so resistance distances are sums of edge resistances
+  and are computed here exactly in rationals; its Laplacian has condition number 1.1e5. The
+  definition oracle gave the Kirchhoff index 664168.9177275088 and NetworkX 664168.9177260305
+  (deep fuzz of seed 20261220606), 2.2e-12 apart (relative), past the pair tolerance of 2e-12;
+  the exact value is 664168.91772735...
+
+- m001_path of seed 20261220808 (graph seed 20261220809, path; 112 nodes, two loops of weight 2
+  holding two localized eigenvectors): the leading eigenvalue of A (loops twice) and of D + A
+  are 6.25e-8 apart from the next. At 45 digits (mpmath.eigsy) the leading eigenvector of D + A
+  is 0.5946034744199236 at node 24 (eig_signless_largest, index 28), where the definition oracle
+  gave 0.594603477080806 and NetworkX 0.5946034809149944; eigenvector centrality (scale max) is
+  0.1715728698902915 at node 0, where the definition gave 0.17157286551305428 and python-igraph
+  0.1715728695798968 (deep fuzz of seed 20261220808).
+- m013_messy of seed 20261220808 (graph seed 20261220821, messy; 39 nodes, disconnected): the
+  Perron vector of the weighted adjacency lives on one node with a loop (5.565848), and node 7
+  lies in a component whose own leading eigenvalue is 5.563316, so its exact centrality is 0;
+  rustworkx's power iteration (tol 1e-14) stops with 3.4869954724045073e-10 there, which the
+  documented stopping rule reproduces here step by step.
+
+- m007_gnm of seed 20261221808 (graph seed 20261221815, gnm; 111 nodes, directed): personalized
+  PageRank, where NetworkX's power iteration (tol 1e-14) leaves 1.26e-12 at node 20, whose exact
+  value is 0 (python-igraph's).
+
+Each test holds the bound above what the tools left, and shows that a fault just above it, on
+one element, is still a disagreement, as are a sign flip and a singular system.
+"""
+import functools
+import math
+import sys
+import unittest
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT / "harness")]
+import compare  # noqa: E402
+import generators  # noqa: E402
+import triage  # noqa: E402
+
+try:
+    import numpy as np
+except ImportError:      # pragma: no cover
+    np = None
+
+EXACT_9, DEFINITION_9, IGRAPH_9 = -0.031579737095235697, -0.031579737095003904, -0.031579737095663
+EXACT_94, DEFINITION_94, SNA_94 = -0.73379896088987609, -0.7337989608897875, -0.7337989608653784
+KF_DEFINITION, KF_NETWORKX = 664168.9177275088, 664168.9177260305
+EXACT_24, DEFINITION_24, NETWORKX_24 = 0.5946034744199236, 0.594603477080806, 0.5946034809149944
+EXACT_0, DEFINITION_0, PYIGRAPH_0 = 0.1715728698902915, 0.17157286551305428, 0.1715728695798968
+RUSTWORKX_7 = 3.4869954724045073e-10
+NETWORKX_PPR_20 = 1.2647446226710707e-12
+
+
+@functools.lru_cache(maxsize=None)
+def drawn(seed, family):
+    g = generators.draw(seed, "medium", family)
+    w = g.weights or [1.0] * len(g.edges)
+    return g.n, [(a, b, x) for (a, b), x in zip(g.edges, w)], g.directed
+
+
+@functools.lru_cache(maxsize=None)
+def manifest():
+    return triage.load_manifest(ROOT / "harness" / "manifest")
+
+
+def edges_text(edges):
+    return "from,to,weight\n" + "".join(f"{a},{b},{w!r}\n" for a, b, w in edges)
+
+
+def outcome(entry, va, vb, graph, a="definition", b="igraph"):
+    """pair_outcome of the entry's two oracles on the graph's values, with its conditioned bound."""
+    spec = manifest()[entry]
+    n, edges, directed = graph
+    o = spec["oracles"]
+    cond = lambda oa=None, ob=None: compare.conditioned_of(spec, n, edges_text(edges), directed,  # noqa: E731
+                                                            (oa, ob))
+    return triage.pair_outcome(spec, o[a] or {}, o[b] or {}, va, vb, "g", set(), a, b, None, cond)
+
+
+def bonacich(graph, simple=False):
+    """The scores in double precision (numpy's LU), scaled to norm sqrt(n)."""
+    n, edges, _ = graph
+    a = np.zeros((n, n))
+    for u, v, _w in edges:
+        if u != v:
+            a[u, v] = 1.0 if simple else a[u, v] + 1.0
+    x = np.linalg.solve(np.eye(n) - a, a @ np.ones(n))
+    return [float(v) for v in x * math.sqrt(n / float(x @ x))]
+
+
+class NeedsNumpy(unittest.TestCase):
+    def setUp(self):
+        if np is None:
+            self.skipTest("numpy")
+
+
+class BonacichUnit(NeedsNumpy):
+    graph = property(lambda self: drawn(20261220009, "sbm"))
+
+    def bound(self):
+        n, edges, directed = self.graph
+        return compare.conditioned_bound("bonacich", n, edges, directed, {"exponent": 1.0})
+
+    def test_the_bound_holds_the_tools_and_is_tight(self):
+        b = self.bound()
+        self.assertGreater(b[9], abs(IGRAPH_9 - EXACT_9))
+        self.assertGreater(b[9], abs(DEFINITION_9 - EXACT_9))
+        # 6.0e-10, against 9.5e-9 for every element under the former a priori bound (H16)
+        self.assertLess(b[9], 7e-10)
+        self.assertLess(b[9], 2e-8 * abs(EXACT_9))
+
+    def test_the_tools_agree_under_the_bound_only(self):
+        va = bonacich(self.graph)
+        vd, vi = list(va), list(va)
+        vd[9], vi[9] = DEFINITION_9, IGRAPH_9
+        spec = manifest()["bonacich_unit"]
+        o = spec["oracles"]
+        self.assertEqual(triage.pair_outcome(spec, o["definition"], o["igraph"], vd, vi, "g", set(),
+                                             "definition", "igraph")[0], "differs")
+        self.assertEqual(outcome("bonacich_unit", vd, vi, self.graph), ("agree", "conditioned"))
+
+    def test_plant_a_fault_just_above_the_bound(self):
+        va = bonacich(self.graph)
+        b = self.bound()
+        below, above = list(va), list(va)
+        below[9] += 1.9 * b[9]
+        above[9] += 2.1 * b[9]
+        self.assertEqual(outcome("bonacich_unit", va, below, self.graph)[0], "agree")
+        self.assertEqual(outcome("bonacich_unit", va, above, self.graph)[0], "differs")
+
+    def test_plant_a_fault_the_former_bound_explained(self):
+        # 1e-7 relative on node 9: within the former key's 2 * 9.5e-9, past the new bound
+        va = bonacich(self.graph)
+        vb = list(va)
+        vb[9] *= 1 + 1e-7
+        self.assertEqual(outcome("bonacich_unit", va, vb, self.graph)[0], "differs")
+
+    def test_plant_a_sign_flip(self):
+        va = bonacich(self.graph)
+        self.assertEqual(outcome("bonacich_unit", va, [-v for v in va], self.graph)[0], "differs")
+
+    def test_a_singular_system_has_no_bound(self):
+        # a directed 2-cycle: A has the eigenvalue 1, so I - A is singular
+        graph = (3, [(0, 1, 1.0), (1, 0, 1.0), (1, 2, 1.0)], True)
+        self.assertIsNone(compare.conditioned_bound("bonacich", 3, graph[1], True, {"exponent": 1.0}))
+        self.assertEqual(outcome("bonacich_unit", [1.0, 1.0, 1.0], [1.0, 1.0, 1.0 + 1e-9], graph)[0],
+                         "differs")
+
+
+class BonacichSna(NeedsNumpy):
+    graph = property(lambda self: drawn(20261218713, "gnp_dense"))
+
+    def test_the_bound_holds_sna(self):
+        n, edges, directed = self.graph
+        b = compare.conditioned_bound("bonacich", n, edges, directed, {"exponent": 1.0, "simple": True})
+        self.assertGreater(b[94], abs(SNA_94 - EXACT_94))
+        self.assertLess(b[94], 3.5e-9)          # 3.0e-9; the former bound was 3.2e-8
+        va = bonacich(self.graph, simple=True)
+        vd, vs = list(va), list(va)
+        vd[94], vs[94] = DEFINITION_94, SNA_94
+        self.assertEqual(outcome("bonacich_sna", vd, vs, self.graph, b="sna"), ("agree", "conditioned"))
+        vs[94] = va[94] + 2.1 * b[94]
+        self.assertEqual(outcome("bonacich_sna", va, vs, self.graph, b="sna")[0], "differs")
+
+
+@functools.lru_cache(maxsize=None)
+def exact_resistance():
+    """Resistance distances of m001_path in rationals: a tree whose parallel edges join in
+    parallel (conductances 1 / w summed), so R_ij is the sum of the edge resistances on the path."""
+    n, edges, _ = drawn(20261220607, "path")
+    cond = defaultdict(Fraction)
+    for a, b, w in edges:
+        if a != b:
+            cond[(min(a, b), max(a, b))] += 1 / Fraction(w)
+    adj = defaultdict(dict)
+    for (a, b), c in cond.items():
+        adj[a][b] = adj[b][a] = 1 / c
+    r = []
+    for s in range(n):
+        d, stack = {s: Fraction(0)}, [s]
+        while stack:
+            v = stack.pop()
+            for u, x in adj[v].items():
+                if u not in d:
+                    d[u] = d[v] + x
+                    stack.append(u)
+        r.append([d[t] for t in range(n)])
+    return r, sum(r[i][j] for i in range(n) for j in range(i + 1, n))
+
+
+class Resistance(NeedsNumpy):
+    graph = property(lambda self: drawn(20261220607, "path"))
+
+    def test_the_kirchhoff_index_of_the_two_tools(self):
+        n, edges, _ = self.graph
+        _, kf = exact_resistance()
+        (k,) = compare.conditioned_bound("kirchhoff", n, edges, False, {"weighted": True})
+        for v in (KF_DEFINITION, KF_NETWORKX):
+            self.assertLess(abs(Fraction(v) - kf), k)
+        self.assertLess(k, 1e-9 * float(kf))        # 6.4e-4, 9.6e-10 relative
+        self.assertEqual(outcome("cx_effective_resistance_weighted", [KF_DEFINITION], [KF_NETWORKX],
+                                 self.graph, b="networkx"), ("agree", "conditioned"))
+        self.assertEqual(outcome("cx_effective_resistance_weighted", [float(kf)], [float(kf) + 2.1 * k],
+                                 self.graph, b="networkx")[0], "differs")
+
+    def test_the_matrix_of_a_double_precision_inverse(self):
+        n, edges, _ = self.graph
+        r, _ = exact_resistance()
+        b = compare.conditioned_bound("resistance", n, edges, False, {"weighted": True})
+        c = np.zeros((n, n))
+        for u, v, w in edges:
+            c[u, v] += 1 / w
+            c[v, u] += 1 / w
+        lap = np.diag(c.sum(axis=1)) - c
+        j = np.full((n, n), 1.0 / n)
+        y = np.linalg.inv(lap + j) - j
+        d = np.diag(y)
+        ours = d[:, None] + d[None, :] - 2 * y
+        np.fill_diagonal(ours, 0.0)
+        for i in range(n):
+            for k in range(n):
+                self.assertLessEqual(abs(Fraction(float(ours[i, k])) - r[i][k]), Fraction(b[i][k]))
+        exact = [tuple(float(x) for x in row) for row in r]
+        mine = [tuple(float(x) for x in row) for row in ours]
+        self.assertEqual(outcome("cx_resistance_weighted", exact, mine, self.graph, b="networkx")[0], "agree")
+        planted = [list(row) for row in exact]
+        planted[1][40] += 2.1 * b[1][40]
+        planted[40][1] += 2.1 * b[40][1]
+        self.assertEqual(outcome("cx_resistance_weighted", exact, [tuple(x) for x in planted], self.graph,
+                                 b="networkx")[0], "differs")
+
+    def test_between_components_only_infinity(self):
+        edges = [(0, 1, 2.0), (2, 3, 0.5)]
+        b = compare.conditioned_bound("resistance", 4, edges, False, {"weighted": True})
+        self.assertEqual(b[0][2], 0.0)
+        inf = math.inf
+        exact = [(0.0, 2.0, inf, inf), (2.0, 0.0, inf, inf), (inf, inf, 0.0, 0.5), (inf, inf, 0.5, 0.0)]
+        wrong = [list(r) for r in exact]
+        wrong[0][2] = wrong[2][0] = 1e300
+        self.assertFalse(compare.agree(exact, [tuple(r) for r in wrong], 0.0, 0.0, "values", None,
+                                       compare.conditioned_of(manifest()["cx_resistance_weighted"], 4,
+                                                              edges_text(edges), False)))
+        self.assertIsNone(compare.conditioned_bound("kirchhoff", 4, edges, False, {"weighted": True}))
+
+    def test_negative_weights_have_no_bound(self):
+        edges = [(0, 1, 1.0), (1, 2, 1.0), (0, 2, -2.0)]
+        self.assertIsNone(compare.conditioned_bound("resistance", 3, edges, False, {"weighted": True}))
+
+
+class CurrentFlowCloseness(NeedsNumpy):
+    """cx_cfc on the 427-node path of fuzz/cases/information_centrality--sna--44b25893 (L + J has
+    condition number 7.9e6): the exact value at node v is 1 / sum_u d(u, v), the path a tree of
+    unit resistances."""
+
+    def setUp(self):
+        super().setUp()
+        case = ROOT / "fuzz" / "cases" / "information_centrality--sna--44b25893"
+        import json
+        meta = json.loads((case / "meta.json").read_text())
+        self.graph = (meta["n"], compare.weighted_edges((case / "edges.csv").read_text()), meta["directed"])
+
+    def exact(self):
+        n, edges, _ = self.graph
+        adj = defaultdict(set)
+        for a, b, _w in edges:
+            if a != b:
+                adj[a].add(b)
+                adj[b].add(a)
+        out = []
+        for s in range(n):
+            d, stack = {s: 0}, [s]
+            while stack:
+                v = stack.pop()
+                for u in adj[v]:
+                    if u not in d:
+                        d[u] = d[v] + 1
+                        stack.append(u)
+            out.append(Fraction(1, sum(d.values())))
+        return out
+
+    def test_the_bound_holds_an_inverse_and_flags_a_fault(self):
+        n, edges, _ = self.graph
+        exact = self.exact()
+        b = compare.conditioned_bound("closeness", n, edges, False, {"fn": "cx_current_flow_closeness"})
+        c = np.zeros((n, n))
+        for u, v, _w in edges:
+            c[u, v] += 1.0
+            c[v, u] += 1.0
+        lap = np.diag(c.sum(axis=1)) - c
+        j = np.full((n, n), 1.0 / n)
+        y = np.linalg.inv(lap + j) - j
+        d = np.diag(y)
+        ours = 1.0 / (d[:, None] + d[None, :] - 2 * y).sum(axis=1)
+        for v in range(n):
+            self.assertLessEqual(abs(Fraction(float(ours[v])) - exact[v]), Fraction(b[v]))
+        ex = [float(x) for x in exact]
+        self.assertEqual(outcome("cx_cfc", ex, [float(x) for x in ours], self.graph, b="networkx")[0], "agree")
+        planted = list(ex)
+        planted[200] += 2.1 * b[200]
+        self.assertEqual(outcome("cx_cfc", ex, planted, self.graph, b="networkx")[0], "differs")
+
+
+SIGNLESS = {"fn": "graph_eigenvectors", "kind": "signless_laplacian", "count": 2, "end": "largest"}
+CENTRALITY = {"fn": "eigenvector", "mode": "in", "scale": "max", "loops": "twice"}
+WEIGHTED_UNIT = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}
+
+
+def signed(v):
+    v = v / np.linalg.norm(v)
+    big = np.abs(v).max()
+    first = int(np.nonzero(np.abs(v) >= big * (1 - 1e-6))[0][0])
+    return -v if v[first] < 0 else v
+
+
+class EigenPath(NeedsNumpy):
+    """The leading eigenvectors of m001_path of seed 20261220808 (gap 6.25e-8)."""
+
+    graph = property(lambda self: drawn(20261220809, "path"))
+
+    def pairs(self):
+        """eig_signless_largest's values from numpy's eigh, laid out as the oracles lay them out."""
+        n, edges, directed = self.graph
+        m, _ = compare._eigen_matrix("eigenpairs", n, edges, directed, SIGNLESS)
+        vals, vecs = np.linalg.eigh(m)
+        return [float(vals[-1]), float(vals[-2]), 1.0, 1.0] + [float(x) for x in signed(vecs[:, -1])] + \
+            [float(x) for x in signed(vecs[:, -2])]
+
+    def test_the_signless_bound_holds_the_tools(self):
+        n, edges, directed = self.graph
+        b = compare.conditioned_bound("eigenpairs", n, edges, directed, SIGNLESS)
+        self.assertEqual(len(b), 4 + 2 * n)
+        self.assertEqual(b[2:4], [0.0, 0.0])                # the simple flags: exact
+        for side in (DEFINITION_24, NETWORKX_24, self.pairs()[28]):
+            self.assertLessEqual(abs(side - EXACT_24), b[28])
+        self.assertLess(b[28], 1e-6)                        # the bound is 150 times what they left
+        self.assertGreater(abs(NETWORKX_24 - EXACT_24), b[28] / 100)
+
+    def test_the_signless_pair_agrees_under_the_bound_only(self):
+        n, edges, directed = self.graph
+        va, vb = self.pairs(), self.pairs()
+        va[28], vb[28] = DEFINITION_24, NETWORKX_24
+        spec = manifest()["eig_signless_largest"]
+        o = spec["oracles"]
+        self.assertEqual(triage.pair_outcome(spec, o["definition"], o["networkx"], va, vb, "g", set(),
+                                             "definition", "networkx")[0], "differs")
+        self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx"), ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed)
+        vb[28] = DEFINITION_24 + 0.95 * k[28]
+        self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx")[0], "agree")
+        vb[28] = DEFINITION_24 + 1.05 * k[28]
+        self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx")[0], "differs")
+
+    def test_a_planted_eigenvalue_or_flag_is_still_a_difference(self):
+        n, edges, directed = self.graph
+        k = compare.conditioned_of(manifest()["eig_signless_largest"], n, edges_text(edges), directed)
+        va = self.pairs()
+        self.assertLess(k[0], 1e-12)                       # an eigenvalue gets no wider allowance
+        for i, delta in ((0, 1.01 * (2e-9 + 2e-9 * va[0]) + k[0]), (2, -1.0)):
+            vb = list(va)
+            vb[i] += delta
+            self.assertEqual(outcome("eig_signless_largest", va, vb, self.graph, b="networkx")[0], "differs")
+
+    def test_the_centrality_bound_holds_the_tools(self):
+        n, edges, directed = self.graph
+        b = compare.conditioned_bound("eigenvector", n, edges, directed, CENTRALITY)
+        for side in (DEFINITION_0, PYIGRAPH_0):
+            self.assertLessEqual(abs(side - EXACT_0), b[0])
+        self.assertLess(b[0], 2.5e-7)
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, CENTRALITY)
+        vals, vecs = np.linalg.eigh(m)
+        x = np.abs(vecs[:, -1])
+        ours = [float(v) for v in x / x.max()]
+        self.assertLessEqual(abs(ours[0] - EXACT_0), b[0])
+        va, vb = list(ours), list(ours)
+        va[0], vb[0] = DEFINITION_0, PYIGRAPH_0
+        self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph"), ("agree", "conditioned"))
+        vb[0] = DEFINITION_0 + 2.1 * b[0]
+        self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
+        vb = [-v for v in va]
+        self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
+
+    def test_a_directed_graph_or_a_tie_has_no_bound(self):
+        self.assertIsNone(compare.conditioned_bound("eigenvector", 3, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)],
+                                                    True, CENTRALITY))
+        # two identical triangles: the leading eigenvalue is double, the vector not unique
+        tri = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0), (3, 4, 1.0), (4, 5, 1.0), (5, 3, 1.0)]
+        self.assertIsNone(compare.conditioned_bound("eigenvector", 6, tri, False, CENTRALITY))
+        b = compare.conditioned_bound("eigenpairs", 6, tri, False, SIGNLESS)
+        self.assertEqual(b[4:], [0.0] * 12)                 # each vector: the flat tolerance alone
+
+
+class EigenPower(NeedsNumpy):
+    """eigenvector_weighted_networkx on m013_messy of seed 20261220808: rustworkx's power iteration
+    against the dense definition at node 7, whose exact value is 0."""
+
+    graph = property(lambda self: drawn(20261220821, "messy"))
+
+    def power(self, tol):
+        """rustworkx's (and NetworkX's) rule: x <- (x + A x) / ||.||_2 from all ones, until the
+        change per step has 1-norm below n tol."""
+        n, edges, directed = self.graph
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        x = np.ones(n)
+        for _ in range(10 ** 6):
+            last = x
+            x = last + m @ last
+            x = x / np.linalg.norm(x)
+            if np.abs(x - last).sum() < n * tol:
+                return x
+        raise AssertionError("no convergence")
+
+    def test_the_stopping_rule_explains_rustworkx(self):
+        n, edges, directed = self.graph
+        x = self.power(1e-14)
+        self.assertAlmostEqual(x[7] / RUSTWORKX_7, 1.0, delta=1e-9)
+        dense = compare.conditioned_bound("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        power = compare.conditioned_bound("eigenvector", n, edges, directed, WEIGHTED_UNIT, 1e-14)
+        self.assertLess(dense[7], RUSTWORKX_7 / 50)         # a dense solver's allowance would not hold it
+        self.assertLessEqual(RUSTWORKX_7, power[7])
+        self.assertGreater(RUSTWORKX_7, power[7] / 3)       # and the stopping rule's is tight
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        vals, vecs = np.linalg.eigh(m)
+        exact = np.abs(vecs[:, -1])
+        self.assertTrue(all(abs(x[i] - exact[i]) <= power[i] for i in range(n)))
+
+    def test_the_pair_and_a_planted_fault(self):
+        n, edges, directed = self.graph
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, directed, WEIGHTED_UNIT)
+        vals, vecs = np.linalg.eigh(m)
+        dense = [float(v) if abs(v) >= 1e-13 else 0.0 for v in np.abs(vecs[:, -1])]
+        rx = [float(v) for v in self.power(1e-14)]
+        e = "eigenvector_weighted_networkx"
+        self.assertEqual(outcome(e, dense, rx, self.graph, b="rustworkx"), ("agree", "conditioned"))
+        # the same difference between two dense sides is a disagreement: the allowance is the rule's
+        o = manifest()[e]["oracles"]
+        two_dense = compare.conditioned_of(manifest()[e], n, edges_text(edges), directed, (o["definition"], o["networkx"]))
+        self.assertLess(two_dense[7], RUSTWORKX_7 / 25)
+        k = compare.conditioned_of(manifest()[e], n, edges_text(edges), directed,
+                                   (manifest()[e]["oracles"]["definition"], manifest()[e]["oracles"]["rustworkx"]))
+        planted = list(rx)
+        planted[7] = 1.05 * k[7]
+        self.assertEqual(outcome(e, dense, planted, self.graph, b="rustworkx")[0], "differs")
+        planted[7] = 0.95 * k[7]
+        self.assertEqual(outcome(e, dense, planted, self.graph, b="rustworkx")[0], "agree")
+
+
+
+class PageRankPower(NeedsNumpy):
+    """walks_ppr_push on m007_gnm of seed 20261221808 (graph seed 20261221815, gnm; 111 nodes,
+    directed): node 20 is not reachable from the restart nodes 0 and n - 1, so its exact value is
+    0, which python-igraph gave; NetworkX's pagerank (tol 1e-14) stops with 1.2647446226710707e-12
+    there (deep fuzz of seed 20261221808)."""
+
+    graph = property(lambda self: drawn(20261221815, "gnm"))
+
+    def networkx(self, graph=None):
+        """NetworkX's documented iteration: x <- d (x M + dangling mass p) + (1 - d) p from the
+        uniform vector, until the change has 1-norm below n tol."""
+        n, edges, directed = graph or self.graph
+        arcs = [(a, b) for a, b, _w in edges] + ([] if directed else [(b, a) for a, b, _w in edges if a != b])
+        out = np.zeros(n)
+        for a, _b in arcs:
+            out[a] += 1
+        m = np.zeros((n, n))
+        for a, b in arcs:
+            m[a, b] += 1 / out[a]
+        p = np.zeros(n)
+        p[0], p[n - 1] = 2 / 3, 1 / 3
+        x = np.full(n, 1 / n)
+        for _ in range(100000):
+            last = x
+            x = 0.85 * (x @ m + x[out == 0].sum() * p) + 0.15 * p
+            if np.abs(x - last).sum() < n * 1e-14:
+                return x
+        raise AssertionError("no convergence")
+
+    def reached(self):
+        n, edges, _ = self.graph
+        nbrs = defaultdict(set)
+        for a, b, _w in edges:
+            nbrs[a].add(b)
+        seen, stack = {0, n - 1}, [0, n - 1]
+        while stack:
+            for w in nbrs[stack.pop()]:
+                if w not in seen:
+                    seen.add(w)
+                    stack.append(w)
+        return seen
+
+    def test_the_stopping_rule_explains_networkx(self):
+        n, edges, directed = self.graph
+        self.assertTrue(directed)
+        self.assertNotIn(20, self.reached())
+        x = self.networkx()
+        self.assertAlmostEqual(x[20] / NETWORKX_PPR_20, 1.0, delta=1e-6)
+        params = manifest()["walks_ppr_push"]["params"]
+        b = compare.conditioned_bound("pagerank", n, edges, directed, params, 1e-14)
+        self.assertLessEqual(NETWORKX_PPR_20, b[20])
+        self.assertGreater(NETWORKX_PPR_20, b[20] / 6)
+        # PRPACK has no documented rule: nothing beyond the flat tolerance
+        self.assertEqual(compare.conditioned_bound("pagerank", n, edges, directed, params), [0.0] * n)
+
+    def test_the_pair_and_a_planted_fault(self):
+        n, edges, directed = self.graph
+        nx_ = [float(v) for v in self.networkx()]
+        reach = self.reached()
+        ig = [v if i in reach else 0.0 for i, v in enumerate(nx_)]
+        e = "walks_ppr_push"
+        spec = manifest()[e]
+        o = spec["oracles"]
+        self.assertEqual(triage.pair_outcome(spec, o["networkx"], o["pyigraph"], nx_, ig, "g", set(),
+                                             "networkx", "pyigraph")[0], "differs")
+        self.assertEqual(outcome(e, nx_, ig, self.graph, a="networkx", b="pyigraph"), ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["networkx"], o["pyigraph"]))
+        planted = list(ig)
+        planted[20] = nx_[20] + 1.05 * k[20]
+        self.assertEqual(outcome(e, nx_, planted, self.graph, a="networkx", b="pyigraph")[0], "differs")
+
+    def test_an_undirected_graph_without_zero_weights(self):
+        """m005_gnp_sparse of seed 20261222202 (graph seed 20261222207; 79 nodes, undirected,
+        disconnected, fractional weights, none 0): NetworkX left 1.0215962400525764e-12 at node 19,
+        outside the restart nodes' component, where python-igraph gave 0."""
+        graph = drawn(20261222207, "gnp_sparse")
+        n, edges, directed = graph
+        self.assertFalse(directed)
+        self.assertTrue(all(w != 0 for _a, _b, w in edges))
+        x = [float(v) for v in self.networkx(graph)]
+        self.assertAlmostEqual(x[19] / 1.0215962400525764e-12, 1.0, delta=1e-6)
+        ig = list(x)
+        ig[19] = 0.0
+        e = "walks_ppr_push"
+        self.assertEqual(outcome(e, x, ig, graph, a="networkx", b="pyigraph"), ("agree", "conditioned"))
+        o = manifest()[e]["oracles"]
+        k = compare.conditioned_of(manifest()[e], n, edges_text(edges), directed, (o["networkx"], o["pyigraph"]))
+        ig[19] = x[19] - 1.05 * k[19]
+        self.assertEqual(outcome(e, x, ig, graph, a="networkx", b="pyigraph")[0], "differs")
+
+    def test_a_push_candidate_and_negative_weights(self):
+        n, edges, directed = self.graph
+        params = manifest()["walks_ppr_push"]["params"]
+        cand = compare.conditioned_bound("pagerank", n, edges, directed, params, None, True)
+        out = defaultdict(int)
+        for a, _b, _w in edges:
+            out[a] += 1
+        push = 1e-13 * sum(max(out[v], 1) for v in range(n))
+        self.assertAlmostEqual(cand[0], push + compare.tau(n) * 1.85 / 0.15, delta=1e-18)
+        weighted = dict(manifest()["walks_ppr_push_weighted"]["params"])
+        self.assertIsNone(compare.conditioned_bound("pagerank", 2, [(0, 1, -1.0)], True, weighted, 1e-14))
+
+
+if __name__ == "__main__":
+    unittest.main()
