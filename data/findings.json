@@ -1788,5 +1788,19 @@
   "expected": "All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate",
   "evidence": "Run as a black box (GPL: its code was not read). The fuzz triage met it on m002_cycle of seed 20261221404 (134 nodes, relabelled): python-igraph 0 at node 0 where the definition oracle's dense eigendecomposition gives 1 to 3e-14. Not a question of uniqueness: the leading eigenvalue is simple, so the value is defined and the definition is right. Known key O26 (fuzz.md), case eigenvector--pyigraph--06a54633",
   "references": []
+ },
+ {
+  "id": "F122",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "hits",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "hub_score and authority_score on the two-node digraph 1 -> 0 return hubs (1, 0) and authorities (0, 0)",
+  "reproduction": "import random, igraph\nrandom.seed(1)\ng = igraph.Graph(n=2, edges=[(1, 0)], directed=True)\nprint(g.hub_score(scale=True), g.authority_score(scale=True))   # [1.0, 0.0] [0.0, 0.0]",
+  "observed": "hubs (1, 0) and authorities (0, 0) on 1 -> 0; R igraph (the harness's pinned build) gives hub 1 and authority NaN at node 0 on the same graph. On 0 -> 1 both are right, and so is python-igraph on every one-arc digraph of three or four nodes tried (2 -> 0, 0 -> 2, 1 -> 2, 3 -> 1) and on two- and three-arc digraphs",
+  "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
+  "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
+  "references": []
  }
 ]
