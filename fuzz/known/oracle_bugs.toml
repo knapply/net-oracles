@@ -270,6 +270,15 @@ group = "O15"
 against = ["definition", "pyigraph"]
 what = "R igraph's weighted eigen_centrality on a weighted directed cycle, whose eigenvalues all share one modulus, gives 0 at every node; the Perron vector is unique and python-igraph finds it (F104)"
 
+# Triaged from a deep fuzz of seed 20261220606 (run 50714089677, m002_cycle); fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "pyigraph"]
+what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition and python-igraph give 1"
+
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
 tool = "networkit"
