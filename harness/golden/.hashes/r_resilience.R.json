@@ -2,7 +2,6 @@
  "inputs": "aaa7e886bbeabee1bcc486713e82b28f126a7d683610c30e17bdb9e3817d0e1b",
  "oracles": [
   "keyplayer",
-  "sna",
-  "stats"
+  "sna"
  ]
 }

@@ -1,0 +1,11 @@
+{
+  "n": 159,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "weighted"
+  ],
+  "source": "case bonacich_sna--sna--1978197e"
+}

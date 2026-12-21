@@ -118,5 +118,54 @@ class Bound(unittest.TestCase):
                 triage.load_known(Path(d))
 
 
+SNA_CASE = ROOT / "fuzz" / "cases" / "bonacich_sna--sna--1978197e"
+SNA_EXACT_94 = -0.73379896088987609
+SNA_DEFINITION_94 = -0.7337989608897875
+SNA_94 = -0.7337989608653784
+
+
+class SnaOnTheZeroOneAdjacency(unittest.TestCase):
+    """bonacich_sna on m006_gnp_dense of seed 20261218707 (fuzz run 50577511501)."""
+
+    def setUp(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("numpy")
+        meta = json.loads((SNA_CASE / "meta.json").read_text())
+        self.n, self.directed = meta["n"], meta["directed"]
+        self.edges = compare.read_edges((SNA_CASE / "edges.csv").read_text())
+
+    def solved(self):
+        import numpy as np
+        a = np.zeros((self.n, self.n))
+        for u, v in self.edges:
+            if u != v:
+                a[u, v] = 1.0
+        x = np.linalg.solve(np.eye(self.n) - a, a @ np.ones(self.n))
+        return [float(v) for v in x * math.sqrt(self.n / float(x @ x))]
+
+    def judged(self, va, vb):
+        known = triage.load_known()
+        solve = lambda kind: compare.solve_bound(kind, self.n, self.edges, self.directed, 1.0)  # noqa: E731
+        fits = triage.within_fn(va, vb, "values", solve=solve)
+        return triage.resolve(known, "bonacich_sna", "definition", "sna", {}, {}, set(), fits)[0]
+
+    def test_the_bound_and_the_tools(self):
+        b = compare.solve_bound("bonacich", self.n, self.edges, self.directed, 1.0)
+        self.assertGreater(b, abs(SNA_94 - SNA_EXACT_94))
+        self.assertLess(b, 1e-6 * abs(SNA_EXACT_94))
+        va = self.solved()
+        vd, vs = list(va), list(va)
+        vd[94], vs[94] = SNA_DEFINITION_94, SNA_94
+        self.assertEqual(self.judged(vd, vs), "known")
+
+    def test_plant_a_fault_of_1e_6_on_node_94(self):
+        va = self.solved()
+        vb = list(va)
+        vb[94] = va[94] * (1 + 1e-6)
+        self.assertEqual(self.judged(va, vb), "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()

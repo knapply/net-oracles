@@ -152,5 +152,22 @@ class Retry(unittest.TestCase):
         self.assertEqual(platforms.infra_jobs(jobs, {3: self.NO_MACHINE}), [])
 
 
+class BaseSplit(unittest.TestCase):
+    def test_the_two_halves_cover_base_once(self):
+        a, b = platforms.set_groups("base-a"), platforms.set_groups("base-b")
+        base = sorted(g for g in platforms.oj.groups() if g.startswith("base-"))
+        self.assertTrue(a and b)
+        self.assertEqual(sorted(a + b), base)
+        self.assertFalse(set(a) & set(b))
+
+    def test_a_file_both_halves_report_is_one_row(self):
+        f = {"path": "harness/golden/networkx/VERSION", "kind": "version", "max_abs": None, "max_rel": None,
+             "detail": "1 -> 2"}
+        runs = {("macos", s): {"scripts": [], "files": [f], "identical": {}} for s in ("base-a", "base-b")}
+        rows, counts, _ = platforms.rows_of(runs)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(counts[("macos", "networkx")]["version"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
