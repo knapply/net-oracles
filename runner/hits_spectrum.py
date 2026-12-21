@@ -159,33 +159,74 @@ def blocks_of(a: np.ndarray) -> list[Block]:
     return out
 
 
-def _bipartite_graph(x: np.ndarray):
-    import networkx as nx
-    g = nx.Graph()
-    r, c = x.shape
-    g.add_nodes_from((("r", i) for i in range(r)), side=0)
-    g.add_nodes_from((("c", j) for j in range(c)), side=1)
-    for i, j in zip(*np.nonzero(x)):
-        g.add_edge(("r", int(i)), ("c", int(j)), w=float(x[i, j]))
-    return g
+def _refine(adj, colors):
+    """Colour refinement of a weighted graph given as adjacency lists [(neighbour, weight)]: a node's
+    new colour is its colour with the sorted multiset of (weight, neighbour colour), relabelled to
+    0, 1, ... in sorted order, until the number of colours stops growing. The labels are a function
+    of the signatures only, so two graphs refined together (as one disjoint union) get comparable
+    colours."""
+    while True:
+        sig = [(colors[v], tuple(sorted((w, colors[u]) for u, w in adj[v]))) for v in range(len(adj))]
+        rank = {k: i for i, k in enumerate(sorted(set(sig)))}
+        new = [rank[k] for k in sig]
+        if len(rank) == len(set(colors)):
+            return new
+        colors = new
+
+
+def _isomorphic(z: np.ndarray, y: np.ndarray) -> bool:
+    """Whether y = P z Q for permutation matrices P and Q, entries equal exactly: an isomorphism of
+    the weighted bipartite graphs (rows to rows, columns to columns), decided by colour refinement of
+    their disjoint union with individualization and backtracking, and checked entry by entry at
+    every leaf (so a True is a certificate, whatever the refinement does)."""
+    r, c = z.shape
+    n = r + c                           # z: rows 0..r-1, columns r..n-1; y: the same plus n
+    adj = [[] for _ in range(2 * n)]
+    for off, m in ((0, z), (n, y)):
+        for i, j in zip(*np.nonzero(m)):
+            w = float(m[i, j])
+            adj[off + i].append((off + r + j, w))
+            adj[off + r + j].append((off + i, w))
+    base = [0] * r + [1] * c
+    start = base + base
+
+    def search(colors):
+        colors = _refine(adj, colors)
+        left, right = colors[:n], colors[n:]
+        if sorted(left) != sorted(right):
+            return False
+        if len(set(left)) == n:          # discrete: the one candidate mapping, checked exactly
+            where = {col: v for v, col in enumerate(right)}
+            pr = [where[left[i]] for i in range(r)]
+            pc = [where[left[r + j]] - r for j in range(c)]
+            return bool(np.array_equal(y[np.ix_(pr, pc)], z))
+        counts = {}
+        for col in left:
+            counts[col] = counts.get(col, 0) + 1
+        cell = min((k for k, m in counts.items() if m > 1), key=lambda k: (counts[k], k))
+        v = left.index(cell)
+        fresh = max(colors) + 1
+        for u in (i for i, col in enumerate(right) if col == cell):
+            trial = list(colors)
+            trial[v], trial[n + u] = fresh, fresh
+            if search(trial):
+                return True
+        return False
+    return search(start)
 
 
 def same_spectrum_exactly(x: np.ndarray, y: np.ndarray) -> str:
     """Why the nonnegative matrices x and y have the same singular values in exact arithmetic, or
     "": y equals x, or x transposed, after permuting rows and columns (checked as an isomorphism of
-    the weighted bipartite graphs, rows to rows and columns to columns, weights equal)."""
-    import networkx as nx
-    from networkx.algorithms.isomorphism import GraphMatcher
-    nm = lambda p, q: p["side"] == q["side"]  # noqa: E731
-    em = lambda p, q: p["w"] == q["w"]  # noqa: E731
+    the weighted bipartite graphs, rows to rows and columns to columns, weights equal: _isomorphic,
+    NumPy alone, so the fuzz jobs that install nothing else can call it)."""
     for name, z in (("equal", x), ("transposed", x.T)):
         if z.shape != y.shape or np.count_nonzero(z) != np.count_nonzero(y):
             continue
         if sorted(z[z != 0].tolist()) != sorted(y[y != 0].tolist()):
             continue
-        if GraphMatcher(_bipartite_graph(z), _bipartite_graph(y), node_match=nm, edge_match=em).is_isomorphic():
+        if _isomorphic(z, y):
             return name
-    del nx
     return ""
 
 

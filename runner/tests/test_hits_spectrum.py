@@ -117,6 +117,58 @@ class Classifier(unittest.TestCase):
         a[3, 1] = 1.0 + 2.0 ** -52
         self.assertEqual(hs.classify(a).cls, "unresolved")
 
+    def test_the_isomorphism_certificate_agrees_with_networkx(self):
+        """same_spectrum_exactly's own matcher (NumPy alone) against NetworkX's GraphMatcher on random
+        weighted matrices, their row and column permutations, one entry changed, and the 2-regular
+        pair that colour refinement cannot split (a 12-cycle against two 6-cycles, as bipartite
+        matrices): only backtracking separates them."""
+        import networkx as nx
+        from networkx.algorithms.isomorphism import GraphMatcher
+
+        def nx_iso(z, y):
+            def g(m):
+                h = nx.Graph()
+                h.add_nodes_from((("r", i) for i in range(m.shape[0])), side=0)
+                h.add_nodes_from((("c", j) for j in range(m.shape[1])), side=1)
+                for i, j in zip(*np.nonzero(m)):
+                    h.add_edge(("r", int(i)), ("c", int(j)), w=float(m[i, j]))
+                return h
+            return z.shape == y.shape and GraphMatcher(
+                g(z), g(y), node_match=lambda p, q: p["side"] == q["side"],
+                edge_match=lambda p, q: p["w"] == q["w"]).is_isomorphic()
+        rng = np.random.default_rng(11)
+        seen = {True: 0, False: 0}
+        for _ in range(300):
+            r, c = rng.integers(1, 8, 2)
+            x = (rng.random((r, c)) < 0.4) * rng.integers(1, 3, (r, c)).astype(float)
+            y = x[rng.permutation(r)][:, rng.permutation(c)].copy()
+            if rng.random() < 0.5 and y.any():
+                i, j = np.argwhere(y)[rng.integers(len(np.argwhere(y)))]
+                k, m = rng.integers(r), rng.integers(c)
+                y[i, j], y[k, m] = y[k, m], y[i, j]
+            want = nx_iso(x, y)
+            self.assertEqual(hs._isomorphic(x, y), want, (x.tolist(), y.tolist()))
+            seen[want] += 1
+        self.assertGreater(min(seen.values()), 50, seen)
+
+        def cycles(*lengths):           # bipartite matrix of disjoint even cycles, rows the even nodes
+            blocks = []
+            for L in lengths:
+                h = L // 2
+                b = np.zeros((h, h))
+                for i in range(h):
+                    b[i, i] = b[i, (i + 1) % h] = 1.0
+                blocks.append(b)
+            n = sum(b.shape[0] for b in blocks)
+            out, k = np.zeros((n, n)), 0
+            for b in blocks:
+                out[k:k + b.shape[0], k:k + b.shape[0]] = b
+                k += b.shape[0]
+            return out
+        self.assertFalse(hs._isomorphic(cycles(12), cycles(6, 6)))
+        self.assertTrue(hs._isomorphic(cycles(6, 6), cycles(6, 6)[::-1]))
+        self.assertEqual(hs.same_spectrum_exactly(cycles(6), cycles(6).T), "equal")
+
     def test_charpoly_matches_the_eigenvalues(self):
         rng = np.random.default_rng(7)
         for n in (1, 2, 4, 8, 15):
