@@ -23,6 +23,10 @@ strategy:
   distance tables, removing the largest (ties within a relative 1e-9 go to
   the lexicographically first edge, the candidate's documented rule) and
   keeping the component partition of highest exact modularity.
+- Louvain modularity: the Louvain method as Blondel et al. (2008) state it
+  (random node order from Python's random.Random(1), exact gains, aggregation
+  until a level moves nothing), and the exact modularity of its partition:
+  layer (a) of the randomized lane on this oracle's own partition.
 - Leading eigenvector (Newman 2006): numpy's symmetric eigensolver on each
   generalized modularity matrix, with the candidate's documented rules. When
   an eigenvalue used for a decision is degenerate, or a component of the
@@ -73,7 +77,7 @@ AREA = None
 MEASURES = {"n_cliques", "n_clans", "k_plexes", "lambda_connectivity", "lambda_sets",
             "factions_errors", "factions_correlation", "girvan_newman", "leading_eigen",
             "fast_greedy", "core_periphery", "core_periphery_continuous", "compactness",
-            "small_world_observed"}
+            "small_world_observed", "louvain_modularity"}
 # Enumerations stop beyond this many sets; the fixture is then skipped.
 MAX_SETS = 300_000
 # Exhaustive searches are limited to this many partitions or cores.
@@ -326,6 +330,73 @@ def modularity(a, labels, gamma=Fraction(1)):
             if labels[i] == labels[j]:
                 q += a[i][j] - gamma * k[i] * k[j] / two_m
     return q / two_m
+
+
+def louvain_partition(a, gamma, rng):
+    """The Louvain method as Blondel, Guillaume, Lambiotte and Lefebvre (2008) state it, in exact
+    arithmetic on the modularity matrix's adjacency `a` (a loop counted 2w on the diagonal): phase
+    one visits the nodes in a random order (`rng`, drawn afresh each sweep) and moves each to the
+    neighbouring group of largest positive gain a_iC - gamma k_i K_C / 2m over staying (ties: the
+    first such group in node order), sweeping until no node moves; phase two makes each group a
+    node (the summed adjacency) and repeats; the method ends when a level moves nothing."""
+    n = len(a)
+    labels = list(range(n))
+    while True:
+        m = len(a)
+        k = [sum(r) for r in a]
+        two_m = sum(k)
+        comm = list(range(m))
+        tot = list(k)
+        moved_any = False
+        moved = True
+        while moved:
+            moved = False
+            order = list(range(m))
+            rng.shuffle(order)
+            for i in order:
+                ci = comm[i]
+                tot[ci] -= k[i]
+                link = {}
+                for j in range(m):
+                    if j != i and a[i][j]:
+                        link[comm[j]] = link.get(comm[j], 0) + a[i][j]
+                best, best_gain = ci, link.get(ci, 0) - gamma * k[i] * tot[ci] / two_m
+                for c in sorted(link):
+                    g = link[c] - gamma * k[i] * tot[c] / two_m
+                    if g > best_gain:
+                        best, best_gain = c, g
+                tot[best] += k[i]
+                if best != ci:
+                    comm[i] = best
+                    moved = moved_any = True
+        if not moved_any:
+            return labels
+        ids = {c: x for x, c in enumerate(sorted(set(comm)))}
+        labels = [ids[comm[c]] for c in labels]
+        size = len(ids)
+        b = [[Fraction(0)] * size for _ in range(size)]
+        for i in range(m):
+            for j in range(m):
+                if a[i][j]:
+                    b[ids[comm[i]]][ids[comm[j]]] += a[i][j]
+        a = b
+
+
+def louvain_modularity(fx, e):
+    """The exact modularity, at the entry's resolution, of the definition's own Louvain partition
+    (louvain_partition with random.Random(1)) of the fixture's network (loops and parallel edges
+    kept, a loop adding 2w to its node's degree): layer (a) of the randomized lane on this
+    oracle's own partition. A draw of the method's random outcome: it is a reference only where
+    every outcome has one modularity, and the manifest declares the other fixtures. NaN without
+    edges (0 / 0)."""
+    import random
+    weighted = bool(e.get("weighted", False))
+    a = modularity_matrix(fx, weighted, False)
+    if not any(any(r) for r in a):
+        return [math.nan]
+    gamma = Fraction(e.get("resolution", 1.0))
+    labels = louvain_partition(a, gamma, random.Random(1))
+    return [float(modularity(a, labels, gamma))]
 
 
 def component_labels(n, edges):
@@ -836,6 +907,8 @@ def compute(spec: dict, fx):
         if e.get("fit", "minres") == "minres":
             return minres_cp(fx, e.get("weighted", False), e.get("output", "residual"))
         return continuous_cp(fx, e.get("weighted", False))
+    if fn == "louvain_modularity" and "output" not in e:
+        return louvain_modularity(fx, e)
     if fn == "compactness":
         return compactness(fx, e.get("weighted", False))
     if fn == "small_world_observed":

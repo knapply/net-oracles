@@ -94,16 +94,6 @@ leiden <- function(h, objective, resolution) {
   do.call(igraph::cluster_leiden, call)
 }
 
-label_prop <- function(h, variant) {
-  if (variant == "dominance") {
-    return(igraph::cluster_label_prop(h, weights = NA))
-  }
-  if (!("lpa_variant" %in% names(formals(igraph::cluster_label_prop)))) {
-    stop("this igraph version has no lpa_variant argument")
-  }
-  igraph::cluster_label_prop(h, weights = NA, lpa_variant = variant)
-}
-
 igraph_values <- function(spec, g, gu, meta) {
   e <- spec$params
   weighted <- isTRUE(e$weighted)
@@ -129,11 +119,6 @@ igraph_values <- function(spec, g, gu, meta) {
     girvan_newman_cut = {
       cl <- igraph::cluster_edge_betweenness(igraph::simplify(gu), weights = NULL)
       igraph::cut_at(cl, no = e$groups)
-    },
-    label_propagation = {
-      if (out != "quality") return(NULL)
-      variant <- if (is.null(e$variant)) "dominance" else e$variant
-      seeded_mean(e$seeds, function() modq(gu, igraph::membership(label_prop(gu, variant))))
     },
     infomap = {
       if (out != "quality") return(NULL)
@@ -163,13 +148,6 @@ igraph_values <- function(spec, g, gu, meta) {
     optimal_modularity = {
       cl <- igraph::cluster_optimal(h, weights = w)
       modq(h, igraph::membership(cl), w)
-    },
-    fluid_communities = {
-      if (out != "quality") return(NULL)
-      s <- igraph::simplify(gu)
-      seeded_mean(e$seeds, function() {
-        modq(gu, igraph::membership(igraph::cluster_fluid_communities(s, e$k)))
-      })
     },
     voronoi = {
       if (out != "modularity") return(NULL)

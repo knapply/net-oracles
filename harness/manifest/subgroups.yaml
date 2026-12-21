@@ -351,51 +351,77 @@ modularity_weighted:
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
 
-# Louvain partitions legitimately differ between implementations, so the
-# partition itself is not compared. Instead each oracle evaluates its own
-# modularity function on the partition this candidate returns, which checks
-# that the reported modularity is exactly the modularity of the reported
-# partition. Partition quality relative to NetworkX and igraph is checked
-# by the louvain_quality measures below.
+# Louvain partitions legitimately differ between implementations (and between seeds of one), so a
+# tool's seed-1 modularity is a reference only where every outcome of the method has one
+# modularity. The randomized lane (harness/randomized.md) judges the candidate's own partitions
+# seed by seed: (a) the modularity it reports is the exact modularity of the partition it returns,
+# (b) no merge of two groups gains more than 1e-7 (the Louvain method ends when no aggregated node
+# gains by moving; NetworkX's stopping threshold), (d) the same bytes again; the law of its
+# partitions is judged in louvain_seeds, louvain_seeds_weighted and louvain_seeds_resolution. The
+# reference files are layer (a) on each oracle's own seed-1 partition: the definition's Louvain
+# method as Blondel et al. state it, in exact arithmetic (groups_definition_oracle.py), and
+# NetworkX's louvain_communities (communities_networkx_oracle.py), on the fixture's network with
+# loops and parallel edges kept. Each side is held where the value is unique (100 seeds each of
+# NetworkX and python-igraph, and 30 of the definition, reach one modularity there) and declared
+# elsewhere. The files once held the modularity of the candidate's own seed-1 partition, written
+# by no script (harness/randomized.md, "Louvain modularity").
 louvain_modularity:
   non_numbers: [nan]
   params: {fn: louvain_modularity, resolution: 1.0, weighted: false, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  randomized: &louvain_own
+    returns: quality_labels
+    objective: modularity
+    resolution: 1.0
+    weighted: false
+    tol: 1.0e-12
+    properties: [merge_optimal]
+    slack: 1.0e-7
   oracles:
     definition:
-      call: "exact modularity of the candidate's Louvain partition (seed 1)"
+      call: "exact modularity of the definition's Louvain partition (Blondel et al. 2008, random.Random(1), exact gains) of the fixture's network, a loop adding 2 to its node's degree (groups_definition_oracle.py); NaN without edges"
+      only_on: &louvain_unique [complete6, kite, single_node, star8, two_triangles_isolate]
+      undefined_reason: &louvain_own_reason >-
+        Not unique elsewhere: on every other network the Louvain method's outcomes have several
+        modularities (100 seeds each of NetworkX 3.7 and python-igraph 1.0.0 reach more than one on
+        each of the other fixtures, and 30 of the definition's), so the value of a seed-1 partition
+        is one draw of one implementation's random stream and the candidate's a draw of its own.
+        Where it is unique (only_on) the seed-1 value is the reference. The candidate's reported
+        modularity is recomputed from its own partition by layer (a) of the randomized lane, for
+        every seed, and its law is judged in louvain_seeds.
     networkx:
-      call: "nx.community.modularity(G, candidate partition, weight = None)"
-      differs_when: [edge_case]
-      reason: NetworkX returns 0 for a network without edges; this candidate returns NaN.
-
-louvain_modularity_weighted:
-  params: {fn: louvain_modularity, resolution: 1.0, weighted: true, seed: 1}
-  applies_to: undirected
-  requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: "exact weighted modularity of the candidate's Louvain partition (seed 1)"
-    networkx:
-      call: "nx.community.modularity(G, candidate partition, weight = 'weight')"
-      differs_when: [edgeless]
-      reason: >-
-        Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN.
+      call: "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges"
+      only_on: *louvain_unique
+      undefined_reason: *louvain_own_reason
+      differs_on: [single_node]
+      reason: &louvain_nx_reason >-
+        NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).
+      size_limit: {nodes: 500}
+      size_reason: &louvain_size_reason "not unique on the sized tier: NetworkX 3.7 seeds 1 to 5 reach 4 or 5 different modularities on each of the nine mid networks its packs held (harness/randomized.md), so a seed-1 value is no reference there"
 
 louvain_modularity_resolution:
   non_numbers: [nan]
   params: {fn: louvain_modularity, resolution: 0.5, weighted: false, seed: 1}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  randomized:
+    <<: *louvain_own
+    resolution: 0.5
   oracles:
     definition:
-      call: "exact modularity (resolution 1/2) of the candidate's Louvain partition (seed 1)"
+      call: "exact modularity (resolution 1/2) of the definition's Louvain partition at resolution 1/2 (groups_definition_oracle.py); NaN without edges"
+      only_on: &louvain_unique_half [complete6, gnp_und_dense, kite, real_small_senate_month, single_node, star8,
+                                     two_triangles_isolate, twomode_random]
+      undefined_reason: *louvain_own_reason
     networkx:
-      call: "nx.community.modularity(G, candidate partition, resolution = 0.5)"
-      differs_when: [edge_case]
-      reason: NetworkX returns 0 for a network without edges; this candidate returns NaN.
+      call: "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges"
+      only_on: *louvain_unique_half
+      undefined_reason: *louvain_own_reason
+      differs_on: [single_node]
+      reason: *louvain_nx_reason
+      size_limit: {nodes: 500}
+      size_reason: *louvain_size_reason
 
 # Partition quality. Each tool's Louvain implementation is run with seeds
 # 1 to 20 and the mean modularity of its partitions (evaluated on the same
@@ -404,7 +430,12 @@ louvain_modularity_resolution:
 # equal: the tolerance of 0.02 in absolute modularity only asserts that
 # neither is meaningfully better than the other. Against NetworkX 3.7 the
 # largest observed gap is 0.007 (real_weights_und, unweighted), with the
-# candidate ahead on some fixtures and behind on others.
+# candidate ahead on some fixtures and behind on others. These windows remain
+# for Gephi, whose statistic takes no seed, so no seed sample of it can be
+# drawn; the law of the seeded libraries' outcomes (python-igraph, NetworkX)
+# is judged in louvain_seeds and louvain_seeds_weighted (communities.yaml), and
+# at resolution 0.5, where Gephi was never run, the window
+# louvain_quality_resolution is retired for louvain_seeds_resolution.
 louvain_quality:
   non_numbers: [nan]
   params: {fn: louvain_quality, resolution: 1.0, weighted: false, seeds: 20}
@@ -473,24 +504,3 @@ louvain_quality_weighted:
         graph; the comparison is statistical, not per run (and without edges
         modularity is 0 / 0: the candidate NaN, the tools 0).
 
-louvain_quality_resolution:
-  non_numbers: [nan]
-  params: {fn: louvain_quality, resolution: 0.5, weighted: false, seeds: 20}
-  applies_to: undirected
-  tolerance: {rel: 0, abs: 0.01}
-  note: >-
-    Seeds are fixed on both sides, so the comparison is repeatable; the
-    tolerance (was 0.02) is about twice the largest difference seen (0.0048).
-  oracles:
-    networkx:
-      call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = s), resolution = 0.5)"
-      differs_when: [edge_case]
-      reason: NetworkX returns 0 for a network without edges; this candidate returns NaN.
-    igraph:
-      call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = NA, resolution = 0.5), resolution = 0.5)"
-      differs_when: [directed, undirected]
-      reason: >-
-        Two different randomized procedures: the mean modularity over the
-        seeds agrees within the tolerance on the corpus but not on every
-        graph; the comparison is statistical, not per run (and without edges
-        modularity is 0 / 0: the candidate NaN, the tools 0).

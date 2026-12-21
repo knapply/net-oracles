@@ -28,6 +28,11 @@ and Swart 2008).
   (A_ij - gamma) delta of `leiden_communities(metric = 'cpm', resolution =
   gamma)`. NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2 (its
   docstring prints the directed n_C^2), the same objective at the same gamma.
+- Louvain modularity (louvain_modularity*, without a seed sample): NetworkX's
+  modularity at the entry's resolution of its own Louvain partition
+  (`louvain_communities(seed = 1)`) of the fixture's network, loops and
+  parallel edges kept; the definition oracle (groups_definition_oracle.py)
+  recomputes the same partition's modularity exactly.
 - Partition comparison: NetworkX has none of these measures, so none are
   written.
 - Seed samples (the randomized lane, harness/randomized.md): for each seed
@@ -199,6 +204,14 @@ def compute(spec: dict, fx):
         if fx.n < e["k"] or not nx.is_connected(g):
             return [-1.0]
         return [len(list(nx.community.asyn_fluidc(g, e["k"], seed=1)))]
+    if fn == "louvain_modularity" and "output" not in e:
+        # layer (a) of the randomized lane on NetworkX's own partition: its Louvain partition with
+        # seed 1 of the fixture's network (loops and parallel edges kept), and NetworkX's modularity
+        # of it at the entry's resolution (0 without edges, as NetworkX returns it)
+        g = multigraph(fx)
+        res = float(e.get("resolution", 1.0))
+        groups = [set(c) for c in nx.community.louvain_communities(g, weight=weight, resolution=res, seed=1)]
+        return [float(nx.community.modularity(g, groups, weight=weight, resolution=res))]
     if fn == "leiden" and e.get("output") == "mean_quality" \
             and e.get("objective", "modularity") == "modularity":
         g = simple(fx, weighted)

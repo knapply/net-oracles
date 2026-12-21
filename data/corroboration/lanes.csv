@@ -401,8 +401,8 @@ N11d,steiner,steiner_kou,steiner_tree,partial,21,13,answers:steiner_kou_small_gr
 N11d,steiner,steiner_kou_weighted,steiner_tree,partial,7,5,definition;networkx,run: rustworkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,steiner,steiner_mehlhorn,steiner_tree,partial,21,10,networkx;rustworkx,documented: jgrapht
 N11d,steiner,steiner_mehlhorn_weighted,steiner_tree,partial,7,4,networkx;rustworkx,documented: jgrapht
-N11d,subgroups,louvain_modularity,louvain_modularity,partial,19,18,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
-N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,19,18,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
+N11d,subgroups,louvain_modularity,louvain_modularity,partial,5,4,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
+N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,8,7,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
 N11d,subgroups,louvain_quality_weighted,louvain_quality,partial,7,6,gephi;igraph;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,topography,eigenvector,eigenvector,partial,37,36,definition;gephi;igraph,run: graphblas networkx rustworkx sna (already an oracle of this measure on other entries); documented: bct graphtool jgrapht networkit ucinet
 N11d,topography,eigenvector_networkx,eigenvector,partial,37,34,definition;graphblas;networkx;rustworkx,run: gephi igraph pyigraph sna (already an oracle of this measure on other entries); documented: bct graphtool jgrapht networkit ucinet

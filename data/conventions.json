@@ -18933,17 +18933,21 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.community.modularity(G, reference partition, weight = None)",
+  "call": "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [
-   "edge_case"
-  ],
+  "differs_when": [],
   "undefined_when": [],
-  "only_on": [],
-  "dimensions": [
-   "defaults"
+  "only_on": [
+   "complete6",
+   "kite",
+   "single_node",
+   "star8",
+   "two_triangles_isolate"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference returns NaN.",
+  "dimensions": [
+   "ties"
+  ],
+  "note": "NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN). Elsewhere the value is not unique (the Louvain method's outcomes have several modularities), so it is read only where it is (only_on).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18956,40 +18960,24 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.community.modularity(G, reference partition, resolution = 0.5)",
+  "call": "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [
-   "edge_case"
-  ],
+  "differs_when": [],
   "undefined_when": [],
-  "only_on": [],
+  "only_on": [
+   "complete6",
+   "gnp_und_dense",
+   "kite",
+   "real_small_senate_month",
+   "single_node",
+   "star8",
+   "two_triangles_isolate",
+   "twomode_random"
+  ],
   "dimensions": [
-   "defaults"
+   "ties"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference returns NaN.",
-  "tolerance": {
-   "rel": 1e-12,
-   "abs": 1e-14
-  }
- },
- {
-  "measure": "louvain_modularity",
-  "variant": "louvain_modularity_weighted",
-  "manifest": "manifest.d/subgroups.yaml",
-  "tool": "networkx",
-  "scope": "undirected",
-  "weights_required": true,
-  "call": "nx.community.modularity(G, reference partition, weight = 'weight')",
-  "outcome": "differs",
-  "differs_when": [
-   "edgeless"
-  ],
-  "undefined_when": [],
-  "only_on": [],
-  "dimensions": [
-   "defaults"
-  ],
-  "note": "Without edges modularity is 0 / 0; NetworkX returns 0, the reference NaN.",
+  "note": "NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN). Elsewhere the value is not unique (the Louvain method's outcomes have several modularities), so it is read only where it is (only_on).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -19066,55 +19054,6 @@
   "tolerance": {
    "rel": 0.0,
    "abs": 0.02
-  }
- },
- {
-  "measure": "louvain_quality",
-  "variant": "louvain_quality_resolution",
-  "manifest": "manifest.d/subgroups.yaml",
-  "tool": "igraph",
-  "scope": "undirected",
-  "weights_required": false,
-  "call": "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = NA, resolution = 0.5), resolution = 0.5)",
-  "outcome": "differs",
-  "differs_when": [
-   "directed",
-   "undirected"
-  ],
-  "undefined_when": [],
-  "only_on": [],
-  "dimensions": [
-   "defaults",
-   "direction",
-   "ties"
-  ],
-  "note": "Two different randomized procedures: the mean modularity over the seeds agrees within the tolerance on the corpus but not on every graph; the comparison is statistical, not per run (and without edges modularity is 0 / 0: the reference NaN, the tools 0).",
-  "tolerance": {
-   "rel": 0.0,
-   "abs": 0.01
-  }
- },
- {
-  "measure": "louvain_quality",
-  "variant": "louvain_quality_resolution",
-  "manifest": "manifest.d/subgroups.yaml",
-  "tool": "networkx",
-  "scope": "undirected",
-  "weights_required": false,
-  "call": "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = s), resolution = 0.5)",
-  "outcome": "differs",
-  "differs_when": [
-   "edge_case"
-  ],
-  "undefined_when": [],
-  "only_on": [],
-  "dimensions": [
-   "defaults"
-  ],
-  "note": "NetworkX returns 0 for a network without edges; this reference returns NaN.",
-  "tolerance": {
-   "rel": 0.0,
-   "abs": 0.01
   }
  },
  {

@@ -171,7 +171,152 @@ def spinglass_energy(g, lab, resolution=1.0):
     return -(win - gm * pairs / (2 * g.m))
 
 
-OBJECTIVES = {"modularity": modularity, "cpm": cpm, "spinglass_energy": spinglass_energy}
+# ------------------------------------------------------------------ (a) the map equation
+#
+# The two-level map equation of Rosvall and Bergstrom (2008, PNAS 105:1118, "Maps of random walks
+# on complex networks reveal community structure"), in bits: for a partition M of the nodes,
+#
+#     L(M) = q log q - 2 sum_c q_c log q_c - sum_v p_v log p_v + sum_c (q_c + P_c) log(q_c + P_c)
+#
+# with p_v the visit rate of node v, P_c = sum_{v in c} p_v, q_c the rate at which the walk leaves
+# module c and q = sum_c q_c. Two flows, as the tools define them:
+#
+#   map_equation           the undirected flow of the paper: p_v = k_v / 2m, and q_c the weight of
+#                          the links leaving c over 2m (no teleportation). Infomap (directed = False)
+#                          and python-igraph 1.0's community_infomap on an undirected network.
+#   map_equation_teleport  the directed flow of the paper with teleportation tau = 0.15 to a node
+#                          drawn uniformly (Infomap's to_nodes), recorded in the codelength (Infomap's
+#                          recorded_teleportation): a node with out-links follows one with
+#                          probability 1 - tau in proportion to its weight and teleports otherwise, a
+#                          node without out-links always teleports; p is the stationary law, and
+#                          q_c = sum_{a in c} p_a (t_a (n - n_c) / n + (1 - t_a) w(a, outside c) / w_a),
+#                          t_a the teleportation rate of node a. An undirected network is read as
+#                          directed with every link in both directions (how R igraph's
+#                          cluster_infomap read it before C core 1.0: measures/communities/infomap.md).
+#
+# Under the undirected flow every rate is rational and kept exact; the stationary law of the
+# directed flow is found by power iteration in doubles (the chain contracts by 1 - tau in L1 per
+# step, so 400 steps leave only the rounding of doubles). Only the logarithms are taken in doubles,
+# so a map equation is exact to about 1e-15 bits, not to the last bit. With no link
+# (no flow) the map equation is undefined: None.
+
+MAP_TAU = 0.15
+
+
+class Flow:
+    """The flow of a map equation on n nodes: p[v] the visit rate, t[v] the rate at which the walk
+    teleports from v (0 without teleportation), out[v] = {u: f} the flow on the links v -> u and
+    inn[v] = {u: f} on u -> v (self-links left out: they never leave a module)."""
+
+    def __init__(self, n, p, t, arcs):
+        self.n, self.p, self.t = n, p, t
+        self.out = [dict() for _ in range(n)]
+        self.inn = [dict() for _ in range(n)]
+        for a, b, f in arcs:
+            if a != b and f:
+                self.out[a][b] = self.out[a].get(b, 0) + f
+                self.inn[b][a] = self.inn[b].get(a, 0) + f
+        self.node_term = sum(_plogp(x) for x in p)
+
+
+def _plogp(x):
+    return float(x) * math.log2(x) if x > 0 else 0.0
+
+
+def undirected_flow(g):
+    """The flow of the undirected map equation on a SimpleGraph, exact; None without links."""
+    if g.m == 0:
+        return None
+    two_m = 2 * g.m
+    arcs = [(v, u, w / two_m) for v in range(g.n) for u, w in g.adj[v].items()]
+    return Flow(g.n, [k / two_m for k in g.k], [Fraction(0)] * g.n, arcs)
+
+
+def teleport_flow(n, arcs, tau=MAP_TAU):
+    """The flow of the directed map equation with teleportation tau to nodes, recorded, on the
+    weighted arcs (a, b, w), w > 0 (self-links count in a node's out-weight and keep the walk
+    in place); None without nodes or arcs."""
+    if n == 0 or not arcs:
+        return None
+    tau = float(tau)
+    wout = [0.0] * n
+    for a, _b, w in arcs:
+        wout[a] += float(w)
+    t = [tau if wout[a] > 0 else 1.0 for a in range(n)]
+    p = [1.0 / n] * n
+    for _ in range(400):
+        tele = sum(p[a] * t[a] for a in range(n)) / n
+        nxt = [tele] * n
+        for a, b, w in arcs:
+            nxt[b] += p[a] * (1.0 - t[a]) * float(w) / wout[a]
+        s = math.fsum(nxt)
+        p = [x / s for x in nxt]
+    flows = [(a, b, p[a] * (1.0 - t[a]) * float(w) / wout[a]) for a, b, w in arcs]
+    return Flow(n, p, t, flows)
+
+
+def both_ways(g):
+    """The arcs of a SimpleGraph with every link in both directions."""
+    return [(v, u, w) for v in range(g.n) for u, w in g.adj[v].items()]
+
+
+def _map_modules(fl, lab):
+    """{module: [P, T, N, F]}: visit rate, teleportation rate, size, flow on links leaving it."""
+    mod = {}
+    for v in range(fl.n):
+        c = mod.setdefault(lab[v], [0, 0, 0, 0])
+        c[0] += fl.p[v]
+        c[1] += fl.p[v] * fl.t[v]
+        c[2] += 1
+        for u, f in fl.out[v].items():
+            if lab[u] != lab[v]:
+                c[3] += f
+    return mod
+
+
+def _exit(fl, c):
+    P, T, N, F = c
+    return T * (fl.n - N) / fl.n + F
+
+
+def _map_length(fl, modules):
+    qs = [_exit(fl, c) for c in modules]
+    return (_plogp(sum(qs)) - 2 * sum(_plogp(q) for q in qs) - fl.node_term
+            + sum(_plogp(q + c[0]) for q, c in zip(qs, modules)))
+
+
+def map_equation_of(fl, lab):
+    """The two-level map equation (bits) of partition lab under the flow fl; None without flow."""
+    if fl is None:
+        return None
+    return _map_length(fl, list(_map_modules(fl, lab).values()))
+
+
+def map_equation(g, lab, resolution=None):
+    """The undirected map equation of the partition (Rosvall and Bergstrom 2008); the resolution
+    is not a parameter of the map equation and is ignored."""
+    return map_equation_of(flow_of("map_equation", g), lab)
+
+
+def map_equation_teleport(g, lab, resolution=None):
+    """The directed map equation, every link both ways, teleportation 0.15 to nodes, recorded."""
+    return map_equation_of(flow_of("map_equation_teleport", g), lab)
+
+
+FLOWS = {"map_equation": undirected_flow,
+         "map_equation_teleport": lambda g: teleport_flow(g.n, both_ways(g)) if g.m else None}
+
+
+def flow_of(name, g):
+    """The flow of map objective `name` on g, computed once per graph."""
+    cache = g.__dict__.setdefault("_flows", {})
+    if name not in cache:
+        cache[name] = FLOWS[name](g)
+    return cache[name]
+MINIMIZED = {"spinglass_energy", "map_equation", "map_equation_teleport"}
+
+OBJECTIVES = {"modularity": modularity, "cpm": cpm, "spinglass_energy": spinglass_energy,
+              "map_equation": map_equation, "map_equation_teleport": map_equation_teleport}
 
 
 def objective(name, g, lab, resolution):
@@ -194,9 +339,73 @@ def recompute_check(g, lab, reported, spec):
 
 # ------------------------------------------------------------------ (b) properties
 
+def _map_gains_node(fl, lab):
+    """The largest decrease of the map equation from moving one node to a module it has a link to
+    (either way) or to a new module of its own, with the node and the move."""
+    mod = _map_modules(fl, lab)
+    base_q = {c: _exit(fl, x) for c, x in mod.items()}
+    Q = sum(base_q.values())
+
+    def term(c, q):
+        return -2 * _plogp(q) + _plogp(q + c[0])
+
+    best = (-1.0, None)
+    for v in range(fl.n):
+        A = lab[v]
+        fo, fi = {}, {}
+        for u, f in fl.out[v].items():
+            fo[lab[u]] = fo.get(lab[u], 0) + f
+        for u, f in fl.inn[v].items():
+            fi[lab[u]] = fi.get(lab[u], 0) + f
+        fo_tot = sum(fo.values(), 0)
+        pv, tv = fl.p[v], fl.p[v] * fl.t[v]
+        P, T, N, F = mod[A]
+        a2 = [P - pv, T - tv, N - 1, F - (fo_tot - fo.get(A, 0)) + fi.get(A, 0)]
+        qa2 = _exit(fl, a2)
+        for B in sorted(set(fo) | set(fi) | {None}, key=repr):
+            if B == A or (B is None and N == 1):
+                continue
+            Pb, Tb, Nb, Fb = mod[B] if B is not None else (0, 0, 0, 0)
+            b2 = [Pb + pv, Tb + tv, Nb + 1, Fb + (fo_tot - fo.get(B, 0)) - fi.get(B, 0)]
+            qb2 = _exit(fl, b2)
+            old = _plogp(Q) + term(mod[A], base_q[A]) + (term(mod[B], base_q[B]) if B is not None else 0)
+            Q2 = Q - base_q[A] + qa2 - (base_q[B] if B is not None else 0) + qb2
+            new = _plogp(Q2) + term(a2, qa2) + term(b2, qb2)
+            gain = old - new
+            if gain > best[0]:
+                best = (gain, (v, B))
+    return best
+
+
+def _map_gains_merge(fl, lab):
+    """The largest decrease of the map equation from merging two modules joined by a link."""
+    mod = _map_modules(fl, lab)
+    base_q = {c: _exit(fl, x) for c, x in mod.items()}
+    Q = sum(base_q.values())
+    between = {}
+    for v in range(fl.n):
+        for u, f in fl.out[v].items():
+            if lab[u] != lab[v]:
+                key = (lab[v], lab[u]) if repr(lab[v]) < repr(lab[u]) else (lab[u], lab[v])
+                between[key] = between.get(key, 0) + f
+    best = (-1.0, None)
+    for (a, b_), f in sorted(between.items(), key=repr):
+        A, B = mod[a], mod[b_]
+        m2 = [A[0] + B[0], A[1] + B[1], A[2] + B[2], A[3] + B[3] - f]
+        q2 = _exit(fl, m2)
+        old = (_plogp(Q) - 2 * _plogp(base_q[a]) - 2 * _plogp(base_q[b_])
+               + _plogp(base_q[a] + A[0]) + _plogp(base_q[b_] + B[0]))
+        new = _plogp(Q - base_q[a] - base_q[b_] + q2) - 2 * _plogp(q2) + _plogp(q2 + m2[0])
+        if old - new > best[0]:
+            best = (old - new, (a, b_))
+    return best
+
+
 def _gains_node(g, lab, name, gamma):
     """The largest gain of the objective from moving one node to a neighbouring group or to a new
-    group of its own, with the node and the move."""
+    group of its own, with the node and the move (a gain of a minimized objective is its decrease)."""
+    if name in FLOWS:
+        return _map_gains_node(flow_of(name, g), lab)
     _, K, size = _inside(g, lab)
     best = (Fraction(-1), None)
     for v in range(g.n):
@@ -222,6 +431,8 @@ def _gains_node(g, lab, name, gamma):
 
 
 def _gains_merge(g, lab, name, gamma):
+    if name in FLOWS:
+        return _map_gains_merge(flow_of(name, g), lab)
     _, K, size = _inside(g, lab)
     between = {}
     for v in range(g.n):

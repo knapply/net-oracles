@@ -27,7 +27,7 @@ louvain_seeds:
   compare: distribution
   randomized:
     returns: quality_labels      # or labels; `value` for determinism only
-    objective: modularity        # modularity | cpm | spinglass_energy
+    objective: modularity        # modularity | cpm | spinglass_energy | map_equation | map_equation_teleport
     resolution: 1.0
     weighted: false
     properties: [merge_optimal]
@@ -55,6 +55,8 @@ library and the definition oracle) whose samples agree by law on the lane fixtur
 | entry | sources | where a law differs, and why |
 |---|---|---|
 | louvain_seeds | python-igraph, NetworkX | florentine, twomode_random: tie and visit order, documented by neither tool |
+| louvain_seeds_weighted | python-igraph, NetworkX | none (all 6 weighted lane fixtures; NetworKit 11.3's PLM shares the law too) |
+| louvain_seeds_resolution (0.5) | python-igraph, NetworkX | florentine: tie and visit order, as for louvain_seeds (NetworKit's PLM has python-igraph's law there) |
 | label_prop_seeds (dominance) | python-igraph, definition | none |
 | label_prop_retention_seeds | NetworkX, python-igraph, definition | none |
 | label_prop_fast_seeds | NetworkX, definition | python-igraph: its queue starts in node order, not a random one (below) |
@@ -76,7 +78,9 @@ Entries checked without a reference law (no `statistics`, so no layer (c)):
 
 | entry | layers | why no more |
 |---|---|---|
-| spinglass_quality | (a) the reported energy is the partition's Hamiltonian, (b) partition, (d) | simulated annealing guarantees no other property; one library (igraph) |
+| spinglass_quality | (a) the reported energy is the partition's Hamiltonian, (b) partition, (d) | simulated annealing guarantees no other property; one library (below) |
+| infomap_quality | (a) the reported codelength is the partition's map equation (both-ways flow with teleportation), (b) merge optimal, (d) | no second library shares igraph's law (below) |
+| louvain_modularity, _resolution | (a) the reported modularity, (b) merge optimal, (d), on the seeds of the lane | the law is judged in the louvain_seeds entries; the seed-1 value is held to references only where it is unique (below) |
 | the communities entries that fix a seed (Leiden, spinglass, fluid, Infomap: `randomized: {returns: value}`) | (d) | the answer of one seed, compared value by value in the verify lane |
 
 ### Leiden: no second source yet
@@ -99,6 +103,100 @@ leidenalg and NetworKit also differ from each other (davis_twomode p 1e-21, flor
 twomode_random p 5e-8), so the three implementations of the converged method have three laws: the
 outcome of the Leiden method is not uniquely defined beyond its properties, which layer (b) checks
 on any candidate already.
+
+### The map equation
+
+`map_equation` and `map_equation_teleport` (runner/layers.py) are the two-level map equation of
+Rosvall and Bergstrom (2008, "Maps of random walks on complex networks reveal community
+structure", PNAS 105:1118), in bits,
+L = q log q - 2 sum_c q_c log q_c - sum_v p_v log p_v + sum_c (q_c + P_c) log(q_c + P_c),
+with the flow as the tools define it. `map_equation`: the undirected flow of the paper (p_v =
+k_v / 2m, q_c the weight leaving c over 2m, no teleportation), what Infomap (`directed = False`)
+and python-igraph 1.0's `community_infomap` minimize. `map_equation_teleport`: every link in both
+directions and the directed flow with teleportation tau = 0.15 to a node drawn uniformly, recorded
+in the codelength (Infomap's `to_nodes` and `recorded_teleportation`; a node without out-links
+always teleports), what R igraph's `cluster_infomap` (C core before 1.0) minimizes on an
+undirected network: its codelengths are this map equation of its partitions within 1e-9 bits
+(karate: 4.6060586123500666, the committed infomap_quality reference, both 4.60605861235 here). The
+undirected flow is exact (rational); the stationary law with teleportation is iterated in doubles
+to their rounding, and only the logarithms are doubles. The hand-worked cases, a second
+implementation (harness/oracles/map_equation.py, a linear solve) and the gains of layer (b)
+against recomputation are runner/tests/test_layers.py, MapEquation. Layer (b) moves a node only to
+a module it has a link to, or to a new module, and merges only linked modules, as both tools do.
+
+### Infomap: no second source
+
+Each pair was run on the 18 lane fixtures with 200 seeds (`harness/tools/seed_laws.py`, the
+commands in its docstring; Infomap's seeds start at 1, so seed s + 1), 10 trials a seed, Holm at
+0.001 over the four tests of a fixture:
+
+| flow | libraries | law | properties |
+|---|---|---|---|
+| map_equation | python-igraph 1.0.0 `community_infomap`, Infomap 2.16.0 (`directed = False`) | differ on 6 of 18: gnp_und_sparse (chi-square p 7e-25), les_miserables (p 2e-5), real_small_activsg200 (p 4e-23), real_weights_und (p 5e-12), uniform_weights (p 3e-14), weighted_und (p 2e-18); the other 12 are settled (every seed of both reaches one codelength) | merge optimal on every seed of both; node optimality fails for both (gnp_und_sparse 65 and 73 of 200 seeds), connected modules for Infomap (3 seeds) |
+| map_equation_teleport | R igraph 1.6.0 `cluster_infomap`, Infomap 2.16.0 (directed, both ways, teleportation 0.15 to nodes, recorded) | differ on 4 of 18: gnp_und_sparse (groups p 1e-88: Infomap joins isolated nodes, 200 of 200 seeds with a disconnected module), les_miserables (p 4e-23), real_small_activsg200 (p 4e-61), real_weights_und (p 3e-19); the others agree | merge optimal on every seed of both; node optimality fails for both |
+
+R igraph 1.6.0 is the version installed where the evidence was drawn, not the 2.3.4 of the
+reference outputs; the two share the objective (the same mean codelength of set.seed(1..5) to the
+last digit on 18 of the 21 fixtures of infomap_quality; on gnp_und_sparse, les_miserables and
+real_small_activsg200 their draws differ). So the flat window infomap_quality stays, with
+layers (a), (b) and (d) on the candidate's partitions: the codelength recomputed within 1e-9 bits
+(R igraph reports codelengths up to 9.2e-10 from the exact value, its visit rates being iterated;
+Infomap within 6.6e-13; python-igraph 1.0 within 3.6e-15), and no merge of two linked modules
+shorter by more than Infomap's core-loop threshold 1e-10.
+
+### Spinglass: no second source
+
+The Hamiltonian of Reichardt and Bornholdt (2006), H = -sum_{i<j} (A_ij - gamma k_i k_j / 2m)
+delta(c_i, c_j), with gamma as igraph's `community_spinglass` takes it (runner/tests/test_layers.py,
+Spinglass, checks H = -(m Q_gamma + gamma sum_i k_i^2 / 4m) against igraph's modularity at three
+gammas). Its partitions hold no property beyond being a partition: on python-igraph's own (20
+seeds a fixture, `seed_laws.py ig_spinglass -`, the properties read on modularity, of which H at
+gamma 1 is a decreasing affine function), node optimality fails on 12 of the 16 connected lane
+fixtures, merge optimality on 12, and connected groups on real_small_activsg200. No other library
+implements the method: NetworkX, NetworKit, scikit-network and leidenalg have no spin-glass
+community search, and R igraph runs the same C code as python-igraph (one lineage, not a second
+source); a definition oracle would have to follow igraph's annealing schedule and move rule, which
+only its (GPL) source states. So spinglass_quality keeps its flat window, with layers (a), (b)
+(partition) and (d).
+
+### Louvain modularity
+
+louvain_modularity, _weighted and _resolution compared the candidate's seed-1 modularity with
+reference files that held the modularity of the candidate's own seed-1 partition (the manifest's
+"exact modularity of the candidate's Louvain partition"), files no script wrote: a pin of the
+candidate's own output. Each value is now layer (a) on an oracle's own seed-1 partition, written by
+a script: NetworkX's modularity of louvain_communities(seed = 1) (communities_networkx_oracle.py),
+and the exact modularity of the definition's own Louvain partition (groups_definition_oracle.py:
+the method as Blondel et al. 2008 state it, random node order from random.Random(1), exact gains,
+aggregation until a level moves nothing; it imports no network library). A seed's modularity is a
+reference only where the method's outcome has one modularity: 100 seeds each of NetworkX and
+python-igraph and 30 of the definition reach a single value on complete6, kite, star8,
+two_triangles_isolate (and single_node, no edge: NaN) at resolution 1, and on those and
+gnp_und_dense, real_small_senate_month and twomode_random at resolution 0.5. Both sides are read
+only there (only_on); everywhere else, every other fixture and every graph the fuzz draws, the
+value is declared undefined (not unique), so no tool is compared with another's draw. A first
+version declared the other fixtures as differing (differs_on), and the push fuzz on c6529f225
+(run 50702198354) then compared the two draws on its random graphs: two untriaged keys, on 23 and 20 graphs
+(definition 0.7333 against NetworkX 0.7339 on one graph), each a second local optimum, not a
+fault. The candidate is judged on every fixture by the
+lane: layers (a), (b) merge optimal and (d) on its partitions for every seed, its law in the
+louvain_seeds entries.
+
+Of the earlier 86 files, the 38 unweighted files of each side compare byte for byte as follows.
+On each side 19 are unchanged, among them every file of a fixture with one modularity, and 19
+differ, each on a declared fixture where the oracle's own seed-1 partition is another local
+optimum than the candidate's (davis_twomode and southern_women at resolution 1: candidate
+0.31365989142785, NetworkX 0.30911501073096831, the definition 0.33183941421537683; the other
+differences are of the same kind, listed by `git diff` on the two entries). 4 files per side are
+new (real_small_activsg200 and real_small_senate_month at both resolutions). The 10 files of
+louvain_modularity_weighted are removed with the entry: on none of its five fixtures does the
+outcome have one modularity, so it had no reference value, and louvain_seeds_weighted judges the
+candidate's weighted Louvain by all four layers. On the sized tier the NetworkX packs held the
+candidate's values too (kept with the candidates' scripts). There the outcome is not unique
+either: NetworkX 3.7's seeds 1 to 5 reach 4 or 5 different modularities on each of the nine mid
+networks (mid_dense_und_1000 0.06814 to 0.07184, mid_sbm_und_4000 0.45708 to 0.48108, and so on),
+so the NetworkX side of both entries runs on the small corpus only (size_limit 500 nodes) and the
+sized values leave the packs as not planned.
 
 ## The candidate
 

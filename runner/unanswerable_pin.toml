@@ -25,4 +25,8 @@
 # osm_village (update run 50636834915), and the HITS rows on glottolog_chibchan and senate_month,
 # where the leading singular value is repeated, are judged by the subspace property; replay run
 # 50649981037.
+# 427 to 413 (randomized-layers-3): the definition's and NetworkX's louvain_modularity files are
+# written by their scripts on activsg200 and senate_month too, louvain_quality_resolution and
+# louvain_modularity_weighted are retired; replay run 50671101016 counted 413.
+# Both merged: ceiling kept at the higher 416 until a replay run on the merged head counts the total.
 unanswerable_rows = 416
