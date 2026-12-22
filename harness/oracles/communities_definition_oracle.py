@@ -26,7 +26,9 @@ weights and an edge (the lane's inputs, as the manifest declares).
 
 The deterministic measures of the area (Walktrap, Voronoi communities, the map equation of a fixed
 partition, exact maximum modularity, the number of fluid communities, partition comparison) are
-computed from their definitions in partitions_exact.py.
+computed from their definitions in partitions_exact.py. The label propagation fixed-point entries
+get the value every stopped label propagation has, 1 (the runner computes the fraction from the
+candidate's own labels).
 
     python3 oracles/communities_definition_oracle.py
 """
@@ -165,6 +167,14 @@ def cell(variant, v, fx):
         return None
     if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
         return seed_sample(e, fx)
+    if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":
+        # The fixed-point property, not a value of any partition: label propagation stops only
+        # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;
+        # the fast variant's empty queue, Traag and Subelj 2023, and the semi-synchronous rule's
+        # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
+        # computes that fraction from the candidate's own labels (the entry's `object`); this is
+        # the value it must equal (harness/constant_references.tsv), on a graph with a node.
+        return [1.0] if fx.n else None
     values = partitions_exact.compute(e, fx)
     if values is None:
         return None

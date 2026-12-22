@@ -184,8 +184,9 @@ TOL = 1e-9
 # writes them, byte for byte the files that were kept here before. Likewise the definition's
 # Walktrap, Voronoi, map equation of a fixed partition, exact maximum modularity, fluid group
 # count and partition comparison (oracles/partitions_exact.py, through
-# communities_definition_oracle.py); only the rows that evaluate a candidate's own Infomap,
-# Leiden, spinglass and label propagation partitions stay with the candidates.
+# communities_definition_oracle.py), and the label propagation fixed-point value 1 (the property
+# the runner checks on a candidate's own labels); only the rows that evaluate a candidate's own
+# Infomap, Leiden and spinglass partitions stay with the candidates.
 KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups")}
 # Sized values a hosted runner cannot finish within the tier's time limit
 # (measured: the run of 9 December 2026 timed both out at 180 s); the reference

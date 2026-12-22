@@ -220,13 +220,6 @@ label_prop_fixed_point:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1), which stops only at a dominance fixed point"
       note: >-
@@ -248,13 +241,6 @@ label_prop_fixed_point_retention:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1) (a node keeps a dominant label: the retention rule)"
       note: >-
@@ -276,13 +262,6 @@ label_prop_fixed_point_fast:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in fast_label_propagation_communities(simple graph, seed = 1)"
       note: >-
@@ -304,13 +283,6 @@ label_prop_fixed_point_semisync:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in label_propagation_communities(simple graph)"
       note: >-
@@ -333,13 +305,6 @@ label_prop_fixed_point_weighted:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label by total weight in asyn_lpa_communities(simple graph, weight = 'weight', seed = 1), parallel weights added"
       note: >-
