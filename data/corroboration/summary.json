@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2404,
+  "uncorroborated_rows": 2401,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2404,
+  "uncorroborated_rows": 2401,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 726,
+  "rows": 723,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,37 +26,35 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1039,
+  "corroborated": 1045,
   "no-reference": 37,
-  "partial": 367,
+  "partial": 361,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33935,
-  "single": 1968,
-  "split": 436,
-  "unchecked": 6326
+  "corroborated": 33981,
+  "single": 1948,
+  "split": 453,
+  "unchecked": 6283
  },
  "vectors": {
-  "value": 82391,
-  "uncorroborated": 2420,
+  "value": 82603,
+  "uncorroborated": 2417,
   "uncorroborated_by_oracle": {
-   "definition": 1593,
-   "networkx": 627,
-   "pyigraph": 78,
-   "igraph": 41,
+   "definition": 1640,
+   "networkx": 624,
+   "pyigraph": 64,
    "ergm": 34,
-   "infomap": 18,
-   "cdlib": 9,
+   "igraph": 32,
    "sna": 7,
+   "infomap": 6,
    "nauty": 3,
    "bctpy": 2,
-   "gephi": 2,
    "graphblas": 2,
-   "keyplayer": 2,
    "backbone": 1,
-   "centiserve": 1
+   "gephi": 1,
+   "keyplayer": 1
   }
  },
  "areas": {
@@ -109,14 +107,14 @@
   },
   "communities": {
    "constant": 5,
-   "corroborated": 13,
+   "corroborated": 17,
    "no-reference": 5,
-   "partial": 31
+   "partial": 27
   },
   "community_nx": {
-   "corroborated": 8,
+   "corroborated": 9,
    "no-reference": 1,
-   "partial": 11
+   "partial": 10
   },
   "connectivity": {
    "corroborated": 21,
@@ -321,8 +319,8 @@
    "partial": 9
   },
   "subgroups": {
-   "corroborated": 10,
-   "partial": 3
+   "corroborated": 11,
+   "partial": 2
   },
   "temporal": {
    "corroborated": 27,
@@ -361,9 +359,9 @@
  },
  "lanes": {
   "N11a": 31,
-  "N11b": 75,
+  "N11b": 70,
   "N11c": 92,
-  "N11d": 214
+  "N11d": 213
  },
  "no_second_source": {
   "kinds": {
@@ -33172,7 +33170,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "a6b4d3e3f80eb4cd37e791390abeec822677cb5a5c9c2c1281019df09e94e8c8",
+   "sha256": "0c6e2dbc89e17f1d524162b0821081e04bb00db3487f0d756fbe50f82cefa28b",
    "lines": 44093
   }
  }

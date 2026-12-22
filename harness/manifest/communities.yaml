@@ -877,6 +877,15 @@ optimal_modularity:
   oracles:
     definition:
       call: "maximum of exact modularity over every partition (n <= 10), or of the Brandes et al. (2008) integer program solved by scipy.optimize.milp with zero gap"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Real small networks (49 to 200 nodes, all in the entry's skip list): the exact search is not
+        run. Every partition is enumerated only up to 10 nodes and the integer program of Brandes et
+        al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints: 21,420 at 36 nodes,
+        3,940,200 at 200); the skip list's -1 is the parameter's answer, not a value, so no
+        reference is written, as for igraph.
     igraph:
       call: "modularity(cluster_optimal(g, weights = NULL))"
       undefined_on: *optimal_skip
@@ -894,6 +903,14 @@ optimal_modularity_weighted:
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact weighted modularity"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Real small networks (49 to 200 nodes, all in the entry's skip list): the exact search is not
+        run. Every partition is enumerated only up to 10 nodes and the integer program of Brandes et
+        al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints: 21,420 at 36 nodes,
+        3,940,200 at 200); the skip list's -1 is the parameter's answer, not a value, so no
+        reference is written, as for igraph.
     igraph:
       call: "modularity(cluster_optimal(g, weights = E(g)$weight))"
       undefined_on: *optimal_skip
@@ -906,6 +923,15 @@ optimal_modularity_resolution:
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Real small networks (49 to 200 nodes, all in the entry's skip list): the exact search is not
+        run. Every partition is enumerated only up to 10 nodes and the integer program of Brandes et
+        al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints: 21,420 at 36 nodes,
+        3,940,200 at 200); the skip list's -1 is the parameter's answer, not a value, so no
+        reference is written, as for igraph.
     pyigraph:
       call: "g.modularity(g.community_optimal_modularity(resolution=0.5).membership, resolution=0.5) (python-igraph's GLPK integer program)"
       undefined_on: *optimal_skip

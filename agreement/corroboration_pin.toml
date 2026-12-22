@@ -166,6 +166,8 @@ no_reference_entries = 37
 # on which its strict rule is exactly the rule with waits of zero (the proof is in
 # temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
 # senate_month, over its size limit).
-uncorroborated_rows = 2404
+# 2404 to 2401 (real-data-13c): the definition's community rows on the real small networks give 39
+# listed rows their second source and add 36 audited in corroboration_raise.tsv.
+uncorroborated_rows = 2401
 unexplained_entries = 0
 constant_entries = 52
