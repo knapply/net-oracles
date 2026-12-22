@@ -65,6 +65,11 @@ id = "reticula"
 lineage = "reticula"
 why = "reticula (Badie-Modiri and Kivela), its own C++ temporal clusters and event graphs"
 
+[[source]]
+id = "survival"
+lineage = "remstats"
+why = "survival::coxph (Therneau) maximizing the ordinal relational event model's partial likelihood as a stratified Cox model on remstats' statistics (oracles/r_rem.R, run_fit_cox): the maximization and the standard errors are survival's own code, the statistics are remstats', so it is counted with remstats and never as a source beside it"
+
 [[wrapper]]
 tool = "manynet"
 lineage = "igraph"
