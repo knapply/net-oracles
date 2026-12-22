@@ -396,6 +396,17 @@ def main():
                            note=f"{a.rounds} rounds of {inner:.3g} s exceed the cell budget of {a.cell_budget:g} s")
                     parts.remove(subj)
                     continue
+                # a first call is often slower than the calls after it: size the batch on batches (not timed)
+                for _ in range(3):
+                    if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
+                        break
+                    trial, _, _ = subj.s.request(req | {"repeats": reps, "keep": False}, a.budget * reps)
+                    if trial is None or trial.get("status") != "ok" or not trial.get("seconds"):
+                        break  # the rounds below record the failure
+                    need = batch_repeats(sum(trial["seconds"]) / len(trial["seconds"]))
+                    if need <= reps:
+                        break
+                    reps = need
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
                                    "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem}
             # rounds, rotated order
