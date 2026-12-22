@@ -219,11 +219,11 @@ transitivity_networkx:
         where this variant (NetworkX's convention) is 0.
     graphtool:
       call: "gt.global_clustering(g)[0] on the simple undirected reading (graphtool_core_oracle.py)"
-      differs_on: [empty, pair, single_node]
+      differs_when: [no_two_paths]
       reason: >-
-        Without a connected triple the global clustering coefficient is 0 / 0: the entry writes 0
-        (NetworkX's convention), graph-tool nan, the convention of the transitivity entry, where it
-        agrees with the definition on every fixture.
+        Without a path of two edges (a connected triple) the global clustering coefficient is 0 / 0:
+        the entry writes 0 (NetworkX's convention), graph-tool nan, the convention of the
+        transitivity entry, where it agrees with the definition on every fixture.
 
 clustering:
   non_numbers: [nan]
@@ -240,12 +240,9 @@ clustering:
     networkit:
       call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False), NaN below degree 2"
     graphtool:
-      call: "gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)"
-      differs_on: [empty, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, single_node, star8, two_triangles_isolate, twomode_random, weighted_und]
-      reason: >-
-        graph-tool writes 0 for a node with fewer than two neighbours, where the entry's clustering
-        is undefined (nan); on every other node it agrees, and its values are those of the
-        zero-convention entry (clustering_zero), where it agrees with the definition everywhere.
+      call: >-
+        gt.local_clustering(g) on the simple undirected reading, nan at a node with fewer than two
+        neighbours (graph-tool writes 0 there, the zero convention) (graphtool_core_oracle.py)
 
 clustering_zero:
   params: {fn: clustering, weighting: none, undefined: zero}
@@ -369,13 +366,8 @@ average_clustering:
       call: "python-igraph: [su.transitivity_avglocal_undirected(mode=\"nan\")]"
     graphtool:
       call: >-
-        mean of gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)
-      differs_on: [empty, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, pair, real_small_activsg200, real_small_borders_africa, real_small_borders_europe, real_small_go_slim, real_small_osm_village, single_node, two_triangles_isolate, weighted_und]
-      reason: >-
-        graph-tool's local clustering is 0 for a node with fewer than two neighbours, so its mean is
-        that of the zero-convention entry (average_clustering_zero, where it agrees with the
-        definition on every fixture); the entry averages over the nodes where the coefficient is
-        defined (nan when none is).
+        mean of gt.local_clustering(g) on the simple undirected reading over the nodes with two
+        neighbours or more (nan if none) (graphtool_core_oracle.py)
 
 average_clustering_zero:
   params: {fn: average_clustering, weighting: none, undefined: zero}
@@ -493,13 +485,8 @@ clustering_barrat:
         of weight 0 disappears (fuzz.md).
     graphtool:
       call: >-
-        gt.local_clustering(g, weight = g.ep.weight, weight_type = 'barrat') on the multigraph
-        (graphtool_core_oracle.py)
-      differs_on: [les_miserables, real_small_activsg200, real_small_senate_month, weighted_und]
-      reason: >-
-        graph-tool writes 0 for a node with fewer than two neighbours, where Barrat's coefficient is
-        undefined (nan in the entry); every other node agrees with the definition (checked on the
-        four listed).
+        gt.local_clustering(g, weight = g.ep.weight, weight_type = 'barrat') on the multigraph, nan
+        at a node with fewer than two neighbours (graph-tool writes 0) (graphtool_core_oracle.py)
 
 clustering_onnela:
   params: {fn: clustering, weighting: onnela, undefined: zero}
@@ -808,10 +795,12 @@ mean_distance:
       call: "bct.charpath(D, include_diagonal = False, include_infinite = False)[0]"
     graphtool:
       call: "gt.average_shortest_path_length(g) (graphtool_core_oracle.py)"
-      differs_on: [empty, single_node]
+      differs_when: [no_two_paths]
       reason: >-
-        With no pair of distinct nodes joined by a path, the mean distance is an empty mean (nan in
-        the entry); graph-tool's average_shortest_path_length returns 0 there.
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 mean_distance_all:
   non_numbers: [nan]
@@ -829,10 +818,12 @@ mean_distance_all:
       call: "python-igraph: [gu.average_path_length(directed=False, unconn=True)]"
     graphtool:
       call: "gt.average_shortest_path_length(g read undirected) (graphtool_core_oracle.py)"
-      differs_on: [empty]
+      differs_when: [no_two_paths]
       reason: >-
-        With no pair of distinct nodes joined by a path, the mean distance is an empty mean (nan in
-        the entry); graph-tool's average_shortest_path_length returns 0 there.
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 mean_distance_connected:
   non_numbers: [nan, inf]
@@ -850,10 +841,12 @@ mean_distance_connected:
       call: >-
         gt.average_shortest_path_length(g), inf unless gt.label_components finds one (strong)
         component (graphtool_core_oracle.py)
-      differs_on: [single_node]
+      differs_when: [no_two_paths]
       reason: >-
-        With no pair of distinct nodes joined by a path, the mean distance is an empty mean (nan in
-        the entry); graph-tool's average_shortest_path_length returns 0 there.
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 mean_distance_weighted:
   params: {fn: mean_distance, mode: out, weighted: true, unconnected: true}
@@ -920,6 +913,12 @@ mean_distance_weighted:
         negative weight: graph-tool's average_shortest_path_length does not return on an undirected
         graph with a negative edge (the other distance functions raise, F123), so the script does
         not call it there.
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 diameter:
   non_numbers: [nan, inf]
@@ -1555,10 +1554,12 @@ mean_distance_in:
       undefined_reason: a network without nodes has no mean distance (the oracle writes nothing).
     graphtool:
       call: "gt.average_shortest_path_length(g with arcs reversed) (graphtool_core_oracle.py)"
-      differs_on: [empty]
+      differs_when: [no_two_paths]
       reason: >-
-        With no pair of distinct nodes joined by a path, the mean distance is an empty mean (nan in
-        the entry); graph-tool's average_shortest_path_length returns 0 there.
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 diameter_in:
   params: {fn: diameter, mode: in, unconnected: true}
@@ -1621,6 +1622,12 @@ mean_distance_weighted_strength:
         negative weight: graph-tool's average_shortest_path_length does not return on an undirected
         graph with a negative edge (the other distance functions raise, F123), so the script does
         not call it there.
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 diameter_weighted_strength:
   params: {fn: diameter, mode: out, weighted: true, weights_as: strength, unconnected: true}

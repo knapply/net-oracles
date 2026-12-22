@@ -144,6 +144,20 @@ group = "C9"
 what = "Ties broken by the tool's own order"
 
 [[key]]
+entry = "betweenness_weighted_strength"
+tool = "graphtool"
+class = "convention"
+group = "C9"
+what = "Ties broken by the tool's own order"
+
+[[key]]
+entry = "edge_betweenness_weighted_strength"
+tool = "graphtool"
+class = "convention"
+group = "C9"
+what = "Ties broken by the tool's own order"
+
+[[key]]
 entry = "edge_betweenness_weighted_strength"
 tool = "networkx"
 class = "convention"

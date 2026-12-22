@@ -318,12 +318,16 @@ edge_betweenness_weighted:
         gt.betweenness(g, weight = g.ep.weight, norm = False)[1], by edge index
         (graphtool_core_oracle.py)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
         refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
         lengths the number of shortest paths is not defined, as the definition oracle declares here;
-        the tag negative_weights covers every input with a negative weight.)
+        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
+        length, which the definition declares outside the measure's domain on its real networks
+        (zero-length arcs make the number of shortest paths, and the distance between two distinct
+        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
+        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
 edge_betweenness_weighted_strength:
   params: {fn: edge_betweenness, weighted: true, weights_as: strength, normalized: false}
   applies_to: any

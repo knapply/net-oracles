@@ -559,6 +559,13 @@ katz_weighted:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 katz_igraph:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, loops: ignore, normalized: false}
@@ -1812,6 +1819,13 @@ pagerank_weighted_networkx_damping_060:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 pagerank_personalized_networkx_damping_030:
   params: {fn: pagerank, damping: 0.3, personalization: mod3plus1, loops: once}
@@ -1885,3 +1899,10 @@ katz_alpha_080_weighted:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.

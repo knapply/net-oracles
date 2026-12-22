@@ -23,7 +23,7 @@ Every fixture is loaded as a graph-tool multigraph: one vertex per node, the edg
 fixture order (parallel edges and self-loops kept, edge i of the graph is row i of edges.csv),
 the weights in an edge property `weight`. Measures defined on the simple graph are computed on a
 graph built from the simple reading the entry names (simple_edges), never by editing values.
-Iterative measures run with epsilon 1e-15 and an iteration limit of 100000 (MAX_ITER), on one
+Iterative measures run with epsilon 1e-15 and an iteration limit of 10^6 (MAX_ITER), on one
 OpenMP thread.
 """
 
@@ -42,7 +42,7 @@ ORACLE = "graphtool"
 MISSING = -1.0      # no value at a node (unreachable from the start), as the trees and flow oracles
 AREA = ("core", "descriptive", "topography", "spectral", "subgroups", "roles", "trees", "flow")
 EPS = 1e-15
-MAX_ITER = 100000      # a power iteration can stall a few ulps above EPS: it then stops here
+MAX_ITER = 1000000     # a power iteration can stall a few ulps above EPS: it then stops here
 gt.openmp_set_num_threads(1)
 
 TRIADS = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U",
@@ -124,8 +124,16 @@ def spectral_radius(g, weighted):
     """The largest modulus of an eigenvalue of graph-tool's adjacency matrix of g."""
     if g.num_vertices() == 0:
         return 0.0
+    # The largest over the strong components of their own spectral radii: the adjacency matrix is
+    # block triangular in them, and a leading eigenvalue that two components share forms a Jordan
+    # block in the whole matrix, whose eigenvalues a dense solver returns only to about 1e-8.
     a = gt.adjacency(g, weight=g.ep.weight if weighted else None).toarray()
-    return float(max(abs(np.linalg.eigvals(a))))
+    comp = np.array(gt.label_components(g, directed=g.is_directed())[0].a[:g.num_vertices()])
+    best = 0.0
+    for c in np.unique(comp):
+        idx = np.flatnonzero(comp == c)
+        best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))
+    return best
 
 
 def compute(variant, spec, fx):
@@ -174,6 +182,19 @@ def compute(variant, spec, fx):
         else:
             g = build(fx)
             c = vals(gt.local_clustering(g, weight=g.ep.weight, weight_type=kind), n)
+        if e.get("undefined") == "nan":
+            # graph-tool writes 0 at a node with fewer than two neighbours (its convention, the
+            # entry's `undefined: zero`); where the entry leaves the coefficient undefined it is
+            # nan there, so the node is marked from the neighbour count, never from its value
+            nbrs = [set() for _ in range(n)]
+            for a, b, _w in simple_edges(fx, undirected=True):
+                nbrs[a].add(b)
+                nbrs[b].add(a)
+            c = [x if len(nbrs[v] - {v}) >= 2 else math.nan for v, x in enumerate(c)]
+            if fn == "average_clustering":
+                kept = [x for x in c if not math.isnan(x)]
+                return [sum(kept) / len(kept) if kept else math.nan]
+            return c
         if fn == "average_clustering":
             return [sum(c) / n] if n else None
         return c

@@ -388,11 +388,13 @@ modularity_weighted:
     graphtool:
       call: >-
         gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
-      differs_when: [directed]
+      differs_when: [directed, negative_weights]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
         directed weighted fixture its value equals NetworkX's weighted modularity of the same
         multigraph read without direction (to 5e-16), while the entry takes the directed modularity.
+        With negative weights the total weight can be 0 (a 9-node graph of the fuzz run with weights
+        3, -2, -2, ...: 0 / 0), where the entry writes nan and graph-tool -inf.
 
 # Louvain partitions legitimately differ between implementations (and between seeds of one), so a
 # tool's seed-1 modularity is a reference only where every outcome of the method has one
