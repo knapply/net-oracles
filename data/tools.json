@@ -417,6 +417,19 @@
   "api_listing": null
  },
  {
+  "id": "leidenalg",
+  "name": "leidenalg",
+  "library": "leidenalg",
+  "language": "C++ / Python",
+  "version_tested": "0.12.0",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://leidenalg.readthedocs.io",
+  "citation_key": "traag2019louvain",
+  "role": "checked",
+  "how_run": "Imported in CPython over python-igraph's graph objects and run as a black box through find_partition (its source is never read); the Leiden method's own implementation by its authors, a second source for the Leiden seed samples.",
+  "api_listing": null
+ },
+ {
   "id": "graspologic",
   "name": "graspologic",
   "library": "graspologic",

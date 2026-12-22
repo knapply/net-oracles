@@ -14,7 +14,7 @@ one thread, one thread again, and THREADS threads. Rows:
 
     ENTRY/FIXTURE/recompute       (a) on every seed's answer: the reported quality equals the exact
                                   quality of the returned partition within the entry's `tol`
-    ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k
+    ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k, /dense
                                   (b) on every seed's answer
     ENTRY/FIXTURE/dist:ORACLE     (c) the sample of each statistic against the oracle's sample (its
                                   golden: one line `quality groups` per seed), two tests per
@@ -91,6 +91,8 @@ def spec_problems(key, spec):
             out.append(f"{key}: randomized: unknown property {p!r}")
         if p in ("node_optimal", "merge_optimal") and r.get("objective") not in ("modularity", "cpm", *layers.FLOWS):
             out.append(f"{key}: randomized: {p} needs objective modularity, cpm or a map equation")
+        if p == "dense" and r.get("objective") not in ("modularity", "cpm"):
+            out.append(f"{key}: randomized: dense (the Leiden refinement) needs objective modularity or cpm")
         if p == "groups_k" and not isinstance(r.get("k"), int):
             out.append(f"{key}: randomized: groups_k needs an integer k")
     if ret == "value" and (r.get("properties") or r.get("statistics")):
@@ -526,7 +528,7 @@ def mutation_survivors(rows, mode="all"):
         layer = r.id.split("/")[-1].split(":")[0]
         if layer == "determinism":
             why = "reproducible"
-        elif layer in ("partition", "connected", "node_optimal", "merge_optimal", "dominant", "groups_k"):
+        elif layer in ("partition", "connected", "node_optimal", "merge_optimal", "dominant", "groups_k", "dense"):
             why = "relabel"
         elif layer == "dist" and mode == "one":
             why = "one_answer"

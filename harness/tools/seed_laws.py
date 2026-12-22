@@ -338,6 +338,20 @@ def r_version():
                           capture_output=True, text=True).stdout
 
 
+def t_nx_leiden(og, w, s, obj, res):
+    import networkx as nx
+    G = nx.Graph()
+    G.add_nodes_from(range(og.n))
+    G.add_weighted_edges_from((a, b, x) for (a, b), x in simple_edges(og, w).items())
+    groups = nx.community.leiden_communities(G, weight="weight" if w else None, resolution=res, seed=s,
+                                             metric="cpm" if obj == "cpm" else "modularity")
+    lab = [0] * og.n
+    for i, c in enumerate(groups):
+        for v in c:
+            lab[v] = i
+    return lab
+
+TOOLS["nx_leiden"] = t_nx_leiden
 TOOLS["r_infomap"] = t_r_infomap
 TOOLS["ig_infomap"] = t_ig_infomap
 TOOLS["infomap"] = t_infomap

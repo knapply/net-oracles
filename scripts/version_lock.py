@@ -76,6 +76,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "jgrapht": [("JGraphT", "download", "jgrapht-core"), ("openjdk version", "conda:system", "openjdk")],
     "keyplayer": [("keyplayer", "r", "keyplayer")],
     "latentnet": [("latentnet", "r", "latentnet")],
+    "leidenalg": [("leidenalg", "env:leidenalg", "leidenalg")],
     "manynet": [("netrics", "r", "netrics"), ("manynet", "r", "manynet")],
     "nauty": [("pynauty", "env:pynauty", "pynauty")],
     "netrankr": [("netrankr", "r", "netrankr")],

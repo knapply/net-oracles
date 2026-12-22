@@ -1,0 +1,8 @@
+# leidenalg oracle (communities_leidenalg_oracle.py); leidenalg is GPL-3.0 and run as a black box
+# (its public API only, its source never read). Every package pinned; an upgrade is a deliberate,
+# dated change that remeasures or revalidates the tool (direction.md).
+igraph==1.0.0
+leidenalg==0.12.0
+numpy==2.5.5
+PyYAML==6.0.4
+texttable==1.7.3
