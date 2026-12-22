@@ -766,6 +766,40 @@ class HitsPower(NeedsNumpy):
         self.assertEqual(compare.conditioned_bound("hits", n, edges, directed, params),
                          compare.conditioned_bound("hits", n, edges, directed, dict(params, which="authorities")))
 
+    def test_a_power_side_on_a_repeated_singular_value(self):
+        """s096_sbm of seed 20261224808 (deep; 10 nodes, 7 edges, two isomorphic blocks reach
+        sigma_1 = sqrt 3, the next singular value (1 + sqrt 5) / 2): no unique answer, so each side
+        is judged by the subspace property. rustworkx's power iteration leaves 6.0e-14 on nodes
+        outside the leading subspace, over the entry's abs 5e-14 but within what its stopping rule
+        allows there (residual over the gap below the cluster, 6.3e-13), and a value 1e-9 off it
+        still fails."""
+        from runner import hits_spectrum
+        n, arcs = 10, [(0, 7), (0, 9), (1, 4), (1, 8), (2, 9), (3, 8), (6, 7)]
+        rx_hubs = [0.24999999999995168, 5.9744154971166726e-14, 0.12499999999997584, 3.6923918401322027e-14,
+                   3.6923918401322027e-14, 0, 0.12499999999997584, 0.24999999999995162, 5.9744154971166726e-14,
+                   0.24999999999995162]
+        nx_hubs = [0.28571428571423463, 5.5238899069994381e-14, 0.14285714285711731, 3.4139517126381492e-14,
+                   3.4139517126381492e-14, 0, 0.14285714285711731, 0.214285714285676, 5.5238899069994381e-14,
+                   0.214285714285676]
+        e = "hits_hubs_networkx"
+        spec = manifest()[e]
+        sp = hits_spectrum.spectrum_of(n, False, arcs, spec["params"])
+        self.assertEqual((sp.cls, sp.multiplicity), ("not_unique", 2))
+        o = spec["oracles"]
+        self.assertTrue(compare.subspace_valid(spec, o["rustworkx"], sp, rx_hubs)[0])
+        self.assertTrue(compare.subspace_valid(spec, o["networkx"], sp, nx_hubs)[0])
+        rel, abs_ = compare.tolerance(spec, o["rustworkx"])
+        ok, why = hits_spectrum.subspace_check(sp, rx_hubs, "hubs", "sum", rel, abs_)      # no allowance
+        self.assertFalse(ok)
+        self.assertIn("index 1", why)
+        planted = list(rx_hubs)
+        planted[1] += 1e-9
+        planted[0] -= 1e-9
+        self.assertFalse(compare.subspace_valid(spec, o["rustworkx"], sp, planted)[0])
+        self.assertEqual(compare.power_residual(o["definition"], sp), 0.0)
+        r = compare.power_residual(o["rustworkx"], sp)
+        self.assertLess(r / (sp.sigma1 ** 2 - sp.next ** 2) * float(np.linalg.norm(rx_hubs)), 7e-13)
+
     def test_a_tie_or_an_undetermined_vector_has_no_bound(self):
         n, edges, directed = self.graph
         self.assertIsNone(compare.conditioned_bound("hits", 10, [(i, i + 1, 1.0) for i in range(9)], False,

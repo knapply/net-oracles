@@ -1076,7 +1076,23 @@ def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
     flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
     if any(isinstance(v, tuple) for v in flat):
         return False, "not a vector"
-    return hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_)
+    return hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_,
+                                        power_residual(ospec, sp))
+
+
+def power_residual(ospec: dict, sp) -> float:
+    """The residual ||M y - mu y|| a power-iteration side's stopping rule leaves on its unit vector
+    (_hits_bound: sigma_1^2 T / sqrt(1 - T), T = `power_step`, or n `power_tol`), plus the rounding
+    of the products, 2 TAU ||A||_1 ||A||_inf <= 2 TAU n sigma_1^2; 0 for a side without either key
+    (a dense solve, whose error the basis's own bound covers)."""
+    step, ptol = power_step_of(ospec), power_tol_of(ospec)
+    if step is None and ptol is None:
+        return 0.0
+    t = step if step is not None else sp.n * ptol
+    if not 0 <= t < 1:
+        return 0.0
+    s2 = sp.sigma1 ** 2
+    return s2 * t / math.sqrt(1 - t) + 2 * tau(sp.n) * sp.n * s2
 
 
 def read_edges(text: str) -> list[tuple[int, int]]:

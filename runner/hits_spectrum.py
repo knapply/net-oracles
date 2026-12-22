@@ -458,11 +458,18 @@ def basis(sp: Spectrum, which: str) -> np.ndarray:
     return q
 
 
-def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: float) -> tuple[bool, str]:
+def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: float,
+                   residual: float = 0.0) -> tuple[bool, str]:
     """(True, "") when x is a valid hub or authority vector of the convention on a graph whose
     leading singular value is not unique (module docstring, Property), else (False, why). The
     tolerance (rel, abs_) is the entry's: x must lie within it, element by element, of its projection
-    on the leading subspace, widened only by the computed basis's error bound."""
+    on the leading subspace, widened only by the computed basis's error bound.
+
+    `residual`: for a side that stops an iteration short of the subspace (a power iteration, whose
+    stopping rule bounds ||M y - mu y|| for its unit vector y; fuzz/compare.py subspace_valid), that
+    bound. The part of y outside the leading eigenspace of M is then at most residual / (sigma_1^2 -
+    next^2) (Davis-Kahan for the cluster against the rest of the spectrum), which widens the
+    allowance by that share of ||x||."""
     if scale not in SCALES:
         raise ValueError(f"unknown scale {scale!r}")
     x = np.asarray([float(v) for v in x])
@@ -475,6 +482,9 @@ def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: fl
     y = q @ (q.T @ x)
     norm = float(np.linalg.norm(x))
     extra = (2 * sp.angle + sp.n * EPS) * norm
+    if residual > 0:
+        cut = sp.sigma1 ** 2 - sp.next ** 2
+        extra += (residual / cut if cut > 0 else 1.0) * norm
     allow = abs_ + rel * np.maximum(np.abs(x), np.abs(y)) + extra
     off = np.abs(x - y) - allow
     if (off > 0).any():
