@@ -155,7 +155,7 @@ against = ["definition", "pyigraph"]
 when = ["loops"]
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
-# Triaged from btower deep fuzz on main 855fdea8c (seed 20261216505; fuzz.md, H15).
+# Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
 [[key]]
 entry = "nxo_prominent_value"
 tool = "networkx"
