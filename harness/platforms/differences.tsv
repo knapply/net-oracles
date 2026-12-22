@@ -1,5 +1,4 @@
 platform	tool	measure	input	kind	max_abs	max_rel	detail
-linux	sf	VERSION	*	version			sf 1.1.3 (GEOS 3.12.1) -> sf 1.1.3 (GEOS 3.14.1)
 macos	ergm	ergm_sim_dyadind_undirected	complete6	differs	0.515	0.0119	
 macos	ergm	ergm_sim_dyadind_undirected	davis_twomode	differs	1.27	0.000853	
 macos	ergm	ergm_sim_dyadind_undirected	florentine	differs	0.125	0.00469	
@@ -39,6 +38,42 @@ macos	gephi	louvain_quality	weighted_und	differs	0.00264	0.00791
 macos	gephi	louvain_quality_weighted	real_small_senate_month	differs	0.000317	0.000736	
 macos	gephi	louvain_quality_weighted	uniform_weights	differs	0.000124	0.000344	
 macos	gephi	louvain_quality_weighted	weighted_und	differs	0.00115	0.00275	
+macos	graphtool	epi_seir_discrete	complete5_dir	differs	0.00464	0.095	
+macos	graphtool	epi_seir_discrete	complete6	differs	0.00423	0.0833	
+macos	graphtool	epi_seir_discrete	cycle7_dir	differs	0.0037	0.0233	
+macos	graphtool	epi_seir_discrete	davis_twomode	differs	0.0018	0.0227	
+macos	graphtool	epi_seir_discrete	empty	differs	0.00132	0.0212	
+macos	graphtool	epi_seir_discrete	florentine	differs	0.00555	0.0266	
+macos	graphtool	epi_seir_discrete	gnp_dir_dense	differs	0.00186	1	
+macos	graphtool	epi_seir_discrete	gnp_dir_sparse	differs	0.00107	0.0343	
+macos	graphtool	epi_seir_discrete	gnp_und_dense	differs	0.00238	1	
+macos	graphtool	epi_seir_discrete	gnp_und_sparse	differs	0.0011	0.033	
+macos	graphtool	epi_seir_discrete	karate	differs	0.00543	0.0279	
+macos	graphtool	epi_seir_discrete	kite	differs	0.00303	0.0338	
+macos	graphtool	epi_seir_discrete	les_miserables	differs	0.00564	0.022	
+macos	graphtool	epi_seir_discrete	multi_loops_dir	differs	0.00172	0.0165	
+macos	graphtool	epi_seir_discrete	multi_loops_und	differs	0.006	0.0652	
+macos	graphtool	epi_seir_discrete	pair	differs	0.0049	0.159	
+macos	graphtool	epi_seir_discrete	path10	differs	0.00246	0.043	
+macos	graphtool	epi_seir_discrete	real_small_activsg200	differs	0.000229	0.0173	
+macos	graphtool	epi_seir_discrete	real_small_bea_use71	differs	0.00202	1	
+macos	graphtool	epi_seir_discrete	real_small_borders_africa	differs	0.00264	0.0274	
+macos	graphtool	epi_seir_discrete	real_small_borders_europe	differs	0.0018	0.0124	
+macos	graphtool	epi_seir_discrete	real_small_glottolog_chibchan	differs	8.14e-05	0.0364	
+macos	graphtool	epi_seir_discrete	real_small_go_slim	differs	0.000178	0.0704	
+macos	graphtool	epi_seir_discrete	real_small_osm_village	differs	0.000536	0.0275	
+macos	graphtool	epi_seir_discrete	real_small_senate_month	differs	0.00123	0.0318	
+macos	graphtool	epi_seir_discrete	real_small_state_migration	differs	0.00185	0.429	
+macos	graphtool	epi_seir_discrete	real_weights_dir	differs	0.00336	0.0265	
+macos	graphtool	epi_seir_discrete	real_weights_und	differs	0.00382	0.0516	
+macos	graphtool	epi_seir_discrete	southern_women	differs	0.0018	0.0227	
+macos	graphtool	epi_seir_discrete	star8	differs	0.00668	0.216	
+macos	graphtool	epi_seir_discrete	two_triangles_isolate	differs	0.0033	0.147	
+macos	graphtool	epi_seir_discrete	twomode_random	differs	0.00553	0.029	
+macos	graphtool	epi_seir_discrete	twomode_weighted	differs	0.0027	0.025	
+macos	graphtool	epi_seir_discrete	uniform_weights	differs	0.00269	0.0235	
+macos	graphtool	epi_seir_discrete	weighted_dir	differs	0.00167	0.0386	
+macos	graphtool	epi_seir_discrete	weighted_und	differs	0.00247	0.0311	
 macos	graphtool	epi_si_discrete	complete5_dir	differs	0.00246	0.00681	
 macos	graphtool	epi_si_discrete	complete6	differs	0.00228	0.00651	
 macos	graphtool	epi_si_discrete	cycle7_dir	differs	0.00304	0.00624	
@@ -258,13 +293,11 @@ windows	pyigraph	gt_plfit_distance	gnp_dir_dense	differs	3.03e-08	5.13e-08
 windows	pyigraph	gt_plfit_distance	real_small_senate_month	differs	6.51e-09	1.15e-08	
 windows	script:automorphisms_nauty_oracle.py	*	*	unavailable			environment pynauty not installed (…/python.exe); install of env-pynauty failed: ERROR: Failed to build installable wheels for some pyproject.toml based projects (pynauty) | pynauty: install failed (oracles nauty)
 windows	script:bct_oracle.py	*	*	unavailable			skipped: octave not found (run tools/oracle_env.sh) (committed goldens are kept) | …/oracle-env: every package as pinned in system-win-64.conda.lock (oracles bct)
-windows	script:blockmodels_definition_oracle.py	*	*	fails			signal.signal(signal.SIGALRM, _alarm) | ^^^^^^^^^^^^^^ | AttributeError: module 'signal' has no attribute 'SIGALRM'. Did you mean: 'SIGABRT'? (oracles definition, networkx)
 windows	script:boost_oracle.py	*	*	unavailable			skipped: g++ or Boost headers not found (run tools/oracle_env.sh) (committed goldens are kept) | …/oracle-env: every package as pinned in system-win-64.conda.lock (oracles boost)
-windows	script:css_definition_oracle.py	*	*	fails			signal.signal(signal.SIGALRM, _alarm) | ^^^^^^^^^^^^^^ | AttributeError: module 'signal' has no attribute 'SIGALRM'. Did you mean: 'SIGABRT'? (oracles definition)
 windows	script:graphtool_oracle.py	*	*	unavailable			environment graph-tool not installed (…/python.exe); install of env-graph-tool failed: └─ graph-tool =4.1 * does not exist (perhaps a typo or a missing channel). | critical libmamba Could not solve for environment specs (oracles graphtool)
-windows	script:inference_definition_oracle.py	*	*	fails			signal.signal(signal.SIGALRM, _alarm) | ^^^^^^^^^^^^^^ | AttributeError: module 'signal' has no attribute 'SIGALRM'. Did you mean: 'SIGABRT'? (oracles definition, networkx)
 windows	script:layout_random_boost_oracle.py	*	*	unavailable			skipped: g++ or Boost headers not found (run tools/oracle_env.sh) (committed goldens are kept) | …/oracle-env: every package as pinned in system-win-64.conda.lock (oracles boost)
 windows	script:nauty_oracle.py	*	*	unavailable			environment pynauty not installed (…/python.exe); install of env-pynauty failed: ERROR: Failed to build installable wheels for some pyproject.toml based projects (pynauty) | pynauty: install failed (oracles nauty)
 windows	script:planarity_boost_oracle.py	*	*	unavailable			skipped: g++ or Boost headers not found (run tools/oracle_env.sh) (committed goldens are kept) | …/oracle-env: every package as pinned in system-win-64.conda.lock (oracles boost)
-windows	script:signed_definition_oracle.py	*	*	fails			signal.signal(signal.SIGALRM, _alarm) | ^^^^^^^^^^^^^^ | AttributeError: module 'signal' has no attribute 'SIGALRM'. Did you mean: 'SIGABRT'? (oracles definition)
 windows	sf	VERSION	*	version			sf 1.1.3 (GEOS 3.12.1) -> sf 1.1.3 (GEOS 3.14.1)
+windows	sknetwork	hits_authorities_networkx	real_small_go_slim	differs	0.911	1	
+windows	sknetwork	hits_hubs_networkx	real_small_go_slim	differs	0.085	1	
