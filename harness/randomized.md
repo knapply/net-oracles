@@ -119,12 +119,16 @@ tests (the paper's subpartition gamma-density). ||S|| is the number of nodes wit
 modularity at resolution r it is the strength K_S, and gamma is r / 2m. runner/layers.py decides
 whether such a tree exists exactly (integer arithmetic, dynamic programming over the subsets of a
 group: 3^k pairs), for groups of at most 12 nodes; a larger group is reported as not decided, never
-passed as decided. Its evidence: hand-worked cases (a 3-path in one group is dense at CPM 1/2 and
+passed as decided. On the lane fixtures that decides 81% of python-igraph's and leidenalg's groups
+under modularity and 91 to 92% under CPM at 0.1 (40 seeds of each; gnp_und_dense at CPM 0.1 has
+only larger groups). Its evidence: hand-worked cases (a 3-path in one group is dense at CPM 1/2 and
 not above; the 4-cycle at CPM 0.6 is connected and node optimal yet not dense, and python-igraph's
 Leiden never returns it there, 200 seeds), a second implementation read top down from the
-definition (400 random small graphs and partitions, both answers), and its teeth on other methods:
-it rejects partitions of NetworkX's Leiden, scikit-network's and python-igraph's Louvain that pass
-connectedness and merge optimality (twomode_random, gnp_und_dense).
+definition (400 random small graphs and partitions, both answers), and what it rejects: the 4-cycle
+and 5-cycle groups above pass every other property, and on the lane fixtures it rejects partitions
+of NetworkX's Leiden and Louvain, scikit-network's Leiden and python-igraph's Louvain
+(twomode_random: 9 to 17 of 40 seeds each), though each of those also fails node optimality, so
+on these tools' outputs it adds no rejection the other properties miss.
 
 Why the laws part: past the guarantees, the outcome depends on which merge the refinement picks
 among those that do not lower the quality, which the two libraries document differently:
