@@ -934,14 +934,14 @@ node_redundancy,bipartite_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,d
 nx_cliques_order,combinatorial,N11c,partial,2,1,1,0,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces,-
 nx_edge_betweenness_partition,community_nx,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nx_edge_current_flow_partition,community_nx,N11b,partial,24,3,21,0,0,answers:current_flow_partition_forced;networkx,answers:current_flow_partition_forced;networkx,current_flow_partition_forced,-
-nx_eppstein,bipartite_nx,N11c,partial,21,16,5,0,0,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,matching_and_clique_traces;top_not_a_side,-
+nx_eppstein,bipartite_nx,N11c,partial,17,16,1,0,0,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,matching_and_clique_traces;top_not_a_side,-
 nx_eppstein_size,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 nx_girvan_newman,community_nx,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nx_greedy_modularity,community_nx,N11b,partial,16,5,11,0,0,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,edgeless_and_pair_forced;nx_communities_forced;one_node_forced,-
 nx_greedy_modularity_res,community_nx,N11b,partial,25,5,20,0,0,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,edgeless_and_pair_forced;nx_communities_forced;one_node_forced,-
-nx_hk_mates,bipartite_nx,N11c,partial,21,16,5,0,0,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,matching_and_clique_traces;top_not_a_side,-
+nx_hk_mates,bipartite_nx,N11c,partial,17,16,1,0,0,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,matching_and_clique_traces;top_not_a_side,-
 nx_k_clique_communities,community_nx,N11b,partial,37,35,2,0,0,definition;networkx,definition;networkx,-,-
-nx_kernighan_lin,community_nx,N11b,partial,21,4,17,0,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced,-
+nx_kernighan_lin,community_nx,N11b,partial,13,4,9,0,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced,-
 nx_label_propagation,community_nx,N11b,partial,14,4,10,0,0,answers:nx_communities_forced;answers:one_node_forced;networkx,answers:nx_communities_forced;answers:one_node_forced;networkx,nx_communities_forced;one_node_forced,-
 nx_leiden_seeded,community_nx,N11b,partial,9,4,5,0,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced,-
 nx_leiden_seeded_valid,community_nx,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

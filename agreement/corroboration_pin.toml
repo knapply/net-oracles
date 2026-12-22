@@ -176,6 +176,8 @@ no_reference_entries = 37
 # st_embedding, pl_embedding, pl_embedding_smallest, ap_nx_random, ap_nx_anneal, nx_cliques_order,
 # max_weight_clique_nodes and gt_tsp_christofides_tour on 328 fixtures in all (differs_on); their
 # rows on the fixtures where no renaming changes the answer stay.
-uncorroborated_rows = 2080
+# 2080 to 2064 (corroborate-6): the same for nx_kernighan_lin (renamed within each half of its
+# starting bisection), nx_hk_mates and nx_eppstein (renamed within each side) on 16 fixtures.
+uncorroborated_rows = 2064
 unexplained_entries = 0
 constant_entries = 52
