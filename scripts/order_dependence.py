@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Which NetworkX answers are not uniquely defined: the evidence behind the `differs_on` lists of
-the order-dependent NetworkX entries (harness/manifest/approximation.yaml, structure_nx.yaml).
+the order-dependent NetworkX entries (ENTRIES below, in the manifest files of their areas).
 
 For each entry below and each fixture it applies to, NetworkX's own procedure (the networkx oracle
 script's function for the entry, unchanged) is run on the fixture with its nodes renamed by a
@@ -33,11 +33,16 @@ classes, st_kfactor_edges' factors as sets of unordered edges, the walks of st_t
 ap_nx_anneal and gt_tsp_christofides_tour (from node 0, its length to six decimals) read in
 either direction, the rotations of st_embedding, pl_embedding and pl_embedding_smallest as each
 node's ring from its smallest neighbour, ap_nx_random's sets, counts and cut sizes,
-nx_cliques_order's sequence of cliques (each a set), max_weight_clique_nodes' clique as a set.
+nx_cliques_order's sequence of cliques (each a set), max_weight_clique_nodes' clique as a set,
+nx_kernighan_lin's bisection as a partition, the matchings of nx_hk_mates and nx_eppstein as
+sets of matched pairs.
 
 A renaming must keep what the entry reads from a node's name, or it would change the question:
 st_tsp and ap_nx_anneal start at node 0, so node 0 keeps its name; max_weight_clique_nodes gives
-node v the weight (7 v) mod 5 - 1, so nodes are renamed among those of equal weight (CLASSES). An
+node v the weight (7 v) mod 5 - 1, so nodes are renamed among those of equal weight;
+nx_kernighan_lin starts from the first half of the names against the rest, so nodes are renamed
+within each half; nx_hk_mates and nx_eppstein read each node's side from the fixture, so nodes
+are renamed within their side (CLASSES). An
 entry whose single run is slow gets the reversal and two shuffles above 40 nodes instead of 40
 renamings (tries): a renaming that changes the answer is a witness however few were tried, and a
 fixture without one keeps NetworkX's value. A fixture the manifest declares undefined for NetworkX
@@ -188,6 +193,20 @@ def factors(out, m):
     return tuple(res)
 
 
+def mates(out, m):
+    """Each node's mate (-1 unmatched), as the set of matched pairs; [-1] is no answer."""
+    if list(out) == [-1]:
+        return "none"
+    return frozenset(frozenset((m[v], m[w])) for v, w in enumerate(out) if w != -1)
+
+
+def matched_pairs(out, m):
+    """(key, value) pairs of a matching, as the set of matched pairs; [-1] is no answer."""
+    if list(out) == [-1]:
+        return "none"
+    return frozenset(frozenset((m[a], m[b])) for a, b in out if a >= 0)
+
+
 def members(out, m):
     return frozenset(m[x] for x in _flat(out))
 
@@ -245,14 +264,29 @@ ENTRIES = {
     "nx_cliques_order": ("combinatorial_networkx_oracle", cliques),
     "max_weight_clique_nodes": ("combinatorial_networkx_oracle", members),
     "gt_tsp_christofides_tour": ("graph_theory_networkx_oracle", tour_from_zero),
+    "nx_kernighan_lin": ("community_nx_networkx_oracle", partitions),
+    "nx_hk_mates": ("bipartite_nx_networkx_oracle", mates),
+    "nx_eppstein": ("bipartite_nx_networkx_oracle", matched_pairs),
 }
 
 # What an entry reads from a node's name: nodes are renamed only among those of one class.
 CLASSES = {
-    "st_tsp": lambda n: [min(v, 1) for v in range(n)],
-    "ap_nx_anneal": lambda n: [min(v, 1) for v in range(n)],
-    "max_weight_clique_nodes": lambda n: [(7 * v) % 5 for v in range(n)],
+    "st_tsp": lambda fx: [min(v, 1) for v in range(fx.n)],
+    "ap_nx_anneal": lambda fx: [min(v, 1) for v in range(fx.n)],
+    "max_weight_clique_nodes": lambda fx: [(7 * v) % 5 for v in range(fx.n)],
+    "nx_kernighan_lin": lambda fx: [int(v >= fx.n // 2) for v in range(fx.n)],
+    "nx_hk_mates": lambda fx: _side(fx),
+    "nx_eppstein": lambda fx: _side(fx),
 }
+
+
+def _side(fx):
+    """The side of each node (the fixture's `type`, else even and odd names), as the bipartite
+    oracle script reads it."""
+    import bipartite_nx_networkx_oracle
+    top = set(bipartite_nx_networkx_oracle.top(fx))
+    return [int(v not in top) for v in range(fx.n)]
+
 
 # Entries whose single run is slow: the reversal and two shuffles above 40 nodes.
 SLOW = {"nx_naive_greedy_exact", "st_kfactor_edges"}
@@ -304,7 +338,7 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
             continue
         base = canon(first, list(range(fx.n)))
         out[name] = None
-        classes = CLASSES[entry](fx.n) if entry in CLASSES else None
+        classes = CLASSES[entry](fx) if entry in CLASSES else None
         for t, perm in renamings(fx.n, classes):
             if entry in SLOW and fx.n > 40 and t >= 3:
                 break
