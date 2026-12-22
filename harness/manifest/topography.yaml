@@ -1187,10 +1187,13 @@ eigenvector_sna:
         sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for
         undirected ones, with the sign chosen so the scores sum to a positive
         number (sna leaves the sign of the eigenvector arbitrary)
-      undefined_on: [empty, pair]
+      undefined_on: [empty, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         sna returns missing values when the leading eigenvector is
         undefined.
+        glottolog_chibchan and go_slim are directed acyclic graphs (a classification tree and an
+        ontology hierarchy): the adjacency matrix is nilpotent, every eigenvalue is 0, and there is
+        no leading eigenvector; sna returns missing values and the script writes nothing.
       differs_when: [disconnected, edge_case]
       differs_on: [real_small_osm_village]
       reason: >-

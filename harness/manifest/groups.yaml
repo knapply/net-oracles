@@ -23,12 +23,17 @@ bicomponents:
       call: "igraph::biconnected_components(simplify(as_undirected(g)))$components"
     networkit:
       call: "nk.components.BiconnectedComponents(G simple).getComponents()"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these seven are directed; the script runs NetworKit's
+        BiconnectedComponents, an undirected algorithm, on undirected input only.
 
 n_cliques_2:
   params: {fn: n_cliques, n: 2, min_size: 0}
