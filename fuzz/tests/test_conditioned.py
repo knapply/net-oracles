@@ -727,6 +727,45 @@ class HitsPower(NeedsNumpy):
             self.assertEqual(outcome(e, exact, planted, graph, b="rustworkx")[0], "differs")
             self.assertLess(abs(tools["rustworkx"][i] - exact[i]), k[i])
 
+    def test_igraph_arpack_on_a_slowly_separating_path(self):
+        """hits_hubs and hits_authorities (scale max, loops twice): m001_path of seed 20261220808
+        (graph seed 20261220809; 112 nodes, doubled edges and loops), fuzz run 51004412274: R igraph
+        and python-igraph (ARPACK) came out 4.3e-8 from the definition, past the pair tolerance, and
+        within 0.02 of the bound of two exact vectors of perturbed matrices."""
+        from runner import hits_spectrum
+        n, edges, directed = drawn(20261220809, "path")
+        self.assertEqual((n, len(edges)), (112, 113))
+        params = {"fn": "hits", "which": "hubs", "loops": "twice", "scale": "max"}
+        a = hits_spectrum.hits_matrix(n, directed, [(f, t) for f, t, _w in edges], "twice")
+        sp = hits_spectrum.classify(a)
+        self.assertEqual(sp.cls, "unique")
+        x = np.abs(hits_spectrum.basis(sp, "hubs")[:, 0])
+        x = [float(v) for v in x / x.max()]
+        graph = (n, edges, directed)
+        side = compare.conditioned_bound("hits", n, edges, directed, params)
+        # this machine's SVD and the hosted definition's differ by 1.1e-8 at node 2: each is
+        # within its own bound of the exact vector, which is all a dense SVD promises here
+        hosted = {2: 0.4142135821995072, 0: 0.1715728698902915}
+        for i, v in hosted.items():
+            self.assertLess(abs(x[i] - v), 2 * side[i])
+        for e in ("hits_hubs", "hits_authorities"):
+            spec = manifest()[e]
+            self.assertEqual(spec["conditioned"], "hits")
+            o = spec["oracles"]
+            k = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["definition"], o["igraph"]))
+            for tool, i, got in (("igraph", 2, 0.4142135997313704), ("pyigraph", 0, 0.1715728695798968)):
+                d = list(x)
+                d[i] = hosted[i]
+                y = list(d)
+                y[i] = got
+                self.assertEqual(outcome(e, d, y, graph, b=tool)[0], "agree", (e, tool))
+                self.assertLess(abs(got - hosted[i]), 0.05 * k[i])
+                y[i] = d[i] + 1.05 * k[i]
+                self.assertEqual(outcome(e, d, y, graph, b=tool)[0], "differs", (e, tool))
+        # the undirected graph's hubs are its authorities: one bound serves both
+        self.assertEqual(compare.conditioned_bound("hits", n, edges, directed, params),
+                         compare.conditioned_bound("hits", n, edges, directed, dict(params, which="authorities")))
+
     def test_a_tie_or_an_undetermined_vector_has_no_bound(self):
         n, edges, directed = self.graph
         self.assertIsNone(compare.conditioned_bound("hits", 10, [(i, i + 1, 1.0) for i in range(9)], False,

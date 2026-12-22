@@ -752,6 +752,7 @@ hits_authorities:
   params: {fn: hits, which: authorities, loops: twice, scale: max}
   applies_to: any
   uniqueness: hits
+  conditioned: hits  # fuzz.md, Conditioned tolerances: the singular gap; igraph's ARPACK and the dense SVDs as exact vectors of a perturbed matrix
   tolerance: {rel: 5.0e-11, abs: 2.0e-12}
   oracles:
     gephi:
@@ -843,6 +844,7 @@ hits_hubs:
   params: {fn: hits, which: hubs, loops: twice, scale: max}
   applies_to: any
   uniqueness: hits
+  conditioned: hits  # fuzz.md, Conditioned tolerances: the singular gap; igraph's ARPACK and the dense SVDs as exact vectors of a perturbed matrix
   tolerance: {rel: 5.0e-11, abs: 2.0e-12}
   oracles:
     gephi:
