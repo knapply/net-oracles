@@ -40,6 +40,18 @@ pl_embedding:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction, which is the candidate's default convention
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; [-1] if not planar"
+      differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, star8]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. pl_embedding_valid checks that a
+        candidate's rotation system is a planar embedding of the graph.
 
 pl_embedding_smallest:
   params: {fn: pl_embedding_smallest}
@@ -52,6 +64,18 @@ pl_embedding_smallest:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:
       call: "check_planarity(G)[1].get_data() with every node's cyclic list rotated to start at its smallest neighbour; [-1] if not planar"
+      differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, star8]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. pl_embedding_valid checks that a
+        candidate's rotation system is a planar embedding of the graph.
 
 pl_embedding_valid:
   params: {fn: pl_embedding_valid}

@@ -195,9 +195,20 @@ label_prop_semisync:
     networkx:
       call: "nx.community.label_propagation_communities(simple graph)"
       differs_when: [loops, multi_edges]
+      differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
+        multi_loops_und, path10, real_small_activsg200, real_weights_und, southern_women,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
-        NetworkX runs on the simple graph here (parallel edges once, no
-        loops); the candidate counts parallel edges with their multiplicity
+        NetworkX runs on the simple graph here (parallel edges once, no loops); the
+        candidate counts parallel edges with their multiplicity. Not uniquely defined on the
+        listed fixtures: NetworkX's answer follows the order in which Python iterates the
+        nodes (set and dict order), which decides its ties and starting points and which
+        NetworkX does not document. On each listed fixture NetworkX's own procedure, run on
+        the same graph with its nodes renamed and its answer mapped back, gives another
+        answer (scripts/order_dependence.py names the renaming), so several answers fit the
+        procedure and none may stand as the reference. On the fixtures not listed no
+        renaming changed it. label_prop_fixed_point_semisync checks the share of nodes that
+        hold a dominant label in a candidate's partition.
 
 label_prop_fixed_point:
   params: {fn: label_propagation, variant: dominance, output: fixed_point}

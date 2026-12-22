@@ -20,8 +20,31 @@ ap_tw_min_degree's width, bags and tree, st_hampath's path, st_chordal_order's c
 st_junction's nodes in order and tree, st_asteroidal's triple, st_mwm_pairs' oriented pairs,
 nxo_prominent_greedy's value and group in the order the greedy search added its members.
 
-    python3 scripts/order_dependence.py list     # entry, fixture, witness renaming (or none)
-    python3 scripts/order_dependence.py check    # the differs_on lists equal the witnessed fixtures
+The entries added on 22 December 2026 are the remaining NetworkX procedures for which the manifest
+states that no definition exists (the definition block of each reads "no closed form"): the
+seeded procedures, whose result follows the draws of Python's generator applied to the nodes in
+NetworkX's iteration order, and the heuristics and constructions whose ties or starting points
+follow that order. Their answers are compared for what they are, not for how they are written,
+so that a witness is a different answer and never the same one in another order: partitions as
+partitions (nx_label_propagation, label_prop_semisync, nx_greedy_modularity,
+nx_greedy_modularity_res, nx_naive_greedy_exact, nx_louvain_seeded; nx_seeded_labels and
+nx_leiden_seeded one partition per column), each of st_coloring's five colourings as its colour
+classes, st_kfactor_edges' factors as sets of unordered edges, the walks of st_tsp, the tours of
+ap_nx_anneal and gt_tsp_christofides_tour (from node 0, its length to six decimals) read in
+either direction, the rotations of st_embedding, pl_embedding and pl_embedding_smallest as each
+node's ring from its smallest neighbour, ap_nx_random's sets, counts and cut sizes,
+nx_cliques_order's sequence of cliques (each a set), max_weight_clique_nodes' clique as a set.
+
+A renaming must keep what the entry reads from a node's name, or it would change the question:
+st_tsp and ap_nx_anneal start at node 0, so node 0 keeps its name; max_weight_clique_nodes gives
+node v the weight (7 v) mod 5 - 1, so nodes are renamed among those of equal weight (CLASSES). An
+entry whose single run is slow gets the reversal and two shuffles above 40 nodes instead of 40
+renamings (tries): a renaming that changes the answer is a witness however few were tried, and a
+fixture without one keeps NetworkX's value. A fixture the manifest declares undefined for NetworkX
+has no value and is not run.
+
+    python3 scripts/order_dependence.py list [ENTRY ...]    # entry, fixture, witness renaming (or none)
+    python3 scripts/order_dependence.py check [ENTRY ...]   # the differs_on lists equal the witnessed fixtures
 """
 
 from __future__ import annotations
@@ -90,6 +113,110 @@ def oriented_pairs(out, m):
     return tuple(res)
 
 
+def _flat(out):
+    res = []
+    for x in out:
+        if isinstance(x, (tuple, list)):
+            res += _flat(x)
+        else:
+            res.append(x)
+    return res
+
+
+def partitions(out, m):
+    """One partition of the original nodes per column of a line-per-node answer."""
+    rows = [tuple(x) if isinstance(x, (tuple, list)) else (x,) for x in out]
+    res = []
+    for j in range(len(rows[0]) if rows else 0):
+        blocks = {}
+        for w, row in enumerate(rows):
+            blocks.setdefault(row[j], set()).add(m[w])
+        res.append(frozenset(frozenset(b) for b in blocks.values()))
+    return tuple(res)
+
+
+def colour_classes(out, m):
+    """Blocks of one colour per node (st_coloring: five colourings), each as its colour classes:
+    which number a class carries is not compared."""
+    f, n = _flat(out), len(m)
+    res = []
+    for b in range(len(f) // n if n else 0):
+        blocks = {}
+        for w in range(n):
+            blocks.setdefault(f[b * n + w], set()).add(m[w])
+        res.append(frozenset(frozenset(x) for x in blocks.values()))
+    return tuple(res)
+
+
+def rotations(out, m):
+    """A rotation system, each node's ring written from its smallest neighbour: where the oracle
+    starts a ring is not compared."""
+    f = _flat(out)
+    if f == [-1]:
+        return "none"
+    it = iter(f)
+    res = {}
+    for w in range(len(m)):
+        ring = _take(it, m, next(it))
+        if ring:
+            k = ring.index(min(ring))
+            ring = ring[k:] + ring[:k]
+        res[m[w]] = tuple(ring)
+    return tuple(sorted(res.items()))
+
+
+def _undirected(seq):
+    return min(tuple(seq), tuple(reversed(seq)))
+
+
+def sequences(out, m):
+    """Counted node sequences, one after another (walks, tours), each read in either direction;
+    [-1] is no answer."""
+    f = _flat(out)
+    if f == [-1]:
+        return "none"
+    it = iter(f)
+    return tuple(_undirected(_take(it, m, k)) for k in it)
+
+
+def factors(out, m):
+    """Counted edge lists, each as a set of unordered pairs; -1 is no factor."""
+    it = iter(_flat(out))
+    res = []
+    for k in it:
+        res.append("none" if k == -1 else frozenset(frozenset((m[next(it)], m[next(it)])) for _ in range(k)))
+    return tuple(res)
+
+
+def members(out, m):
+    return frozenset(m[x] for x in _flat(out))
+
+
+def tour_from_zero(out, m):
+    """A closed tour (length first), from node 0 and in either direction."""
+    f = _flat(out)
+    if f == [-1]:
+        return "none"
+    body = [m[x] for x in f[1:-1]]
+    k = body.index(0)
+    body = body[k:] + body[:k]
+    return round(f[0], 6), min(tuple(body), tuple(body[:1] + body[:0:-1]))
+
+
+def random_sets(out, m):
+    f = _flat(out)
+    if f == [-1]:
+        return "none"
+    it = iter(f)
+    mis = frozenset(_take(it, m, next(it)))
+    closed, diameter = next(it), next(it)
+    cuts = []
+    for _ in range(2):
+        size = next(it)
+        cuts.append((size, frozenset(_take(it, m, next(it)))))
+    return mis, closed, diameter, tuple(cuts)
+
+
 ENTRIES = {
     "ap_nx_ramsey": ("approximation_networkx_oracle", ramsey),
     "ap_tw_min_degree": ("approximation_networkx_oracle", treewidth),
@@ -99,17 +226,61 @@ ENTRIES = {
     "st_asteroidal": ("structure_nx_networkx_oracle", triple),
     "st_mwm_pairs": ("structure_nx_networkx_oracle", oriented_pairs),
     "nxo_prominent_greedy": ("nx_order_networkx_oracle", value_group),
+    "nx_label_propagation": ("community_nx_networkx_oracle", partitions),
+    "nx_greedy_modularity": ("community_nx_networkx_oracle", partitions),
+    "nx_greedy_modularity_res": ("community_nx_networkx_oracle", partitions),
+    "nx_naive_greedy_exact": ("community_nx_networkx_oracle", partitions),
+    "nx_seeded_labels": ("community_nx_networkx_oracle", partitions),
+    "nx_louvain_seeded": ("community_nx_networkx_oracle", partitions),
+    "nx_leiden_seeded": ("community_nx_networkx_oracle", partitions),
+    "label_prop_semisync": ("communities_networkx_oracle", partitions),
+    "st_coloring": ("structure_nx_networkx_oracle", colour_classes),
+    "st_kfactor_edges": ("structure_nx_networkx_oracle", factors),
+    "st_tsp": ("structure_nx_networkx_oracle", sequences),
+    "st_embedding": ("structure_nx_networkx_oracle", rotations),
+    "pl_embedding": ("planarity_networkx_oracle", rotations),
+    "pl_embedding_smallest": ("planarity_networkx_oracle", rotations),
+    "ap_nx_random": ("approximation_networkx_oracle", random_sets),
+    "ap_nx_anneal": ("approximation_networkx_oracle", sequences),
+    "nx_cliques_order": ("combinatorial_networkx_oracle", cliques),
+    "max_weight_clique_nodes": ("combinatorial_networkx_oracle", members),
+    "gt_tsp_christofides_tour": ("graph_theory_networkx_oracle", tour_from_zero),
 }
 
+# What an entry reads from a node's name: nodes are renamed only among those of one class.
+CLASSES = {
+    "st_tsp": lambda n: [min(v, 1) for v in range(n)],
+    "ap_nx_anneal": lambda n: [min(v, 1) for v in range(n)],
+    "max_weight_clique_nodes": lambda n: [(7 * v) % 5 for v in range(n)],
+}
 
-def renamings(n):
+# Entries whose single run is slow: the reversal and two shuffles above 40 nodes.
+SLOW = {"nx_naive_greedy_exact", "st_kfactor_edges"}
+
+# Entries run through the oracle script's cell(), as its own loop runs them.
+BY_CELL = set(CLASSES) | SLOW | {
+    "nx_label_propagation", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_seeded_labels",
+    "nx_louvain_seeded", "nx_leiden_seeded", "label_prop_semisync", "st_coloring", "st_embedding",
+    "pl_embedding", "pl_embedding_smallest", "ap_nx_random", "nx_cliques_order", "gt_tsp_christofides_tour"}
+
+
+def renamings(n, classes=None):
     rng = random.Random(SEED)
     for t in range(TRIES):
         perm = list(range(n))
-        if t == 0:
-            perm.reverse()
+        if classes is None:
+            if t == 0:
+                perm.reverse()
+            else:
+                rng.shuffle(perm)
         else:
-            rng.shuffle(perm)
+            for c in sorted(set(classes)):
+                at = [v for v in range(n) if classes[v] == c]
+                to = at[::-1]
+                if t:
+                    rng.shuffle(to)
+                for a, b in zip(at, to):
+                    perm[a] = b
         yield t, perm
 
 
@@ -117,16 +288,26 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
     """{fixture: index of the first renaming that changes the answer, or None}."""
     modname, canon = ENTRIES[entry]
     mod = __import__(modname)
-    f = mod.MEASURES[entry] if hasattr(mod, "MEASURES") else (lambda fx, e: mod.compute(fx, e))
     spec = manifest[entry]
+    if entry in BY_CELL:
+        f = lambda fx, e: mod.cell(entry, spec, fx)  # noqa: E731
+    else:
+        f = mod.MEASURES[entry] if hasattr(mod, "MEASURES") else (lambda fx, e: mod.compute(fx, e))
+    no_value = set((spec["oracles"]["networkx"] or {}).get("undefined_on", []))
     out = {}
     for name in common.fixture_names():
         fx = common.load_fixture(name)
-        if not common.applies(spec, fx):
+        if not common.applies(spec, fx) or name in no_value:
             continue
-        base = canon(f(fx, spec["params"]), list(range(fx.n)))
+        first = f(fx, spec["params"])
+        if first is None:
+            continue
+        base = canon(first, list(range(fx.n)))
         out[name] = None
-        for t, perm in renamings(fx.n):
+        classes = CLASSES[entry](fx.n) if entry in CLASSES else None
+        for t, perm in renamings(fx.n, classes):
+            if entry in SLOW and fx.n > 40 and t >= 3:
+                break
             back = [0] * fx.n
             for i, p in enumerate(perm):
                 back[p] = i
@@ -138,16 +319,16 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1 or argv[0] not in ("list", "check"):
+    if not argv or argv[0] not in ("list", "check") or any(e not in ENTRIES for e in argv[1:]):
         print(__doc__)
         return 2
     manifest = common.load_manifest()
     bad = 0
-    for entry in ENTRIES:
+    for entry in argv[1:] or ENTRIES:
         w = witnesses(entry, manifest)
         if argv[0] == "list":
             for name, t in w.items():
-                print(f"{entry}\t{name}\t{'-' if t is None else t}")
+                print(f"{entry}\t{name}\t{'-' if t is None else t}", flush=True)
             continue
         listed = set((manifest[entry]["oracles"]["networkx"] or {}).get("differs_on", []))
         found = {name for name, t in w.items() if t is not None}

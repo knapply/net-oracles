@@ -80,6 +80,21 @@ nx_label_propagation:
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
+      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
+        karate, les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, real_weights_und, southern_women,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. label_prop_fixed_point_semisync
+        (communities.yaml) checks, on undirected networks, the share of nodes that hold a
+        dominant label in a candidate's partition.
 
 nx_greedy_modularity:
   params: {fn: cnx_greedy_modularity, resolution: 1.0}
@@ -93,6 +108,22 @@ nx_greedy_modularity:
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
       call: "nx.community.greedy_modularity_communities(G) on the simple undirected graph"
+      differs_on: [cycle7_dir, davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+        kite, multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_osm_village,
+        real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. No property entry checks a
+        candidate's partition here; fast_greedy (groups.yaml) compares the modularity that
+        the greedy merging reaches (NetworkX, igraph and the definition under a stated tie
+        rule), and nx_modularity_nx checks the modularity of a given partition.
 
 nx_greedy_modularity_res:
   params: {fn: cnx_greedy_modularity, resolution: 0.6}
@@ -106,6 +137,20 @@ nx_greedy_modularity_res:
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
       call: "nx.community.greedy_modularity_communities(G, resolution = 0.6) on the simple undirected graph"
+      differs_on: [cycle7_dir, gnp_dir_sparse, gnp_und_sparse, path10, real_small_activsg200,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. No property entry checks a
+        candidate's partition here; fast_greedy_resolution (groups.yaml) compares the
+        modularity that the greedy merging reaches with a resolution (NetworkX and the
+        definition), and nx_modularity_nx checks the modularity of a given partition.
 
 nx_modularity_nx:
   params: {fn: cnx_modularity_nx}
@@ -213,6 +258,23 @@ nx_seeded_labels:
       undefined_reason: the labels are defined by the draws of NetworkX's Python generator; nx_seeded_labels_valid checks their defining properties
     networkx:
       call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (-1 if not connected), each with seed=random.Random(7)"
+      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
+        gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
+        southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. nx_seeded_labels_valid checks the
+        properties every answer has.
 
 nx_seeded_labels_valid:
   params: {fn: cnx_seeded_labels_valid}
@@ -235,6 +297,22 @@ nx_louvain_seeded:
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_louvain_seeded_valid checks its defining properties
     networkx:
       call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); -1 for a graph without edges"
+      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
+        real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
+        weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. nx_louvain_seeded_valid checks
+        the properties every answer has.
 
 nx_louvain_seeded_valid:
   params: {fn: cnx_louvain_seeded_valid}
@@ -257,6 +335,22 @@ nx_leiden_seeded:
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_leiden_seeded_valid checks its defining properties
     networkx:
       call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); -1 without edges"
+      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und,
+        southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. nx_leiden_seeded_valid checks the
+        properties every answer has.
 
 nx_leiden_seeded_valid:
   params: {fn: cnx_leiden_seeded_valid}
@@ -286,3 +380,17 @@ nx_naive_greedy_exact:
         (106 nodes, 220 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows
         exponentially or with a high power of the size), and it did not finish within 90 s
         in a measured run on these networks, so it is not computed here.
+      differs_on: [cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+        gnp_und_sparse, kite, multi_loops_und, path10, real_small_borders_africa,
+        real_small_borders_europe, real_weights_dir, real_weights_und, southern_women,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. nx_naive_greedy_modularity checks the
+        candidate's own greedy merging.

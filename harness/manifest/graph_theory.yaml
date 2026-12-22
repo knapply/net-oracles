@@ -467,6 +467,20 @@ gt_tsp_christofides_tour:
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)). The tag negative_weights declares the
         same on every input with a negative weight.
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
+        les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. gt_tsp_heuristics_valid checks that a
+        candidate's tour is a tour, and gt_tsp_christofides_ratio and
+        gt_tsp_heuristics_bound its length against the optimum.
 
 gt_tsp_heuristics_valid:
   params: {fn: gt_tsp_heuristics_valid}

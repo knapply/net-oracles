@@ -166,6 +166,16 @@ no_reference_entries = 37
 # on which its strict rule is exactly the rule with waits of zero (the proof is in
 # temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
 # senate_month, over its size limit).
-uncorroborated_rows = 2404
+# 2404 to 2080 (corroborate-6): the same declaration for the remaining NetworkX procedures whose
+# definition block says that no closed form exists, where renaming the nodes changes NetworkX's
+# own answer (scripts/order_dependence.py; answers compared as partitions, sets and undirected
+# tours, so a witness is another answer and not the same one written in another order):
+# nx_label_propagation, nx_greedy_modularity, nx_greedy_modularity_res, nx_naive_greedy_exact,
+# nx_seeded_labels,
+# nx_louvain_seeded, nx_leiden_seeded, label_prop_semisync, st_coloring, st_kfactor_edges, st_tsp,
+# st_embedding, pl_embedding, pl_embedding_smallest, ap_nx_random, ap_nx_anneal, nx_cliques_order,
+# max_weight_clique_nodes and gt_tsp_christofides_tour on 328 fixtures in all (differs_on); their
+# rows on the fixtures where no renaming changes the answer stay.
+uncorroborated_rows = 2080
 unexplained_entries = 0
 constant_entries = 52

@@ -249,6 +249,20 @@ ap_nx_random:
       undefined_reason: the results are defined by the draws of NetworkX's generator; ap_nx_random_valid checks them
     networkx:
       call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (-1 if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
+        kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
+        real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. ap_nx_random_valid checks the properties
+        every answer has.
 
 ap_nx_random_valid:
   params: {fn: ap_nx_random_valid}
@@ -275,6 +289,19 @@ ap_nx_anneal:
       undefined_reason: the tours are defined by the draws of NetworkX's generator; ap_nx_anneal_valid checks them
     networkx:
       call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; [-1] if disconnected or under three nodes"
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
+        les_miserables, real_small_activsg200, real_small_senate_month, real_weights_und,
+        southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a
+        candidate's tours are tours.
 
 ap_nx_anneal_valid:
   params: {fn: ap_nx_anneal_valid}
