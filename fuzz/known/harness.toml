@@ -48,11 +48,11 @@ what = "igraph sums in floating point: on a nearly regular multigraph the coeffi
 [[key]]
 entry = "assortativity_degree_undirected"
 tool = "graphtool"
-against = ["definition"]
+against = ["definition", "igraph"]
 class = "harness"
 group = "H1"
 within = {rel = 4.0e-6}
-what = "graph-tool sums in floating point: on the same nearly regular multigraph read without directions, gt.scalar_assortativity lies 1.21e-6 (relative) from the exact value, within the 3.6e-6 that rounding the two terms alone allows"
+what = "graph-tool sums in floating point: on the same nearly regular multigraph read without directions, gt.scalar_assortativity lies 1.21e-6 (relative) from the exact value, within the 3.6e-6 that rounding the two terms alone allows, and 1.4e-7 from igraph, which lies 1.15e-6 from it"
 
 [[key]]
 entry = "average_clustering_zero"
