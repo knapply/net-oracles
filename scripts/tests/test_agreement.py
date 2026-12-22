@@ -165,6 +165,22 @@ class Trace(unittest.TestCase):
         self.assertEqual(len(ag.trace_full(states, [unit, dict(unit, fixture="h")], [pair, dict(pair, fixture="h")])), 1)
 
 
+class PackVersions(unittest.TestCase):
+    """agreement/pin.toml [tool_versions] is the pinned pack's PACK.json tool_versions (what
+    data/tools.json pack_version is held to): a pack whose versions differ is refused."""
+
+    def test_the_pin_holds_a_version_for_every_tool_it_names(self):
+        pin = ag.load_pin()
+        self.assertIn("tool_versions", pin)
+        self.assertEqual(ag.pack_versions_problems({"tool_versions": dict(pin["tool_versions"])}, pin), [])
+
+    def test_plant_a_pack_of_other_versions(self):
+        pin = {"tool_versions": {"networkit": "networkit 11.3", "sknetwork": "scikit-network 0.33.0"}}
+        meta = {"tool_versions": {"networkit": "networkit 11.3", "sknetwork": "scikit-network 0.33.5"}}
+        self.assertIn("on sknetwork", ag.pack_versions_problems(meta, pin)[0])
+        self.assertIn("no [tool_versions]", ag.pack_versions_problems(meta, {})[0])
+
+
 if __name__ == "__main__":
     unittest.main()
 

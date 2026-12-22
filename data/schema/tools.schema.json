@@ -39,7 +39,12 @@
     ]
    },
    "version_tested": {
-    "type": "string"
+    "type": "string",
+    "description": "The version the lock installs that produced the tool's reference outputs (harness/tools/locks, harness/oracles/envs; scripts/version_lock.py check holds it there)."
+   },
+   "pack_version": {
+    "type": "string",
+    "description": "Present only where the pinned reference pack (agreement/pin.toml) was built from another version than version_tested: the version that pack's outputs record, which the agreement lane judged."
    },
    "license": {
     "type": [
