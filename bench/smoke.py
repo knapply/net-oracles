@@ -48,7 +48,7 @@ def main():
     bad = 0
     graphs = MODEL_GRAPHS.get(a.tool, GRAPHS)
     cmd = [sys.executable, os.path.join(HERE, "run.py"), "--graphs", graphs, "--tools", a.tool, "--cache", a.cache, "--out", rows_csv,
-           "--budget", "240" if model else "60"]
+           "--budget", "240" if model else "60", "--allow-busy"]  # a smoke test asks whether the tool answers, not how fast
     if model:
         cmd += ["--suite", "statnet-small"]
     print("+", " ".join(cmd), flush=True)
@@ -75,7 +75,7 @@ def main():
             print(f"::warning title=bench smoke {a.tool}::one-shot {mid}: {len(rs) - len(ok)} of {len(rs)} rows not ok {notes.get(mid, '')}")
     if not model:
         cmd = [sys.executable, os.path.join(HERE, "rounds.py"), "--graphs", graphs, "--tools", a.tool, "--aa", "", "--rounds", "7",
-               "--budget", "60", "--cache", a.cache, "--out", cells, "--job", "smoke"]
+               "--budget", "60", "--cache", a.cache, "--out", cells, "--job", "smoke", "--allow-busy"]
         print("+", " ".join(cmd), flush=True)
         subprocess.run(cmd, check=False)
         sys.path.insert(0, HERE)
