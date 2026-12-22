@@ -7,14 +7,13 @@ the Romney-Batchelder consensus by maximum likelihood (EM) of the informant
 model with response bias.
 
 This oracle shares no code or algorithmic idea with the candidate. Each fixture
-has a hard time limit of 300 seconds (signal.alarm).
+has a hard time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/css_definition_oracle.py
 """
 
 from __future__ import annotations
 
-import signal
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -22,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+import cell_limit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "css"
@@ -31,14 +31,6 @@ AREA = "css"
 MAX_NODES = 200
 CELL_TIME_LIMIT = 300
 NAN = float("nan")
-
-
-class TimeLimit(Exception):
-    pass
-
-
-def _alarm(signum, frame):
-    raise TimeLimit()
 
 
 def reports(fx):
@@ -148,18 +140,15 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
     if fx.n > MAX_NODES and v["params"].get("method") != "romney_batchelder":
         return None
-    signal.alarm(CELL_TIME_LIMIT)
     try:
-        values = compute(fx, v["params"])
-    except TimeLimit:
+        with cell_limit.limit(CELL_TIME_LIMIT):
+            values = compute(fx, v["params"])
+    except cell_limit.TimeLimit:
         print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
         values = None
-    finally:
-        signal.alarm(0)
     return values
 
 

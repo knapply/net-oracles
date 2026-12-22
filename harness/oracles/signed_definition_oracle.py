@@ -11,7 +11,7 @@ This oracle shares no code or algorithmic idea with the candidate: it is
 deliberately slow and simple (exact arithmetic, brute force), so it runs
 only on fixtures of at most MAX_NODES nodes (PN centrality, one linear solve,
 runs on every network). Each fit has a hard time limit
-of 300 seconds (signal.alarm).
+of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/signed_definition_oracle.py
 """
@@ -19,7 +19,6 @@ of 300 seconds (signal.alarm).
 from __future__ import annotations
 
 import itertools
-import signal
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -27,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+import cell_limit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "signed"
@@ -35,14 +35,6 @@ MAX_NODES = 80
 # networks above 80 nodes, measured): no size cap
 UNCAPPED = {"pn_centrality", "balanced_triads"}
 CELL_TIME_LIMIT = 300
-
-
-class TimeLimit(Exception):
-    pass
-
-
-def _alarm(signum, frame):
-    raise TimeLimit()
 
 
 def edge_sign(u: int, v: int, w: float, signs: str) -> float:
@@ -136,18 +128,15 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
     if fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED:
         return None
-    signal.alarm(CELL_TIME_LIMIT)
     try:
-        values = compute(fx, v["params"])
-    except TimeLimit:
+        with cell_limit.limit(CELL_TIME_LIMIT):
+            values = compute(fx, v["params"])
+    except cell_limit.TimeLimit:
         print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
         values = None
-    finally:
-        signal.alarm(0)
     return values
 
 

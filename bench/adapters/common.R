@@ -22,7 +22,10 @@
 .now <- function() as.numeric(Sys.time())
 rss_mb <- function() .status_kb("VmRSS:") / 1024
 peak_mb <- function() .status_kb("VmHWM:") / 1024
-reset_peak <- function() try(cat("5", file = "/proc/self/clear_refs"), silent = TRUE)
+# Reset the kernel's high-water mark; FALSE where that is not possible (the peak read afterwards would be
+# the process's lifetime peak, which is never reported as the peak of a call: peak_above gives NULL then).
+reset_peak <- function() !inherits(suppressWarnings(try(cat("5", file = "/proc/self/clear_refs"), silent = TRUE)), "try-error")
+peak_above <- function(base, reset) if (isTRUE(reset)) round(max(peak_mb() - base, 0), 1) else NULL
 
 # Digest helpers: numbers rounded to 6 significant digits.
 sig <- function(x) signif(as.numeric(x), 6)
@@ -111,9 +114,11 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
         mid <- req$entry
         if (!(mid %in% names(calls))) list(op = op, status = "unsupported", seconds = list(), note = "not implemented by the adapter")
         else {
-          reps <- max(as.integer(if (is.null(req$repeats)) 1 else req$repeats), 1L); times <- numeric(); r <- NULL
-          for (i in seq_len(reps)) { t <- .now(); r <- calls[[mid]](G, ctx); times <- c(times, .now() - t) }
-          out <- list(op = op, status = "ok", seconds = as.list(round(times, 6)), threads = used)
+          reps <- max(as.integer(if (is.null(req$repeats)) 1 else req$repeats), 1L); r <- NULL
+          t <- .now()  # one pair of clock readings around the whole batch
+          for (i in seq_len(reps)) r <- calls[[mid]](G, ctx)
+          times <- (.now() - t) / reps
+          out <- list(op = op, status = "ok", seconds = as.list(signif(times, 9)), threads = used)
           if (isTRUE(req$keep)) { k <- k + 1L; results[[as.character(k)]] <- r; out$handle <- as.character(k) }
           out
         }
@@ -154,23 +159,23 @@ bench_main <- function(tool, version, load, calls, threads = function(t) 1L, not
     row$nodes <- d$n; row$edges <- d$m
     times <- numeric(); digest <- list()
     if (measure == "load") {
-      reset_peak()
+      reset <- reset_peak()
       for (r in seq_len(reps)) {
         t <- .now(); G <- load(ctx); invisible(gc())
         times <- c(times, .now() - t)
-        if (r == 1) { row$peak_megabytes <- round(max(peak_mb() - base, 0), 1); row$graph_megabytes <- round(max(rss_mb() - base, 0), 1) }
+        if (r == 1) { row$peak_megabytes <- peak_above(base, reset); row$graph_megabytes <- round(max(rss_mb() - base, 0), 1) }
         if (budget > 0 && sum(times) > budget / 2) break
         if (r < reps) { rm(G); invisible(gc()) }
       }
     } else {
-      G <- load(ctx); ctx$edges <- NULL; rm(d); invisible(gc()); reset_peak()
+      G <- load(ctx); ctx$edges <- NULL; rm(d); invisible(gc()); reset <- reset_peak()
       for (r in seq_len(reps)) {
         t <- .now(); digest <- calls[[measure]](G, ctx)
         times <- c(times, .now() - t)
         if (budget > 0 && sum(times) > budget / 2) break
       }
       digest <- .digest_of(digest)
-      row$peak_megabytes <- round(max(peak_mb() - base, 0), 1)
+      row$peak_megabytes <- peak_above(base, reset)
     }
     row$seconds <- as.list(round(times, 6)); row$digest <- digest; row$note <- note
     row
