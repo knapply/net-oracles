@@ -189,6 +189,9 @@ class Tools(unittest.TestCase):
         self.tools.append({"id": "newtool", "role": "checked", "version_tested": "1.0"})
         self.assertIn("no harness/golden/newtool", self.check()[0])
 
+    def test_a_sparse_checkout_without_tools_json_is_not_checked_here(self):
+        self.assertEqual(vl.check_tools(self.root, self.claims, None, self.pack), [])
+
     def test_plant_a_pin_without_pack_versions(self):
         self.pack = {}
         self.assertTrue(any("no [tool_versions]" in e for e in self.check()))

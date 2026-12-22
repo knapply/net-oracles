@@ -311,7 +311,11 @@ def check_tools(root: Path = ROOT, claims: dict | None = None, tools: list | Non
                 pack: dict[str, str] | None = None) -> list[str]:
     """data/tools.json's version_tested against the locks, and pack_version against the pinned pack."""
     claims = CLAIMS if claims is None else claims
-    tools = json.loads((root / "data" / "tools.json").read_text()) if tools is None else tools
+    if tools is None:
+        path = root / "data" / "tools.json"
+        if not path.exists():       # a sparse checkout (the oracles workflow's plan job): checks.yml has it
+            return []
+        tools = json.loads(path.read_text())
     pack = read_pin_versions(root) if pack is None else pack
     errors = []
     if not pack:
@@ -367,6 +371,8 @@ def main(argv: list[str]) -> int:
     e2, notes = check_sized()
     errors += e2
     errors += check_tools()
+    if not (ROOT / "data" / "tools.json").exists():
+        print("data/tools.json is not in this checkout: its versions are not checked here (the checks workflow does)")
     for n in notes:
         print(n)
     for (tool, name), why in sorted(UNLOCKED.items()):
