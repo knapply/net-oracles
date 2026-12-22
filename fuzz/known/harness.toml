@@ -146,4 +146,12 @@ group = "H15"
 within = {abs = 0.0100000001}
 what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even; the definition rounds the exact fraction, a half up"
 
+[[key]]
+entry = "nxo_prominent_greedy"
+tool = "networkx"
+class = "harness"
+group = "H15"
+within = {abs = 0.0100000001}
+what = "As for nxo_prominent_value, for the greedy group: NetworkX formats its floating-point value with two decimals, so an exact half goes to even (on s079_sbm of seed 20261224404, undirected, its group [2, 9, 8] is the definition's and has exactly 5/8 = 0.625, which NetworkX holds exactly and reports as 0.62); the definition rounds the exact fraction, a half up (0.63)"
+
 # Triaged from fuzz runs of seeds 20261216303 and 20261216505 (fuzz.md).
