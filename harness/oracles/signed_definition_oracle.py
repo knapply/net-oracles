@@ -31,7 +31,9 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "signed"
 MAX_NODES = 80
-UNCAPPED = {"pn_centrality"}   # one linear solve: no size cap
+# one linear solve, and a count over node triples (O(n^3); 1.4 s at most on the real small
+# networks above 80 nodes, measured): no size cap
+UNCAPPED = {"pn_centrality", "balanced_triads"}
 CELL_TIME_LIMIT = 300
 
 

@@ -468,6 +468,10 @@ clustering_barrat:
       reason: >-
         O5: r_tnet.R hands tnet only the ties whose summed weight is not 0, so a tie
         of weight 0 disappears (fuzz.md).
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        tnet refuses an edge list with a negative weight ('There are negative weights in the
+        edgelist', senate_month).
 
 clustering_onnela:
   params: {fn: clustering, weighting: onnela, undefined: zero}

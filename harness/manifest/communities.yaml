@@ -137,14 +137,21 @@ walktrap_weighted:
   oracles:
     definition:
       call: "Pons and Latapy (2006) with weights, in exact arithmetic"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative weight gives no transition probability w / d (on senate_month, whose votes
+        against are -1, some nodes have a strength of 0 or below), so the random walk the distances
+        are built on is not defined; igraph refuses it likewise.
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = E(g)$weight, steps = 4)))"
       differs_when: *walktrap_ties
       differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
-      undefined_when: [loops, multi_edges]
+      undefined_when: [loops, multi_edges, negative_weights]
       undefined_reason: >-
         as for walktrap
+        A negative edge weight is no transition rate, so the random walk is not defined; igraph
+        refuses it ('Weight vector must be non-negative', senate_month, whose votes against are -1).
 
 walktrap_cut2:
   params: {fn: walktrap, steps: 4, output: cut, groups: 2}
@@ -213,6 +220,13 @@ label_prop_fixed_point:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1), which stops only at a dominance fixed point"
       note: >-
@@ -234,6 +248,13 @@ label_prop_fixed_point_retention:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1) (a node keeps a dominant label: the retention rule)"
       note: >-
@@ -255,6 +276,13 @@ label_prop_fixed_point_fast:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in fast_label_propagation_communities(simple graph, seed = 1)"
       note: >-
@@ -276,6 +304,13 @@ label_prop_fixed_point_semisync:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label in label_propagation_communities(simple graph)"
       note: >-
@@ -298,6 +333,13 @@ label_prop_fixed_point_weighted:
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
         candidate reports 1); the definition oracle reports undefined.
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     networkx:
       call: "fraction of nodes with a dominant label by total weight in asyn_lpa_communities(simple graph, weight = 'weight', seed = 1), parallel weights added"
       note: >-
@@ -358,6 +400,15 @@ infomap_codelength:
   oracles:
     definition:
       call: "map equation of the candidate's Infomap partition (10 trials, seed 1); -1 for an undirected network without edges, which has no random walk"
+      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     infomap:
       call: "Infomap's codelength for its own best two-level partition (10 trials, seed 1): undirected flow as infomap_native (no teleportation, self-links left out); directed with teleportation 0.15 to nodes, recorded, self-links kept; -1 for an undirected network without edges"
       differs_on: [multi_loops_und]
@@ -522,6 +573,13 @@ leiden_modularity:
   oracles:
     definition:
       call: "exact modularity of the candidate's Leiden partition (seed 1)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach; -1 without edges"
       differs_on: [davis_twomode, southern_women, multi_loops_und]
@@ -564,6 +622,13 @@ leiden_modularity_weighted:
   oracles:
     definition:
       call: "exact weighted modularity of the candidate's Leiden partition (seed 1)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "as for leiden_modularity, with weights = the edge weights"
       undefined_when: [negative_weights]
@@ -589,6 +654,13 @@ leiden_cpm:
   oracles:
     definition:
       call: "exact CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of the candidate's partition (seed 1)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach; -1 without edges"
       differs_on: [davis_twomode, southern_women, florentine, path10, real_weights_und]
@@ -619,6 +691,13 @@ leiden_connected:
   oracles:
     definition:
       call: "number of connected pieces of the induced subgraphs of the candidate's groups (equal to the number of groups exactly when every group is connected)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
 
 leiden_connected_cpm:
   randomized: {returns: value}
@@ -628,6 +707,13 @@ leiden_connected_cpm:
   oracles:
     definition:
       call: "connected pieces of the candidate's CPM groups (resolution 0.05)"
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
 
 # Against NetworkX 3.7 the largest gap is 0.023 (twomode_random, the
 # candidate ahead).
@@ -693,6 +779,13 @@ spinglass_energy:
         spinglass, which takes a simple graph); the definition oracle sums
         them into the adjacency matrix (two parallel edges on two nodes: -0.5
         against -1).
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity; -1 for disconnected networks"
       differs_on: [gnp_und_dense, real_weights_und, uniform_weights, weighted_und]
@@ -720,6 +813,13 @@ spinglass_energy_simple:
         spinglass, which takes a simple graph); the definition oracle sums
         them into the adjacency matrix (two parallel edges on two nodes: -0.5
         against -1).
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
+        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
+        that computes it runs with the candidates, and this repository holds no candidate partition
+        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
+        igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach; -1 for disconnected networks"
       differs_on: [les_miserables, real_weights_und, weighted_und]
@@ -883,11 +983,13 @@ voronoi_modularity:
         the candidate's modularity is the higher. igraph's result also depends
         on the random number generator (the seed is fixed at 1). Listed for
         inspection, not expected to match
-      undefined_on: [cycle7_dir]
+      undefined_on: [cycle7_dir, real_small_senate_month]
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
         igraph requires a simple network, and on cycle7_dir its radius
         search stops with "optimizer did not converge"
+        senate_month: the same call as for voronoi_membership, whose radius search stops there with
+        "Optimizer did not converge while maximizing modularity" (measured, igraph 2.3).
 
 voronoi_membership_all:
   params: {fn: voronoi, mode: all, output: membership}
@@ -922,6 +1024,14 @@ voronoi_weighted:
   oracles:
     definition:
       call: "Voronoi partition with lengths 1 / weight divided by the ECC, strengths and modularity weighted"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        The lengths are 1 / w: a weight of 0 gives no finite length and a negative weight a negative
+        one, on which shortest distances (and with them the generators' cells and the radii) are not
+        defined (bea_use71, senate_month and state_migration have zero weights, the first two
+        negative ones too). Whether an edge of weight 0 still counts for the edge clustering
+        coefficient, if it is dropped from the paths, is a convention no tool documents, so no value
+        is written.
     pyigraph:
       call: "random.seed(1); g.community_voronoi(lengths = 1 / w, weights = w, mode = 'out', radius = the largest double below d) for every distinct node-to-node distance d (lengths 1 / (w ECC)), the partition of highest g.modularity(weights = w) kept, the smallest d on a tie (python-igraph)"
       note: >-

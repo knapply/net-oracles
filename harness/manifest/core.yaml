@@ -172,6 +172,10 @@ strength_all:
         undirected loop at both ends, 3), and reports NaN for a node without
         ties (the candidate 0), which includes a node whose only ties have
         weight 0 (tnet drops zero-weight ties, so the node has none left).
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        tnet refuses an edge list with a negative weight ('There are negative weights in the
+        edgelist', bea_use71 and senate_month).
     networkit:
       call: "G.weightedDegree(v, countSelfLoopsTwice = True); directed: G.weightedDegree(v) + G.weightedDegreeIn(v)"
 
