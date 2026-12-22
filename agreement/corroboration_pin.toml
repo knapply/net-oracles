@@ -166,6 +166,12 @@ no_reference_entries = 37
 # on which its strict rule is exactly the rule with waits of zero (the proof is in
 # temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
 # senate_month, over its size limit).
-uncorroborated_rows = 2404
+# 2404 to 2396 (graphtool-core, hosted update run 51090176452): graph-tool's core measures
+# (graphtool_core_oracle.py) give 8 rows a second agreeing source: assortativity_nominal_networkx
+# and edge_betweenness_normalized 2 each (split rows before), eigenvector_networkx 2 (of its 3
+# single rows; the third is now split), katz_alpha_010 and triad_census 1 each. One of them,
+# eigenvector_networkx on glottolog_chibchan, is a row of the raise and leaves
+# corroboration_raise.tsv.
+uncorroborated_rows = 2396
 unexplained_entries = 0
 constant_entries = 52
