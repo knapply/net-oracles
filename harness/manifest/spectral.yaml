@@ -934,6 +934,7 @@ hits_authorities_networkx:
   params: {fn: hits, which: authorities, loops: once, scale: sum}
   applies_to: any
   uniqueness: hits
+  conditioned: hits  # fuzz.md, Conditioned tolerances: the singular gap and each side's stopping rule
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
   oracles:
     definition:
@@ -954,7 +955,8 @@ hits_authorities_networkx:
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
     networkx:
-      call: "nx.hits(G, normalized = True)[1] on the summed adjacency matrix"
+      call: "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[1] on the summed adjacency matrix"
+      power_step: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below tol
       undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
@@ -979,6 +981,7 @@ hits_authorities_networkx:
           tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
+      power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1023,6 +1026,7 @@ hits_authorities_networkx:
         118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
+      power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
       tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1052,6 +1056,7 @@ hits_hubs_networkx:
   params: {fn: hits, which: hubs, loops: once, scale: sum}
   applies_to: any
   uniqueness: hits
+  conditioned: hits  # fuzz.md, Conditioned tolerances: the singular gap and each side's stopping rule
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
   oracles:
     definition:
@@ -1072,7 +1077,8 @@ hits_hubs_networkx:
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
     networkx:
-      call: "nx.hits(G, normalized = True)[0] on the summed adjacency matrix"
+      call: "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[0] on the summed adjacency matrix"
+      power_step: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below tol
       undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
@@ -1097,6 +1103,7 @@ hits_hubs_networkx:
           tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
+      power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1141,6 +1148,7 @@ hits_hubs_networkx:
         118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
+      power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
       tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1170,6 +1178,7 @@ assortativity_degree:
   params: {fn: assortativity_degree, directed: true, loops: twice}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  conditioned: assortativity  # fuzz.md, Conditioned tolerances: the cancellation of the means (H1)
   oracles:
     definition:
       call: "Pearson correlation of out-degree at the source and in-degree at the target over all arcs (undirected edges both ways, loops twice) in exact arithmetic"
@@ -1264,6 +1273,7 @@ assortativity_degree_undirected:
   params: {fn: assortativity_degree, directed: false, loops: twice}
   applies_to: directed
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  conditioned: assortativity  # fuzz.md, Conditioned tolerances: the cancellation of the means (H1)
   oracles:
     definition:
       call: "as assortativity_degree with directions ignored and total degree"

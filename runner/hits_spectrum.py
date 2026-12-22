@@ -34,9 +34,21 @@ and a block whose second singular value lies within the resolution of its first 
 arithmetic, but not resolved in double precision: fuzz.md H14), are `unresolved`: no
 double-precision tool can return a determined vector there either, and they are judged as ties.
 
+Determinacy. A leading singular value that is resolved is still not enough: the vector of a
+simple sigma_1 is determined in double precision only to the angle sqrt(2) n eps sigma_1 / g (Wedin,
+g the gap to the next singular value), and a gap just above the resolution leaves that angle near 1.
+Where it exceeds DETERMINED (1e-5, the cap of fuzz/compare.py's conditioned bounds of eigenvectors,
+CONDITIONED_MAX_EIGEN), the next singular values, those within `near` = sqrt(2) n eps sigma_1 /
+DETERMINED of the cluster, join the cluster, and the graph is `unresolved` as well: the value is
+unique in exact arithmetic, but a double-precision tool returns a vector of the near-degenerate
+subspace set by its start vector and stopping rule (fuzz.md H14: on a path with doubled edges, two
+localized states of 2.5 and -2.5 put sigma_1^2 and sigma_2^2 1.6e-11 apart, relative, and the
+definition oracle, NetworkX and rustworkx came out up to 1e-5 apart). The definition oracle declines
+there, as on a tie, and every vector is judged by the subspace property.
+
 Classes (classify): `no_edges` (A = 0: the vectors are 0/0, undefined), `unique` (one singular value
 in the leading cluster), `not_unique` (a tie certified exactly) and `unresolved` (a tie within the
-resolution, not certified).
+resolution, not certified, or a cluster widened to the near singular values: Determinacy).
 
 Property (subspace_check). Where the class is not `unique`, a vector x of the convention (which:
 hubs or authorities; scale: max, sum or unit) is valid exactly when it is a nonnegative vector of
@@ -65,6 +77,9 @@ import numpy as np
 
 EPS = 2.0 ** -52
 KINDS = ("hits",)                 # the manifest's `uniqueness:` values this module decides
+# The angle to which the leading vector must be determined in double precision for the class to be
+# `unique` (module docstring, Determinacy); the cap of the eigenvector bounds of fuzz/compare.py.
+DETERMINED = 1e-5
 SCALES = ("max", "sum", "unit")
 
 
@@ -362,8 +377,19 @@ def classify(a: np.ndarray) -> Spectrum:
         return Spectrum(n, "no_edges", 0.0, 0.0, 0, 0.0, "A = 0", [], [], 0.0)
     sigma1 = max(float(b.s[0]) for b in blocks)
     res = 2 * max(n, 1) * EPS * sigma1
-    cluster = [(i, k) for i, b in enumerate(blocks) for k in range(len(b.s)) if b.s[k] >= sigma1 - res]
-    below = [float(b.s[k]) for i, b in enumerate(blocks) for k in range(len(b.s)) if b.s[k] < sigma1 - res]
+    # Determinacy: widen the cluster while the next singular value lies within `near` of it.
+    near = math.sqrt(2) * max(n, 1) * EPS * sigma1 / DETERMINED
+    floor = sigma1 - res
+    widened = []
+    while True:
+        inside = min(float(b.s[k]) for b in blocks for k in range(len(b.s)) if b.s[k] >= floor)
+        outside = [float(b.s[k]) for b in blocks for k in range(len(b.s)) if b.s[k] < floor]
+        if not outside or inside - max(outside) > near:
+            break
+        floor = max(outside)
+        widened.append(floor)
+    cluster = [(i, k) for i, b in enumerate(blocks) for k in range(len(b.s)) if b.s[k] >= floor]
+    below = [float(b.s[k]) for i, b in enumerate(blocks) for k in range(len(b.s)) if b.s[k] < floor]
     nxt = max(below, default=0.0)
     # Wedin: each block's computed cluster basis is within sqrt(2) n eps sigma_1 / g of the exact one,
     # g the distance to the block's next singular value outside the cluster
@@ -371,11 +397,17 @@ def classify(a: np.ndarray) -> Spectrum:
     for i in {i for i, _k in cluster}:
         b = blocks[i]
         inside = [float(b.s[k]) for j, k in cluster if j == i]
-        rest = [float(x) for x in b.s if x < sigma1 - res]
+        rest = [float(x) for x in b.s if x < floor]
         g = min(inside) - max(rest, default=0.0)
         angle = max(angle, math.sqrt(2) * n * EPS * sigma1 / g if g > 0 else 1.0)
     angle = min(angle, 1.0)
     k = len(cluster)
+    if widened:
+        cert = (f"sigma_1 = {sigma1:.12g} is resolved, but {len(widened)} singular value(s) below it lie within "
+                f"{near:.3g} of the cluster (the next {widened[0]:.12g}, {sigma1 - widened[0]:.3g} below), so "
+                f"double precision determines the leading vector only to an angle above {DETERMINED:g}; the "
+                f"cluster takes them ({k} values)")
+        return Spectrum(n, "unresolved", sigma1, nxt, k, res, cert, blocks, cluster, angle)
     lead = [i for i, kk in cluster if kk == 0]
     within_block = [i for i, kk in cluster if kk > 0]
     if k == 1:
