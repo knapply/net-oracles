@@ -3,18 +3,24 @@ name: bench
 # Timings of other tools on GitHub-hosted runners (shared hardware: hosted-runner timings with
 # intervals, never a defended scoreboard; bench/README.md, data/benchmarks/method.md).
 #
-# - selftest: the unit tests (bench/tests), the timing-truth plants (clock, threads, unequal work,
-#   direction), the example candidate on the session protocol, the tools-only export and outside
-#   adapters (bench/selftest.py), the oracle check of the installed tools (bench/oracle.py) and the
+# - selftest: the unit tests (bench/tests), the timing-truth plants (clock, threads, one thread held
+#   to one CPU, a planted busy machine refused, memory per call, a changed input refused, unequal
+#   work, direction), the example candidate on the session protocol, the tools-only export and outside
+#   adapters (bench/selftest.py), the published files derived again from the committed records
+#   (bench/published.py check), the oracle check of the installed tools (bench/oracle.py) and the
 #   sha256 of every download (bench/graphs.py downloads).
 # - smoke: one job per tool; fails loudly when the tool does not install or a documented measure
 #   does not come out ok, through run.py and through the session protocol (bench/smoke.py).
 # - group: one job per graph group and replicate; first the oracle check on small directed graphs
 #   (bench/oracle.py: triad census against a brute-force census, closeness direction), then every tool
-#   in the same job, interleaved in rotated rounds with an A/A pair (bench/rounds.py). Separate
-#   replicates run on separate machines.
+#   in the same job, interleaved in rotated rounds with an A/A pair (bench/rounds.py), once with one
+#   thread each (every subject held to one CPU) and once with every core offered; the two modes are
+#   never compared with each other. A graph is timed only on a quiet machine and only when its file
+#   is the pinned one; a refused graph fails the job after the others were timed. Separate replicates
+#   run on separate machines.
 # - publish: ratios with bootstrap intervals, the A/A widths and the page (bench/verdict.py), as an
-#   artifact; on main the rows and the page are committed.
+#   artifact; on main the records are committed with the page and the rows derived from them
+#   (bench/published.py).
 on:
   push:
     paths: ["bench/**", ".github/workflows/bench.yml"]
@@ -63,6 +69,8 @@ jobs:
         run: python bench/run.py --check
       - name: Timing-truth plants, example candidate, A/A, export
         run: python bench/selftest.py --keep selftest-out
+      - name: Published page and rows are what the committed records give
+        run: python bench/published.py check
       - name: Oracle check (triad census, closeness direction) of the installed tools
         run: python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph --candidate bench/example_candidate --require
       - name: Downloads (sha256 against the pins)
@@ -178,12 +186,18 @@ jobs:
           export GRAPH_TOOL_PY="${MAMBA_ROOT_PREFIX:-/none}/envs/gt/bin/python"
           mkdir -p cells
           job="${{ matrix.group }}-${{ matrix.replicate }}"
-          python bench/rounds.py --group "${{ matrix.group }}" --rounds "${{ github.event.inputs.rounds || '7' }}" \
-            --candidate bench/example_candidate --cell-budget 300 --job "${{ matrix.group }}/${{ matrix.replicate }}" \
-            --out "cells/cells-$job.jsonl" --env-out "cells/env-hosted__$job.json"
+          rc=0
+          # one thread each (held to one CPU), then every core offered: two modes, never compared with each other
+          for threads in 1 0; do
+            python bench/rounds.py --group "${{ matrix.group }}" --threads "$threads" --rounds "${{ github.event.inputs.rounds || '7' }}" \
+              --candidate bench/example_candidate --cell-budget 300 --job "${{ matrix.group }}/${{ matrix.replicate }}" \
+              --out "cells/cells-$job.jsonl" --env-out "cells/env-hosted__$job.json" || rc=$?
+          done
           python bench/verdict.py rows "cells/cells-$job.jsonl" -o "cells/rows-hosted__$job.csv"
           python bench/verdict.py report "cells/cells-$job.jsonl"
           echo "memory and disk at the end:"; free -m; df -h . | tail -1
+          # 3: a graph was refused (busy machine, or an input that is not the pinned one); the cells timed are kept
+          exit "$rc"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5.0.0
         id: upload
         if: always()
@@ -221,21 +235,21 @@ jobs:
           path: artifacts
           pattern: cells-*
           merge-multiple: true
-      - name: Verdicts and page (tools only)
+      - name: Verdicts and page of this run (tools only)
         run: |
-          python bench/verdict.py export --tools-only artifacts/cells-*.jsonl -o tools.jsonl
-          python bench/verdict.py report tools.jsonl --runs "${{ github.run_id }}" --page bench/results/hosted.md \
-            --csv bench/results/hosted-ratios.csv --aa-csv bench/results/hosted-aa.csv
-          cp tools.jsonl bench/results/
-          cat bench/results/hosted.md >> "$GITHUB_STEP_SUMMARY"
-          echo "=====PAGE BEGIN====="; cat bench/results/hosted.md; echo "=====PAGE END====="
-          echo "=====RATIOS BEGIN====="; cat bench/results/hosted-ratios.csv; echo "=====RATIOS END====="
-          echo "=====AA BEGIN====="; cat bench/results/hosted-aa.csv; echo "=====AA END====="
+          mkdir -p run-results
+          python bench/verdict.py export --tools-only artifacts/cells-*.jsonl -o run-results/tools.jsonl
+          python bench/verdict.py report run-results/tools.jsonl --runs "${{ github.run_id }}" --page run-results/hosted.md \
+            --csv run-results/hosted-ratios.csv --aa-csv run-results/hosted-aa.csv
+          cat run-results/hosted.md >> "$GITHUB_STEP_SUMMARY"
+          echo "=====PAGE BEGIN====="; cat run-results/hosted.md; echo "=====PAGE END====="
+          echo "=====RATIOS BEGIN====="; cat run-results/hosted-ratios.csv; echo "=====RATIOS END====="
+          echo "=====AA BEGIN====="; cat run-results/hosted-aa.csv; echo "=====AA END====="
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5.0.0
         id: upload
         with:
           name: hosted-comparisons
-          path: bench/results/
+          path: run-results/
       - name: Artifact digest
         env:
           NAME: hosted-comparisons
@@ -248,8 +262,9 @@ jobs:
       - name: Commit (main only)
         if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event.inputs.commit == 'true') }}
         run: |
-          rm bench/results/tools.jsonl
-          python bench/merge_hosted.py artifacts --run-id "${{ github.run_id }}" --event "${{ github.event_name }}"
+          # the records of this run replace those of its graph groups; the page and the rows are derived from the records
+          python bench/published.py write --merge run-results/tools.jsonl --event "${{ github.event_name }}"
+          python bench/published.py check
           python scripts/build.py
           python scripts/build.py --check
           git config user.name "github-actions"

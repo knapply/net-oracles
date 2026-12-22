@@ -59,6 +59,9 @@ def prepare(path):
 OUTSIDE = "the suite reads its serialized graph in every call; its own timer covers the kernel only"
 
 
+RESOLUTION = 1e-5  # the suite prints each trial time with five decimals
+
+
 def kernel(graph, measure, threads, reps):
     """(trial seconds, error note) of one run of the suite's kernel binary."""
     n, directed = common.read_header(graph)
@@ -88,7 +91,8 @@ def session():
         op = req.get("op")
         resp = {"op": op, "ok": True}
         if op == "hello":
-            resp |= {"name": "gapbs", "version": pin()[:12], "protocol": 1, "entries": sorted(KERNELS), "work": {}, "outside_clock": OUTSIDE}
+            resp |= {"name": "gapbs", "version": pin()[:12], "protocol": 1, "entries": sorted(KERNELS), "work": {}, "outside_clock": OUTSIDE,
+                     "clock_resolution": RESOLUTION}
         elif op == "load":
             graph = req["path"]
             threads = int(req.get("threads") or 0) or len(os.sched_getaffinity(0))

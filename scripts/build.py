@@ -148,6 +148,7 @@ def check_data(d):
     for r in d["hosted"]:
         if r["tool"] not in tools: errs.append("hosted benchmarks: unknown tool " + r["tool"])
     errs += validate(d["hosted_env"], load_json("schema/benchmarks-hosted-environments.schema.json"), "hosted_env")
+    errs += hosted_from_records()
     for fx in d["fixtures"]:
         for k in fx["references"]:
             if k not in bib: errs.append("fixtures: missing bib key " + k)
@@ -665,7 +666,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
         ("findings.json", "Bugs, disagreements and limitations in other tools."),
         ("benchmarks/results.csv", "Timing and memory of other tools (headline runs); method in `data/benchmarks/method.md`."),
-        ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`); hardware in `benchmarks/hosted-environments.json`."),
+        ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`), per thread mode, each row from one named job; hardware in `benchmarks/hosted-environments.json`. Derived from the timing records `bench/results/hosted-cells.jsonl.gz`."),
         ("definitions/<family-slug>.json", "Precise definitions per concept of a family: notation, LaTeX formulas, variants per measure, edge cases (what the published definition gives and what each tool does). Cases are defined in `definitions/_vocabulary.json`; procedure in `data/definitions/README.md`."),
         ("references.bib", "BibTeX for every cited key.")]]
     body = "# Data and schemas\n\n" + table(["File", "Content"], schema_rows) + """
@@ -901,18 +902,18 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     # never combined with the headline rows above.
     H = d["hosted"]
     if H:
-        body += "\n## Hosted-runner results\n\nMeasured by the `bench` workflow on GitHub-hosted runners with the shared runner in `bench/`. Hardware is shared and varies between runs, so compare tools within one run, not with the headline tables above. Raw rows: `data/benchmarks/hosted.csv`; hardware per run: `data/benchmarks/hosted-environments.json`.\n\n"
+        body += "\n## Hosted-runner results\n\nMeasured by the `bench` workflow on GitHub-hosted runners with the shared runner in `bench/`. Hardware is shared and varies between runs, so compare tools within one run, not with the headline tables above. Raw rows: `data/benchmarks/hosted.csv`; hardware per run: `data/benchmarks/hosted-environments.json`; both are derived from the timing records in `bench/results/hosted-cells.jsonl.gz` (`bench/published.py`), and every build checks that they still are.\n\n"
         body += table(["Tool", "Suite", "Date", "Runner CPU", "Cores offered", "Memory", "Tool version"], [[
             esc(tid[e["tool"]]["name"] if e["tool"] in tid else e["tool"]), esc(e["suite"]), esc(e["date"][:10]), esc(e["cpu"]), e["cores_offered"], esc(e["memory"]), esc(e.get("tool_version", ""))]
             for e in sorted(d["hosted_env"], key=lambda e: (e["tool"], e["suite"]))]) + "\n"
         hg = collections.defaultdict(list)
-        for r in H: hg[(r["tool"], r["measure"])].append(r)
+        for r in H: hg[(r["tool"], r["measure"], r["thread_mode"])].append(r)
         rows = []
-        for (t, me), rs in sorted(hg.items(), key=lambda kv: (kv[0][1].lower(), kv[0][0])):
+        for (t, me, tm), rs in sorted(hg.items(), key=lambda kv: (kv[0][1].lower(), kv[0][0], TMODE_ORDER.get(kv[0][2], 9))):
             sec = [float(r["seconds"]) for r in rs if r["seconds"]]
             mb = [float(r["peak_megabytes"]) for r in rs if r["peak_megabytes"]]
-            rows.append([mlink(me, "", esc(me)) if me in mid else esc(me), esc(tid[t]["name"]), len(rs), len(sec), "%.4g" % statistics.median(sec) if sec else "", "%.4g" % statistics.median(mb) if mb else ""])
-        body += "\n### Median time per measure (hosted)\n\nMedian over the graphs on which the tool finished within the budget.\n\n" + table(["Measure", "Tool", "Graphs", "Finished", "Median seconds", "Median peak MB"], rows) + "\n"
+            rows.append([mlink(me, "", esc(me)) if me in mid else esc(me), esc(tid[t]["name"]), TMODE_LABEL.get(tm, tm), len(rs), len(sec), "%.4g" % statistics.median(sec) if sec else "", "%.4g" % statistics.median(mb) if mb else ""])
+        body += "\n### Median time per measure (hosted)\n\nMedian over the graphs on which the tool finished within the budget, per thread mode (one thread each, or every core of the runner offered; never mixed). Peak MB is empty where the records did not take the memory per call.\n\n" + table(["Measure", "Tool", "Threads", "Graphs", "Finished", "Median seconds", "Median peak MB"], rows) + "\n"
     files["benchmarks.md"] = page({"title": "Benchmarks", "layout": "default", "nav_order": 7}, body)
 
     # references
@@ -959,7 +960,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/conventions.json (data/schema/conventions.schema.json): array of records per measure, variant and tool. Fields: measure, variant, manifest, tool, scope (any | directed | undirected), weights_required, call (how the tool was invoked), outcome (agrees | differs | no-value-on-some-inputs | documented), differs_when and undefined_when (structural conditions such as loops, multi_edges, directed, disconnected, ties), only_on, dimensions (normalization, direction, weights, self_loops, multi_edges, ties, defaults), note, tolerance {{abs, rel}} (0 means exact), optional differs_on_inputs, no_value_on_inputs, reference.
 - data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction, observed, expected, evidence, references.
 - data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): timing rows of other tools (headline runs). Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
-- data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns, suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
+- data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns and `job` (the workflow job the row was measured in, group/replicate), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.
 - data/references.bib: BibTeX for every key used above.
 
@@ -1024,6 +1025,17 @@ def check_pages(d, files):
         want = {slug(i) for c in d["concepts"] if p.endswith("/%s.md" % c["id"]) for i in cmem[c["id"]]}
         if found != want: errs.append("page %s: sections do not match its measures" % p)
     return errs
+
+
+def hosted_from_records():
+    """The hosted timing rows and their machines must be what the committed timing records give
+    (bench/published.py): a number in data/benchmarks/hosted.csv that no record holds is an error."""
+    sys.path.insert(0, os.path.join(os.path.dirname(DATA), "bench"))
+    import published
+    if not os.path.exists(published.RECORDS):
+        return ["hosted benchmarks: the records bench/results/hosted-cells.jsonl.gz are missing"]
+    return ["hosted benchmarks: %s differs from what bench/results/hosted-cells.jsonl.gz gives (python3 bench/published.py write)" % rel
+            for rel in published.check(data_only=True)]
 
 
 def main(argv):

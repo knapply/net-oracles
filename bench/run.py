@@ -10,6 +10,11 @@ suite (graphs.yaml), runs `adapter --prepare` once per graph, then one process p
 rusage; the adapter's own measure-only seconds and peak (above its pre-load baseline) are what is
 written to the results file, in the schema of data/benchmarks/results.csv. Raw lines (one JSON
 object each, with the environment) go to --raw.
+
+Machine load: the run starts only on a quiet machine (session.quiet_gate, as in rounds.py), and the
+CPU time everything else on the machine used while a child ran is taken per row (`foreign_cores` in
+the raw line); a row measured on a busy machine is refused: recorded in the raw file with status
+`refused-busy` and left out of the results file. `--allow-busy` records the load and keeps the rows.
 """
 from __future__ import annotations
 
@@ -32,6 +37,9 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import graphs as G  # noqa: E402
+import session as S  # noqa: E402
+
+LOAD_LIMIT = 0.25  # cores busy with other work above which a machine, or a row, is busy (rounds.py LOAD_LIMIT)
 
 COLUMNS = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "peak_megabytes", "threads", "status"]
 
@@ -67,6 +75,31 @@ def command(name, path):
     return ["bash", path]
 
 
+def packages():
+    """Versions of what the tools run on, as far as this interpreter and R can say."""
+    from importlib.metadata import PackageNotFoundError, version
+    out = {}
+    for dist in ("numpy", "scipy", "networkx", "igraph", "networkit", "graphblas-algorithms", "python-graphblas", "nx-parallel",
+                 "joblib", "PyYAML"):
+        try:
+            out[dist] = version(dist)
+        except PackageNotFoundError:
+            pass
+    try:
+        out["R"] = subprocess.run(["R", "--version"], capture_output=True, text=True, timeout=60).stdout.splitlines()[0]
+    except (OSError, IndexError, subprocess.SubprocessError):
+        pass
+    return out
+
+
+def read_first(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 def environment():
     cpu = ""
     try:
@@ -91,13 +124,19 @@ def environment():
             "platform": platform.platform(), "python": platform.python_version(), "cpu": cpu,
             "cores_logical": os.cpu_count(), "cores_offered": len(os.sched_getaffinity(0)),
             "cgroup_cpu_quota": quota, "memory": mem, "github_runner": os.environ.get("RUNNER_NAME", ""),
-            "runner_image": os.environ.get("ImageOS", "") + " " + os.environ.get("ImageVersion", "")}
+            "runner_image": os.environ.get("ImageOS", "") + " " + os.environ.get("ImageVersion", ""),
+            "packages": packages(), "load": S.load_record(),
+            "cpu_governor": read_first("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"),
+            "smt_active": read_first("/sys/devices/system/cpu/smt/active")}
 
 
-def spawn(cmd, timeout, env=None):
+def spawn(cmd, timeout, env=None, load=None):
     """Run cmd in a fresh process group; returns (stdout, stderr tail, exit code or None on
-    timeout, wall seconds, peak resident MB of the child and its descendants)."""
+    timeout, wall seconds, peak resident MB of the largest process among the child and the
+    descendants it waited for). With a dict `load`, its `foreign_cores` is set to the CPU time
+    everything else on the machine used meanwhile, per second (None where it cannot be measured)."""
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        b0, own0 = S.busy_seconds(), time.process_time()
         t0 = time.perf_counter()
         try:
             p = subprocess.Popen(cmd, stdout=out, stderr=err, start_new_session=True, env=env)
@@ -118,6 +157,9 @@ def spawn(cmd, timeout, env=None):
                 break
             time.sleep(0.02)
         wall = time.perf_counter() - t0
+        if load is not None:
+            load["foreign_cores"] = None if b0 is None or wall <= 0 else round(max(
+                0.0, (S.busy_seconds() - b0) - (ru.ru_utime + ru.ru_stime) - (time.process_time() - own0)) / wall, 3)
         p.returncode = os.waitstatus_to_exitcode(status)
         out.seek(0)
         err.seek(0)
@@ -144,7 +186,10 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "out", "results.csv"), help="results CSV (appended)")
     ap.add_argument("--raw", help="raw JSON lines (default: next to --out, .jsonl)")
     ap.add_argument("--env-out", help="write the environment record to this JSON file")
-    ap.add_argument("--allow-unpinned", action="store_true", help="accept a download whose sha256 is not pinned yet (prints it)")
+    ap.add_argument("--allow-unpinned", action="store_true", help="accept a download or a graph whose sha256 is not pinned yet")
+    ap.add_argument("--load-limit", type=float, default=LOAD_LIMIT, help="cores busy with other work above which the machine is busy")
+    ap.add_argument("--quiet-wait", type=float, default=120, help="seconds to wait for a quiet machine before the run is refused")
+    ap.add_argument("--allow-busy", action="store_true", help="keep rows measured on a busy machine (the load is recorded)")
     ap.add_argument("--check", action="store_true", help="check adapters against measures.yaml and exit")
     ap.add_argument("--list", action="store_true", help="list adapters, suites and measures and exit")
     a = ap.parse_args()
@@ -173,6 +218,12 @@ def main():
     budget = a.budget or suite["budget"]
     ids = a.measures.split(",") if a.measures else suite.get("measures", list(meas["measures"]))
     env = environment()
+    quiet, seen = S.quiet_gate(a.load_limit, 0 if a.allow_busy else a.quiet_wait)
+    env["load"] |= {"before_cores": None if seen[-1] is None else round(seen[-1], 3), "quiet": quiet, "limit": a.load_limit}
+    if not quiet and not a.allow_busy:
+        sys.exit("refused: busy machine (" + ("the load cannot be measured here" if seen[-1] is None else
+                 f"{seen[-1]:.2f} cores busy with other work after {a.quiet_wait:g} s, limit {a.load_limit:g}") + "); --allow-busy to run anyway")
+    child_env = S.thread_env(a.threads)
     if a.env_out:
         os.makedirs(os.path.dirname(os.path.abspath(a.env_out)), exist_ok=True)
         with open(a.env_out, "w") as f:
@@ -221,12 +272,13 @@ def main():
                         continue
                 if not prepared:
                     prepared = True
-                    _, perr, rc, _, _ = spawn(cmd0 + ["--prepare", "--graph", path, "--threads", str(a.threads)], 4 * budget)
+                    _, perr, rc, _, _ = spawn(cmd0 + ["--prepare", "--graph", path, "--threads", str(a.threads)], 4 * budget, child_env)
                     if rc != 0:
                         print(f"  {tool} {gname}: prepare failed ({perr.strip()[-120:]})", flush=True)
                 reps = a.reps or m["reps"]
+                load = {}
                 out, err, rc, wall, rss = spawn(cmd0 + ["--measure", mid, "--graph", path, "--threads", str(a.threads),
-                                                        "--reps", str(reps), "--budget", str(budget)], budget)
+                                                        "--reps", str(reps), "--budget", str(budget)], budget, child_env, load)
                 row = None
                 for ln in out.splitlines():
                     if ln.startswith("{"):
@@ -242,15 +294,23 @@ def main():
                     status, row = "error", {"tool": tool, "tool_version": "", "threads": a.threads, "note": (err or out)[-200:] or f"exit code {rc}, no output"}
                 else:
                     status = {"ok": "ok", "timeout": "over-budget", "unsupported": "unsupported"}.get(row.get("status"), "error")
+                busy = load["foreign_cores"] is None or load["foreign_cores"] > a.load_limit
+                if status == "ok" and busy and not a.allow_busy:
+                    status = "refused-busy"  # measured while the machine was busy: no row
                 secs = row.get("seconds") if isinstance(row.get("seconds"), list) else []
                 med = statistics.median(secs) if secs and status == "ok" else None
                 peak = row.get("peak_megabytes")
+                # the adapter's own peak above its pre-load baseline, else (an adapter that cannot take it: gapbs, or
+                # no resettable high-water mark) the largest process of the child's tree, whole process
+                peak_method = "adapter: peak above the resident memory before the graph was read" if peak is not None else \
+                    "process: peak of the largest process of the tree, baseline included"
                 peak = peak if peak is not None else (round(rss, 1) if status in ("ok", "over-budget") and rc is not None else None)
                 counts[status] = counts.get(status, 0) + 1
                 raw = row | {"runner": {"suite": tag, "graph": gname, "measure_id": mid, "status": status, "wall_seconds": round(wall, 3),
-                                        "process_peak_megabytes": round(rss, 1), "exit": rc, "stderr": err[-200:] if status == "error" else ""}}
+                                        "process_peak_megabytes": round(rss, 1), "peak_method": peak_method,
+                                        "foreign_cores": load["foreign_cores"], "exit": rc, "stderr": err[-200:] if status == "error" else ""}}
                 print(json.dumps(raw), file=raw_f, flush=True)
-                if status != "unsupported":
+                if status not in ("unsupported", "refused-busy"):
                     w.writerow([tag, gname, nodes, edges, m["label"], row.get("tool") or tool, row.get("tool_version", ""),
                                 fmt(med), fmt(peak), row.get("threads", a.threads), status])
                     csv_f.flush()
