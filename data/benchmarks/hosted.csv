@@ -1,1180 +1,1180 @@
-suite,graph,nodes,edges,measure,tool,tool_version,seconds,peak_megabytes,threads,status
-hosted,florentine,16,20,ERGM MCMC-MLE,ergm,4.12.0,3.37298,278.5,1,ok
-hosted,florentine,16,20,ERGM MPLE,ergm,4.12.0,0.042243,229.6,1,ok
-hosted,gnm100,100,300,ERGM MCMC-MLE,ergm,4.12.0,4.42814,309.7,1,ok
-hosted,gnm100,100,300,ERGM MPLE,ergm,4.12.0,0.046034,229.7,1,ok
-hosted,gnm200,200,600,ERGM MCMC-MLE,ergm,4.12.0,4.38965,272,1,ok
-hosted,gnm200,200,600,ERGM MPLE,ergm,4.12.0,0.056279,229.6,1,ok
-hosted,gnm50,50,150,ERGM MCMC-MLE,ergm,4.12.0,5.52914,272.6,1,ok
-hosted,gnm50,50,150,ERGM MPLE,ergm,4.12.0,0.041583,229.8,1,ok
-hosted,lazega,36,115,ERGM MCMC-MLE,ergm,4.12.0,4.79191,291.2,1,ok
-hosted,lazega,36,115,ERGM MPLE,ergm,4.12.0,0.047174,229.6,1,ok
-hosted,mesa,205,203,ERGM MCMC-MLE,ergm,4.12.0,9.1721,291.2,1,ok
-hosted,mesa,205,203,ERGM MPLE,ergm,4.12.0,0.047529,229.8,1,ok
-hosted,dgnm10,1024,8192,betweenness (16 sources),gapbs,941462c7c42e,0.00167,37.8,4,ok
-hosted,dgnm10,1024,8192,bfs,gapbs,941462c7c42e,0.00012,37.7,4,ok
-hosted,dgnm10,1024,8192,components,gapbs,941462c7c42e,3.315e-05,37.7,4,ok
-hosted,dgnm10,1024,8192,pagerank,gapbs,941462c7c42e,5.0804e-05,37.7,4,ok
-hosted,dgnm10,1024,8192,triangles,gapbs,941462c7c42e,0.000153175,37.7,4,ok
-hosted,dgnm12,4096,32768,betweenness (16 sources),gapbs,941462c7c42e,0.00394,37,4,ok
-hosted,dgnm12,4096,32768,bfs,gapbs,941462c7c42e,0.00015,37,4,ok
-hosted,dgnm12,4096,32768,components,gapbs,941462c7c42e,0.000134,37,4,ok
-hosted,dgnm12,4096,32768,pagerank,gapbs,941462c7c42e,0.000197368,37,4,ok
-hosted,dgnm12,4096,32768,triangles,gapbs,941462c7c42e,0.000706429,37,4,ok
-hosted,dgnm14,16384,131072,betweenness (16 sources),gapbs,941462c7c42e,0.00709,39.9,4,ok
-hosted,dgnm14,16384,131072,bfs,gapbs,941462c7c42e,0.0002,39.9,4,ok
-hosted,dgnm14,16384,131072,components,gapbs,941462c7c42e,0.000449,39.9,4,ok
-hosted,dgnm14,16384,131072,pagerank,gapbs,941462c7c42e,0.000740909,39.9,4,ok
-hosted,dgnm14,16384,131072,triangles,gapbs,941462c7c42e,0.00183,39.9,4,ok
-hosted,dgnm16,65536,524288,betweenness (16 sources),gapbs,941462c7c42e,0.04235,49,4,ok
-hosted,dgnm16,65536,524288,bfs,gapbs,941462c7c42e,0.00072,49,4,ok
-hosted,dgnm16,65536,524288,components,gapbs,941462c7c42e,0.000966364,49,4,ok
-hosted,dgnm16,65536,524288,pagerank,gapbs,941462c7c42e,0.00162,49,4,ok
-hosted,dgnm16,65536,524288,triangles,gapbs,941462c7c42e,0.0098,49,4,ok
-hosted,dgnm18,262144,2097152,betweenness (16 sources),gapbs,941462c7c42e,0.14471,86.3,4,ok
-hosted,dgnm18,262144,2097152,bfs,gapbs,941462c7c42e,0.00232,86.3,4,ok
-hosted,dgnm18,262144,2097152,components,gapbs,941462c7c42e,0.00341,86.3,4,ok
-hosted,dgnm18,262144,2097152,pagerank,gapbs,941462c7c42e,0.00484,86.3,4,ok
-hosted,dgnm18,262144,2097152,triangles,gapbs,941462c7c42e,0.03684,86.3,4,ok
-hosted,dgnm8,256,2048,betweenness (16 sources),gapbs,941462c7c42e,0.000675385,37.7,4,ok
-hosted,dgnm8,256,2048,bfs,gapbs,941462c7c42e,0.0001,37.7,4,ok
-hosted,dgnm8,256,2048,components,gapbs,941462c7c42e,2.0479e-05,37.7,4,ok
-hosted,dgnm8,256,2048,pagerank,gapbs,941462c7c42e,2.0749e-05,37.7,4,ok
-hosted,dgnm8,256,2048,triangles,gapbs,941462c7c42e,5.4965e-05,37.7,4,ok
-hosted,dkron10,1024,12054,betweenness (16 sources),gapbs,941462c7c42e,0.00166,37.9,4,ok
-hosted,dkron10,1024,12054,bfs,gapbs,941462c7c42e,0.00012,37.9,4,ok
-hosted,dkron10,1024,12054,components,gapbs,941462c7c42e,4.028e-05,37.9,4,ok
-hosted,dkron10,1024,12054,pagerank,gapbs,941462c7c42e,0.000176591,37.9,4,ok
-hosted,dkron10,1024,12054,triangles,gapbs,941462c7c42e,0.000504706,37.9,4,ok
-hosted,dkron12,4096,53383,betweenness (16 sources),gapbs,941462c7c42e,0.00438,37.7,4,ok
-hosted,dkron12,4096,53383,bfs,gapbs,941462c7c42e,0.00014,37.7,4,ok
-hosted,dkron12,4096,53383,components,gapbs,941462c7c42e,0.000123208,37.7,4,ok
-hosted,dkron12,4096,53383,pagerank,gapbs,941462c7c42e,0.00121,37.7,4,ok
-hosted,dkron12,4096,53383,triangles,gapbs,941462c7c42e,0.00351,37.7,4,ok
-hosted,dkron14,16384,228203,betweenness (16 sources),gapbs,941462c7c42e,0.00895,41.8,4,ok
-hosted,dkron14,16384,228203,bfs,gapbs,941462c7c42e,0.00019,41.8,4,ok
-hosted,dkron14,16384,228203,components,gapbs,941462c7c42e,0.000422222,41.8,4,ok
-hosted,dkron14,16384,228203,pagerank,gapbs,941462c7c42e,0.00306,41.8,4,ok
-hosted,dkron14,16384,228203,triangles,gapbs,941462c7c42e,0.01331,41.8,4,ok
-hosted,dkron16,65536,954705,betweenness (16 sources),gapbs,941462c7c42e,0.04711,58.7,4,ok
-hosted,dkron16,65536,954705,bfs,gapbs,941462c7c42e,0.00063,58.7,4,ok
-hosted,dkron16,65536,954705,components,gapbs,941462c7c42e,0.000828182,58.7,4,ok
-hosted,dkron16,65536,954705,pagerank,gapbs,941462c7c42e,0.00594,58.7,4,ok
-hosted,dkron16,65536,954705,triangles,gapbs,941462c7c42e,0.0929,58.7,4,ok
-hosted,dkron18,262144,3939426,betweenness (16 sources),gapbs,941462c7c42e,0.14163,128.5,4,ok
-hosted,dkron18,262144,3939426,bfs,gapbs,941462c7c42e,0.00217,128.5,4,ok
-hosted,dkron18,262144,3939426,components,gapbs,941462c7c42e,0.00358,128.5,4,ok
-hosted,dkron18,262144,3939426,pagerank,gapbs,941462c7c42e,0.01743,128.5,4,ok
-hosted,dkron18,262144,3939426,triangles,gapbs,941462c7c42e,0.50232,128.5,4,ok
-hosted,dkron8,256,2597,betweenness (16 sources),gapbs,941462c7c42e,0.000673846,37.6,4,ok
-hosted,dkron8,256,2597,bfs,gapbs,941462c7c42e,9e-05,37.5,4,ok
-hosted,dkron8,256,2597,components,gapbs,941462c7c42e,2.0719e-05,37.6,4,ok
-hosted,dkron8,256,2597,pagerank,gapbs,941462c7c42e,4.05e-05,37.6,4,ok
-hosted,dkron8,256,2597,triangles,gapbs,941462c7c42e,0.000133582,37.6,4,ok
-hosted,kron12,4096,48474,betweenness (16 sources),gapbs,941462c7c42e,0.00592,37.5,4,ok
-hosted,kron12,4096,48474,bfs,gapbs,941462c7c42e,0.00013,37.5,4,ok
-hosted,kron12,4096,48474,components,gapbs,941462c7c42e,0.000122264,37.5,4,ok
-hosted,kron12,4096,48474,pagerank,gapbs,941462c7c42e,0.00189,37.5,4,ok
-hosted,kron12,4096,48474,triangles,gapbs,941462c7c42e,0.0035,37.5,4,ok
-hosted,kron14,16384,212944,betweenness (16 sources),gapbs,941462c7c42e,0.01355,41.2,4,ok
-hosted,kron14,16384,212944,bfs,gapbs,941462c7c42e,0.0002,41.2,4,ok
-hosted,kron14,16384,212944,components,gapbs,941462c7c42e,0.0004195,41.2,4,ok
-hosted,kron14,16384,212944,pagerank,gapbs,941462c7c42e,0.00362,41.2,4,ok
-hosted,kron14,16384,212944,triangles,gapbs,941462c7c42e,0.01326,41.2,4,ok
-hosted,kron16,65536,909258,betweenness (16 sources),gapbs,941462c7c42e,0.07585,57.8,4,ok
-hosted,kron16,65536,909258,bfs,gapbs,941462c7c42e,0.00065,57.8,4,ok
-hosted,kron16,65536,909258,components,gapbs,941462c7c42e,0.00094,57.8,4,ok
-hosted,kron16,65536,909258,pagerank,gapbs,941462c7c42e,0.00651,57.8,4,ok
-hosted,kron16,65536,909258,triangles,gapbs,941462c7c42e,0.09326,57.8,4,ok
-hosted,kron18,262144,3805960,betweenness (16 sources),gapbs,941462c7c42e,0.26703,125.4,4,ok
-hosted,kron18,262144,3805960,bfs,gapbs,941462c7c42e,0.00196,125.4,4,ok
-hosted,kron18,262144,3805960,components,gapbs,941462c7c42e,0.00347,125.4,4,ok
-hosted,kron18,262144,3805960,pagerank,gapbs,941462c7c42e,0.01766,125.4,4,ok
-hosted,kron18,262144,3805960,triangles,gapbs,941462c7c42e,0.49923,125.4,4,ok
-hosted,lfr12,4096,41951,betweenness (16 sources),gapbs,941462c7c42e,0.00602,37.4,4,ok
-hosted,lfr12,4096,41951,bfs,gapbs,941462c7c42e,0.00016,37.4,4,ok
-hosted,lfr12,4096,41951,components,gapbs,941462c7c42e,0.000128113,37.4,4,ok
-hosted,lfr12,4096,41951,pagerank,gapbs,941462c7c42e,0.000661538,37.4,4,ok
-hosted,lfr12,4096,41951,triangles,gapbs,941462c7c42e,0.00188,37.4,4,ok
-hosted,lfr14,16384,165870,betweenness (16 sources),gapbs,941462c7c42e,0.01296,40.3,4,ok
-hosted,lfr14,16384,165870,bfs,gapbs,941462c7c42e,0.0002,40.3,4,ok
-hosted,lfr14,16384,165870,components,gapbs,941462c7c42e,0.000415,40.3,4,ok
-hosted,lfr14,16384,165870,pagerank,gapbs,941462c7c42e,0.00211,40.3,4,ok
-hosted,lfr14,16384,165870,triangles,gapbs,941462c7c42e,0.00472,40.3,4,ok
-hosted,lfr16,65536,668086,betweenness (16 sources),gapbs,941462c7c42e,0.06745,52.2,4,ok
-hosted,lfr16,65536,668086,bfs,gapbs,941462c7c42e,0.00061,52.2,4,ok
-hosted,lfr16,65536,668086,components,gapbs,941462c7c42e,0.000910909,52.2,4,ok
-hosted,lfr16,65536,668086,pagerank,gapbs,941462c7c42e,0.00341,52.2,4,ok
-hosted,lfr16,65536,668086,triangles,gapbs,941462c7c42e,0.02295,52.2,4,ok
-hosted,road12,4096,7251,betweenness (16 sources),gapbs,941462c7c42e,0.01116,36.7,4,ok
-hosted,road12,4096,7251,bfs,gapbs,941462c7c42e,0.00037,36.6,4,ok
-hosted,road12,4096,7251,components,gapbs,941462c7c42e,0.0001236,36.6,4,ok
-hosted,road12,4096,7251,pagerank,gapbs,941462c7c42e,0.000245758,36.6,4,ok
-hosted,road12,4096,7251,triangles,gapbs,941462c7c42e,2.085e-05,36.7,4,ok
-hosted,road14,16384,29246,betweenness (16 sources),gapbs,941462c7c42e,0.01406,38,4,ok
-hosted,road14,16384,29246,bfs,gapbs,941462c7c42e,0.00044,38,4,ok
-hosted,road14,16384,29246,components,gapbs,941462c7c42e,0.000364091,38,4,ok
-hosted,road14,16384,29246,pagerank,gapbs,941462c7c42e,0.000571538,38,4,ok
-hosted,road14,16384,29246,triangles,gapbs,941462c7c42e,9.381e-05,38,4,ok
-hosted,road16,65536,117367,betweenness (16 sources),gapbs,941462c7c42e,0.05969,39.7,4,ok
-hosted,road16,65536,117367,bfs,gapbs,941462c7c42e,0.00165,39.7,4,ok
-hosted,road16,65536,117367,components,gapbs,941462c7c42e,0.00106,39.7,4,ok
-hosted,road16,65536,117367,pagerank,gapbs,941462c7c42e,0.00168,39.7,4,ok
-hosted,road16,65536,117367,triangles,gapbs,941462c7c42e,0.000654,39.7,4,ok
-hosted,road18,262144,471118,betweenness (16 sources),gapbs,941462c7c42e,0.13409,49.2,4,ok
-hosted,road18,262144,471118,bfs,gapbs,941462c7c42e,0.00389,49.2,4,ok
-hosted,road18,262144,471118,components,gapbs,941462c7c42e,0.00276,49.2,4,ok
-hosted,road18,262144,471118,pagerank,gapbs,941462c7c42e,0.00497,49.2,4,ok
-hosted,road18,262144,471118,triangles,gapbs,941462c7c42e,0.00242,49.2,4,ok
-hosted,urand12,4096,32678,betweenness (16 sources),gapbs,941462c7c42e,0.00546,37.2,4,ok
-hosted,urand12,4096,32678,bfs,gapbs,941462c7c42e,0.00016,37.2,4,ok
-hosted,urand12,4096,32678,components,gapbs,941462c7c42e,0.000137,37.2,4,ok
-hosted,urand12,4096,32678,pagerank,gapbs,941462c7c42e,0.000277419,37.2,4,ok
-hosted,urand12,4096,32678,triangles,gapbs,941462c7c42e,0.0007,37.2,4,ok
-hosted,urand14,16384,131006,betweenness (16 sources),gapbs,941462c7c42e,0.00922,39.5,4,ok
-hosted,urand14,16384,131006,bfs,gapbs,941462c7c42e,0.00019,39.5,4,ok
-hosted,urand14,16384,131006,components,gapbs,941462c7c42e,0.00040381,39.5,4,ok
-hosted,urand14,16384,131006,pagerank,gapbs,941462c7c42e,0.00085,39.5,4,ok
-hosted,urand14,16384,131006,triangles,gapbs,941462c7c42e,0.00182,39.5,4,ok
-hosted,urand16,65536,524225,betweenness (16 sources),gapbs,941462c7c42e,0.0659,49,4,ok
-hosted,urand16,65536,524225,bfs,gapbs,941462c7c42e,0.00066,49,4,ok
-hosted,urand16,65536,524225,components,gapbs,941462c7c42e,0.000932727,49,4,ok
-hosted,urand16,65536,524225,pagerank,gapbs,941462c7c42e,0.00177,49,4,ok
-hosted,urand16,65536,524225,triangles,gapbs,941462c7c42e,0.00973,49,4,ok
-hosted,urand18,262144,2097084,betweenness (16 sources),gapbs,941462c7c42e,0.19795,86.4,4,ok
-hosted,urand18,262144,2097084,bfs,gapbs,941462c7c42e,0.0019,86.4,4,ok
-hosted,urand18,262144,2097084,components,gapbs,941462c7c42e,0.0031,86.4,4,ok
-hosted,urand18,262144,2097084,pagerank,gapbs,941462c7c42e,0.00627,86.4,4,ok
-hosted,urand18,262144,2097084,triangles,gapbs,941462c7c42e,0.03513,86.4,4,ok
-hosted,dgnm10,1024,8192,bfs,graphblas,2023.10.0,0.005593,217.4,4,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),graphblas,2023.10.0,0.007329,2.5,4,ok
-hosted,dgnm10,1024,8192,pagerank,graphblas,2023.10.0,0.0061068,222.5,4,ok
-hosted,dgnm10,1024,8192,triangles,graphblas,2023.10.0,0.0153801,225.3,4,ok
-hosted,dgnm12,4096,32768,bfs,graphblas,2023.10.0,0.0316717,227.1,4,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),graphblas,2023.10.0,0.049471,10.9,4,ok
-hosted,dgnm12,4096,32768,pagerank,graphblas,2023.10.0,0.0323628,234.3,4,ok
-hosted,dgnm12,4096,32768,triangles,graphblas,2023.10.0,0.0910494,239.4,4,ok
-hosted,dgnm14,16384,131072,bfs,graphblas,2023.10.0,0.0769854,273.8,4,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),graphblas,2023.10.0,0.144052,43.3,4,ok
-hosted,dgnm14,16384,131072,pagerank,graphblas,2023.10.0,0.075974,281.2,4,ok
-hosted,dgnm14,16384,131072,triangles,graphblas,2023.10.0,0.209317,295.4,4,ok
-hosted,dgnm16,65536,524288,bfs,graphblas,2023.10.0,0.531573,458.3,4,ok
-hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),graphblas,2023.10.0,1.02839,174.5,4,ok
-hosted,dgnm16,65536,524288,pagerank,graphblas,2023.10.0,0.522156,466,4,ok
-hosted,dgnm16,65536,524288,triangles,graphblas,2023.10.0,1.38982,513.1,4,ok
-hosted,dgnm8,256,2048,bfs,graphblas,2023.10.0,0.0019225,214.6,4,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),graphblas,2023.10.0,0.001657,0.5,4,ok
-hosted,dgnm8,256,2048,pagerank,graphblas,2023.10.0,0.0026347,219.7,4,ok
-hosted,dgnm8,256,2048,triangles,graphblas,2023.10.0,0.0040129,222,4,ok
-hosted,dkron10,1024,12054,bfs,graphblas,2023.10.0,0.0065467,218.8,4,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),graphblas,2023.10.0,0.01011,3.3,4,ok
-hosted,dkron10,1024,12054,pagerank,graphblas,2023.10.0,0.007491,225.9,4,ok
-hosted,dkron10,1024,12054,triangles,graphblas,2023.10.0,0.0191078,229,4,ok
-hosted,dkron12,4096,53383,bfs,graphblas,2023.10.0,0.0427096,235.1,4,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),graphblas,2023.10.0,0.073323,15.5,4,ok
-hosted,dkron12,4096,53383,pagerank,graphblas,2023.10.0,0.0439323,242.3,4,ok
-hosted,dkron12,4096,53383,triangles,graphblas,2023.10.0,0.133319,248.3,4,ok
-hosted,dkron14,16384,228203,bfs,graphblas,2023.10.0,0.106277,307.9,4,ok
-hosted,dkron14,16384,228203,load (read and build; memory = resident graph),graphblas,2023.10.0,0.213346,66.3,4,ok
-hosted,dkron14,16384,228203,pagerank,graphblas,2023.10.0,0.106148,315.2,4,ok
-hosted,dkron14,16384,228203,triangles,graphblas,2023.10.0,0.369267,334,4,ok
-hosted,dkron16,65536,954705,bfs,graphblas,2023.10.0,0.727837,611.4,4,ok
-hosted,dkron16,65536,954705,load (read and build; memory = resident graph),graphblas,2023.10.0,1.34355,280.7,4,ok
-hosted,dkron16,65536,954705,pagerank,graphblas,2023.10.0,0.719547,618.6,4,ok
-hosted,dkron16,65536,954705,triangles,graphblas,2023.10.0,2.51984,691.6,4,ok
-hosted,dkron8,256,2597,bfs,graphblas,2023.10.0,0.0019507,214.7,4,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),graphblas,2023.10.0,0.001943,0.6,4,ok
-hosted,dkron8,256,2597,pagerank,graphblas,2023.10.0,0.0031979,221.9,4,ok
-hosted,dkron8,256,2597,triangles,graphblas,2023.10.0,0.0045059,224.1,4,ok
-hosted,kron12,4096,48474,bfs,graphblas,2023.10.0,0.0609953,236.7,4,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),graphblas,2023.10.0,0.059011,14.4,4,ok
-hosted,kron12,4096,48474,pagerank,graphblas,2023.10.0,0.0625476,243.8,4,ok
-hosted,kron12,4096,48474,triangles,graphblas,2023.10.0,0.0771529,245.9,4,ok
-hosted,kron14,16384,212944,bfs,graphblas,2023.10.0,0.165175,318.9,4,ok
-hosted,kron14,16384,212944,load (read and build; memory = resident graph),graphblas,2023.10.0,0.194371,62.7,4,ok
-hosted,kron14,16384,212944,pagerank,graphblas,2023.10.0,0.163855,326.2,4,ok
-hosted,kron14,16384,212944,triangles,graphblas,2023.10.0,0.26992,328.4,4,ok
-hosted,kron16,65536,909258,bfs,graphblas,2023.10.0,1.14189,663.2,4,ok
-hosted,kron16,65536,909258,load (read and build; memory = resident graph),graphblas,2023.10.0,1.27019,266.4,4,ok
-hosted,kron16,65536,909258,pagerank,graphblas,2023.10.0,1.14602,670.4,4,ok
-hosted,kron16,65536,909258,triangles,graphblas,2023.10.0,1.6561,672.5,4,ok
-hosted,lfr12,4096,41951,bfs,graphblas,2023.10.0,0.053381,234.4,4,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),graphblas,2023.10.0,0.05143,12.8,4,ok
-hosted,lfr12,4096,41951,pagerank,graphblas,2023.10.0,0.0539471,239.6,4,ok
-hosted,lfr12,4096,41951,triangles,graphblas,2023.10.0,0.059605,241.7,4,ok
-hosted,lfr14,16384,165870,bfs,graphblas,2023.10.0,0.130313,296.7,4,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),graphblas,2023.10.0,0.163423,49.8,4,ok
-hosted,lfr14,16384,165870,pagerank,graphblas,2023.10.0,0.128264,302.5,4,ok
-hosted,lfr14,16384,165870,triangles,graphblas,2023.10.0,0.142477,304.7,4,ok
-hosted,lfr16,65536,668086,bfs,graphblas,2023.10.0,0.86822,550.7,4,ok
-hosted,lfr16,65536,668086,load (read and build; memory = resident graph),graphblas,2023.10.0,1.12958,202,4,ok
-hosted,lfr16,65536,668086,pagerank,graphblas,2023.10.0,0.863753,556,4,ok
-hosted,lfr16,65536,668086,triangles,graphblas,2023.10.0,0.929669,558.1,4,ok
-hosted,road12,4096,7251,bfs,graphblas,2023.10.0,0.0172047,217.7,4,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),graphblas,2023.10.0,0.01033,2.9,4,ok
-hosted,road12,4096,7251,pagerank,graphblas,2023.10.0,0.012386,222.9,4,ok
-hosted,road12,4096,7251,triangles,graphblas,2023.10.0,0.0112896,224.9,4,ok
-hosted,road14,16384,29246,bfs,graphblas,2023.10.0,0.0331726,234.7,4,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),graphblas,2023.10.0,0.025919,12,4,ok
-hosted,road14,16384,29246,pagerank,graphblas,2023.10.0,0.0286547,241.8,4,ok
-hosted,road14,16384,29246,triangles,graphblas,2023.10.0,0.028393,243.9,4,ok
-hosted,road16,65536,117367,bfs,graphblas,2023.10.0,0.215844,296.4,4,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),graphblas,2023.10.0,0.266402,48,4,ok
-hosted,road16,65536,117367,pagerank,graphblas,2023.10.0,0.199185,304.5,4,ok
-hosted,road16,65536,117367,triangles,graphblas,2023.10.0,0.19486,306.3,4,ok
-hosted,road18,262144,471118,bfs,graphblas,2023.10.0,0.83262,543.9,4,ok
-hosted,road18,262144,471118,load (read and build; memory = resident graph),graphblas,2023.10.0,0.838532,193,4,ok
-hosted,road18,262144,471118,pagerank,graphblas,2023.10.0,0.822414,551.1,4,ok
-hosted,road18,262144,471118,triangles,graphblas,2023.10.0,0.834118,553.1,4,ok
-hosted,urand12,4096,32678,bfs,graphblas,2023.10.0,0.0427339,230.2,4,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),graphblas,2023.10.0,0.041163,10.3,4,ok
-hosted,urand12,4096,32678,pagerank,graphblas,2023.10.0,0.0428805,235.4,4,ok
-hosted,urand12,4096,32678,triangles,graphblas,2023.10.0,0.0446994,237.6,4,ok
-hosted,urand14,16384,131006,bfs,graphblas,2023.10.0,0.101625,282.3,4,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),graphblas,2023.10.0,0.134082,40.8,4,ok
-hosted,urand14,16384,131006,pagerank,graphblas,2023.10.0,0.0994387,287.6,4,ok
-hosted,urand14,16384,131006,triangles,graphblas,2023.10.0,0.106781,290.5,4,ok
-hosted,urand16,65536,524225,bfs,graphblas,2023.10.0,0.724754,485.7,4,ok
-hosted,urand16,65536,524225,load (read and build; memory = resident graph),graphblas,2023.10.0,0.881147,164,4,ok
-hosted,urand16,65536,524225,pagerank,graphblas,2023.10.0,0.726635,494.6,4,ok
-hosted,urand16,65536,524225,triangles,graphblas,2023.10.0,0.773501,494.6,4,ok
-hosted,dgnm10,1024,8192,betweenness (16 sources),graphtool,4.6,0.0011246,320.5,4,ok
-hosted,dgnm10,1024,8192,bfs,graphtool,4.6,0.0004579,318.2,4,ok
-hosted,dgnm10,1024,8192,closeness,graphtool,4.6,0.0094551,320.7,4,ok
-hosted,dgnm10,1024,8192,components,graphtool,4.6,8.5417e-05,318.3,4,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),graphtool,4.6,0.001186,2.4,4,ok
-hosted,dgnm10,1024,8192,pagerank,graphtool,4.6,0.000299544,319.3,4,ok
-hosted,dgnm12,4096,32768,betweenness (16 sources),graphtool,4.6,0.004811,318.4,4,ok
-hosted,dgnm12,4096,32768,bfs,graphtool,4.6,0.0008929,313.4,4,ok
-hosted,dgnm12,4096,32768,closeness,graphtool,4.6,0.239914,318.7,4,ok
-hosted,dgnm12,4096,32768,components,graphtool,4.6,0.0012588,313.7,4,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),graphtool,4.6,0.002299,3.7,4,ok
-hosted,dgnm12,4096,32768,pagerank,graphtool,4.6,0.0012474,314.6,4,ok
-hosted,dgnm14,16384,131072,betweenness (16 sources),graphtool,4.6,0.0124105,340.7,4,ok
-hosted,dgnm14,16384,131072,bfs,graphtool,4.6,0.001493,323,4,ok
-hosted,dgnm14,16384,131072,closeness,graphtool,4.6,2.54932,340.9,4,ok
-hosted,dgnm14,16384,131072,components,graphtool,4.6,0.0032837,325,4,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),graphtool,4.6,0.004332,4.9,4,ok
-hosted,dgnm14,16384,131072,pagerank,graphtool,4.6,0.0017997,326.4,4,ok
-hosted,dgnm16,65536,524288,betweenness (16 sources),graphtool,4.6,0.160781,403.9,4,ok
-hosted,dgnm16,65536,524288,bfs,graphtool,4.6,0.0073888,338.3,4,ok
-hosted,dgnm16,65536,524288,closeness,graphtool,4.6,,,,over-budget
-hosted,dgnm16,65536,524288,components,graphtool,4.6,0.0157712,346.3,4,ok
-hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),graphtool,4.6,0.021699,13.2,4,ok
-hosted,dgnm16,65536,524288,pagerank,graphtool,4.6,0.0088399,348.9,4,ok
-hosted,dgnm18,262144,2097152,betweenness (16 sources),graphtool,4.6,1.07121,661.1,4,ok
-hosted,dgnm18,262144,2097152,bfs,graphtool,4.6,0.0298623,405,4,ok
-hosted,dgnm18,262144,2097152,components,graphtool,4.6,0.0804705,430.5,4,ok
-hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),graphtool,4.6,0.09705,62.2,4,ok
-hosted,dgnm18,262144,2097152,pagerank,graphtool,4.6,0.0611446,439,4,ok
-hosted,dgnm8,256,2048,betweenness (16 sources),graphtool,4.6,0.000268411,319.7,4,ok
-hosted,dgnm8,256,2048,bfs,graphtool,4.6,8.4825e-05,318,4,ok
-hosted,dgnm8,256,2048,closeness,graphtool,4.6,0.0018778,319.9,4,ok
-hosted,dgnm8,256,2048,components,graphtool,4.6,4.1961e-05,318.1,4,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),graphtool,4.6,0.001038,2.2,4,ok
-hosted,dgnm8,256,2048,pagerank,graphtool,4.6,6.164e-05,319,4,ok
-hosted,dkron10,1024,12054,betweenness (16 sources),graphtool,4.6,0.0010461,320.7,4,ok
-hosted,dkron10,1024,12054,bfs,graphtool,4.6,0.0004726,318.4,4,ok
-hosted,dkron10,1024,12054,closeness,graphtool,4.6,0.0063302,320.9,4,ok
-hosted,dkron10,1024,12054,components,graphtool,4.6,7.6243e-05,318.5,4,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),graphtool,4.6,0.001617,2.6,4,ok
-hosted,dkron10,1024,12054,pagerank,graphtool,4.6,0.000329327,319.4,4,ok
-hosted,dkron12,4096,53383,betweenness (16 sources),graphtool,4.6,0.0049194,319.9,4,ok
-hosted,dkron12,4096,53383,bfs,graphtool,4.6,0.0008873,314.3,4,ok
-hosted,dkron12,4096,53383,closeness,graphtool,4.6,0.16753,320.2,4,ok
-hosted,dkron12,4096,53383,components,graphtool,4.6,0.000371991,314.4,4,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),graphtool,4.6,0.003046,4.1,4,ok
-hosted,dkron12,4096,53383,pagerank,graphtool,4.6,0.0019747,315.2,4,ok
-hosted,dkron14,16384,228203,betweenness (16 sources),graphtool,4.6,0.0125048,346.9,4,ok
-hosted,dkron14,16384,228203,bfs,graphtool,4.6,0.0017083,326.2,4,ok
-hosted,dkron14,16384,228203,closeness,graphtool,4.6,1.47152,347.2,4,ok
-hosted,dkron14,16384,228203,components,graphtool,4.6,0.0018975,326.9,4,ok
-hosted,dkron14,16384,228203,load (read and build; memory = resident graph),graphtool,4.6,0.006114,6.7,4,ok
-hosted,dkron14,16384,228203,pagerank,graphtool,4.6,0.0030705,328.3,4,ok
-hosted,dkron16,65536,954705,betweenness (16 sources),graphtool,4.6,0.12895,436.7,4,ok
-hosted,dkron16,65536,954705,bfs,graphtool,4.6,0.006363,351.5,4,ok
-hosted,dkron16,65536,954705,components,graphtool,4.6,0.0110985,353.2,4,ok
-hosted,dkron16,65536,954705,load (read and build; memory = resident graph),graphtool,4.6,0.033648,20.3,4,ok
-hosted,dkron16,65536,954705,pagerank,graphtool,4.6,0.0143378,355.9,4,ok
-hosted,dkron18,262144,3939426,betweenness (16 sources),graphtool,4.6,0.702986,772.7,4,ok
-hosted,dkron18,262144,3939426,bfs,graphtool,4.6,0.0249733,476.1,4,ok
-hosted,dkron18,262144,3939426,components,graphtool,4.6,0.0521687,476.1,4,ok
-hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),graphtool,4.6,0.142002,104.7,4,ok
-hosted,dkron18,262144,3939426,pagerank,graphtool,4.6,0.0808743,476.1,4,ok
-hosted,dkron8,256,2597,betweenness (16 sources),graphtool,4.6,0.00025903,319.7,4,ok
-hosted,dkron8,256,2597,bfs,graphtool,4.6,8.0081e-05,318,4,ok
-hosted,dkron8,256,2597,closeness,graphtool,4.6,0.0012793,319.9,4,ok
-hosted,dkron8,256,2597,components,graphtool,4.6,3.8876e-05,318,4,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),graphtool,4.6,0.000682,2.2,4,ok
-hosted,dkron8,256,2597,pagerank,graphtool,4.6,6.5734e-05,319,4,ok
-hosted,kron12,4096,48474,betweenness (16 sources),graphtool,4.6,0.0065978,322,4,ok
-hosted,kron12,4096,48474,bfs,graphtool,4.6,0.0009174,314.5,4,ok
-hosted,kron12,4096,48474,closeness,graphtool,4.6,0.283915,322.3,4,ok
-hosted,kron12,4096,48474,components,graphtool,4.6,0.000346109,314.5,4,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),graphtool,4.6,0.003086,4,4,ok
-hosted,kron12,4096,48474,pagerank,graphtool,4.6,0.0030855,315.3,4,ok
-hosted,kron12,4096,48474,triangles,graphtool,4.6,0.0313076,315.8,4,ok
-hosted,kron14,16384,212944,betweenness (16 sources),graphtool,4.6,0.018549,353.8,4,ok
-hosted,kron14,16384,212944,bfs,graphtool,4.6,0.0021277,325.6,4,ok
-hosted,kron14,16384,212944,closeness,graphtool,4.6,2.80595,354.1,4,ok
-hosted,kron14,16384,212944,components,graphtool,4.6,0.0024568,326.3,4,ok
-hosted,kron14,16384,212944,load (read and build; memory = resident graph),graphtool,4.6,0.00676,8,4,ok
-hosted,kron14,16384,212944,pagerank,graphtool,4.6,0.0048267,327.7,4,ok
-hosted,kron14,16384,212944,triangles,graphtool,4.6,0.129897,328.4,4,ok
-hosted,kron16,65536,909258,betweenness (16 sources),graphtool,4.6,0.22569,481.3,4,ok
-hosted,kron16,65536,909258,bfs,graphtool,4.6,0.0082216,350.4,4,ok
-hosted,kron16,65536,909258,closeness,graphtool,4.6,,,,over-budget
-hosted,kron16,65536,909258,components,graphtool,4.6,0.011195,351.9,4,ok
-hosted,kron16,65536,909258,load (read and build; memory = resident graph),graphtool,4.6,0.032527,26.5,4,ok
-hosted,kron16,65536,909258,pagerank,graphtool,4.6,0.0258516,354.5,4,ok
-hosted,kron16,65536,909258,triangles,graphtool,4.6,1.50285,355.3,4,ok
-hosted,kron18,262144,3805960,betweenness (16 sources),graphtool,4.6,1.18909,971.1,4,ok
-hosted,kron18,262144,3805960,bfs,graphtool,4.6,0.0329988,470.8,4,ok
-hosted,kron18,262144,3805960,components,graphtool,4.6,0.0515771,470.8,4,ok
-hosted,kron18,262144,3805960,load (read and build; memory = resident graph),graphtool,4.6,0.124973,103.6,4,ok
-hosted,kron18,262144,3805960,pagerank,graphtool,4.6,0.116206,470.8,4,ok
-hosted,kron18,262144,3805960,triangles,graphtool,4.6,9.44959,470.8,4,ok
-hosted,lfr12,4096,41951,betweenness (16 sources),graphtool,4.6,0.0073232,322.4,4,ok
-hosted,lfr12,4096,41951,bfs,graphtool,4.6,0.0010437,314.1,4,ok
-hosted,lfr12,4096,41951,closeness,graphtool,4.6,0.350452,322.6,4,ok
-hosted,lfr12,4096,41951,components,graphtool,4.6,0.0012644,314.2,4,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),graphtool,4.6,0.003138,3.8,4,ok
-hosted,lfr12,4096,41951,pagerank,graphtool,4.6,0.002916,315,4,ok
-hosted,lfr12,4096,41951,triangles,graphtool,4.6,0.0046442,315.5,4,ok
-hosted,lfr14,16384,165870,betweenness (16 sources),graphtool,4.6,0.0214979,354.3,4,ok
-hosted,lfr14,16384,165870,bfs,graphtool,4.6,0.0021325,324,4,ok
-hosted,lfr14,16384,165870,closeness,graphtool,4.6,3.88105,354.6,4,ok
-hosted,lfr14,16384,165870,components,graphtool,4.6,0.0032286,325.8,4,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),graphtool,4.6,0.004639,6.8,4,ok
-hosted,lfr14,16384,165870,pagerank,graphtool,4.6,0.004833,327.2,4,ok
-hosted,lfr14,16384,165870,triangles,graphtool,4.6,0.0116494,328.1,4,ok
-hosted,lfr16,65536,668086,betweenness (16 sources),graphtool,4.6,0.244131,448.7,4,ok
-hosted,lfr16,65536,668086,bfs,graphtool,4.6,0.0098742,342.8,4,ok
-hosted,lfr16,65536,668086,closeness,graphtool,4.6,,,,over-budget
-hosted,lfr16,65536,668086,components,graphtool,4.6,0.0160512,350.2,4,ok
-hosted,lfr16,65536,668086,load (read and build; memory = resident graph),graphtool,4.6,0.026346,20.5,4,ok
-hosted,lfr16,65536,668086,pagerank,graphtool,4.6,0.024275,352.8,4,ok
-hosted,lfr16,65536,668086,triangles,graphtool,4.6,0.0919544,354.2,4,ok
-hosted,road12,4096,7251,betweenness (16 sources),graphtool,4.6,0.0026655,316.5,4,ok
-hosted,road12,4096,7251,bfs,graphtool,4.6,0.000287036,312.4,4,ok
-hosted,road12,4096,7251,closeness,graphtool,4.6,0.127682,316.7,4,ok
-hosted,road12,4096,7251,components,graphtool,4.6,0.000274182,312.9,4,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),graphtool,4.6,0.001173,3.1,4,ok
-hosted,road12,4096,7251,pagerank,graphtool,4.6,0.0036347,313.7,4,ok
-hosted,road12,4096,7251,triangles,graphtool,4.6,0.000166887,314.3,4,ok
-hosted,road14,16384,29246,betweenness (16 sources),graphtool,4.6,0.0064502,331.9,4,ok
-hosted,road14,16384,29246,bfs,graphtool,4.6,0.0010672,320,4,ok
-hosted,road14,16384,29246,closeness,graphtool,4.6,1.47423,332.2,4,ok
-hosted,road14,16384,29246,components,graphtool,4.6,0.0023149,321.8,4,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),graphtool,4.6,0.001345,3.6,4,ok
-hosted,road14,16384,29246,pagerank,graphtool,4.6,0.0038301,323.3,4,ok
-hosted,road14,16384,29246,triangles,graphtool,4.6,0.000396771,324.2,4,ok
-hosted,road16,65536,117367,betweenness (16 sources),graphtool,4.6,0.0729748,367.5,4,ok
-hosted,road16,65536,117367,bfs,graphtool,4.6,0.0042093,326.6,4,ok
-hosted,road16,65536,117367,closeness,graphtool,4.6,37.836,368.8,4,ok
-hosted,road16,65536,117367,components,graphtool,4.6,0.0128693,334.1,4,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),graphtool,4.6,0.006452,8.9,4,ok
-hosted,road16,65536,117367,pagerank,graphtool,4.6,0.0175851,336.7,4,ok
-hosted,road16,65536,117367,triangles,graphtool,4.6,0.0035864,338,4,ok
-hosted,road18,262144,471118,betweenness (16 sources),graphtool,4.6,0.569746,506.4,4,ok
-hosted,road18,262144,471118,bfs,graphtool,4.6,0.014548,349,4,ok
-hosted,road18,262144,471118,components,graphtool,4.6,0.0540861,381.4,4,ok
-hosted,road18,262144,471118,load (read and build; memory = resident graph),graphtool,4.6,0.01866,25.1,4,ok
-hosted,road18,262144,471118,pagerank,graphtool,4.6,0.0651524,389.9,4,ok
-hosted,road18,262144,471118,triangles,graphtool,4.6,0.0222609,390.9,4,ok
-hosted,urand12,4096,32678,betweenness (16 sources),graphtool,4.6,0.0069832,321.2,4,ok
-hosted,urand12,4096,32678,bfs,graphtool,4.6,0.0009383,313.2,4,ok
-hosted,urand12,4096,32678,closeness,graphtool,4.6,0.298894,321.4,4,ok
-hosted,urand12,4096,32678,components,graphtool,4.6,0.0012239,313.5,4,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),graphtool,4.6,0.00208,3.6,4,ok
-hosted,urand12,4096,32678,pagerank,graphtool,4.6,0.0016744,314.3,4,ok
-hosted,urand12,4096,32678,triangles,graphtool,4.6,0.0016036,314.8,4,ok
-hosted,urand14,16384,131006,betweenness (16 sources),graphtool,4.6,0.0153474,345.9,4,ok
-hosted,urand14,16384,131006,bfs,graphtool,4.6,0.0020214,323.1,4,ok
-hosted,urand14,16384,131006,closeness,graphtool,4.6,3.57306,346.1,4,ok
-hosted,urand14,16384,131006,components,graphtool,4.6,0.0032377,325.1,4,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),graphtool,4.6,0.003638,6,4,ok
-hosted,urand14,16384,131006,pagerank,graphtool,4.6,0.0025456,326.5,4,ok
-hosted,urand14,16384,131006,triangles,graphtool,4.6,0.0039226,327.4,4,ok
-hosted,urand16,65536,524225,betweenness (16 sources),graphtool,4.6,0.25916,446.7,4,ok
-hosted,urand16,65536,524225,bfs,graphtool,4.6,0.009605,338,4,ok
-hosted,urand16,65536,524225,closeness,graphtool,4.6,,,,over-budget
-hosted,urand16,65536,524225,components,graphtool,4.6,0.0163347,345.9,4,ok
-hosted,urand16,65536,524225,load (read and build; memory = resident graph),graphtool,4.6,0.021194,17.2,4,ok
-hosted,urand16,65536,524225,pagerank,graphtool,4.6,0.0126016,348.5,4,ok
-hosted,urand16,65536,524225,triangles,graphtool,4.6,0.0340405,349.9,4,ok
-hosted,urand18,262144,2097084,betweenness (16 sources),graphtool,4.6,1.24858,724.8,4,ok
-hosted,urand18,262144,2097084,bfs,graphtool,4.6,0.042124,405.7,4,ok
-hosted,urand18,262144,2097084,components,graphtool,4.6,0.0790758,431.2,4,ok
-hosted,urand18,262144,2097084,load (read and build; memory = resident graph),graphtool,4.6,0.080455,64.2,4,ok
-hosted,urand18,262144,2097084,pagerank,graphtool,4.6,0.0609725,439.8,4,ok
-hosted,urand18,262144,2097084,triangles,graphtool,4.6,0.316264,440.7,4,ok
-hosted,dgnm10,1024,8192,bfs,igraph,1.6.0,0.000673,74.1,1,ok
-hosted,dgnm10,1024,8192,closeness,igraph,1.6.0,0.042796,92,1,ok
-hosted,dgnm10,1024,8192,components,igraph,1.6.0,0.000263,78.5,1,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),igraph,1.6.0,0.00161529,0.3,1,ok
-hosted,dgnm10,1024,8192,pagerank,igraph,1.6.0,0.001489,83.5,1,ok
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),igraph,1.6.0,0.011118,96.1,1,ok
-hosted,dgnm10,1024,8192,triangles,igraph,1.6.0,0.000866,86.5,1,ok
-hosted,dgnm12,4096,32768,bfs,igraph,1.6.0,0.001935,75.7,1,ok
-hosted,dgnm12,4096,32768,closeness,igraph,1.6.0,0.962929,92.3,1,ok
-hosted,dgnm12,4096,32768,components,igraph,1.6.0,0.002218,76.4,1,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),igraph,1.6.0,0.00520372,0.8,1,ok
-hosted,dgnm12,4096,32768,pagerank,igraph,1.6.0,0.007678,82.1,1,ok
-hosted,dgnm12,4096,32768,triad census (16 MAN counts),igraph,1.6.0,0.060494,96.6,1,ok
-hosted,dgnm12,4096,32768,triangles,igraph,1.6.0,0.0036,85,1,ok
-hosted,dgnm14,16384,131072,bfs,igraph,1.6.0,0.00471,88.7,1,ok
-hosted,dgnm14,16384,131072,closeness,igraph,1.6.0,10.8199,120.6,1,ok
-hosted,dgnm14,16384,131072,components,igraph,1.6.0,0.005245,90.9,1,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),igraph,1.6.0,0.0115917,8.2,1,ok
-hosted,dgnm14,16384,131072,pagerank,igraph,1.6.0,0.017718,102.4,1,ok
-hosted,dgnm14,16384,131072,triad census (16 MAN counts),igraph,1.6.0,0.156619,125.9,1,ok
-hosted,dgnm14,16384,131072,triangles,igraph,1.6.0,0.009016,105.4,1,ok
-hosted,dgnm16,65536,524288,bfs,igraph,1.6.0,0.026951,138.8,1,ok
-hosted,dgnm16,65536,524288,components,igraph,1.6.0,0.031428,147.4,1,ok
-hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),igraph,1.6.0,0.0688326,29.3,1,ok
-hosted,dgnm16,65536,524288,pagerank,igraph,1.6.0,0.100673,148.3,1,ok
-hosted,dgnm16,65536,524288,triad census (16 MAN counts),igraph,1.6.0,1.00247,148.6,1,ok
-hosted,dgnm16,65536,524288,triangles,igraph,1.6.0,0.049922,148.4,1,ok
-hosted,dgnm18,262144,2097152,bfs,igraph,1.6.0,0.147556,243.7,1,ok
-hosted,dgnm18,262144,2097152,components,igraph,1.6.0,0.168398,243.7,1,ok
-hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),igraph,1.6.0,0.298031,106.2,1,ok
-hosted,dgnm18,262144,2097152,pagerank,igraph,1.6.0,0.362094,243.7,1,ok
-hosted,dgnm18,262144,2097152,triad census (16 MAN counts),igraph,1.6.0,4.50324,246.2,1,ok
-hosted,dgnm18,262144,2097152,triangles,igraph,1.6.0,0.24034,246.1,1,ok
-hosted,dgnm8,256,2048,bfs,igraph,1.6.0,0.000383,74.2,1,ok
-hosted,dgnm8,256,2048,closeness,igraph,1.6.0,0.002859,91.8,1,ok
-hosted,dgnm8,256,2048,components,igraph,1.6.0,7.64e-05,81.1,1,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),igraph,1.6.0,0.00134349,0.3,1,ok
-hosted,dgnm8,256,2048,pagerank,igraph,1.6.0,0.000565,85.8,1,ok
-hosted,dgnm8,256,2048,triad census (16 MAN counts),igraph,1.6.0,0.002734,91.9,1,ok
-hosted,dgnm8,256,2048,triangles,igraph,1.6.0,0.000185167,91.8,1,ok
-hosted,dkron10,1024,12054,bfs,igraph,1.6.0,0.000643,74.2,1,ok
-hosted,dkron10,1024,12054,closeness,igraph,1.6.0,0.031292,92.1,1,ok
-hosted,dkron10,1024,12054,components,igraph,1.6.0,0.0003195,78.6,1,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),igraph,1.6.0,0.00183606,0.3,1,ok
-hosted,dkron10,1024,12054,pagerank,igraph,1.6.0,0.001283,83.8,1,ok
-hosted,dkron10,1024,12054,triad census (16 MAN counts),igraph,1.6.0,0.126773,96.3,1,ok
-hosted,dkron10,1024,12054,triangles,igraph,1.6.0,0.0017,86.7,1,ok
-hosted,dkron12,4096,53383,bfs,igraph,1.6.0,0.0016,76.6,1,ok
-hosted,dkron12,4096,53383,closeness,igraph,1.6.0,0.708977,92.8,1,ok
-hosted,dkron12,4096,53383,components,igraph,1.6.0,0.002583,76.9,1,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),igraph,1.6.0,0.00686336,1.5,1,ok
-hosted,dkron12,4096,53383,pagerank,igraph,1.6.0,0.007334,82.8,1,ok
-hosted,dkron12,4096,53383,triad census (16 MAN counts),igraph,1.6.0,3.2422,97.2,1,ok
-hosted,dkron12,4096,53383,triangles,igraph,1.6.0,0.01157,85.5,1,ok
-hosted,dkron14,16384,228203,bfs,igraph,1.6.0,0.003742,92.9,1,ok
-hosted,dkron14,16384,228203,closeness,igraph,1.6.0,7.17306,123.3,1,ok
-hosted,dkron14,16384,228203,components,igraph,1.6.0,0.006323,92.9,1,ok
-hosted,dkron14,16384,228203,load (read and build; memory = resident graph),igraph,1.6.0,0.0188332,14.1,1,ok
-hosted,dkron14,16384,228203,pagerank,igraph,1.6.0,0.015161,106.3,1,ok
-hosted,dkron14,16384,228203,triad census (16 MAN counts),igraph,1.6.0,22.1337,130.1,1,ok
-hosted,dkron14,16384,228203,triangles,igraph,1.6.0,0.041745,108.5,1,ok
-hosted,dkron16,65536,954705,bfs,igraph,1.6.0,0.016893,154.8,1,ok
-hosted,dkron16,65536,954705,components,igraph,1.6.0,0.036943,158,1,ok
-hosted,dkron16,65536,954705,load (read and build; memory = resident graph),igraph,1.6.0,0.120277,52.3,1,ok
-hosted,dkron16,65536,954705,pagerank,igraph,1.6.0,0.100107,172.7,1,ok
-hosted,dkron16,65536,954705,triad census (16 MAN counts),igraph,1.6.0,,,,over-budget
-hosted,dkron16,65536,954705,triangles,igraph,1.6.0,0.298149,172.8,1,ok
-hosted,dkron18,262144,3939426,bfs,igraph,1.6.0,0.081167,384.3,1,ok
-hosted,dkron18,262144,3939426,components,igraph,1.6.0,0.166238,384.3,1,ok
-hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),igraph,1.6.0,0.832044,190.5,1,ok
-hosted,dkron18,262144,3939426,pagerank,igraph,1.6.0,0.375308,404.9,1,ok
-hosted,dkron18,262144,3939426,triad census (16 MAN counts),igraph,1.6.0,,,,over-budget
-hosted,dkron18,262144,3939426,triangles,igraph,1.6.0,1.71147,405,1,ok
-hosted,dkron8,256,2597,bfs,igraph,1.6.0,0.000152727,74.3,1,ok
-hosted,dkron8,256,2597,closeness,igraph,1.6.0,0.002406,92.8,1,ok
-hosted,dkron8,256,2597,components,igraph,1.6.0,8.8667e-05,87.7,1,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),igraph,1.6.0,0.00126815,0.3,1,ok
-hosted,dkron8,256,2597,pagerank,igraph,1.6.0,0.000546,92.7,1,ok
-hosted,dkron8,256,2597,triad census (16 MAN counts),igraph,1.6.0,0.009749,92.9,1,ok
-hosted,dkron8,256,2597,triangles,igraph,1.6.0,0.000266,92.8,1,ok
-hosted,kron12,4096,48474,bfs,igraph,1.6.0,0.002047,76.1,1,ok
-hosted,kron12,4096,48474,closeness,igraph,1.6.0,1.1945,92.7,1,ok
-hosted,kron12,4096,48474,components,igraph,1.6.0,0.001272,76.9,1,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),igraph,1.6.0,0.00674701,1.2,1,ok
-hosted,kron12,4096,48474,pagerank,igraph,1.6.0,0.011199,82.9,1,ok
-hosted,kron12,4096,48474,triangles,igraph,1.6.0,0.010079,85.4,1,ok
-hosted,kron14,16384,212944,bfs,igraph,1.6.0,0.005238,91.6,1,ok
-hosted,kron14,16384,212944,closeness,igraph,1.6.0,11.0414,123.2,1,ok
-hosted,kron14,16384,212944,components,igraph,1.6.0,0.003311,92.3,1,ok
-hosted,kron14,16384,212944,load (read and build; memory = resident graph),igraph,1.6.0,0.0181959,13.2,1,ok
-hosted,kron14,16384,212944,pagerank,igraph,1.6.0,0.023456,107.2,1,ok
-hosted,kron14,16384,212944,triangles,igraph,1.6.0,0.037936,108.2,1,ok
-hosted,kron16,65536,909258,bfs,igraph,1.6.0,0.029736,151.2,1,ok
-hosted,kron16,65536,909258,components,igraph,1.6.0,0.019218,158.6,1,ok
-hosted,kron16,65536,909258,load (read and build; memory = resident graph),igraph,1.6.0,0.116074,49.9,1,ok
-hosted,kron16,65536,909258,pagerank,igraph,1.6.0,0.16912,178.1,1,ok
-hosted,kron16,65536,909258,triangles,igraph,1.6.0,0.28006,178.3,1,ok
-hosted,kron18,262144,3805960,bfs,igraph,1.6.0,0.135745,374.1,1,ok
-hosted,kron18,262144,3805960,components,igraph,1.6.0,0.095698,374.1,1,ok
-hosted,kron18,262144,3805960,load (read and build; memory = resident graph),igraph,1.6.0,0.699512,184.4,1,ok
-hosted,kron18,262144,3805960,pagerank,igraph,1.6.0,0.583213,416.9,1,ok
-hosted,kron18,262144,3805960,triangles,igraph,1.6.0,1.55804,416.9,1,ok
-hosted,lfr12,4096,41951,bfs,igraph,1.6.0,0.00241,75.9,1,ok
-hosted,lfr12,4096,41951,closeness,igraph,1.6.0,1.48291,92.5,1,ok
-hosted,lfr12,4096,41951,components,igraph,1.6.0,0.001514,76.7,1,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),igraph,1.6.0,0.00618863,1.3,1,ok
-hosted,lfr12,4096,41951,pagerank,igraph,1.6.0,0.011318,82.6,1,ok
-hosted,lfr12,4096,41951,triangles,igraph,1.6.0,0.004259,85.2,1,ok
-hosted,lfr14,16384,165870,bfs,igraph,1.6.0,0.006331,89.2,1,ok
-hosted,lfr14,16384,165870,closeness,igraph,1.6.0,15.3018,121.7,1,ok
-hosted,lfr14,16384,165870,components,igraph,1.6.0,0.003989,91.5,1,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),igraph,1.6.0,0.0145488,9,1,ok
-hosted,lfr14,16384,165870,pagerank,igraph,1.6.0,0.024708,105.1,1,ok
-hosted,lfr14,16384,165870,triangles,igraph,1.6.0,0.010613,106.2,1,ok
-hosted,lfr16,65536,668086,bfs,igraph,1.6.0,0.039254,142.8,1,ok
-hosted,lfr16,65536,668086,components,igraph,1.6.0,0.024683,151.4,1,ok
-hosted,lfr16,65536,668086,load (read and build; memory = resident graph),igraph,1.6.0,0.0960176,37,1,ok
-hosted,lfr16,65536,668086,pagerank,igraph,1.6.0,0.1546,152.6,1,ok
-hosted,lfr16,65536,668086,triangles,igraph,1.6.0,0.061763,152.8,1,ok
-hosted,road12,4096,7251,bfs,igraph,1.6.0,0.001641,74.7,1,ok
-hosted,road12,4096,7251,closeness,igraph,1.6.0,0.814465,99.5,1,ok
-hosted,road12,4096,7251,components,igraph,1.6.0,0.000385917,82.5,1,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),igraph,1.6.0,0.00274158,0.3,1,ok
-hosted,road12,4096,7251,pagerank,igraph,1.6.0,0.005998,89.1,1,ok
-hosted,road12,4096,7251,triangles,igraph,1.6.0,0.00136,92.2,1,ok
-hosted,road14,16384,29246,bfs,igraph,1.6.0,0.004299,84.9,1,ok
-hosted,road14,16384,29246,closeness,igraph,1.6.0,8.78471,116.9,1,ok
-hosted,road14,16384,29246,components,igraph,1.6.0,0.00179,87.2,1,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),igraph,1.6.0,0.00381756,1.1,1,ok
-hosted,road14,16384,29246,pagerank,igraph,1.6.0,0.013329,98.3,1,ok
-hosted,road14,16384,29246,triangles,igraph,1.6.0,0.002878,101.9,1,ok
-hosted,road16,65536,117367,bfs,igraph,1.6.0,0.020769,124.2,1,ok
-hosted,road16,65536,117367,closeness,igraph,1.6.0,,,,over-budget
-hosted,road16,65536,117367,components,igraph,1.6.0,0.009204,132.8,1,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),igraph,1.6.0,0.018676,7.2,1,ok
-hosted,road16,65536,117367,pagerank,igraph,1.6.0,0.071668,135.2,1,ok
-hosted,road16,65536,117367,triangles,igraph,1.6.0,0.012664,135.4,1,ok
-hosted,road18,262144,471118,bfs,igraph,1.6.0,0.081829,157.4,1,ok
-hosted,road18,262144,471118,components,igraph,1.6.0,0.032749,157.5,1,ok
-hosted,road18,262144,471118,load (read and build; memory = resident graph),igraph,1.6.0,0.0572648,31.5,1,ok
-hosted,road18,262144,471118,pagerank,igraph,1.6.0,0.23652,173.7,1,ok
-hosted,road18,262144,471118,triangles,igraph,1.6.0,0.045463,173.7,1,ok
-hosted,urand12,4096,32678,bfs,igraph,1.6.0,0.002299,75.6,1,ok
-hosted,urand12,4096,32678,closeness,igraph,1.6.0,1.26252,92.3,1,ok
-hosted,urand12,4096,32678,components,igraph,1.6.0,0.001418,76.4,1,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),igraph,1.6.0,0.00526357,0.8,1,ok
-hosted,urand12,4096,32678,pagerank,igraph,1.6.0,0.010043,82.3,1,ok
-hosted,urand12,4096,32678,triangles,igraph,1.6.0,0.003006,84.9,1,ok
-hosted,urand14,16384,131006,bfs,igraph,1.6.0,0.006248,88.4,1,ok
-hosted,urand14,16384,131006,closeness,igraph,1.6.0,14.6786,120.4,1,ok
-hosted,urand14,16384,131006,components,igraph,1.6.0,0.004046,90.7,1,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),igraph,1.6.0,0.0117996,8.2,1,ok
-hosted,urand14,16384,131006,pagerank,igraph,1.6.0,0.022315,103.3,1,ok
-hosted,urand14,16384,131006,triangles,igraph,1.6.0,0.00759,105.2,1,ok
-hosted,urand16,65536,524225,bfs,igraph,1.6.0,0.038875,138.6,1,ok
-hosted,urand16,65536,524225,components,igraph,1.6.0,0.022293,147.3,1,ok
-hosted,urand16,65536,524225,load (read and build; memory = resident graph),igraph,1.6.0,0.0738361,29.3,1,ok
-hosted,urand16,65536,524225,pagerank,igraph,1.6.0,0.133581,148.4,1,ok
-hosted,urand16,65536,524225,triangles,igraph,1.6.0,0.043119,148.6,1,ok
-hosted,urand18,262144,2097084,bfs,igraph,1.6.0,0.191693,244.9,1,ok
-hosted,urand18,262144,2097084,components,igraph,1.6.0,0.125108,245.1,1,ok
-hosted,urand18,262144,2097084,load (read and build; memory = resident graph),igraph,1.6.0,0.307365,106.2,1,ok
-hosted,urand18,262144,2097084,pagerank,igraph,1.6.0,0.463706,265.3,1,ok
-hosted,urand18,262144,2097084,triangles,igraph,1.6.0,0.198677,265.3,1,ok
-hosted,florentine,16,20,latent space fit (d = 2),latentnet,2.12.0,2.14684,242.3,1,ok
-hosted,lazega,36,115,latent space fit (d = 2),latentnet,2.12.0,8.19697,265.2,1,ok
-hosted,mesa,205,203,latent space fit (d = 2),latentnet,2.12.0,,,,over-budget
-hosted,florentine,16,20,network build from edge-list frame,network,1.20.0,0.001194,80.1,1,ok
-hosted,florentine,16,20,network to edge-list frame,network,1.20.0,0.000745,86.2,1,ok
-hosted,gnm100,100,300,network build from edge-list frame,network,1.20.0,0.010723,106.2,1,ok
-hosted,gnm100,100,300,network to edge-list frame,network,1.20.0,0.001621,107.1,1,ok
-hosted,gnm200,200,600,network build from edge-list frame,network,1.20.0,0.014963,110.2,1,ok
-hosted,gnm200,200,600,network to edge-list frame,network,1.20.0,0.002583,110.2,1,ok
-hosted,gnm50,50,150,network build from edge-list frame,network,1.20.0,0.006281,100.4,1,ok
-hosted,gnm50,50,150,network to edge-list frame,network,1.20.0,0.001119,106.3,1,ok
-hosted,lazega,36,115,network build from edge-list frame,network,1.20.0,0.002933,87.8,1,ok
-hosted,lazega,36,115,network to edge-list frame,network,1.20.0,0.001127,96,1,ok
-hosted,mesa,205,203,network build from edge-list frame,network,1.20.0,0.004607,100.3,1,ok
-hosted,mesa,205,203,network to edge-list frame,network,1.20.0,0.002017,109.1,1,ok
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.0018003,96.2,4,ok
-hosted,dgnm10,1024,8192,bfs,networkit,11.3,4.2574e-05,92.5,4,ok
-hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.0093936,96.2,4,ok
-hosted,dgnm10,1024,8192,components,networkit,11.3,3.9054e-05,93.6,4,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),networkit,11.3,0.002718,0.4,4,ok
-hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000119807,94.7,4,ok
-hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.0096493,98,4,ok
-hosted,dgnm12,4096,32768,bfs,networkit,11.3,0.000282142,93.2,4,ok
-hosted,dgnm12,4096,32768,closeness,networkit,11.3,0.20864,98,4,ok
-hosted,dgnm12,4096,32768,components,networkit,11.3,0.000266933,94.2,4,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),networkit,11.3,0.011937,1.6,4,ok
-hosted,dgnm12,4096,32768,pagerank,networkit,11.3,0.0004435,95.3,4,ok
-hosted,dgnm14,16384,131072,betweenness (16 sources),networkit,11.3,0.0249773,109.7,4,ok
-hosted,dgnm14,16384,131072,bfs,networkit,11.3,0.0022257,100.1,4,ok
-hosted,dgnm14,16384,131072,closeness,networkit,11.3,2.43882,109.7,4,ok
-hosted,dgnm14,16384,131072,components,networkit,11.3,0.0025711,100.9,4,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),networkit,11.3,0.040146,5.3,4,ok
-hosted,dgnm14,16384,131072,pagerank,networkit,11.3,0.0013242,102.1,4,ok
-hosted,dgnm16,65536,524288,betweenness (16 sources),networkit,11.3,0.209426,154.1,4,ok
-hosted,dgnm16,65536,524288,bfs,networkit,11.3,0.0124754,125.4,4,ok
-hosted,dgnm16,65536,524288,closeness,networkit,11.3,,,,over-budget
-hosted,dgnm16,65536,524288,components,networkit,11.3,0.0127634,125.4,4,ok
-hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),networkit,11.3,0.176873,20.7,4,ok
-hosted,dgnm16,65536,524288,pagerank,networkit,11.3,0.0079631,125.8,4,ok
-hosted,dgnm18,262144,2097152,betweenness (16 sources),networkit,11.3,1.96303,344.7,4,ok
-hosted,dgnm18,262144,2097152,bfs,networkit,11.3,0.0488805,226.3,4,ok
-hosted,dgnm18,262144,2097152,components,networkit,11.3,0.0706303,226.3,4,ok
-hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),networkit,11.3,0.780113,98.6,4,ok
-hosted,dgnm18,262144,2097152,pagerank,networkit,11.3,0.0489429,226.3,4,ok
-hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000391567,95.7,4,ok
-hosted,dgnm8,256,2048,bfs,networkit,11.3,9.555e-06,92.3,4,ok
-hosted,dgnm8,256,2048,closeness,networkit,11.3,0.000561631,95.7,4,ok
-hosted,dgnm8,256,2048,components,networkit,11.3,7.211e-06,93.4,4,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),networkit,11.3,0.000741,0.3,4,ok
-hosted,dgnm8,256,2048,pagerank,networkit,11.3,6.6338e-05,94.6,4,ok
-hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.001385,96.4,4,ok
-hosted,dkron10,1024,12054,bfs,networkit,11.3,4.3787e-05,92.7,4,ok
-hosted,dkron10,1024,12054,closeness,networkit,11.3,0.0062756,96.4,4,ok
-hosted,dkron10,1024,12054,components,networkit,11.3,4.6245e-05,93.8,4,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),networkit,11.3,0.003378,0.6,4,ok
-hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.000453319,94.9,4,ok
-hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.0079972,98.5,4,ok
-hosted,dkron12,4096,53383,bfs,networkit,11.3,0.000306043,93.6,4,ok
-hosted,dkron12,4096,53383,closeness,networkit,11.3,0.133659,98.5,4,ok
-hosted,dkron12,4096,53383,components,networkit,11.3,0.000298567,94.6,4,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),networkit,11.3,0.017115,1.8,4,ok
-hosted,dkron12,4096,53383,pagerank,networkit,11.3,0.0022728,95.7,4,ok
-hosted,dkron14,16384,228203,betweenness (16 sources),networkit,11.3,0.0172744,113.3,4,ok
-hosted,dkron14,16384,228203,bfs,networkit,11.3,0.001681,104.5,4,ok
-hosted,dkron14,16384,228203,closeness,networkit,11.3,1.28814,113.5,4,ok
-hosted,dkron14,16384,228203,components,networkit,11.3,0.001839,104.6,4,ok
-hosted,dkron14,16384,228203,load (read and build; memory = resident graph),networkit,11.3,0.046807,7.4,4,ok
-hosted,dkron14,16384,228203,pagerank,networkit,11.3,0.0044555,105.8,4,ok
-hosted,dkron16,65536,954705,betweenness (16 sources),networkit,11.3,0.127854,169.2,4,ok
-hosted,dkron16,65536,954705,bfs,networkit,11.3,0.0085797,145.3,4,ok
-hosted,dkron16,65536,954705,components,networkit,11.3,0.0108668,145.3,4,ok
-hosted,dkron16,65536,954705,load (read and build; memory = resident graph),networkit,11.3,0.246176,30.8,4,ok
-hosted,dkron16,65536,954705,pagerank,networkit,11.3,0.0266541,145.3,4,ok
-hosted,dkron18,262144,3939426,betweenness (16 sources),networkit,11.3,0.830397,391.9,4,ok
-hosted,dkron18,262144,3939426,bfs,networkit,11.3,0.033465,312.5,4,ok
-hosted,dkron18,262144,3939426,components,networkit,11.3,0.0503375,312.5,4,ok
-hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),networkit,11.3,0.829244,156.9,4,ok
-hosted,dkron18,262144,3939426,pagerank,networkit,11.3,0.122364,312.5,4,ok
-hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000315543,95.7,4,ok
-hosted,dkron8,256,2597,bfs,networkit,11.3,9.917e-06,92.3,4,ok
-hosted,dkron8,256,2597,closeness,networkit,11.3,0.000365209,95.7,4,ok
-hosted,dkron8,256,2597,components,networkit,11.3,9.902e-06,93.3,4,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),networkit,11.3,0.000755,0.3,4,ok
-hosted,dkron8,256,2597,pagerank,networkit,11.3,0.000247236,94.5,4,ok
-hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0120583,98.9,4,ok
-hosted,kron12,4096,48474,bfs,networkit,11.3,0.000492727,93.5,4,ok
-hosted,kron12,4096,48474,closeness,networkit,11.3,0.22136,98.9,4,ok
-hosted,kron12,4096,48474,components,networkit,11.3,0.000171561,94.5,4,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),networkit,11.3,0.017323,2.3,4,ok
-hosted,kron12,4096,48474,pagerank,networkit,11.3,0.0013333,95.7,4,ok
-hosted,kron12,4096,48474,triangles,networkit,11.3,0.0044535,95.7,4,ok
-hosted,kron14,16384,212944,betweenness (16 sources),networkit,11.3,0.031597,114.7,4,ok
-hosted,kron14,16384,212944,bfs,networkit,11.3,0.0021461,103.6,4,ok
-hosted,kron14,16384,212944,closeness,networkit,11.3,2.07558,114.8,4,ok
-hosted,kron14,16384,212944,components,networkit,11.3,0.0014925,103.8,4,ok
-hosted,kron14,16384,212944,load (read and build; memory = resident graph),networkit,11.3,0.045028,8.4,4,ok
-hosted,kron14,16384,212944,pagerank,networkit,11.3,0.0026436,104.9,4,ok
-hosted,kron14,16384,212944,triangles,networkit,11.3,0.014312,104.9,4,ok
-hosted,kron16,65536,909258,betweenness (16 sources),networkit,11.3,0.248594,173.5,4,ok
-hosted,kron16,65536,909258,bfs,networkit,11.3,0.0121232,141.1,4,ok
-hosted,kron16,65536,909258,closeness,networkit,11.3,,,,over-budget
-hosted,kron16,65536,909258,components,networkit,11.3,0.0077787,141.1,4,ok
-hosted,kron16,65536,909258,load (read and build; memory = resident graph),networkit,11.3,0.243355,34.6,4,ok
-hosted,kron16,65536,909258,pagerank,networkit,11.3,0.0155778,141.1,4,ok
-hosted,kron16,65536,909258,triangles,networkit,11.3,0.131359,141.1,4,ok
-hosted,kron18,262144,3805960,betweenness (16 sources),networkit,11.3,1.24453,386.4,4,ok
-hosted,kron18,262144,3805960,bfs,networkit,11.3,0.0471113,301.8,4,ok
-hosted,kron18,262144,3805960,components,networkit,11.3,0.0325898,301.8,4,ok
-hosted,kron18,262144,3805960,load (read and build; memory = resident graph),networkit,11.3,0.700723,63.2,4,ok
-hosted,kron18,262144,3805960,pagerank,networkit,11.3,0.0688516,301.8,4,ok
-hosted,kron18,262144,3805960,triangles,networkit,11.3,0.719661,301.8,4,ok
-hosted,lfr12,4096,41951,betweenness (16 sources),networkit,11.3,0.0154842,98.8,4,ok
-hosted,lfr12,4096,41951,bfs,networkit,11.3,0.0010275,93.5,4,ok
-hosted,lfr12,4096,41951,closeness,networkit,11.3,0.314359,98.8,4,ok
-hosted,lfr12,4096,41951,components,networkit,11.3,0.000190869,94.6,4,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),networkit,11.3,0.013784,2.1,4,ok
-hosted,lfr12,4096,41951,pagerank,networkit,11.3,0.0013182,95.7,4,ok
-hosted,lfr12,4096,41951,triangles,networkit,11.3,0.0020891,95.7,4,ok
-hosted,lfr14,16384,165870,betweenness (16 sources),networkit,11.3,0.0425355,112.1,4,ok
-hosted,lfr14,16384,165870,bfs,networkit,11.3,0.0025745,101.2,4,ok
-hosted,lfr14,16384,165870,closeness,networkit,11.3,3.39885,112.1,4,ok
-hosted,lfr14,16384,165870,components,networkit,11.3,0.001732,101.7,4,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),networkit,11.3,0.039997,6.8,4,ok
-hosted,lfr14,16384,165870,pagerank,networkit,11.3,0.0025184,102.8,4,ok
-hosted,lfr14,16384,165870,triangles,networkit,11.3,0.0053868,102.8,4,ok
-hosted,lfr16,65536,668086,betweenness (16 sources),networkit,11.3,0.342715,161.9,4,ok
-hosted,lfr16,65536,668086,bfs,networkit,11.3,0.0151039,130.3,4,ok
-hosted,lfr16,65536,668086,closeness,networkit,11.3,,,,over-budget
-hosted,lfr16,65536,668086,components,networkit,11.3,0.0096808,130.3,4,ok
-hosted,lfr16,65536,668086,load (read and build; memory = resident graph),networkit,11.3,0.210804,27.3,4,ok
-hosted,lfr16,65536,668086,pagerank,networkit,11.3,0.0169821,130.3,4,ok
-hosted,lfr16,65536,668086,triangles,networkit,11.3,0.0333389,130.3,4,ok
-hosted,road12,4096,7251,betweenness (16 sources),networkit,11.3,0.0065134,96.6,4,ok
-hosted,road12,4096,7251,bfs,networkit,11.3,0.000190739,91.6,4,ok
-hosted,road12,4096,7251,closeness,networkit,11.3,0.114701,96.6,4,ok
-hosted,road12,4096,7251,components,networkit,11.3,4.8236e-05,92.7,4,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),networkit,11.3,0.002432,0.4,4,ok
-hosted,road12,4096,7251,pagerank,networkit,11.3,0.0009986,93.9,4,ok
-hosted,road12,4096,7251,triangles,networkit,11.3,0.000181773,93.9,4,ok
-hosted,road14,16384,29246,betweenness (16 sources),networkit,11.3,0.0165862,104.7,4,ok
-hosted,road14,16384,29246,bfs,networkit,11.3,0.0012757,94.4,4,ok
-hosted,road14,16384,29246,closeness,networkit,11.3,1.22099,104.7,4,ok
-hosted,road14,16384,29246,components,networkit,11.3,0.000237493,95.4,4,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),networkit,11.3,0.007995,1.6,4,ok
-hosted,road14,16384,29246,pagerank,networkit,11.3,0.0018341,96.5,4,ok
-hosted,road14,16384,29246,triangles,networkit,11.3,0.0011221,96.5,4,ok
-hosted,road16,65536,117367,betweenness (16 sources),networkit,11.3,0.129334,131.8,4,ok
-hosted,road16,65536,117367,bfs,networkit,11.3,0.0061916,101,4,ok
-hosted,road16,65536,117367,closeness,networkit,11.3,32.4939,132.4,4,ok
-hosted,road16,65536,117367,components,networkit,11.3,0.0034412,101.3,4,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),networkit,11.3,0.034946,5.3,4,ok
-hosted,road16,65536,117367,pagerank,networkit,11.3,0.0112459,103.1,4,ok
-hosted,road16,65536,117367,triangles,networkit,11.3,0.0056738,103.3,4,ok
-hosted,road18,262144,471118,betweenness (16 sources),networkit,11.3,0.956667,242.2,4,ok
-hosted,road18,262144,471118,bfs,networkit,11.3,0.0224485,128.4,4,ok
-hosted,road18,262144,471118,components,networkit,11.3,0.0134419,128.4,4,ok
-hosted,road18,262144,471118,load (read and build; memory = resident graph),networkit,11.3,0.097752,21,4,ok
-hosted,road18,262144,471118,pagerank,networkit,11.3,0.0353436,130.5,4,ok
-hosted,road18,262144,471118,triangles,networkit,11.3,0.0224329,130.5,4,ok
-hosted,urand12,4096,32678,betweenness (16 sources),networkit,11.3,0.0149102,98.3,4,ok
-hosted,urand12,4096,32678,bfs,networkit,11.3,0.000414018,93.1,4,ok
-hosted,urand12,4096,32678,closeness,networkit,11.3,0.278354,98.3,4,ok
-hosted,urand12,4096,32678,components,networkit,11.3,0.000172573,94.2,4,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),networkit,11.3,0.011042,1.8,4,ok
-hosted,urand12,4096,32678,pagerank,networkit,11.3,0.0007793,95.3,4,ok
-hosted,urand12,4096,32678,triangles,networkit,11.3,0.0016815,95.3,4,ok
-hosted,urand14,16384,131006,betweenness (16 sources),networkit,11.3,0.0324255,109.9,4,ok
-hosted,urand14,16384,131006,bfs,networkit,11.3,0.002556,99.5,4,ok
-hosted,urand14,16384,131006,closeness,networkit,11.3,3.20236,109.9,4,ok
-hosted,urand14,16384,131006,components,networkit,11.3,0.0017714,100.3,4,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),networkit,11.3,0.034852,5.7,4,ok
-hosted,urand14,16384,131006,pagerank,networkit,11.3,0.0015872,101.5,4,ok
-hosted,urand14,16384,131006,triangles,networkit,11.3,0.0042719,101.5,4,ok
-hosted,urand16,65536,524225,betweenness (16 sources),networkit,11.3,0.396274,155.7,4,ok
-hosted,urand16,65536,524225,bfs,networkit,11.3,0.0153167,123.1,4,ok
-hosted,urand16,65536,524225,closeness,networkit,11.3,,,,over-budget
-hosted,urand16,65536,524225,components,networkit,11.3,0.0093711,123.1,4,ok
-hosted,urand16,65536,524225,load (read and build; memory = resident graph),networkit,11.3,0.16691,22.6,4,ok
-hosted,urand16,65536,524225,pagerank,networkit,11.3,0.0099714,123.5,4,ok
-hosted,urand16,65536,524225,triangles,networkit,11.3,0.0287772,123.5,4,ok
-hosted,urand18,262144,2097084,betweenness (16 sources),networkit,11.3,2.30703,323.5,4,ok
-hosted,urand18,262144,2097084,bfs,networkit,11.3,0.0723389,217.9,4,ok
-hosted,urand18,262144,2097084,components,networkit,11.3,0.045764,217.9,4,ok
-hosted,urand18,262144,2097084,load (read and build; memory = resident graph),networkit,11.3,0.5645,44.3,4,ok
-hosted,urand18,262144,2097084,pagerank,networkit,11.3,0.0763225,217.9,4,ok
-hosted,urand18,262144,2097084,triangles,networkit,11.3,0.114466,217.9,4,ok
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkx,3.7,0.0299121,68.4,1,ok
-hosted,dgnm10,1024,8192,bfs,networkx,3.7,0.0011075,54.9,1,ok
-hosted,dgnm10,1024,8192,closeness,networkx,3.7,0.366897,69,1,ok
-hosted,dgnm10,1024,8192,components,networkx,3.7,0.0011471,55,1,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),networkx,3.7,0.009233,2.6,1,ok
-hosted,dgnm10,1024,8192,pagerank,networkx,3.7,0.0051551,68.4,1,ok
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),networkx,3.7,0.548807,69.1,1,ok
-hosted,dgnm10,1024,8192,triangles,networkx,3.7,0.0109717,68.4,1,ok
-hosted,dgnm12,4096,32768,betweenness (16 sources),networkx,3.7,0.31391,78.6,1,ok
-hosted,dgnm12,4096,32768,bfs,networkx,3.7,0.00662,62.6,1,ok
-hosted,dgnm12,4096,32768,closeness,networkx,3.7,8.66657,79,1,ok
-hosted,dgnm12,4096,32768,components,networkx,3.7,0.0064828,62.6,1,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),networkx,3.7,0.056287,10.7,1,ok
-hosted,dgnm12,4096,32768,pagerank,networkx,3.7,0.0310226,78.6,1,ok
-hosted,dgnm12,4096,32768,triad census (16 MAN counts),networkx,3.7,3.47714,79.6,1,ok
-hosted,dgnm12,4096,32768,triangles,networkx,3.7,0.0669002,78.6,1,ok
-hosted,dgnm14,16384,131072,betweenness (16 sources),networkx,3.7,0.645637,124.5,1,ok
-hosted,dgnm14,16384,131072,bfs,networkx,3.7,0.0207488,98.7,1,ok
-hosted,dgnm14,16384,131072,components,networkx,3.7,0.0207918,98.8,1,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),networkx,3.7,0.140846,43.4,1,ok
-hosted,dgnm14,16384,131072,pagerank,networkx,3.7,0.0760502,124.5,1,ok
-hosted,dgnm14,16384,131072,triad census (16 MAN counts),networkx,3.7,7.24107,124.5,1,ok
-hosted,dgnm14,16384,131072,triangles,networkx,3.7,0.150558,124.5,1,ok
-hosted,dgnm8,256,2048,betweenness (16 sources),networkx,3.7,0.005493,65.9,1,ok
-hosted,dgnm8,256,2048,bfs,networkx,3.7,6.7263e-05,52.7,1,ok
-hosted,dgnm8,256,2048,closeness,networkx,3.7,0.0192828,66,1,ok
-hosted,dgnm8,256,2048,components,networkx,3.7,5.8167e-05,52.8,1,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),networkx,3.7,0.002124,0.5,1,ok
-hosted,dgnm8,256,2048,pagerank,networkx,3.7,0.0017397,65.7,1,ok
-hosted,dgnm8,256,2048,triad census (16 MAN counts),networkx,3.7,0.120354,66.1,1,ok
-hosted,dgnm8,256,2048,triangles,networkx,3.7,0.0024565,65.8,1,ok
-hosted,dkron10,1024,12054,betweenness (16 sources),networkx,3.7,0.0290472,69.8,1,ok
-hosted,dkron10,1024,12054,bfs,networkx,3.7,0.0008435,55.8,1,ok
-hosted,dkron10,1024,12054,closeness,networkx,3.7,0.296216,70,1,ok
-hosted,dkron10,1024,12054,components,networkx,3.7,0.0017392,55.8,1,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),networkx,3.7,0.012776,3.4,1,ok
-hosted,dkron10,1024,12054,pagerank,networkx,3.7,0.0063259,69.8,1,ok
-hosted,dkron10,1024,12054,triad census (16 MAN counts),networkx,3.7,3.37586,70.3,1,ok
-hosted,dkron10,1024,12054,triangles,networkx,3.7,0.0240956,69.8,1,ok
-hosted,dkron12,4096,53383,betweenness (16 sources),networkx,3.7,0.270908,85.7,1,ok
-hosted,dkron12,4096,53383,bfs,networkx,3.7,0.0042759,67.8,1,ok
-hosted,dkron12,4096,53383,closeness,networkx,3.7,7.1871,86.4,1,ok
-hosted,dkron12,4096,53383,components,networkx,3.7,0.0117422,67.8,1,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),networkx,3.7,0.077827,15.6,1,ok
-hosted,dkron12,4096,53383,pagerank,networkx,3.7,0.0430002,85.7,1,ok
-hosted,dkron12,4096,53383,triad census (16 MAN counts),networkx,3.7,,,,over-budget
-hosted,dkron12,4096,53383,triangles,networkx,3.7,0.204519,85.7,1,ok
-hosted,dkron8,256,2597,betweenness (16 sources),networkx,3.7,0.0052914,66,1,ok
-hosted,dkron8,256,2597,bfs,networkx,3.7,7.903e-05,52.8,1,ok
-hosted,dkron8,256,2597,closeness,networkx,3.7,0.0212494,66.2,1,ok
-hosted,dkron8,256,2597,components,networkx,3.7,0.000135413,52.8,1,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),networkx,3.7,0.002548,0.6,1,ok
-hosted,dkron8,256,2597,pagerank,networkx,3.7,0.0018393,65.9,1,ok
-hosted,dkron8,256,2597,triad census (16 MAN counts),networkx,3.7,0.2904,66.3,1,ok
-hosted,dkron8,256,2597,triangles,networkx,3.7,0.003592,66,1,ok
-hosted,kron12,4096,48474,betweenness (16 sources),networkx,3.7,0.41293,88.5,1,ok
-hosted,kron12,4096,48474,bfs,networkx,3.7,0.0069384,65.8,1,ok
-hosted,kron12,4096,48474,closeness,networkx,3.7,22.2239,88.5,1,ok
-hosted,kron12,4096,48474,components,networkx,3.7,0.0077319,65.8,1,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),networkx,3.7,0.069171,14,1,ok
-hosted,kron12,4096,48474,pagerank,networkx,3.7,0.060715,88.5,1,ok
-hosted,kron12,4096,48474,triangles,networkx,3.7,0.183798,88.5,1,ok
-hosted,lfr12,4096,41951,betweenness (16 sources),networkx,3.7,0.383341,85.1,1,ok
-hosted,lfr12,4096,41951,bfs,networkx,3.7,0.0054836,64.2,1,ok
-hosted,lfr12,4096,41951,closeness,networkx,3.7,17.2452,85.1,1,ok
-hosted,lfr12,4096,41951,components,networkx,3.7,0.0054078,64.3,1,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),networkx,3.7,0.062231,12.5,1,ok
-hosted,lfr12,4096,41951,pagerank,networkx,3.7,0.0531773,85.1,1,ok
-hosted,lfr12,4096,41951,triangles,networkx,3.7,0.0793343,85.1,1,ok
-hosted,lfr14,16384,165870,betweenness (16 sources),networkx,3.7,0.971037,149.7,1,ok
-hosted,lfr14,16384,165870,bfs,networkx,3.7,0.0188183,104.7,1,ok
-hosted,lfr14,16384,165870,components,networkx,3.7,0.0188153,104.7,1,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),networkx,3.7,0.162736,49.9,1,ok
-hosted,lfr14,16384,165870,pagerank,networkx,3.7,0.128178,149.7,1,ok
-hosted,lfr14,16384,165870,triangles,networkx,3.7,0.178121,149.7,1,ok
-hosted,road12,4096,7251,betweenness (16 sources),networkx,3.7,0.158146,69,1,ok
-hosted,road12,4096,7251,bfs,networkx,3.7,0.0031523,54.5,1,ok
-hosted,road12,4096,7251,closeness,networkx,3.7,7.43466,69,1,ok
-hosted,road12,4096,7251,components,networkx,3.7,0.0028706,54.6,1,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),networkx,3.7,0.013704,2.9,1,ok
-hosted,road12,4096,7251,pagerank,networkx,3.7,0.0113792,68.7,1,ok
-hosted,road12,4096,7251,triangles,networkx,3.7,0.0112794,69,1,ok
-hosted,road14,16384,29246,betweenness (16 sources),networkx,3.7,0.355622,85.1,1,ok
-hosted,road14,16384,29246,bfs,networkx,3.7,0.0092909,65.6,1,ok
-hosted,road14,16384,29246,components,networkx,3.7,0.008384,65.6,1,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),networkx,3.7,0.034641,11.8,1,ok
-hosted,road14,16384,29246,pagerank,networkx,3.7,0.0278212,85,1,ok
-hosted,road14,16384,29246,triangles,networkx,3.7,0.0280592,85,1,ok
-hosted,road16,65536,117367,betweenness (16 sources),networkx,3.7,4.52296,150.1,1,ok
-hosted,road16,65536,117367,bfs,networkx,3.7,0.0449463,107.9,1,ok
-hosted,road16,65536,117367,components,networkx,3.7,0.0399934,107.9,1,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),networkx,3.7,0.253487,48,1,ok
-hosted,road16,65536,117367,pagerank,networkx,3.7,0.189061,144,1,ok
-hosted,road16,65536,117367,triangles,networkx,3.7,0.257001,144,1,ok
-hosted,urand12,4096,32678,betweenness (16 sources),networkx,3.7,0.373038,80.7,1,ok
-hosted,urand12,4096,32678,bfs,networkx,3.7,0.0047918,61.7,1,ok
-hosted,urand12,4096,32678,closeness,networkx,3.7,12.0803,80.7,1,ok
-hosted,urand12,4096,32678,components,networkx,3.7,0.0045428,61.7,1,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),networkx,3.7,0.051297,10.1,1,ok
-hosted,urand12,4096,32678,pagerank,networkx,3.7,0.0422227,80.7,1,ok
-hosted,urand12,4096,32678,triangles,networkx,3.7,0.0514379,80.7,1,ok
-hosted,urand14,16384,131006,betweenness (16 sources),networkx,3.7,0.789887,133.7,1,ok
-hosted,urand14,16384,131006,bfs,networkx,3.7,0.0160575,95.1,1,ok
-hosted,urand14,16384,131006,components,networkx,3.7,0.0135961,95.2,1,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),networkx,3.7,0.133295,40.8,1,ok
-hosted,urand14,16384,131006,pagerank,networkx,3.7,0.100246,133.7,1,ok
-hosted,urand14,16384,131006,triangles,networkx,3.7,0.12152,133.7,1,ok
-hosted,dgnm10,1024,8192,betweenness (16 sources),nx-parallel,0.4,0.0329432,63.2,4,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),nx-parallel,0.4,0.00922,2.6,4,ok
-hosted,dgnm10,1024,8192,triangles,nx-parallel,0.4,0.0154872,62.4,4,ok
-hosted,dgnm12,4096,32768,betweenness (16 sources),nx-parallel,0.4,0.194439,74.6,4,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),nx-parallel,0.4,0.054834,10.7,4,ok
-hosted,dgnm12,4096,32768,triangles,nx-parallel,0.4,0.0768377,71.7,4,ok
-hosted,dgnm14,16384,131072,betweenness (16 sources),nx-parallel,0.4,0.552543,126.7,4,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),nx-parallel,0.4,0.144724,43.4,4,ok
-hosted,dgnm14,16384,131072,triangles,nx-parallel,0.4,0.171116,113,4,ok
-hosted,dgnm16,65536,524288,betweenness (16 sources),nx-parallel,0.4,4.6524,331.6,4,ok
-hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),nx-parallel,0.4,1.03356,174.6,4,ok
-hosted,dgnm16,65536,524288,triangles,nx-parallel,0.4,1.25437,273.3,4,ok
-hosted,dgnm8,256,2048,betweenness (16 sources),nx-parallel,0.4,0.010879,63.3,4,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),nx-parallel,0.4,0.002092,0.5,4,ok
-hosted,dgnm8,256,2048,triangles,nx-parallel,0.4,0.0117526,63.2,4,ok
-hosted,dkron10,1024,12054,betweenness (16 sources),nx-parallel,0.4,0.0321431,64.1,4,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),nx-parallel,0.4,0.012831,3.4,4,ok
-hosted,dkron10,1024,12054,triangles,nx-parallel,0.4,0.0262865,63.5,4,ok
-hosted,dkron12,4096,53383,betweenness (16 sources),nx-parallel,0.4,0.222874,79.6,4,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),nx-parallel,0.4,0.078202,15.6,4,ok
-hosted,dkron12,4096,53383,triangles,nx-parallel,0.4,0.169831,76.8,4,ok
-hosted,dkron14,16384,228203,betweenness (16 sources),nx-parallel,0.4,0.552259,155.1,4,ok
-hosted,dkron14,16384,228203,load (read and build; memory = resident graph),nx-parallel,0.4,0.212971,66.3,4,ok
-hosted,dkron14,16384,228203,triangles,nx-parallel,0.4,0.484633,140.3,4,ok
-hosted,dkron16,65536,954705,betweenness (16 sources),nx-parallel,0.4,3.92773,477.7,4,ok
-hosted,dkron16,65536,954705,load (read and build; memory = resident graph),nx-parallel,0.4,1.31865,280.7,4,ok
-hosted,dkron16,65536,954705,triangles,nx-parallel,0.4,3.94066,414.5,4,ok
-hosted,dkron8,256,2597,betweenness (16 sources),nx-parallel,0.4,0.011068,60.5,4,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),nx-parallel,0.4,0.002479,0.6,4,ok
-hosted,dkron8,256,2597,triangles,nx-parallel,0.4,0.0117936,60.3,4,ok
-hosted,kron12,4096,48474,betweenness (16 sources),nx-parallel,0.4,0.25422,78.4,4,ok
-hosted,kron12,4096,48474,components,nx-parallel,0.4,0.0191259,72.1,4,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),nx-parallel,0.4,0.067836,14,4,ok
-hosted,kron12,4096,48474,triangles,nx-parallel,0.4,0.15216,75.5,4,ok
-hosted,kron14,16384,212944,betweenness (16 sources),nx-parallel,0.4,0.662795,149.9,4,ok
-hosted,kron14,16384,212944,components,nx-parallel,0.4,0.0338334,122,4,ok
-hosted,kron14,16384,212944,load (read and build; memory = resident graph),nx-parallel,0.4,0.19659,62.8,4,ok
-hosted,kron14,16384,212944,triangles,nx-parallel,0.4,0.452375,134.7,4,ok
-hosted,kron16,65536,909258,betweenness (16 sources),nx-parallel,0.4,4.94767,405.4,4,ok
-hosted,kron16,65536,909258,components,nx-parallel,0.4,0.225635,333.3,4,ok
-hosted,kron16,65536,909258,load (read and build; memory = resident graph),nx-parallel,0.4,1.36299,266.4,4,ok
-hosted,kron16,65536,909258,triangles,nx-parallel,0.4,3.78467,391.2,4,ok
-hosted,lfr12,4096,41951,betweenness (16 sources),nx-parallel,0.4,0.232046,76.5,4,ok
-hosted,lfr12,4096,41951,components,nx-parallel,0.4,0.0167793,68.2,4,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),nx-parallel,0.4,0.061268,12.6,4,ok
-hosted,lfr12,4096,41951,triangles,nx-parallel,0.4,0.0774697,73.7,4,ok
-hosted,lfr14,16384,165870,betweenness (16 sources),nx-parallel,0.4,0.694484,125,4,ok
-hosted,lfr14,16384,165870,components,nx-parallel,0.4,0.0309544,107.7,4,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),nx-parallel,0.4,0.160313,49.9,4,ok
-hosted,lfr14,16384,165870,triangles,nx-parallel,0.4,0.186005,117.3,4,ok
-hosted,lfr16,65536,668086,betweenness (16 sources),nx-parallel,0.4,5.97299,338.9,4,ok
-hosted,lfr16,65536,668086,components,nx-parallel,0.4,0.177436,267.7,4,ok
-hosted,lfr16,65536,668086,load (read and build; memory = resident graph),nx-parallel,0.4,1.23694,202.1,4,ok
-hosted,lfr16,65536,668086,triangles,nx-parallel,0.4,1.35824,307.2,4,ok
-hosted,road12,4096,7251,betweenness (16 sources),nx-parallel,0.4,0.0860821,64.4,4,ok
-hosted,road12,4096,7251,components,nx-parallel,0.4,0.0139952,61.3,4,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),nx-parallel,0.4,0.013632,2.9,4,ok
-hosted,road12,4096,7251,triangles,nx-parallel,0.4,0.0257739,63.7,4,ok
-hosted,road14,16384,29246,betweenness (16 sources),nx-parallel,0.4,0.263638,80.4,4,ok
-hosted,road14,16384,29246,components,nx-parallel,0.4,0.0191604,70.2,4,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),nx-parallel,0.4,0.034294,11.8,4,ok
-hosted,road14,16384,29246,triangles,nx-parallel,0.4,0.0476559,79.4,4,ok
-hosted,road16,65536,117367,betweenness (16 sources),nx-parallel,0.4,2.16031,144.9,4,ok
-hosted,road16,65536,117367,components,nx-parallel,0.4,0.0536224,109,4,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),nx-parallel,0.4,0.245727,48,4,ok
-hosted,road16,65536,117367,triangles,nx-parallel,0.4,0.311408,141.8,4,ok
-hosted,road18,262144,471118,betweenness (16 sources),nx-parallel,0.4,10.2481,395.2,4,ok
-hosted,road18,262144,471118,components,nx-parallel,0.4,0.267059,276.3,4,ok
-hosted,road18,262144,471118,load (read and build; memory = resident graph),nx-parallel,0.4,0.803422,193,4,ok
-hosted,road18,262144,471118,triangles,nx-parallel,0.4,1.63444,395.2,4,ok
-hosted,urand12,4096,32678,betweenness (16 sources),nx-parallel,0.4,0.207182,74,4,ok
-hosted,urand12,4096,32678,components,nx-parallel,0.4,0.0158055,66.3,4,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),nx-parallel,0.4,0.049879,10.2,4,ok
-hosted,urand12,4096,32678,triangles,nx-parallel,0.4,0.0553012,71,4,ok
-hosted,urand14,16384,131006,betweenness (16 sources),nx-parallel,0.4,0.577978,115.9,4,ok
-hosted,urand14,16384,131006,components,nx-parallel,0.4,0.0243974,98.7,4,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),nx-parallel,0.4,0.138649,40.8,4,ok
-hosted,urand14,16384,131006,triangles,nx-parallel,0.4,0.136306,108.7,4,ok
-hosted,urand16,65536,524225,betweenness (16 sources),nx-parallel,0.4,5.87238,284,4,ok
-hosted,urand16,65536,524225,components,nx-parallel,0.4,0.146248,228.8,4,ok
-hosted,urand16,65536,524225,load (read and build; memory = resident graph),nx-parallel,0.4,0.961231,164.1,4,ok
-hosted,urand16,65536,524225,triangles,nx-parallel,0.4,1.08976,257,4,ok
-hosted,dgnm10,1024,8192,betweenness (16 sources),pyigraph,1.0.0,0.0013575,46.7,1,ok
-hosted,dgnm10,1024,8192,bfs,pyigraph,1.0.0,6.4412e-05,46.6,1,ok
-hosted,dgnm10,1024,8192,closeness,pyigraph,1.0.0,0.0288555,46.8,1,ok
-hosted,dgnm10,1024,8192,components,pyigraph,1.0.0,3.0046e-05,46.6,1,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),pyigraph,1.0.0,0.001967,2.5,1,ok
-hosted,dgnm10,1024,8192,pagerank,pyigraph,1.0.0,0.0009797,46.6,1,ok
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),pyigraph,1.0.0,0.0097449,46.9,1,ok
-hosted,dgnm10,1024,8192,triangles,pyigraph,1.0.0,0.000404356,46.6,1,ok
-hosted,dgnm12,4096,32768,betweenness (16 sources),pyigraph,1.0.0,0.007835,48.5,1,ok
-hosted,dgnm12,4096,32768,bfs,pyigraph,1.0.0,0.000441323,48.5,1,ok
-hosted,dgnm12,4096,32768,closeness,pyigraph,1.0.0,0.610557,48.5,1,ok
-hosted,dgnm12,4096,32768,components,pyigraph,1.0.0,0.0002086,48.5,1,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),pyigraph,1.0.0,0.013453,4.4,1,ok
-hosted,dgnm12,4096,32768,pagerank,pyigraph,1.0.0,0.0059565,48.5,1,ok
-hosted,dgnm12,4096,32768,triad census (16 MAN counts),pyigraph,1.0.0,0.0494098,48.5,1,ok
-hosted,dgnm12,4096,32768,triangles,pyigraph,1.0.0,0.0023059,48.5,1,ok
-hosted,dgnm14,16384,131072,betweenness (16 sources),pyigraph,1.0.0,0.0213918,67.6,1,ok
-hosted,dgnm14,16384,131072,bfs,pyigraph,1.0.0,0.0023158,67.6,1,ok
-hosted,dgnm14,16384,131072,closeness,pyigraph,1.0.0,7.70751,67.6,1,ok
-hosted,dgnm14,16384,131072,components,pyigraph,1.0.0,0.0003603,67.6,1,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),pyigraph,1.0.0,0.032719,9.7,1,ok
-hosted,dgnm14,16384,131072,pagerank,pyigraph,1.0.0,0.014486,67.6,1,ok
-hosted,dgnm14,16384,131072,triad census (16 MAN counts),pyigraph,1.0.0,0.137822,67.6,1,ok
-hosted,dgnm14,16384,131072,triangles,pyigraph,1.0.0,0.0066119,67.6,1,ok
-hosted,dgnm16,65536,524288,betweenness (16 sources),pyigraph,1.0.0,0.149694,139.8,1,ok
-hosted,dgnm16,65536,524288,bfs,pyigraph,1.0.0,0.0123571,139.8,1,ok
-hosted,dgnm16,65536,524288,components,pyigraph,1.0.0,0.0022818,139.8,1,ok
-hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),pyigraph,1.0.0,0.154227,33.2,1,ok
-hosted,dgnm16,65536,524288,pagerank,pyigraph,1.0.0,0.0859431,139.8,1,ok
-hosted,dgnm16,65536,524288,triad census (16 MAN counts),pyigraph,1.0.0,0.835391,139.8,1,ok
-hosted,dgnm16,65536,524288,triangles,pyigraph,1.0.0,0.0375705,139.8,1,ok
-hosted,dgnm18,262144,2097152,betweenness (16 sources),pyigraph,1.0.0,1.48698,444.8,1,ok
-hosted,dgnm18,262144,2097152,bfs,pyigraph,1.0.0,0.0657165,444.8,1,ok
-hosted,dgnm18,262144,2097152,components,pyigraph,1.0.0,0.0057598,444.8,1,ok
-hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),pyigraph,1.0.0,0.519437,78.7,1,ok
-hosted,dgnm18,262144,2097152,pagerank,pyigraph,1.0.0,0.362091,444.8,1,ok
-hosted,dgnm18,262144,2097152,triad census (16 MAN counts),pyigraph,1.0.0,4.54691,444.8,1,ok
-hosted,dgnm18,262144,2097152,triangles,pyigraph,1.0.0,0.230139,444.8,1,ok
-hosted,dgnm8,256,2048,betweenness (16 sources),pyigraph,1.0.0,0.000298862,45.3,1,ok
-hosted,dgnm8,256,2048,bfs,pyigraph,1.0.0,9.328e-06,45.1,1,ok
-hosted,dgnm8,256,2048,closeness,pyigraph,1.0.0,0.0017005,45.3,1,ok
-hosted,dgnm8,256,2048,components,pyigraph,1.0.0,8.897e-06,45.1,1,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),pyigraph,1.0.0,0.000453,1.3,1,ok
-hosted,dgnm8,256,2048,pagerank,pyigraph,1.0.0,0.000208491,45.2,1,ok
-hosted,dgnm8,256,2048,triad census (16 MAN counts),pyigraph,1.0.0,0.002392,45.5,1,ok
-hosted,dgnm8,256,2048,triangles,pyigraph,1.0.0,8.269e-05,45.2,1,ok
-hosted,dkron10,1024,12054,betweenness (16 sources),pyigraph,1.0.0,0.0013163,47.4,1,ok
-hosted,dkron10,1024,12054,bfs,pyigraph,1.0.0,5.6587e-05,47.2,1,ok
-hosted,dkron10,1024,12054,closeness,pyigraph,1.0.0,0.0197958,47.4,1,ok
-hosted,dkron10,1024,12054,components,pyigraph,1.0.0,0.000210435,47.2,1,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),pyigraph,1.0.0,0.002791,3,1,ok
-hosted,dkron10,1024,12054,pagerank,pyigraph,1.0.0,0.000797427,47.3,1,ok
-hosted,dkron10,1024,12054,triad census (16 MAN counts),pyigraph,1.0.0,0.125673,47.6,1,ok
-hosted,dkron10,1024,12054,triangles,pyigraph,1.0.0,0.0012671,47.3,1,ok
-hosted,dkron12,4096,53383,betweenness (16 sources),pyigraph,1.0.0,0.0089214,52.5,1,ok
-hosted,dkron12,4096,53383,bfs,pyigraph,1.0.0,0.0003547,52.5,1,ok
-hosted,dkron12,4096,53383,closeness,pyigraph,1.0.0,0.375144,52.5,1,ok
-hosted,dkron12,4096,53383,components,pyigraph,1.0.0,0.0017605,52.5,1,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),pyigraph,1.0.0,0.022064,4.3,1,ok
-hosted,dkron12,4096,53383,pagerank,pyigraph,1.0.0,0.0060774,52.5,1,ok
-hosted,dkron12,4096,53383,triad census (16 MAN counts),pyigraph,1.0.0,4.41296,52.5,1,ok
-hosted,dkron12,4096,53383,triangles,pyigraph,1.0.0,0.0098,52.5,1,ok
-hosted,dkron14,16384,228203,betweenness (16 sources),pyigraph,1.0.0,0.021728,87.4,1,ok
-hosted,dkron14,16384,228203,bfs,pyigraph,1.0.0,0.0016097,87.4,1,ok
-hosted,dkron14,16384,228203,closeness,pyigraph,1.0.0,4.42661,87.4,1,ok
-hosted,dkron14,16384,228203,components,pyigraph,1.0.0,0.004841,87.4,1,ok
-hosted,dkron14,16384,228203,load (read and build; memory = resident graph),pyigraph,1.0.0,0.058483,10.7,1,ok
-hosted,dkron14,16384,228203,pagerank,pyigraph,1.0.0,0.0134415,87.4,1,ok
-hosted,dkron14,16384,228203,triad census (16 MAN counts),pyigraph,1.0.0,35.1215,87.4,1,ok
-hosted,dkron14,16384,228203,triangles,pyigraph,1.0.0,0.0385254,87.4,1,ok
-hosted,dkron16,65536,954705,betweenness (16 sources),pyigraph,1.0.0,0.152825,226.9,1,ok
-hosted,dkron16,65536,954705,bfs,pyigraph,1.0.0,0.0079887,226.9,1,ok
-hosted,dkron16,65536,954705,components,pyigraph,1.0.0,0.0287672,226.9,1,ok
-hosted,dkron16,65536,954705,load (read and build; memory = resident graph),pyigraph,1.0.0,0.288549,45,1,ok
-hosted,dkron16,65536,954705,pagerank,pyigraph,1.0.0,0.0944685,226.9,1,ok
-hosted,dkron16,65536,954705,triad census (16 MAN counts),pyigraph,1.0.0,,,,over-budget
-hosted,dkron16,65536,954705,triangles,pyigraph,1.0.0,0.286204,226.9,1,ok
-hosted,dkron18,262144,3939426,betweenness (16 sources),pyigraph,1.0.0,0.977779,783,1,ok
-hosted,dkron18,262144,3939426,bfs,pyigraph,1.0.0,0.0368683,783,1,ok
-hosted,dkron18,262144,3939426,components,pyigraph,1.0.0,0.147858,783,1,ok
-hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),pyigraph,1.0.0,1.32997,148.7,1,ok
-hosted,dkron18,262144,3939426,pagerank,pyigraph,1.0.0,0.494137,783,1,ok
-hosted,dkron18,262144,3939426,triad census (16 MAN counts),pyigraph,1.0.0,,,,over-budget
-hosted,dkron18,262144,3939426,triangles,pyigraph,1.0.0,1.90601,783,1,ok
-hosted,dkron8,256,2597,betweenness (16 sources),pyigraph,1.0.0,0.00028546,45.4,1,ok
-hosted,dkron8,256,2597,bfs,pyigraph,1.0.0,9.466e-06,45.3,1,ok
-hosted,dkron8,256,2597,closeness,pyigraph,1.0.0,0.0013808,45.5,1,ok
-hosted,dkron8,256,2597,components,pyigraph,1.0.0,3.4575e-05,45.3,1,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),pyigraph,1.0.0,0.00053,1.4,1,ok
-hosted,dkron8,256,2597,pagerank,pyigraph,1.0.0,0.000173237,45.4,1,ok
-hosted,dkron8,256,2597,triad census (16 MAN counts),pyigraph,1.0.0,0.0095543,45.6,1,ok
-hosted,dkron8,256,2597,triangles,pyigraph,1.0.0,0.000168619,45.4,1,ok
-hosted,kron12,4096,48474,betweenness (16 sources),pyigraph,1.0.0,0.0119792,51.7,1,ok
-hosted,kron12,4096,48474,bfs,pyigraph,1.0.0,0.00052325,51.7,1,ok
-hosted,kron12,4096,48474,closeness,pyigraph,1.0.0,0.566056,51.7,1,ok
-hosted,kron12,4096,48474,components,pyigraph,1.0.0,0.0009675,51.7,1,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),pyigraph,1.0.0,0.020019,4,1,ok
-hosted,kron12,4096,48474,pagerank,pyigraph,1.0.0,0.0108213,51.7,1,ok
-hosted,kron12,4096,48474,triangles,pyigraph,1.0.0,0.0088004,51.7,1,ok
-hosted,kron14,16384,212944,betweenness (16 sources),pyigraph,1.0.0,0.0330657,84.7,1,ok
-hosted,kron14,16384,212944,bfs,pyigraph,1.0.0,0.0025256,84.7,1,ok
-hosted,kron14,16384,212944,closeness,pyigraph,1.0.0,6.78558,84.7,1,ok
-hosted,kron14,16384,212944,components,pyigraph,1.0.0,0.0030412,84.7,1,ok
-hosted,kron14,16384,212944,load (read and build; memory = resident graph),pyigraph,1.0.0,0.055018,11.5,1,ok
-hosted,kron14,16384,212944,pagerank,pyigraph,1.0.0,0.0238659,84.7,1,ok
-hosted,kron14,16384,212944,triangles,pyigraph,1.0.0,0.0355297,84.7,1,ok
-hosted,kron16,65536,909258,betweenness (16 sources),pyigraph,1.0.0,0.297195,218.3,1,ok
-hosted,kron16,65536,909258,bfs,pyigraph,1.0.0,0.0149451,218.3,1,ok
-hosted,kron16,65536,909258,components,pyigraph,1.0.0,0.0186359,218.3,1,ok
-hosted,kron16,65536,909258,load (read and build; memory = resident graph),pyigraph,1.0.0,0.278049,48.6,1,ok
-hosted,kron16,65536,909258,pagerank,pyigraph,1.0.0,0.17875,218.3,1,ok
-hosted,kron16,65536,909258,triangles,pyigraph,1.0.0,0.278366,218.3,1,ok
-hosted,kron18,262144,3805960,betweenness (16 sources),pyigraph,1.0.0,1.42704,744.2,1,ok
-hosted,kron18,262144,3805960,bfs,pyigraph,1.0.0,0.0784272,744.2,1,ok
-hosted,kron18,262144,3805960,components,pyigraph,1.0.0,0.0965507,744.2,1,ok
-hosted,kron18,262144,3805960,load (read and build; memory = resident graph),pyigraph,1.0.0,1.15523,121.9,1,ok
-hosted,kron18,262144,3805960,pagerank,pyigraph,1.0.0,0.928476,744.2,1,ok
-hosted,kron18,262144,3805960,triangles,pyigraph,1.0.0,1.80006,744.2,1,ok
-hosted,lfr12,4096,41951,betweenness (16 sources),pyigraph,1.0.0,0.0135558,50.7,1,ok
-hosted,lfr12,4096,41951,bfs,pyigraph,1.0.0,0.0010052,50.7,1,ok
-hosted,lfr12,4096,41951,closeness,pyigraph,1.0.0,0.781772,50.7,1,ok
-hosted,lfr12,4096,41951,components,pyigraph,1.0.0,0.0002224,50.7,1,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),pyigraph,1.0.0,0.017861,2.7,1,ok
-hosted,lfr12,4096,41951,pagerank,pyigraph,1.0.0,0.0102892,50.7,1,ok
-hosted,lfr12,4096,41951,triangles,pyigraph,1.0.0,0.0029498,50.7,1,ok
-hosted,lfr14,16384,165870,betweenness (16 sources),pyigraph,1.0.0,0.0362401,76.1,1,ok
-hosted,lfr14,16384,165870,bfs,pyigraph,1.0.0,0.0031951,76.1,1,ok
-hosted,lfr14,16384,165870,closeness,pyigraph,1.0.0,10.0093,76.1,1,ok
-hosted,lfr14,16384,165870,components,pyigraph,1.0.0,0.0003713,76.1,1,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),pyigraph,1.0.0,0.043501,8.8,1,ok
-hosted,lfr14,16384,165870,pagerank,pyigraph,1.0.0,0.0249089,76.1,1,ok
-hosted,lfr14,16384,165870,triangles,pyigraph,1.0.0,0.0084818,76.1,1,ok
-hosted,lfr16,65536,668086,betweenness (16 sources),pyigraph,1.0.0,0.296353,174.2,1,ok
-hosted,lfr16,65536,668086,bfs,pyigraph,1.0.0,0.0189543,174.2,1,ok
-hosted,lfr16,65536,668086,components,pyigraph,1.0.0,0.0022646,174.2,1,ok
-hosted,lfr16,65536,668086,load (read and build; memory = resident graph),pyigraph,1.0.0,0.211525,35.7,1,ok
-hosted,lfr16,65536,668086,pagerank,pyigraph,1.0.0,0.155243,174.2,1,ok
-hosted,lfr16,65536,668086,triangles,pyigraph,1.0.0,0.0465447,174.2,1,ok
-hosted,road12,4096,7251,betweenness (16 sources),pyigraph,1.0.0,0.0051135,45.8,1,ok
-hosted,road12,4096,7251,bfs,pyigraph,1.0.0,0.000355212,44.4,1,ok
-hosted,road12,4096,7251,closeness,pyigraph,1.0.0,0.527672,45.8,1,ok
-hosted,road12,4096,7251,components,pyigraph,1.0.0,0.000196555,44.4,1,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),pyigraph,1.0.0,0.003071,1.5,1,ok
-hosted,road12,4096,7251,pagerank,pyigraph,1.0.0,0.0046473,45.6,1,ok
-hosted,road12,4096,7251,triangles,pyigraph,1.0.0,0.000594792,45.6,1,ok
-hosted,road14,16384,29246,betweenness (16 sources),pyigraph,1.0.0,0.0149923,49.8,1,ok
-hosted,road14,16384,29246,bfs,pyigraph,1.0.0,0.0016918,49,1,ok
-hosted,road14,16384,29246,closeness,pyigraph,1.0.0,6.41641,49.8,1,ok
-hosted,road14,16384,29246,components,pyigraph,1.0.0,0.0015739,49,1,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),pyigraph,1.0.0,0.007651,3.1,1,ok
-hosted,road14,16384,29246,pagerank,pyigraph,1.0.0,0.0109443,49.8,1,ok
-hosted,road14,16384,29246,triangles,pyigraph,1.0.0,0.0020614,49.8,1,ok
-hosted,road16,65536,117367,betweenness (16 sources),pyigraph,1.0.0,0.104707,66.4,1,ok
-hosted,road16,65536,117367,bfs,pyigraph,1.0.0,0.0096623,66.4,1,ok
-hosted,road16,65536,117367,closeness,pyigraph,1.0.0,,,,over-budget
-hosted,road16,65536,117367,components,pyigraph,1.0.0,0.0081078,66.4,1,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),pyigraph,1.0.0,0.041527,7.6,1,ok
-hosted,road16,65536,117367,pagerank,pyigraph,1.0.0,0.0619149,66.4,1,ok
-hosted,road16,65536,117367,triangles,pyigraph,1.0.0,0.0101076,66.4,1,ok
-hosted,road18,262144,471118,betweenness (16 sources),pyigraph,1.0.0,0.814807,134.3,1,ok
-hosted,road18,262144,471118,bfs,pyigraph,1.0.0,0.0337709,134.3,1,ok
-hosted,road18,262144,471118,components,pyigraph,1.0.0,0.0304689,134.3,1,ok
-hosted,road18,262144,471118,load (read and build; memory = resident graph),pyigraph,1.0.0,0.120504,26.1,1,ok
-hosted,road18,262144,471118,pagerank,pyigraph,1.0.0,0.207402,134.3,1,ok
-hosted,road18,262144,471118,triangles,pyigraph,1.0.0,0.0408282,134.3,1,ok
-hosted,urand12,4096,32678,betweenness (16 sources),pyigraph,1.0.0,0.0126035,49,1,ok
-hosted,urand12,4096,32678,bfs,pyigraph,1.0.0,0.0010115,48.5,1,ok
-hosted,urand12,4096,32678,closeness,pyigraph,1.0.0,0.693494,49,1,ok
-hosted,urand12,4096,32678,components,pyigraph,1.0.0,0.0002089,48.5,1,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),pyigraph,1.0.0,0.013578,3.9,1,ok
-hosted,urand12,4096,32678,pagerank,pyigraph,1.0.0,0.0086821,49,1,ok
-hosted,urand12,4096,32678,triangles,pyigraph,1.0.0,0.0019222,49,1,ok
-hosted,urand14,16384,131006,betweenness (16 sources),pyigraph,1.0.0,0.0273365,68.7,1,ok
-hosted,urand14,16384,131006,bfs,pyigraph,1.0.0,0.0035261,68.7,1,ok
-hosted,urand14,16384,131006,closeness,pyigraph,1.0.0,9.09895,68.7,1,ok
-hosted,urand14,16384,131006,components,pyigraph,1.0.0,0.0003775,68.7,1,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),pyigraph,1.0.0,0.033454,7.4,1,ok
-hosted,urand14,16384,131006,pagerank,pyigraph,1.0.0,0.020675,68.7,1,ok
-hosted,urand14,16384,131006,triangles,pyigraph,1.0.0,0.0056992,68.7,1,ok
-hosted,urand16,65536,524225,betweenness (16 sources),pyigraph,1.0.0,0.297299,144,1,ok
-hosted,urand16,65536,524225,bfs,pyigraph,1.0.0,0.0211826,144,1,ok
-hosted,urand16,65536,524225,components,pyigraph,1.0.0,0.0022722,144,1,ok
-hosted,urand16,65536,524225,load (read and build; memory = resident graph),pyigraph,1.0.0,0.157891,28.2,1,ok
-hosted,urand16,65536,524225,pagerank,pyigraph,1.0.0,0.130196,144,1,ok
-hosted,urand16,65536,524225,triangles,pyigraph,1.0.0,0.0319609,144,1,ok
-hosted,urand18,262144,2097084,betweenness (16 sources),pyigraph,1.0.0,1.73751,430.6,1,ok
-hosted,urand18,262144,2097084,bfs,pyigraph,1.0.0,0.119467,430.6,1,ok
-hosted,urand18,262144,2097084,components,pyigraph,1.0.0,0.119581,430.6,1,ok
-hosted,urand18,262144,2097084,load (read and build; memory = resident graph),pyigraph,1.0.0,0.498455,69.1,1,ok
-hosted,urand18,262144,2097084,pagerank,pyigraph,1.0.0,0.601389,430.6,1,ok
-hosted,urand18,262144,2097084,triangles,pyigraph,1.0.0,0.21092,430.6,1,ok
-hosted,s50,50,113,SAOM method of moments,rsiena,1.6.6,22.4175,248.8,1,ok
-hosted,dgnm10,1024,8192,closeness,sna,2.7.2,0.510829,218.4,1,ok
-hosted,dgnm10,1024,8192,components,sna,2.7.2,0.014757,141.2,1,ok
-hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),sna,2.7.2,0.000786781,0,1,ok
-hosted,dgnm12,4096,32768,components,sna,2.7.2,0.148747,155.4,1,ok
-hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),sna,2.7.2,0.00129294,0,1,ok
-hosted,dgnm14,16384,131072,components,sna,2.7.2,0.474806,355.3,1,ok
-hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),sna,2.7.2,0.00110364,0,1,ok
-hosted,dgnm8,256,2048,closeness,sna,2.7.2,0.012864,145.2,1,ok
-hosted,dgnm8,256,2048,components,sna,2.7.2,0.002057,107.9,1,ok
-hosted,dgnm8,256,2048,load (read and build; memory = resident graph),sna,2.7.2,0.000692129,0,1,ok
-hosted,dgnm8,256,2048,triad census (16 MAN counts),sna,2.7.2,0.391864,146.7,1,ok
-hosted,dkron10,1024,12054,closeness,sna,2.7.2,0.837576,206.1,1,ok
-hosted,dkron10,1024,12054,components,sna,2.7.2,0.019436,150,1,ok
-hosted,dkron10,1024,12054,load (read and build; memory = resident graph),sna,2.7.2,0.000716209,0,1,ok
-hosted,dkron12,4096,53383,components,sna,2.7.2,0.223476,242.8,1,ok
-hosted,dkron12,4096,53383,load (read and build; memory = resident graph),sna,2.7.2,0.00140595,0,1,ok
-hosted,dkron8,256,2597,closeness,sna,2.7.2,0.02,141,1,ok
-hosted,dkron8,256,2597,components,sna,2.7.2,0.00261,110.8,1,ok
-hosted,dkron8,256,2597,load (read and build; memory = resident graph),sna,2.7.2,0.000706434,0,1,ok
-hosted,dkron8,256,2597,triad census (16 MAN counts),sna,2.7.2,0.256994,144.3,1,ok
-hosted,kron12,4096,48474,components,sna,2.7.2,0.178548,235.7,1,ok
-hosted,kron12,4096,48474,load (read and build; memory = resident graph),sna,2.7.2,0.00141644,0,1,ok
-hosted,lfr12,4096,41951,components,sna,2.7.2,0.125359,217.8,1,ok
-hosted,lfr12,4096,41951,load (read and build; memory = resident graph),sna,2.7.2,0.00138688,0,1,ok
-hosted,lfr14,16384,165870,components,sna,2.7.2,0.438652,432.1,1,ok
-hosted,lfr14,16384,165870,load (read and build; memory = resident graph),sna,2.7.2,0.00128269,0,1,ok
-hosted,road12,4096,7251,closeness,sna,2.7.2,3.59979,582,1,ok
-hosted,road12,4096,7251,components,sna,2.7.2,0.01166,139.1,1,ok
-hosted,road12,4096,7251,load (read and build; memory = resident graph),sna,2.7.2,0.000978231,0,1,ok
-hosted,road14,16384,29246,components,sna,2.7.2,0.044422,153.3,1,ok
-hosted,road14,16384,29246,load (read and build; memory = resident graph),sna,2.7.2,0.000681162,0,1,ok
-hosted,road16,65536,117367,components,sna,2.7.2,0.341448,437,1,ok
-hosted,road16,65536,117367,load (read and build; memory = resident graph),sna,2.7.2,0.00141168,0,1,ok
-hosted,urand12,4096,32678,components,sna,2.7.2,0.098514,157,1,ok
-hosted,urand12,4096,32678,load (read and build; memory = resident graph),sna,2.7.2,0.00123382,0,1,ok
-hosted,urand14,16384,131006,components,sna,2.7.2,0.333594,356.8,1,ok
-hosted,urand14,16384,131006,load (read and build; memory = resident graph),sna,2.7.2,0.00111198,0,1,ok
-hosted,sampson,18,55,TERGM formation and persistence fit,tergm,4.2.2,0.781919,250,1,ok
+suite,graph,nodes,edges,measure,tool,tool_version,seconds,peak_megabytes,threads,thread_mode,job,status
+hosted,florentine,16,20,ERGM MCMC-MLE,ergm,4.12.0,3.37298,,1,all,statnet/r3,ok
+hosted,florentine,16,20,ERGM MPLE,ergm,4.12.0,0.042191,,1,all,statnet/r2,ok
+hosted,gnm100,100,300,ERGM MCMC-MLE,ergm,4.12.0,4.42814,,1,all,statnet/r3,ok
+hosted,gnm100,100,300,ERGM MPLE,ergm,4.12.0,0.046034,,1,all,statnet/r3,ok
+hosted,gnm200,200,600,ERGM MCMC-MLE,ergm,4.12.0,4.38965,,1,all,statnet/r3,ok
+hosted,gnm200,200,600,ERGM MPLE,ergm,4.12.0,0.056279,,1,all,statnet/r3,ok
+hosted,gnm50,50,150,ERGM MCMC-MLE,ergm,4.12.0,5.52914,,1,all,statnet/r3,ok
+hosted,gnm50,50,150,ERGM MPLE,ergm,4.12.0,0.041583,,1,all,statnet/r3,ok
+hosted,lazega,36,115,ERGM MCMC-MLE,ergm,4.12.0,4.79191,,1,all,statnet/r3,ok
+hosted,lazega,36,115,ERGM MPLE,ergm,4.12.0,0.045144,,1,all,statnet/r2,ok
+hosted,mesa,205,203,ERGM MCMC-MLE,ergm,4.12.0,9.1721,,1,all,statnet/r3,ok
+hosted,mesa,205,203,ERGM MPLE,ergm,4.12.0,0.047529,,1,all,statnet/r3,ok
+hosted,dgnm10,1024,8192,betweenness (16 sources),gapbs,941462c7c42e,0.00167,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,bfs,gapbs,941462c7c42e,0.00012,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,components,gapbs,941462c7c42e,3.915e-05,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,pagerank,gapbs,941462c7c42e,5.76e-05,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triangles,gapbs,941462c7c42e,0.000153175,,4,all,d8/r3,ok
+hosted,dgnm12,4096,32768,betweenness (16 sources),gapbs,941462c7c42e,0.00406,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,bfs,gapbs,941462c7c42e,0.00013,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,components,gapbs,941462c7c42e,0.000115,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,pagerank,gapbs,941462c7c42e,0.000258158,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,triangles,gapbs,941462c7c42e,0.000627143,,4,all,g12/r1,ok
+hosted,dgnm14,16384,131072,betweenness (16 sources),gapbs,941462c7c42e,0.01445,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,bfs,gapbs,941462c7c42e,0.000216667,,4,all,g14/r1,ok
+hosted,dgnm14,16384,131072,components,gapbs,941462c7c42e,0.000565294,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,pagerank,gapbs,941462c7c42e,0.00115,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triangles,gapbs,941462c7c42e,0.00235,,4,all,g14/r2,ok
+hosted,dgnm16,65536,524288,betweenness (16 sources),gapbs,941462c7c42e,0.04235,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,bfs,gapbs,941462c7c42e,0.00072,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,components,gapbs,941462c7c42e,0.000966364,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,pagerank,gapbs,941462c7c42e,0.00162,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,triangles,gapbs,941462c7c42e,0.00982,,4,all,g16/r2,ok
+hosted,dgnm18,262144,2097152,betweenness (16 sources),gapbs,941462c7c42e,0.14529,,4,all,g18/r1,ok
+hosted,dgnm18,262144,2097152,bfs,gapbs,941462c7c42e,0.00245,,4,all,g18/r1,ok
+hosted,dgnm18,262144,2097152,components,gapbs,941462c7c42e,0.00341,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,pagerank,gapbs,941462c7c42e,0.00484,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,triangles,gapbs,941462c7c42e,0.03684,,4,all,g18/r3,ok
+hosted,dgnm8,256,2048,betweenness (16 sources),gapbs,941462c7c42e,0.000675385,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,bfs,gapbs,941462c7c42e,9e-05,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,components,gapbs,941462c7c42e,2.0479e-05,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,pagerank,gapbs,941462c7c42e,2.0749e-05,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,triangles,gapbs,941462c7c42e,5.4965e-05,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,betweenness (16 sources),gapbs,941462c7c42e,0.00166,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,bfs,gapbs,941462c7c42e,0.00012,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,components,gapbs,941462c7c42e,4.1078e-05,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,pagerank,gapbs,941462c7c42e,0.000203478,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,triangles,gapbs,941462c7c42e,0.000504706,,4,all,d8/r3,ok
+hosted,dkron12,4096,53383,betweenness (16 sources),gapbs,941462c7c42e,0.00461,,4,all,g12/r2,ok
+hosted,dkron12,4096,53383,bfs,gapbs,941462c7c42e,0.00013,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,components,gapbs,941462c7c42e,0.000111493,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,pagerank,gapbs,941462c7c42e,0.00105,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,triangles,gapbs,941462c7c42e,0.00351,,4,all,g12/r3,ok
+hosted,dkron14,16384,228203,betweenness (16 sources),gapbs,941462c7c42e,0.01711,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,bfs,gapbs,941462c7c42e,0.00027,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,components,gapbs,941462c7c42e,0.000547333,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,pagerank,gapbs,941462c7c42e,0.00392,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,triangles,gapbs,941462c7c42e,0.01796,,4,all,g14/r2,ok
+hosted,dkron16,65536,954705,betweenness (16 sources),gapbs,941462c7c42e,0.04711,,4,all,g16/r3,ok
+hosted,dkron16,65536,954705,bfs,gapbs,941462c7c42e,0.00064,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,components,gapbs,941462c7c42e,0.000830909,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,pagerank,gapbs,941462c7c42e,0.00594,,4,all,g16/r3,ok
+hosted,dkron16,65536,954705,triangles,gapbs,941462c7c42e,0.09324,,4,all,g16/r2,ok
+hosted,dkron18,262144,3939426,betweenness (16 sources),gapbs,941462c7c42e,0.17166,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,bfs,gapbs,941462c7c42e,0.00231,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,components,gapbs,941462c7c42e,0.00423,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,pagerank,gapbs,941462c7c42e,0.02006,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,triangles,gapbs,941462c7c42e,0.52444,,4,all,g18/r1,ok
+hosted,dkron8,256,2597,betweenness (16 sources),gapbs,941462c7c42e,0.000673846,,4,all,d8/r3,ok
+hosted,dkron8,256,2597,bfs,gapbs,941462c7c42e,9e-05,,4,all,d8/r3,ok
+hosted,dkron8,256,2597,components,gapbs,941462c7c42e,2.0749e-05,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,pagerank,gapbs,941462c7c42e,4.1e-05,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,triangles,gapbs,941462c7c42e,0.000133582,,4,all,d8/r3,ok
+hosted,kron12,4096,48474,betweenness (16 sources),gapbs,941462c7c42e,0.00659,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,bfs,gapbs,941462c7c42e,0.00013,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,components,gapbs,941462c7c42e,0.000111964,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,pagerank,gapbs,941462c7c42e,0.00148,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,triangles,gapbs,941462c7c42e,0.0035,,4,all,g12/r3,ok
+hosted,kron14,16384,212944,betweenness (16 sources),gapbs,941462c7c42e,0.02648,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,bfs,gapbs,941462c7c42e,0.00025,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,components,gapbs,941462c7c42e,0.000547778,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,pagerank,gapbs,941462c7c42e,0.00494,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,gapbs,941462c7c42e,0.01795,,4,all,g14/r2,ok
+hosted,kron16,65536,909258,betweenness (16 sources),gapbs,941462c7c42e,0.07585,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,bfs,gapbs,941462c7c42e,0.0007,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,components,gapbs,941462c7c42e,0.00102,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,pagerank,gapbs,941462c7c42e,0.00662,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,triangles,gapbs,941462c7c42e,0.09326,,4,all,g16/r3,ok
+hosted,kron18,262144,3805960,betweenness (16 sources),gapbs,941462c7c42e,0.2913,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,bfs,gapbs,941462c7c42e,0.00218,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,components,gapbs,941462c7c42e,0.00419,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,pagerank,gapbs,941462c7c42e,0.0191,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,triangles,gapbs,941462c7c42e,0.51268,,4,all,g18/r1,ok
+hosted,lfr12,4096,41951,betweenness (16 sources),gapbs,941462c7c42e,0.00628,,4,all,g12/r2,ok
+hosted,lfr12,4096,41951,bfs,gapbs,941462c7c42e,0.00013,,4,all,g12/r2,ok
+hosted,lfr12,4096,41951,components,gapbs,941462c7c42e,0.000111607,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,pagerank,gapbs,941462c7c42e,0.000654667,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,triangles,gapbs,941462c7c42e,0.00176,,4,all,g12/r1,ok
+hosted,lfr14,16384,165870,betweenness (16 sources),gapbs,941462c7c42e,0.02482,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,bfs,gapbs,941462c7c42e,0.00032,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,gapbs,941462c7c42e,0.000523529,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,gapbs,941462c7c42e,0.00269,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,gapbs,941462c7c42e,0.00595,,4,all,g14/r2,ok
+hosted,lfr16,65536,668086,betweenness (16 sources),gapbs,941462c7c42e,0.06745,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,bfs,gapbs,941462c7c42e,0.00061,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,components,gapbs,941462c7c42e,0.000910909,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,pagerank,gapbs,941462c7c42e,0.00345,,4,all,g16/r2,ok
+hosted,lfr16,65536,668086,triangles,gapbs,941462c7c42e,0.02323,,4,all,g16/r2,ok
+hosted,road12,4096,7251,betweenness (16 sources),gapbs,941462c7c42e,0.00988,,4,all,g12/r2,ok
+hosted,road12,4096,7251,bfs,gapbs,941462c7c42e,0.00037,,4,all,g12/r3,ok
+hosted,road12,4096,7251,components,gapbs,941462c7c42e,0.000105075,,4,all,g12/r1,ok
+hosted,road12,4096,7251,pagerank,gapbs,941462c7c42e,0.000243846,,4,all,g12/r1,ok
+hosted,road12,4096,7251,triangles,gapbs,941462c7c42e,3.06e-05,,4,all,g12/r2,ok
+hosted,road14,16384,29246,betweenness (16 sources),gapbs,941462c7c42e,0.02707,,4,all,g14/r2,ok
+hosted,road14,16384,29246,bfs,gapbs,941462c7c42e,0.00075,,4,all,g14/r1,ok
+hosted,road14,16384,29246,components,gapbs,941462c7c42e,0.000473684,,4,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,gapbs,941462c7c42e,0.00106,,4,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,gapbs,941462c7c42e,0.000148983,,4,all,g14/r2,ok
+hosted,road16,65536,117367,betweenness (16 sources),gapbs,941462c7c42e,0.05969,,4,all,g16/r3,ok
+hosted,road16,65536,117367,bfs,gapbs,941462c7c42e,0.0017,,4,all,g16/r2,ok
+hosted,road16,65536,117367,components,gapbs,941462c7c42e,0.00106,,4,all,g16/r3,ok
+hosted,road16,65536,117367,pagerank,gapbs,941462c7c42e,0.00168,,4,all,g16/r3,ok
+hosted,road16,65536,117367,triangles,gapbs,941462c7c42e,0.000655333,,4,all,g16/r2,ok
+hosted,road18,262144,471118,betweenness (16 sources),gapbs,941462c7c42e,0.13409,,4,all,g18/r3,ok
+hosted,road18,262144,471118,bfs,gapbs,941462c7c42e,0.00389,,4,all,g18/r3,ok
+hosted,road18,262144,471118,components,gapbs,941462c7c42e,0.00279,,4,all,g18/r1,ok
+hosted,road18,262144,471118,pagerank,gapbs,941462c7c42e,0.00497,,4,all,g18/r3,ok
+hosted,road18,262144,471118,triangles,gapbs,941462c7c42e,0.00242,,4,all,g18/r3,ok
+hosted,urand12,4096,32678,betweenness (16 sources),gapbs,941462c7c42e,0.0056,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,bfs,gapbs,941462c7c42e,0.00016,,4,all,g12/r3,ok
+hosted,urand12,4096,32678,components,gapbs,941462c7c42e,0.00011434,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,pagerank,gapbs,941462c7c42e,0.000284857,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,triangles,gapbs,941462c7c42e,0.0006125,,4,all,g12/r1,ok
+hosted,urand14,16384,131006,betweenness (16 sources),gapbs,941462c7c42e,0.01886,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,bfs,gapbs,941462c7c42e,0.00026,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,components,gapbs,941462c7c42e,0.000501765,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,pagerank,gapbs,941462c7c42e,0.00123,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,gapbs,941462c7c42e,0.00234,,4,all,g14/r2,ok
+hosted,urand16,65536,524225,betweenness (16 sources),gapbs,941462c7c42e,0.06708,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,bfs,gapbs,941462c7c42e,0.00066,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,components,gapbs,941462c7c42e,0.000936364,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,pagerank,gapbs,941462c7c42e,0.00178,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,triangles,gapbs,941462c7c42e,0.00986,,4,all,g16/r2,ok
+hosted,urand18,262144,2097084,betweenness (16 sources),gapbs,941462c7c42e,0.19795,,4,all,g18/r3,ok
+hosted,urand18,262144,2097084,bfs,gapbs,941462c7c42e,0.00217,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,components,gapbs,941462c7c42e,0.00332,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,pagerank,gapbs,941462c7c42e,0.00669,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,triangles,gapbs,941462c7c42e,0.03799,,4,all,g18/r1,ok
+hosted,dgnm10,1024,8192,bfs,graphblas,2023.10.0,0.0066073,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),graphblas,2023.10.0,0.008668,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,pagerank,graphblas,2023.10.0,0.0073468,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triangles,graphblas,2023.10.0,0.0171644,,4,all,d8/r1,ok
+hosted,dgnm12,4096,32768,bfs,graphblas,2023.10.0,0.019695,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),graphblas,2023.10.0,0.032746,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,pagerank,graphblas,2023.10.0,0.0206577,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triangles,graphblas,2023.10.0,0.0614056,,4,all,g12/r1,ok
+hosted,dgnm14,16384,131072,bfs,graphblas,2023.10.0,0.0981666,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),graphblas,2023.10.0,0.173175,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,pagerank,graphblas,2023.10.0,0.100635,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triangles,graphblas,2023.10.0,0.2859,,4,all,g14/r2,ok
+hosted,dgnm16,65536,524288,bfs,graphblas,2023.10.0,0.536809,,4,all,g16/r1,ok
+hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),graphblas,2023.10.0,1.02839,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,pagerank,graphblas,2023.10.0,0.533916,,4,all,g16/r1,ok
+hosted,dgnm16,65536,524288,triangles,graphblas,2023.10.0,1.47332,,4,all,g16/r1,ok
+hosted,dgnm8,256,2048,bfs,graphblas,2023.10.0,0.0023864,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),graphblas,2023.10.0,0.002024,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,pagerank,graphblas,2023.10.0,0.0029929,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,triangles,graphblas,2023.10.0,0.0047276,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,bfs,graphblas,2023.10.0,0.0079107,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),graphblas,2023.10.0,0.011695,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,pagerank,graphblas,2023.10.0,0.0088371,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,triangles,graphblas,2023.10.0,0.0218365,,4,all,d8/r1,ok
+hosted,dkron12,4096,53383,bfs,graphblas,2023.10.0,0.0302354,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),graphblas,2023.10.0,0.050426,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,pagerank,graphblas,2023.10.0,0.0304972,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,triangles,graphblas,2023.10.0,0.0966942,,4,all,g12/r1,ok
+hosted,dkron14,16384,228203,bfs,graphblas,2023.10.0,0.130139,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,load (read and build; memory = resident graph),graphblas,2023.10.0,0.246128,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,pagerank,graphblas,2023.10.0,0.131962,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,triangles,graphblas,2023.10.0,0.462828,,4,all,g14/r2,ok
+hosted,dkron16,65536,954705,bfs,graphblas,2023.10.0,0.806514,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,load (read and build; memory = resident graph),graphblas,2023.10.0,1.41295,,4,all,g16/r1,ok
+hosted,dkron16,65536,954705,pagerank,graphblas,2023.10.0,0.811843,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,triangles,graphblas,2023.10.0,2.69961,,4,all,g16/r2,ok
+hosted,dkron8,256,2597,bfs,graphblas,2023.10.0,0.0023749,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),graphblas,2023.10.0,0.002393,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,pagerank,graphblas,2023.10.0,0.0034914,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,triangles,graphblas,2023.10.0,0.0050656,,4,all,d8/r1,ok
+hosted,kron12,4096,48474,bfs,graphblas,2023.10.0,0.0445802,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),graphblas,2023.10.0,0.041869,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,pagerank,graphblas,2023.10.0,0.0463581,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,triangles,graphblas,2023.10.0,0.0581434,,4,all,g12/r1,ok
+hosted,kron14,16384,212944,bfs,graphblas,2023.10.0,0.200808,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,load (read and build; memory = resident graph),graphblas,2023.10.0,0.236423,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,pagerank,graphblas,2023.10.0,0.198204,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,graphblas,2023.10.0,0.304452,,4,all,g14/r2,ok
+hosted,kron16,65536,909258,bfs,graphblas,2023.10.0,1.2227,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,load (read and build; memory = resident graph),graphblas,2023.10.0,1.3069,,4,all,g16/r1,ok
+hosted,kron16,65536,909258,pagerank,graphblas,2023.10.0,1.23555,,4,all,g16/r1,ok
+hosted,kron16,65536,909258,triangles,graphblas,2023.10.0,1.78375,,4,all,g16/r2,ok
+hosted,lfr12,4096,41951,bfs,graphblas,2023.10.0,0.0354368,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),graphblas,2023.10.0,0.037765,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,pagerank,graphblas,2023.10.0,0.038365,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,triangles,graphblas,2023.10.0,0.0441901,,4,all,g12/r1,ok
+hosted,lfr14,16384,165870,bfs,graphblas,2023.10.0,0.168007,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),graphblas,2023.10.0,0.201778,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,graphblas,2023.10.0,0.166991,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,graphblas,2023.10.0,0.181421,,4,all,g14/r2,ok
+hosted,lfr16,65536,668086,bfs,graphblas,2023.10.0,0.938108,,4,all,g16/r1,ok
+hosted,lfr16,65536,668086,load (read and build; memory = resident graph),graphblas,2023.10.0,1.12958,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,pagerank,graphblas,2023.10.0,0.916498,,4,all,g16/r2,ok
+hosted,lfr16,65536,668086,triangles,graphblas,2023.10.0,0.98525,,4,all,g16/r1,ok
+hosted,road12,4096,7251,bfs,graphblas,2023.10.0,0.01192,,4,all,g12/r1,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),graphblas,2023.10.0,0.007709,,4,all,g12/r1,ok
+hosted,road12,4096,7251,pagerank,graphblas,2023.10.0,0.0091148,,4,all,g12/r2,ok
+hosted,road12,4096,7251,triangles,graphblas,2023.10.0,0.008561,,4,all,g12/r2,ok
+hosted,road14,16384,29246,bfs,graphblas,2023.10.0,0.0440069,,4,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),graphblas,2023.10.0,0.033192,,4,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,graphblas,2023.10.0,0.0377714,,4,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,graphblas,2023.10.0,0.0374291,,4,all,g14/r2,ok
+hosted,road16,65536,117367,bfs,graphblas,2023.10.0,0.23989,,4,all,g16/r1,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),graphblas,2023.10.0,0.266402,,4,all,g16/r3,ok
+hosted,road16,65536,117367,pagerank,graphblas,2023.10.0,0.202671,,4,all,g16/r2,ok
+hosted,road16,65536,117367,triangles,graphblas,2023.10.0,0.204265,,4,all,g16/r1,ok
+hosted,road18,262144,471118,bfs,graphblas,2023.10.0,0.83262,,4,all,g18/r3,ok
+hosted,road18,262144,471118,load (read and build; memory = resident graph),graphblas,2023.10.0,0.838532,,4,all,g18/r3,ok
+hosted,road18,262144,471118,pagerank,graphblas,2023.10.0,0.818914,,4,all,g18/r1,ok
+hosted,road18,262144,471118,triangles,graphblas,2023.10.0,0.827754,,4,all,g18/r2,ok
+hosted,urand12,4096,32678,bfs,graphblas,2023.10.0,0.0274453,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),graphblas,2023.10.0,0.029585,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,pagerank,graphblas,2023.10.0,0.0309443,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,triangles,graphblas,2023.10.0,0.03215,,4,all,g12/r2,ok
+hosted,urand14,16384,131006,bfs,graphblas,2023.10.0,0.128726,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),graphblas,2023.10.0,0.150227,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,pagerank,graphblas,2023.10.0,0.128457,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,graphblas,2023.10.0,0.134567,,4,all,g14/r2,ok
+hosted,urand16,65536,524225,bfs,graphblas,2023.10.0,0.744517,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,load (read and build; memory = resident graph),graphblas,2023.10.0,0.881147,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,pagerank,graphblas,2023.10.0,0.738068,,4,all,g16/r1,ok
+hosted,urand16,65536,524225,triangles,graphblas,2023.10.0,0.773501,,4,all,g16/r3,ok
+hosted,dgnm10,1024,8192,betweenness (16 sources),graphtool,4.6,0.0011246,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,bfs,graphtool,4.6,0.0004579,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,closeness,graphtool,4.6,0.0094551,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,components,graphtool,4.6,8.6662e-05,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),graphtool,4.6,0.001186,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,pagerank,graphtool,4.6,0.000560715,,4,all,d8/r1,ok
+hosted,dgnm12,4096,32768,betweenness (16 sources),graphtool,4.6,0.0045407,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,bfs,graphtool,4.6,0.0006204,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,closeness,graphtool,4.6,0.171543,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,components,graphtool,4.6,0.000322662,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),graphtool,4.6,0.002299,,4,all,g12/r3,ok
+hosted,dgnm12,4096,32768,pagerank,graphtool,4.6,0.0012474,,4,all,g12/r3,ok
+hosted,dgnm14,16384,131072,betweenness (16 sources),graphtool,4.6,0.0223327,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,bfs,graphtool,4.6,0.0018025,,4,all,g14/r1,ok
+hosted,dgnm14,16384,131072,closeness,graphtool,4.6,3.81024,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,components,graphtool,4.6,0.0038019,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),graphtool,4.6,0.006315,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,pagerank,graphtool,4.6,0.0022171,,4,all,g14/r2,ok
+hosted,dgnm16,65536,524288,betweenness (16 sources),graphtool,4.6,0.160781,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,bfs,graphtool,4.6,0.0073888,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,closeness,graphtool,4.6,,,,all,g16/r1,over-budget
+hosted,dgnm16,65536,524288,components,graphtool,4.6,0.0157712,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),graphtool,4.6,0.023568,,4,all,g16/r2,ok
+hosted,dgnm16,65536,524288,pagerank,graphtool,4.6,0.0100774,,4,all,g16/r2,ok
+hosted,dgnm18,262144,2097152,betweenness (16 sources),graphtool,4.6,1.07121,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,bfs,graphtool,4.6,0.0298623,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,components,graphtool,4.6,0.0804705,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),graphtool,4.6,0.09705,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,pagerank,graphtool,4.6,0.0626496,,4,all,g18/r1,ok
+hosted,dgnm8,256,2048,betweenness (16 sources),graphtool,4.6,0.000268411,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,bfs,graphtool,4.6,9.1244e-05,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,closeness,graphtool,4.6,0.0018778,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,components,graphtool,4.6,4.5994e-05,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),graphtool,4.6,0.001038,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,pagerank,graphtool,4.6,8.1103e-05,,4,all,d8/r2,ok
+hosted,dkron10,1024,12054,betweenness (16 sources),graphtool,4.6,0.0010461,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,bfs,graphtool,4.6,0.0004726,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,closeness,graphtool,4.6,0.0063302,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,components,graphtool,4.6,8.2446e-05,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),graphtool,4.6,0.001617,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,pagerank,graphtool,4.6,0.000523486,,4,all,d8/r1,ok
+hosted,dkron12,4096,53383,betweenness (16 sources),graphtool,4.6,0.0049194,,4,all,g12/r3,ok
+hosted,dkron12,4096,53383,bfs,graphtool,4.6,0.000737,,4,all,g12/r2,ok
+hosted,dkron12,4096,53383,closeness,graphtool,4.6,0.123415,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,components,graphtool,4.6,0.000370071,,4,all,g12/r2,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),graphtool,4.6,0.003276,,4,all,g12/r2,ok
+hosted,dkron12,4096,53383,pagerank,graphtool,4.6,0.0020126,,4,all,g12/r1,ok
+hosted,dkron14,16384,228203,betweenness (16 sources),graphtool,4.6,0.019775,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,bfs,graphtool,4.6,0.0018071,,4,all,g14/r1,ok
+hosted,dkron14,16384,228203,closeness,graphtool,4.6,2.42896,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,components,graphtool,4.6,0.0022639,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,load (read and build; memory = resident graph),graphtool,4.6,0.009411,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,pagerank,graphtool,4.6,0.0036375,,4,all,g14/r2,ok
+hosted,dkron16,65536,954705,betweenness (16 sources),graphtool,4.6,0.136744,,4,all,g16/r1,ok
+hosted,dkron16,65536,954705,bfs,graphtool,4.6,0.006363,,4,all,g16/r3,ok
+hosted,dkron16,65536,954705,components,graphtool,4.6,0.0110985,,4,all,g16/r3,ok
+hosted,dkron16,65536,954705,load (read and build; memory = resident graph),graphtool,4.6,0.038139,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,pagerank,graphtool,4.6,0.0163445,,4,all,g16/r2,ok
+hosted,dkron18,262144,3939426,betweenness (16 sources),graphtool,4.6,0.770028,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,bfs,graphtool,4.6,0.0258775,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,components,graphtool,4.6,0.0561815,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),graphtool,4.6,0.144112,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,pagerank,graphtool,4.6,0.0862871,,4,all,g18/r1,ok
+hosted,dkron8,256,2597,betweenness (16 sources),graphtool,4.6,0.00025903,,4,all,d8/r3,ok
+hosted,dkron8,256,2597,bfs,graphtool,4.6,9.1044e-05,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,closeness,graphtool,4.6,0.0012793,,4,all,d8/r3,ok
+hosted,dkron8,256,2597,components,graphtool,4.6,4.4755e-05,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),graphtool,4.6,0.000773,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,pagerank,graphtool,4.6,8.5848e-05,,4,all,d8/r2,ok
+hosted,kron12,4096,48474,betweenness (16 sources),graphtool,4.6,0.0065132,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,bfs,graphtool,4.6,0.0008264,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,closeness,graphtool,4.6,0.243004,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,components,graphtool,4.6,0.000380273,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),graphtool,4.6,0.003086,,4,all,g12/r3,ok
+hosted,kron12,4096,48474,pagerank,graphtool,4.6,0.0030749,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,triangles,graphtool,4.6,0.0313076,,4,all,g12/r3,ok
+hosted,kron14,16384,212944,betweenness (16 sources),graphtool,4.6,0.0282566,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,bfs,graphtool,4.6,0.0021521,,4,all,g14/r1,ok
+hosted,kron14,16384,212944,closeness,graphtool,4.6,4.15062,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,components,graphtool,4.6,0.003049,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,load (read and build; memory = resident graph),graphtool,4.6,0.008997,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,pagerank,graphtool,4.6,0.0056844,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,graphtool,4.6,0.179324,,4,all,g14/r2,ok
+hosted,kron16,65536,909258,betweenness (16 sources),graphtool,4.6,0.22569,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,bfs,graphtool,4.6,0.0082216,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,closeness,graphtool,4.6,,,,all,g16/r1,over-budget
+hosted,kron16,65536,909258,components,graphtool,4.6,0.011195,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,load (read and build; memory = resident graph),graphtool,4.6,0.035425,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,pagerank,graphtool,4.6,0.028069,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,triangles,graphtool,4.6,1.55754,,4,all,g16/r2,ok
+hosted,kron18,262144,3805960,betweenness (16 sources),graphtool,4.6,1.24055,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,bfs,graphtool,4.6,0.0345458,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,components,graphtool,4.6,0.0556292,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,load (read and build; memory = resident graph),graphtool,4.6,0.135889,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,pagerank,graphtool,4.6,0.122821,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,triangles,graphtool,4.6,10.5246,,4,all,g18/r1,ok
+hosted,lfr12,4096,41951,betweenness (16 sources),graphtool,4.6,0.0073232,,4,all,g12/r3,ok
+hosted,lfr12,4096,41951,bfs,graphtool,4.6,0.0008025,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,closeness,graphtool,4.6,0.263891,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,components,graphtool,4.6,0.0003984,,4,all,g12/r2,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),graphtool,4.6,0.002997,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,pagerank,graphtool,4.6,0.0026531,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,triangles,graphtool,4.6,0.0045179,,4,all,g12/r1,ok
+hosted,lfr14,16384,165870,betweenness (16 sources),graphtool,4.6,0.0346448,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,bfs,graphtool,4.6,0.0024349,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,closeness,graphtool,4.6,6.01525,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,graphtool,4.6,0.0041441,,4,all,g14/r1,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),graphtool,4.6,0.007104,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,graphtool,4.6,0.0051072,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,graphtool,4.6,0.0188377,,4,all,g14/r2,ok
+hosted,lfr16,65536,668086,betweenness (16 sources),graphtool,4.6,0.244131,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,bfs,graphtool,4.6,0.0098742,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,closeness,graphtool,4.6,,,,all,g16/r1,over-budget
+hosted,lfr16,65536,668086,components,graphtool,4.6,0.0160512,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,load (read and build; memory = resident graph),graphtool,4.6,0.026862,,4,all,g16/r2,ok
+hosted,lfr16,65536,668086,pagerank,graphtool,4.6,0.0255517,,4,all,g16/r2,ok
+hosted,lfr16,65536,668086,triangles,graphtool,4.6,0.0963332,,4,all,g16/r1,ok
+hosted,road12,4096,7251,betweenness (16 sources),graphtool,4.6,0.0023246,,4,all,g12/r1,ok
+hosted,road12,4096,7251,bfs,graphtool,4.6,0.0004357,,4,all,g12/r1,ok
+hosted,road12,4096,7251,closeness,graphtool,4.6,0.114571,,4,all,g12/r1,ok
+hosted,road12,4096,7251,components,graphtool,4.6,0.000199282,,4,all,g12/r2,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),graphtool,4.6,0.00115,,4,all,g12/r2,ok
+hosted,road12,4096,7251,pagerank,graphtool,4.6,0.0038179,,4,all,g12/r1,ok
+hosted,road12,4096,7251,triangles,graphtool,4.6,0.000150154,,4,all,g12/r1,ok
+hosted,road14,16384,29246,betweenness (16 sources),graphtool,4.6,0.0124945,,4,all,g14/r2,ok
+hosted,road14,16384,29246,bfs,graphtool,4.6,0.0011535,,4,all,g14/r2,ok
+hosted,road14,16384,29246,closeness,graphtool,4.6,1.89071,,4,all,g14/r2,ok
+hosted,road14,16384,29246,components,graphtool,4.6,0.0027034,,4,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),graphtool,4.6,0.002278,,4,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,graphtool,4.6,0.003948,,4,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,graphtool,4.6,0.000471336,,4,all,g14/r2,ok
+hosted,road16,65536,117367,betweenness (16 sources),graphtool,4.6,0.0729748,,4,all,g16/r3,ok
+hosted,road16,65536,117367,bfs,graphtool,4.6,0.0047038,,4,all,g16/r2,ok
+hosted,road16,65536,117367,closeness,graphtool,4.6,37.836,,4,all,g16/r3,ok
+hosted,road16,65536,117367,components,graphtool,4.6,0.0128693,,4,all,g16/r3,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),graphtool,4.6,0.006667,,4,all,g16/r2,ok
+hosted,road16,65536,117367,pagerank,graphtool,4.6,0.0175851,,4,all,g16/r3,ok
+hosted,road16,65536,117367,triangles,graphtool,4.6,0.0036505,,4,all,g16/r2,ok
+hosted,road18,262144,471118,betweenness (16 sources),graphtool,4.6,0.569746,,4,all,g18/r3,ok
+hosted,road18,262144,471118,bfs,graphtool,4.6,0.0151138,,4,all,g18/r1,ok
+hosted,road18,262144,471118,components,graphtool,4.6,0.0549756,,4,all,g18/r1,ok
+hosted,road18,262144,471118,load (read and build; memory = resident graph),graphtool,4.6,0.01937,,4,all,g18/r1,ok
+hosted,road18,262144,471118,pagerank,graphtool,4.6,0.0651524,,4,all,g18/r3,ok
+hosted,road18,262144,471118,triangles,graphtool,4.6,0.0230531,,4,all,g18/r2,ok
+hosted,urand12,4096,32678,betweenness (16 sources),graphtool,4.6,0.0068227,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,bfs,graphtool,4.6,0.0007887,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,closeness,graphtool,4.6,0.22534,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,components,graphtool,4.6,0.000364525,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),graphtool,4.6,0.002125,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,pagerank,graphtool,4.6,0.0016744,,4,all,g12/r3,ok
+hosted,urand12,4096,32678,triangles,graphtool,4.6,0.0014028,,4,all,g12/r1,ok
+hosted,urand14,16384,131006,betweenness (16 sources),graphtool,4.6,0.0283727,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,bfs,graphtool,4.6,0.0021252,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,closeness,graphtool,4.6,5.48859,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,components,graphtool,4.6,0.0038603,,4,all,g14/r1,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),graphtool,4.6,0.005876,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,pagerank,graphtool,4.6,0.0028183,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,graphtool,4.6,0.0074475,,4,all,g14/r2,ok
+hosted,urand16,65536,524225,betweenness (16 sources),graphtool,4.6,0.25916,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,bfs,graphtool,4.6,0.009605,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,closeness,graphtool,4.6,,,,all,g16/r1,over-budget
+hosted,urand16,65536,524225,components,graphtool,4.6,0.0163347,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,load (read and build; memory = resident graph),graphtool,4.6,0.021194,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,pagerank,graphtool,4.6,0.0130987,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,triangles,graphtool,4.6,0.0367071,,4,all,g16/r2,ok
+hosted,urand18,262144,2097084,betweenness (16 sources),graphtool,4.6,1.21827,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,bfs,graphtool,4.6,0.0448778,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,components,graphtool,4.6,0.0849928,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,load (read and build; memory = resident graph),graphtool,4.6,0.08149,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,pagerank,graphtool,4.6,0.061119,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,triangles,graphtool,4.6,0.316264,,4,all,g18/r3,ok
+hosted,dgnm10,1024,8192,bfs,igraph,1.6.0,0.000741,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,closeness,igraph,1.6.0,0.045951,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,components,igraph,1.6.0,0.000263,,1,all,d8/r3,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),igraph,1.6.0,0.00201964,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,pagerank,igraph,1.6.0,0.001852,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),igraph,1.6.0,0.011503,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triangles,igraph,1.6.0,0.000938,,1,all,d8/r1,ok
+hosted,dgnm12,4096,32768,bfs,igraph,1.6.0,0.001413,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,closeness,igraph,1.6.0,0.756287,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,components,igraph,1.6.0,0.001475,,1,all,g12/r2,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),igraph,1.6.0,0.0034039,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,pagerank,igraph,1.6.0,0.005345,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triad census (16 MAN counts),igraph,1.6.0,0.049551,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triangles,igraph,1.6.0,0.002754,,1,all,g12/r1,ok
+hosted,dgnm14,16384,131072,bfs,igraph,1.6.0,0.006474,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,closeness,igraph,1.6.0,12.185,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,components,igraph,1.6.0,0.006411,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),igraph,1.6.0,0.0134668,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,pagerank,igraph,1.6.0,0.021643,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triad census (16 MAN counts),igraph,1.6.0,0.191813,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triangles,igraph,1.6.0,0.010886,,1,all,g14/r2,ok
+hosted,dgnm16,65536,524288,bfs,igraph,1.6.0,0.026965,,1,all,g16/r1,ok
+hosted,dgnm16,65536,524288,components,igraph,1.6.0,0.031563,,1,all,g16/r1,ok
+hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),igraph,1.6.0,0.0708098,,1,all,g16/r2,ok
+hosted,dgnm16,65536,524288,pagerank,igraph,1.6.0,0.105213,,1,all,g16/r2,ok
+hosted,dgnm16,65536,524288,triad census (16 MAN counts),igraph,1.6.0,1.01097,,1,all,g16/r1,ok
+hosted,dgnm16,65536,524288,triangles,igraph,1.6.0,0.053846,,1,all,g16/r1,ok
+hosted,dgnm18,262144,2097152,bfs,igraph,1.6.0,0.154763,,1,all,g18/r1,ok
+hosted,dgnm18,262144,2097152,components,igraph,1.6.0,0.168398,,1,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),igraph,1.6.0,0.326718,,1,all,g18/r1,ok
+hosted,dgnm18,262144,2097152,pagerank,igraph,1.6.0,0.362094,,1,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,triad census (16 MAN counts),igraph,1.6.0,5.25804,,1,all,g18/r1,ok
+hosted,dgnm18,262144,2097152,triangles,igraph,1.6.0,0.24034,,1,all,g18/r3,ok
+hosted,dgnm8,256,2048,bfs,igraph,1.6.0,0.000432,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,closeness,igraph,1.6.0,0.003138,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,components,igraph,1.6.0,8.1185e-05,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),igraph,1.6.0,0.00159955,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,pagerank,igraph,1.6.0,0.00068,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,triad census (16 MAN counts),igraph,1.6.0,0.002796,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,triangles,igraph,1.6.0,0.000185167,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,bfs,igraph,1.6.0,0.000649,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,closeness,igraph,1.6.0,0.035749,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,components,igraph,1.6.0,0.0003195,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),igraph,1.6.0,0.00226903,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,pagerank,igraph,1.6.0,0.001652,,1,all,d8/r2,ok
+hosted,dkron10,1024,12054,triad census (16 MAN counts),igraph,1.6.0,0.156543,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,triangles,igraph,1.6.0,0.001823,,1,all,d8/r1,ok
+hosted,dkron12,4096,53383,bfs,igraph,1.6.0,0.001395,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,closeness,igraph,1.6.0,0.499822,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,components,igraph,1.6.0,0.001862,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),igraph,1.6.0,0.00523686,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,pagerank,igraph,1.6.0,0.004735,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,triad census (16 MAN counts),igraph,1.6.0,2.50593,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,triangles,igraph,1.6.0,0.009597,,1,all,g12/r1,ok
+hosted,dkron14,16384,228203,bfs,igraph,1.6.0,0.004761,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,closeness,igraph,1.6.0,7.85838,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,components,igraph,1.6.0,0.006707,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,load (read and build; memory = resident graph),igraph,1.6.0,0.0240276,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,pagerank,igraph,1.6.0,0.020481,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,triad census (16 MAN counts),igraph,1.6.0,22.1337,,1,all,g14/r3,ok
+hosted,dkron14,16384,228203,triangles,igraph,1.6.0,0.053717,,1,all,g14/r2,ok
+hosted,dkron16,65536,954705,bfs,igraph,1.6.0,0.018512,,1,all,g16/r1,ok
+hosted,dkron16,65536,954705,components,igraph,1.6.0,0.038899,,1,all,g16/r1,ok
+hosted,dkron16,65536,954705,load (read and build; memory = resident graph),igraph,1.6.0,0.132456,,1,all,g16/r1,ok
+hosted,dkron16,65536,954705,pagerank,igraph,1.6.0,0.109562,,1,all,g16/r2,ok
+hosted,dkron16,65536,954705,triad census (16 MAN counts),igraph,1.6.0,,,,all,g16/r1,over-budget
+hosted,dkron16,65536,954705,triangles,igraph,1.6.0,0.318978,,1,all,g16/r2,ok
+hosted,dkron18,262144,3939426,bfs,igraph,1.6.0,0.094358,,1,all,g18/r1,ok
+hosted,dkron18,262144,3939426,components,igraph,1.6.0,0.166238,,1,all,g18/r3,ok
+hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),igraph,1.6.0,1.21621,,1,all,g18/r2,ok
+hosted,dkron18,262144,3939426,pagerank,igraph,1.6.0,0.415943,,1,all,g18/r2,ok
+hosted,dkron18,262144,3939426,triad census (16 MAN counts),igraph,1.6.0,,,,all,g18/r1,over-budget
+hosted,dkron18,262144,3939426,triangles,igraph,1.6.0,2.00128,,1,all,g18/r1,ok
+hosted,dkron8,256,2597,bfs,igraph,1.6.0,0.000414,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,closeness,igraph,1.6.0,0.00264,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,components,igraph,1.6.0,8.8667e-05,,1,all,d8/r3,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),igraph,1.6.0,0.00168681,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,pagerank,igraph,1.6.0,0.00065,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,triad census (16 MAN counts),igraph,1.6.0,0.010542,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,triangles,igraph,1.6.0,0.000266,,1,all,d8/r3,ok
+hosted,kron12,4096,48474,bfs,igraph,1.6.0,0.002028,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,closeness,igraph,1.6.0,0.780862,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,components,igraph,1.6.0,0.001185,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),igraph,1.6.0,0.00470805,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,pagerank,igraph,1.6.0,0.007396,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,triangles,igraph,1.6.0,0.008725,,1,all,g12/r1,ok
+hosted,kron14,16384,212944,bfs,igraph,1.6.0,0.007163,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,closeness,igraph,1.6.0,13.6631,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,components,igraph,1.6.0,0.004115,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,load (read and build; memory = resident graph),igraph,1.6.0,0.0231936,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,pagerank,igraph,1.6.0,0.031718,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,igraph,1.6.0,0.049985,,1,all,g14/r2,ok
+hosted,kron16,65536,909258,bfs,igraph,1.6.0,0.029768,,1,all,g16/r1,ok
+hosted,kron16,65536,909258,components,igraph,1.6.0,0.019218,,1,all,g16/r3,ok
+hosted,kron16,65536,909258,load (read and build; memory = resident graph),igraph,1.6.0,0.129115,,1,all,g16/r1,ok
+hosted,kron16,65536,909258,pagerank,igraph,1.6.0,0.18079,,1,all,g16/r2,ok
+hosted,kron16,65536,909258,triangles,igraph,1.6.0,0.318055,,1,all,g16/r1,ok
+hosted,kron18,262144,3805960,bfs,igraph,1.6.0,0.153185,,1,all,g18/r1,ok
+hosted,kron18,262144,3805960,components,igraph,1.6.0,0.095698,,1,all,g18/r3,ok
+hosted,kron18,262144,3805960,load (read and build; memory = resident graph),igraph,1.6.0,1.13795,,1,all,g18/r1,ok
+hosted,kron18,262144,3805960,pagerank,igraph,1.6.0,0.64761,,1,all,g18/r1,ok
+hosted,kron18,262144,3805960,triangles,igraph,1.6.0,1.75774,,1,all,g18/r1,ok
+hosted,lfr12,4096,41951,bfs,igraph,1.6.0,0.002017,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,closeness,igraph,1.6.0,1.07335,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,components,igraph,1.6.0,0.001292,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),igraph,1.6.0,0.00461626,,1,all,g12/r2,ok
+hosted,lfr12,4096,41951,pagerank,igraph,1.6.0,0.008002,,1,all,g12/r2,ok
+hosted,lfr12,4096,41951,triangles,igraph,1.6.0,0.00352,,1,all,g12/r2,ok
+hosted,lfr14,16384,165870,bfs,igraph,1.6.0,0.009398,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,closeness,igraph,1.6.0,19.4525,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,igraph,1.6.0,0.005573,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),igraph,1.6.0,0.0186555,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,igraph,1.6.0,0.030305,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,igraph,1.6.0,0.013021,,1,all,g14/r2,ok
+hosted,lfr16,65536,668086,bfs,igraph,1.6.0,0.039254,,1,all,g16/r3,ok
+hosted,lfr16,65536,668086,components,igraph,1.6.0,0.024683,,1,all,g16/r3,ok
+hosted,lfr16,65536,668086,load (read and build; memory = resident graph),igraph,1.6.0,0.100216,,1,all,g16/r1,ok
+hosted,lfr16,65536,668086,pagerank,igraph,1.6.0,0.155604,,1,all,g16/r2,ok
+hosted,lfr16,65536,668086,triangles,igraph,1.6.0,0.062819,,1,all,g16/r2,ok
+hosted,road12,4096,7251,bfs,igraph,1.6.0,0.001238,,1,all,g12/r2,ok
+hosted,road12,4096,7251,closeness,igraph,1.6.0,0.639336,,1,all,g12/r1,ok
+hosted,road12,4096,7251,components,igraph,1.6.0,0.000308905,,1,all,g12/r1,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),igraph,1.6.0,0.00193334,,1,all,g12/r1,ok
+hosted,road12,4096,7251,pagerank,igraph,1.6.0,0.004137,,1,all,g12/r1,ok
+hosted,road12,4096,7251,triangles,igraph,1.6.0,0.001077,,1,all,g12/r2,ok
+hosted,road14,16384,29246,bfs,igraph,1.6.0,0.004651,,1,all,g14/r2,ok
+hosted,road14,16384,29246,closeness,igraph,1.6.0,10.0513,,1,all,g14/r2,ok
+hosted,road14,16384,29246,components,igraph,1.6.0,0.00179,,1,all,g14/r3,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),igraph,1.6.0,0.00404692,,1,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,igraph,1.6.0,0.014694,,1,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,igraph,1.6.0,0.00334,,1,all,g14/r2,ok
+hosted,road16,65536,117367,bfs,igraph,1.6.0,0.022063,,1,all,g16/r1,ok
+hosted,road16,65536,117367,closeness,igraph,1.6.0,,,,all,g16/r1,over-budget
+hosted,road16,65536,117367,components,igraph,1.6.0,0.009254,,1,all,g16/r1,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),igraph,1.6.0,0.0191879,,1,all,g16/r2,ok
+hosted,road16,65536,117367,pagerank,igraph,1.6.0,0.071855,,1,all,g16/r2,ok
+hosted,road16,65536,117367,triangles,igraph,1.6.0,0.012804,,1,all,g16/r2,ok
+hosted,road18,262144,471118,bfs,igraph,1.6.0,0.081829,,1,all,g18/r3,ok
+hosted,road18,262144,471118,components,igraph,1.6.0,0.032749,,1,all,g18/r3,ok
+hosted,road18,262144,471118,load (read and build; memory = resident graph),igraph,1.6.0,0.0572648,,1,all,g18/r3,ok
+hosted,road18,262144,471118,pagerank,igraph,1.6.0,0.23652,,1,all,g18/r3,ok
+hosted,road18,262144,471118,triangles,igraph,1.6.0,0.045463,,1,all,g18/r3,ok
+hosted,urand12,4096,32678,bfs,igraph,1.6.0,0.002131,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,closeness,igraph,1.6.0,0.967676,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,components,igraph,1.6.0,0.000648182,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),igraph,1.6.0,0.00351763,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,pagerank,igraph,1.6.0,0.007037,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,triangles,igraph,1.6.0,0.002486,,1,all,g12/r2,ok
+hosted,urand14,16384,131006,bfs,igraph,1.6.0,0.00837,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,closeness,igraph,1.6.0,17.0935,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,components,igraph,1.6.0,0.005144,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),igraph,1.6.0,0.013232,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,pagerank,igraph,1.6.0,0.026814,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,igraph,1.6.0,0.009452,,1,all,g14/r2,ok
+hosted,urand16,65536,524225,bfs,igraph,1.6.0,0.038875,,1,all,g16/r3,ok
+hosted,urand16,65536,524225,components,igraph,1.6.0,0.022293,,1,all,g16/r3,ok
+hosted,urand16,65536,524225,load (read and build; memory = resident graph),igraph,1.6.0,0.0738361,,1,all,g16/r3,ok
+hosted,urand16,65536,524225,pagerank,igraph,1.6.0,0.140907,,1,all,g16/r2,ok
+hosted,urand16,65536,524225,triangles,igraph,1.6.0,0.044142,,1,all,g16/r1,ok
+hosted,urand18,262144,2097084,bfs,igraph,1.6.0,0.242947,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,components,igraph,1.6.0,0.140353,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,load (read and build; memory = resident graph),igraph,1.6.0,0.359937,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,pagerank,igraph,1.6.0,0.492943,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,triangles,igraph,1.6.0,0.224998,,1,all,g18/r2,ok
+hosted,florentine,16,20,latent space fit (d = 2),latentnet,2.12.0,2.07483,,1,all,statnet/r2,ok
+hosted,lazega,36,115,latent space fit (d = 2),latentnet,2.12.0,8.00079,,1,all,statnet/r2,ok
+hosted,mesa,205,203,latent space fit (d = 2),latentnet,2.12.0,,,,all,statnet/r1,over-budget
+hosted,florentine,16,20,network build from edge-list frame,network,1.20.0,0.001194,,1,all,statnet/r3,ok
+hosted,florentine,16,20,network to edge-list frame,network,1.20.0,0.000745,,1,all,statnet/r3,ok
+hosted,gnm100,100,300,network build from edge-list frame,network,1.20.0,0.010499,,1,all,statnet/r2,ok
+hosted,gnm100,100,300,network to edge-list frame,network,1.20.0,0.001607,,1,all,statnet/r2,ok
+hosted,gnm200,200,600,network build from edge-list frame,network,1.20.0,0.01455,,1,all,statnet/r2,ok
+hosted,gnm200,200,600,network to edge-list frame,network,1.20.0,0.002583,,1,all,statnet/r3,ok
+hosted,gnm50,50,150,network build from edge-list frame,network,1.20.0,0.005353,,1,all,statnet/r2,ok
+hosted,gnm50,50,150,network to edge-list frame,network,1.20.0,0.001119,,1,all,statnet/r3,ok
+hosted,lazega,36,115,network build from edge-list frame,network,1.20.0,0.002908,,1,all,statnet/r2,ok
+hosted,lazega,36,115,network to edge-list frame,network,1.20.0,0.001127,,1,all,statnet/r3,ok
+hosted,mesa,205,203,network build from edge-list frame,network,1.20.0,0.004607,,1,all,statnet/r3,ok
+hosted,mesa,205,203,network to edge-list frame,network,1.20.0,0.002017,,1,all,statnet/r3,ok
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.0018182,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,bfs,networkit,11.3,4.2833e-05,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.0093936,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,components,networkit,11.3,3.9054e-05,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),networkit,11.3,0.003141,,4,all,d8/r2,ok
+hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000119807,,4,all,d8/r3,ok
+hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.0080531,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,bfs,networkit,11.3,0.000196953,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,closeness,networkit,11.3,0.173621,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,components,networkit,11.3,0.0002248,,4,all,g12/r2,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),networkit,11.3,0.011937,,4,all,g12/r3,ok
+hosted,dgnm12,4096,32768,pagerank,networkit,11.3,0.000355795,,4,all,g12/r1,ok
+hosted,dgnm14,16384,131072,betweenness (16 sources),networkit,11.3,0.0378546,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,bfs,networkit,11.3,0.0025714,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,closeness,networkit,11.3,3.41145,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,components,networkit,11.3,0.0029144,,4,all,g14/r1,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),networkit,11.3,0.040711,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,pagerank,networkit,11.3,0.0021875,,4,all,g14/r2,ok
+hosted,dgnm16,65536,524288,betweenness (16 sources),networkit,11.3,0.215304,,4,all,g16/r1,ok
+hosted,dgnm16,65536,524288,bfs,networkit,11.3,0.0138571,,4,all,g16/r1,ok
+hosted,dgnm16,65536,524288,closeness,networkit,11.3,,,,all,g16/r1,over-budget
+hosted,dgnm16,65536,524288,components,networkit,11.3,0.0130621,,4,all,g16/r1,ok
+hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),networkit,11.3,0.202004,,4,all,g16/r1,ok
+hosted,dgnm16,65536,524288,pagerank,networkit,11.3,0.0098674,,4,all,g16/r2,ok
+hosted,dgnm18,262144,2097152,betweenness (16 sources),networkit,11.3,1.93653,,4,all,g18/r2,ok
+hosted,dgnm18,262144,2097152,bfs,networkit,11.3,0.0508338,,4,all,g18/r1,ok
+hosted,dgnm18,262144,2097152,components,networkit,11.3,0.0669357,,4,all,g18/r2,ok
+hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),networkit,11.3,0.780113,,4,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,pagerank,networkit,11.3,0.0489429,,4,all,g18/r3,ok
+hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000391765,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,bfs,networkit,11.3,1.0678e-05,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,closeness,networkit,11.3,0.000561631,,4,all,d8/r3,ok
+hosted,dgnm8,256,2048,components,networkit,11.3,7.977e-06,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),networkit,11.3,0.000838,,4,all,d8/r2,ok
+hosted,dgnm8,256,2048,pagerank,networkit,11.3,6.6338e-05,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.0013989,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,bfs,networkit,11.3,4.7852e-05,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,closeness,networkit,11.3,0.0062756,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,components,networkit,11.3,4.6245e-05,,4,all,d8/r3,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),networkit,11.3,0.003849,,4,all,d8/r2,ok
+hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.00045402,,4,all,d8/r1,ok
+hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.006089,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,bfs,networkit,11.3,0.000215932,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,closeness,networkit,11.3,0.111642,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,components,networkit,11.3,0.000296058,,4,all,g12/r2,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),networkit,11.3,0.017115,,4,all,g12/r3,ok
+hosted,dkron12,4096,53383,pagerank,networkit,11.3,0.001646,,4,all,g12/r2,ok
+hosted,dkron14,16384,228203,betweenness (16 sources),networkit,11.3,0.0272657,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,bfs,networkit,11.3,0.0020546,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,closeness,networkit,11.3,2.03313,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,components,networkit,11.3,0.0022343,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,load (read and build; memory = resident graph),networkit,11.3,0.053794,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,pagerank,networkit,11.3,0.0067717,,4,all,g14/r2,ok
+hosted,dkron16,65536,954705,betweenness (16 sources),networkit,11.3,0.127854,,4,all,g16/r3,ok
+hosted,dkron16,65536,954705,bfs,networkit,11.3,0.0091778,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,components,networkit,11.3,0.0108668,,4,all,g16/r3,ok
+hosted,dkron16,65536,954705,load (read and build; memory = resident graph),networkit,11.3,0.280984,,4,all,g16/r2,ok
+hosted,dkron16,65536,954705,pagerank,networkit,11.3,0.0292966,,4,all,g16/r2,ok
+hosted,dkron18,262144,3939426,betweenness (16 sources),networkit,11.3,0.892584,,4,all,g18/r2,ok
+hosted,dkron18,262144,3939426,bfs,networkit,11.3,0.0375698,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,components,networkit,11.3,0.0562106,,4,all,g18/r1,ok
+hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),networkit,11.3,1.03326,,4,all,g18/r2,ok
+hosted,dkron18,262144,3939426,pagerank,networkit,11.3,0.152308,,4,all,g18/r1,ok
+hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.00033559,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,bfs,networkit,11.3,1.1253e-05,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,closeness,networkit,11.3,0.000365209,,4,all,d8/r3,ok
+hosted,dkron8,256,2597,components,networkit,11.3,1.0594e-05,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),networkit,11.3,0.000861,,4,all,d8/r2,ok
+hosted,dkron8,256,2597,pagerank,networkit,11.3,0.000247236,,4,all,d8/r3,ok
+hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0108121,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,bfs,networkit,11.3,0.00034166,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,closeness,networkit,11.3,0.176213,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,components,networkit,11.3,0.000152026,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),networkit,11.3,0.017323,,4,all,g12/r3,ok
+hosted,kron12,4096,48474,pagerank,networkit,11.3,0.0010066,,4,all,g12/r2,ok
+hosted,kron12,4096,48474,triangles,networkit,11.3,0.0036153,,4,all,g12/r1,ok
+hosted,kron14,16384,212944,betweenness (16 sources),networkit,11.3,0.0456861,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,bfs,networkit,11.3,0.0027539,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,closeness,networkit,11.3,3.45662,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,components,networkit,11.3,0.0018597,,4,all,g14/r1,ok
+hosted,kron14,16384,212944,load (read and build; memory = resident graph),networkit,11.3,0.04948,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,pagerank,networkit,11.3,0.003919,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,networkit,11.3,0.0199824,,4,all,g14/r2,ok
+hosted,kron16,65536,909258,betweenness (16 sources),networkit,11.3,0.272071,,4,all,g16/r1,ok
+hosted,kron16,65536,909258,bfs,networkit,11.3,0.0130193,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,closeness,networkit,11.3,,,,all,g16/r1,over-budget
+hosted,kron16,65536,909258,components,networkit,11.3,0.0077787,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,load (read and build; memory = resident graph),networkit,11.3,0.266223,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,pagerank,networkit,11.3,0.0172535,,4,all,g16/r2,ok
+hosted,kron16,65536,909258,triangles,networkit,11.3,0.132409,,4,all,g16/r2,ok
+hosted,kron18,262144,3805960,betweenness (16 sources),networkit,11.3,1.42626,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,bfs,networkit,11.3,0.0523807,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,components,networkit,11.3,0.0365932,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,load (read and build; memory = resident graph),networkit,11.3,0.912283,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,pagerank,networkit,11.3,0.081563,,4,all,g18/r1,ok
+hosted,kron18,262144,3805960,triangles,networkit,11.3,0.805042,,4,all,g18/r1,ok
+hosted,lfr12,4096,41951,betweenness (16 sources),networkit,11.3,0.0130908,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,bfs,networkit,11.3,0.000366217,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,closeness,networkit,11.3,0.241176,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,components,networkit,11.3,0.000176104,,4,all,g12/r2,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),networkit,11.3,0.013784,,4,all,g12/r3,ok
+hosted,lfr12,4096,41951,pagerank,networkit,11.3,0.0009784,,4,all,g12/r2,ok
+hosted,lfr12,4096,41951,triangles,networkit,11.3,0.0018357,,4,all,g12/r1,ok
+hosted,lfr14,16384,165870,betweenness (16 sources),networkit,11.3,0.0637392,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,bfs,networkit,11.3,0.0036428,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,closeness,networkit,11.3,5.44798,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,networkit,11.3,0.0022638,,4,all,g14/r1,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),networkit,11.3,0.042274,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,networkit,11.3,0.0038105,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,networkit,11.3,0.0073588,,4,all,g14/r2,ok
+hosted,lfr16,65536,668086,betweenness (16 sources),networkit,11.3,0.351619,,4,all,g16/r1,ok
+hosted,lfr16,65536,668086,bfs,networkit,11.3,0.0166303,,4,all,g16/r1,ok
+hosted,lfr16,65536,668086,closeness,networkit,11.3,,,,all,g16/r1,over-budget
+hosted,lfr16,65536,668086,components,networkit,11.3,0.0096808,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,load (read and build; memory = resident graph),networkit,11.3,0.22907,,4,all,g16/r1,ok
+hosted,lfr16,65536,668086,pagerank,networkit,11.3,0.0179875,,4,all,g16/r2,ok
+hosted,lfr16,65536,668086,triangles,networkit,11.3,0.0346068,,4,all,g16/r2,ok
+hosted,road12,4096,7251,betweenness (16 sources),networkit,11.3,0.0051319,,4,all,g12/r1,ok
+hosted,road12,4096,7251,bfs,networkit,11.3,0.000127832,,4,all,g12/r1,ok
+hosted,road12,4096,7251,closeness,networkit,11.3,0.100012,,4,all,g12/r1,ok
+hosted,road12,4096,7251,components,networkit,11.3,4.3803e-05,,4,all,g12/r2,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),networkit,11.3,0.002537,,4,all,g12/r2,ok
+hosted,road12,4096,7251,pagerank,networkit,11.3,0.0008993,,4,all,g12/r1,ok
+hosted,road12,4096,7251,triangles,networkit,11.3,0.0002212,,4,all,g12/r2,ok
+hosted,road14,16384,29246,betweenness (16 sources),networkit,11.3,0.0240948,,4,all,g14/r2,ok
+hosted,road14,16384,29246,bfs,networkit,11.3,0.0012757,,4,all,g14/r3,ok
+hosted,road14,16384,29246,closeness,networkit,11.3,1.52889,,4,all,g14/r2,ok
+hosted,road14,16384,29246,components,networkit,11.3,0.000266367,,4,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),networkit,11.3,0.00916,,4,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,networkit,11.3,0.0024998,,4,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,networkit,11.3,0.0013212,,4,all,g14/r2,ok
+hosted,road16,65536,117367,betweenness (16 sources),networkit,11.3,0.131632,,4,all,g16/r1,ok
+hosted,road16,65536,117367,bfs,networkit,11.3,0.0066658,,4,all,g16/r2,ok
+hosted,road16,65536,117367,closeness,networkit,11.3,32.8771,,4,all,g16/r2,ok
+hosted,road16,65536,117367,components,networkit,11.3,0.0035445,,4,all,g16/r2,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),networkit,11.3,0.03653,,4,all,g16/r2,ok
+hosted,road16,65536,117367,pagerank,networkit,11.3,0.0114337,,4,all,g16/r2,ok
+hosted,road16,65536,117367,triangles,networkit,11.3,0.00593,,4,all,g16/r2,ok
+hosted,road18,262144,471118,betweenness (16 sources),networkit,11.3,0.937099,,4,all,g18/r1,ok
+hosted,road18,262144,471118,bfs,networkit,11.3,0.0224485,,4,all,g18/r3,ok
+hosted,road18,262144,471118,components,networkit,11.3,0.0134892,,4,all,g18/r1,ok
+hosted,road18,262144,471118,load (read and build; memory = resident graph),networkit,11.3,0.097752,,4,all,g18/r3,ok
+hosted,road18,262144,471118,pagerank,networkit,11.3,0.0358239,,4,all,g18/r1,ok
+hosted,road18,262144,471118,triangles,networkit,11.3,0.0224329,,4,all,g18/r3,ok
+hosted,urand12,4096,32678,betweenness (16 sources),networkit,11.3,0.0125539,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,bfs,networkit,11.3,0.000288825,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,closeness,networkit,11.3,0.211605,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,components,networkit,11.3,0.000134331,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),networkit,11.3,0.011042,,4,all,g12/r3,ok
+hosted,urand12,4096,32678,pagerank,networkit,11.3,0.000441307,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,triangles,networkit,11.3,0.0013749,,4,all,g12/r2,ok
+hosted,urand14,16384,131006,betweenness (16 sources),networkit,11.3,0.0495995,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,bfs,networkit,11.3,0.0032509,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,closeness,networkit,11.3,4.93852,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,components,networkit,11.3,0.0020458,,4,all,g14/r1,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),networkit,11.3,0.034852,,4,all,g14/r3,ok
+hosted,urand14,16384,131006,pagerank,networkit,11.3,0.0024985,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,networkit,11.3,0.0055855,,4,all,g14/r2,ok
+hosted,urand16,65536,524225,betweenness (16 sources),networkit,11.3,0.396274,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,bfs,networkit,11.3,0.0153167,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,closeness,networkit,11.3,,,,all,g16/r1,over-budget
+hosted,urand16,65536,524225,components,networkit,11.3,0.0093711,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,load (read and build; memory = resident graph),networkit,11.3,0.16691,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,pagerank,networkit,11.3,0.0112485,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,triangles,networkit,11.3,0.0296072,,4,all,g16/r1,ok
+hosted,urand18,262144,2097084,betweenness (16 sources),networkit,11.3,2.19375,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,bfs,networkit,11.3,0.0874763,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,components,networkit,11.3,0.0512844,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,load (read and build; memory = resident graph),networkit,11.3,0.700773,,4,all,g18/r2,ok
+hosted,urand18,262144,2097084,pagerank,networkit,11.3,0.0783963,,4,all,g18/r1,ok
+hosted,urand18,262144,2097084,triangles,networkit,11.3,0.124239,,4,all,g18/r1,ok
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkx,3.7,0.0358682,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,bfs,networkx,3.7,0.0013611,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,closeness,networkx,3.7,0.452734,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,components,networkx,3.7,0.0011471,,1,all,d8/r3,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),networkx,3.7,0.011164,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,pagerank,networkx,3.7,0.0065896,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),networkx,3.7,0.625081,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triangles,networkx,3.7,0.0120374,,1,all,d8/r1,ok
+hosted,dgnm12,4096,32768,betweenness (16 sources),networkx,3.7,0.164406,,1,all,g12/r2,ok
+hosted,dgnm12,4096,32768,bfs,networkx,3.7,0.0027206,,1,all,g12/r2,ok
+hosted,dgnm12,4096,32768,closeness,networkx,3.7,6.72108,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,components,networkx,3.7,0.0034906,,1,all,g12/r2,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),networkx,3.7,0.052588,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,pagerank,networkx,3.7,0.0195899,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triad census (16 MAN counts),networkx,3.7,2.5397,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triangles,networkx,3.7,0.0477559,,1,all,g12/r1,ok
+hosted,dgnm14,16384,131072,betweenness (16 sources),networkx,3.7,1.01566,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,bfs,networkx,3.7,0.0208948,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,components,networkx,3.7,0.026184,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),networkx,3.7,0.177779,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,pagerank,networkx,3.7,0.0986062,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triad census (16 MAN counts),networkx,3.7,9.8459,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triangles,networkx,3.7,0.205381,,1,all,g14/r2,ok
+hosted,dgnm8,256,2048,betweenness (16 sources),networkx,3.7,0.0069236,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,bfs,networkx,3.7,8.9795e-05,,1,all,d8/r2,ok
+hosted,dgnm8,256,2048,closeness,networkx,3.7,0.0246143,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,components,networkx,3.7,7.5141e-05,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),networkx,3.7,0.002622,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,pagerank,networkx,3.7,0.0020854,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,triad census (16 MAN counts),networkx,3.7,0.136214,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,triangles,networkx,3.7,0.0028218,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,betweenness (16 sources),networkx,3.7,0.0350581,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,bfs,networkx,3.7,0.0008941,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,closeness,networkx,3.7,0.390674,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,components,networkx,3.7,0.0018439,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),networkx,3.7,0.014997,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,pagerank,networkx,3.7,0.0076952,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,triad census (16 MAN counts),networkx,3.7,3.90488,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,triangles,networkx,3.7,0.0261514,,1,all,d8/r1,ok
+hosted,dkron12,4096,53383,betweenness (16 sources),networkx,3.7,0.162534,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,bfs,networkx,3.7,0.0030805,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,closeness,networkx,3.7,5.43349,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,components,networkx,3.7,0.0080406,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),networkx,3.7,0.076167,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,pagerank,networkx,3.7,0.0295932,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,triad census (16 MAN counts),networkx,3.7,34.8981,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,triangles,networkx,3.7,0.153159,,1,all,g12/r1,ok
+hosted,dkron8,256,2597,betweenness (16 sources),networkx,3.7,0.0067782,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,bfs,networkx,3.7,0.000104724,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,closeness,networkx,3.7,0.0283117,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,components,networkx,3.7,0.000181346,,1,all,d8/r2,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),networkx,3.7,0.003146,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,pagerank,networkx,3.7,0.0021476,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,triad census (16 MAN counts),networkx,3.7,0.349473,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,triangles,networkx,3.7,0.0039818,,1,all,d8/r1,ok
+hosted,kron12,4096,48474,betweenness (16 sources),networkx,3.7,0.235788,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,bfs,networkx,3.7,0.0054731,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,closeness,networkx,3.7,13.5055,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,components,networkx,3.7,0.0065079,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),networkx,3.7,0.068502,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,pagerank,networkx,3.7,0.0453191,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,triangles,networkx,3.7,0.145255,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,betweenness (16 sources),networkx,3.7,0.256734,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,bfs,networkx,3.7,0.0039063,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,closeness,networkx,3.7,11.5696,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,components,networkx,3.7,0.0046565,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),networkx,3.7,0.060757,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,pagerank,networkx,3.7,0.0398944,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,triangles,networkx,3.7,0.0594393,,1,all,g12/r1,ok
+hosted,lfr14,16384,165870,betweenness (16 sources),networkx,3.7,1.87033,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,bfs,networkx,3.7,0.0223407,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,networkx,3.7,0.0229478,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),networkx,3.7,0.195625,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,networkx,3.7,0.16911,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,networkx,3.7,0.246504,,1,all,g14/r2,ok
+hosted,road12,4096,7251,betweenness (16 sources),networkx,3.7,0.113161,,1,all,g12/r1,ok
+hosted,road12,4096,7251,bfs,networkx,3.7,0.0024225,,1,all,g12/r2,ok
+hosted,road12,4096,7251,closeness,networkx,3.7,5.91197,,1,all,g12/r1,ok
+hosted,road12,4096,7251,components,networkx,3.7,0.0024071,,1,all,g12/r2,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),networkx,3.7,0.012519,,1,all,g12/r1,ok
+hosted,road12,4096,7251,pagerank,networkx,3.7,0.0081899,,1,all,g12/r2,ok
+hosted,road12,4096,7251,triangles,networkx,3.7,0.0081499,,1,all,g12/r1,ok
+hosted,road14,16384,29246,betweenness (16 sources),networkx,3.7,0.534265,,1,all,g14/r2,ok
+hosted,road14,16384,29246,bfs,networkx,3.7,0.0103754,,1,all,g14/r2,ok
+hosted,road14,16384,29246,components,networkx,3.7,0.0096155,,1,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),networkx,3.7,0.042441,,1,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,networkx,3.7,0.0374248,,1,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,networkx,3.7,0.0366581,,1,all,g14/r2,ok
+hosted,road16,65536,117367,betweenness (16 sources),networkx,3.7,4.52296,,1,all,g16/r3,ok
+hosted,road16,65536,117367,bfs,networkx,3.7,0.0477944,,1,all,g16/r1,ok
+hosted,road16,65536,117367,components,networkx,3.7,0.0401872,,1,all,g16/r1,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),networkx,3.7,0.253487,,1,all,g16/r3,ok
+hosted,road16,65536,117367,pagerank,networkx,3.7,0.201744,,1,all,g16/r1,ok
+hosted,road16,65536,117367,triangles,networkx,3.7,0.257001,,1,all,g16/r3,ok
+hosted,urand12,4096,32678,betweenness (16 sources),networkx,3.7,0.227591,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,bfs,networkx,3.7,0.0033551,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,closeness,networkx,3.7,9.54224,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,components,networkx,3.7,0.0043126,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),networkx,3.7,0.04829,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,pagerank,networkx,3.7,0.0306623,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,triangles,networkx,3.7,0.0376131,,1,all,g12/r1,ok
+hosted,urand14,16384,131006,betweenness (16 sources),networkx,3.7,1.24591,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,bfs,networkx,3.7,0.0182113,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,components,networkx,3.7,0.0188923,,1,all,g14/r1,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),networkx,3.7,0.152512,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,pagerank,networkx,3.7,0.128178,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,networkx,3.7,0.162538,,1,all,g14/r2,ok
+hosted,dgnm10,1024,8192,betweenness (16 sources),nx-parallel,0.4,0.0329432,,4,all,d8/r3,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),nx-parallel,0.4,0.01098,,4,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triangles,nx-parallel,0.4,0.0156989,,4,all,d8/r1,ok
+hosted,dgnm12,4096,32768,betweenness (16 sources),nx-parallel,0.4,0.115936,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),nx-parallel,0.4,0.053111,,4,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triangles,nx-parallel,0.4,0.0587982,,4,all,g12/r1,ok
+hosted,dgnm14,16384,131072,betweenness (16 sources),nx-parallel,0.4,0.592907,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),nx-parallel,0.4,0.177904,,4,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triangles,nx-parallel,0.4,0.20604,,4,all,g14/r2,ok
+hosted,dgnm16,65536,524288,betweenness (16 sources),nx-parallel,0.4,4.6524,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),nx-parallel,0.4,1.03356,,4,all,g16/r3,ok
+hosted,dgnm16,65536,524288,triangles,nx-parallel,0.4,1.34,,4,all,g16/r2,ok
+hosted,dgnm8,256,2048,betweenness (16 sources),nx-parallel,0.4,0.0111377,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),nx-parallel,0.4,0.00258,,4,all,d8/r1,ok
+hosted,dgnm8,256,2048,triangles,nx-parallel,0.4,0.0120246,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,betweenness (16 sources),nx-parallel,0.4,0.0331395,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),nx-parallel,0.4,0.015148,,4,all,d8/r1,ok
+hosted,dkron10,1024,12054,triangles,nx-parallel,0.4,0.0267494,,4,all,d8/r1,ok
+hosted,dkron12,4096,53383,betweenness (16 sources),nx-parallel,0.4,0.132616,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),nx-parallel,0.4,0.075704,,4,all,g12/r1,ok
+hosted,dkron12,4096,53383,triangles,nx-parallel,0.4,0.137494,,4,all,g12/r1,ok
+hosted,dkron14,16384,228203,betweenness (16 sources),nx-parallel,0.4,0.604713,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,load (read and build; memory = resident graph),nx-parallel,0.4,0.246972,,4,all,g14/r2,ok
+hosted,dkron14,16384,228203,triangles,nx-parallel,0.4,0.604982,,4,all,g14/r2,ok
+hosted,dkron16,65536,954705,betweenness (16 sources),nx-parallel,0.4,4.06946,,4,all,g16/r1,ok
+hosted,dkron16,65536,954705,load (read and build; memory = resident graph),nx-parallel,0.4,1.40229,,4,all,g16/r1,ok
+hosted,dkron16,65536,954705,triangles,nx-parallel,0.4,4.2304,,4,all,g16/r2,ok
+hosted,dkron8,256,2597,betweenness (16 sources),nx-parallel,0.4,0.011068,,4,all,d8/r3,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),nx-parallel,0.4,0.00314,,4,all,d8/r1,ok
+hosted,dkron8,256,2597,triangles,nx-parallel,0.4,0.0120005,,4,all,d8/r1,ok
+hosted,kron12,4096,48474,betweenness (16 sources),nx-parallel,0.4,0.166559,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,components,nx-parallel,0.4,0.0176183,,4,all,g12/r1,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),nx-parallel,0.4,0.067836,,4,all,g12/r3,ok
+hosted,kron12,4096,48474,triangles,nx-parallel,0.4,0.126882,,4,all,g12/r1,ok
+hosted,kron14,16384,212944,betweenness (16 sources),nx-parallel,0.4,0.754817,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,components,nx-parallel,0.4,0.0405434,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,load (read and build; memory = resident graph),nx-parallel,0.4,0.228433,,4,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,nx-parallel,0.4,0.568399,,4,all,g14/r2,ok
+hosted,kron16,65536,909258,betweenness (16 sources),nx-parallel,0.4,4.94767,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,components,nx-parallel,0.4,0.239759,,4,all,g16/r1,ok
+hosted,kron16,65536,909258,load (read and build; memory = resident graph),nx-parallel,0.4,1.36299,,4,all,g16/r3,ok
+hosted,kron16,65536,909258,triangles,nx-parallel,0.4,4.08631,,4,all,g16/r2,ok
+hosted,lfr12,4096,41951,betweenness (16 sources),nx-parallel,0.4,0.16135,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,components,nx-parallel,0.4,0.0156917,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),nx-parallel,0.4,0.061268,,4,all,g12/r1,ok
+hosted,lfr12,4096,41951,triangles,nx-parallel,0.4,0.0566121,,4,all,g12/r1,ok
+hosted,lfr14,16384,165870,betweenness (16 sources),nx-parallel,0.4,0.892733,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,nx-parallel,0.4,0.0347658,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),nx-parallel,0.4,0.196166,,4,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,nx-parallel,0.4,0.224337,,4,all,g14/r2,ok
+hosted,lfr16,65536,668086,betweenness (16 sources),nx-parallel,0.4,5.97299,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,components,nx-parallel,0.4,0.177436,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,load (read and build; memory = resident graph),nx-parallel,0.4,1.23694,,4,all,g16/r3,ok
+hosted,lfr16,65536,668086,triangles,nx-parallel,0.4,1.4561,,4,all,g16/r1,ok
+hosted,road12,4096,7251,betweenness (16 sources),nx-parallel,0.4,0.0644034,,4,all,g12/r1,ok
+hosted,road12,4096,7251,components,nx-parallel,0.4,0.0133351,,4,all,g12/r2,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),nx-parallel,0.4,0.012444,,4,all,g12/r1,ok
+hosted,road12,4096,7251,triangles,nx-parallel,0.4,0.0143972,,4,all,g12/r2,ok
+hosted,road14,16384,29246,betweenness (16 sources),nx-parallel,0.4,0.284317,,4,all,g14/r2,ok
+hosted,road14,16384,29246,components,nx-parallel,0.4,0.0210271,,4,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),nx-parallel,0.4,0.042543,,4,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,nx-parallel,0.4,0.0523809,,4,all,g14/r2,ok
+hosted,road16,65536,117367,betweenness (16 sources),nx-parallel,0.4,2.22213,,4,all,g16/r1,ok
+hosted,road16,65536,117367,components,nx-parallel,0.4,0.0536224,,4,all,g16/r3,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),nx-parallel,0.4,0.255574,,4,all,g16/r1,ok
+hosted,road16,65536,117367,triangles,nx-parallel,0.4,0.329179,,4,all,g16/r2,ok
+hosted,road18,262144,471118,betweenness (16 sources),nx-parallel,0.4,10.2481,,4,all,g18/r3,ok
+hosted,road18,262144,471118,components,nx-parallel,0.4,0.267059,,4,all,g18/r3,ok
+hosted,road18,262144,471118,load (read and build; memory = resident graph),nx-parallel,0.4,0.803422,,4,all,g18/r3,ok
+hosted,road18,262144,471118,triangles,nx-parallel,0.4,1.63444,,4,all,g18/r3,ok
+hosted,urand12,4096,32678,betweenness (16 sources),nx-parallel,0.4,0.146191,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,components,nx-parallel,0.4,0.0153929,,4,all,g12/r2,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),nx-parallel,0.4,0.048364,,4,all,g12/r1,ok
+hosted,urand12,4096,32678,triangles,nx-parallel,0.4,0.0429934,,4,all,g12/r2,ok
+hosted,urand14,16384,131006,betweenness (16 sources),nx-parallel,0.4,0.640256,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,components,nx-parallel,0.4,0.0306205,,4,all,g14/r1,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),nx-parallel,0.4,0.152055,,4,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,nx-parallel,0.4,0.165609,,4,all,g14/r2,ok
+hosted,urand16,65536,524225,betweenness (16 sources),nx-parallel,0.4,5.87238,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,components,nx-parallel,0.4,0.146248,,4,all,g16/r3,ok
+hosted,urand16,65536,524225,load (read and build; memory = resident graph),nx-parallel,0.4,0.884018,,4,all,g16/r2,ok
+hosted,urand16,65536,524225,triangles,nx-parallel,0.4,1.1128,,4,all,g16/r1,ok
+hosted,dgnm10,1024,8192,betweenness (16 sources),pyigraph,1.0.0,0.0014582,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,bfs,pyigraph,1.0.0,6.4412e-05,,1,all,d8/r3,ok
+hosted,dgnm10,1024,8192,closeness,pyigraph,1.0.0,0.0288555,,1,all,d8/r3,ok
+hosted,dgnm10,1024,8192,components,pyigraph,1.0.0,4.0673e-05,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),pyigraph,1.0.0,0.002563,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,pagerank,pyigraph,1.0.0,0.0012445,,1,all,d8/r1,ok
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),pyigraph,1.0.0,0.0097449,,1,all,d8/r3,ok
+hosted,dgnm10,1024,8192,triangles,pyigraph,1.0.0,0.000404356,,1,all,d8/r3,ok
+hosted,dgnm12,4096,32768,betweenness (16 sources),pyigraph,1.0.0,0.0058817,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,bfs,pyigraph,1.0.0,0.000323717,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,closeness,pyigraph,1.0.0,0.539129,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,components,pyigraph,1.0.0,0.0001467,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),pyigraph,1.0.0,0.010291,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,pagerank,pyigraph,1.0.0,0.0044492,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triad census (16 MAN counts),pyigraph,1.0.0,0.0433796,,1,all,g12/r1,ok
+hosted,dgnm12,4096,32768,triangles,pyigraph,1.0.0,0.0020452,,1,all,g12/r1,ok
+hosted,dgnm14,16384,131072,betweenness (16 sources),pyigraph,1.0.0,0.0293413,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,bfs,pyigraph,1.0.0,0.0025798,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,closeness,pyigraph,1.0.0,8.56628,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,components,pyigraph,1.0.0,0.0004639,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),pyigraph,1.0.0,0.032719,,1,all,g14/r3,ok
+hosted,dgnm14,16384,131072,pagerank,pyigraph,1.0.0,0.0179759,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triad census (16 MAN counts),pyigraph,1.0.0,0.176134,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,triangles,pyigraph,1.0.0,0.0088203,,1,all,g14/r2,ok
+hosted,dgnm16,65536,524288,betweenness (16 sources),pyigraph,1.0.0,0.17673,,1,all,g16/r1,ok
+hosted,dgnm16,65536,524288,bfs,pyigraph,1.0.0,0.0129422,,1,all,g16/r1,ok
+hosted,dgnm16,65536,524288,components,pyigraph,1.0.0,0.0022818,,1,all,g16/r3,ok
+hosted,dgnm16,65536,524288,load (read and build; memory = resident graph),pyigraph,1.0.0,0.156328,,1,all,g16/r2,ok
+hosted,dgnm16,65536,524288,pagerank,pyigraph,1.0.0,0.0875439,,1,all,g16/r2,ok
+hosted,dgnm16,65536,524288,triad census (16 MAN counts),pyigraph,1.0.0,0.858496,,1,all,g16/r1,ok
+hosted,dgnm16,65536,524288,triangles,pyigraph,1.0.0,0.0411619,,1,all,g16/r1,ok
+hosted,dgnm18,262144,2097152,betweenness (16 sources),pyigraph,1.0.0,1.48698,,1,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,bfs,pyigraph,1.0.0,0.0683825,,1,all,g18/r2,ok
+hosted,dgnm18,262144,2097152,components,pyigraph,1.0.0,0.0057598,,1,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,load (read and build; memory = resident graph),pyigraph,1.0.0,0.519437,,1,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,pagerank,pyigraph,1.0.0,0.362091,,1,all,g18/r3,ok
+hosted,dgnm18,262144,2097152,triad census (16 MAN counts),pyigraph,1.0.0,5.4479,,1,all,g18/r2,ok
+hosted,dgnm18,262144,2097152,triangles,pyigraph,1.0.0,0.230139,,1,all,g18/r3,ok
+hosted,dgnm8,256,2048,betweenness (16 sources),pyigraph,1.0.0,0.000298862,,1,all,d8/r3,ok
+hosted,dgnm8,256,2048,bfs,pyigraph,1.0.0,1.1769e-05,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,closeness,pyigraph,1.0.0,0.0017255,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,components,pyigraph,1.0.0,1.1391e-05,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),pyigraph,1.0.0,0.000601,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,pagerank,pyigraph,1.0.0,0.000264938,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,triad census (16 MAN counts),pyigraph,1.0.0,0.002392,,1,all,d8/r3,ok
+hosted,dgnm8,256,2048,triangles,pyigraph,1.0.0,8.269e-05,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,betweenness (16 sources),pyigraph,1.0.0,0.0014156,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,bfs,pyigraph,1.0.0,5.6587e-05,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,closeness,pyigraph,1.0.0,0.0197958,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,components,pyigraph,1.0.0,0.000210435,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),pyigraph,1.0.0,0.003575,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,pagerank,pyigraph,1.0.0,0.0011735,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,triad census (16 MAN counts),pyigraph,1.0.0,0.193159,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,triangles,pyigraph,1.0.0,0.0012924,,1,all,d8/r1,ok
+hosted,dkron12,4096,53383,betweenness (16 sources),pyigraph,1.0.0,0.0066669,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,bfs,pyigraph,1.0.0,0.000298304,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,closeness,pyigraph,1.0.0,0.32817,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,components,pyigraph,1.0.0,0.0013515,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),pyigraph,1.0.0,0.016484,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,pagerank,pyigraph,1.0.0,0.0039239,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,triad census (16 MAN counts),pyigraph,1.0.0,3.53583,,1,all,g12/r1,ok
+hosted,dkron12,4096,53383,triangles,pyigraph,1.0.0,0.0081084,,1,all,g12/r1,ok
+hosted,dkron14,16384,228203,betweenness (16 sources),pyigraph,1.0.0,0.0306985,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,bfs,pyigraph,1.0.0,0.0018953,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,closeness,pyigraph,1.0.0,5.80858,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,components,pyigraph,1.0.0,0.0064077,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,load (read and build; memory = resident graph),pyigraph,1.0.0,0.058483,,1,all,g14/r3,ok
+hosted,dkron14,16384,228203,pagerank,pyigraph,1.0.0,0.0194642,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,triad census (16 MAN counts),pyigraph,1.0.0,25.4189,,1,all,g14/r2,ok
+hosted,dkron14,16384,228203,triangles,pyigraph,1.0.0,0.0479714,,1,all,g14/r2,ok
+hosted,dkron16,65536,954705,betweenness (16 sources),pyigraph,1.0.0,0.172225,,1,all,g16/r1,ok
+hosted,dkron16,65536,954705,bfs,pyigraph,1.0.0,0.0082251,,1,all,g16/r2,ok
+hosted,dkron16,65536,954705,components,pyigraph,1.0.0,0.0305028,,1,all,g16/r1,ok
+hosted,dkron16,65536,954705,load (read and build; memory = resident graph),pyigraph,1.0.0,0.339698,,1,all,g16/r1,ok
+hosted,dkron16,65536,954705,pagerank,pyigraph,1.0.0,0.101703,,1,all,g16/r2,ok
+hosted,dkron16,65536,954705,triad census (16 MAN counts),pyigraph,1.0.0,,,,all,g16/r1,over-budget
+hosted,dkron16,65536,954705,triangles,pyigraph,1.0.0,0.320508,,1,all,g16/r2,ok
+hosted,dkron18,262144,3939426,betweenness (16 sources),pyigraph,1.0.0,1.19459,,1,all,g18/r1,ok
+hosted,dkron18,262144,3939426,bfs,pyigraph,1.0.0,0.0368683,,1,all,g18/r3,ok
+hosted,dkron18,262144,3939426,components,pyigraph,1.0.0,0.150052,,1,all,g18/r2,ok
+hosted,dkron18,262144,3939426,load (read and build; memory = resident graph),pyigraph,1.0.0,1.36888,,1,all,g18/r2,ok
+hosted,dkron18,262144,3939426,pagerank,pyigraph,1.0.0,0.529348,,1,all,g18/r2,ok
+hosted,dkron18,262144,3939426,triad census (16 MAN counts),pyigraph,1.0.0,,,,all,g18/r1,over-budget
+hosted,dkron18,262144,3939426,triangles,pyigraph,1.0.0,2.24032,,1,all,g18/r1,ok
+hosted,dkron8,256,2597,betweenness (16 sources),pyigraph,1.0.0,0.00028546,,1,all,d8/r3,ok
+hosted,dkron8,256,2597,bfs,pyigraph,1.0.0,1.1576e-05,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,closeness,pyigraph,1.0.0,0.0013808,,1,all,d8/r3,ok
+hosted,dkron8,256,2597,components,pyigraph,1.0.0,3.4575e-05,,1,all,d8/r3,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),pyigraph,1.0.0,0.000747,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,pagerank,pyigraph,1.0.0,0.000230981,,1,all,d8/r2,ok
+hosted,dkron8,256,2597,triad census (16 MAN counts),pyigraph,1.0.0,0.0111703,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,triangles,pyigraph,1.0.0,0.000168619,,1,all,d8/r3,ok
+hosted,kron12,4096,48474,betweenness (16 sources),pyigraph,1.0.0,0.0084511,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,bfs,pyigraph,1.0.0,0.000421713,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,closeness,pyigraph,1.0.0,0.470192,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,components,pyigraph,1.0.0,0.0007838,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),pyigraph,1.0.0,0.015247,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,pagerank,pyigraph,1.0.0,0.0070878,,1,all,g12/r1,ok
+hosted,kron12,4096,48474,triangles,pyigraph,1.0.0,0.0074031,,1,all,g12/r1,ok
+hosted,kron14,16384,212944,betweenness (16 sources),pyigraph,1.0.0,0.0444157,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,bfs,pyigraph,1.0.0,0.0031178,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,closeness,pyigraph,1.0.0,9.33349,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,components,pyigraph,1.0.0,0.0038523,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,load (read and build; memory = resident graph),pyigraph,1.0.0,0.0559,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,pagerank,pyigraph,1.0.0,0.033707,,1,all,g14/r2,ok
+hosted,kron14,16384,212944,triangles,pyigraph,1.0.0,0.0451529,,1,all,g14/r2,ok
+hosted,kron16,65536,909258,betweenness (16 sources),pyigraph,1.0.0,0.297195,,1,all,g16/r3,ok
+hosted,kron16,65536,909258,bfs,pyigraph,1.0.0,0.0149451,,1,all,g16/r3,ok
+hosted,kron16,65536,909258,components,pyigraph,1.0.0,0.0186359,,1,all,g16/r3,ok
+hosted,kron16,65536,909258,load (read and build; memory = resident graph),pyigraph,1.0.0,0.287048,,1,all,g16/r2,ok
+hosted,kron16,65536,909258,pagerank,pyigraph,1.0.0,0.208845,,1,all,g16/r1,ok
+hosted,kron16,65536,909258,triangles,pyigraph,1.0.0,0.306556,,1,all,g16/r2,ok
+hosted,kron18,262144,3805960,betweenness (16 sources),pyigraph,1.0.0,1.64639,,1,all,g18/r1,ok
+hosted,kron18,262144,3805960,bfs,pyigraph,1.0.0,0.0787686,,1,all,g18/r2,ok
+hosted,kron18,262144,3805960,components,pyigraph,1.0.0,0.100908,,1,all,g18/r2,ok
+hosted,kron18,262144,3805960,load (read and build; memory = resident graph),pyigraph,1.0.0,1.50409,,1,all,g18/r1,ok
+hosted,kron18,262144,3805960,pagerank,pyigraph,1.0.0,0.97943,,1,all,g18/r1,ok
+hosted,kron18,262144,3805960,triangles,pyigraph,1.0.0,2.00098,,1,all,g18/r1,ok
+hosted,lfr12,4096,41951,betweenness (16 sources),pyigraph,1.0.0,0.0099316,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,bfs,pyigraph,1.0.0,0.000725,,1,all,g12/r2,ok
+hosted,lfr12,4096,41951,closeness,pyigraph,1.0.0,0.646933,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,components,pyigraph,1.0.0,0.0001612,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),pyigraph,1.0.0,0.013703,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,pagerank,pyigraph,1.0.0,0.0073772,,1,all,g12/r1,ok
+hosted,lfr12,4096,41951,triangles,pyigraph,1.0.0,0.0025887,,1,all,g12/r1,ok
+hosted,lfr14,16384,165870,betweenness (16 sources),pyigraph,1.0.0,0.0544726,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,bfs,pyigraph,1.0.0,0.0042555,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,closeness,pyigraph,1.0.0,13.5009,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,components,pyigraph,1.0.0,0.0004584,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),pyigraph,1.0.0,0.044318,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,pagerank,pyigraph,1.0.0,0.0313634,,1,all,g14/r2,ok
+hosted,lfr14,16384,165870,triangles,pyigraph,1.0.0,0.0111739,,1,all,g14/r2,ok
+hosted,lfr16,65536,668086,betweenness (16 sources),pyigraph,1.0.0,0.305162,,1,all,g16/r1,ok
+hosted,lfr16,65536,668086,bfs,pyigraph,1.0.0,0.0189543,,1,all,g16/r3,ok
+hosted,lfr16,65536,668086,components,pyigraph,1.0.0,0.0022767,,1,all,g16/r2,ok
+hosted,lfr16,65536,668086,load (read and build; memory = resident graph),pyigraph,1.0.0,0.211525,,1,all,g16/r3,ok
+hosted,lfr16,65536,668086,pagerank,pyigraph,1.0.0,0.171896,,1,all,g16/r2,ok
+hosted,lfr16,65536,668086,triangles,pyigraph,1.0.0,0.0516988,,1,all,g16/r1,ok
+hosted,road12,4096,7251,betweenness (16 sources),pyigraph,1.0.0,0.0039966,,1,all,g12/r1,ok
+hosted,road12,4096,7251,bfs,pyigraph,1.0.0,0.000300138,,1,all,g12/r1,ok
+hosted,road12,4096,7251,closeness,pyigraph,1.0.0,0.469831,,1,all,g12/r1,ok
+hosted,road12,4096,7251,components,pyigraph,1.0.0,0.00014102,,1,all,g12/r1,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),pyigraph,1.0.0,0.002452,,1,all,g12/r1,ok
+hosted,road12,4096,7251,pagerank,pyigraph,1.0.0,0.0033202,,1,all,g12/r1,ok
+hosted,road12,4096,7251,triangles,pyigraph,1.0.0,0.0005477,,1,all,g12/r1,ok
+hosted,road14,16384,29246,betweenness (16 sources),pyigraph,1.0.0,0.0190995,,1,all,g14/r2,ok
+hosted,road14,16384,29246,bfs,pyigraph,1.0.0,0.0016918,,1,all,g14/r3,ok
+hosted,road14,16384,29246,closeness,pyigraph,1.0.0,7.26231,,1,all,g14/r2,ok
+hosted,road14,16384,29246,components,pyigraph,1.0.0,0.0017414,,1,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),pyigraph,1.0.0,0.007909,,1,all,g14/r2,ok
+hosted,road14,16384,29246,pagerank,pyigraph,1.0.0,0.0119438,,1,all,g14/r2,ok
+hosted,road14,16384,29246,triangles,pyigraph,1.0.0,0.0024705,,1,all,g14/r2,ok
+hosted,road16,65536,117367,betweenness (16 sources),pyigraph,1.0.0,0.134674,,1,all,g16/r1,ok
+hosted,road16,65536,117367,bfs,pyigraph,1.0.0,0.0102285,,1,all,g16/r1,ok
+hosted,road16,65536,117367,closeness,pyigraph,1.0.0,,,,all,g16/r1,over-budget
+hosted,road16,65536,117367,components,pyigraph,1.0.0,0.0083116,,1,all,g16/r2,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),pyigraph,1.0.0,0.042321,,1,all,g16/r2,ok
+hosted,road16,65536,117367,pagerank,pyigraph,1.0.0,0.0620381,,1,all,g16/r2,ok
+hosted,road16,65536,117367,triangles,pyigraph,1.0.0,0.010625,,1,all,g16/r2,ok
+hosted,road18,262144,471118,betweenness (16 sources),pyigraph,1.0.0,0.814807,,1,all,g18/r3,ok
+hosted,road18,262144,471118,bfs,pyigraph,1.0.0,0.0337709,,1,all,g18/r3,ok
+hosted,road18,262144,471118,components,pyigraph,1.0.0,0.0304689,,1,all,g18/r3,ok
+hosted,road18,262144,471118,load (read and build; memory = resident graph),pyigraph,1.0.0,0.120504,,1,all,g18/r3,ok
+hosted,road18,262144,471118,pagerank,pyigraph,1.0.0,0.207833,,1,all,g18/r1,ok
+hosted,road18,262144,471118,triangles,pyigraph,1.0.0,0.0408282,,1,all,g18/r3,ok
+hosted,urand12,4096,32678,betweenness (16 sources),pyigraph,1.0.0,0.0091659,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,bfs,pyigraph,1.0.0,0.000421033,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,closeness,pyigraph,1.0.0,0.583353,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,components,pyigraph,1.0.0,0.000145517,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),pyigraph,1.0.0,0.010405,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,pagerank,pyigraph,1.0.0,0.0063413,,1,all,g12/r1,ok
+hosted,urand12,4096,32678,triangles,pyigraph,1.0.0,0.001645,,1,all,g12/r1,ok
+hosted,urand14,16384,131006,betweenness (16 sources),pyigraph,1.0.0,0.0411962,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,bfs,pyigraph,1.0.0,0.0036886,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,closeness,pyigraph,1.0.0,11.5656,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,components,pyigraph,1.0.0,0.0004861,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),pyigraph,1.0.0,0.033454,,1,all,g14/r3,ok
+hosted,urand14,16384,131006,pagerank,pyigraph,1.0.0,0.0257565,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,triangles,pyigraph,1.0.0,0.0074431,,1,all,g14/r2,ok
+hosted,urand16,65536,524225,betweenness (16 sources),pyigraph,1.0.0,0.297299,,1,all,g16/r3,ok
+hosted,urand16,65536,524225,bfs,pyigraph,1.0.0,0.0211826,,1,all,g16/r3,ok
+hosted,urand16,65536,524225,components,pyigraph,1.0.0,0.0022754,,1,all,g16/r2,ok
+hosted,urand16,65536,524225,load (read and build; memory = resident graph),pyigraph,1.0.0,0.157891,,1,all,g16/r3,ok
+hosted,urand16,65536,524225,pagerank,pyigraph,1.0.0,0.132573,,1,all,g16/r2,ok
+hosted,urand16,65536,524225,triangles,pyigraph,1.0.0,0.0328788,,1,all,g16/r2,ok
+hosted,urand18,262144,2097084,betweenness (16 sources),pyigraph,1.0.0,1.73751,,1,all,g18/r3,ok
+hosted,urand18,262144,2097084,bfs,pyigraph,1.0.0,0.140081,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,components,pyigraph,1.0.0,0.129549,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,load (read and build; memory = resident graph),pyigraph,1.0.0,0.582579,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,pagerank,pyigraph,1.0.0,0.638337,,1,all,g18/r1,ok
+hosted,urand18,262144,2097084,triangles,pyigraph,1.0.0,0.225521,,1,all,g18/r2,ok
+hosted,s50,50,113,SAOM method of moments,rsiena,1.6.6,22.4175,,1,all,statnet/r3,ok
+hosted,dgnm10,1024,8192,closeness,sna,2.7.2,0.506239,,1,all,d8/r2,ok
+hosted,dgnm10,1024,8192,components,sna,2.7.2,0.014757,,1,all,d8/r3,ok
+hosted,dgnm10,1024,8192,load (read and build; memory = resident graph),sna,2.7.2,0.000966311,,1,all,d8/r1,ok
+hosted,dgnm12,4096,32768,components,sna,2.7.2,0.072149,,1,all,g12/r2,ok
+hosted,dgnm12,4096,32768,load (read and build; memory = resident graph),sna,2.7.2,0.000833035,,1,all,g12/r1,ok
+hosted,dgnm14,16384,131072,components,sna,2.7.2,0.555132,,1,all,g14/r2,ok
+hosted,dgnm14,16384,131072,load (read and build; memory = resident graph),sna,2.7.2,0.00137591,,1,all,g14/r2,ok
+hosted,dgnm8,256,2048,closeness,sna,2.7.2,0.015043,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,components,sna,2.7.2,0.002181,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,load (read and build; memory = resident graph),sna,2.7.2,0.000886202,,1,all,d8/r1,ok
+hosted,dgnm8,256,2048,triad census (16 MAN counts),sna,2.7.2,0.391864,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,closeness,sna,2.7.2,0.837576,,1,all,d8/r3,ok
+hosted,dkron10,1024,12054,components,sna,2.7.2,0.021065,,1,all,d8/r1,ok
+hosted,dkron10,1024,12054,load (read and build; memory = resident graph),sna,2.7.2,0.000911236,,1,all,d8/r1,ok
+hosted,dkron12,4096,53383,components,sna,2.7.2,0.145186,,1,all,g12/r2,ok
+hosted,dkron12,4096,53383,load (read and build; memory = resident graph),sna,2.7.2,0.00101686,,1,all,g12/r2,ok
+hosted,dkron8,256,2597,closeness,sna,2.7.2,0.02,,1,all,d8/r3,ok
+hosted,dkron8,256,2597,components,sna,2.7.2,0.003762,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,load (read and build; memory = resident graph),sna,2.7.2,0.000938177,,1,all,d8/r1,ok
+hosted,dkron8,256,2597,triad census (16 MAN counts),sna,2.7.2,0.256994,,1,all,d8/r3,ok
+hosted,kron12,4096,48474,components,sna,2.7.2,0.143841,,1,all,g12/r2,ok
+hosted,kron12,4096,48474,load (read and build; memory = resident graph),sna,2.7.2,0.000998974,,1,all,g12/r2,ok
+hosted,lfr12,4096,41951,components,sna,2.7.2,0.078271,,1,all,g12/r2,ok
+hosted,lfr12,4096,41951,load (read and build; memory = resident graph),sna,2.7.2,0.000881195,,1,all,g12/r2,ok
+hosted,lfr14,16384,165870,components,sna,2.7.2,0.602915,,1,all,g14/r1,ok
+hosted,lfr14,16384,165870,load (read and build; memory = resident graph),sna,2.7.2,0.00171733,,1,all,g14/r2,ok
+hosted,road12,4096,7251,closeness,sna,2.7.2,3.59979,,1,all,g12/r3,ok
+hosted,road12,4096,7251,components,sna,2.7.2,0.010407,,1,all,g12/r1,ok
+hosted,road12,4096,7251,load (read and build; memory = resident graph),sna,2.7.2,0.00070262,,1,all,g12/r2,ok
+hosted,road14,16384,29246,components,sna,2.7.2,0.052813,,1,all,g14/r2,ok
+hosted,road14,16384,29246,load (read and build; memory = resident graph),sna,2.7.2,0.00082469,,1,all,g14/r2,ok
+hosted,road16,65536,117367,components,sna,2.7.2,0.341448,,1,all,g16/r3,ok
+hosted,road16,65536,117367,load (read and build; memory = resident graph),sna,2.7.2,0.00159192,,1,all,g16/r1,ok
+hosted,urand12,4096,32678,components,sna,2.7.2,0.071835,,1,all,g12/r2,ok
+hosted,urand12,4096,32678,load (read and build; memory = resident graph),sna,2.7.2,0.000869989,,1,all,g12/r2,ok
+hosted,urand14,16384,131006,components,sna,2.7.2,0.400783,,1,all,g14/r2,ok
+hosted,urand14,16384,131006,load (read and build; memory = resident graph),sna,2.7.2,0.00129151,,1,all,g14/r2,ok
+hosted,sampson,18,55,TERGM formation and persistence fit,tergm,4.2.2,0.781919,,1,all,statnet/r3,ok
