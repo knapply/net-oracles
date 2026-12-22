@@ -101,11 +101,20 @@ def peak_mb():
 
 
 def reset_peak():
+    """Reset the kernel's high-water mark of this process's resident memory; False where that is not
+    possible (the peak read afterwards would then be the process's lifetime peak, not the call's)."""
     try:
         with open("/proc/self/clear_refs", "w") as f:
             f.write("5")
+        return True
     except OSError:
-        pass
+        return False
+
+
+def peak_above(base, reset):
+    """Peak resident MB above `base` since reset_peak(), or None when the mark could not be reset:
+    a lifetime peak is never reported as the peak of a call."""
+    return round(max(peak_mb() - base, 0), 1) if reset else None
 
 
 # ---- digests ------------------------------------------------------------------
@@ -238,12 +247,13 @@ def session(cls, stdin=None, stdout=None):
                 if mid not in a.calls:
                     resp |= {"status": "unsupported", "seconds": [], "note": "not implemented by the adapter"}
                 else:
-                    call, times, r = a.calls[mid], [], None
-                    for _ in range(max(int(req.get("repeats") or 1), 1)):
-                        t = time.perf_counter()
+                    call, r = a.calls[mid], None
+                    reps = max(int(req.get("repeats") or 1), 1)
+                    t = time.perf_counter()  # one pair of clock readings around the whole batch
+                    for _ in range(reps):
                         r = call(G, ctx)
-                        times.append(time.perf_counter() - t)
-                    resp |= {"status": "ok", "seconds": [round(x, 7) for x in times], "threads": ctx.threads}
+                    times = [(time.perf_counter() - t) / reps]
+                    resp |= {"status": "ok", "seconds": [round(x, 10) for x in times], "threads": ctx.threads}
                     if req.get("keep"):
                         k += 1
                         results[str(k)] = r
@@ -310,14 +320,14 @@ def _main(cls):
         extra.update(nodes=n, edges=int(len(edges)))
         times, digest = [], {}
         if args.measure == "load":
-            reset_peak()
+            reset = reset_peak()
             for r in range(args.reps):
                 t = time.perf_counter()
                 G = a.load(ctx)
                 gc.collect()
                 times.append(time.perf_counter() - t)
                 if r == 0:
-                    extra["peak_megabytes"] = round(max(peak_mb() - base, 0), 1)
+                    extra["peak_megabytes"] = peak_above(base, reset)
                     extra["graph_megabytes"] = round(max(rss_mb() - base, 0), 1)
                 if r < args.reps - 1:
                     del G
@@ -330,7 +340,7 @@ def _main(cls):
             ctx.edges = None
             del edges
             gc.collect()
-            reset_peak()
+            reset = reset_peak()
             call = a.calls[args.measure]
             for _ in range(args.reps):
                 t = time.perf_counter()
@@ -339,7 +349,7 @@ def _main(cls):
                 if args.budget and sum(times) > args.budget / 2:
                     break
             digest = digest_of(digest)
-            extra["peak_megabytes"] = round(max(peak_mb() - base, 0), 1)
+            extra["peak_megabytes"] = peak_above(base, reset)
         report(a, args, extra | {"seconds": [round(x, 6) for x in times], "digest": digest or {}, "note": a.note})
     except NotImplementedError as e:
         report(a, args, extra | {"status": "unsupported", "note": str(e)[:200]})

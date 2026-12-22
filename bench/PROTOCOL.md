@@ -7,17 +7,36 @@ adapters from `--adapters-dir`, and candidate implementations passed with `--can
 ## Process
 
 The runner starts the subject's command once per (subject, graph), in its own process group, with the
-thread variables set by the runner (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`,
-`RAYON_NUM_THREADS`, `NUMBA_NUM_THREADS`: the threads offered, 0 meaning every CPU offered). A candidate
+thread variables set by the runner (`OMP_NUM_THREADS`, `OMP_THREAD_LIMIT`, `OPENBLAS_NUM_THREADS`,
+`MKL_NUM_THREADS`, `BLIS_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`, `NUMEXPR_NUM_THREADS`,
+`RAYON_NUM_THREADS`, `NUMBA_NUM_THREADS`: the threads offered, 0 meaning every CPU offered). A job runs
+in one thread mode: `one` (`--threads 1`) or `all` (`--threads 0`). In mode `one` the runner also holds
+every subject to one CPU (the same CPU for all, set before the command starts and inherited by its
+children), and reads the CPUs the subject's tasks may run on back after the timed rounds: a subject
+that left the CPU is flagged. A candidate
 gets a scrubbed environment (`PATH`, `HOME`, `LANG`, `TMPDIR`, the R library variables and the thread
 variables only) and runs in its own directory. Requests are JSON lines on standard input; each gets
 exactly one JSON line on standard output; standard error is the log. Lines on standard output that do
 not start with `{` are ignored.
 
 The runner, not the subject, takes the wall time of every request (`outer`), the CPU time of the
-subject's whole process group over the request (from `/proc`, reaped children included) and its peak
-resident memory; it applies the time limit per call and kills the process group when it is exceeded.
-No reference value is ever computed in the subject's process.
+subject's processes over the request (from `/proc`, reaped children included), the CPU time the rest
+of the machine spent over the same request (`foreign`: the machine's busy time from `/proc/stat` less
+the subject's and the runner's own) and the memory of the warm-up call (below); it applies the time
+limit per call and kills the process group when it is exceeded. No reference value is ever computed
+in the subject's process.
+
+Memory is the runner's measurement, on the warm-up call of each measure: the resident memory of every
+process of the subject's group, summed, read before the graph is loaded (`preload_mb`), before the
+call (`base_mb`) and as a peak during it (`peak_mb`): the kernel's high-water mark of the subject's
+main process, reset by the runner before the call, and the group sampled every 10 ms, whichever is
+larger (`method` says which were available). `call_mb` is the peak above the memory before the call,
+`above_preload_mb` the peak above the memory before the graph was read.
+
+Before each graph the runner measures the machine's load over one second; above the limit (0.25 cores
+of work that is not the runner's) it waits up to two minutes for a quiet second, and then refuses the
+graph: a `refused` record, no cells, exit code 3 once the other graphs are done. The same holds for a
+graph file whose sha256 is not the one pinned in `bench/graphs.lock`.
 
 ## Messages
 
@@ -25,7 +44,7 @@ No reference value is ever computed in the subject's process.
 |---|---|---|
 | `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything) |
 | `load` | `path`, `format` (`netedge1`), `n`, `m`, `directed` (the edge file's own flag), `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `directed` (optional), on a directed graph `out_sq` (sum over nodes of the squared out-degree), `threads` used, `seconds` (build time) |
-| `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (one per repeat, the subject's own clock around the call only), `threads` used, `handle` when `keep` is true, `note` |
+| `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (the subject's own clock around the call only: one per repeat, or one number, the mean of a batch timed with one pair of clock readings, which is what the adapters here send), `threads` used, `handle` when `keep` is true, `note` |
 | `fetch` | `handle` | `ok`, `digest`: small deterministic numbers computed from the kept result, outside the clock |
 | `calib` | none | `seconds` of an empty call (the adapter's own overhead) |
 | `quit` | none | `ok`, then the process exits |
@@ -55,9 +74,15 @@ so the publishable half never contains one.
 
 ## Records
 
-`rounds.py` writes one JSON line per (subject, graph, measure) with `schema: bench-cell/1`: job, run,
-graph (name, n, m, sha256), entry, subject (name, adapter, role, version, outside_clock), status, work
-class, `samples` (the subject's seconds per timed round, in round order), `outer` and `cpu` (the
-runner's measurements per sample), `order` (position in each round), threads, repeats (`batched` when a
-call under 1 ms was repeated to about 10 ms), the warm-up, the digest, memory and a note. A job line
-(`kind: job`) carries the environment. Records never carry verdicts: `verdict.py` derives them.
+`rounds.py` writes one JSON line per (subject, graph, measure) with `schema: bench-cell/1`: job, mode
+(`one`, `all`), run, graph (name, n, m, sha256, whether pinned), `load` (the machine's load when the
+graph was admitted), entry, subject (name, adapter, role, version, outside_clock), status, work
+class, `samples` (the subject's seconds per call in each timed round, in round order), `outer`, `cpu`
+and `foreign` (the runner's measurements of the same requests, per call), `order` (position in each
+round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read back), repeats
+(`batched` when a call under 50 ms was repeated within one request to at least 50 ms, so that the
+clock, thread and load checks have something to measure), the warm-up, the digest, `memory` and a
+note. A job line (`kind: job`) carries the environment, the mode, the CPU the subjects were held to
+and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
+verdicts: `verdict.py` derives them, and `published.py` derives every published file from the
+committed records.

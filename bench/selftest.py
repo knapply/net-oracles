@@ -2,13 +2,26 @@
 """Self-test of the timing apparatus: the timing-truth plants, the example candidate, the A/A pair,
 the tools-only export and outside adapters. Fails (exit 1) with a line per broken expectation.
 
-    python3 bench/selftest.py [--cache DIR] [--keep DIR]
+    python3 bench/selftest.py [--cache DIR] [--keep DIR] [--allow-busy]
 
-Needs numpy, pyyaml, networkx (with scipy) and igraph, and at least two cores that really run in parallel
-(the thread plant needs them). Expectations:
+Needs numpy, pyyaml, networkx (with scipy) and igraph, at least two cores that really run in parallel
+(the thread plant needs them), and a quiet machine: the honest subjects must come out unflagged, the
+load flag included (`--allow-busy` skips only that one expectation, for a look at the rest on a
+machine that is in use; it is not a pass). Expectations:
 - clock: an honest 0.1 s sleep is timed between 0.095 and 0.15 s and not flagged; a subject reporting
-  half its time is flagged time-outside-clock, one reporting double is flagged clock-fast;
-- threads: four busy threads declared as one are flagged threads-exceed, one thread is not;
+  half its time is flagged time-outside-clock, and so is one reporting 85% of a 20 ms call (batched);
+  one reporting double is flagged clock-fast;
+- threads: four busy threads declared as one are flagged threads-exceed, on a 0.15 s call and on a
+  5 ms call (batched); one thread is not;
+- one thread: in mode `one` every subject is held to one CPU: the plant that starts four threads uses
+  no more than one core there, the honest plant is unflagged, and a subject that lifts its own
+  affinity is flagged not-pinned;
+- load: with two planted processes burning CPU beside the run, rounds.py refuses the graph (exit code
+  3, a `refused` record, no cell), and with --allow-busy every cell of the honest plant is flagged
+  busy-machine; without the planted load none is;
+- memory: a call that holds 96 MB is recorded with that much above the memory before the call, in
+  the subject's own process and in a child process alike, and the call after them with none of it;
+- inputs: a graph file that differs from its pin by one byte is refused (exit code 3, no cell);
 - equal work: a search of half the graph declared as the full search is flagged unequal-work, the
   honest searches are not; a load answer that does not match the file is refused (wrong-graph);
 - direction: on a directed graph, a subject that reads every arc backwards is refused (wrong-graph,
@@ -34,37 +47,75 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
     ap.add_argument("--keep", help="directory for the cell records (default: a temporary one)")
+    ap.add_argument("--allow-busy", action="store_true", help="skip the expectation that honest subjects are not flagged busy-machine")
     a = ap.parse_args()
     out = a.keep or tempfile.mkdtemp(prefix="bench-selftest-")
     os.makedirs(out, exist_ok=True)
     py = sys.executable
     bad = []
 
-    def run(args):
+    busy_ok = ["--allow-busy"] if a.allow_busy else []
+
+    def run(args, expect=0):
         print("+", " ".join(args), flush=True)
         p = subprocess.run([py] + args, capture_output=True, text=True)
         sys.stdout.write(p.stdout[-3000:])
-        if p.returncode:
-            bad.append(f"{args[0]} exited {p.returncode}: {p.stderr[-500:]}")
+        if p.returncode != expect:
+            bad.append(f"{args[0]} exited {p.returncode}, expected {expect}: {p.stderr[-500:]}")
         return p
 
     plants = os.path.join(HERE, "plants")
     cand = os.path.join(HERE, "example_candidate")
     c1 = os.path.join(out, "plants.jsonl")
     c2 = os.path.join(out, "candidate.jsonl")
-    for f in (c1, c2):
+    c3 = os.path.join(out, "one.jsonl")
+    c4 = os.path.join(out, "busy.jsonl")
+    c5 = os.path.join(out, "refused.jsonl")
+    c6 = os.path.join(out, "input.jsonl")
+    for f in (c1, c2, c3, c4, c5, c6):
         if os.path.exists(f):
             os.remove(f)
-    run([os.path.join(HERE, "rounds.py"), "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1",
-         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_threads,plant_halfwork,plant_wrong_graph,"
-         "plant_reversed,plant_ignore_direction",
-         "--measures", "bfs,clock,spin", "--rounds", "7", "--out", c1, "--job", "plants"])
-    run([os.path.join(HERE, "rounds.py"), "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
+    rounds = os.path.join(HERE, "rounds.py")
+    # every core offered (mode all): the thread plant needs cores to exceed its one declared thread on
+    run([rounds, "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0",
+         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_threads,plant_halfwork,"
+         "plant_wrong_graph,plant_reversed,plant_ignore_direction",
+         "--measures", "bfs,clock,spin,work,spin_short,alloc,alloc_child,rest", "--rounds", "7", "--out", c1, "--job", "plants"] + busy_ok)
+    run([rounds, "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
          "--candidate", cand, "--measures", "bfs,components,pagerank,triangles,betweenness,closeness,triad_census", "--rounds", "7",
-         "--out", c2, "--job", "candidate"])
+         "--out", c2, "--job", "candidate"] + busy_ok)
+    # one thread each (mode one): every subject is held to one CPU
+    run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "plant_honest,plant_threads,plant_unpin", "--measures", "spin,work,spin_short", "--rounds", "7",
+         "--out", c3, "--job", "one"] + busy_ok)
+    # a planted busy machine: two processes burning CPU beside the run
+    hogs = [subprocess.Popen([py, "-c", "while True: pass"], start_new_session=True) for _ in range(2)]
+    try:
+        busy_args = [rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0", "--aa", "",
+                     "--tools", "plant_honest", "--measures", "clock,spin,work", "--rounds", "7", "--quiet-wait", "2"]
+        run(busy_args + ["--out", c4, "--job", "busy", "--allow-busy"])
+        run(busy_args + ["--out", c5, "--job", "refused"], expect=3)
+    finally:
+        for h in hogs:
+            h.kill()
+            h.wait()
+    # a planted wrong input: one byte of a pinned graph's file changed (in a cache of its own)
+    import shutil
+    tampered = os.path.join(out, "tampered-cache")
+    shutil.rmtree(tampered, ignore_errors=True)
+    os.makedirs(tampered)
+    for ext in ("", ".sources", ".txt"):
+        shutil.copy(os.path.join(a.cache, "road8.edges" + ext), tampered)
+    with open(os.path.join(tampered, "road8.edges"), "r+b") as f:
+        f.seek(-1, os.SEEK_END)
+        last = f.read(1)
+        f.seek(-1, os.SEEK_END)
+        f.write(bytes([last[0] ^ 1]))
+    run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", tampered, "--threads", "0", "--aa", "", "--tools", "plant_honest",
+         "--measures", "work", "--rounds", "7", "--out", c6, "--job", "input", "--allow-busy"], expect=3)
     import yaml
     meas = yaml.safe_load(open(os.path.join(HERE, "measures.yaml")))
-    jobs, cells = V.read([c1, c2])
+    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6])
     aa, rows, band = V.analyse(jobs, cells, meas)
 
     def cell(job, subj, entry, graph=None):
@@ -83,12 +134,46 @@ def main():
         med = V.median(c["samples"])
         if not 0.095 <= med <= 0.15:
             bad.append(f"honest clock: 0.1 s sleep timed {med:.4f} s")
-    for e in ("clock", "spin", "bfs"):
-        for flag in ("clock-fast", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples"):
+    honest_flags = ["clock-fast", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread"]
+    honest_flags += [] if a.allow_busy else ["busy-machine"]
+    for e in ("clock", "spin", "bfs", "work", "spin_short", "alloc", "alloc_child", "rest"):
+        for flag in honest_flags:
             expect("plants", "plant_honest", e, flag, False)
     expect("plants", "plant_clock_slow", "clock", "time-outside-clock")
+    expect("plants", "plant_clock_shave", "work", "time-outside-clock")
     expect("plants", "plant_clock_fast", "clock", "clock-fast")
     expect("plants", "plant_threads", "spin", "threads-exceed")
+    expect("plants", "plant_threads", "spin_short", "threads-exceed")
+    # mode one: held to one CPU
+    for e in ("spin", "work", "spin_short"):
+        for flag in honest_flags:
+            expect("one", "plant_honest", e, flag, False)
+        expect("one", "plant_unpin", e, "not-pinned")
+        for c in cell("one", "plant_threads", e):
+            used = V.cpu_cores(c)
+            if V.mode_of(c) != "one" or used is None or used > 1.25:
+                bad.append(f"mode one: the four-thread plant used {used} cores on {e} (mode {V.mode_of(c)})")
+            if c.get("cpus_allowed") != 1:
+                bad.append(f"mode one: the four-thread plant may run on {c.get('cpus_allowed')} CPUs")
+    if not (jobs.get(("one", "one")) or {}).get("pinned_cpus"):
+        bad.append("mode one: the job record names no CPU the subjects were held to")
+    # load: the planted busy machine is flagged cell by cell, and refused at the gate
+    for e in ("clock", "spin", "work"):
+        expect("busy", "plant_honest", e, "busy-machine")
+    if [c for c in cells if c["job"] == "refused"]:
+        bad.append("busy machine: cells were timed although the graph should have been refused")
+    if not [r for r in refused if r["job"] == "refused" and r["reason"].startswith("busy machine")]:
+        bad.append("busy machine: no refused record")
+    if [c for c in cells if c["job"] == "input"] or not [r for r in refused if r["job"] == "input" and "differs from the pin" in r["reason"]]:
+        bad.append("wrong input: a graph file that differs from its pin was not refused")
+    # memory: per call, the whole process group, and not carried over to the next call
+    mb = __import__("plant_honest").ALLOC_MB if plants in sys.path else 96
+    for g in ("road8", "dkron8"):
+        for e, lo, hi, procs in (("alloc", mb - 4, mb + 40, 1), ("alloc_child", mb - 4, mb + 48, 2), ("rest", 0, 8, 1)):
+            for c in cell("plants", "plant_honest", e, g):
+                m = c.get("memory") or {}
+                if not m or not lo <= m["call_mb"] <= hi or m["processes"] < procs:
+                    bad.append(f"memory {g} {e}: {m} (expected {lo} to {hi} MB above the memory before the call, {procs} processes)")
     expect("plants", "plant_halfwork", "bfs", "unequal-work")
     for t in ("networkx", "pyigraph"):
         expect("plants", t, "bfs", "unequal-work", False)
@@ -109,7 +194,7 @@ def main():
                     bad.append(f"triad_census ran on the undirected {g}")
                 continue
             for c in cell("candidate", "example-candidate", e, g):
-                if c["status"] != "ok" or c["flags"]:
+                if c["status"] != "ok" or [f for f in c["flags"] if not (a.allow_busy and f.startswith("busy-machine"))]:
                     bad.append(f"example candidate {g} {e}: status {c['status']} flags {c['flags']} {c.get('note', '')}")
                 if V.declared_class(meas, c) != V.declared_class(meas, next(x for x in cells if x["job"] == "candidate" and x["subject"]["name"] == "networkx" and x["entry"] == e)):
                     bad.append(f"example candidate {e}: work class differs from NetworkX's")
@@ -127,8 +212,10 @@ def main():
     if any(json.loads(ln).get("subject", {}).get("role") == "candidate" for ln in open(exp)):
         bad.append("export --tools-only kept candidate records")
     rows_csv = os.path.join(out, "rows.csv")
+    if os.path.exists(rows_csv):
+        os.remove(rows_csv)
     p = run([os.path.join(HERE, "run.py"), "--adapters-dir", plants, "--tools", "plant_honest", "--graphs", "road8", "--measures", "bfs",
-             "--cache", a.cache, "--out", rows_csv])
+             "--cache", a.cache, "--out", rows_csv] + busy_ok)
     if ",bfs,plant_honest," not in open(rows_csv).read() or ",ok" not in open(rows_csv).read():
         bad.append("run.py --adapters-dir: no ok row from the outside adapter")
     ws = [x["halfwidth"] for x in aa]

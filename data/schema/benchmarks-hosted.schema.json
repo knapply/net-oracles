@@ -14,6 +14,8 @@
   "seconds",
   "peak_megabytes",
   "threads",
+  "thread_mode",
+  "job",
   "status"
  ],
  "properties": {
@@ -53,6 +55,13 @@
   "threads": {
    "type": "string",
    "pattern": "^[0-9a-z]*$"
+  },
+  "thread_mode": {
+   "type": "string",
+   "pattern": "^(one|all|t[0-9]+)$"
+  },
+  "job": {
+   "type": "string"
   },
   "status": {
    "enum": [

@@ -7,11 +7,25 @@
 For each graph, every subject (each adapter, an A/A twin of the control tool, and each candidate) is
 started once as a session (bench/PROTOCOL.md) and loads the graph; its answer is checked against the
 file (node and edge counts, degree digest). Then, per measure, each subject makes one warm-up call
-(its result is fetched, outside the clock, for the digest), and `--rounds` rounds follow, in an order
-rotated every round (A B C, B C A, C A B, ...), so that drift on the machine falls on every subject
-alike. Each call's own time (inner), the runner's wall time of the request (outer) and the CPU time of
-the subject's process group are recorded per sample. Calls shorter than a millisecond are batched
-(repeats per call until about 10 ms) and marked.
+(its result is fetched, outside the clock, for the digest; the resident memory of its process group is
+taken on this call, never on a timed one), and `--rounds` rounds follow, in an order rotated every
+round (A B C, B C A, C A B, ...), so that drift on the machine falls on every subject alike. Each
+call's own time (inner), the runner's wall time of the request (outer), the CPU time of the subject's
+process group and the CPU time everything else on the machine used meanwhile (foreign) are recorded
+per sample. Calls shorter than BATCH_S are batched (repeats per request until about BATCH_S) and
+marked, so that every timed request is long enough for the clock, thread and load checks.
+
+Thread modes. `--threads 1` is mode `one`: every subject is offered one thread and its process is
+held to one CPU by its affinity mask, set before it runs any code and read back after the rounds.
+`--threads 0` is mode `all`: every CPU offered. Subjects are compared within one mode only.
+
+Machine load. Before the subjects of a graph start, the machine must be quiet: at most `--load-limit`
+cores busy over one second (session.machine_load), waited for up to `--quiet-wait` seconds. A graph
+on a machine that stays busy is refused (a `refused` record, no cells, exit code 3) unless
+`--allow-busy`; the foreign CPU time of every sample lets verdict.py refuse a busy cell afterwards.
+
+Inputs. A graph is used only when its file has the sha256 pinned in graphs.lock (graphs.py); a
+graph without a pin needs `--allow-unpinned`, and one that differs from its pin is always refused.
 
 One JSON line per (subject, graph, measure) cell goes to --out (schema bench-cell/1, below); verdicts
 (ratios, intervals, flags) are derived from these records by bench/verdict.py, never stored in them.
@@ -33,9 +47,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import graphs as G  # noqa: E402
 import run as R  # noqa: E402
-from session import Session, graph_proof, scrubbed_env, thread_env  # noqa: E402
+from session import Session, graph_proof, load_record, quiet_gate, scrubbed_env, thread_env  # noqa: E402
 
 SCHEMA = "bench-cell/1"
+BATCH_S = 0.05     # a call shorter than this is repeated within one request to about this long
+BATCH_MAX = 10000  # repeats per request at most
+LOAD_LIMIT = 0.25  # cores busy with other work above which a machine, or a cell, is busy
+EXIT_REFUSED = 3   # a graph was refused: busy machine, or an input that is not the pinned one
 CONTROL_PREFERENCE = ["pyigraph", "networkx", "igraph", "networkit"]
 
 
@@ -65,8 +83,10 @@ def load_candidate(d):
 
 
 class Subject:
-    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None):
+    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None, cpus=None):
         self.name, self.adapter, self.role, self.cmd, self.env, self.cwd = name, adapter, role, cmd, env, cwd
+        self.cpus = cpus  # the CPUs the subject's process is held to (mode one), or None
+        self.preload_mb = self.loaded_mb = None  # resident memory of the group before and after the load
         self.limits_as = limits_as or adapter
         self.limits = limits or {}  # a candidate's own size gates (candidate.toml [limits])
         self.entries = entries or {}
@@ -80,8 +100,9 @@ class Subject:
         """Start the session and load `path`; returns False (with self.failure) when it cannot."""
         self.stop()
         self.failure = None
-        self.s = Session(self.cmd, env=self.env, cwd=self.cwd)
+        self.s = Session(self.cmd, env=self.env, cwd=self.cwd, cpus=self.cpus)
         h, _, _ = self.s.request({"op": "hello", "protocol": 1}, 300)
+        self.preload_mb = self.s.rss_mb() if h else None  # the interpreter and the tool's modules, no graph yet
         if not h or not h.get("ok"):
             self.failure = ("not-installed" if h and "ModuleNotFound" in str(h.get("note", "")) else "error",
                             (h or {}).get("note") or (h or {}).get("error") or self.s.dead or "no answer to hello")
@@ -105,6 +126,7 @@ class Subject:
                 k if k.startswith("directed") else f"{k} ({ld.get(k)} vs {proof[k]})" for k in bad))
             return False
         self.loaded = ld | {"outer": outer}
+        self.loaded_mb = self.s.rss_mb()
         return True
 
     def alive(self):
@@ -127,24 +149,54 @@ def applies(meas, mid, directed):
     return (meas["measures"].get(mid, {}) or {}).get("applies_to", "any") != "directed" or bool(directed)
 
 
+def thread_mode(threads):
+    """one (one thread each), all (every CPU offered), or t<N>."""
+    return "one" if threads == 1 else "all" if not threads else f"t{threads}"
+
+
+def pin_cpus(a):
+    """The CPUs every subject is held to: in mode one, the highest CPU this process may run on."""
+    if a.threads != 1 or a.no_pin or not hasattr(os, "sched_setaffinity"):
+        return None
+    return {max(os.sched_getaffinity(0))}
+
+
+def batch_repeats(inner):
+    """Repeats per request for a call that took `inner` seconds on its warm-up."""
+    return 1 if inner >= BATCH_S else min(BATCH_MAX, max(1, math.ceil(BATCH_S / max(inner, 1e-6))))
+
+
+def cell_memory(preload, base, peak, procs, method):
+    """The memory part of a cell record (MB): `preload` before the graph was read, `base` before the
+    call (graph loaded, and whatever earlier calls of the session left resident), `peak` during it."""
+    if preload is None or base is None:
+        return None
+    peak = max(peak or 0.0, base)
+    return {"preload_mb": round(preload, 1), "base_mb": round(base, 1), "peak_mb": round(peak, 1),
+            "above_preload_mb": round(max(peak - preload, 0.0), 1), "call_mb": round(max(peak - base, 0.0), 1),
+            "processes": procs, "method": method}
+
+
 def plan_subjects(a, adapters, meas):
     tools = a.tools.split(",") if a.tools else [t for t in sorted(adapters) if t not in meas.get("timing_exclude", [])]
     missing = [t for t in tools if t not in adapters]
     if missing:
         sys.exit("no adapter for: " + ", ".join(missing))
     subjects = []
+    cpus = pin_cpus(a)
     for t in tools:
         cmd = R.command(t, adapters[t]) + ["--session"]
-        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads)))
+        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads), cpus=cpus))
     aa = a.aa if a.aa is not None else next((t for t in CONTROL_PREFERENCE if t in tools), "")
     if aa:
         if aa not in tools:
             sys.exit(f"--aa {aa}: not among the tools")
-        subjects.append(Subject(aa + "~aa", aa, "control", R.command(aa, adapters[aa]) + ["--session"], thread_env(a.threads), limits_as=aa))
+        subjects.append(Subject(aa + "~aa", aa, "control", R.command(aa, adapters[aa]) + ["--session"], thread_env(a.threads), limits_as=aa,
+                                cpus=cpus))
     for d in a.candidate:
         c = load_candidate(d)
         subjects.append(Subject(c["name"], c["name"], "candidate", c["cmd"], scrubbed_env(a.threads), cwd=c["dir"],
-                                limits=c["limits"], entries=c["entries"], work=c["work"]))
+                                limits=c["limits"], entries=c["entries"], work=c["work"], cpus=cpus))
     return subjects, aa
 
 
@@ -173,7 +225,14 @@ def main():
     ap.add_argument("--measures", help="comma-separated measure ids (default: every non-model measure)")
     ap.add_argument("--rounds", type=int, default=7, help="timed samples per subject and cell (at least 7 for a verdict)")
     ap.add_argument("--aa", help="control tool run twice for the A/A pair (default: first of %s present; '' for none)" % CONTROL_PREFERENCE)
-    ap.add_argument("--threads", type=int, default=0, help="threads offered to every subject (0 = every CPU offered)")
+    ap.add_argument("--threads", type=int, default=0, help="threads offered to every subject (0 = every CPU offered: mode all; "
+                                                           "1: mode one, each subject held to one CPU)")
+    ap.add_argument("--no-pin", action="store_true", help="mode one: do not hold the subjects to one CPU by affinity")
+    ap.add_argument("--load-limit", type=float, default=LOAD_LIMIT, help="cores busy with other work above which the machine is busy")
+    ap.add_argument("--quiet-wait", type=float, default=120, help="seconds to wait for a quiet machine before a graph is refused")
+    ap.add_argument("--allow-busy", action="store_true", help="time on a busy machine all the same (the load is recorded; "
+                                                               "verdict.py still refuses busy cells)")
+    ap.add_argument("--allow-unpinned", action="store_true", help="accept a graph that has no pin in graphs.lock")
     ap.add_argument("--budget", type=float, default=60, help="seconds per call before the subject is killed")
     ap.add_argument("--cell-budget", type=float, default=600, help="seconds for all rounds of one subject on one cell")
     ap.add_argument("--candidate", action="append", default=[], help="candidate directory (repeatable)")
@@ -209,12 +268,23 @@ def main():
         with open(a.env_out, "w") as f:
             json.dump(env, f, indent=1)
     job = a.job or (a.group or "adhoc")
+    mode = thread_mode(a.threads)
+    pinned = pin_cpus(a)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     out = open(a.out, "a")
-    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "run": a.run_id, "environment": env, "rounds": a.rounds,
-                      "aa": aa, "budget": a.budget, "subjects": [s.name for s in subjects]}), file=out, flush=True)
-    print(f"job {job}: {len(subjects)} subjects, {len(names)} graphs, {len(ids)} measures, {a.rounds} rounds, A/A {aa or 'none'}", flush=True)
+    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "mode": mode, "run": a.run_id, "environment": env, "rounds": a.rounds,
+                      "aa": aa, "budget": a.budget, "threads_offered": a.threads or len(os.sched_getaffinity(0)),
+                      "pinned_cpus": sorted(pinned) if pinned else None, "load_limit": a.load_limit, "batch_s": BATCH_S,
+                      "subjects": [s.name for s in subjects]}), file=out, flush=True)
+    print(f"job {job} mode {mode}: {len(subjects)} subjects, {len(names)} graphs, {len(ids)} measures, {a.rounds} rounds, "
+          f"A/A {aa or 'none'}" + (f", subjects held to CPU {sorted(pinned)}" if pinned else ""), flush=True)
     t_job = time.perf_counter()
+    refused = 0
+
+    def refuse(gname, reason, **kw):
+        print(json.dumps({"schema": SCHEMA, "kind": "refused", "job": job, "mode": mode, "run": a.run_id, "graph": gname,
+                          "reason": reason} | kw), file=out, flush=True)
+        print(f"::error title=bench {job} {gname}::refused: {reason}", flush=True)
     for subj in subjects:  # what each subject offers, before any graph: no session is started for nothing
         s0 = Session(subj.cmd, env=subj.env, cwd=subj.cwd)
         h, _, _ = s0.request({"op": "hello", "protocol": 1}, 300)
@@ -223,17 +293,32 @@ def main():
             subj.hello = h
     for gname in names:
         spec = gr["graphs"][gname]
-        path = G.materialize(gname, spec, gr["seed"], a.cache)
+        try:
+            path = G.materialize(gname, spec, gr["seed"], a.cache, a.allow_unpinned)
+        except G.PinError as e:
+            refuse(gname, "input: " + str(e))
+            refused += 1
+            continue
         proof = graph_proof(path)
         digest_file = sha256(path)
         nodes, edges = proof["n"], proof["m"]
         for subj in subjects:  # anything an adapter builds once per graph (not measured)
             if subj.role == "tool" and subj.adapter in adapters:
                 R.spawn(R.command(subj.adapter, adapters[subj.adapter]) + ["--prepare", "--graph", path, "--threads", str(a.threads)], 8 * a.budget)
-        ginfo = {"name": gname, "n": nodes, "m": edges, "directed": proof["directed"], "sha256": digest_file}
+        ginfo = {"name": gname, "n": nodes, "m": edges, "directed": proof["directed"], "sha256": digest_file,
+                 "pinned": G.pin_of(gname) is not None}
         for subj in subjects:
             subj.stop()
             subj.failure = None
+        # the machine must be quiet before the subjects of this graph start (nothing of ours is running now)
+        quiet, seen = quiet_gate(a.load_limit, 0 if a.allow_busy else a.quiet_wait)
+        gload = {"before_cores": None if seen[-1] is None else round(seen[-1], 3), "windows": len(seen), "quiet": quiet} | load_record()
+        if not quiet and not a.allow_busy:
+            refuse(gname, "busy machine: " + ("the load cannot be measured here" if seen[-1] is None else
+                                              f"{seen[-1]:.2f} cores busy with other work after {a.quiet_wait:g} s, limit {a.load_limit:g}"),
+                   load=gload)
+            refused += 1
+            continue
         model = meas.get("models", {}).get(spec.get("model")) if spec.get("model") else None
         if model:
             R.write_model(path, model, meas)
@@ -243,7 +328,7 @@ def main():
                 continue  # model tasks run on model graphs only, and the other way round (as in run.py)
             if not applies(meas, mid, proof["directed"]):
                 continue  # a directed-only measure on an undirected graph: no record
-            base = {"schema": SCHEMA, "kind": "cell", "job": job, "run": a.run_id, "graph": ginfo, "entry": mid,
+            base = {"schema": SCHEMA, "kind": "cell", "job": job, "mode": mode, "run": a.run_id, "graph": ginfo, "load": gload, "entry": mid,
                     "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
 
             def record(subj, status, **kw):
@@ -274,9 +359,11 @@ def main():
             if mid == "load":
                 for subj in parts:  # the load is timed once per session start; repeated loads are fresh sessions
                     ld = subj.loaded
+                    mem = cell_memory(subj.preload_mb, subj.preload_mb, subj.loaded_mb, 1, "resident after the load")
                     record(subj, "ok", samples=ld.get("seconds", []), outer=[ld["outer"]], cpu=[], threads=ld.get("threads"),
                            repeats=1, digest={k: ld[k] for k in ("n", "m", "deg_sq") if k in ld},
-                           memory_mb=ld.get("graph_megabytes"), note="one load per session start; not interleaved")
+                           memory=mem, memory_mb=mem["above_preload_mb"] if mem else None, graph_megabytes=ld.get("graph_megabytes"),
+                           note="one load per session start; not interleaved")
                 continue
             # warm-up: one call each, result fetched outside the clock
             warm = {}
@@ -284,7 +371,8 @@ def main():
                 req = {"op": "call", "cell": f"{gname}/{mid}", "entry": mid, "params": {}, "threads": a.threads, "repeats": 1, "keep": True}
                 if subj.entries.get(mid):
                     req["spec"] = subj.entries[mid]
-                ans, outer, cpu = subj.s.request(req, a.budget)
+                mem_base = subj.s.memory_mark()
+                ans, outer, cpu = subj.s.request(req, a.budget, watch=True)
                 if ans is None:
                     status = "over-budget" if subj.s.dead == "timeout" else "error"
                     record(subj, status, note=f"warm-up call: {subj.s.dead}"[-300:])
@@ -295,19 +383,21 @@ def main():
                     record(subj, ans.get("status") or "error", note=str(ans.get("note", ""))[-300:])
                     parts.remove(subj)
                     continue
+                peak, method = subj.s.memory_peak()  # before the fetch: the call and its kept result only
+                mem = cell_memory(subj.preload_mb, mem_base, peak, subj.s.watch_procs, method)
                 dg = {}
                 if ans.get("handle") is not None:
                     f, _, _ = subj.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * a.budget)
                     dg = (f or {}).get("digest") or {}
                 inner = sum(ans["seconds"]) / max(len(ans["seconds"]), 1)
-                reps = 1 if inner >= 1e-3 else min(1000, max(1, math.ceil(0.01 / max(inner, 1e-6))))
+                reps = batch_repeats(inner)
                 if inner * a.rounds > a.cell_budget:
-                    record(subj, "over-budget", samples=[inner], outer=[outer], cpu=[cpu], digest=dg,
+                    record(subj, "over-budget", samples=[inner], outer=[outer], cpu=[cpu], digest=dg, memory=mem,
                            note=f"{a.rounds} rounds of {inner:.3g} s exceed the cell budget of {a.cell_budget:g} s")
                     parts.remove(subj)
                     continue
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
-                                   "order": [], "warm": [inner, outer, cpu]}
+                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem}
             # rounds, rotated order
             for r in range(a.rounds):
                 k = len(parts)
@@ -331,27 +421,31 @@ def main():
                     w["inner"].append(sum(secs) / len(secs))
                     w["outer"].append(outer / w["reps"])
                     w["cpu"].append(cpu / w["reps"])
+                    w["foreign"].append(None if subj.s.foreign is None else subj.s.foreign / w["reps"])
                     w["order"].append(pos)
             for subj in parts:
                 w = warm.get(subj.name)
                 if w is None:
                     continue
-                peak = subj.s.peak_mb() if subj.s and not subj.s.dead else None
+                allowed = subj.s.allowed_cpus() if subj.s and not subj.s.dead else None
+                mem = w["memory"]
                 status, note = ("ok", "") if "fail" not in w else w["fail"]
                 if status == "ok" and len(w["inner"]) < a.rounds:
                     status, note = "error", f"{len(w['inner'])} of {a.rounds} samples"
                 record(subj, status, samples=[round(x, 9) for x in w["inner"]], outer=[round(x, 9) for x in w["outer"]],
-                       cpu=[round(x, 4) for x in w["cpu"]], order=w["order"], threads=w["threads"], repeats=w["reps"],
+                       cpu=[round(x, 6) for x in w["cpu"]], foreign=[None if x is None else round(x, 6) for x in w["foreign"]],
+                       order=w["order"], threads=w["threads"], repeats=w["reps"],
                        batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], digest=w["digest"],
-                       memory_mb=round(peak, 1) if peak else None, note=note[-300:] if note else "")
+                       cpus_allowed=len(allowed) if allowed else None, memory=mem,
+                       memory_mb=mem["above_preload_mb"] if mem else None, note=note[-300:] if note else "")
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
                              if s.name in warm and warm[s.name]["inner"])
             if line:
                 print(f"  {gname:9} {mid:12} {line}", flush=True)
         for subj in subjects:
             subj.stop()
-    print(f"done in {time.perf_counter() - t_job:.0f} s", flush=True)
-    return 0
+    print(f"done in {time.perf_counter() - t_job:.0f} s" + (f"; {refused} graphs refused" if refused else ""), flush=True)
+    return EXIT_REFUSED if refused else 0
 
 
 if __name__ == "__main__":
