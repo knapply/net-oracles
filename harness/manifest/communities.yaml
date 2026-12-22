@@ -941,7 +941,9 @@ voronoi_membership:
       call: "exact distances (Floyd-Warshall on lengths 1 / ECC), every candidate radius, the candidate's tie rules"
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'out') (python-igraph; lengths 1 / ECC, radius of highest modularity chosen by igraph)"
-      differs_on: [davis_twomode, southern_women, gnp_und_dense, gnp_und_sparse, kite, les_miserables, path10, real_weights_und, twomode_random, twomode_weighted, uniform_weights, weighted_und, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      differs_on: [davis_twomode, southern_women, gnp_und_dense, gnp_und_sparse, kite, les_miserables, path10, real_weights_und, twomode_random, twomode_weighted, uniform_weights, weighted_und, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir,
+        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_osm_village]
       reason: >-
         Three causes, each a convention or a value the measure leaves open.
         The radius: igraph maximizes modularity over the radius with
@@ -959,6 +961,13 @@ voronoi_membership:
         clustering coefficient of an arc differs from the candidate's
         (that of the underlying undirected edge), so the lengths differ, as
         declared for voronoi_radius1.
+        Real small networks (measured with python-igraph, modularity of each partition on the
+        network): on activsg200 the radius, the candidate's partition having the higher modularity
+        (0.75678 against 0.72355; igraph reaches 82 partitions in 100 seeds, none of them the
+        candidate's); borders_africa, borders_europe, glottolog_chibchan and osm_village are
+        directed, so the lengths differ by the edge clustering convention (on three of them the
+        candidate's partition also has the higher modularity, 0.53513 against 0.49906, 0.54251
+        against 0.49202, 0.76744 against 0.71922).
       undefined_on: [cycle7_dir, real_small_senate_month]
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
@@ -1001,12 +1010,15 @@ voronoi_membership_all:
       call: "as voronoi_membership with directions ignored for distances"
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'all') (python-igraph)"
-      differs_on: [cycle7_dir]
+      differs_on: [cycle7_dir, real_small_glottolog_chibchan]
       reason: >-
         Not unique: with directions ignored cycle7_dir is a 7-cycle, whose
         rotations give partitions of equal modularity; igraph's and the
         candidate's are different three-community partitions with the same
         modularity, 0.22449.
+        glottolog_chibchan: not unique either; with directions ignored it is a tree with many equal
+        distances, igraph gives 9 partitions in 100 seeds, and the candidate's is among them (seed
+        5).
       undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa,
                      real_small_borders_europe, real_small_osm_village, real_weights_dir, weighted_dir]
       undefined_when: [loops, multi_edges]
@@ -1078,7 +1090,9 @@ voronoi_radius1:
         radius 1 on path10, igraph makes 4 communities and the candidate 8);
         with r the largest double below 1 the two tests agree on every
         double distance, so igraph computes the candidate's quantity.
-      differs_on: [complete5_dir, karate, les_miserables, gnp_dir_sparse, gnp_und_sparse, kite, real_weights_und]
+      differs_on: [complete5_dir, karate, les_miserables, gnp_dir_sparse, gnp_und_sparse, kite, real_weights_und,
+        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_osm_village]
       reason: >-
         Two conventions. Equidistant nodes: igraph assigns a node at equal
         distance from two generators at random (on karate its partition
@@ -1089,6 +1103,12 @@ voronoi_radius1:
         clustering coefficient of each arc is 1 (length 1: its partition
         changes between radius 0.99 and 1.01), the candidate's is that of
         the underlying undirected K5, 4/3 (length 3/4, one community).
+        Real small networks (measured with python-igraph): on activsg200 equidistant nodes, igraph
+        giving 4 partitions in 100 seeds, the candidate's among them (seed 3); borders_africa,
+        borders_europe, glottolog_chibchan and osm_village are directed, and igraph's arc lengths
+        make every node its own generator at radius 1 on three of them (54, 48 and 106 communities
+        against the candidate's 32, 26 and 76), while on glottolog_chibchan, a tree with many equal
+        distances, its partition changes with every seed (100 partitions in 100 seeds).
       undefined_when: [loops, multi_edges]
       undefined_reason: igraph's Voronoi communities require a simple graph and stop with an error
 

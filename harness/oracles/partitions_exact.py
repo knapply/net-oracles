@@ -11,8 +11,8 @@ communities_definition_oracle.py; imports no network library.
   counting common neighbours, local relative densities by counting edges, all-pairs distances by
   Floyd-Warshall in exact arithmetic, and every candidate radius evaluated with exact comparisons
   (generators by decreasing density, then by index; a node goes to the nearest generator, the
-  earlier one on a tie; the radius of largest modularity, the smallest on a tie; at most 1,000
-  radii, evenly spaced over the sorted distances, then infinity).
+  earlier one on a tie; the radius of largest modularity over every distinct distance between two
+  nodes and infinity, the smallest on a tie).
 - Exact maximum modularity: every partition (restricted growth strings) for n <= 10; otherwise
   the integer linear program of Brandes et al. (2008), solved by SciPy's MILP interface (HiGHS)
   with a zero optimality gap, up to 36 nodes, and the modularity of the partition it returns
@@ -25,6 +25,7 @@ communities_definition_oracle.py; imports no network library.
 
 from __future__ import annotations
 
+import bisect
 import math
 from fractions import Fraction
 
@@ -266,37 +267,45 @@ def voronoi(fx, e):
                 if dk[j] is not None and (di[j] is None or dik + dk[j] < di[j]):
                     di[j] = dik + dk[j]
 
+    # Every distance is replaced by its rank among all the finite distances (the diagonal's 0
+    # included), so each comparison below is the exact comparison of the rationals, done on
+    # integers; an unreachable pair ranks above every finite distance.
+    universe = sorted({x for row in d for x in row if x is not None})
+    rank_of = {x: i for i, x in enumerate(universe)}
+    unreachable = len(universe) + 1
+    rk = np.array([[unreachable if x is None else rank_of[x] for x in row] for row in d],
+                  dtype=np.int64).reshape(n, n)
+
     def evaluate(radius):
-        excluded = [False] * n
+        # a node is excluded from the generator search when it is at a distance below the radius
+        # of a generator (any finite distance when the radius is infinite, None)
+        limit = len(universe) if radius is None else bisect.bisect_left(universe, radius)
+        excluded = np.zeros(n, dtype=bool)
         gens = []
         for v in order:
             if excluded[v]:
                 continue
             gens.append(v)
             excluded[v] = True
-            for u in range(n):
-                if d[v][u] is not None and (radius is None or d[v][u] < radius):
-                    excluded[u] = True
-        cells = []
-        for u in range(n):
-            best = None
-            for r, gnode in enumerate(gens):
-                du = d[gnode][u]
-                if du is not None and (best is None or du < best[0]):
-                    best = (du, r)
-            cells.append(best[1])
+            excluded |= rk[v] < limit
+        # each node joins its nearest generator, the earlier generator on a tie (argmin returns
+        # the first of equal ranks); every node is a generator or within reach of one
+        cells = np.argmin(rk[gens, :], axis=0).tolist() if n else []
         memb = first_appearance(cells)
-        return memb, modularity(fx, memb, weighted)
+        key = tuple(memb)
+        if key not in seen:
+            seen[key] = modularity(fx, memb, weighted)
+        return memb, seen[key]
 
+    seen = {}
     if e.get("radius", -1.0) >= 0:
         radius = Fraction(e["radius"])
         memb, q = evaluate(radius)
         return memb, q, radius
+    # every distinct distance between two nodes is a candidate radius, then infinity; the radius
+    # of highest modularity is kept, the smallest on a tie
     values = sorted({d[i][j] for i in range(n) for j in range(n)
                      if i != j and d[i][j] is not None})
-    if len(values) > 1000:
-        k = len(values)
-        values = [values[i * (k - 1) // 999] for i in range(1000)]
     values.append(None)  # infinity
     best = None
     for r in values:
