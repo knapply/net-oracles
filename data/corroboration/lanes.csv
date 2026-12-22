@@ -262,7 +262,6 @@ N11d,descriptive,mean_distance_weighted,mean_distance,partial,11,10,bct;definiti
 N11d,descriptive,mean_distance_weighted_strength,mean_distance,partial,11,10,definition;networkx,run: bctpy gephi igraph pyigraph (already an oracle of this measure on other entries); documented: rustworkx ucinet
 N11d,descriptive,reciprocity_correlation,reciprocity,partial,16,13,answers:no_ties_trivial;definition;sna,run: ergm graphblas igraph networkx pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,descriptive_more,dichotomize_density,,partial,37,31,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,descriptive_more,partition_quality,partition_quality,partial,37,35,definition;networkx,documented: networkit
 N11d,descriptive_more,symmetrize_max,,partial,37,36,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,descriptive_more,symmetrize_min,,partial,37,36,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,distance_measures,dm_barycenter_weighted,dm_barycenter,partial,7,6,definition;networkx,documented: centiserve
@@ -324,10 +323,9 @@ N11d,resilience,flow_betweenness_capacity,flow_betweenness,partial,12,9,definiti
 N11d,resilience,flow_betweenness_fractional,flow_betweenness,partial,37,34,definition;igraph;sna,documented: ucinet
 N11d,resilience,flow_betweenness_max,flow_betweenness,partial,37,34,definition;igraph;sna,documented: ucinet
 N11d,resilience,flow_betweenness_normalized,flow_betweenness,partial,37,33,definition;igraph;sna,documented: ucinet
-N11d,resilience,group_betweenness,group:betweenness,partial,37,33,definition;networkx,documented: rustworkx
+N11d,resilience,group_betweenness,group:betweenness,partial,37,34,answers:no_edge_forced;definition;networkx,documented: rustworkx
 N11d,resilience,group_betweenness_raw,group:betweenness,partial,37,34,answers:no_edge_forced;definition;networkx,documented: rustworkx
 N11d,resilience,group_betweenness_weighted,group:betweenness,partial,9,6,definition;networkx,documented: rustworkx
-N11d,resilience,group_degree,group:degree,partial,37,36,definition;networkit;networkx,documented: rustworkx
 N11d,resilience,kpp_distance_fragmentation_optimum_k2,kpp_optimum:distance_fragmentation,partial,37,25,definition;igraph;keyplayer,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,resilience,kpp_distance_fragmentation_single_weighted,kpp_single:distance_fragmentation,partial,9,8,definition;igraph;keyplayer,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,resilience,kpp_distance_reach_single_weighted,kpp_single:distance_reach,partial,11,9,definition;igraph;keyplayer,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -361,12 +359,7 @@ N11d,similarity,simrank_weighted,simrank,partial,11,10,definition;networkx,"know
 N11d,spectral,assortativity_nominal_networkx,assortativity_nominal,partial,37,35,definition;networkx,run: homophily igraph pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,spectral,bonacich_sna,bonacich,partial,32,30,definition;sna,run: igraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,spectral,bonacich_unit,bonacich,partial,32,30,definition;igraph,run: sna (already an oracle of this measure on other entries); documented: ucinet
-N11d,spectral,ei_index,ei_index,partial,37,35,definition;homophily,run: egor (already an oracle of this measure on other entries); documented: netseg ucinet
-N11d,spectral,ei_index_group,ei_index,partial,37,35,definition;homophily,run: egor (already an oracle of this measure on other entries); documented: netseg ucinet
-N11d,spectral,ei_index_group_homophily,ei_index,partial,37,35,definition;homophily,run: egor (already an oracle of this measure on other entries); documented: netseg ucinet
-N11d,spectral,ei_index_group_out,ei_index,partial,16,15,definition;homophily,run: egor (already an oracle of this measure on other entries); documented: netseg ucinet
 N11d,spectral,ei_index_node,ei_index,partial,37,26,definition;egor,run: homophily (already an oracle of this measure on other entries); documented: netseg ucinet
-N11d,spectral,ei_index_node_homophily,ei_index,partial,37,35,definition;homophily,run: egor (already an oracle of this measure on other entries); documented: netseg ucinet
 N11d,spectral,group_shares,,partial,37,31,definition;homophily,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,spectral,hits_authorities,hits,partial,27,25,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,spectral,hits_authorities_networkx,hits,partial,27,25,definition;graphblas;networkx;rustworkx;sknetwork,run: gephi igraph pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet

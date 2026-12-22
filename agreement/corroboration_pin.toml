@@ -178,8 +178,9 @@ no_reference_entries = 37
 # rows on the fixtures where no renaming changes the answer stay.
 # 2080 to 2064 (corroborate-6): the same for nx_kernighan_lin (renamed within each half of its
 # starting bisection), nx_hk_mates and nx_eppstein (renamed within each side) on 16 fixtures.
-# 2064 to 2019 (corroborate-6): 45 known answers forced where there is no edge to count, list or
-# merge (answers/families/no_edge_forced.toml: empty, single_node, and the k-plexes of pair).
-uncorroborated_rows = 2019
+# 2064 to 2006 (corroborate-6): 58 known answers forced where there is no edge to count, list or
+# merge, or where a ratio's denominator vanishes (answers/families/no_edge_forced.toml: empty,
+# single_node, and the k-plexes of pair).
+uncorroborated_rows = 2006
 unexplained_entries = 0
 constant_entries = 52

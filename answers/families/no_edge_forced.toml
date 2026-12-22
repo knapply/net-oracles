@@ -6,15 +6,17 @@
 id = "no_edge_forced"
 title = "Values forced without edges"
 area = "spectral"
-measure = "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut"
+measure = "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness"
 covers = ["no tie", "one node", "a list with one line per edge is empty", "a set needing more members than there are",
-          "the entry's mark for a graph without edges (-1)", "directed input"]
+          "the entry's mark for a graph without edges (-1)", "0 / 0 undefined (nan)", "directed input"]
 source = """Each entry's own definition (harness/manifest), applied where it leaves one possible value: a
 count of ties is 0 and a list with one line per edge, per pair of edges or per two-step pair is
 empty when there is no tie; a k-plex of s members needs each member tied to at least s - k others
 (Seidman and Foster 1978); a graph without edges is planar with empty rotations; a tree
 decomposition of one node is one bag of width 0; in label propagation a node without neighbours
-keeps its label (Raghavan, Albert and Kumara 2007). No published example is needed."""
+keeps its label (Raghavan, Albert and Kumara 2007); the E-I index (Krackhardt and Stern 1988),
+coverage and the normalized group measures (Everett and Borgatti 1999) are ratios whose
+denominators vanish. No published example is needed."""
 method = """harness/fixtures/empty: nodes 0..4, directed, no arc. harness/fixtures/single_node: node 0, no
 arc (the two edges.csv files are the same bare header, hence one sha256). harness/fixtures/pair:
 nodes 0 and 1, one arc 0 -> 1. Categories are v mod 3. An empty value is a file with no
@@ -488,3 +490,137 @@ value = []
 [[case.plant]]
 why = "the tied pair listed"
 value = [[0, 1]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index"
+derivation = """No tie: E = I = 0 and (E - I) / (E + I) = 0 / 0, undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index"
+derivation = """No tie: E = I = 0 and (E - I) / (E + I) = 0 / 0, undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group"
+derivation = """Each of the three groups (v mod 3) has I_g = E_g = 0: 0 / 0, undefined (nan), three times."""
+value = ["nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group"
+derivation = """The one group, {0}, has I_g = E_g = 0: 0 / 0, undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group_homophily"
+derivation = """The mixing matrix is all zeros (no tie), so its diagonal gives I_g = 0 and its row g gives E_g = 0
+for each of the three groups: 0 / 0, undefined (nan), three times."""
+value = ["nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group_homophily"
+derivation = """The 1 x 1 mixing matrix holds 0: I_g = E_g = 0 and 0 / 0 is undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group_out"
+derivation = """No arc is sent: I_g = E_g = 0 for each of the three groups: 0 / 0, undefined (nan), three times."""
+value = ["nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_node_homophily"
+derivation = """Each of the five nodes has no tie: E = I = 0 and 0 / 0 is undefined (nan), five times."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0, 0, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_node_homophily"
+derivation = """Node 0 has no tie: E = I = 0 and 0 / 0 is undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "partition_quality"
+derivation = """Blocks v mod 3: {0, 3}, {1, 4}, {2}. Coverage = ties inside a block / ties = 0 / 0, undefined (nan).
+Performance, over the 5 * 4 = 20 ordered pairs: no pair is tied, so the count is the untied pairs
+across blocks, 20 less the ordered pairs inside a block (2 + 2 + 0 = 4): 16 / 20 = 4/5."""
+value = ["nan", "4/5"]
+[[case.plant]]
+why = "performance over unordered pairs across blocks only, 8 of 8"
+value = ["nan", 1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "partition_quality"
+derivation = """No tie: coverage is 0 / 0. One node has no pair: performance is 0 / 0. Both undefined (nan)."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "a perfect partition, 1 and 1"
+value = [1, 1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_degree"
+derivation = """The group holds the only node, so there is no non-member: 0 non-members reached over n - k = 0,
+undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no node reached"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_betweenness"
+derivation = """There is no pair of non-members: a sum over no pairs, 0, over their number, 0: undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no path"
+value = [0]

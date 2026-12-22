@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2019,
+  "uncorroborated_rows": 2006,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2019,
+  "uncorroborated_rows": 2006,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1053,
+  "corroborated": 1060,
   "no-reference": 37,
-  "partial": 353,
+  "partial": 346,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33977,
-  "single": 1583,
+  "corroborated": 33990,
+  "single": 1570,
   "split": 436,
   "unchecked": 6669
  },
  "vectors": {
   "value": 82048,
-  "uncorroborated": 2035,
+  "uncorroborated": 2022,
   "uncorroborated_by_oracle": {
-   "definition": 1564,
+   "definition": 1551,
    "networkx": 271,
    "pyigraph": 78,
    "igraph": 41,
@@ -152,8 +152,8 @@
    "partial": 7
   },
   "descriptive_more": {
-   "corroborated": 26,
-   "partial": 4
+   "corroborated": 27,
+   "partial": 3
   },
   "distance_measures": {
    "corroborated": 15,
@@ -278,8 +278,8 @@
    "partial": 16
   },
   "resilience": {
-   "corroborated": 13,
-   "partial": 14
+   "corroborated": 14,
+   "partial": 13
   },
   "rewiring": {
    "corroborated": 3,
@@ -304,8 +304,8 @@
    "corroborated": 41
   },
   "spectral": {
-   "corroborated": 37,
-   "partial": 16
+   "corroborated": 42,
+   "partial": 11
   },
   "spectral_matrices": {
    "corroborated": 17,
@@ -363,7 +363,7 @@
   "N11a": 31,
   "N11b": 75,
   "N11c": 87,
-  "N11d": 205
+  "N11d": 198
  },
  "no_second_source": {
   "kinds": {
@@ -1087,8 +1087,8 @@
   },
   {
    "id": "no_edge_forced",
-   "measure": "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut",
-   "cases": 45,
+   "measure": "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness",
+   "cases": 58,
    "path": "answers/families/no_edge_forced.toml",
    "graphs": [
     "empty",
@@ -4071,6 +4071,51 @@
    "of": 1
   },
   {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_group",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_group_homophily",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_group_out",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_node_homophily",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
    "entry": "epi_seir_discrete",
@@ -4474,6 +4519,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "partition_quality",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "no_edge_forced",
@@ -8940,6 +8994,42 @@
    "of": 0
   },
   {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index_group",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index_group_homophily",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index_node_homophily",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "eigenvector_ucinet",
@@ -9140,7 +9230,25 @@
   {
    "family": "no_edge_forced",
    "fixture": "single_node",
+   "entry": "group_betweenness",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
    "entry": "group_betweenness_raw",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "group_degree",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -9496,6 +9604,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "partition_quality",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "no_edge_forced",
@@ -16856,6 +16973,61 @@
    "why": "0 for no cycle"
   },
   {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_group",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_group_homophily",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_group_out",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "ei_index_node_homophily",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
    "entry": "epi_seir_discrete",
@@ -17789,6 +17961,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "width 1 for an isolated node"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "partition_quality",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "partition_quality",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "empty",
+   "entry": "partition_quality",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "performance over unordered pairs across blocks only, 8 of 8"
   },
   {
    "family": "no_edge_forced",
@@ -26988,6 +27191,50 @@
    "why": "one zero for the network"
   },
   {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index_group",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index_group_homophily",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "ei_index_node_homophily",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no difference between E and I"
+  },
+  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "eigenvector_ucinet",
@@ -27404,6 +27651,17 @@
   {
    "family": "no_edge_forced",
    "fixture": "single_node",
+   "entry": "group_betweenness",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no path"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
    "entry": "group_betweenness_raw",
    "against": "definition",
    "plant": "x2",
@@ -27431,6 +27689,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the node counted as on its own path"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "group_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 for no node reached"
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -28241,6 +28510,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the node counted as its own neighbour"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "partition_quality",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a perfect partition, 1 and 1"
   },
   {
    "family": "no_edge_forced",
@@ -34337,7 +34617,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "2774f0d84716e7727f100b22b40f6d34f5cd981b679f74e293a1ed525aeb986e",
+   "sha256": "f0d240a00f4bb313e7c3a0e9e99433f2b87ac4e2dce385e39cbe9c923582cfaf",
    "lines": 44093
   }
  }
