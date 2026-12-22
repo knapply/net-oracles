@@ -694,6 +694,39 @@ class HitsPower(NeedsNumpy):
             two_dense = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["definition"], o["sknetwork"]))
             self.assertGreater(k[19], 5 * two_dense[19])
 
+    def test_the_residue_of_h9_on_exact_zeros(self):
+        """The two graphs of H9's retired cases, with the values of the hosted fuzz run 50747259911
+        (seed 20261221): rustworkx's and NetworkX's residue on exact zeros is what their stopping
+        rule leaves on the graph's gap, so rustworkx agrees under the bound (NetworkX within its own
+        1e-12), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
+        hubs = (8, [(6, 5), (5, 3), (2, 1), (0, 6), (1, 3), (6, 2), (1, 5), (3, 0), (7, 1), (7, 4), (0, 4),
+                    (5, 7), (4, 7)], [0, 0.34729635533386072, 0, 0, 0.12061475842818321, 0.30540728933227862,
+                                      0.22668159690567749, 0],
+                {"networkx": [1.3166833434249977e-13, 0.34729635533373254, 7.3070412881769118e-14,
+                              5.7573507905569706e-186, 0.12061475842813872, 0.30540728933216593,
+                              0.22668159690559384, 1.6418772738054932e-13],
+                 "rustworkx": [1.3732745556555389e-13, 0.34729635533372705, 7.621098822497125e-14,
+                               1.0820280106324431e-185, 0.12061475842813681, 0.3054072893321611,
+                               0.22668159690559023, 1.7124453612066247e-13]})
+        auth = (5, [(2, 3), (2, 3), (4, 4), (1, 2), (3, 4), (0, 1)], [0, 0, 0, 1, 0],
+                {"networkx": [0, 1.6155871338925403e-27, 1.6155871338925403e-27, 0.99999999999994316,
+                              5.6843418860804784e-14],
+                 "rustworkx": [0, 1.2924697071139588e-26, 1.2924697071139588e-26, 0.99999999999988631,
+                               1.1368683772160311e-13]})
+        for e, (n, arcs, exact, tools) in (("hits_hubs_networkx", hubs), ("hits_authorities_networkx", auth)):
+            graph = (n, [(a, b, 1.0) for a, b in arcs], True)
+            for tool, got in tools.items():
+                want = ("agree", "conditioned") if tool == "rustworkx" else ("agree", "")   # NetworkX: its 1e-12
+                self.assertEqual(outcome(e, exact, got, graph, b=tool), want, (e, tool))
+            spec = manifest()[e]
+            o = spec["oracles"]
+            k = compare.conditioned_of(spec, n, edges_text(graph[1]), True, (o["definition"], o["rustworkx"]))
+            i = max((j for j in range(n) if exact[j] == 0), key=lambda j: abs(tools["rustworkx"][j]))
+            planted = list(exact)
+            planted[i] = exact[i] + 1.05 * k[i]
+            self.assertEqual(outcome(e, exact, planted, graph, b="rustworkx")[0], "differs")
+            self.assertLess(abs(tools["rustworkx"][i] - exact[i]), k[i])
+
     def test_a_tie_or_an_undetermined_vector_has_no_bound(self):
         n, edges, directed = self.graph
         self.assertIsNone(compare.conditioned_bound("hits", 10, [(i, i + 1, 1.0) for i in range(9)], False,
