@@ -723,13 +723,18 @@ rem_fit_basic:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver() + otp(), memory = "full"), method = "MLE")
@@ -775,13 +780,18 @@ rem_fit_closure:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ reciprocity()
         + otp() + itp() + isp(), memory = "full"), method = "MLE")
@@ -826,13 +836,18 @@ rem_fit_activity:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + outdegreeSender()
         + outdegreeReceiver() + osp(), memory = "full"), method = "MLE")
@@ -878,13 +893,18 @@ rem_fit_recency:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ recencyContinue()
         + reciprocity() + recencyReceiveReceiver(), memory = "full"), method = "MLE")
@@ -914,13 +934,18 @@ rem_fit_decay:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity() + otp(), memory = "decay", memory_value = 5), method = "MLE"), coefficients divided by c = (ln 2 / 5) 2^(-1/5)
       partial: true
@@ -956,13 +981,18 @@ rem_fit_window:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver(), memory = "window", memory_value = 6), method = "MLE")
@@ -1000,13 +1030,18 @@ rem_fit_ties:
         (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
         information) are survival's, the statistics remstats'. NA where coxph reports that
         a coefficient may be infinite, runs out of iterations or drops a constant statistic.
-      undefined_on: [pair, real_small_senate_month]
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
       undefined_reason: >-
-        On pair, remify rejects a stream this short (one edge). Size limit: on senate_month
-        (130 nodes, 2 791 events over 16 770 ordered pairs) the Cox model's data hold one row
-        per event and pair at risk, 46.8 million before equal rows are merged, beside
-        remstats' statistics, which alone reached 11 865 MB there in a hosted run
-        (scripts/oracle_times.json); not computed here.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + otp(), memory = "full"), method = "MLE"), simultaneous events
