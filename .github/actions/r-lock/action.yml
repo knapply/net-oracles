@@ -3,8 +3,11 @@ description: >-
   R at the version harness/tools/locks/r.txt names (r-lib/actions/setup-r) and
   the R packages of that lock from its dated CRAN snapshot
   (harness/tools/r_install.R, which fails naming every package not as locked).
-  Used by the oracles and fuzz workflows, so the two install R the same way.
-  Runs on ubuntu-24.04: the lock's snapshot serves binaries for that system.
+  Used by the oracles, fuzz and platforms workflows, so they install R the same
+  way. On Linux it runs on the image harness/tools/locks/r-system.txt names
+  (ubuntu-24.04): the snapshot serves binaries for that system and apt its
+  system libraries (GEOS for sf), which r_install.R --system checks there;
+  scripts/version_lock.py check fails a job that installs R on another image.
 inputs:
   report:
     description: "Where to write the versions report (package, locked, installed), relative to the workspace"
@@ -27,4 +30,4 @@ runs:
         REPORT: ${{ github.workspace }}/${{ inputs.report }}
       run: |
         mkdir -p "$(dirname "$REPORT")"
-        Rscript tools/r_install.R tools/locks/r.txt --report "$REPORT"
+        Rscript tools/r_install.R tools/locks/r.txt --report "$REPORT" --system tools/locks/r-system.txt

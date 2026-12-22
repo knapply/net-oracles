@@ -1,7 +1,7 @@
 """check (scripts/platforms.py): the recorded platform differences hold. A strict row the data does
 not record fails; a recorded difference passes only at its recorded size (a larger one fails, so
-a recorded row is not a licence for any value); a recorded differs or removed row without a reason
-in reasons.tsv fails; and every such row of the committed data has its reason.
+a recorded row is not a licence for any value); a recorded differs, removed, unavailable or fails row without a
+reason in reasons.tsv fails; and every such row of the committed data has its reason.
 
     python3 -m pytest -q scripts/tests/test_platforms.py
 """
@@ -68,6 +68,16 @@ class Check(unittest.TestCase):
         # a reason of another measure does not cover it
         other = "platform\ttool\tmeasure\treason\nmacos\tgraphtool\tepi_sir_discrete\tx\n"
         self.assertEqual(self.run_check(0.00191, reasons=other), 1)
+
+    def test_a_script_that_cannot_run_needs_a_reason(self):
+        """Planted: Windows' graph-tool row recorded without why. Its outputs are missing there, and
+        data/agreement/platforms.csv says so per entry with this reason, so it may not be empty."""
+        row = "windows\tscript:graphtool_oracle.py\t*\t*\tunavailable\t\t\tenvironment graph-tool not installed\n"
+        header = "platform\ttool\tmeasure\treason\n"
+        self.assertEqual(self.run_check(None, data_rows=row, reasons=header), 1)
+        self.assertEqual(self.run_check(None, data_rows=row.replace("unavailable", "fails"), reasons=header), 1)
+        why = header + "windows\tscript:graphtool_oracle.py\t*\tno win-64 build on conda-forge\n"
+        self.assertEqual(self.run_check(None, data_rows=row, reasons=why), 0)
 
 
 class Grew(unittest.TestCase):

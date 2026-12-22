@@ -213,3 +213,42 @@ class Precision(unittest.TestCase):
     def test_a_sampled_side_keeps_the_entry_tolerance(self):
         tol = ag.pair_tol(self.row, self.row, ag.precision(self.spec, "definition"), None)
         self.assertEqual(tol, {"abs": 0.05, "rel": 0.0})
+
+
+class PlatformRows(unittest.TestCase):
+    """data/agreement/platforms.csv: a script recorded unavailable or failing on a platform leaves
+    each entry it computes for its tool without a value there, listed with the recorded reason."""
+    HEAD = "platform\ttool\tmeasure\tinput\tkind\tmax_abs\tmax_rel\tdetail\n"
+    ROW = "windows\tscript:graphtool_oracle.py\t*\t*\tunavailable\t\t\tenvironment graph-tool not installed\n"
+
+    def rows(self, reasons, record=True):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "differences.tsv").write_text(self.HEAD + self.ROW)
+            (d / "reasons.tsv").write_text("platform\ttool\tmeasure\treason\n" + reasons)
+            if record:
+                (d / "graphtool_oracle.py.json").write_text('{"inputs": "x", "oracles": ["graphtool"]}\n')
+            return ag.platform_rows(set(), {}, {}, data=d, hashes=d)
+
+    def test_every_entry_of_the_tool_is_listed_with_its_reason(self):
+        rows, problems = self.rows("windows\tscript:graphtool_oracle.py\t*\tno win-64 build\n")
+        self.assertEqual(problems, [])
+        self.assertGreater(len(rows), 10)
+        self.assertEqual({(r["platform"], r["tool"], r["outcome"], r["reason"]) for r in rows},
+                         {("windows", "graphtool", "not-run", "no win-64 build")})
+
+    def test_plant_no_reason(self):
+        rows, problems = self.rows("")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("graphtool_oracle.py is unavailable with no reason", problems[0])
+
+    def test_plant_no_run_record(self):
+        _, problems = self.rows("windows\tscript:graphtool_oracle.py\t*\tx\n", record=False)
+        self.assertIn("no run record", problems[0])
+
+    def test_the_committed_list_names_the_windows_gaps(self):
+        with open(ag.OUT / "platforms.csv", newline="") as f:
+            rows = list(csv.DictReader(f))
+        tools = {r["tool"] for r in rows if r["platform"] == "windows" and r["outcome"] == "not-run"}
+        self.assertTrue({"graphtool", "nauty", "bct", "boost"} <= tools, tools)
+        self.assertTrue(all(r["reason"] for r in rows))
