@@ -13,6 +13,8 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (`time-outside-clock`, on the median over the samples), unless the subject declares what its clock
   leaves out. With requests of at least 50 ms (rounds.py BATCH_S) a subject that passes has shaved at
   most about 6% off its time, less than the band.
+  A subject that declares a coarse clock (`clock_resolution`, seconds) is not compared on calls
+  shorter than RESOLUTION_FACTOR steps of it (`clock-resolution`).
 - threads: CPU time of the subject's process group over all timed requests, divided by their wall
   time, may not exceed the threads the subject says it used by more than half a core
   (`threads-exceed`; on the requests of at least CHECK_REQ_S, and only with CHECK_MIN_S of them in
@@ -58,6 +60,7 @@ MIN_SAMPLES = 7
 BAND = 0.10
 CLOCK_ABS = 0.003       # seconds of a request a subject's clock may leave out
 CLOCK_REL = 0.05        # or this share of the request, whichever is larger
+RESOLUTION_FACTOR = 20  # a call must take this many steps of the subject's declared clock, or it is not timed by it
 THREADS_MARGIN = 0.5    # cores above the declared threads
 CHECK_REQ_S = 0.03      # the checks that read 10 ms CPU ticks use requests of at least this wall time,
 CHECK_MIN_S = 0.1       # and need this much of it in a cell
@@ -143,6 +146,9 @@ def timing_flags(cell, job=None):
         gap = statistics.median([x - i for i, x in pairs])
         if gap > max(CLOCK_ABS, CLOCK_REL * statistics.median([x for _, x in pairs])) and not cell["subject"].get("outside_clock"):
             flags.append("time-outside-clock")
+    res = cell["subject"].get("clock_resolution")
+    if res and s and statistics.median(s) < RESOLUTION_FACTOR * float(res):
+        flags.append(f"clock-resolution (its clock counts in steps of {float(res):.3g} s)")
     th = cell.get("threads") or 1
     used = cpu_cores(cell)
     if used is not None and used > th + THREADS_MARGIN:

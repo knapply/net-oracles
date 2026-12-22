@@ -24,7 +24,8 @@ def hash_for(seconds):
 
 def serve(name, mode):
     """mode: clock-slow (reports half the time), clock-fast (reports twice the time), clock-shave
-    (reports 85% of the time: under the old limit of a quarter), threads (four busy threads, declares
+    (reports 85% of the time: under the old limit of a quarter), clock-coarse (a clock that counts
+    whole milliseconds per call, declared), threads (four busy threads, declares
     one; also on `spin_short`, a 5 ms call), unpin (lifts the CPU affinity it was started with and
     then works as the honest plant does), halfwork (searches half the graph, declares the full search),
     wrong-graph (its load answer does not match the file), reversed (reads every arc backwards: its load
@@ -38,6 +39,8 @@ def serve(name, mode):
         r = {"op": op, "ok": True}
         if op == "hello":
             r |= {"name": name, "version": "1", "protocol": 1, "entries": ENTRIES, "work": {}, "outside_clock": ""}
+            if mode == "clock-coarse":
+                resp |= {"clock_resolution": 1e-3, "outside_clock": "its clock counts whole milliseconds"}
             if mode == "unpin" and hasattr(os, "sched_setaffinity"):
                 os.sched_setaffinity(0, range(os.cpu_count() or 1))
         elif op == "load":
@@ -74,6 +77,7 @@ def serve(name, mode):
                 elif e == "bfs":
                     reached = bfs(adj, sources[0], n // 2 if mode == "halfwork" else None)
             dt = (time.perf_counter() - t) / reps
+            dt = int(dt * 1000) / 1000 if mode == "clock-coarse" else dt
             dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt
             r |= {"status": "ok", "seconds": [dt], "threads": 1}
             if req.get("keep"):

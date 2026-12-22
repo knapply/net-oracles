@@ -36,13 +36,16 @@ larger (`method` says which were available). `call_mb` is the peak above the mem
 Before each graph the runner measures the machine's load over one second; above the limit (0.25 cores
 of work that is not the runner's) it waits up to two minutes for a quiet second, and then refuses the
 graph: a `refused` record, no cells, exit code 3 once the other graphs are done. The same holds for a
-graph file whose sha256 is not the one pinned in `bench/graphs.lock`.
+graph file whose sha256 is not the one pinned in `bench/graphs.lock`. After every answer of a timed
+round the runner waits until the subject's processes use no CPU for 20 ms (at most a second; the
+longest wait of a cell is its `settle`), so that threads still spinning after a call do not run into
+the next subject's time.
 
 ## Messages
 
 | Request | Fields | Answer |
 |---|---|---|
-| `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything) |
+| `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything), `clock_resolution` (optional: the step of the subject's clock in seconds when it is coarse; a call shorter than 20 steps is flagged, not compared) |
 | `load` | `path`, `format` (`netedge1`), `n`, `m`, `directed` (the edge file's own flag), `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `directed` (optional), on a directed graph `out_sq` (sum over nodes of the squared out-degree), `threads` used, `seconds` (build time) |
 | `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (the subject's own clock around the call only: one per repeat, or one number, the mean of a batch timed with one pair of clock readings, which is what the adapters here send), `threads` used, `handle` when `keep` is true, `note` |
 | `fetch` | `handle` | `ok`, `digest`: small deterministic numbers computed from the kept result, outside the clock |

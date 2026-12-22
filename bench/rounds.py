@@ -53,7 +53,8 @@ SCHEMA = "bench-cell/1"
 BATCH_S = 0.05     # a call shorter than this is repeated within one request to about this long
 BATCH_MAX = 10000  # repeats per request at most
 LOAD_LIMIT = 0.25  # cores busy with other work above which a machine, or a cell, is busy
-EXIT_REFUSED = 3   # a graph was refused: busy machine, or an input that is not the pinned one
+EXIT_REFUSED = 3
+SETTLE_FAILED = 9.0  # recorded as the settle time of a subject that kept using CPU after its answer for the whole wait   # a graph was refused: busy machine, or an input that is not the pinned one
 CONTROL_PREFERENCE = ["pyigraph", "networkx", "igraph", "networkit"]
 
 
@@ -334,7 +335,8 @@ def main():
             def record(subj, status, **kw):
                 rec = base | {"subject": {"name": subj.name, "adapter": subj.adapter, "role": subj.role,
                                           "version": (subj.hello or {}).get("version", ""),
-                                          "outside_clock": (subj.hello or {}).get("outside_clock", "")},
+                                          "outside_clock": (subj.hello or {}).get("outside_clock", ""),
+                                          "clock_resolution": (subj.hello or {}).get("clock_resolution")},
                               "status": status, "work": subj.work.get(mid, "")} | kw
                 print(json.dumps(rec), file=out, flush=True)
                 return rec
@@ -396,6 +398,7 @@ def main():
                            note=f"{a.rounds} rounds of {inner:.3g} s exceed the cell budget of {a.cell_budget:g} s")
                     parts.remove(subj)
                     continue
+                subj.s.settle()
                 # a first call is often slower than the calls after it: size the batch on batches (not timed)
                 for _ in range(3):
                     if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
@@ -422,6 +425,8 @@ def main():
                     if subj.entries.get(mid):
                         req["spec"] = subj.entries[mid]
                     ans, outer, cpu = subj.s.request(req, a.budget * w["reps"])
+                    rest = subj.s.settle()  # its threads are at rest before the next subject is timed
+                    w["settle"] = max(w.get("settle", 0.0), SETTLE_FAILED if rest is None else rest)
                     if ans is None or ans.get("status") != "ok":
                         w["fail"] = (("over-budget" if subj.s.dead == "timeout" else "error") if ans is None else ans.get("status", "error"),
                                      (subj.s.dead if ans is None else str(ans.get("note", ""))) or "")
@@ -447,7 +452,7 @@ def main():
                        cpu=[round(x, 6) for x in w["cpu"]], foreign=[None if x is None else round(x, 6) for x in w["foreign"]],
                        order=w["order"], threads=w["threads"], repeats=w["reps"],
                        batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], digest=w["digest"],
-                       cpus_allowed=len(allowed) if allowed else None, memory=mem,
+                       cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),
                        memory_mb=mem["above_preload_mb"] if mem else None, note=note[-300:] if note else "")
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
                              if s.name in warm and warm[s.name]["inner"])

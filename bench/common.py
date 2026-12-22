@@ -228,6 +228,8 @@ def session(cls, stdin=None, stdout=None):
                 resp |= {"ok": True, "name": a.tool, "version": a.version(), "protocol": 1,
                          "entries": sorted(["load"] + list(a.calls)), "work": dict(getattr(a, "work", {}) or {}),
                          "outside_clock": getattr(a, "outside_clock", "")}
+                if getattr(a, "clock_resolution", None):
+                    resp["clock_resolution"] = a.clock_resolution
             elif op == "load":
                 used = a.threads(int(req.get("threads") or 0))
                 n, directed, edges = read_edges(req["path"])

@@ -291,6 +291,23 @@ class Session:
         except ValueError:
             return {"ok": False, "status": "error", "note": "unreadable answer"}, outer, cpu
 
+    def settle(self, step=0.02, limit=1.0):
+        """Wait until the subject's processes have stopped using CPU (the worker threads of a parallel
+        runtime keep spinning for a while after a call returns, on the cores the next subject is about
+        to be timed on): until `step` seconds pass without CPU time, at most `limit` seconds.
+        -> seconds waited, or None when the subject did not come to rest."""
+        if self.dead or self.p.poll() is not None:
+            return 0.0
+        t0 = time.perf_counter()
+        last = tree_cpu(self.p.pid)
+        while time.perf_counter() - t0 < limit:
+            time.sleep(step)
+            now = tree_cpu(self.p.pid)
+            if now <= last:
+                return time.perf_counter() - t0
+            last = now
+        return None
+
     def peak_mb(self):
         return proc_status_mb(self.p.pid, "VmHWM:")
 

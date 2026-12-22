@@ -14,6 +14,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -159,6 +160,17 @@ class Clock(unittest.TestCase):
         self.assertIn("clock-fast", flags(cell(inner=0.2, outer=0.1)))
         self.assertIn("clock-fast", flags(cell(inner=0.0006, outer=0.0005, reps=100)))  # 10 ms more than the request took
 
+    def test_a_call_shorter_than_twenty_steps_of_the_declared_clock_is_flagged(self):
+        def coarse(inner, reps=1):
+            c = cell(inner=inner, reps=reps)
+            c["subject"] |= {"clock_resolution": 1e-5, "outside_clock": "prints five decimals"}
+            return flags(c)
+        self.assertIn("clock-resolution", coarse(3e-7, 10000))   # mostly printed as zero
+        self.assertIn("clock-resolution", coarse(1.9e-4, 300))
+        self.assertNotIn("clock-resolution", coarse(2.1e-4, 250))
+        self.assertNotIn("clock-resolution", coarse(0.1))
+        self.assertNotIn("clock-resolution", flags(cell(inner=3e-7, reps=10000)))  # a clock without a declared step
+
     def test_few_samples(self):
         self.assertIn("few-samples", flags(cell(n=6)))
 
@@ -229,6 +241,30 @@ class Threads(unittest.TestCase):
                     self.assertGreater(len(allowed), 1)
             finally:
                 s.close()
+
+    @unittest.skipUnless(LINUX, "needs /proc")
+    def test_the_runner_waits_for_a_subject_whose_threads_work_on_after_the_answer(self):
+        s = session.Session([sys.executable, os.path.join(PLANTS, "plant_honest.py"), "--session"])
+        try:
+            self.assertTrue(s.request({"op": "hello", "protocol": 1}, 60)[0]["ok"])
+            path = os.path.join(tempfile.mkdtemp(), "g.edges")
+            import numpy as np
+            common.write_edges(path, 3, False, np.array([0, 1]), np.array([1, 2]))
+            self.assertTrue(s.request({"op": "load", "path": path, "threads": 1}, 60)[0]["ok"])
+            ans, outer, _ = s.request({"op": "call", "entry": "linger", "repeats": 1, "keep": False}, 60)
+            self.assertEqual(ans["status"], "ok")
+            self.assertLess(outer, 0.25)                 # the answer came while the thread was still working
+            waited = s.settle()
+            self.assertGreater(waited, 0.1)              # the runner waited the work out
+            before = session.tree_cpu(s.p.pid)
+            time.sleep(0.1)
+            self.assertEqual(session.tree_cpu(s.p.pid), before)  # and the subject is at rest now
+            s.request({"op": "call", "entry": "rest", "repeats": 1, "keep": False}, 60)
+            self.assertLess(s.settle(), 0.2)             # a subject at rest costs one step
+            s.request({"op": "call", "entry": "linger", "repeats": 1, "keep": False}, 60)
+            self.assertIsNone(s.settle(step=0.05, limit=0.1))       # one that does not come to rest in time is reported
+        finally:
+            s.close()
 
 
 class Batching(unittest.TestCase):

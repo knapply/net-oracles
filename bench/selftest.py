@@ -10,7 +10,8 @@ load flag included (`--allow-busy` skips only that one expectation, for a look a
 machine that is in use; it is not a pass). Expectations:
 - clock: an honest 0.1 s sleep is timed between 0.095 and 0.15 s and not flagged; a subject reporting
   half its time is flagged time-outside-clock, and so is one reporting 85% of a 20 ms call (batched);
-  one reporting double is flagged clock-fast;
+  one reporting double is flagged clock-fast; one whose declared clock counts whole milliseconds is
+  flagged clock-resolution on a 5 ms call and not on a 0.15 s call;
 - threads: four busy threads declared as one are flagged threads-exceed, on a 0.15 s call and on a
   5 ms call (batched); one thread is not;
 - one thread: in mode `one` every subject is held to one CPU: the plant that starts four threads uses
@@ -19,6 +20,8 @@ machine that is in use; it is not a pass). Expectations:
 - load: with two planted processes burning CPU beside the run, rounds.py refuses the graph (exit code
   3, a `refused` record, no cell), and with --allow-busy every cell of the honest plant is flagged
   busy-machine; without the planted load none is;
+- subjects at rest: a subject whose thread works on for 0.3 s after each answer is waited for (the
+  wait is recorded), so the subject timed after it is not flagged busy-machine;
 - memory: a call that holds 96 MB is recorded with that much above the memory before the call, in
   the subject's own process and in a child process alike, and the call after them with none of it;
 - inputs: a graph file that differs from its pin by one byte is refused (exit code 3, no cell);
@@ -72,13 +75,14 @@ def main():
     c4 = os.path.join(out, "busy.jsonl")
     c5 = os.path.join(out, "refused.jsonl")
     c6 = os.path.join(out, "input.jsonl")
-    for f in (c1, c2, c3, c4, c5, c6):
+    c7 = os.path.join(out, "linger.jsonl")
+    for f in (c1, c2, c3, c4, c5, c6, c7):
         if os.path.exists(f):
             os.remove(f)
     rounds = os.path.join(HERE, "rounds.py")
     # every core offered (mode all): the thread plant needs cores to exceed its one declared thread on
     run([rounds, "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0",
-         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_threads,plant_halfwork,"
+         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,"
          "plant_wrong_graph,plant_reversed,plant_ignore_direction",
          "--measures", "bfs,clock,spin,work,spin_short,alloc,alloc_child,rest", "--rounds", "7", "--out", c1, "--job", "plants"] + busy_ok)
     run([rounds, "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
@@ -88,6 +92,9 @@ def main():
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
          "--tools", "plant_honest,plant_threads,plant_unpin", "--measures", "spin,work,spin_short", "--rounds", "7",
          "--out", c3, "--job", "one"] + busy_ok)
+    # two subjects whose threads work on after every answer, timed one after the other
+    run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0", "--aa", "plant_honest",
+         "--tools", "plant_honest", "--measures", "linger", "--rounds", "7", "--out", c7, "--job", "linger"] + busy_ok)
     # a planted busy machine: two processes burning CPU beside the run
     hogs = [subprocess.Popen([py, "-c", "while True: pass"], start_new_session=True) for _ in range(2)]
     try:
@@ -115,7 +122,7 @@ def main():
          "--measures", "work", "--rounds", "7", "--out", c6, "--job", "input", "--allow-busy"], expect=3)
     import yaml
     meas = yaml.safe_load(open(os.path.join(HERE, "measures.yaml")))
-    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6])
+    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7])
     aa, rows, band = V.analyse(jobs, cells, meas)
 
     def cell(job, subj, entry, graph=None):
@@ -134,7 +141,7 @@ def main():
         med = V.median(c["samples"])
         if not 0.095 <= med <= 0.15:
             bad.append(f"honest clock: 0.1 s sleep timed {med:.4f} s")
-    honest_flags = ["clock-fast", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread"]
+    honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread"]
     honest_flags += [] if a.allow_busy else ["busy-machine"]
     for e in ("clock", "spin", "bfs", "work", "spin_short", "alloc", "alloc_child", "rest"):
         for flag in honest_flags:
@@ -142,6 +149,8 @@ def main():
     expect("plants", "plant_clock_slow", "clock", "time-outside-clock")
     expect("plants", "plant_clock_shave", "work", "time-outside-clock")
     expect("plants", "plant_clock_fast", "clock", "clock-fast")
+    expect("plants", "plant_clock_coarse", "spin_short", "clock-resolution")
+    expect("plants", "plant_clock_coarse", "spin", "clock-resolution", False)
     expect("plants", "plant_threads", "spin", "threads-exceed")
     expect("plants", "plant_threads", "spin_short", "threads-exceed")
     # mode one: held to one CPU
@@ -166,6 +175,15 @@ def main():
         bad.append("busy machine: no refused record")
     if [c for c in cells if c["job"] == "input"] or not [r for r in refused if r["job"] == "input" and "differs from the pin" in r["reason"]]:
         bad.append("wrong input: a graph file that differs from its pin was not refused")
+    # subjects at rest before the next one is timed
+    lingering = [c for c in cells if c["job"] == "linger"]
+    if len(lingering) != 2:
+        bad.append(f"linger: {len(lingering)} cells, expected the plant and its twin")
+    for c in lingering:
+        if not 0.15 <= (c.get("settle") or 0) < 1.0:
+            bad.append(f"linger {c['subject']['name']}: waited {c.get('settle')} s for a thread that works 0.3 s after the answer")
+        if not a.allow_busy and any(f.startswith("busy-machine") for f in V.timing_flags(c, jobs.get(("linger", "all")))):
+            bad.append(f"linger {c['subject']['name']}: flagged busy-machine although the runner waits for the subject before it")
     # memory: per call, the whole process group, and not carried over to the next call
     mb = __import__("plant_honest").ALLOC_MB if plants in sys.path else 96
     for g in ("road8", "dkron8"):
