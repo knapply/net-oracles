@@ -769,7 +769,7 @@ io_snap,io_formats,N11d,corroborated,1,1,0,0,0,definition;networkit,definition;n
 io_tsplib,io_formats,N11d,corroborated,1,1,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 io_tsplib_explicit,io_formats,N11d,corroborated,1,1,0,0,0,answers:io_text_readings;definition,answers:io_text_readings;definition,io_text_readings,-
 k_plexes_2,groups,N11d,partial,33,9,24,0,0,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,kplex_and_coreness_small_graphs;no_edge_forced,-
-k_plexes_3_min5,groups,N11d,partial,30,8,22,0,0,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,kplex_and_coreness_small_graphs;no_edge_forced,-
+k_plexes_3_min5,groups,N11d,partial,30,9,21,0,0,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,kplex_and_coreness_small_graphs;no_edge_forced,-
 k_truss_3_edges,cores,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 k_truss_3_nodes,cores,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 k_truss_4_edges,cores,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
@@ -1114,7 +1114,7 @@ paths_sssp_unweighted_in,paths,N11c,corroborated,16,16,0,0,0,definition;networkx
 paths_sssp_weighted,paths,N11c,partial,11,10,1,0,0,definition;networkx,definition;networkx,-,-
 pl_embedding,planarity,N11c,partial,31,28,3,0,0,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,no_edge_forced;nonplanar_embeddings;planarity_small_graphs,-
 pl_embedding_darts,planarity,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-pl_embedding_smallest,planarity,N11c,partial,31,29,2,0,0,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,no_edge_forced;nonplanar_embeddings;planarity_small_graphs,-
+pl_embedding_smallest,planarity,N11c,corroborated,31,31,0,0,0,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,no_edge_forced;nonplanar_embeddings;planarity_small_graphs,-
 pl_embedding_valid,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;networkx,boost;definition;networkx,-,-
 pl_kuratowski_nx,planarity,N11c,corroborated,37,37,0,0,0,answers:planarity_small_graphs;definition;networkx,answers:planarity_small_graphs;definition;networkx,planarity_small_graphs,-
 pl_kuratowski_valid,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;networkx,boost;definition;networkx,-,-

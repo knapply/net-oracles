@@ -188,3 +188,16 @@ value = "nan"
 [[case.plant]]
 why = "the pair read as undirected, a single pair"
 value = 0
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "k_plexes_3_min5"
+derivation = """Read as undirected, the 7-cycle, every node of degree 2. A 3-plex of s members needs each
+member tied to at least s - 3 others inside. s = 5: two neighbours each, but leaving out two nodes of
+the cycle leaves one or two paths, whose ends have at most one neighbour inside. s = 6 and 7 need 3
+and 4 neighbours, more than the degree. None."""
+value = []
+[[case.plant]]
+why = "five consecutive nodes taken for a 3-plex (its ends have one neighbour inside)"
+value = [[0, 1, 2, 3, 4]]

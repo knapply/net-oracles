@@ -175,7 +175,6 @@ N11c,paths,paths_sssp_cutoff_weighted,paths_sssp,partial,11,10,definition;networ
 N11c,paths,paths_sssp_strength,paths_sssp,partial,11,10,definition;networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx sknetwork
 N11c,paths,paths_sssp_weighted,paths_sssp,partial,11,10,definition;networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx sknetwork
 N11c,planarity,pl_embedding,,partial,31,28,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,planarity,pl_embedding_smallest,,partial,31,29,answers:no_edge_forced;answers:nonplanar_embeddings;answers:planarity_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_asteroidal,st_asteroidal,partial,6,5,answers:asteroidal_free_small_graphs;answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_coloring,st_coloring,partial,6,2,answers:one_node_forced;answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_embedding,st_embedding,partial,31,28,answers:no_edge_forced;answers:nonplanar_embeddings;answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -295,7 +294,7 @@ N11d,groups,fast_greedy_membership,fast_greedy,partial,21,15,definition;networkx
 N11d,groups,fast_greedy_resolution,fast_greedy,partial,21,18,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
 N11d,groups,girvan_newman_membership,girvan_newman,partial,20,14,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht pyigraph ucinet
 N11d,groups,k_plexes_2,k_plexes,partial,33,9,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
-N11d,groups,k_plexes_3_min5,k_plexes,partial,30,8,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
+N11d,groups,k_plexes_3_min5,k_plexes,partial,30,9,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
 N11d,groups,lambda_sets,lambda_sets,partial,37,36,definition;networkx,documented: ucinet
 N11d,groups,leading_eigen,leading_eigen,partial,19,17,definition;igraph,documented: ucinet
 N11d,groups,leading_eigen_membership,leading_eigen,partial,19,17,answers:one_node_forced;definition;igraph,documented: ucinet

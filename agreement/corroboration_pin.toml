@@ -181,6 +181,8 @@ no_reference_entries = 37
 # 2064 to 2006 (corroborate-6): 58 known answers forced where there is no edge to count, list or
 # merge, or where a ratio's denominator vanishes (answers/families/no_edge_forced.toml: empty,
 # single_node, and the k-plexes of pair).
-uncorroborated_rows = 2006
+# 2006 to 2003 (corroborate-6): three more forced cases (pl_embedding_smallest on path10 and pair,
+# k_plexes_3_min5 on cycle7_dir).
+uncorroborated_rows = 2003
 unexplained_entries = 0
 constant_entries = 52

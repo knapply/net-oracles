@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2006,
+  "uncorroborated_rows": 2003,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2006,
+  "uncorroborated_rows": 2003,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1060,
+  "corroborated": 1061,
   "no-reference": 37,
-  "partial": 346,
+  "partial": 345,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33990,
-  "single": 1570,
+  "corroborated": 33993,
+  "single": 1567,
   "split": 436,
   "unchecked": 6669
  },
  "vectors": {
   "value": 82048,
-  "uncorroborated": 2022,
+  "uncorroborated": 2019,
   "uncorroborated_by_oracle": {
-   "definition": 1551,
-   "networkx": 271,
+   "definition": 1550,
+   "networkx": 269,
    "pyigraph": 78,
    "igraph": 41,
    "ergm": 34,
@@ -261,8 +261,8 @@
    "partial": 20
   },
   "planarity": {
-   "corroborated": 8,
-   "partial": 2
+   "corroborated": 9,
+   "partial": 1
   },
   "positions": {
    "corroborated": 5,
@@ -362,7 +362,7 @@
  "lanes": {
   "N11a": 31,
   "N11b": 75,
-  "N11c": 87,
+  "N11c": 86,
   "N11d": 198
  },
  "no_second_source": {
@@ -985,7 +985,7 @@
   {
    "id": "kplex_and_coreness_small_graphs",
    "measure": "k_plexes_2 (maximal 2-plexes of at least 3 nodes), k_plexes_3_min5 (maximal 3-plexes of at least 5 nodes), core_periphery_correlation (groups.yaml)",
-   "cases": 14,
+   "cases": 15,
    "path": "answers/families/kplex_and_coreness_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -1282,7 +1282,7 @@
   {
    "id": "planarity_small_graphs",
    "measure": "planar embeddings and Kuratowski subgraphs (pl_embedding, pl_embedding_smallest, pl_kuratowski_nx)",
-   "cases": 6,
+   "cases": 8,
    "path": "answers/families/planarity_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -3043,6 +3043,15 @@
    "outcome": "agree",
    "positions": 30,
    "of": 30
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "map_equation_partitions",
@@ -6528,6 +6537,15 @@
    "of": 4
   },
   {
+   "family": "planarity_small_graphs",
+   "fixture": "pair",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 4,
+   "of": 4
+  },
+  {
    "family": "pn_centrality_directed",
    "fixture": "pair",
    "entry": "pn_centrality",
@@ -7867,6 +7885,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "path10",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 28,
+   "of": 28
   },
   {
    "family": "planarity_small_graphs",
@@ -15260,6 +15287,17 @@
    "why": "the wrap-around runs left out"
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "five consecutive nodes taken for a 3-plex (its ends have one neighbour inside)"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "cycle7_dir",
    "entry": "map_equation",
@@ -21794,6 +21832,27 @@
    "why": "the arc kept one way only (node 1 with no neighbour)"
   },
   {
+   "family": "planarity_small_graphs",
+   "fixture": "pair",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "pair",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the arc's head left without the tail as a neighbour"
+  },
+  {
    "family": "pn_centrality_directed",
    "fixture": "pair",
    "entry": "pn_centrality",
@@ -24980,6 +25039,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the count read as the degree of the visited node (2 for an inner node)"
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "path10",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "path10",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "node 1's rotation started at its larger neighbour"
   },
   {
    "family": "planarity_small_graphs",
@@ -34617,7 +34697,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "f0d240a00f4bb313e7c3a0e9e99433f2b87ac4e2dce385e39cbe9c923582cfaf",
+   "sha256": "fef3334415c9064ae380be8e5c568089c27903b7ccef6bca3640cd2d5358fd33",
    "lines": 44093
   }
  }
