@@ -1,4 +1,10 @@
-"""Graph suites: seeded generators and checked downloads, written as edge files (see common.py)."""
+"""Graph suites: seeded generators and checked downloads, written as edge files (see common.py).
+
+Pins. graphs.lock lists, per graph, the node count, the edge count, the directed flag and the sha256 of
+its edge file. `materialize` checks every graph it hands out against its pin, each time (a cached file
+too): a file that differs is refused (PinError), and so is a graph without a pin unless the caller
+allows unpinned graphs. `python3 bench/graphs.py lock NAME...` prints the lock lines of graphs built here.
+"""
 from __future__ import annotations
 
 import gzip
@@ -214,8 +220,55 @@ def export_rdata(dataset: str, path: str) -> dict:
     return {"nodes": n, "edges": int(len(w1)), "directed": directed, "source": f"R dataset {dataset}, wave 1 as the edge file"}
 
 
+class PinError(RuntimeError):
+    """A graph is not the pinned one, or has no pin."""
+
+
+LOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graphs.lock")
+_pins = None
+
+
+def read_lock(path: str = LOCK) -> dict:
+    """{name: {n, m, directed, sha256}} of a lock file: one line per graph, `name n m directed sha256`."""
+    pins = {}
+    with open(path) as f:
+        for ln in f:
+            ln = ln.split("#", 1)[0].split()
+            if not ln:
+                continue
+            if len(ln) != 5 or not re.fullmatch(r"[0-9a-f]{64}", ln[4]) or ln[3] not in ("0", "1") or ln[0] in pins:
+                raise PinError(f"{path}: bad or repeated line for {ln[0]}")
+            pins[ln[0]] = {"n": int(ln[1]), "m": int(ln[2]), "directed": ln[3] == "1", "sha256": ln[4]}
+    return pins
+
+
+def pin_of(name: str):
+    global _pins
+    if _pins is None:
+        _pins = read_lock() if os.path.exists(LOCK) else {}
+    return _pins.get(name)
+
+
+def lock_line(name: str, path: str) -> str:
+    n, directed = common.read_header(path)
+    return f"{name} {n} {(os.path.getsize(path) - common.HEADER) // 8} {int(directed)} {sha256(path)}"
+
+
+def check_pin(name: str, path: str, allow_unpinned: bool = False, pin="lock") -> None:
+    """Refuse (PinError) the edge file at `path` unless it is the pinned graph `name`."""
+    pin = pin_of(name) if pin == "lock" else pin
+    if pin is None:
+        if allow_unpinned:
+            return
+        raise PinError(f"graph {name} has no pin in graphs.lock ({lock_line(name, path)}); pass --allow-unpinned to use it")
+    got = sha256(path)
+    if got != pin["sha256"]:
+        raise PinError(f"graph {name}: the file's sha256 {got} differs from the pin {pin['sha256']} ({path})")
+
+
 def materialize(name: str, spec: dict, seed: int, cache: str, allow_unpinned: bool = False) -> str:
-    """Path of graph `name` in `cache`, built on first use (with PATH.sources, the search sources)."""
+    """Path of graph `name` in `cache`, built on first use (with PATH.sources, the search sources),
+    checked against its pin (check_pin). A download is pinned by the sha256 of the file as served."""
     os.makedirs(cache, exist_ok=True)
     path = os.path.join(cache, name + ".edges")
     if not os.path.exists(path):
@@ -230,6 +283,8 @@ def materialize(name: str, spec: dict, seed: int, cache: str, allow_unpinned: bo
             info = download(spec["download"], path, allow_unpinned)
         with open(path + ".txt", "w") as f:
             f.write(info["source"] + "\n")
+    if "download" not in spec:
+        check_pin(name, path, allow_unpinned)
     if not os.path.exists(path + ".sources"):
         n, directed, edges = common.read_edges(path)
         src = common.pick_sources(edges, n, os.path.basename(path), directed=directed)
@@ -284,7 +339,23 @@ def check_downloads(argv=None) -> int:
     return 1 if bad else 0
 
 
+def print_lock(argv=None) -> int:
+    """Build the named graphs (every generated graph without names) and print their lock lines."""
+    import argparse
+    import yaml
+    ap = argparse.ArgumentParser(prog="graphs.py lock")
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
+    a = ap.parse_args(argv)
+    gr = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "graphs.yaml")))
+    for name in a.names or [n for n, s in gr["graphs"].items() if "download" not in s]:
+        print(lock_line(name, materialize(name, gr["graphs"][name], gr["seed"], a.cache, allow_unpinned=True)), flush=True)
+    return 0
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["downloads"]:
         sys.exit(check_downloads(sys.argv[2:]))
-    sys.exit("usage: graphs.py downloads [--cache DIR]")
+    if sys.argv[1:2] == ["lock"]:
+        sys.exit(print_lock(sys.argv[2:]))
+    sys.exit("usage: graphs.py downloads [--cache DIR] | lock [NAME...] [--cache DIR]")

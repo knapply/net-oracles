@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Timing-truth plant, honest: what the checks must pass. Entries: `clock` (sleeps 0.1 s), `spin`
-(0.15 s of work on one thread, declared as one thread), `bfs` (a real search). Built on bench/common.py,
-so it also runs one-shot through run.py --adapters-dir."""
+(0.15 s of work on one thread, declared as one thread), `work` and `spin_short` (20 ms and 5 ms of
+work on one thread: calls short enough to be batched), `bfs` (a real search), and the memory entries:
+`linger` (returns after 60 ms and leaves a thread working for 0.3 s, as the worker threads of a parallel
+runtime do after a call: the runner must wait for it before it times the next subject), `alloc` (holds ALLOC_MB of touched memory during the call and frees it), `alloc_child` (a child
+process holds as much for 0.2 s) and `rest` (sleeps 50 ms, allocates nothing: the memory of the calls
+before it must not be counted to it). Built on bench/common.py, so it also runs one-shot through
+run.py --adapters-dir."""
 import os
+import subprocess
 import sys
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +25,27 @@ def spin(seconds):
     while time.perf_counter() - t < seconds:
         x += 1
     return x
+
+
+ALLOC_MB = 96
+
+
+def alloc(mb=ALLOC_MB):
+    """Hold `mb` MB of resident memory (every page written) until the call returns."""
+    x = bytearray(mb << 20)
+    x[::4096] = b"\1" * (len(x) // 4096)
+    return len(x)
+
+
+def alloc_child(mb=ALLOC_MB, seconds=0.2):
+    """A child process (same process group) holds `mb` MB for `seconds`; this process holds nothing."""
+    subprocess.run([sys.executable, "-c", f"import time\nx = bytearray({mb} << 20)\nx[::4096] = b'\\1' * (len(x) // 4096)\n"
+                                          f"time.sleep({seconds})"], check=True)
+
+
+def linger(G, ctx):
+    threading.Thread(target=spin, args=(0.3,), daemon=True).start()
+    time.sleep(0.06)
 
 
 def bfs(adj, s, limit=None):
@@ -40,6 +68,12 @@ class Honest(Adapter):
         self.calls = {
             "clock": lambda G, c: time.sleep(0.1),
             "spin": lambda G, c: spin(0.15) and None,
+            "work": lambda G, c: spin(0.02) and None,
+            "spin_short": lambda G, c: spin(0.005) and None,
+            "linger": linger,
+            "alloc": lambda G, c: alloc() and None,
+            "alloc_child": lambda G, c: alloc_child(),
+            "rest": lambda G, c: time.sleep(0.05),
             "bfs": lambda G, c: (lambda r: lambda: {"reached": r})(
                 bfs(G, c.sources[0], None if self.measures_fraction >= 1 else int(self.measures_fraction * c.n))),
         }

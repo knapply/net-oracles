@@ -1,0 +1,18 @@
+# The Linux system the R lock (r.txt) is installed on, and the system libraries
+# the R packages link there. The snapshot of r.txt serves Linux binaries built
+# for one distribution (tools/r_install.R picks them by the runner's codename),
+# and pak installs the system libraries they need with apt from that
+# distribution, so the runner image decides these versions, not the snapshot.
+# On 21 December 2026 `ubuntu-latest` was Ubuntu 26.04: the platforms
+# workflow's Linux jobs, which ran there, got the snapshot's binaries for
+# 26.04 and GEOS 3.14.1 from apt, where the oracle workflow (ubuntu-24.04)
+# writes the reference outputs with GEOS 3.12.1.
+#
+# tools/r_install.R --system THIS fails on Linux when the system or a library
+# differs; scripts/version_lock.py check holds the VERSION files to it and
+# every workflow job that installs R to the image named here.
+#
+# Lines: `image NAME` (the runner image; its /etc/os-release ID-VERSION_ID),
+# then `LIBRARY VERSION` as the R package that links it reports the version.
+image ubuntu-24.04
+GEOS 3.12.1
