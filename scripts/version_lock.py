@@ -17,6 +17,13 @@ CLAIMS says, for each tool directory, which name in its VERSION text is held to 
 A tool directory missing from CLAIMS fails, as does a claimed name the VERSION text does not hold.
 UNLOCKED lists the components a VERSION names that no lock pins (system or conda-forge packages
 installed unpinned), each with the reason, so a reader sees what is recorded but not held.
+
+The R packages' system libraries come from the Linux distribution, not from the R snapshot:
+harness/tools/locks/r-system.txt names the runner image and the libraries (GEOS) as the outputs
+record them. A VERSION is held to it like any lock, and every workflow job that installs R
+(.github/actions/r-lock, tools/r_install.R) must run its Linux on that image: on 21 December 2026
+the platforms workflow ran on ubuntu-latest, by then Ubuntu 26.04, and sf linked GEOS 3.14.1 there
+against the 3.12.1 of the outputs (ubuntu-24.04), with every check green.
 Sized packs whose recorded version differs are listed in harness/version_stale.tsv (pack, recorded,
 locked): such a pack's values were computed by another version and need the sized groups to be
 regenerated; the list may only shrink, and a stale pack not listed fails.
@@ -38,7 +45,7 @@ STALE = HARNESS / "version_stale.tsv"
 # tool directory -> [(name as the VERSION text writes it, lock, package in that lock)]
 # lock: "main", "env:NAME", "r", "conda:graph-tool", "conda:system" (the native tools' explicit lock
 # of linux-64, harness/tools/locks/system-linux-64.conda.lock, the platform that writes the outputs),
-# "download"
+# "download", "r-system" (harness/tools/locks/r-system.txt: the system libraries of the R packages)
 CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "backbone": [("backbone", "r", "backbone")],
     "bct": [("BCT", "download", "BCT"), ("Octave", "conda:system", "octave")],
@@ -82,7 +89,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "rustworkx": [("rustworkx", "env:rustworkx", "rustworkx")],
     "s2": [("s2", "r", "s2")],
     "scipy": [("scipy", "main", "scipy"), ("numpy", "main", "numpy")],
-    "sf": [("sf", "r", "sf")],
+    "sf": [("sf", "r", "sf"), ("GEOS", "r-system", "GEOS")],
     "signnet": [("signnet", "r", "signnet")],
     "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
     "sna": [("sna", "r", "sna")],
@@ -94,7 +101,6 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
 # components a VERSION names that no lock pins: (tool, name) -> why
 UNLOCKED = {
     ("nauty", "nauty"): "the nauty release bundled in the pinned pynauty wheel (held through pynauty)",
-    ("sf", "GEOS"): "the system library of the runner image (ubuntu-24.04), not a lock",
     ("definition", "definition"): "direct evaluation in the repository's own code: no tool",
     ("published", "published"): "published tables: no tool",
 }
@@ -133,6 +139,16 @@ def _conda(path: Path) -> dict[str, str]:
     return out
 
 
+def _plain(path: Path) -> dict[str, str]:
+    """`NAME VERSION` lines (r-system.txt)."""
+    out = {}
+    for line in path.read_text().splitlines():
+        f = line.split("#", 1)[0].split()
+        if len(f) >= 2:
+            out[f[0].lower()] = f[1]
+    return out
+
+
 def _downloads(path: Path) -> dict[str, str]:
     out = {}
     for line in path.read_text().splitlines():
@@ -159,6 +175,8 @@ def locked(lock: str, package: str, root: Path = ROOT) -> str | None:
         table = _conda(locks / "system-linux-64.conda.lock")
     elif lock == "download":
         table = _downloads(locks / "downloads.txt")
+    elif lock == "r-system":
+        table = _plain(locks / "r-system.txt")
     else:
         raise ValueError(f"unknown lock {lock}")
     return table.get(package.lower())
@@ -206,6 +224,55 @@ def check_golden(root: Path = ROOT, claims: dict | None = None) -> list[str]:
     for tool in claims:
         if tool not in tools:
             errors.append(f"{tool}: in CLAIMS but there is no harness/golden/{tool}")
+    return errors
+
+
+R_INSTALL = ("./.github/actions/r-lock", "r_install.R", "r-lib/actions/setup-r")
+JOB_RE = re.compile(r"^  ([A-Za-z0-9_-]+):[ \t]*$", re.M)
+RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*(.+?)\s*$", re.M)
+MATRIX_OS_RE = re.compile(r"^\s*os:\s*\[(.*?)\]\s*$", re.M)
+
+
+def r_images(text: str) -> dict[str, list[str]]:
+    """{job: the runner images it can run on} for the jobs of a workflow text that install R."""
+    head = re.search(r"^jobs:[ \t]*$", text, re.M)
+    if not head:
+        return {}
+    jobs = text[head.end():]
+    starts = list(JOB_RE.finditer(jobs))
+    out = {}
+    for i, m in enumerate(starts):
+        block = jobs[m.end():starts[i + 1].start() if i + 1 < len(starts) else len(jobs)]
+        if not any(k in block for k in R_INSTALL):
+            continue
+        images = []
+        for r in RUNS_ON_RE.findall(block):
+            r = r.strip("'\"")
+            if r.replace(" ", "") == "${{matrix.os}}":
+                mo = MATRIX_OS_RE.search(block)
+                images += [x.strip().strip("'\"") for x in mo.group(1).split(",")] if mo else [r]
+            else:
+                images.append(r)
+        out[m.group(1)] = images
+    return out
+
+
+def check_r_runners(root: Path = ROOT) -> list[str]:
+    """Every job that installs R runs its Linux on the image of r-system.txt (macOS and Windows take
+    the snapshot's own binaries, which bundle their libraries: platform differences, recorded)."""
+    want = locked("r-system", "image", root)
+    if want is None:
+        return ["harness/tools/locks/r-system.txt names no runner image (`image NAME`)"]
+    errors = []
+    for wf in sorted((root / ".github" / "workflows").glob("*.yml")):
+        for job, images in r_images(wf.read_text()).items():
+            for img in images or ["(none)"]:
+                if img.startswith(("macos-", "windows-")):
+                    continue
+                if img != want:
+                    errors.append(f"{wf.relative_to(root).as_posix()}: job {job} installs R on {img}, not on {want} "
+                                  "(harness/tools/locks/r-system.txt: the snapshot's Linux binaries and their system "
+                                  "libraries are those of that image)")
     return errors
 
 
@@ -262,7 +329,7 @@ def main(argv: list[str]) -> int:
         return 0 if argv[:1] in (["-h"], ["--help"]) else 2
     errors = check_golden()
     e2, notes = check_sized()
-    errors += e2
+    errors += e2 + check_r_runners()
     for n in notes:
         print(n)
     for (tool, name), why in sorted(UNLOCKED.items()):
@@ -272,7 +339,8 @@ def main(argv: list[str]) -> int:
             print(f"::error title=version lock::{e}", file=sys.stderr)
         print(f"{len(errors)} recorded versions differ from their locks", file=sys.stderr)
         return 1
-    print(f"every VERSION of {len(CLAIMS)} tools and every sized pack not listed in harness/version_stale.tsv agree with the locks")
+    print(f"every VERSION of {len(CLAIMS)} tools and every sized pack not listed in harness/version_stale.tsv agree with the locks; "
+          "every job that installs R runs on the image of harness/tools/locks/r-system.txt")
     return 0
 
 

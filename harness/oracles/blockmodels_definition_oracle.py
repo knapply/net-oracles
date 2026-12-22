@@ -8,20 +8,20 @@ growth strings) on fixtures of at most 12 nodes.
 
 This oracle shares no code or algorithmic idea with the candidate: every
 block is recounted from the matrix for every partition. Each fit has a hard
-time limit of 300 seconds (signal.alarm).
+time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/blockmodels_definition_oracle.py
 """
 
 from __future__ import annotations
 
-import signal
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+import cell_limit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "blockmodels"
@@ -31,14 +31,6 @@ CELL_TIME_LIMIT = 300
 
 TYPES = {"structural": ("nul", "com"), "regular": ("nul", "reg"),
          "generalized": ("nul", "com", "reg", "rre", "cre")}
-
-
-class TimeLimit(Exception):
-    pass
-
-
-def _alarm(signum, frame):
-    raise TimeLimit()
 
 
 def matrix(fx):
@@ -131,19 +123,16 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
     # The cap holds the partition search; a criterion of a fixed partition is O(n^2).
     if fx.n > MAX_NODES and v["params"]["fn"] != "blockmodel_criterion":
         return None
-    signal.alarm(CELL_TIME_LIMIT)
     try:
-        values = compute(fx, v["params"])
-    except TimeLimit:
+        with cell_limit.limit(CELL_TIME_LIMIT):
+            values = compute(fx, v["params"])
+    except cell_limit.TimeLimit:
         print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
         values = None
-    finally:
-        signal.alarm(0)
     return values
 
 
