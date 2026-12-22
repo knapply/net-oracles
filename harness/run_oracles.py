@@ -67,8 +67,11 @@ HASHES = GOLDEN / ".hashes"
 ENVS = Path(os.environ.get("NETORACLES_ORACLE_ENVS", Path.home() / "oracle-envs"))
 
 # A script that computes only the manifest entries listing one oracle says
-# so with `# oracle-entries: <oracle>` in its first lines.
-ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
+# so with `# oracle-entries: <oracle>` in its first lines, and one that computes
+# only those of some areas (manifest file stems) with
+# `# oracle-entries: <oracle> in <area> <area> ...`: two scripts of one tool
+# that split its entries by area then rerun only when their own entries change.
+ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", re.M)
 # Every script runs with its numerical libraries on one thread: a threaded BLAS or a thread pool
 # sums in an order that depends on the thread count, so the last digits of a value would follow
 # the machine's core count. The adapter protocol's children run the same way
@@ -224,7 +227,10 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         # editing other entries does not rerun it.
         import yaml
         name = entries.group(1)
+        only = set(entries.group(2).split()) if entries.group(2) else None
         for p in manifests:
+            if only is not None and p.stem not in only:
+                continue
             for key, spec in (yaml.safe_load(p.read_text()) or {}).items():
                 if name in spec.get("oracles", {}):
                     part = {k: spec.get(k) for k in ("params", "applies_to", "requires_weights")}

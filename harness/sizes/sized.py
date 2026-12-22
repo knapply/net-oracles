@@ -157,7 +157,7 @@ def oracle_name(script: Path) -> str | None:
     serve several)."""
     import re
     head = "\n".join(script.read_text().splitlines()[:10])
-    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", head, re.M)
+    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", head, re.M)
     if m:
         return m.group(1)
     stem = script.stem.removesuffix("_oracle")

@@ -31,6 +31,10 @@ tree_mst_weight:
     boost:
       call: 'Boost Graph Library kruskal_minimum_spanning_tree (unit weights: tree edge count)
         (oracles/system/boost/oracle.cpp)'
+    graphtool:
+      call: >-
+        sum of the unit weights of gt.minimum_spanning_tree(g) (Kruskal) on the undirected
+        multigraph (graphtool_core_oracle.py)
 
 tree_mst_weight_weighted:
   params: {fn: spanning_weight, weighted: true}
@@ -51,6 +55,10 @@ tree_mst_weight_weighted:
         on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     boost:
       call: Boost Graph Library kruskal_minimum_spanning_tree (oracles/system/boost/oracle.cpp)
+    graphtool:
+      call: >-
+        sum of g.ep.weight over gt.minimum_spanning_tree(g, weights = g.ep.weight)
+        (graphtool_core_oracle.py)
 
 tree_maxst_weight_weighted:
   params: {fn: spanning_weight, weighted: true, maximum: true}
@@ -62,6 +70,10 @@ tree_maxst_weight_weighted:
       call: "Jarnik-Prim on the dense matrix of heaviest edges"
     networkx:
       call: "nx.maximum_spanning_tree(M, weight = 'weight').size(weight = 'weight')"
+    graphtool:
+      call: >-
+        sum of g.ep.weight over gt.minimum_spanning_tree(g, weights = -g.ep.weight)
+        (graphtool_core_oracle.py)
 
 tree_mst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true}
@@ -225,6 +237,13 @@ dag_is_dag:
       undefined_when: [undirected]
       undefined_reason: >-
         rx.is_directed_acyclic_graph() accepts only a PyDiGraph.
+    graphtool:
+      call: "gt.is_DAG(g) (graphtool_core_oracle.py)"
+      differs_on: [single_node]
+      reason: >-
+        graph-tool reads an undirected graph without edges as acyclic (no edge, no cycle: is_DAG is
+        True), where the entry calls no undirected network a DAG (as NetworkX); on every undirected
+        fixture with an edge both give 0 (an undirected edge is a cycle of two arcs).
 
 dag_closure_cycles:
   params: {fn: closure, reflexive: cycles}
@@ -236,6 +255,8 @@ dag_closure_cycles:
       call: "pairs (u, v) with v reachable from u by at least one arc"
     networkx:
       call: "nx.transitive_closure(G, reflexive = False).edges()"
+    graphtool:
+      call: "edges of gt.transitive_closure(g, reflexive = False) (graphtool_core_oracle.py)"
 
 dag_closure_never:
   params: {fn: closure, reflexive: never}
@@ -247,6 +268,14 @@ dag_closure_never:
       call: "pairs (u, v), v != u reachable from u, and existing self-loops"
     networkx:
       call: "nx.transitive_closure(G, reflexive = None).edges()"
+    graphtool:
+      call: "edges of gt.transitive_closure(g, reflexive = None) (graphtool_core_oracle.py)"
+      differs_when: [loops]
+      reason: >-
+        transitive_closure(reflexive = None) gives no vertex a self-loop, where the entry keeps the
+        self-loops the network has (NetworkX's reflexive = None). Checked on the three directed
+        fixtures with self-loops: the pairs missing are exactly the fixture's self-loops, and
+        nothing else differs.
 
 dag_closure_always:
   params: {fn: closure, reflexive: always}
@@ -258,6 +287,8 @@ dag_closure_always:
       call: "pairs (u, v) with v reachable from u, and every (v, v)"
     networkx:
       call: "nx.transitive_closure(G, reflexive = True).edges()"
+    graphtool:
+      call: "edges of gt.transitive_closure(g, reflexive = True) (graphtool_core_oracle.py)"
 
 dag_reduction:
   params: {fn: reduction}
@@ -269,6 +300,10 @@ dag_reduction:
       call: "arcs u -> v of D such that v is not reachable from another successor of u"
     networkx:
       call: "nx.transitive_reduction(D).edges()"
+    graphtool:
+      call: >-
+        edges of D marked by gt.transitive_reduction(D), D the arcs a -> b with a < b
+        (graphtool_core_oracle.py)
 
 dag_longest_path:
   params: {fn: longest_path}
@@ -337,6 +372,10 @@ dag_immediate_dominators:
       call: "the strict dominator of v dominated by all others; d dominates v when v is unreachable from 0 without d"
     networkx:
       call: "nx.immediate_dominators(G, 0), with 0 for the start and -1 for unreachable nodes"
+    graphtool:
+      call: >-
+        gt.dominator_tree(g, 0), 0 for the start and -1 where gt.label_out_component(g, 0) is false
+        (graphtool_core_oracle.py)
 
 dag_dominance_frontiers:
   params: {fn: frontiers}
@@ -350,6 +389,10 @@ dag_dominance_frontiers:
         The null graph has no start node 0; the candidate rejects the start.
     networkx:
       call: "nx.dominance_frontiers(G, 0), one sorted tuple per node, (-1) if unreachable"
+    graphtool:
+      call: >-
+        gt.dominance_frontiers(g, 0), one sorted tuple per node, (-1) where
+        gt.label_out_component(g, 0) is false (graphtool_core_oracle.py)
 
 dag_lca:
   params: {fn: dag_lca, order: input}

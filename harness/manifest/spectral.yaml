@@ -100,6 +100,8 @@ pagerank:
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
         the candidate and NetworkX return.
+    graphtool:
+      call: "gt.pagerank(g, damping = 0.85, epsilon = 1e-15) (graphtool_core_oracle.py)"
 
 pagerank_networkx:
   params: {fn: pagerank, damping: 0.85, loops: once}
@@ -162,6 +164,15 @@ pagerank_networkx:
         the candidate and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+    graphtool:
+      call: "gt.pagerank(g, damping = 0.85, epsilon = 1e-15) (graphtool_core_oracle.py)"
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 pagerank_weighted:
   params: {fn: pagerank, damping: 0.85, weighted: true, loops: twice}
@@ -276,6 +287,14 @@ pagerank_weighted:
         As for the definition: a negative weight is no transition probability. Measured on
         senate_month (votes against -1): scikit-network gives negative scores (down to -0.014),
         JGraphT -1000 (its non-finite marker) on some nodes, Gephi NaN.
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 0.85, weight = g.ep.weight, epsilon = 1e-15)
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain (no transition probability or attenuated
+        walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
 
 pagerank_personalized:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, loops: twice}
@@ -322,6 +341,10 @@ pagerank_personalized:
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
         the candidate and NetworkX return.
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 0.85, pers = mod3plus1 / sum, epsilon = 1e-15)
+        (graphtool_core_oracle.py)
 
 pagerank_personalized_networkx:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, loops: once}
@@ -374,6 +397,17 @@ pagerank_personalized_networkx:
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
         the candidate and NetworkX return.
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 0.85, pers = mod3plus1 / sum, epsilon = 1e-15)
+        (graphtool_core_oracle.py)
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 pagerank_uniform_dangling:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, dangling: uniform, loops: once}
@@ -437,6 +471,9 @@ pagerank_undirected:
       call: "igraph::page_rank(g, directed = FALSE, weights = NA)$vector"
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, directed=False, weights=None)"
+    graphtool:
+      call: >-
+        gt.pagerank(g read undirected, damping = 0.85, epsilon = 1e-15) (graphtool_core_oracle.py)
 
 katz:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, loops: once, normalized: true}
@@ -467,6 +504,17 @@ katz:
         reproduces the backend to 1e-15 on borders_africa and borders_europe (one and two nodes
         without in-links) and on glottolog_chibchan, which has no directed cycle, so every entry
         vanishes and the backend returns 0 for all 59 nodes.
+    graphtool:
+      call: >-
+        gt.katz(g, alpha = 0.5 / lambda_max, epsilon = 1e-15, norm = True), lambda_max of
+        gt.adjacency(g) (graphtool_core_oracle.py)
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 katz_weighted:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, weighted: true, loops: once, normalized: true}
@@ -503,6 +551,14 @@ katz_weighted:
       reason: >-
         graphblas-algorithms' katz_centrality drops the beta term for nodes
         without in-links (see katz).
+    graphtool:
+      call: >-
+        gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),
+        lambda_max of gt.adjacency(g, weight) (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain (no transition probability or attenuated
+        walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
 
 katz_igraph:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, loops: ignore, normalized: false}
@@ -539,6 +595,10 @@ katz_igraph:
         1.82 bea_use71, 0.169 borders_africa, 0.0302 borders_europe, 1.07 osm_village, 2.11
         real_weights_dir, 1.87 weighted_dir; every directed fixture with a real spectrum
         (complete5_dir, state_migration) gets a value. The other oracles cover these fixtures.
+    graphtool:
+      call: >-
+        gt.katz(g without loops, alpha = 0.5 / lambda_max, epsilon = 1e-15, norm = False),
+        lambda_max of gt.adjacency(g without loops) (graphtool_core_oracle.py)
 
 katz_exogenous:
   params: {fn: katz, alpha_fraction: 0.9, mode: in, beta: mod3plus1, loops: ignore, normalized: false}
@@ -557,6 +617,10 @@ katz_exogenous:
         such matrices for every entry, peaked at 5.9 GB at n = 10,000 (real_mid_activsg10k), and
         at n = 27,275 one matrix alone is 5.5 GB (real_mid_glottolog_full: "cannot allocate
         vector of size 5.5 Gb"). Within 10,000 nodes every committed value stays.
+    graphtool:
+      call: >-
+        gt.katz(g without loops, alpha = 0.9 / lambda_max, beta = mod3plus1, epsilon = 1e-15, norm =
+        False) (graphtool_core_oracle.py)
 
 bonacich:
   non_numbers: [nan]
@@ -1239,6 +1303,13 @@ assortativity_degree:
         digraph, every degree equal: NaN). The directed values equal Newman's undirected formula
         applied to the arcs with the source's out-degree and the target's in-degree pooled into one
         mean and variance, exactly, on every directed fixture (F058).
+    graphtool:
+      call: "gt.scalar_assortativity(g, 'total')[0] (undirected graphs) (graphtool_core_oracle.py)"
+      undefined_when: [directed]
+      undefined_reason: >-
+        gt.scalar_assortativity takes one degree for both ends of an arc, so Newman's directed
+        coefficient (the source's out-degree against the target's in-degree) is not available; the
+        undirected reading is assortativity_degree_undirected.
 
 assortativity_degree_networkx:
   non_numbers: [nan]
@@ -1258,6 +1329,19 @@ assortativity_degree_networkx:
         candidate and the definition oracle agree on to 1e-12. Oracle
         quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
+    graphtool:
+      call: "gt.scalar_assortativity(g, 'total')[0] (undirected graphs) (graphtool_core_oracle.py)"
+      undefined_when: [directed]
+      undefined_reason: >-
+        gt.scalar_assortativity takes one degree for both ends of an arc, so Newman's directed
+        coefficient (the source's out-degree against the target's in-degree) is not available.
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 assortativity_degree_undirected:
   non_numbers: [nan]
@@ -1287,6 +1371,10 @@ assortativity_degree_undirected:
         candidate and the definition oracle agree on to 1e-12. Oracle
         quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
+    graphtool:
+      call: >-
+        gt.scalar_assortativity(GraphView(g, directed = False), 'total')[0]
+        (graphtool_core_oracle.py)
 
 assortativity_degree_weighted:
   params: {fn: assortativity_degree, weighted: true, directed: true, loops: once}
@@ -1319,6 +1407,8 @@ assortativity_nominal:
       call: "igraph::assortativity_nominal(g, types = (0:(n - 1)) %% 3 + 1, directed = TRUE)"
     pyigraph:
       call: "python-igraph: [g.assortativity_nominal( [v % 3 for v in v0], directed=True)]"
+    graphtool:
+      call: "gt.assortativity(g, types = mod3)[0] (graphtool_core_oracle.py)"
 
 assortativity_nominal_undirected:
   non_numbers: [nan]
@@ -1337,6 +1427,8 @@ assortativity_nominal_undirected:
         homophily fails on networks without ties or with a single node.
     pyigraph:
       call: "python-igraph: [g.assortativity_nominal( [v % 3 for v in v0], directed=False)]"
+    graphtool:
+      call: "gt.assortativity(g read undirected, types = mod3)[0] (graphtool_core_oracle.py)"
 
 assortativity_nominal_networkx:
   non_numbers: [nan]
@@ -1352,6 +1444,15 @@ assortativity_nominal_networkx:
       reason: >-
         Without edges the mixing matrix is empty and the coefficient is 0 / 0;
         NetworkX returns 0, the candidate and igraph return NaN.
+    graphtool:
+      call: "gt.assortativity(g, types = mod3)[0] (graphtool_core_oracle.py)"
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 assortativity_modularity:
   non_numbers: [nan]
@@ -1381,6 +1482,8 @@ assortativity_values:
         homophily fails on networks without ties or with a single node.
     pyigraph:
       call: "python-igraph: [g.assortativity([(7 * v) % 11 for v in v0], directed=True)]"
+    graphtool:
+      call: "gt.scalar_assortativity(g, values = num7)[0] (graphtool_core_oracle.py)"
 
 assortativity_values_in:
   non_numbers: [nan]
@@ -1410,6 +1513,15 @@ assortativity_values_networkx:
       call: "as assortativity_values with an undirected self-loop contributing one arc"
     networkx:
       call: "nx.numeric_assortativity_coefficient(MultiGraph/MultiDiGraph, 'value')"
+    graphtool:
+      call: "gt.scalar_assortativity(g, values = num7)[0] (graphtool_core_oracle.py)"
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 assortativity_covariance:
   non_numbers: [nan]
@@ -1637,6 +1749,15 @@ pagerank_networkx_damping_050:
       call: "as pagerank_networkx, damping 0.5"
     networkx:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-14)"
+    graphtool:
+      call: "gt.pagerank(g, damping = 0.5, epsilon = 1e-15) (graphtool_core_oracle.py)"
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 pagerank_networkx_damping_095:
   params: {fn: pagerank, damping: 0.95, loops: once}
@@ -1653,6 +1774,15 @@ pagerank_networkx_damping_095:
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
         off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)"
+    graphtool:
+      call: "gt.pagerank(g, damping = 0.95, epsilon = 1e-15) (graphtool_core_oracle.py)"
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 pagerank_weighted_networkx_damping_060:
   params: {fn: pagerank, damping: 0.6, weighted: true, loops: once}
@@ -1674,6 +1804,14 @@ pagerank_weighted_networkx_damping_060:
         Negative weights are outside the measure's domain (lengths, transition
         probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 0.6, weight = g.ep.weight, epsilon = 1e-15)
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain (no transition probability or attenuated
+        walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
 
 pagerank_personalized_networkx_damping_030:
   params: {fn: pagerank, damping: 0.3, personalization: mod3plus1, loops: once}
@@ -1684,6 +1822,17 @@ pagerank_personalized_networkx_damping_030:
       call: "as pagerank_personalized_networkx, damping 0.3"
     networkx:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.3, personalization = mod3plus1, tol = 1e-14)"
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 0.3, pers = mod3plus1 / sum, epsilon = 1e-15)
+        (graphtool_core_oracle.py)
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 katz_alpha_010:
   params: {fn: katz, alpha_fraction: 0.1, mode: in, loops: once, normalized: true}
@@ -1696,6 +1845,17 @@ katz_alpha_010:
       call: "nx.katz_centrality_numpy(G, alpha = 0.1 / lambda_max, beta = 1) on the summed adjacency matrix"
       undefined_on: [single_node]
       undefined_reason: katz_centrality_numpy fails on a network with one node.
+    graphtool:
+      call: >-
+        gt.katz(g, alpha = 0.1 / lambda_max, epsilon = 1e-15, norm = True), lambda_max of
+        gt.adjacency(g) (graphtool_core_oracle.py)
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
+        it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its
+        value is the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 katz_alpha_080_weighted:
   params: {fn: katz, alpha_fraction: 0.8, mode: in, weighted: true, loops: once, normalized: true}
@@ -1717,3 +1877,11 @@ katz_alpha_080_weighted:
         Negative weights are outside the measure's domain (lengths, transition
         probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
+    graphtool:
+      call: >-
+        gt.katz(g, alpha = 0.8 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True)
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain (no transition probability or attenuated
+        walk), as the definition oracle declares; graph-tool computes numbers from them anyway.

@@ -59,6 +59,10 @@ Measure id: `mean_distance`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/descriptive.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/descriptive.yaml); [harness/golden/bctpy/](https://github.com/knapply/net-oracles/tree/main/harness/golden/bctpy/); [harness/golden/gephi/](https://github.com/knapply/net-oracles/tree/main/harness/golden/gephi/); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/); [harness/golden/pyigraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/pyigraph/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f123">F123</a></td><td>graph-tool</td><td>defect</td><td>Average shortest path length does not return on an undirected graph with a negative edge length</td></tr></tbody></table></div>
+
 **References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex), [tool_rustworkx](../../references.html#tool_rustworkx)

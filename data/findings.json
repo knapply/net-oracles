@@ -1802,5 +1802,33 @@
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
   "references": []
+ },
+ {
+  "id": "F123",
+  "tool": "graphtool",
+  "version": "4.1",
+  "measure": "mean_distance",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Average shortest path length does not return on an undirected graph with a negative edge length",
+  "reproduction": "Undirected path 0 - 1 - 2 with lengths 1 and -1: gt.average_shortest_path_length(g, weights=w) runs until stopped (60 s, one thread, on three nodes), while gt.eccentricity and gt.diameter on the same graph raise ValueError('The edge weights must be non-negative.').",
+  "observed": "no return (the call has to be killed)",
+  "expected": "an error, as the other distance functions of the library raise for a negative length (or a declared negative cycle: a negative edge of an undirected graph is one)",
+  "evidence": "Seen first on real_small_senate_month (836 negative weights) and bea_use71 by harness/oracles/graphtool_core_oracle.py, which therefore raises before calling the function when a length is negative; the manifest declares those rows undefined (mean_distance_weighted, mean_distance_weighted_strength).",
+  "references": []
+ },
+ {
+  "id": "F124",
+  "tool": "graphtool",
+  "version": "4.1",
+  "measure": "distances",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "All-pairs weighted shortest distance writes the largest double, not inf, for an unreachable pair",
+  "reproduction": "Directed graph with nodes 0, 1 and one arc 0 -> 1 of length 1.5: gt.shortest_distance(g, weights=w)[1] (all pairs, the row of node 1) is [1.7976931348623157e+308, 0.0]; the single-source call gt.shortest_distance(g, source=1, weights=w) gives [inf, 0.0].",
+  "observed": "1.7976931348623157e+308 (DBL_MAX) for the unreachable pair",
+  "expected": "inf, as the function's documentation states for floating point types ('If there is no path between two vertices, the computed distance will correspond to the maximum value allowed by the value type of dist_map, or inf in case of floating point types') and as the single-source form returns",
+  "evidence": "Found by harness/oracles/graphtool_core_oracle.py on every disconnected weighted fixture (distances_weighted, distances_weighted_strength); the script maps the value back to inf before writing, so its reference outputs agree with the definition.",
+  "references": []
  }
 ]

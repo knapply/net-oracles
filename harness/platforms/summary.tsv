@@ -116,6 +116,7 @@ windows	script:bct_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:blockmodels_definition_oracle.py	0	0	0	0	0	0	0	0	0	0	1
 windows	script:boost_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:css_definition_oracle.py	0	0	0	0	0	0	0	0	0	0	1
+windows	script:graphtool_core_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:graphtool_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:inference_definition_oracle.py	0	0	0	0	0	0	0	0	0	0	1
 windows	script:layout_random_boost_oracle.py	0	0	0	0	0	0	0	0	0	1	0

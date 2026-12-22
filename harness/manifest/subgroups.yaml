@@ -72,6 +72,8 @@ coreness_all:
       undefined_reason: kcoreness_centrality_bu is defined for undirected matrices only.
       undefined_when:
       - directed
+    graphtool:
+      call: "gt.kcore_decomposition(g, mode = 'total') (graphtool_core_oracle.py)"
 
 coreness_out:
   params: {fn: coreness, mode: out}
@@ -84,6 +86,8 @@ coreness_out:
       call: "igraph::coreness(g, mode = 'out')"
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"out\")"
+    graphtool:
+      call: "gt.kcore_decomposition(g, mode = 'out') (graphtool_core_oracle.py)"
 
 coreness_in:
   params: {fn: coreness, mode: in}
@@ -96,6 +100,8 @@ coreness_in:
       call: "igraph::coreness(g, mode = 'in')"
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"in\")"
+    graphtool:
+      call: "gt.kcore_decomposition(g, mode = 'in') (graphtool_core_oracle.py)"
 
 max_cliques:
   params: {fn: max_cliques, min_size: 0}
@@ -129,6 +135,14 @@ max_cliques:
       - directed
       - loops
       - multi_edges
+    graphtool:
+      call: "gt.maximal_cliques(g) on the simple undirected reading (graphtool_core_oracle.py)"
+      differs_when: [isolates]
+      reason: >-
+        gt.maximal_cliques leaves out the cliques of one node, that is the isolated nodes of the
+        simple undirected reading; the entry lists each as a maximal clique. Checked on the seven
+        fixtures with isolates: the cliques missing are exactly the singletons, and nothing else
+        differs.
 
 max_cliques_min3:
   params: {fn: max_cliques, min_size: 3}
@@ -152,6 +166,10 @@ max_cliques_min3:
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+    graphtool:
+      call: >-
+        gt.maximal_cliques(g) on the simple undirected reading, those of 3 or more nodes
+        (graphtool_core_oracle.py)
 
 clique_number:
   params: {fn: clique_number}
@@ -184,6 +202,8 @@ clique_number:
       - directed
       - loops
       - multi_edges
+    graphtool:
+      call: "gt.clique_number(g) on the simple undirected reading (graphtool_core_oracle.py)"
 
 # Modularity is validated on a fixed, deterministic partition: node v of n
 # goes to group floor(3 v / n). Modularity is undefined for a network with
@@ -252,6 +272,14 @@ modularity:
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
       undefined_on: [single_node]
+    graphtool:
+      call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
+      differs_when: [directed]
+      reason: >-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction (e_r^2 /
+        2E in its documentation): on every directed fixture its value equals NetworkX's modularity
+        of the same multigraph read without direction (to 1e-16), while the entry takes the directed
+        modularity (out-degree times in-degree over m).
 
 modularity_resolution:
   non_numbers: [nan]
@@ -288,6 +316,13 @@ modularity_resolution:
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
       undefined_on: [single_node]
+    graphtool:
+      call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
+      differs_when: [directed]
+      reason: >-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
+        directed fixture its value equals NetworkX's modularity (resolution 0.5) of the same
+        multigraph read without direction (to 1e-16), while the entry takes the directed modularity.
 
 modularity_weighted:
   params: {fn: modularity, partition: blocks3, resolution: 1.0, weighted: true}
@@ -350,6 +385,14 @@ modularity_weighted:
       undefined_when: [directed]
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
+    graphtool:
+      call: >-
+        gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
+      differs_when: [directed]
+      reason: >-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
+        directed weighted fixture its value equals NetworkX's weighted modularity of the same
+        multigraph read without direction (to 5e-16), while the entry takes the directed modularity.
 
 # Louvain partitions legitimately differ between implementations (and between seeds of one), so a
 # tool's seed-1 modularity is a reference only where every outcome of the method has one
