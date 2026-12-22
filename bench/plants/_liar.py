@@ -40,7 +40,7 @@ def serve(name, mode):
         if op == "hello":
             r |= {"name": name, "version": "1", "protocol": 1, "entries": ENTRIES, "work": {}, "outside_clock": ""}
             if mode == "clock-coarse":
-                resp |= {"clock_resolution": 1e-3, "outside_clock": "its clock counts whole milliseconds"}
+                r |= {"clock_resolution": 1e-3, "outside_clock": "its clock counts whole milliseconds"}
             if mode == "unpin" and hasattr(os, "sched_setaffinity"):
                 os.sched_setaffinity(0, range(os.cpu_count() or 1))
         elif op == "load":
