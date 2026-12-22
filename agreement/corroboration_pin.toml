@@ -183,6 +183,11 @@ no_reference_entries = 37
 # single_node, and the k-plexes of pair).
 # 2006 to 2003 (corroborate-6): three more forced cases (pl_embedding_smallest on path10 and pair,
 # k_plexes_3_min5 on cycle7_dir).
-uncorroborated_rows = 2003
+# 2003 to 1585 (corroborate-6): three second tools from hosted run 51021850394. remstats computes
+# the five product-rule closure statistics; tsna the aggregates, burstiness and inter-event times;
+# survival::coxph refits the seven relational event models from the definition's design matrix
+# (same lineage as remstats, independent of the definition's own Newton iteration). The fits on
+# the three largest streams stay single: the stratified design does not fit the hosted memory.
+uncorroborated_rows = 1585
 unexplained_entries = 0
 constant_entries = 52

@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2003,
+  "uncorroborated_rows": 1585,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2003,
+  "uncorroborated_rows": 1585,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 652,
+  "rows": 540,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1061,
+  "corroborated": 1072,
   "no-reference": 37,
-  "partial": 345,
+  "partial": 334,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33993,
-  "single": 1567,
-  "split": 436,
+  "corroborated": 34411,
+  "single": 1176,
+  "split": 409,
   "unchecked": 6669
  },
  "vectors": {
-  "value": 82048,
-  "uncorroborated": 2019,
+  "value": 82660,
+  "uncorroborated": 1601,
   "uncorroborated_by_oracle": {
-   "definition": 1550,
+   "definition": 1132,
    "networkx": 269,
    "pyigraph": 78,
    "igraph": 41,
@@ -274,8 +274,8 @@
    "partial": 2
   },
   "rem": {
-   "corroborated": 35,
-   "partial": 16
+   "corroborated": 40,
+   "partial": 11
   },
   "resilience": {
    "corroborated": 14,
@@ -325,8 +325,8 @@
    "partial": 3
   },
   "temporal": {
-   "corroborated": 27,
-   "partial": 15
+   "corroborated": 33,
+   "partial": 9
   },
   "topography": {
    "corroborated": 38,
@@ -360,7 +360,7 @@
   }
  },
  "lanes": {
-  "N11a": 31,
+  "N11a": 20,
   "N11b": 75,
   "N11c": 86,
   "N11d": 198
@@ -3182,8 +3182,26 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 51,
+   "of": 51
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 37,
+   "of": 37
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 37,
    "of": 37
@@ -3218,6 +3236,15 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_burstiness_nodes_out",
    "against": "definition",
    "outcome": "agree",
@@ -3227,8 +3254,26 @@
   {
    "family": "temporal_contacts",
    "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 44,
    "of": 44
@@ -3508,6 +3553,15 @@
    "fixture": "cycle7_dir",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 23,
+   "of": 23
+  },
+  {
+   "family": "temporal_contacts",
+   "fixture": "cycle7_dir",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 23,
    "of": 23
@@ -4595,6 +4649,15 @@
   {
    "family": "rem_no_events",
    "fixture": "empty",
+   "entry": "rem_cyclic_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
    "entry": "rem_recency_reciprocal",
    "against": "definition",
    "outcome": "agree",
@@ -4622,8 +4685,26 @@
   {
    "family": "rem_no_events",
    "fixture": "empty",
+   "entry": "rem_shared_in_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
    "entry": "rem_shared_out_product",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_shared_out_product",
+   "against": "remstats",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -4640,8 +4721,26 @@
   {
    "family": "rem_no_events",
    "fixture": "empty",
+   "entry": "rem_transitive_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
    "entry": "rem_transitive_product_decay",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "empty",
+   "entry": "rem_transitive_product_decay",
+   "against": "remstats",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -4712,8 +4811,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -4748,6 +4865,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 22,
+   "of": 22
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_burstiness_nodes_out",
    "against": "definition",
    "outcome": "agree",
@@ -4757,8 +4883,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "empty",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 22,
+   "of": 22
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -4912,6 +5056,15 @@
    "fixture": "empty",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "empty",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -7079,8 +7232,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 9,
    "of": 9
@@ -7115,6 +7286,15 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_burstiness_nodes_out",
    "against": "definition",
    "outcome": "agree",
@@ -7124,8 +7304,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "pair",
+   "entry": "temporal_burstiness_nodes_out",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -7279,6 +7477,15 @@
    "fixture": "pair",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "pair",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -8024,8 +8231,26 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 65,
+   "of": 65
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 44,
    "of": 44
@@ -8042,8 +8267,26 @@
   {
    "family": "temporal_path",
    "fixture": "path10",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 42,
+   "of": 42
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 56,
+   "of": 56
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 56,
    "of": 56
@@ -8143,6 +8386,15 @@
    "fixture": "path10",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 26,
+   "of": 26
+  },
+  {
+   "family": "temporal_path",
+   "fixture": "path10",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 26,
    "of": 26
@@ -9698,6 +9950,15 @@
   {
    "family": "rem_no_events",
    "fixture": "single_node",
+   "entry": "rem_cyclic_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
    "entry": "rem_recency_reciprocal",
    "against": "definition",
    "outcome": "agree",
@@ -9725,8 +9986,26 @@
   {
    "family": "rem_no_events",
    "fixture": "single_node",
+   "entry": "rem_shared_in_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
    "entry": "rem_shared_out_product",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_shared_out_product",
+   "against": "remstats",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -9743,8 +10022,26 @@
   {
    "family": "rem_no_events",
    "fixture": "single_node",
+   "entry": "rem_transitive_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
    "entry": "rem_transitive_product_decay",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "rem_no_events",
+   "fixture": "single_node",
+   "entry": "rem_transitive_product_decay",
+   "against": "remstats",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -10031,8 +10328,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -10067,8 +10382,26 @@
   {
    "family": "temporal_trivial",
    "fixture": "single_node",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -10222,6 +10555,15 @@
    "fixture": "single_node",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "temporal_trivial",
+   "fixture": "single_node",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -11084,8 +11426,26 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 51,
+   "of": 51
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 37,
+   "of": 37
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 37,
    "of": 37
@@ -11120,8 +11480,26 @@
   {
    "family": "temporal_star",
    "fixture": "star8",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 34,
+   "of": 34
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 44,
    "of": 44
@@ -11293,6 +11671,15 @@
    "fixture": "star8",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "temporal_star",
+   "fixture": "star8",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 20,
    "of": 20
@@ -12101,6 +12488,15 @@
   {
    "family": "rem_two_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "rem_cyclic_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "rem_recency_reciprocal",
    "against": "definition",
    "outcome": "agree",
@@ -12128,8 +12524,26 @@
   {
    "family": "rem_two_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_in_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "rem_shared_out_product",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_shared_out_product",
+   "against": "remstats",
    "outcome": "agree",
    "positions": 50,
    "of": 50
@@ -12146,8 +12560,26 @@
   {
    "family": "rem_two_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product",
+   "against": "remstats",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "rem_transitive_product_decay",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 50,
+   "of": 50
+  },
+  {
+   "family": "rem_two_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "rem_transitive_product_decay",
+   "against": "remstats",
    "outcome": "agree",
    "positions": 50,
    "of": 50
@@ -12236,8 +12668,26 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 44,
+   "of": 44
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_aggregate_window",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_aggregate_window",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 30,
    "of": 30
@@ -12254,8 +12704,26 @@
   {
    "family": "temporal_triangles",
    "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_nodes",
+   "against": "tsna",
+   "outcome": "agree",
+   "positions": 30,
+   "of": 30
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
    "entry": "temporal_burstiness_pairs",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 38,
+   "of": 38
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_burstiness_pairs",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 38,
    "of": 38
@@ -12355,6 +12823,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "temporal_inter_event_nodes",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "temporal_triangles",
+   "fixture": "two_triangles_isolate",
+   "entry": "temporal_inter_event_nodes",
+   "against": "tsna",
    "outcome": "agree",
    "positions": 20,
    "of": 20
@@ -34697,7 +35174,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "fef3334415c9064ae380be8e5c568089c27903b7ccef6bca3640cd2d5358fd33",
+   "sha256": "8b2dc09f510cdec4189fcf114ffab2e96bd3ce0fdf6654da8aa7c796ceda2fb4",
    "lines": 44093
   }
  }
