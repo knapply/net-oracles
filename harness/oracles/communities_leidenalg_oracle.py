@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # oracle-env: leidenalg
-"""Seed samples of the Leiden method from leidenalg (Traag, Waltman and van Eck 2019, the
+"""The Leiden method from leidenalg (Traag, Waltman and van Eck 2019, the
 authors' own implementation; GPL-3.0, run as a black box through its public API, its source
-never read) for the randomized lane (harness/randomized.md): for each seed 0..N-1 (the entry's
+never read).
+
+- Seed samples for the randomized lane (harness/randomized.md): for each seed 0..N-1 (the entry's
 `seeds`), one line `quality groups` of the partition
 
     leidenalg.find_partition(graph, ModularityVertexPartition or CPMVertexPartition,
@@ -17,9 +19,12 @@ sum_{i != j} (A_ij - gamma) delta(c_i, c_j) = 2 (W - gamma sum_c n_c (n_c - 1) /
 left out (node sizes 1; karate at 0.1: 86.2 where python-igraph's sum with the diagonal is 82.8).
 The two differ by the constant gamma n, so they rank partitions alike; the value written is
 python-igraph's scale, (quality() - gamma n) / 2m = (1/2m) sum_ij (A_ij - gamma) delta, the
-diagonal included. groups is the number of groups.
-leidenalg's modularity takes no resolution parameter (RBConfigurationVertexPartition does): the
-entries ask for resolution 1.
+diagonal included. groups is the number of groups. leidenalg's modularity takes no resolution
+parameter (RBConfigurationVertexPartition does): the entries ask for resolution 1.
+- leiden_quality: the mean over seeds 1..20 of the modularity (quality()) of
+  find_partition(ModularityVertexPartition, n_iterations = -1, seed = s) on the fixture's graph as
+  it is (self-loops and parallel edges kept), the mean R igraph's side of the entry takes over
+  set.seed(1..20). Not written without an edge (modularity is 0 / 0).
 
     ~/oracle-envs/leidenalg/bin/python oracles/communities_leidenalg_oracle.py
 """
@@ -42,6 +47,15 @@ import unit  # noqa: E402
 
 ORACLE = "leidenalg"
 AREA = "communities"
+
+
+def mean_quality(e, fx):
+    """The mean over seeds 1..seeds of leidenalg's modularity (n_iterations = -1) on the fixture's
+    graph as it is (self-loops and parallel edges kept, as R igraph's cluster_leiden takes it)."""
+    g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+    qs = [la.find_partition(g, la.ModularityVertexPartition, n_iterations=-1, seed=s).quality()
+          for s in range(1, int(e["seeds"]) + 1)]
+    return [float(sum(qs) / len(qs))]
 
 
 def seed_sample(e, fx):
@@ -79,7 +93,10 @@ def cell(variant, v, fx):
         return None
     if fx.directed:
         return None
-    return seed_sample(v["params"], fx)
+    e = v["params"]
+    if e.get("fn") == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "modularity":
+        return mean_quality(e, fx)
+    return seed_sample(e, fx)
 
 
 if __name__ == "__main__":

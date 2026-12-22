@@ -656,6 +656,10 @@ leiden_quality:
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
       undefined_on: [single_node]
       undefined_reason: igraph's cluster_leiden() raises an error for a single node.
+    leidenalg:
+      call: "mean over seeds 1..20 of the modularity (quality()) of leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s), the graph as it is (communities_leidenalg_oracle.py)"
+      undefined_when: [edgeless]
+      undefined_reason: Modularity is 0 / 0 without an edge.
 
 leiden_cpm_quality:
   non_numbers: [nan]
@@ -1132,7 +1136,7 @@ leiden_seeds:
       call: "python-igraph: community_leiden(objective_function = 'modularity', weights = None, n_iterations = -1) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
       undefined_when: *lane_off
       undefined_reason: *lane_off_reason
-      differs_on: &leiden_law [real_weights_und]
+      differs_on: &leiden_law [real_small_activsg200, real_weights_und, twomode_weighted]
       reason: &leiden_law_reason >-
         Not unique: past what a stable iteration guarantees, which both libraries' answers meet on
         every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends
@@ -1143,9 +1147,11 @@ leiden_seeds:
         neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained,
         refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw. Here python-igraph 1.0.0
         and leidenalg 0.12.0 reach the same outcomes with frequencies that differ beyond chance
-        (real_weights_und: chi-square p 1.2e-5 on the modularity of 200 seeds each; means 0.38960
-        and 0.38767, the same best, 0.39677); python3 -m runner randomized --references lists every
-        pair.
+        (chi-square on the modularity of 200 seeds each, Holm over the pair's four tests):
+        real_small_activsg200 p 1.6e-4 (Kolmogorov-Smirnov p 9.7e-5; means 0.79512 and 0.79459),
+        real_weights_und p 1.2e-5 (means 0.38960 and 0.38767), twomode_weighted p 3.3e-5 (means
+        0.21794 and 0.21711), the best of 200 seeds the same on all three (0.79612, 0.39677,
+        0.22359); python3 -m runner randomized --references lists every pair.
     leidenalg:
       call: "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s), s = 0..199; its quality() (the modularity) and the number of groups"
       undefined_when: *lane_off

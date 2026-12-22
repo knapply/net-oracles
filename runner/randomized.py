@@ -493,11 +493,15 @@ def reference_rows(refs_dir):
                         cb = [t[si] for t in sides[b_][0]]
                         for test, x, p in layers.two_sample(ca, cb):
                             tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
-        rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]))
-        for (k, d, _p), bad in zip(tests, rej):
-            if bad:
-                k_rows[k].outcome = FAIL
-                k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
+        # Holm over each pair's own tests, as the agreement and corroboration lanes judge two
+        # reference samples (scripts/agreement.py compare_distribution): the pair is one comparison
+        # of two references, not one of the many tests a candidate's entry makes
+        for k in range(len(k_rows)):
+            mine = [(d, p) for kk, d, p in tests if kk == k]
+            for (d, _p), bad in zip(mine, layers.holm([p for _d, p in mine], float(r["alpha"]))):
+                if bad:
+                    k_rows[k].outcome = FAIL
+                    k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
         for row in k_rows:
             if row.outcome == FAIL and row.info.get("doc"):
                 row.outcome = DOC
@@ -505,9 +509,9 @@ def reference_rows(refs_dir):
             elif row.outcome == MATCH and row.info.get("on"):
                 row.outcome = FAIL
                 row.detail = ("stale declaration: listed in differs_on, but indistinguishable at family-wise "
-                              + str(r["alpha"]))
+                              + str(r["alpha"]) + " over the pair's tests")
             elif row.outcome == MATCH:
-                row.detail = "indistinguishable at family-wise " + str(r["alpha"])
+                row.detail = "indistinguishable at family-wise " + str(r["alpha"]) + " over the pair's tests"
         rows += k_rows
     return rows
 
