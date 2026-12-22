@@ -87,7 +87,7 @@ betweenness_weighted_strength,core,N11d,corroborated,10,10,0,0,0,definition;igra
 bicomponents,groups,N11d,corroborated,37,37,0,0,0,igraph;networkit;networkx,igraph;networkit;networkx,-,-
 bipartite_color,bipartite_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 bipartite_modularity,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
-birank,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
+birank,bipartite_nx,N11c,corroborated,20,20,0,0,0,definition;networkx,definition;networkx,-,-
 block_density,roles,N11d,partial,37,36,1,0,0,blockmodeling;definition;sna,blockmodeling;definition;sna,-,-
 block_density_loops,roles,N11d,partial,37,36,1,0,0,blockmodeling;definition,blockmodeling;definition,-,-
 block_density_mod2,roles,N11d,partial,37,36,1,0,0,blockmodeling;definition;sna,blockmodeling;definition;sna,-,-
