@@ -1,7 +1,10 @@
 """Planted faults of scripts/version_lock.py (finding B11): a tool version recorded with the reference
 outputs that is not the version its lock installs. On main before the check, golden/sknetwork/VERSION
 said scikit-network 0.33.0 while the lock installs 0.33.5 (the package's own __version__ was never
-bumped), and 23 networkit sized packs say 11.2.2 under a lock of 11.3, with every check green."""
+bumped), and 23 networkit sized packs say 11.2.2 under a lock of 11.3, with every check green. On
+21 December 2026 the platforms workflow's Linux jobs ran on ubuntu-latest (by then Ubuntu 26.04) and
+sf linked GEOS 3.14.1 from apt, where the outputs record 3.12.1 (ubuntu-24.04): the R snapshot does
+not hold the system libraries, so harness/tools/locks/r-system.txt does, with its plants below."""
 import gzip
 import json
 import shutil
@@ -23,11 +26,12 @@ class Tree(unittest.TestCase):
         (h / "oracles" / "envs").mkdir(parents=True)
         (h / "tools" / "locks" / "main.txt").write_text("# main\nnetworkx==3.7\nnumpy==2.5.5\n")
         (h / "tools" / "locks" / "r.txt").write_text("snapshot 2026-11-30\nR 4.6.2\nsf 1.1-3\n")
+        (h / "tools" / "locks" / "r-system.txt").write_text("# the system\nimage ubuntu-24.04\nGEOS 3.12.1\n")
         (h / "oracles" / "envs" / "sknetwork.txt").write_text("scikit-network==0.33.5\n")
         (h / "oracles" / "envs" / "networkit.txt").write_text("networkit==11.3\n")
         self.claims = {"networkx": [("networkx", "main", "networkx")],
                        "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
-                       "sf": [("sf", "r", "sf")]}
+                       "sf": [("sf", "r", "sf"), ("GEOS", "r-system", "GEOS")]}
         self.version("networkx", "networkx 3.7")
         self.version("sknetwork", "scikit-network 0.33.5")
         self.version("sf", "sf 1.1.3 (GEOS 3.12.1)")
@@ -99,6 +103,49 @@ class Tree(unittest.TestCase):
         errs = vl.check_golden(self.root, claims)
         self.assertEqual(len(errs), 3, errs)
         self.assertTrue(any("openjdk version 25.0.1-internal, the lock (conda:system) installs 25.0.2" in e for e in errs))
+
+    # ---- the R packages' system libraries and the image that installs them
+    def workflow(self, name, text):
+        d = self.root / ".github" / "workflows"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(text)
+
+    def test_plant_geos_from_another_system(self):
+        """The drift of 21 December 2026: the same sf from the snapshot, GEOS 3.14.1 from Ubuntu 26.04."""
+        self.version("sf", "sf 1.1.3 (GEOS 3.14.1)")
+        errs = vl.check_golden(self.root, self.claims)
+        self.assertEqual(errs, ["sf: VERSION records GEOS 3.14.1, the lock (r-system) installs 3.12.1"])
+
+    def test_plant_a_system_pin_without_geos(self):
+        (self.root / "harness/tools/locks/r-system.txt").write_text("image ubuntu-24.04\n")
+        self.assertEqual(vl.check_golden(self.root, self.claims), ["sf: GEOS is not pinned in its lock (r-system)"])
+
+    PLATFORMS = ("on: push\njobs:\n  runner:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+                 "        os: [OS, macos-latest, windows-latest]\n    steps:\n      - run: echo\n"
+                 "  oracles:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+                 "        os: [OS, macos-latest, windows-latest]\n        set: [base, r]\n    steps:\n"
+                 "      - uses: ./.github/actions/r-lock\n  differences:\n    runs-on: ubuntu-latest\n")
+
+    def test_plant_r_installed_on_a_moving_image(self):
+        """platforms.yml as it was: the matrix's Linux was ubuntu-latest."""
+        self.workflow("platforms.yml", self.PLATFORMS.replace("OS", "ubuntu-latest"))
+        errs = vl.check_r_runners(self.root)
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("job oracles installs R on ubuntu-latest, not on ubuntu-24.04", errs[0])
+        self.workflow("platforms.yml", self.PLATFORMS.replace("OS", "ubuntu-24.04"))
+        self.assertEqual(vl.check_r_runners(self.root), [])
+
+    def test_plant_r_installed_on_another_named_image(self):
+        self.workflow("oracles.yml", "jobs:\n  run:\n    runs-on: ubuntu-26.04\n    steps:\n"
+                                     "      - run: Rscript tools/r_install.R tools/locks/r.txt\n")
+        self.assertEqual(len(vl.check_r_runners(self.root)), 1)
+        (self.root / "harness/tools/locks/r-system.txt").write_text("GEOS 3.12.1\n")
+        self.assertIn("names no runner image", vl.check_r_runners(self.root)[0])
+
+    def test_the_repository_installs_r_on_its_pinned_image(self):
+        self.assertEqual(vl.check_r_runners(), [])
+        found = {f.name: vl.r_images(f.read_text()) for f in sorted((vl.ROOT / ".github" / "workflows").glob("*.yml"))}
+        self.assertEqual(found["platforms.yml"], {"oracles": ["ubuntu-24.04", "macos-latest", "windows-latest"]})
 
     def test_plant_a_stale_sized_pack(self):
         self.pack("a", "networkit 11.2.2")

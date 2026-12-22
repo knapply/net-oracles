@@ -5,18 +5,24 @@
 # archive at the locked version, and checks every installed version against
 # the lock.
 #
-#   Rscript tools/r_install.R [LOCK] [--report FILE]
+#   Rscript tools/r_install.R [LOCK] [--report FILE] [--system tools/locks/r-system.txt]
 #
 # Exit 1 when R or a package is missing or at another version than the lock
 # says; each one is named. The report (tab-separated: package, locked,
-# installed) lists every package either way.
+# installed) lists every package either way. With --system, on Linux, the
+# runner image (/etc/os-release) and the system libraries the packages link
+# (GEOS, as sf reports it) are held to that file too, and listed in the report:
+# they come from the distribution, not from the snapshot.
 args <- commandArgs(trailingOnly = TRUE)
-report <- NULL
-if ("--report" %in% args) {
-  i <- match("--report", args)
-  report <- args[[i + 1]]
-  args <- args[-c(i, i + 1)]
+option <- function(name) {
+  if (!(name %in% args)) return(NULL)
+  i <- match(name, args)
+  v <- args[[i + 1]]
+  args <<- args[-c(i, i + 1)]
+  v
 }
+report <- option("--report")
+system_file <- option("--system")
 lock_file <- if (length(args)) args[[1]] else "tools/locks/r.txt"
 lines <- trimws(sub("#.*$", "", readLines(lock_file)))
 lines <- lines[nzchar(lines)]
@@ -80,6 +86,30 @@ r_now <- paste(R.version$major, R.version$minor, sep = ".")
 bad <- c(if (r_now != r_version) sprintf("R: locked %s, running %s", r_version, r_now),
          sprintf("%s: locked %s, installed %s", pkgs[!same], want[!same], have[!same]))
 tab <- data.frame(package = c("R", pkgs), locked = c(r_version, want), installed = c(r_now, have))
+
+# The system the snapshot's Linux binaries and their apt libraries come from (tools/locks/r-system.txt).
+if (!is.null(system_file)) {
+  if (Sys.info()[["sysname"]] != "Linux") {
+    message("system pin (", system_file, "): Linux only, not checked on ", Sys.info()[["sysname"]])
+  } else {
+    sl <- trimws(sub("#.*$", "", readLines(system_file)))
+    sf_ <- strsplit(sl[nzchar(sl)], "[[:space:]]+")
+    sys_want <- setNames(vapply(sf_, `[[`, "", 2), vapply(sf_, `[[`, "", 1))
+    osr <- tryCatch(readLines("/etc/os-release"), error = function(e) character())
+    osv <- function(k) sub(sprintf('^%s="?([^"]*)"?$', k), "\\1", grep(sprintf("^%s=", k), osr, value = TRUE))
+    image_now <- paste(c(osv("ID"), osv("VERSION_ID")), collapse = "-")
+    sys_have <- vapply(names(sys_want), function(k) {
+      v <- if (k == "image") image_now
+           else if (k == "GEOS") tryCatch(as.character(sf::sf_extSoftVersion()[["GEOS"]]), error = function(e) "")
+           else ""
+      if (length(v) == 1 && nzchar(v)) v else "(unknown)"
+    }, "")
+    sys_same <- sys_want == sys_have
+    bad <- c(bad, sprintf("%s: pinned %s (%s), found %s", names(sys_want)[!sys_same], sys_want[!sys_same],
+                          system_file, sys_have[!sys_same]))
+    tab <- rbind(tab, data.frame(package = names(sys_want), locked = unname(sys_want), installed = unname(sys_have)))
+  }
+}
 print(tab, row.names = FALSE)
 if (!is.null(report)) write.table(tab, report, sep = "\t", quote = FALSE, row.names = FALSE)
 if (length(bad)) {

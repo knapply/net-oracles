@@ -17,7 +17,7 @@ conventions).
 
 This oracle shares no code or algorithmic idea with the candidate: it is
 deliberately slow and simple. Each fit has a hard time limit of 300 seconds
-(signal.alarm) and Newton's method at most 100 iterations.
+(cell_limit.py, on every platform) and Newton's method at most 100 iterations.
 
     python3 oracles/inference_definition_oracle.py
 """
@@ -25,7 +25,6 @@ deliberately slow and simple. Each fit has a hard time limit of 300 seconds
 from __future__ import annotations
 
 import itertools
-import signal
 import sys
 from collections import deque
 from fractions import Fraction
@@ -36,6 +35,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+import cell_limit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "inference"
@@ -44,14 +44,6 @@ MAX_EXACT = 8
 CELL_TIME_LIMIT = 300
 TIE_EPS = 1e-10
 NAN = float("nan")
-
-
-class TimeLimit(Exception):
-    pass
-
-
-def _alarm(signum, frame):
-    raise TimeLimit()
 
 
 # ---- inputs ---------------------------------------------------------------
@@ -441,22 +433,19 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    signal.signal(signal.SIGALRM, _alarm)
     fixture = fx.name
     if fx.n > MAX_NODES:
         return None
     o = v["oracles"][ORACLE]
     if fixture in o.get("undefined_on", []) or ("only_on" in o and fixture not in o["only_on"]):
         return None
-    signal.alarm(CELL_TIME_LIMIT)
     try:
-        with np.errstate(all="ignore"):
-            values = compute(fx, v["params"])
-    except TimeLimit:
+        with cell_limit.limit(CELL_TIME_LIMIT):
+            with np.errstate(all="ignore"):
+                values = compute(fx, v["params"])
+    except cell_limit.TimeLimit:
         print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
         values = None
-    finally:
-        signal.alarm(0)
     return values
 
 

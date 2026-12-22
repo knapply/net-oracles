@@ -58,14 +58,17 @@ is not installed on that platform; detail says why); fails (the script ran and f
 
 reasons.tsv (platform, tool, measure, reason) says why a measure of a tool answers differently on
 a platform: every row of kind differs or removed in differences.tsv needs the reason of its
-(platform, tool, measure), written by whoever records it after understanding it; `merge` names the
-rows that have none.
+(platform, tool, measure), written by whoever records it after understanding it, and so does every
+script that could not run there (unavailable or fails: tool `script:NAME`, measure `*`), since its
+outputs are missing on that platform (data/agreement/platforms.csv lists them per tool and entry
+with that reason, scripts/agreement.py); `merge` names the rows that have none.
 
 `check` compares a run's collected files with the recorded data and fails (exit 1) when a row of
 kind differs, new, removed, version, unavailable or fails appears that the data does not record,
 when a recorded differs row comes back larger than recorded (its max_abs above the recorded one
 beyond the rounding of its three significant digits: a recorded difference holds its measured
-size, it is not a licence for any value), when a recorded differs or removed row has no reason,
+size, it is not a licence for any value), when a recorded differs, removed, unavailable or fails
+row has no reason,
 or when a platform and set of the run left no collected file. Recorded rows the run no longer
 shows are listed as notes. A script that did not run on Linux in the same run
 (the control) is not compared on the other platforms: its rows are listed as uncontrolled. Rows
@@ -95,7 +98,7 @@ KINDS = ("identical", "equal_values", "within_tolerance", "bound", "documented_i
 STRICT = {"differs", "new", "removed", "version", "unavailable", "fails"}
 COLUMNS = ("platform", "tool", "measure", "input", "kind", "max_abs", "max_rel", "detail")
 REASON_COLUMNS = ("platform", "tool", "measure", "reason")
-NEEDS_REASON = {"differs", "removed"}
+NEEDS_REASON = {"differs", "removed", "unavailable", "fails"}
 KEPT = {"differs", "new"}          # kinds whose output collect keeps in the artifact (OUT/outputs/)
 KEPT_MAX_BYTES = 1 << 20
 # a recorded size is written to three significant digits (_fmt), so a rerun of the same size can
@@ -455,7 +458,7 @@ def read_reasons(data: Path) -> dict[tuple[str, str, str], str]:
 
 
 def without_reason(recorded: list[dict], reasons: dict) -> list[tuple]:
-    """Keys of the recorded rows of a kind that needs a reason (differs, removed) and has none."""
+    """Keys of the recorded rows of a kind that needs a reason (NEEDS_REASON) and has none."""
     return [key(x) for x in recorded
             if x["kind"] in NEEDS_REASON and not reasons.get((x["platform"], x["tool"], x["measure"]))]
 
