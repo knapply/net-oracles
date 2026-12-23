@@ -594,9 +594,9 @@ def compute(variant: str, spec: dict, fx):
     # False) (python-igraph 1.0.0 raises SystemError on the argument), and
     # eigenvector_centrality(directed = False) on a directed graph (raises
     # InternalError "Invalid mode"). See docs/drafts/convention_atlas.md.
-    f = table.get(variant)
-    if f is None:
+    if variant not in table:
         return None
+    f = table[variant]
     if variant.startswith("hits_") and not hasattr(gu, "authority_score"):
         return None
     out = f()

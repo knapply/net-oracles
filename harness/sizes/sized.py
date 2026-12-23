@@ -85,6 +85,10 @@ _limits = None
 # entry (a script error: a run_sized.py group that records one fails); `plan`, the pair
 # was not run by this job (time budget) or is no longer planned. A reason of no known
 # shape is a script error, so a new kind of failure cannot pass unclassified.
+# A pair whose script ran to its end, wrote nothing and gave no reason (run_sized.decline).
+UNEXPLAINED = "unexplained: the oracle script wrote no value for this input and gave no reason"
+# What packs written before the reason was recorded say of such a pair (golden_audit.py sized fails on it).
+BARE = "declined: the oracle script wrote no value for this input"
 SKIP_STATES = (
     ("no result within", "size"),
     ("out of memory", "size"),
@@ -92,6 +96,7 @@ SKIP_STATES = (
     ("declined", "tool"),
     ("tool error", "tool"),
     ("script error", "script"),
+    ("unexplained", "script"),
     ("not attempted", "plan"),
     ("not planned", "plan"),
     ("not computed on the pinned source file", "plan"),

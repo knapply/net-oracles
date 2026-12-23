@@ -1,0 +1,5 @@
+# Sized values the last update kept from the pack before it instead of computing them (scripts/golden_audit.py sized).
+# May only shrink: delete a line once a run computes its value.
+oracle	fixture	measure	reason
+sna	mid_plc_dir_4000	triad_census	sna's triad census on 4,000 nodes runs past the mid tier's 180 s on a hosted runner; computed with a longer limit
+sna	mid_sbm_dir_3000	triad_census	sna's triad census on 3,000 nodes runs past the mid tier's 180 s on a hosted runner; computed with a longer limit

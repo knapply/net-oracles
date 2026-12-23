@@ -200,5 +200,5 @@ load_fixture <- function(name) {
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
   if (fx$name %in% unlist(spec$oracles$igraph$undefined_on)) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  tryCatch(igraph_values(spec, fx$g, fx$gu, fx$meta), error = function(err) NULL)
+  igraph_values(spec, fx$g, fx$gu, fx$meta)    # an error is reported by run_oracle and writes nothing
 })
