@@ -144,7 +144,7 @@ PLANTS = (
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
     "RMUT", "NIN", "NRH", "NRL", "NRP", "NRS",
-    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JT0", "JTT", "JTI", "JTO", "JTF",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JT0", "JTT", "JTI", "JTO", "JTF",
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN",
@@ -964,7 +964,7 @@ def part_relabel(tmp, cfg, res):
 def part_alarms(res, only):
     """The single-alarm plants (runner/selftest_alarms.py)."""
     from runner import selftest_alarms as al
-    for prefix, parts in (("J", (al.judge_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
+    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
                           ("Z", (al.summary_plants,))):
         if only is None or any(p.startswith(prefix) for p in only):
             for fn in parts:

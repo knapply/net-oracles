@@ -76,6 +76,40 @@ def judge_plants():
     return out
 
 
+def flat_plants():
+    """A vector with no variation against a reference with variation, through the verify lane's
+    own row comparison (verify.row_raw) at a tolerance wider than the reference's whole range."""
+    from runner import verify
+    out = []
+    tol = {"abs": 0.04, "rel": 0.0}
+    meta = {"special": None, "mode": "values", "other_side": None}
+    ref = [0.31, 0.30, 0.33, 0.32, 0.30, 0.31]
+    mean = [sum(ref) / len(ref)] * len(ref)
+    got = verify.row_raw(meta, mean, ref, tol)[0]
+    out.append(_row("JCV", "mismatch.value", got, "the reference's mean at every index, each within the tolerance"))
+    near = [mean[0]] * 5 + [mean[0] + 1e-3]
+    out.append(_row("JCA", "match", verify.row_raw(meta, near, ref, tol)[0],
+                    "the same with one value 0.001 away: it varies, the tolerance decides"))
+    flat_ref = [mean[0] + d for d in (0.0, 2e-10, -3e-10, 1e-10, 0.0, 4e-10)]
+    out.append(_row("JCH", "match", verify.row_raw(meta, mean, flat_ref, tol)[0],
+                    "a reference that varies by a solver's residue only (4e-10)"))
+    # a reference that is itself an estimate: its own sampling error is no variation, more is
+    rec = {"draws": 4000, "reference": 10000, "z": 5.0}
+    sampled = dict(meta, sampled_reference=rec)
+    noise = verify.reference_noise(rec, ref)
+    out.append(_row("JCD", "match", verify.row_raw(sampled, mean, ref, tol)[0],
+                    f"the reference an estimate from 10000 draws: its spread 0.03 is within its error ({noise:.3f})"))
+    wide = [0.30, 0.29, 0.335, 0.32, 0.30, 0.31]
+    rec2 = {"draws": 4000, "reference": 1000000, "z": 5.0}
+    got = verify.row_raw(dict(meta, sampled_reference=rec2), [sum(wide) / 6] * 6, wide, tol)[0]
+    out.append(_row("JCE", "mismatch.value", got,
+                    f"an estimate from 1000000 draws varies by 0.045, its error gives {verify.reference_noise(rec2, wide):.4f}"))
+    summ = {"kind": "float", "n": 6, "min": 0.30, "max": 0.33}
+    why = judgemod.flat_against_varied(mean, summ["min"], summ["max"])
+    out.append(_row("JCS", "refused", "refused" if why else "accepted", "the same against a summary's extremes"))
+    return out
+
+
 def timing_plants():
     """The timing proofs on planted records (judge.timing_proof): pure, so the machine's load cannot
     move them."""

@@ -363,6 +363,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             continue
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
     golden_cache = {}
+    sampling = load_sampling()
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
     b.declared = declared
@@ -485,6 +486,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "has_golden": raw is not None, "pin_id": rid,
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
+                               "sampled_reference": sampling_of(sampling, gvar, src),
                                "subspace": None if decl != "subspace" else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
@@ -1206,8 +1208,60 @@ def sized_outcome(meta, ours, tol):
 def row_raw(meta, ours, ref, tol):
     """The comparison of a row's two vectors by its rule (a summary golden: sized_outcome)."""
     if meta.get("summary") is not None:
-        return sized_outcome(meta, ours, tol)
-    return raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"))
+        out = sized_outcome(meta, ours, tol)
+        s = meta["summary"]
+        lo, hi = (s.get("min"), s.get("max")) if s.get("kind") != "tuple" else (None, None)
+    else:
+        out = raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"))
+        fin = [v for v in ref if math.isfinite(v)]
+        lo, hi = (min(fin), max(fin)) if fin else (None, None)
+    if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):
+        # a match of a vector with no variation against a reference with variation is no match
+        why = judgemod.flat_against_varied(ours, lo, hi, reference_noise(meta.get("sampled_reference"), ref))
+        if why:
+            return Outcome.mismatch_value, why
+    return out
+
+
+SAMPLING_CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "sampling.toml")
+
+
+def load_sampling(path=SAMPLING_CATALOG):
+    """{(entry, source): {"draws", "reference", "z"}} of runner/catalog/sampling.toml: the candidate's
+    draws and the draws behind the source (0: exact) of every row whose statistic is a share."""
+    with open(path, "rb") as f:
+        t = tomllib.load(f)
+    out = {}
+    for block in t["share"]:
+        for e in block["entries"]:
+            if (e, None) in out:
+                raise ValueError(f"{path}: {e} is listed twice")
+            out[(e, None)] = {"draws": int(block["draws"]), "reference": 0, "z": float(t["z"])}
+            for src, n in block["references"].items():
+                out[(e, src)] = {"draws": int(block["draws"]), "reference": int(n), "z": float(t["z"])}
+    return out
+
+
+def sampling_of(catalog, entry, source):
+    """The catalog's record of one row (a source it does not name is exact), or None."""
+    return catalog.get((entry, source), catalog.get((entry, None)))
+
+
+def derived_tolerance(rec):
+    """z worst-case standard errors of the difference of two shares, rounded up to three decimals."""
+    var = 1.0 / rec["draws"] + (1.0 / rec["reference"] if rec["reference"] else 0.0)
+    return math.ceil(rec["z"] * 0.5 * math.sqrt(var) * 1000 - 1e-9) / 1000
+
+
+def reference_noise(rec, ref):
+    """The spread that the sampling error of a reference estimated from rec["reference"] draws can
+    produce where the truth is flat: 2 z sqrt(v / N), v the largest p (1 - p) + 1/N over its values
+    (0.0 for an exact reference or a row the catalog does not hold)."""
+    if not rec or not rec["reference"] or not ref:
+        return 0.0
+    n = rec["reference"]
+    v = max((min(max(p, 0.0), 1.0) * (1.0 - min(max(p, 0.0), 1.0)) for p in ref if math.isfinite(p)), default=0.25)
+    return 2.0 * rec["z"] * math.sqrt((v + 1.0 / n) / n)
 
 
 def is_vacuous(special, ours, ref):

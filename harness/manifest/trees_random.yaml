@@ -9,7 +9,10 @@
 # transfer-current determinants of the spanning tree process, Burton and
 # Pemantle 1993; exhaustive enumeration of the trees of the
 # smallest networks) and NetworkX's own sampler (nx.random_spanning_tree) on
-# small networks. Tolerances are five to seven standard errors of the estimate.
+# small networks. Tolerances are five standard errors of the estimated share at
+# its worst case of 1/2: 0.018 for 20000 draws against an exact value, 0.059
+# against NetworkX's 2000 draws (runner/catalog/sampling.toml and its test hold
+# them to that derivation).
 # Disconnected and directed networks have no random spanning tree: the runners
 # return nothing and the oracle likewise.
 #
@@ -63,7 +66,7 @@ rst_valid_weighted:
 rst_edge_freq:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
@@ -79,7 +82,7 @@ rst_edge_freq_weighted:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000, weighted: true}
   applies_to: undirected
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
@@ -104,7 +107,7 @@ rst_edge_freq_weighted:
 rst_pair_freq:
   params: {fn: random_spanning_tree, stat: pair_freq, draws: 20000}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
@@ -120,7 +123,7 @@ rst_pair_freq_weighted:
   params: {fn: random_spanning_tree, stat: pair_freq, draws: 20000, weighted: true}
   applies_to: undirected
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
@@ -160,7 +163,7 @@ rst_chi_square:
 rst_edge_freq_nx:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
@@ -169,13 +172,13 @@ rst_edge_freq_nx:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge (trees_random_networkx_oracle.py)"
       only_on: [complete6, florentine, kite]
       undefined_reason: NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.
-      tolerance: {rel: 0, abs: 0.06}
+      tolerance: {rel: 0, abs: 0.059}
 
 rst_edge_freq_nx_weighted:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000, weighted: true}
   applies_to: undirected
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
@@ -186,4 +189,4 @@ rst_edge_freq_nx_weighted:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge (trees_random_networkx_oracle.py)"
       only_on: [twomode_weighted]
       undefined_reason: NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.
-      tolerance: {rel: 0, abs: 0.06}
+      tolerance: {rel: 0, abs: 0.059}

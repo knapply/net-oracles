@@ -82,6 +82,33 @@ def _eq(a, b, tol):
     return abs(a - b) <= tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))
 
 
+# A vector with no variation says nothing about which node or step is which. Where the reference
+# varies, such an answer can only pass because the tolerance is wider than the reference's whole
+# range, and then the row tells a real answer from the reference's mean no better than from the
+# answer itself. FLAT_FLOOR is the spread below which a reference counts as flat: the residue of an
+# iterative solver on a value that is the same everywhere (across the committed reference values,
+# every exactly constant vector of one source that passes another exact source's varying vector
+# has a spread under 1e-9 and under 1e-6 of its scale).
+FLAT_FLOOR = {"abs": 1e-9, "rel": 1e-6}
+
+
+def flat_against_varied(ours, lo, hi, noise=0.0):
+    """Why a candidate vector of two or more equal finite values cannot pass a reference whose
+    finite values span lo .. hi, or "": the reference varies by more than FLAT_FLOOR and more than
+    `noise`, the spread its own sampling error can produce (0 for an exact reference;
+    runner/catalog/sampling.toml)."""
+    if len(ours) < 2 or lo is None or hi is None:
+        return ""
+    a = ours[0]
+    if not math.isfinite(a) or any(v != a for v in ours):
+        return ""
+    floor = max(float(noise), FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(lo), abs(hi)))
+    if hi - lo > floor:
+        return (f"every one of the {len(ours)} values is {a!r}, and the reference varies from {lo!r} to {hi!r} "
+                f"(more than {floor:.3g}): a vector with no variation does not pass a reference with variation")
+    return ""
+
+
 def tolerance_at(b, tol):
     """The judge's tolerance for a value next to the reference value `b` (_eq), when the other
     value lies farther from zero than `b`: abs + rel * |x| + unit_rel * max(1, |b|)."""
