@@ -10,7 +10,9 @@ regenerates what is judged from them. P changes nothing under `harness/`, and
 `scripts/pins.py check --lock` proves that.
 
 1. Choose C on `main`. **lock**: `agreement/unpacked_fixtures.toml` is empty or absent, no branch that
-   changes `harness/` is waiting, and the version of the tag is YYYY.MM.N with N one above the last release.
+   changes `harness/` is waiting, `harness/golden_missing.tsv` lists nothing (from 2026.12.7 on the build
+   refuses a pack in which a value, bound or documented row has no reference output), and the version of
+   the tag is YYYY.MM.N with N one above the last release.
 2. Verify C. The release gate wants a run of the `oracles` workflow on C itself in which every group of the
    small corpus and the `unwritten` audit succeeded. A push to `main` that touches `harness/` starts one;
    otherwise dispatch it with mode `verify` on a ref that points at C. The gate says whether C has one:

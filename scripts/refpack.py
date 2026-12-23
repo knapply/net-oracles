@@ -50,7 +50,12 @@ covers it (an oracle `base/variant` only on its `only_on` fixtures). Classes:
 `undefined_when`, or outside a plain oracle's `only_on`), `documented` (a
 convention difference: `differs_when` tags of the fixture, `differs_on`,
 `pending_on`), `bound` (compare mode `ge` or `le`: one-sided), `value`
-otherwise. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
+otherwise. From 2026.12.7 on `build` refuses, and `verify` fails, a pack in which
+a `value`, `bound` or `documented` row has no golden file: such a row claims a
+comparison nobody can make. A row over the oracle's declared `size_limit` on a
+real small network is not a row of these packs, as the runner plans none. Earlier
+packs keep their rows and bytes (2026.12.6 has 413 rows without a golden file, 20
+of them over a size limit). A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
 whose entry it implements.
 
 Sized assets. `sized` builds sized-TIER-TAG.tar.zst from a commit whose harness/
@@ -88,10 +93,14 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from runner.sized import over_size_limit  # noqa: E402
+
 SOURCES = ROOT / "packs" / "sources.toml"
 PACK_SCHEMA = 1
 ZSTD_LEVEL = 19
 RUNNER_FROM = (2026, 12, 2)
+COMPLETE_FROM = (2026, 12, 7)
 RUNNER_PATHS = ("runner", "examples/candidate-networkx")
 PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized")
 CLASSES = ("value", "bound", "documented", "undefined")
@@ -125,6 +134,13 @@ def has_runner(tag: str) -> bool:
     """A pack of this version carries the runner asset (2026.12.2 and later)."""
     k = version_key(tag)
     return k is not None and k >= RUNNER_FROM
+
+
+def is_complete(tag: str) -> bool:
+    """A pack of this version holds a reference output for every row it claims to compare (2026.12.7
+    and later, and any tag that is not a version)."""
+    k = version_key(tag)
+    return k is None or k >= COMPLETE_FROM
 
 
 def tree_files(commit: str, paths: tuple[str, ...]) -> dict[str, tuple[bytes, bool]]:
@@ -230,7 +246,33 @@ def fixtures(files: dict[str, bytes]) -> dict[str, dict]:
     return out
 
 
-def rows(files: dict[str, bytes]) -> list[dict]:
+def over_limit(files: dict[str, bytes], gid: str, meta: dict, oracle_spec: dict) -> bool:
+    """The oracle's `size_limit` keeps it off this real small network (harness/common.py size_skip): the
+    runner plans no row there (runner/verify.py)."""
+    limit = oracle_spec.get("size_limit")
+    if not limit or not gid.startswith("real_small_"):
+        return False
+    m = len(files[f"fixtures/{gid}/edges.csv"].splitlines()) - 1         # edge rows, below the header
+    return over_size_limit(limit, meta["n"], m)
+
+
+def unreferenced(rs: list[dict]) -> list[str]:
+    """The ids of the rows that claim a comparison (value, bound, documented) and have no reference output."""
+    return [r["id"] for r in rs if r["class"] != "undefined" and r["golden"] == "-"]
+
+
+def unreferenced_problem(rs: list[dict]) -> str | None:
+    bad = unreferenced(rs)
+    if not bad:
+        return None
+    return (f"{len(bad)} value, bound or documented rows have no reference output: {', '.join(bad[:10])}"
+            + (", ..." if len(bad) > 10 else "")
+            + " (write the output, or declare the row undefined in the manifest with its reason)")
+
+
+def rows(files: dict[str, bytes], complete: bool = False) -> list[dict]:
+    """The rows of the manifest on the fixtures. `complete`, for packs from 2026.12.7 on: without those an
+    oracle's `size_limit` keeps it from running."""
     fx = fixtures(files)
     out = []
     for _f, key, spec in manifest(files):
@@ -244,6 +286,8 @@ def rows(files: dict[str, bytes]) -> list[dict]:
             for oracle, o in oracles.items():
                 o = o or {}
                 if "/" in oracle and gid not in o.get("only_on", []):
+                    continue
+                if complete and over_limit(files, gid, meta, o):
                     continue
                 omode = o.get("compare", mode)
                 otol = o.get("tolerance", tol)
@@ -350,7 +394,9 @@ def build(tag: str, commit: str, out: Path) -> dict:
     mtime = int(git("show", "-s", "--format=%ct", commit))
     pack = {k: v for k, v in files.items() if k.split("/")[0] in PACK_DIRS}
     rest = {k: v for k, v in files.items() if k not in pack}
-    rs = rows(files)
+    rs = rows(files, is_complete(tag))
+    if is_complete(tag) and (why := unreferenced_problem(rs)):
+        sys.exit(f"{tag} refused: at {commit} {why}")
     counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS},
               "fixtures": len({r["fixture"] for r in rs}), "entries": len({r["entry"] for r in rs}),
               "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
@@ -558,8 +604,12 @@ def verify(pack_path: Path, commit: str | None) -> int:
         errs.append(f"tree digest {tree_digest(tree)} differs from PACK.json's {meta['tree_digest']}")
     if json.loads(har["HARNESS.json"])["tree_digest"] != meta["tree_digest"]:
         errs.append("HARNESS.json and PACK.json record different tree digests")
-    if rows_tsv(rows(tree)) != pack["rows.tsv"] or expect_toml(rows(tree)) != pack["expect.toml"]:
+    complete = is_complete(meta["version"])
+    rs = rows(tree, complete)
+    if rows_tsv(rs) != pack["rows.tsv"] or expect_toml(rs) != pack["expect.toml"]:
         errs.append("rows.tsv or expect.toml does not follow from the manifest and fixtures of the pack")
+    if complete and (why := unreferenced_problem(rs)):
+        errs.append(why)
     commit = commit or meta["harness_commit"]
     if commit != meta["harness_commit"]:
         errs.append(f"pack is of {meta['harness_commit']}, expected {commit}")
