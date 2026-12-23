@@ -749,8 +749,13 @@ nxs_euler_circuit:
         have isolated nodes and more than one component; measured: 'G is not Eulerian').
     definition:
       call: "Hierholzer's walk restated on the copy NetworkX walks (edges re-added node by node): the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
-      undefined_reason: the doubled graph is not connected (or has no node), so no circuit from node 0 uses every edge
+      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
+      undefined_reason: >-
+        the doubled graph is not connected, every node counted (or has no node): the walk from
+        node 0 covers only node 0's component (go_slim: 23 of 53 edges; two_triangles_isolate:
+        3 of 6), and where every edge is in that component and only isolated nodes are left
+        over (borders_africa, gnp_und_sparse, multi_loops_und) the measure follows NetworkX's
+        reading, which asks a connected graph
 
 nxs_euler_valid:
   params: {fn: nxs_euler_valid}

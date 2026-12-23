@@ -979,8 +979,24 @@ def euler_circuit_order(fx):
     re-added in out-edge order); at each node the first remaining edge (first neighbour,
     lowest key) is taken and removed, and a step is reported when the walk backs out of a
     node with no edge left. An undirected graph is walked on its copy (G.copy()), whose
-    neighbours follow the order in which the copy re-adds the edges."""
+    neighbours follow the order in which the copy re-adds the edges. None when the graph has
+    no node or is not connected, every node counted (an isolated node too): the walk from
+    node 0 would then cover only node 0's component, and NetworkX refuses such a graph."""
     e = D.eulerian(fx)
+    if e.n == 0:
+        return None
+    root = list(range(e.n))
+
+    def find(x):
+        while root[x] != x:
+            root[x] = root[root[x]]
+            x = root[x]
+        return x
+
+    for a, b in zip(e.src, e.tgt):
+        root[find(a)] = find(b)
+    if len({find(x) for x in range(e.n)}) > 1:
+        return None
     adj = [dict() for _ in range(e.n)]
     for a, b in zip(e.src, e.tgt):
         k = 0
