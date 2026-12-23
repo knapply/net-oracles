@@ -283,6 +283,48 @@ def _pc(fx, e):
     return [(intra, len(cross), non)]
 
 
+def lukes_by_sizes(n, edges, cap):
+    """The same optimum by the subtree-size recursion: best[v][s] is the largest number of edges
+    kept in v's subtree when v's own component there has s nodes (1 <= s <= cap); a child's edge is
+    either cut (its subtree's best at any size) or kept (sizes added, one more edge). Exact, in
+    O(n cap^2); scripts/tests/test_lukes_sizes.py checks it against the enumeration on random
+    trees."""
+    adj = [[] for _ in range(n)]
+    for a, b in edges:
+        adj[a].append(b)
+        adj[b].append(a)
+    order, parent, seen = [], [-1] * n, [False] * n
+    stack, seen[0] = [0], True
+    while stack:
+        v = stack.pop()
+        order.append(v)
+        for u in adj[v]:
+            if not seen[u]:
+                seen[u], parent[u] = True, v
+                stack.append(u)
+    neg = -1
+    best = [None] * n
+    for v in reversed(order):
+        cur = [neg] * (cap + 1)
+        cur[1] = 0
+        for c in adj[v]:
+            if c == parent[v]:
+                continue
+            bc = best[c]
+            cut = max(bc[1:])
+            nxt = [neg] * (cap + 1)
+            for s in range(1, cap + 1):
+                if cur[s] < 0:
+                    continue
+                nxt[s] = max(nxt[s], cur[s] + cut)
+                for t in range(1, cap + 1 - s):
+                    if bc[t] >= 0:
+                        nxt[s + t] = max(nxt[s + t], cur[s] + bc[t] + 1)
+            cur = nxt
+        best[v] = cur
+    return max(best[0][1:])
+
+
 @measure("cnx_lukes")
 def _lukes(fx, e):
     edges = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
@@ -306,7 +348,7 @@ def _lukes(fx, e):
     # nodes, as many as possible (unit weights), by enumeration for small
     # trees, else by the subtree-size recursion on the edge count.
     if len(edges) > 20:
-        return None
+        return [(lukes_by_sizes(n, edges, e["max_size"]), 1)]
     best = 0
     for mask in range(1 << len(edges)):
         kept = [edges[i] for i in range(len(edges)) if mask >> i & 1]

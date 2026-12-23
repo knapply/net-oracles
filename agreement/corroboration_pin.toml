@@ -171,6 +171,15 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
-uncorroborated_rows = 2381
+# 2387 to 2384 (real-data-13c): the definition's community rows on the real small networks give 39
+# listed rows their second source and add 36 audited in corroboration_raise.tsv.
+# 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
+# undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
+# parameter's answer and no value; those 26 single-source rows are gone.
+# 2358 to 2352 (review-values): sides that were declared undefined while holding the value the other
+# lineages give are values again and corroborate their rows (walktrap, walktrap_membership,
+# walktrap_cut2, walktrap_merges, gb_chain_count: five rows), and Gephi's eigenvector on
+# two_triangles_isolate, the only side left there on a repeated eigenvalue, is declared undefined.
+uncorroborated_rows = 2352
 unexplained_entries = 0
 constant_entries = 52

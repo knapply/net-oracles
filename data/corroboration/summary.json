@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2381,
+  "uncorroborated_rows": 2352,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2381,
+  "uncorroborated_rows": 2352,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 724,
+  "rows": 721,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,26 +26,26 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1045,
+  "corroborated": 1054,
   "no-reference": 37,
-  "partial": 364,
+  "partial": 355,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33991,
-  "single": 1881,
-  "split": 500,
-  "unchecked": 6342
+  "corroborated": 34037,
+  "single": 1888,
+  "split": 464,
+  "unchecked": 6325
  },
  "corroborated_by": {
-  "value_checked_rows": 36372,
-  "corroborated_rows": 33991,
-  "two_tools": 7289,
-  "definition_tool": 26151,
+  "value_checked_rows": 36389,
+  "corroborated_rows": 34037,
+  "two_tools": 7299,
+  "definition_tool": 26187,
   "tool_answer": 211,
   "definition_answer": 340,
-  "definition_tool_in_tool_area": 3766,
+  "definition_tool_in_tool_area": 3767,
   "tool_areas": {
    "approximation": {
     "lineage": "networkx",
@@ -57,7 +57,7 @@
    },
    "community_nx": {
     "lineage": "networkx",
-    "rows": 366
+    "rows": 367
    },
    "nx_order": {
     "lineage": "networkx",
@@ -1158,24 +1158,21 @@
   }
  ],
  "vectors": {
-  "value": 82488,
-  "uncorroborated": 2397,
+  "value": 82674,
+  "uncorroborated": 2368,
   "uncorroborated_by_oracle": {
-   "definition": 1588,
-   "networkx": 627,
-   "pyigraph": 78,
+   "definition": 1609,
+   "networkx": 624,
+   "pyigraph": 64,
    "ergm": 34,
-   "igraph": 24,
-   "infomap": 18,
-   "cdlib": 9,
+   "igraph": 15,
    "sna": 7,
+   "infomap": 6,
    "nauty": 3,
    "bctpy": 2,
    "graphblas": 2,
-   "keyplayer": 2,
    "backbone": 1,
-   "centiserve": 1,
-   "gephi": 1
+   "keyplayer": 1
   }
  },
  "areas": {
@@ -1228,14 +1225,14 @@
   },
   "communities": {
    "constant": 5,
-   "corroborated": 17,
+   "corroborated": 24,
    "no-reference": 5,
-   "partial": 30
+   "partial": 23
   },
   "community_nx": {
-   "corroborated": 8,
+   "corroborated": 9,
    "no-reference": 1,
-   "partial": 11
+   "partial": 10
   },
   "connectivity": {
    "corroborated": 21,
@@ -1440,8 +1437,8 @@
    "partial": 9
   },
   "subgroups": {
-   "corroborated": 10,
-   "partial": 3
+   "corroborated": 11,
+   "partial": 2
   },
   "temporal": {
    "corroborated": 27,
@@ -1480,9 +1477,9 @@
  },
  "lanes": {
   "N11a": 31,
-  "N11b": 74,
+  "N11b": 66,
   "N11c": 91,
-  "N11d": 213
+  "N11d": 212
  },
  "no_second_source": {
   "kinds": {
@@ -34327,7 +34324,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "74394992e2440c96660fce5e8db5f445e25fb63d03c7968b1618d99ec4f052ae",
+   "sha256": "212a8fecd3d722b6539ea540e91c7567e6fdf5ae954258e7427cf908cd3101f1",
    "lines": 44142
   }
  }
