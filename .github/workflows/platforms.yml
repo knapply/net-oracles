@@ -30,9 +30,14 @@ on:
 permissions:
   contents: read
 
+# A run on main is never cancelled by the next push: its macOS jobs wait an hour or more for a
+# machine, and with cancel-in-progress every merge cancelled the run before `differences` (no run
+# of main completed between 21 and 23 December 2026, so differences that merges brought in were
+# never reported). The run in progress finishes and the newest push waits for it. On any other
+# branch a new dispatch replaces the run in progress.
 concurrency:
   group: platforms-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   PYTHONUTF8: "1"           # text files as UTF-8 on every platform (Windows defaults to its code page)
