@@ -218,8 +218,6 @@ homophily_values <- function(variant, g, meta) {
   )
 }
 
-attempt <- function(expr) tryCatch(expr, error = function(err) NULL)
-
 # The fixture with what the measures read: the igraph graph (g, nodes named and grouped), the
 # edge table (e), the 0/1 matrix without its diagonal (m) and the valued matrix (w).
 load_fixture <- function(name) {
@@ -270,12 +268,12 @@ load_fixture <- function(name) {
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
   if (fx$n == 0) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  attempt(igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w))
+  igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w)    # an error is reported by run_oracle
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) attempt(sna_values(variant, fx$m, fx$meta, fx$w))
+  if (fx$n > 0) sna_values(variant, fx$m, fx$meta, fx$w)
 })
 if (have_homophily) {
   run_oracle("homophily", sprintf("homophily %s", utils::packageVersion("homophily")),
-             function(variant, spec, fx) if (fx$n > 0) attempt(homophily_values(variant, fx$g, fx$meta)))
+             function(variant, spec, fx) if (fx$n > 0) homophily_values(variant, fx$g, fx$meta))
 }
