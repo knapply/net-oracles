@@ -488,5 +488,49 @@ class RealNetworks(unittest.TestCase):
         self.refused("tier 'large'")
 
 
+
+# Committed summaries that do not hold every row of their vector: no projections, and no hash on a
+# row that is compared exactly. They were written before summaries of groups carried the hash of the
+# group sizes, a hash that survives infinities and the projections of the members; a regeneration
+# of their packs removes them. The number may only fall.
+UNBOUND_MAX = 226
+
+
+class CommittedSummariesBindEveryRow(unittest.TestCase):
+    def test_no_more_unbound_summaries_than_recorded(self):
+        import glob
+        import yaml
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        manifest = {}
+        for path in sorted(glob.glob(os.path.join(root, "harness", "manifest", "*.yaml"))):
+            with open(path) as f:
+                manifest.update(yaml.safe_load(f) or {})
+        unbound, seen = [], 0
+        for path in sorted(glob.glob(os.path.join(root, "harness", "golden-sized", "*", "*.json.gz"))):
+            with gzip.open(path) as f:
+                pack = json.loads(f.read())
+            for entry, rec in pack["entries"].items():
+                summary = rec.get("summary")
+                if not summary:
+                    continue
+                seen += 1
+                spec = manifest.get(entry) or {}
+                side = (spec.get("oracles") or {}).get(pack.get("oracle")) or {}
+                exact = bool(spec) and sized.is_exact(side.get("compare", spec.get("compare", "values")),
+                                                      side.get("tolerance", spec.get("tolerance", {})))
+                if not sized.binds(summary, exact):
+                    unbound.append(f"{os.path.relpath(path, root)}: {entry}")
+        self.assertGreater(seen, 5000)
+        self.assertLessEqual(len(unbound), UNBOUND_MAX, "\n".join(unbound[:20]))
+        self.assertEqual(len(unbound), UNBOUND_MAX, "fewer unbound summaries than recorded: lower UNBOUND_MAX")
+
+    def test_binds(self):
+        self.assertTrue(sized.binds({"n": 0}))
+        self.assertTrue(sized.binds({"n": 5, "proj": []}))
+        self.assertTrue(sized.binds({"n": 5, "sha": "x"}, exact=True))
+        self.assertFalse(sized.binds({"n": 5, "sha": "x"}))
+        self.assertFalse(sized.binds({"n": 5, "kind": "tuple", "sum": 1.0}, exact=True))
+
+
 if __name__ == "__main__":
     unittest.main()
