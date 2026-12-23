@@ -8,7 +8,7 @@ parent: Tools
 
 # scikit-network
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>sknetwork</code></td></tr><tr><td>Language</td><td>Python</td></tr><tr><td>Version tested</td><td>0.33.0</td></tr><tr><td>License</td><td>BSD-3-Clause</td></tr><tr><td>Homepage</td><td><https://scikit-network.readthedocs.io></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_sknetwork">tool_sknetwork</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>sknetwork</code></td></tr><tr><td>Language</td><td>Python</td></tr><tr><td>Version tested</td><td>0.33.5</td></tr><tr><td>Version in the pinned reference pack</td><td>0.33.0</td></tr><tr><td>License</td><td>BSD-3-Clause</td></tr><tr><td>Homepage</td><td><https://scikit-network.readthedocs.io></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_sknetwork">tool_sknetwork</a></td></tr></tbody></table></div>
 
 ## How it was run
 

@@ -2,6 +2,7 @@
 property against a planted fault, the tests against SciPy and against laws known to agree or
 differ, and the properties on the reference tools' own partitions of every lane fixture (NetworkX
 here; python-igraph where it is installed). Pure functions; no candidate."""
+import itertools
 import json
 import math
 import os
@@ -278,20 +279,119 @@ class Tests(unittest.TestCase):
             layers.blocks([1.5, 1.0])
 
 
-# The lane's blocks of the Leiden method, with one reference library whose law the others do not
-# share (no seed-sample entry yet: a law with one source is no established answer; the evidence is
-# in harness/randomized.md), held here on the same fixtures as louvain_seeds.
-LEIDEN = {"returns": "quality_labels", "objective": "modularity", "resolution": 1.0, "weighted": False,
-          "properties": ["connected", "node_optimal", "merge_optimal"], "slack": 1e-10}
-BLOCKS = {"leiden_modularity": LEIDEN, "leiden_modularity_weighted": dict(LEIDEN, weighted=True),
-          "leiden_cpm": dict(LEIDEN, objective="cpm", resolution=0.1)}
+def _dense_brute(g, nodes, objective, resolution):
+    """A second implementation of layers' `dense`, by its definition read top down: memoized on
+    frozensets, every split of a set into two, rational arithmetic. Slow; for a few nodes only."""
+    r = Fraction(float(resolution))
+    norm = (lambda S: sum((g.k[v] for v in S), Fraction(0))) if objective == "modularity" else len
+    gamma = r / (2 * g.m) if objective == "modularity" else r
+    C = frozenset(nodes)
+
+    def e(A, B):
+        return sum((w for a in A for b, w in g.adj[a].items() if b in B), Fraction(0))
+
+    def well(S):
+        return e(S, C - S) >= gamma * norm(S) * (norm(C) - norm(S))
+    memo = {}
+
+    def dense(S):
+        if S not in memo:
+            if len(S) == 1:
+                memo[S] = True
+            else:
+                xs = sorted(S)
+                memo[S] = any(dense(X) and dense(S - X) and well(X) and well(S - X)
+                              and e(X, S - X) >= gamma * norm(X) * norm(S - X)
+                              for k in range(1, len(xs)) for X in map(frozenset, itertools.combinations(xs, k))
+                              if xs[0] in X)
+        return memo[S]
+    return dense(C)
+
+
+class LeidenDense(unittest.TestCase):
+    """The Leiden refinement's density (layers.prop_dense): hand-worked cases, a second
+    implementation, and its teeth (partitions that are connected, node optimal and merge optimal
+    and still are no outcome of a stable Leiden iteration)."""
+    CYCLE4 = [(0, 1), (1, 2), (2, 3), (3, 0)]
+
+    def dense(self, n, edges, lab, objective, gamma):
+        g = layers.SimpleGraph(n, edges)
+        return layers.prop_dense(g, lab, {"objective": objective, "resolution": gamma})[0]
+
+    def test_path_of_three_by_hand(self):
+        # a - b - c in one group, CPM: the only tree is {a} + {b, c} (or its mirror): E = 1 >= 2 gamma,
+        # and {a} well connected, 1 >= gamma * 1 * 2: dense exactly when gamma <= 1/2
+        P3 = [(0, 1), (1, 2)]
+        self.assertTrue(self.dense(3, P3, [0.0] * 3, "cpm", 0.5))
+        self.assertFalse(self.dense(3, P3, [0.0] * 3, "cpm", 0.5000001))
+
+    def test_four_cycle_by_hand(self):
+        # The 4-cycle in one group, CPM. gamma 0.5: {a} + path {b, c, d}, E = 2 >= 0.5 * 3, the path
+        # {b} + {c, d}, E = 1 >= 0.5 * 2, and every part well connected to the cycle ({c, d}: 2 >= 0.5 * 2
+        # * 2). gamma 0.6: a node and the path fail inside the path (1 < 0.6 * 2), two edges fail
+        # (2 < 0.6 * 2 * 2), two opposite nodes have no edge: no tree. Yet the group is connected and
+        # node optimal at 0.6 (a node alone gains (3 gamma - 2) / m < 0), and python-igraph's Leiden at
+        # CPM 0.6 never returns it (two groups of two, 200 seeds): what only `dense` rejects.
+        lab = [0.0] * 4
+        self.assertTrue(self.dense(4, self.CYCLE4, lab, "cpm", 0.5))
+        self.assertFalse(self.dense(4, self.CYCLE4, lab, "cpm", 0.6))
+        g = layers.SimpleGraph(4, self.CYCLE4)
+        spec = {"objective": "cpm", "resolution": 0.6, "slack": 0}
+        for name in ("connected", "node_optimal", "merge_optimal"):
+            self.assertTrue(layers.PROPERTIES[name](g, lab, spec)[0], name)
+
+    def test_five_cycle_modularity(self):
+        # The 5-cycle in one group at modularity 1: gamma = 1 / 2m = 1/10, ||S|| = 2 |S|. A node and the
+        # 4-path pass (E = 2 >= 0.1 * 2 * 8), but the 4-path splits only with E = 1 against ||X|| ||T||
+        # of 12 or 16 (1 < 1.2), and an edge and the 3-path fail (2 < 0.1 * 4 * 6): not dense, though
+        # connected and node optimal
+        C5 = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]
+        g = layers.SimpleGraph(5, C5)
+        lab = [0.0] * 5
+        spec = {"objective": "modularity", "resolution": 1.0, "slack": 0}
+        self.assertTrue(layers.prop_node_optimal(g, lab, spec)[0])
+        self.assertFalse(layers.prop_dense(g, lab, spec)[0])
+        self.assertFalse(_dense_brute(g, list(range(5)), "modularity", 1.0))
+
+    def test_singletons_and_cliques(self):
+        K5 = [(a, b) for a in range(5) for b in range(a + 1, 5)]
+        self.assertTrue(self.dense(5, K5, [0.0] * 5, "cpm", 0.9))
+        self.assertTrue(self.dense(5, K5, [float(v) for v in range(5)], "cpm", 5.0))
+        self.assertFalse(self.dense(5, K5, [0.0] * 5, "cpm", 1.01))       # every split: E = |X||T| < gamma |X||T|
+
+    def test_disconnected_group_is_not_dense(self):
+        # group 0 is {0, 1, 2, 4, 5}: the triangle and the two nodes cut off with node 3
+        self.assertFalse(self.dense(6, BARBELL, [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], "cpm", 0.01))
+
+    def test_large_groups_are_reported_not_decided(self):
+        n = layers.DENSE_MAX + 1
+        ring = [(v, (v + 1) % n) for v in range(n)]
+        ok, detail = layers.prop_dense(layers.SimpleGraph(n, ring), [0.0] * n, {"objective": "cpm", "resolution": 0.1})
+        self.assertTrue(ok)
+        self.assertIn("not decided", detail)
+
+    def test_against_the_second_implementation(self):
+        rng = random.Random(20261222)
+        seen = {True: 0, False: 0}
+        for _ in range(400):
+            n = rng.randint(2, 7)
+            edges = [(a, b) for a in range(n) for b in range(a + 1, n) if rng.random() < 0.55]
+            if not edges:
+                continue
+            w = [(a, b, rng.choice([1.0, 2.0, 0.5])) for a, b in edges]
+            g = layers.SimpleGraph(n, w, weighted=True)
+            k = rng.randint(1, 3)
+            lab = [float(rng.randrange(k)) for _ in range(n)]
+            for objective, gamma in (("cpm", rng.choice([0.1, 0.3, 0.5, 0.8])), ("modularity", rng.choice([0.5, 1.0, 2.0]))):
+                got = layers.prop_dense(g, lab, {"objective": objective, "resolution": gamma})[0]
+                want = all(_dense_brute(g, nodes, objective, gamma) for nodes in layers.groups_of(lab).values())
+                self.assertEqual(got, want, (n, w, lab, objective, gamma))
+                seen[got] += 1
+        self.assertGreater(min(seen.values()), 50, seen)
 
 
 def lane_graphs(entry_key):
-    specs = {k: s for _a, k, s in refs.load_manifest(HARNESS)}
-    spec = specs.get(entry_key) or specs["louvain_seeds"]
-    if entry_key in BLOCKS:
-        spec = dict(spec, randomized=BLOCKS[entry_key])
+    spec = {k: s for _a, k, s in refs.load_manifest(HARNESS)}[entry_key]
     for gid, g in sorted(randomized.lane_fixtures(HARNESS, spec).items()):
         og = objects.Graph.from_csv(g["path"], g["n"], g["directed"], g["weighted"])
         yield gid, og, spec
@@ -383,16 +483,57 @@ class ReferencePartitions(unittest.TestCase):
         for key in ("louvain_seeds", "louvain_seeds_weighted", "louvain_seeds_resolution", "louvain_modularity",
                     "louvain_modularity_resolution"):
             self._check(key, run(lambda g, w, r: g.community_multilevel(weights=w, resolution=r["resolution"])))
-        for key in ("leiden_modularity", "leiden_modularity_weighted"):
+        for key in ("leiden_seeds", "leiden_seeds_weighted"):
             self._check(key, run(lambda g, w, r: g.community_leiden(objective_function="modularity", weights=w,
                                                                     n_iterations=-1)))
-        self._check("leiden_cpm", run(lambda g, w, r: g.community_leiden(
+        self._check("leiden_seeds_cpm", run(lambda g, w, r: g.community_leiden(
             objective_function="CPM", weights=w, n_iterations=-1, resolution=r["resolution"])))
         for key, variant in (("label_prop_seeds", "dominance"), ("label_prop_retention_seeds", "retention"),
                              ("label_prop_fast_seeds", "fast")):
             self._check(key, lambda og, r, s, variant=variant: [float(x) for x in run_lpa(og, r, s, variant)])
         self._check("fluid_seeds", run(lambda g, w, r: g.community_fluid_communities(r["k"])))
         self._check("spinglass_quality", run(lambda g, w, r: g.community_spinglass(weights=w)), seeds=5)
+
+    def test_leidenalg(self):
+        # the Leiden entries' properties (dense among them) on leidenalg's own partitions (GPL: run as a
+        # black box), the second source of leiden_seeds, _weighted and _cpm
+        try:
+            import igraph as ig
+            import leidenalg as la
+        except ImportError:
+            self.skipTest("leidenalg is not installed")
+
+        def run(og, r, s):
+            g = ig.Graph(n=og.n, edges=[(a, b) for a, b, _w in og.edges])
+            w = [x for _a, _b, x in og.edges] if r.get("weighted") else None
+            if r["objective"] == "cpm":
+                p = la.find_partition(g, la.CPMVertexPartition, weights=w, resolution_parameter=r["resolution"],
+                                      n_iterations=-1, seed=s)
+            else:
+                p = la.find_partition(g, la.ModularityVertexPartition, weights=w, n_iterations=-1, seed=s)
+            return [float(x) for x in p.membership]
+        for key in ("leiden_seeds", "leiden_seeds_weighted", "leiden_seeds_cpm"):
+            self._check(key, run)
+
+    def test_networkit_leiden(self):
+        # NetworKit's ParallelLeiden (one thread, iterated until stable) meets the same properties: a
+        # third library, permissive, recorded in harness/randomized.md (no CPM)
+        try:
+            import networkit as nk
+        except ImportError:
+            self.skipTest("networkit is not installed")
+
+        def run(og, r, s):
+            nk.setNumberOfThreads(1)
+            nk.setSeed(s, False)
+            G = nk.Graph(og.n, weighted=bool(r.get("weighted")))
+            for a, b, x in og.edges:
+                G.addEdge(a, b, x) if r.get("weighted") else G.addEdge(a, b)
+            alg = nk.community.ParallelLeiden(G, iterations=100, randomize=True, gamma=r["resolution"])
+            alg.run()
+            return [float(x) for x in alg.getPartition().getVector()]
+        for key in ("leiden_seeds", "leiden_seeds_weighted"):
+            self._check(key, run, seeds=10)
 
     def test_infomap(self):
         # infomap_quality's block on Infomap's own partitions with its flow (every link both ways,

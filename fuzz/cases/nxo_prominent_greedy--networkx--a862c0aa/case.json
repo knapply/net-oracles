@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "nxo_prominent_greedy",
+ "group": "H15",
+ "tool": "networkx"
+}

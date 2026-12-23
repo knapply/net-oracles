@@ -14,7 +14,8 @@ import run_oracles as ro  # noqa: E402
 HELPERS = [("io_formats_definition_oracle.py", "io_formats_cases.py"),
            ("automorphisms_definition_oracle.py", "aut_reduce.py"),
            ("io_formats_networkx_oracle.py", "io_formats_common.py"),
-           ("infomap_oracle.py", "map_equation.py")]
+           ("infomap_oracle.py", "map_equation.py"),
+           ("signed_definition_oracle.py", "cell_limit.py")]
 
 
 class InputHash(unittest.TestCase):

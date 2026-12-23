@@ -14121,7 +14121,7 @@
   "reason": "No checked state for GraphBLAS algorithms: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on multi_loops_dir/clustering_zero and multi_loops_und/clustering_zero, and no other side judges it there; it agrees on 28 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
-  "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2025.2.0, SuiteSparse:GraphBLAS 9.4.5.0)",
+  "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
   "comparisons": {
    "agreeing": 28,
    "differing": 0
@@ -14716,7 +14716,7 @@
   "reason": "No checked state for manynet: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on empty/constraint, gnp_und_sparse/constraint, multi_loops_und/constraint, single_node/constraint and two_triangles_isolate/constraint, and no other side judges it there; it agrees on 28 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
-  "tool_version": "2.4.0",
+  "tool_version": "manynet 2.4.0",
   "comparisons": {
    "agreeing": 28,
    "differing": 0
@@ -20674,7 +20674,7 @@
   "reason": "No checked state for GraphBLAS algorithms: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on multi_loops_und/generalized_degree, and no other side judges it there; it agrees on 19 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
-  "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2025.2.0, SuiteSparse:GraphBLAS 9.4.5.0)",
+  "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
   "comparisons": {
    "agreeing": 19,
    "differing": 0
@@ -26515,7 +26515,7 @@
   "reason": "No checked state for GraphBLAS algorithms: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on multi_loops_dir/nxo_node_reciprocity, and no other side judges it there; it agrees on 9 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
-  "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2025.2.0, SuiteSparse:GraphBLAS 9.4.5.0)",
+  "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
   "comparisons": {
    "agreeing": 9,
    "differing": 0
@@ -27607,7 +27607,7 @@
   "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on multi_loops_dir/pagerank and pair/pagerank, and no other side judges it there; it agrees on 53 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
-  "tool_version": "11.2.2",
+  "tool_version": "11.3",
   "comparisons": {
    "agreeing": 53,
    "differing": 0
@@ -29741,7 +29741,7 @@
   "reason": "No checked state for graph-tool: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/sbm_fit_dc_vs_graphtool, complete5_dir/sbm_fit_vs_graphtool, complete6/sbm_fit_dc_vs_graphtool, complete6/sbm_fit_vs_graphtool, cycle7_dir/sbm_fit_dc_vs_graphtool, cycle7_dir/sbm_fit_vs_graphtool and 46 more.",
   "short": "Not judged: no independent value to agree with on the pack's fixtures.",
   "reason_incomplete": false,
-  "tool_version": "3.9",
+  "tool_version": "4.1",
   "comparisons": {
    "agreeing": 0,
    "differing": 0

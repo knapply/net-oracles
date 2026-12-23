@@ -1,6 +1,0 @@
-{
- "class": "harness",
- "entry": "assortativity_degree_undirected",
- "group": "H1",
- "tool": "graphtool"
-}

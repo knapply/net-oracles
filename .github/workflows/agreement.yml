@@ -21,6 +21,8 @@ on:
       - "agreement/**"
       - "data/**"
       - "fuzz/known/**"
+      - "harness/platforms/**"
+      - "harness/manifest/**"
       - "runner/judge.py"
       - "runner/references.py"
       - "runner/schema.py"

@@ -14,7 +14,7 @@ one thread, one thread again, and THREADS threads. Rows:
 
     ENTRY/FIXTURE/recompute       (a) on every seed's answer: the reported quality equals the exact
                                   quality of the returned partition within the entry's `tol`
-    ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k
+    ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k, /dense
                                   (b) on every seed's answer
     ENTRY/FIXTURE/dist:ORACLE     (c) the sample of each statistic against the oracle's sample (its
                                   golden: one line `quality groups` per seed), two tests per
@@ -91,6 +91,8 @@ def spec_problems(key, spec):
             out.append(f"{key}: randomized: unknown property {p!r}")
         if p in ("node_optimal", "merge_optimal") and r.get("objective") not in ("modularity", "cpm", *layers.FLOWS):
             out.append(f"{key}: randomized: {p} needs objective modularity, cpm or a map equation")
+        if p == "dense" and r.get("objective") not in ("modularity", "cpm"):
+            out.append(f"{key}: randomized: dense (the Leiden refinement) needs objective modularity or cpm")
         if p == "groups_k" and not isinstance(r.get("k"), int):
             out.append(f"{key}: randomized: groups_k needs an integer k")
     if ret == "value" and (r.get("properties") or r.get("statistics")):
@@ -491,11 +493,15 @@ def reference_rows(refs_dir):
                         cb = [t[si] for t in sides[b_][0]]
                         for test, x, p in layers.two_sample(ca, cb):
                             tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
-        rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]))
-        for (k, d, _p), bad in zip(tests, rej):
-            if bad:
-                k_rows[k].outcome = FAIL
-                k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
+        # Holm over each pair's own tests, as the agreement and corroboration lanes judge two
+        # reference samples (scripts/agreement.py compare_distribution): the pair is one comparison
+        # of two references, not one of the many tests a candidate's entry makes
+        for k in range(len(k_rows)):
+            mine = [(d, p) for kk, d, p in tests if kk == k]
+            for (d, _p), bad in zip(mine, layers.holm([p for _d, p in mine], float(r["alpha"]))):
+                if bad:
+                    k_rows[k].outcome = FAIL
+                    k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
         for row in k_rows:
             if row.outcome == FAIL and row.info.get("doc"):
                 row.outcome = DOC
@@ -503,9 +509,9 @@ def reference_rows(refs_dir):
             elif row.outcome == MATCH and row.info.get("on"):
                 row.outcome = FAIL
                 row.detail = ("stale declaration: listed in differs_on, but indistinguishable at family-wise "
-                              + str(r["alpha"]))
+                              + str(r["alpha"]) + " over the pair's tests")
             elif row.outcome == MATCH:
-                row.detail = "indistinguishable at family-wise " + str(r["alpha"])
+                row.detail = "indistinguishable at family-wise " + str(r["alpha"]) + " over the pair's tests"
         rows += k_rows
     return rows
 
@@ -526,7 +532,7 @@ def mutation_survivors(rows, mode="all"):
         layer = r.id.split("/")[-1].split(":")[0]
         if layer == "determinism":
             why = "reproducible"
-        elif layer in ("partition", "connected", "node_optimal", "merge_optimal", "dominant", "groups_k"):
+        elif layer in ("partition", "connected", "node_optimal", "merge_optimal", "dominant", "groups_k", "dense"):
             why = "relabel"
         elif layer == "dist" and mode == "one":
             why = "one_answer"

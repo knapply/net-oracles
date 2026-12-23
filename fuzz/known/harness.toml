@@ -28,33 +28,6 @@ group = "H1"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
-entry = "assortativity_degree"
-tool = "igraph"
-against = ["definition"]
-class = "harness"
-group = "H1"
-within = {rel = 4.0e-6}
-what = "igraph sums in floating point: on a nearly regular multigraph the coefficient's numerator is 1.6e10 times smaller than the terms it is the difference of, so rounding alone moves it up to about 3.6e-6 (relative); igraph lies 7.5e-8 from the exact value"
-
-[[key]]
-entry = "assortativity_degree_undirected"
-tool = "igraph"
-against = ["definition"]
-class = "harness"
-group = "H1"
-within = {rel = 4.0e-6}
-what = "igraph sums in floating point: on a nearly regular multigraph the coefficient's numerator is 1.6e10 times smaller than the terms it is the difference of, so rounding alone moves it up to about 3.6e-6 (relative); igraph lies 1.15e-6 from the exact value"
-
-[[key]]
-entry = "assortativity_degree_undirected"
-tool = "graphtool"
-against = ["definition", "igraph"]
-class = "harness"
-group = "H1"
-within = {rel = 4.0e-6}
-what = "graph-tool sums in floating point: on the same nearly regular multigraph read without directions, gt.scalar_assortativity lies 1.21e-6 (relative) from the exact value, within the 3.6e-6 that rounding the two terms alone allows, and 1.4e-7 from igraph, which lies 1.15e-6 from it"
-
-[[key]]
 entry = "average_clustering_zero"
 tool = "pyigraph"
 class = "harness"
@@ -108,14 +81,6 @@ when = ["symmetric_nodes"]
 what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
 
 [[key]]
-entry = "hits_authorities_networkx"
-tool = "rustworkx"
-class = "harness"
-group = "H9"
-within = {abs = 1.0e-12}
-what = "rustworkx's power iteration stops at tol = 1e-13 and leaves residue of about 1e-13 on authorities that are exactly zero (1.14e-13 on a 5-node directed path), just over the pair tolerance of 1e-13; NetworkX's entry carries 1e-12 for the same residue"
-
-[[key]]
 entry = "classical_mds_points"
 tool = "stats"
 class = "harness"
@@ -164,7 +129,7 @@ against = ["definition", "pyigraph"]
 when = ["loops"]
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
-# Triaged from btower deep fuzz on main 855fdea8c (seed 20261216505; fuzz.md, H15).
+# Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
 [[key]]
 entry = "nxo_prominent_value"
 tool = "networkx"
@@ -181,11 +146,12 @@ group = "H15"
 within = {abs = 0.0100000001}
 what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even; the definition rounds the exact fraction, a half up"
 
-# Triaged from fuzz runs of seeds 20261216303 and 20261216505 (fuzz.md).
 [[key]]
-entry = "hits_hubs_networkx"
-tool = "rustworkx"
+entry = "nxo_prominent_greedy"
+tool = "networkx"
 class = "harness"
-group = "H9"
-within = {abs = 1.0e-12}
-what = "rustworkx's power iteration stops at tol = 1e-13 and leaves residue of about 1e-13 on hubs that are exactly zero (1.4e-13 and 1.7e-13 at nodes 0 and 7 of an 8-node digraph whose authorities at 4 and 6 are exactly 0), just over the pair tolerance of 1e-13; NetworkX's entry carries 1e-12 for the same residue"
+group = "H15"
+within = {abs = 0.0100000001}
+what = "As for nxo_prominent_value, for the greedy group: NetworkX formats its floating-point value with two decimals, so an exact half goes to even (on s079_sbm of seed 20261224404, undirected, its group [2, 9, 8] is the definition's and has exactly 5/8 = 0.625, which NetworkX holds exactly and reports as 0.62); the definition rounds the exact fraction, a half up (0.63)"
+
+# Triaged from fuzz runs of seeds 20261216303 and 20261216505 (fuzz.md).

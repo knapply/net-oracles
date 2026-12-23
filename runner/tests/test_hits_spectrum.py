@@ -6,6 +6,7 @@ must catch: a value moved past the tolerance, scikit-network's clipped rounding 
 another singular value, a wrong scale, a sign flip, NaN, a wrong length. The verify lane's subspace
 rows and the evidence table are held here too."""
 import json
+import math
 import os
 import random
 import sys
@@ -187,6 +188,35 @@ class Classifier(unittest.TestCase):
         self.assertEqual((sp.cls, sp.multiplicity), ("unresolved", 2))
         a[2, 3] = 1.0 + 1e-6
         self.assertEqual(hs.classify(a).cls, "unique")
+
+    def test_a_vector_not_determined_in_double_precision_is_unresolved(self):
+        """Determinacy: a path with two doubled edges far apart and a loop (fuzz.md H14). Each doubled
+        edge holds localized states of 2.5 and -2.5, which meet only through the edges between them,
+        so A^T A = A^2 has two eigenvalues near 6.25 with a relative gap of about 1e-7 here (1e-11 on
+        the fuzz graphs of seeds 20261223505 and 20261223606): sigma_1 is resolved and simple, but
+        the computed vector may turn by sqrt(2) n eps sigma_1 / g, past DETERMINED, so the next
+        singular value joins the cluster. Moved closer together, the doubled edges give a gap that
+        determines the vector, and the graph stays unique."""
+        def path(n, p, q, loop):
+            e = [(i, i + 1) for i in range(n - 1)] + [(p, p + 1), (q, q + 1), (loop, loop)]
+            return hs.hits_matrix(n, False, e, "once")
+        sp = hs.classify(path(60, 10, 45, 30))
+        self.assertEqual((sp.cls, sp.multiplicity), ("unresolved", 2), sp.summary())
+        self.assertIn("determines the leading vector only to an angle above", sp.certificate)
+        self.assertLess(sp.angle, hs.DETERMINED)            # the widened cluster's basis is determined
+        g = sp.sigma1 - float(sorted(sp.blocks[0].s)[-2])
+        self.assertGreater(g, sp.resolution)                # resolved, not a tie
+        self.assertGreater(math.sqrt(2) * 60 * hs.EPS * sp.sigma1 / g, hs.DETERMINED)
+        # every vector a tool may return there lies in the widened subspace: the dense vector, and a
+        # power iteration stopped early (a mixture of the two localized states)
+        a = path(60, 10, 45, 30)
+        w, v = np.linalg.eigh(a.T @ a)
+        for x in (np.abs(v[:, -1]), np.abs(v[:, -1] + 1e-3 * v[:, -2])):
+            self.assertEqual(hs.subspace_check(sp, x / x.sum(), "authorities", "sum", 2e-11, 5e-14), (True, ""))
+        off = np.abs(v[:, -1] + 1e-3 * v[:, -3])           # a vector of the third singular value mixed in
+        self.assertFalse(hs.subspace_check(sp, off / off.sum(), "authorities", "sum", 2e-11, 5e-14)[0])
+        sp = hs.classify(path(24, 4, 18, 11))
+        self.assertEqual((sp.cls, sp.multiplicity), ("unique", 1), sp.summary())
 
     def test_no_edges(self):
         sp = hs.classify(np.zeros((3, 3)))

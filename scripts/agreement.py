@@ -107,6 +107,17 @@ DIR` writes them, and the agreement workflow publishes them as an artifact
 whose files must match the digests. Then data/capabilities.csv,
 data/reasons.json and data/imported.json.
 
+Platforms. The reference outputs are written on Linux; the platforms workflow reruns every oracle
+script on macOS and Windows and records, beside the goldens (harness/platforms/differences.tsv),
+each script that could not run there (`unavailable`: its tool has no build for the platform;
+`fails`: it ran and failed), with its reason (harness/platforms/reasons.tsv, required for those
+kinds). data/agreement/platforms.csv turns those rows into the agreement lane's terms, so a tool's
+entry that has no value on a platform reads "not run on windows: reason" instead of being absent:
+one row per platform, tool and manifest entry the script computes (oracle_jobs.unit_entries, the
+tool's oracles from the script's run record harness/golden/.hashes/), with the measure the entry
+belongs to (empty where it is linked to none), the outcome (not-run or fails), the script and the
+reason. It is regenerated and checked with the rest.
+
 Defects. agreement/defects.toml lists a tool's value judged wrong under the
 definition on named fixtures, with its finding: that unit is `defect` (a
 judged difference, not an undocumented one) and the row checked-defect, with
@@ -157,6 +168,8 @@ PIN = ROOT / "agreement" / "pin.toml"
 MAP = ROOT / "agreement" / "map.toml"
 STALE = ROOT / "agreement" / "stale_waivers.toml"
 DEFECTS = ROOT / "agreement" / "defects.toml"
+PLATFORM_DATA = ROOT / "harness" / "platforms"
+HASHES = ROOT / "harness" / "golden" / ".hashes"
 KNOWN = ROOT / "fuzz" / "known"
 DATA = ROOT / "data"
 OUT = DATA / "agreement"
@@ -190,10 +203,22 @@ def load_pin(path: Path = PIN) -> dict:
 def open_pinned(pack: Path, pin: dict, dest: str) -> str:
     sha = refs._sha_file(pack)
     refs.open_pack(str(pack), pin["refpack_sha256"], dest)
-    bad = refs.pin_problems(dest, pin, sha)
+    bad = refs.pin_problems(dest, pin, sha) + pack_versions_problems(refs.pack_meta(dest) or {}, pin)
     if bad:
         raise SystemExit("pack refused: " + "; ".join(bad))
     return dest
+
+
+def pack_versions_problems(meta: dict, pin: dict) -> list[str]:
+    """The pin's [tool_versions] must be the pack's PACK.json tool_versions (data/tools.json's
+    pack_version is held to them by scripts/version_lock.py)."""
+    want, got = pin.get("tool_versions"), meta.get("tool_versions")
+    if want is None:
+        return ["pin.toml: no [tool_versions]"]
+    if want != got:
+        diff = sorted(k for k in set(want) | set(got or {}) if want.get(k) != (got or {}).get(k))
+        return ["pin.toml [tool_versions] differs from the pack's PACK.json tool_versions on " + ", ".join(diff)]
+    return []
 
 
 def load_known(kdir: Path) -> tuple[dict, str]:
@@ -732,7 +757,9 @@ def _fixtures_of(items: list[str], k: int = 6) -> str:
 
 
 def version_of(tool: dict) -> str:
-    return str(tool.get("version_tested", ""))
+    """The version whose outputs the lane judged: the pinned pack's (pack_version) where it was built
+    from another version than the locked one, version_tested otherwise."""
+    return str(tool.get("pack_version", tool.get("version_tested", "")))
 
 
 def not_judged_reason(k, cnt, where, tools, tag) -> dict:
@@ -826,6 +853,53 @@ def convention_reason(k, cnt, where, tools, tag, manifest) -> dict:
 
 # ------------------------------------------------------------------ trace
 
+PLATFORM_COLUMNS = ["platform", "tool", "entry", "measure", "outcome", "script", "reason"]
+PLATFORM_OUTCOMES = {"unavailable": "not-run", "fails": "fails"}
+
+
+def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFORM_DATA,
+                  hashes: Path = HASHES) -> tuple[list[dict], list[str]]:
+    """(rows of data/agreement/platforms.csv, problems): every (platform, tool, entry) that a script
+    recorded unavailable or failing on a platform leaves without a value there, with the reason."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import oracle_jobs as oj
+    import platforms as pf
+    manifest = oj.entries()
+    links = measure_links(manifest, measures, link_map, skip)
+    reasons = pf.read_reasons(data)
+    rows, problems = [], []
+    for x in pf.read_data(data):
+        if x["kind"] not in PLATFORM_OUTCOMES or not x["tool"].startswith("script:"):
+            continue
+        script = x["tool"].removeprefix("script:")
+        why = reasons.get((x["platform"], x["tool"], x["measure"]), "")
+        if not why:
+            problems.append(f"harness/platforms: {x['platform']} {script} is {x['kind']} with no reason in reasons.tsv")
+        try:
+            oracles = sorted(json.loads((hashes / f"{script}.json").read_text()).get("oracles", []))
+        except (OSError, ValueError):
+            problems.append(f"harness/platforms: {x['platform']} {script}: no run record harness/golden/.hashes/{script}.json "
+                            "(which oracles does it write?)")
+            continue
+        path = oj.ORACLES / script
+        keys = oj.unit_entries(path) if path.is_file() else None
+        if keys is None:
+            keys = tuple(e for e, s in manifest.items() if set(map(base, s.get("oracles") or {})) & set(oracles))
+        for e in keys:
+            for o in oracles:
+                if not any(base(k) == o for k in manifest.get(e, {}).get("oracles") or {}):
+                    continue
+                rows.append({"platform": x["platform"], "tool": o, "entry": e, "measure": links.get((e, o), ""),
+                             "outcome": PLATFORM_OUTCOMES[x["kind"]], "script": script, "reason": why})
+    seen, out = set(), []
+    for r in sorted(rows, key=lambda r: (r["platform"], r["tool"], r["entry"], r["script"])):
+        k = (r["platform"], r["tool"], r["entry"])
+        if k not in seen:               # two scripts of one tool on one entry (the Boost units): the first
+            seen.add(k)
+            out.append(r)
+    return out, problems
+
+
 def trace(data: Path = DATA) -> list[str]:
     """Checked rows of capabilities.csv whose (measure, tool) row of data/agreement/states.csv does not
     have the same state and at least one judged unit of the outcome the state claims."""
@@ -910,6 +984,9 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     link_map, skip = load_map()
     links = measure_links(manifest, measures, link_map, skip)
     files, problems, notes = capabilities(units, links, pin["tag"], manifest, defects)
+    prow, pprob = platform_rows(measures, link_map, skip)
+    problems += pprob
+    files[OUT / "platforms.csv"] = csv_text(PLATFORM_COLUMNS, prow)
     for (e, t), d in sorted(defects.items()):
         for g in d["fixtures"]:
             got = [u["outcome"] for u in units if (u["fixture"], u["entry"], u["tool"]) == (g, e, t)]
