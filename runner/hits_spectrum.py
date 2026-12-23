@@ -205,7 +205,8 @@ def _isomorphic(z: np.ndarray, y: np.ndarray) -> bool:
     base = [0] * r + [1] * c
     start = base + base
 
-    def search(colors):
+    def node(colors):
+        """One step of the search: True or False when decided here, else the branches to try."""
         colors = _refine(adj, colors)
         left, right = colors[:n], colors[n:]
         if sorted(left) != sorted(right):
@@ -221,13 +222,28 @@ def _isomorphic(z: np.ndarray, y: np.ndarray) -> bool:
         cell = min((k for k, m in counts.items() if m > 1), key=lambda k: (counts[k], k))
         v = left.index(cell)
         fresh = max(colors) + 1
-        for u in (i for i, col in enumerate(right) if col == cell):
+        return _branches(colors, v, [i for i, col in enumerate(right) if col == cell], fresh)
+
+    def _branches(colors, v, us, fresh):
+        for u in us:                     # one trial at a time: a list of them all costs n^2 per level
             trial = list(colors)
             trial[v], trial[n + u] = fresh, fresh
-            if search(trial):
-                return True
-        return False
-    return search(start)
+            yield trial
+
+    # depth-first over an explicit stack, in the order the recursive search took: one level per
+    # individualized node, so a recursion would pass Python's limit on graphs of a few thousand nodes
+    stack = [iter([start])]
+    while stack:
+        trial = next(stack[-1], None)
+        if trial is None:
+            stack.pop()
+            continue
+        got = node(trial)
+        if got is True:
+            return True
+        if got is not False:
+            stack.append(got)
+    return False
 
 
 def same_spectrum_exactly(x: np.ndarray, y: np.ndarray) -> str:
