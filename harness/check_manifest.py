@@ -65,7 +65,8 @@ BETWEEN_COMPONENTS = {"exp"}
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr", "pagerank"),
-               "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",)}
+               "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
+               "reciprocal_mean": ("compactness",)}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t), and

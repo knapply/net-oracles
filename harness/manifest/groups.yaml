@@ -848,6 +848,7 @@ compactness:
   params: {fn: compactness, mode: out, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
+  conditioned: reciprocal_mean  # a sum of n (n - 1) positive terms in double precision (fuzz.md, conditioned tolerances)
   oracles:
     definition:
       call: "mean of 1/d over ordered pairs, distances by Floyd-Warshall in exact arithmetic"
