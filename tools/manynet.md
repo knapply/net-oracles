@@ -8,7 +8,7 @@ parent: Tools
 
 # manynet
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>manynet</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>2.4.0</td></tr><tr><td>License</td><td>MIT</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=manynet></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_manynet">tool_manynet</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>manynet</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>manynet 2.5.0 (netrics 1.2.0)</td></tr><tr><td>Version in the pinned reference pack</td><td>manynet 2.4.0</td></tr><tr><td>License</td><td>MIT</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=manynet></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_manynet">tool_manynet</a></td></tr></tbody></table></div>
 
 ## How it was run
 

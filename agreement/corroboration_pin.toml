@@ -166,6 +166,11 @@ no_reference_entries = 37
 # on which its strict rule is exactly the rule with waits of zero (the proof is in
 # temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
 # senate_month, over its size limit).
-uncorroborated_rows = 2404
+# 2404 to 2387 (leiden-second-source): leidenalg (the Leiden method's authors' own library, GPL,
+# run as a black box) is the second source of leiden_quality, the mean modularity of 20 seeds,
+# within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
+# 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
+# leave the list.
+uncorroborated_rows = 2387
 unexplained_entries = 0
 constant_entries = 52

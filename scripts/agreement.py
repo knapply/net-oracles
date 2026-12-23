@@ -203,10 +203,22 @@ def load_pin(path: Path = PIN) -> dict:
 def open_pinned(pack: Path, pin: dict, dest: str) -> str:
     sha = refs._sha_file(pack)
     refs.open_pack(str(pack), pin["refpack_sha256"], dest)
-    bad = refs.pin_problems(dest, pin, sha)
+    bad = refs.pin_problems(dest, pin, sha) + pack_versions_problems(refs.pack_meta(dest) or {}, pin)
     if bad:
         raise SystemExit("pack refused: " + "; ".join(bad))
     return dest
+
+
+def pack_versions_problems(meta: dict, pin: dict) -> list[str]:
+    """The pin's [tool_versions] must be the pack's PACK.json tool_versions (data/tools.json's
+    pack_version is held to them by scripts/version_lock.py)."""
+    want, got = pin.get("tool_versions"), meta.get("tool_versions")
+    if want is None:
+        return ["pin.toml: no [tool_versions]"]
+    if want != got:
+        diff = sorted(k for k in set(want) | set(got or {}) if want.get(k) != (got or {}).get(k))
+        return ["pin.toml [tool_versions] differs from the pack's PACK.json tool_versions on " + ", ".join(diff)]
+    return []
 
 
 def load_known(kdir: Path) -> tuple[dict, str]:
@@ -745,7 +757,9 @@ def _fixtures_of(items: list[str], k: int = 6) -> str:
 
 
 def version_of(tool: dict) -> str:
-    return str(tool.get("version_tested", ""))
+    """The version whose outputs the lane judged: the pinned pack's (pack_version) where it was built
+    from another version than the locked one, version_tested otherwise."""
+    return str(tool.get("pack_version", tool.get("version_tested", "")))
 
 
 def not_judged_reason(k, cnt, where, tools, tag) -> dict:
