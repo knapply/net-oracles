@@ -1049,6 +1049,14 @@ eigenvector_weighted:
       call: "dense eigendecomposition of the weighted adjacency matrix"
     igraph:
       call: "igraph::eigen_centrality(g, directed = TRUE, weights = E(g)$weight)$vector"
+      undefined_on: [real_mid_fem_mesh2d]
+      undefined_reason: >-
+        fem_mesh2d: igraph gives no vector, its ARPACK call ends with 'ARPACK error. Maximum
+        number of iterations reached' (sized run 49444625152). The tool fails; the measure is
+        defined: the weighted adjacency matrix (a finite-element stiffness matrix, loops
+        counted twice) has a simple leading eigenvalue 8.0203038, but the next one lies
+        9.5e-8 of it below and 869 of the 9,604 lie within a thousandth (dense
+        eigendecomposition), so an iteration needs far more steps than igraph allows.
       differs_on: [real_small_osm_village]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-

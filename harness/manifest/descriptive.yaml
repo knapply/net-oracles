@@ -444,6 +444,12 @@ clustering_barrat:
         neighbours, so the candidate reports it undefined; igraph counts the loop
         in the strength and degree and reports a number (2 for one loop of
         weight 1).
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        igraph refuses parallel edges: "Barrat's weighted transitivity measure works only if
+        the graph has no multi-edges" (its answer on real_mid_activsg2000, real_mid_activsg10k
+        and large_messy_und_int_200k in the sized run 49444625152). No weighted small fixture
+        has parallel edges, so the tag declares it for the sized tier.
     pyigraph:
       call: "python-igraph: g.transitivity_local_undirected(mode=\"nan\", weights=w)"
       differs_when: [loops]
@@ -628,6 +634,15 @@ distances_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = E(g)$weight)"
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
+      undefined_reason: >-
+        A cycle of negative length, so no shortest distance exists (as for the definition):
+        senate_month and house_session are undirected with negative edges (each is a cycle
+        walked along and back; igraph: 'Undirected graph with negative weight') and copenhagen
+        has a directed negative cycle (igraph: 'Negative cycle in graph while calculating
+        distances with Bellman-Ford algorithm'). igraph refuses each (sized run 49444625152;
+        on senate_month the script writes no value). On bea_use71, whose one negative arc
+        closes no negative cycle, igraph's Bellman-Ford distances are the shortest ones and stay.
     pyigraph:
       call: "python-igraph: flat(g.distances(mode=\"out\", weights=w))"
       undefined_on: [real_small_senate_month]
@@ -702,6 +717,14 @@ distances_weighted_strength:
         and back), so shortest paths are not defined: relaxation never settles on a minimum.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = 1 / E(g)$weight)"
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
+      undefined_reason: >-
+        A cycle of negative length among the lengths 1/w, so no shortest distance exists (as
+        for the definition): senate_month and house_session are undirected with negative edges
+        (igraph: 'Undirected graph with negative weight') and copenhagen has a directed
+        negative cycle (igraph: 'Negative cycle in graph while calculating distances with
+        Bellman-Ford algorithm'). igraph refuses each (sized run 49444625152; on senate_month
+        the script writes no value).
     pyigraph:
       call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -787,11 +810,17 @@ mean_distance_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest distances are not defined (as for the definition); igraph refuses ('Weight
         vector must be non-negative, got -1').
+        igraph refuses every input with a negative weight the same way, a negative cycle or
+        not: bea_use71 (one arc of -156; the script writes no value there) and, in the sized
+        run 49444625152, real_mid_activsg10k (-0.216946), real_mid_copenhagen (-1),
+        real_mid_fem_mesh2d (-0.5) and real_mid_house_session (-1). The tag negative_weights
+        declares it on every such input (both small networks that have one are listed).
     pyigraph:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -963,11 +992,17 @@ diameter_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::diameter(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest distances are not defined (as for the definition); igraph refuses ('Weight
         vector must be non-negative, got -1').
+        igraph refuses every input with a negative weight the same way, a negative cycle or
+        not: bea_use71 (one arc of -156; the script writes no value there) and, in the sized
+        run 49444625152, real_mid_activsg10k (-0.216946), real_mid_copenhagen (-1),
+        real_mid_fem_mesh2d (-0.5) and real_mid_house_session (-1). The tag negative_weights
+        declares it on every such input (both small networks that have one are listed).
     pyigraph:
       call: "python-igraph: [g.diameter(directed=True, unconn=True, weights=w)]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]

@@ -161,6 +161,26 @@ def duplicate_keys() -> list[str]:
     return found
 
 
+def lines_problem(lines, source: str, gvariant: str, only_on=None) -> str:
+    """Why an oracle block's `lines` (the lines of the reference output its row compares, counted
+    from 0 after the header) cannot be read as written, or "": a list of distinct line numbers,
+    none negative (Python would count a negative one from the end), each present in every
+    committed file the row reads (those of `only_on` when the block has it)."""
+    if (not isinstance(lines, list) or not lines
+            or not all(isinstance(i, int) and not isinstance(i, bool) and i >= 0 for i in lines)):
+        return "must be a non-empty list of line numbers, 0 or more"
+    if len(set(lines)) != len(lines):
+        return "names a line twice"
+    import common
+    for path in sorted(common.GOLDEN.glob(f"{source}/*/{gvariant}.csv")):
+        if only_on is not None and path.parent.name not in only_on:
+            continue
+        n = sum(1 for _ in path.open()) - 1
+        if max(lines) >= n:
+            return f"asks for line {max(lines)} and {path.parent.name}/{path.name} has {n}"
+    return ""
+
+
 def object_problems(p: str, spec: dict) -> list[str]:
     """An `object` declaration (the candidate answers with its object, the runner computes the
     entry's checks from it: runner/objects.py) names a check the runner has and describes the
@@ -409,6 +429,10 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     elif mode not in ("ge", "le"):
                         problems.append(f"{q}: other_side on a row that is not one-sided (compare: {mode})")
                 source, gvariant = golden_source(oracle, key)
+                if "lines" in ospec:
+                    why = lines_problem(ospec["lines"], source, gvariant, ospec.get("only_on"))
+                    if why:
+                        problems.append(f"{q}: lines {why}")
                 if source != oracle:
                     # A convention check reads another entry's golden files:
                     # that entry must list the oracle, and the check must say

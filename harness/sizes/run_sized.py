@@ -20,7 +20,12 @@ limit (no result within the time, or out of memory), the tool's rejection
 script error: the script failed before it computed any entry (it could not
 load, a file it sources is missing, ...), recorded once for the whole chunk.
 A failure that escaped the script after an entry started (`tool error`) is
-recorded too, and ends the run 1 like on the small corpus. The run ends 1 on a script error, on a script whose tool or environment is
+recorded too, and ends the run 1 like on the small corpus. So does a rejection the script
+reports (`rejected by the tool`): the plan runs no pair the manifest declares undefined for
+the tool (`undefined_on`, `undefined_when`), so a rejection that reaches a pack is one the
+manifest does not declare, and on the small corpus an undeclared refusal fails its script
+too. Each one is declared with the tool's own message (or the plan is cut with `size_limit`)
+before the group passes again. The run ends 1 on a script error, on a script whose tool or environment is
 not installed, and when limits.yaml admits no pair at all, so that a group
 that checked nothing cannot pass. Results are packed per (oracle,
 fixture) in golden-sized/ (see sized.py for the format). The
@@ -226,6 +231,7 @@ class Task:
         self.unavailable = ""
         self.script_errors: list[str] = []  # reasons of the script errors (sized.skip_state)
         self.tool_failures: list[str] = []  # entries whose failure escaped the script (`tool error`)
+        self.rejections: list[str] = []     # entries the tool rejected on an input the manifest does not declare
         self.n_runs = 0
         self.source_sha = None              # real networks: sha256 of the pinned source file
         self.tags: set[str] = set()         # the fixture's structure tags (meta.json)
@@ -375,6 +381,10 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
                 task.skipped[o][v] = (
                     f"out of memory (process limit {MEM_GB:g} GB): {rejected[v]}"
                     if OUT_OF_MEMORY.search(rejected[v]) else f"rejected by the tool: {rejected[v]}")
+                if sized.skip_state(task.skipped[o][v]) == "tool":
+                    # the plan left out every pair the manifest declares undefined for this tool
+                    # (plan_pairs), so this refusal is undeclared
+                    task.rejections.append(f"{o} {v}: {rejected[v]}")
     if not failed:
         for o, vs in todo.items():
             for v in vs:
@@ -705,19 +715,27 @@ def verdict(tasks: list[Task], unavailable: list[str]) -> int:
     refusal caught by the script and printed as a rejection) instead of passing as the
     tool's (review B7: 17 NetworkX entries on real_mid_copenhagen raised on negative
     lengths because the plan admitted an input the manifest declared undefined by fixture
-    name only). The skip is recorded either way. A size limit (time, memory) or a
-    rejection the script reports is recorded and does not fail."""
+    name only); and 1 when the tool rejected an input and the script reported it
+    (`rejected by the tool`): the plan runs no pair the manifest declares undefined for the
+    tool, so the rejection is undeclared, as 16 of R igraph were in the committed packs
+    (negative weights taken as lengths, negative cycles, parallel edges under Barrat's
+    clustering, one ARPACK run that did not converge) until each was declared. The skip is
+    recorded either way. A size limit (time, memory) is recorded and does not fail."""
     errors = [(t.id, why) for t in tasks for why in t.script_errors]
     for tid, why in errors:
         log(f"FAILED script error {tid}: {why}")
     uncaught = [(t.id, why) for t in tasks for why in t.tool_failures]
     for tid, why in uncaught:
         log(f"FAILED uncaught tool failure {tid}: {why}")
+    undeclared = [(t.id, why) for t in tasks for why in t.rejections]
+    for tid, why in undeclared:
+        log(f"FAILED undeclared rejection {tid}: {why} (declare the input undefined for the tool in the "
+            f"manifest, with the tool's message)")
     for line in unavailable:
         log(f"FAILED not installed {line}")
-    if errors or unavailable or uncaught:
+    if errors or unavailable or uncaught or undeclared:
         log(f"FAILED: {len(errors)} script error(s), {len(uncaught)} uncaught tool failure(s), "
-            f"{len(unavailable)} script(s) not installed")
+            f"{len(undeclared)} undeclared rejection(s), {len(unavailable)} script(s) not installed")
         return 1
     return 0
 
