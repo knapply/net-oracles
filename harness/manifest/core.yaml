@@ -171,6 +171,10 @@ strength_all:
         all of weight 1: tnet 1, where igraph, NetworkX and Gephi count an undirected loop at both ends, 3), and reports NaN for a node without ties (an empty sum, 0), which includes
         a node whose only ties have weight 0 (tnet drops zero-weight ties, so the node has
         none left).
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        tnet refuses an edge list with a negative weight ('There are negative weights in the
+        edgelist', bea_use71 and senate_month).
     networkit:
       call: "G.weightedDegree(v, countSelfLoopsTwice = True); directed: G.weightedDegree(v) + G.weightedDegreeIn(v)"
 
@@ -212,11 +216,6 @@ betweenness:
         oracle halves netrankr's sum over ordered pairs.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = False)"
-      undefined_on: [multi_loops_dir, multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = False) on a multigraph"
     bctpy:
@@ -270,11 +269,13 @@ betweenness_normalized:
         others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
-      undefined_on: [multi_loops_dir, multi_loops_und, pair, single_node]
+      undefined_on: [pair, single_node]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops and parallel
         edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+        graph for the standard closeness), so no value is compared. Normalized betweenness
+        divides by (n - 1)(n - 2), which is 0 on fewer than three nodes; the script writes
+        no value there.
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = True) on a multigraph"
     published:
@@ -597,7 +598,9 @@ triad_census:
         edges count once.
     ergm:
       call: "summary(nw ~ triadcensus(0:15))"
-      undefined_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, pair, path10, real_weights_und, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, pair, path10, real_weights_und, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und,
+        real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         The census is computed for directed networks with at least three nodes
         only.
+        The two undirected real small networks likewise.

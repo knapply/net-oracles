@@ -1005,11 +1005,17 @@ eigenvector_networkx:
         leading eigenvector.
     networkx:
       call: "nx.eigenvector_centrality_numpy(G); it refuses graphs that are not (strongly) connected, which are then not run"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
+      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         NetworkX raises an error: its power iteration does not converge on
         these networks (disconnected, or without a unique leading
         eigenvector).
+        Real small networks: bea_use71, borders_africa, borders_europe, glottolog_chibchan and
+        go_slim are not strongly connected, and nx.eigenvector_centrality_numpy raises
+        AmbiguousSolution ('does not give consistent results for disconnected graphs'): the leading
+        eigenvector of a reducible matrix need not be unique or positive.
     rustworkx:
       call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
       power_tol: 1.0e-14
@@ -1085,9 +1091,13 @@ eigenvector_weighted_networkx:
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
       tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19; it is theirs that is off (see rustworkx)
-      undefined_on: [weighted_dir]
+      undefined_on: [weighted_dir, real_small_bea_use71]
       undefined_reason: >-
         NetworkX's power iteration does not converge on this network.
+        Real small networks: bea_use71 is not strongly connected, and
+        nx.eigenvector_centrality_numpy raises AmbiguousSolution ('does not give consistent results
+        for disconnected graphs'): the leading eigenvector of a reducible matrix need not be unique
+        or positive.
       differs_on: [real_mid_fem_mesh2d]
       reason: >-
         nx.eigenvector_centrality_numpy calls ARPACK from a random start vector. On this
@@ -1186,10 +1196,13 @@ eigenvector_sna:
         sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for
         undirected ones, with the sign chosen so the scores sum to a positive
         number (sna leaves the sign of the eigenvector arbitrary)
-      undefined_on: [empty, pair]
+      undefined_on: [empty, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         sna returns missing values when the leading eigenvector is
         undefined.
+        glottolog_chibchan and go_slim are directed acyclic graphs (a classification tree and an
+        ontology hierarchy): the adjacency matrix is nilpotent, every eigenvalue is 0, and there is
+        no leading eigenvector; sna returns missing values and the script writes nothing.
       differs_when: [disconnected, edge_case]
       differs_on: [real_small_osm_village]
       reason: >-

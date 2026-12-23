@@ -8,7 +8,7 @@ parent: Tools
 
 # multinet
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>multinet</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>not recorded</td></tr><tr><td>License</td><td>see package DESCRIPTION</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=multinet></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#magnani2021analysis">magnani2021analysis</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>multinet</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>not run</td></tr><tr><td>License</td><td>see package DESCRIPTION</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=multinet></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#magnani2021analysis">magnani2021analysis</a></td></tr></tbody></table></div>
 
 ## How it was run
 

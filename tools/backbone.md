@@ -8,11 +8,11 @@ parent: Tools
 
 # backbone
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>backbone</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>3.0.4</td></tr><tr><td>License</td><td>GPL-3.0-only</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=backbone></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_backbone">tool_backbone</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>backbone</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>3.0.4</td></tr><tr><td>License</td><td>GPL-3.0-only</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=backbone></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_backbone">tool_backbone</a></td></tr></tbody></table></div>
 
 ## How it was run
 
-Not run. Capabilities are taken from the CRAN reference manual.
+Called from R (harness/oracles/r\_backbone.R) for the backbone p-values of the manifest; its other capabilities are taken from the CRAN reference manual.
 
 Capabilities listed by documentation of CRAN reference manual of backbone 3.0.4: help topics.
 

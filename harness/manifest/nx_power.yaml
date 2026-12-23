@@ -130,7 +130,17 @@ nxp_google:
       call: "nx.google_matrix(G, weight = None)"
       size_limit: {nodes: 5000}
       size_reason: >-
-        the output is the dense n x n Google matrix, n * n values on one response line; an
-        adapter returns at most 5,000 x 5,000 (25 million) values inline (runner/run.py
-        MAX_LINE), so larger fixtures are not planned. The cost class stays linear: the
-        computation is cheap, the output is not.
+        The output is the dense n x n Google matrix. Its size on the wire no longer binds: a
+        vector too long for one response line (runner/run.py MAX_LINE, about 33 million
+        values) travels in the fetch side file. What binds is the work on n * n values in
+        plain Python on both sides, the script's list of the matrix and the pack's summary
+        (sizes/sized.py summarize: a filtered copy, a sorted copy, sums and projections),
+        and the same summary of the vector it is compared with. Measured on one
+        core of a loaded 4-core machine: 13 s and 0.5 GB of peak memory at 2,500 nodes, 43 s
+        and 1.8 GB at 5,000 nodes; both grow as n^2, so the two sized networks above the
+        limit (real_mid_fem_mesh2d, 9,604 nodes, and real_mid_activsg10k, 10,000) would take
+        about 170 s and 7.4 GB, at the mid tier's 180 s limit for a pair and near
+        run_sized.py's 10 GB memory cap (an attempt here at 10,000 nodes was killed for lack
+        of memory). A pair that finishes in one run and not the next loses its committed
+        value (as cx_load_weighted_definition did for sna), so the limit stays at 5,000
+        nodes.

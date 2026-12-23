@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f078">F078</a></td><td>defect</td><td>Weighted distance and closeness with the alpha exponent differ from the definition</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f078">F078</a></td><td>convention</td><td>Weighted distance and closeness are taken on weights divided by their mean</td></tr></tbody></table></div>
 {% endraw %}

@@ -8,7 +8,7 @@ parent: Tools
 
 # UCINET
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>ucinet</code></td></tr><tr><td>Language</td><td>Windows desktop application</td></tr><tr><td>Version tested</td><td>6.x (documentation audit)</td></tr><tr><td>License</td><td>proprietary</td></tr><tr><td>Homepage</td><td>none recorded</td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#borgatti2002ucinet">borgatti2002ucinet</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>ucinet</code></td></tr><tr><td>Language</td><td>Windows desktop application</td></tr><tr><td>Version tested</td><td>not run</td></tr><tr><td>Version documented</td><td>6.x (documentation audit)</td></tr><tr><td>License</td><td>proprietary</td></tr><tr><td>Homepage</td><td>none recorded</td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#borgatti2002ucinet">borgatti2002ucinet</a></td></tr></tbody></table></div>
 
 ## How it was run
 

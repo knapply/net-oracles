@@ -66,7 +66,7 @@ Entries with this state: **488**.
 
 The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (normalization, direction, weights, self-loops, multi-edges, ties, defaults, scaling, ordering, or the way an undefined value is encoded). Conventions are mapped before comparing **only for this state**: the reference value is recomputed with the tool's convention, and where such a mapping is recorded it is compared with the tool's values on exactly the inputs where the difference occurs, with its own tolerance; a mismatch there would show that the difference is not the named convention alone. The reason states which convention differs, what each side does, the exact relation between the tool's value and the reference value where the sources give it (for example a constant factor), the inputs, and the tolerance before and after mapping. `comparisons_differing` counts the differing comparisons.
 
-Entries with this state: **120**.
+Entries with this state: **119**.
 
 ### Checked, defect {#state-checked-defect}
 
@@ -74,7 +74,7 @@ Entries with this state: **120**.
 
 The tool was run and on some input its value is wrong under the published definition: it contradicts the definition, as the direct evaluation shows, rather than reading it differently. The reason states what is wrong, on which inputs, the value observed against the value expected, and the tool version, and links the finding that records the observation and, where available, a minimal reproduction. Findings of kind *defect* are listed on the [findings page](findings.html); a finding recorded for an entry of another state is linked from that entry.
 
-Entries with this state: **2**.
+Entries with this state: **3**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 
@@ -120,5 +120,5 @@ Tolerances of the 1404 convention records, by size of the larger bound.
 
 <div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>561</td><td>231</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>474</td><td>127</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (statistical comparisons)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
 
-10 of the 2057 reasons are marked `reason_incomplete`.
+6 of the 2057 reasons are marked `reason_incomplete`.
 {% endraw %}

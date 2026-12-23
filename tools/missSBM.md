@@ -8,7 +8,7 @@ parent: Tools
 
 # missSBM
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>missSBM</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>1.1.0</td></tr><tr><td>License</td><td>GPL-3.0-only</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=missSBM></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_misssbm">tool_misssbm</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>missSBM</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>not run</td></tr><tr><td>Version documented</td><td>1.1.0</td></tr><tr><td>License</td><td>GPL-3.0-only</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=missSBM></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_misssbm">tool_misssbm</a></td></tr></tbody></table></div>
 
 ## How it was run
 

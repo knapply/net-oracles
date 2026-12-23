@@ -63,7 +63,7 @@ Measure id: `walktrap`. Original family: Communities.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f010">F010</a></td><td>igraph (R)</td><td>defect</td><td>Walktrap skips minimal merge pairs on mid-size random networks</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f010">F010</a></td><td>igraph (R)</td><td>defect</td><td>Walktrap passes over the pair of smallest delta sigma when it holds the group just made</td></tr></tbody></table></div>
 
 **References:** [pons2006computing](../../references.html#pons2006computing)
 

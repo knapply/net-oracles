@@ -120,7 +120,7 @@ Measure id: `leading_eigen`. Original family: Communities.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f011">F011</a></td><td>igraph (R)</td><td>convention</td><td>Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance</td></tr><tr><td><a href="../../findings.html#f110">F110</a></td><td>igraph (R)</td><td>defect</td><td>Leading-eigenvector division leaves a two-node community undivided although its leading eigenvalue is positive</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f011">F011</a></td><td>igraph (R)</td><td>convention</td><td>Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance</td></tr><tr><td><a href="../../findings.html#f110">F110</a></td><td>igraph (R)</td><td>defect</td><td>Leading-eigenvector division leaves a community undivided although dividing it raises the modularity</td></tr></tbody></table></div>
 
 **References:** [newman2006modularity](../../references.html#newman2006modularity), [wu2000thick](../../references.html#wu2000thick)
 

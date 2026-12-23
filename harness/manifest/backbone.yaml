@@ -187,10 +187,13 @@ bb_mlf:
       call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions; nothing for fractional weights"
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values"
-      undefined_when: [fractional_weights]
+      undefined_when: [fractional_weights, negative_weights]
       undefined_reason: >-
         the marginal likelihood filter is a binomial model of whole-number weights: other
-        weights have no value.
+        weights have no value. The multinomial likelihood filter treats each weight as a
+        count of draws, which a negative weight is not: on senate_month (votes against are
+        -1) the edge probabilities fall outside [0, 1] and backbone stops ('p' must be a
+        single number between 0 and 1).
       differs_when: [multi_edges]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges

@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f085">F085</a></td><td>defect</td><td>From a complete first wave the mean tie count stays at 5.0</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f085">F085</a></td><td>defect</td><td>From a complete first wave the simulated tie count falls far below the model's expectation</td></tr></tbody></table></div>
 {% endraw %}

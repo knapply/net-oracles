@@ -367,12 +367,16 @@ network_lag_model:
         The likelihood still rises at rho = -1, the end of the parameter space of a
         row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond
         it.
-      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node, real_small_state_migration]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
         fits exactly or is not identified on one or two nodes; sna's lnam gives
         no fit on the complete graphs, where every row of a row-normalized W
         is the same up to the diagonal and rho is not identified.
+        state_migration is a complete digraph (every ordered pair of states is an arc, the zero
+        flows included, and the model's W is binary), so as on complete5_dir every row of the
+        row-normalized W is the same up to the diagonal and rho is not identified; on the hosted
+        runner lnam ran past the 300 s limit of a cell (scheduled verify run 50643147449).
 
 network_error_model:
   params: {fn: network_autocorrelation_model, model: error}
@@ -402,12 +406,16 @@ network_error_model:
         The likelihood still rises at an end of the parameter space (-1, 1) of a
         row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond
         it.
-      undefined_on: [complete5_dir, complete6, empty, pair, single_node]
+      undefined_on: [complete5_dir, complete6, empty, pair, single_node, real_small_state_migration]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
         fits exactly or is not identified on one or two nodes; sna's lnam gives
         no fit on the complete graphs, where every row of a row-normalized W
         is the same up to the diagonal and rho is not identified.
+        state_migration is a complete digraph (every ordered pair of states is an arc, the zero
+        flows included, and the model's W is binary), so as on complete5_dir every row of the
+        row-normalized W is the same up to the diagonal and rho is not identified; on the hosted
+        runner lnam stops with "singular matrix 'a' in solve" (scheduled verify run 50643147449).
 
 network_lag_model_weighted:
   params: {fn: network_autocorrelation_model, model: lag, weighted: true}

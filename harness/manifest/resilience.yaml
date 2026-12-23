@@ -83,11 +83,14 @@ kpp_distance_fragmentation_single_weighted:
         computed here.
     keyplayer:
       call: "1 - (1 - keyplayer::fragment(weighted adjacency, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)"
-      undefined_when: [directed, edgeless]
+      undefined_when: [directed, edgeless, negative_weights]
       undefined_reason: >-
         keyplayer's fragmentation is not directional, so it is compared on
         undirected networks only; and keyplayer returns -1 for a network
         without edges, where Borgatti's fragmentation is defined.
+        The weights are lengths; a negative edge of an undirected network is a negative cycle, so
+        distances are not defined, and keyplayer (through igraph) stops ('Negative cycle detected
+        while calculating shortest paths', senate_month).
     pyigraph:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -146,10 +149,13 @@ kpp_distance_reach_single_weighted:
         reciprocal is not finite.
     keyplayer:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)"
-      undefined_when: [edgeless]
+      undefined_when: [edgeless, negative_weights]
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),
         where Borgatti's measures are defined.
+        The weights are lengths; a negative edge of an undirected network is a negative cycle, so
+        distances are not defined, and keyplayer (through igraph) stops ('Negative cycle detected
+        while calculating shortest paths', senate_month).
     pyigraph:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

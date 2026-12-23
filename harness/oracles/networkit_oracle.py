@@ -161,24 +161,27 @@ def compute(variant: str, spec: dict, fx):
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         return None  # edge ids are ambiguous for parallel edges
-    if messy and (fn in ("betweenness", "cx_laplacian", "modularity", "max_cliques", "coreness")
+    # Betweenness and maximal cliques are not left out on loops and parallel edges: NetworKit's
+    # Betweenness counts every parallel edge as a path of its own and ignores loops, as igraph and
+    # the definition do (equal to 2e-16 on multi_loops_dir, multi_loops_und, and the real small
+    # networks with loops or parallel arcs), and the cliques are taken on the simple reading.
+    if messy and (fn in ("cx_laplacian", "modularity", "coreness")
                   or (fn == "degree" and not fx.directed)):
         return None
     if fn == "coreness" and fx.directed:
         return None
-    if fn in ("max_cliques", "transitivity") and (not fx.src or (fn == "transitivity" and n < 3)):
+    if fn == "transitivity" and (not fx.src or n < 3):
         return None
     if fn == "betweenness" and e.get("normalized") and n < 3:
         return None
-    if fn == "pagerank" and len(set(fx.src) | set(fx.tgt)) < n:
-        return None  # rank lost at isolated nodes is spread differently
+    if fn == "pagerank" and not fx.directed and len(set(fx.src) | set(fx.tgt)) < n:
+        # rank lost at isolated nodes of an undirected graph is spread differently (2e-2 from the
+        # definition on two_triangles_isolate); on a directed graph an isolated node is a sink like
+        # any other, and NetworKit equals the definition to 1.5e-15 (empty, borders_africa, go_slim)
+        return None
     if fn in ("density", "closeness", "harmonic") and n < 2:
         return None
-    if fn == "max_cliques" and len(set(fx.src) | set(fx.tgt)) < n:
-        return None  # MaximalCliques omits isolated nodes
     if (fn == "diameter" or fn == "cx_laplacian") and wt:
-        return None
-    if fn == "strength" and fx.directed and messy:
         return None
     if fn == "degree":
         g = build(fx)
@@ -340,8 +343,9 @@ def compute(variant: str, spec: dict, fx):
         g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         mc = nk.clique.MaximalCliques(g)
         mc.run()
+        # an isolated node is a clique of one in MaximalCliques' own output (it was once added
+        # here a second time, which the script then hid by skipping inputs with isolated nodes)
         cl = [tuple(sorted(c)) for c in mc.getCliques()]
-        cl += [(v,) for v in range(n) if g.degree(v) == 0]
         if fn == "clique_number":
             return [max((len(c) for c in cl), default=0)]
         return [c for c in cl if len(c) >= e.get("min_size", 0)]

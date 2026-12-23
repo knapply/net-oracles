@@ -54,6 +54,15 @@ st_kl:
       call: "per edge: 1 if kept by nx.kl_connected_subgraph(G_sorted, 2, l), l = 2, 3"
       undefined_on: [gnp_dir_dense]
       undefined_reason: NetworkX deep-copies the graph once per edge; the 784-arc fixture is skipped for time
+      size_limit: {edges: 300}
+      size_reason: >-
+        NetworkX deep-copies the graph once per edge and searches paths in the whole graph for each
+        (F097), so its time grows about as m^2: measured for both l on one core of a loaded 4-core
+        machine, 1 to 2 s on the real networks of 220 to 245 edges, 73 s on state_migration (2,652
+        arcs), 151 s on senate_month (2,791 edges) and 305 s on bea_use71 (3,817 arcs). The script
+        has always stopped above 300 edges, which this limit now declares; NetworkX's reading
+        differs from the definition on most inputs anyway (the reason below), so the three large
+        networks would add only more differing rows.
       differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
                    real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
                    real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
