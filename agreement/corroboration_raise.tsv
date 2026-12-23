@@ -25,21 +25,25 @@
 # convention, as on glottolog_chibchan; NetworkX and sna give no value), information_centrality on
 # go_slim (sna differs when disconnected) and the PN centralities on the two directed networks
 # (signnet differs on directed graphs).
+# Added by real-data-13c: the definition's deterministic community rows (Walktrap, Voronoi, the map
+# equation of a fixed partition, partition comparison, the fluid group count), balanced triads,
+# communicability and Lukes partitioning are now written on the real small networks. 39 listed rows
+# gained their second source there and left the list. 36 rows are new with one source or two that
+# differ: 26 Voronoi rows only the definition answers (igraph and python-igraph require a simple
+# graph and decline the networks with loops or parallel arcs, and with directions ignored those with
+# reciprocated arcs; on senate_month igraph's radius search does not converge; python-igraph's
+# weighted search declines directed networks), 5 voronoi_modularity rows where igraph's partition
+# differs by its declared radius search and edge clustering convention, Walktrap's merges on
+# activsg200 (the definition only) and its merges and two-group cut on senate_month, where igraph's
+# dendrogram differs, and balanced triads on the four networks above 80 nodes, which only the
+# definition counts. The pin still fell (2387 to 2384 after leiden-second-source).
 scope	fixture	real_small_
-scope	entry	nxo_prominent_value_options
-row	real_small_activsg200	nxo_prominent_value_options
-row	real_small_osm_village	ei_index_node
-row	real_small_osm_village	nxo_prominent_value_options
-row	real_weights_dir	nxo_prominent_value_options
-row	real_weights_und	nxo_prominent_value_options
-scope	entry	gmx_non_backtracking_ones
 row	real_small_activsg200	ap_nx_anneal
 row	real_small_activsg200	ap_nx_random
+row	real_small_activsg200	balanced_triads
 row	real_small_activsg200	bb_mlf
 row	real_small_activsg200	color_independent_set
 row	real_small_activsg200	color_smallest_last
-row	real_small_activsg200	compare_ami
-row	real_small_activsg200	compare_split_join
 row	real_small_activsg200	concor
 row	real_small_activsg200	concor_depth2
 row	real_small_activsg200	conn_k_components
@@ -57,7 +61,6 @@ row	real_small_activsg200	flow_betweenness_capacity
 row	real_small_activsg200	flow_betweenness_fractional
 row	real_small_activsg200	flow_betweenness_max
 row	real_small_activsg200	flow_betweenness_normalized
-row	real_small_activsg200	fluid_groups
 row	real_small_activsg200	girvan_newman_membership
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	grpcl_greedy
@@ -79,8 +82,6 @@ row	real_small_activsg200	leading_eigen_weighted
 row	real_small_activsg200	leiden_modularity_weighted
 row	real_small_activsg200	lr_qap
 row	real_small_activsg200	lr_qap_p
-row	real_small_activsg200	map_equation
-row	real_small_activsg200	map_equation_weighted
 row	real_small_activsg200	max_weight_clique_nodes
 row	real_small_activsg200	nx_cliques_order
 row	real_small_activsg200	nx_edge_current_flow_partition
@@ -92,6 +93,7 @@ row	real_small_activsg200	nx_leiden_seeded
 row	real_small_activsg200	nx_louvain_seeded
 row	real_small_activsg200	nx_seeded_labels
 row	real_small_activsg200	nxo_prominent_value
+row	real_small_activsg200	nxo_prominent_value_options
 row	real_small_activsg200	nxs_contracted_loops_input
 row	real_small_activsg200	nxs_contracted_noloops_input
 row	real_small_activsg200	ord_degeneracy_order
@@ -124,13 +126,12 @@ row	real_small_activsg200	temporal_burstiness_nodes
 row	real_small_activsg200	temporal_burstiness_pairs
 row	real_small_activsg200	temporal_inter_event_nodes
 row	real_small_activsg200	voronoi_membership
+row	real_small_activsg200	voronoi_modularity
 row	real_small_activsg200	voronoi_radius1
-row	real_small_activsg200	voronoi_weighted
+row	real_small_activsg200	walktrap_merges
 row	real_small_bea_use71	balanced_triads
 row	real_small_bea_use71	blockmodel_criterion_regular
 row	real_small_bea_use71	blockmodel_criterion_structural
-row	real_small_bea_use71	compare_ami
-row	real_small_bea_use71	compare_split_join
 row	real_small_bea_use71	concor
 row	real_small_bea_use71	concor_depth2
 row	real_small_bea_use71	constraint_weighted
@@ -161,9 +162,7 @@ row	real_small_bea_use71	hierarchy_weighted
 row	real_small_bea_use71	infomap_codelength
 row	real_small_bea_use71	katz_weighted
 row	real_small_bea_use71	kpp_distance_fragmentation_optimum_k2
-row	real_small_bea_use71	kpp_distance_reach_single_weighted
 row	real_small_bea_use71	latent_loglik_d3
-row	real_small_bea_use71	map_equation
 row	real_small_bea_use71	mean_distance_weighted
 row	real_small_bea_use71	mean_distance_weighted_strength
 row	real_small_bea_use71	nx_edge_current_flow_partition
@@ -251,11 +250,14 @@ row	real_small_bea_use71	temporal_shortest_max_wait
 row	real_small_bea_use71	temporal_shortest_window
 row	real_small_bea_use71	vf2pp_iso
 row	real_small_bea_use71	vf2pp_iso_labels
+row	real_small_bea_use71	voronoi_all_radius1
+row	real_small_bea_use71	voronoi_membership
+row	real_small_bea_use71	voronoi_membership_all
+row	real_small_bea_use71	voronoi_modularity
+row	real_small_bea_use71	voronoi_radius1
 row	real_small_bea_use71	walks_ppr_exact
 row	real_small_bea_use71	walks_ppr_push
 row	real_small_borders_africa	balanced_triads
-row	real_small_borders_africa	compare_ami
-row	real_small_borders_africa	compare_split_join
 row	real_small_borders_africa	concor
 row	real_small_borders_africa	concor_depth2
 row	real_small_borders_africa	conn_edge_cut
@@ -270,7 +272,6 @@ row	real_small_borders_africa	information_centrality
 row	real_small_borders_africa	k_plexes_2
 row	real_small_borders_africa	k_plexes_3_min5
 row	real_small_borders_africa	kpp_distance_fragmentation_optimum_k2
-row	real_small_borders_africa	map_equation
 row	real_small_borders_africa	nx_edge_current_flow_partition
 row	real_small_borders_africa	nx_greedy_modularity
 row	real_small_borders_africa	nx_greedy_modularity_res
@@ -305,11 +306,12 @@ row	real_small_borders_africa	temporal_burstiness_nodes
 row	real_small_borders_africa	temporal_burstiness_nodes_out
 row	real_small_borders_africa	temporal_burstiness_pairs
 row	real_small_borders_africa	temporal_inter_event_nodes
+row	real_small_borders_africa	voronoi_all_radius1
 row	real_small_borders_africa	voronoi_membership
+row	real_small_borders_africa	voronoi_membership_all
+row	real_small_borders_africa	voronoi_modularity
 row	real_small_borders_africa	voronoi_radius1
 row	real_small_borders_europe	balanced_triads
-row	real_small_borders_europe	compare_ami
-row	real_small_borders_europe	compare_split_join
 row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
 row	real_small_borders_europe	ei_index_node
@@ -320,7 +322,6 @@ row	real_small_borders_europe	infomap_codelength
 row	real_small_borders_europe	k_plexes_2
 row	real_small_borders_europe	k_plexes_3_min5
 row	real_small_borders_europe	kpp_distance_fragmentation_optimum_k2
-row	real_small_borders_europe	map_equation
 row	real_small_borders_europe	nx_edge_current_flow_partition
 row	real_small_borders_europe	nx_greedy_modularity
 row	real_small_borders_europe	nx_greedy_modularity_res
@@ -354,13 +355,14 @@ row	real_small_borders_europe	temporal_burstiness_nodes
 row	real_small_borders_europe	temporal_burstiness_nodes_out
 row	real_small_borders_europe	temporal_burstiness_pairs
 row	real_small_borders_europe	temporal_inter_event_nodes
+row	real_small_borders_europe	voronoi_all_radius1
 row	real_small_borders_europe	voronoi_membership
+row	real_small_borders_europe	voronoi_membership_all
+row	real_small_borders_europe	voronoi_modularity
 row	real_small_borders_europe	voronoi_radius1
 row	real_small_glottolog_chibchan	ap_tw_min_degree
 row	real_small_glottolog_chibchan	automorphic_equivalence
 row	real_small_glottolog_chibchan	balanced_triads
-row	real_small_glottolog_chibchan	compare_ami
-row	real_small_glottolog_chibchan	compare_split_join
 row	real_small_glottolog_chibchan	concor
 row	real_small_glottolog_chibchan	concor_depth2
 row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
@@ -375,14 +377,12 @@ row	real_small_glottolog_chibchan	infomap_codelength
 row	real_small_glottolog_chibchan	k_plexes_2
 row	real_small_glottolog_chibchan	k_plexes_3_min5
 row	real_small_glottolog_chibchan	kpp_distance_fragmentation_optimum_k2
-row	real_small_glottolog_chibchan	map_equation
 row	real_small_glottolog_chibchan	nx_edge_current_flow_partition
 row	real_small_glottolog_chibchan	nx_greedy_modularity
 row	real_small_glottolog_chibchan	nx_greedy_modularity_res
 row	real_small_glottolog_chibchan	nx_label_propagation
 row	real_small_glottolog_chibchan	nx_leiden_seeded
 row	real_small_glottolog_chibchan	nx_louvain_seeded
-row	real_small_glottolog_chibchan	nx_lukes_partitioning
 row	real_small_glottolog_chibchan	nx_naive_greedy_exact
 row	real_small_glottolog_chibchan	nx_seeded_labels
 row	real_small_glottolog_chibchan	nxo_prominent_group
@@ -418,16 +418,15 @@ row	real_small_glottolog_chibchan	temporal_burstiness_nodes_out
 row	real_small_glottolog_chibchan	temporal_burstiness_pairs
 row	real_small_glottolog_chibchan	temporal_inter_event_nodes
 row	real_small_glottolog_chibchan	vf2pp_iso
-row	real_small_glottolog_chibchan	voronoi_all_radius1
 row	real_small_glottolog_chibchan	voronoi_membership
 row	real_small_glottolog_chibchan	voronoi_membership_all
+row	real_small_glottolog_chibchan	voronoi_modularity
 row	real_small_glottolog_chibchan	voronoi_radius1
 row	real_small_go_slim	automorphic_equivalence
 row	real_small_go_slim	avg_deg_conn
 row	real_small_go_slim	avg_nbr_deg_out_in
 row	real_small_go_slim	avg_nbr_deg_total
-row	real_small_go_slim	compare_ami
-row	real_small_go_slim	compare_split_join
+row	real_small_go_slim	balanced_triads
 row	real_small_go_slim	concor
 row	real_small_go_slim	concor_depth2
 row	real_small_go_slim	conn_edge_cut
@@ -457,7 +456,6 @@ row	real_small_go_slim	infomap_codelength
 row	real_small_go_slim	information_centrality
 row	real_small_go_slim	k_plexes_2
 row	real_small_go_slim	kpp_distance_fragmentation_optimum_k2
-row	real_small_go_slim	map_equation
 row	real_small_go_slim	nx_edge_current_flow_partition
 row	real_small_go_slim	nx_greedy_modularity
 row	real_small_go_slim	nx_greedy_modularity_res
@@ -498,11 +496,16 @@ row	real_small_go_slim	temporal_burstiness_pairs
 row	real_small_go_slim	temporal_inter_event_nodes
 row	real_small_go_slim	vf2pp_iso
 row	real_small_go_slim	vf2pp_iso_labels
-row	real_small_osm_village	compare_ami
-row	real_small_osm_village	compare_split_join
+row	real_small_go_slim	voronoi_all_radius1
+row	real_small_go_slim	voronoi_membership
+row	real_small_go_slim	voronoi_membership_all
+row	real_small_go_slim	voronoi_modularity
+row	real_small_go_slim	voronoi_radius1
+row	real_small_osm_village	balanced_triads
 row	real_small_osm_village	concor
 row	real_small_osm_village	concor_depth2
 row	real_small_osm_village	css_consensus_romney_batchelder
+row	real_small_osm_village	ei_index_node
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	ergm_terms_change_sums_directed
 row	real_small_osm_village	flow_betweenness
@@ -519,8 +522,6 @@ row	real_small_osm_village	latent_loglik_case_control_all
 row	real_small_osm_village	latent_loglik_d2
 row	real_small_osm_village	latent_loglik_d3
 row	real_small_osm_village	latent_move_delta_d2
-row	real_small_osm_village	map_equation
-row	real_small_osm_village	map_equation_weighted
 row	real_small_osm_village	nx_edge_current_flow_partition
 row	real_small_osm_village	nx_greedy_modularity
 row	real_small_osm_village	nx_greedy_modularity_res
@@ -529,6 +530,7 @@ row	real_small_osm_village	nx_leiden_seeded
 row	real_small_osm_village	nx_louvain_seeded
 row	real_small_osm_village	nx_seeded_labels
 row	real_small_osm_village	nxo_prominent_group
+row	real_small_osm_village	nxo_prominent_value_options
 row	real_small_osm_village	nxs_cd_index_delta3_weighted
 row	real_small_osm_village	nxs_contracted_loops_input
 row	real_small_osm_village	nxs_contracted_noloops_input
@@ -560,22 +562,24 @@ row	real_small_osm_village	temporal_burstiness_nodes
 row	real_small_osm_village	temporal_burstiness_nodes_out
 row	real_small_osm_village	temporal_burstiness_pairs
 row	real_small_osm_village	temporal_inter_event_nodes
+row	real_small_osm_village	voronoi_all_radius1
 row	real_small_osm_village	voronoi_membership
+row	real_small_osm_village	voronoi_membership_all
+row	real_small_osm_village	voronoi_modularity
 row	real_small_osm_village	voronoi_radius1
+row	real_small_osm_village	voronoi_weighted
 row	real_small_senate_month	ap_nx_anneal
 row	real_small_senate_month	ap_nx_random
+row	real_small_senate_month	balanced_triads
 row	real_small_senate_month	bb_mlf
 row	real_small_senate_month	blockmodel_criterion_generalized
 row	real_small_senate_month	blockmodel_criterion_regular
 row	real_small_senate_month	blockmodel_criterion_structural
 row	real_small_senate_month	color_independent_set
 row	real_small_senate_month	color_smallest_last
-row	real_small_senate_month	compare_ami
-row	real_small_senate_month	compare_split_join
 row	real_small_senate_month	concor
 row	real_small_senate_month	concor_depth2
 row	real_small_senate_month	conn_k_components
-row	real_small_senate_month	cx_cbc
 row	real_small_senate_month	cx_cfb_approx
 row	real_small_senate_month	cyc_min_basis_check
 row	real_small_senate_month	dichotomize_density
@@ -587,7 +591,6 @@ row	real_small_senate_month	flow_betweenness_capacity
 row	real_small_senate_month	flow_betweenness_fractional
 row	real_small_senate_month	flow_betweenness_max
 row	real_small_senate_month	flow_betweenness_normalized
-row	real_small_senate_month	fluid_groups
 row	real_small_senate_month	gmx_normalized_laplacian_weighted
 row	real_small_senate_month	grpcl_greedy
 row	real_small_senate_month	gt_diversity_weighted
@@ -604,8 +607,6 @@ row	real_small_senate_month	latent_loglik_d3
 row	real_small_senate_month	leading_eigen_weighted
 row	real_small_senate_month	leiden_cpm
 row	real_small_senate_month	leiden_modularity
-row	real_small_senate_month	louvain_quality_weighted
-row	real_small_senate_month	map_equation
 row	real_small_senate_month	max_weight_clique_nodes
 row	real_small_senate_month	nx_cliques_order
 row	real_small_senate_month	nx_edge_current_flow_partition
@@ -671,7 +672,10 @@ row	real_small_senate_month	temporal_shortest_in
 row	real_small_senate_month	temporal_shortest_max_wait
 row	real_small_senate_month	temporal_shortest_window
 row	real_small_senate_month	vf2pp_iso_labels
-row	real_small_senate_month	voronoi_radius1
+row	real_small_senate_month	voronoi_membership
+row	real_small_senate_month	voronoi_modularity
+row	real_small_senate_month	walktrap_cut2
+row	real_small_senate_month	walktrap_merges
 row	real_small_state_migration	ap_node_connectivity_any
 row	real_small_state_migration	ap_tw_min_degree
 row	real_small_state_migration	balanced_triads
@@ -679,8 +683,6 @@ row	real_small_state_migration	bb_disparity_directed
 row	real_small_state_migration	bb_lans_directed
 row	real_small_state_migration	bb_mlf_directed
 row	real_small_state_migration	blockmodel_criterion_structural
-row	real_small_state_migration	compare_ami
-row	real_small_state_migration	compare_split_join
 row	real_small_state_migration	concor
 row	real_small_state_migration	concor_depth2
 row	real_small_state_migration	constraint_weighted
@@ -704,8 +706,6 @@ row	real_small_state_migration	latent_loglik_d1
 row	real_small_state_migration	latent_loglik_d2
 row	real_small_state_migration	latent_loglik_d3
 row	real_small_state_migration	latent_move_delta_d2
-row	real_small_state_migration	map_equation
-row	real_small_state_migration	map_equation_weighted
 row	real_small_state_migration	network_error_model
 row	real_small_state_migration	network_lag_model
 row	real_small_state_migration	nx_greedy_modularity
@@ -749,6 +749,15 @@ row	real_small_state_migration	temporal_burstiness_nodes
 row	real_small_state_migration	temporal_burstiness_nodes_out
 row	real_small_state_migration	temporal_burstiness_pairs
 row	real_small_state_migration	temporal_inter_event_nodes
+row	real_small_state_migration	voronoi_all_radius1
+row	real_small_state_migration	voronoi_membership
+row	real_small_state_migration	voronoi_membership_all
+row	real_small_state_migration	voronoi_modularity
+row	real_small_state_migration	voronoi_radius1
 row	real_small_state_migration	walks_ppr_exact
 row	real_small_state_migration	walks_ppr_push
 row	real_small_state_migration	walks_ppr_push_weighted
+scope	entry	nxo_prominent_value_options
+row	real_weights_dir	nxo_prominent_value_options
+row	real_weights_und	nxo_prominent_value_options
+scope	entry	gmx_non_backtracking_ones
