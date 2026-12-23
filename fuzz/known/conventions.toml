@@ -345,7 +345,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
-within = {abs = 4.8}
+within = {abs = 4.8, nonfinite = "any"}   # nan: weights that sum to 0
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -372,7 +372,7 @@ tool = "*"
 class = "convention"
 group = "C22"
 when = ["zero_weights"]
-within = {abs = 0.32}
+within = {abs = 1.125}   # the range: a node's constraint is at most 9/8
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]

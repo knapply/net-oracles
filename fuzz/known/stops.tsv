@@ -212,3 +212,9 @@ twomode_definition_oracle.py	time limit		63	the time limit of one graph or the b
 twomode_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 worlds_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 worlds_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+centrality_extra_networkx_oracle.py	ZeroDivisionError: integer modulo by zero	one_node	0	NetworkX's current-flow code takes an index modulo the width of its matrix, which is 0 on a graph of one node; the script's later entries on that graph are lost
+communities_definition_oracle.py	IndexError: index \-1 is out of bounds for axis 0 with size 0	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+cycles_definition_oracle.py	time limit	negative_weights	0	the walk back along the predecessors never ends on a cycle of negative weight; it meets the time limit or the memory limit, whichever comes first
+flow_networkx_oracle.py	NetworkXUnfeasible: no flow satisfies all node demands	not_strongly_connected	0	the demand node cannot be reached from the supply node; the script's later entries on that graph are lost
+nx_order_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	the weights sum to 0 and the measure divides by the total; the script's later entries on that graph are lost
+nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero	negative_weights	0	the weights sum to 0 and the measure divides by the total; the script's later entries on that graph are lost
