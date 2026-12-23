@@ -66,6 +66,8 @@ jobs:
         run: python scripts/golden_audit.py constant
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
         run: python scripts/golden_audit.py nonnumbers
+      - name: Every reference value lies in the range of its measure (harness/value_ranges.tsv)
+        run: python scripts/golden_audit.py ranges
       - name: Every recorded tool version is the version its lock installs (the listed stale sized packs may only shrink)
         run: python scripts/version_lock.py check
       - name: Catalogue tests (readers, schema, tags, graph, boundary)

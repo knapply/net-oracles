@@ -1382,7 +1382,7 @@ ergm_terms_stats_directed_contested:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
       differs_when: [directed]
       reason: >-
-        FNUM: transitive gives the number of transitive triples, the ttriple statistic, though its
+        F129: transitive gives the number of transitive triples, the ttriple statistic, though its
         page says "Note the distinction from the ttriple term" (complete5_dir: 60, where the 10
         triads are all of type 300); intransitive gives the open two-paths i -> j -> k without
         i -> k, so a triad with several counts several times; nodecovrange gives the range over the
@@ -1453,7 +1453,7 @@ ergm_terms_change_sums_directed_contested:
         colSums(mple$predictor * mple$weights), for each term of the list (directed)
       differs_when: [directed]
       reason: >-
-        FNUM: the changes of the statistics that ergm_terms_stats_directed_contested names, which are
+        F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are
         not those the help pages describe.
 
 ergm_terms_stats_bipartite:

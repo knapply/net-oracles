@@ -19,9 +19,8 @@
 # - Edge list: NetworkX reads node names as text and a weight only when every
 #   line has one; NetworKit numbers nodes itself, so the entry io_edgelist_int
 #   uses ids 0, 1, 2, ... in order of first mention without loops or repeated
-#   edges. The candidate also reads a one-field line as an isolated node (the
-#   writer uses it) and `%` lines as comments; the cases avoid both, which no
-#   tool shares.
+#   edges. A line of one field and a `%` line are no part of the format, and the
+#   cases have neither.
 # - Matrix Market: SciPy and NetworKit expand a symmetric matrix to both
 #   triangles; the candidate keeps one edge per stored entry (the lower triangle),
 #   so the SciPy oracle takes the lower triangle of the expansion. NetworKit
@@ -368,7 +367,7 @@ io_tsplib_geo:
       undefined_reason: "the cases are file texts and do not use the fixture graph; one fixture carries them"
       differs_on: [pair]
       reason: >-
-        FTSP: the importer takes the degrees as the nearest integer of the coordinate, so 39.57
+        F130: the importer takes the degrees as the nearest integer of the coordinate, so 39.57
         (39 degrees 57 minutes) is read as 40 degrees less 43 minutes. The document's nint is "the C
         truncation function", and the published optimal tour of ulysses16 has its published length
         6859 only with the integer part (6917 with the nearest integer).

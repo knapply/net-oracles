@@ -216,6 +216,43 @@ class Imports(unittest.TestCase):
             h.close()
 
 
+class InHouse(unittest.TestCase):
+    LIN = {"library": {"stats": "r-stats", "sna": "sna"}, "wrapper": [], "shared": [], "reviewed": [],
+           "in_house": [], "computes": [], "general": {"stats"}}
+
+    def review(self, call, oracle="sna", spec=None, **lin):
+        return co.in_house_review({**self.LIN, **lin}, {"m": {"oracles": {oracle: {"call": call, **(spec or {})}}}},
+                                  {"m": "area"})
+
+    def test_a_search_of_our_own_may_not_carry_the_lineage_of_a_tool(self):
+        """The plant: an exhaustive search written in the oracle script, counted as the library it calls
+        for a correlation."""
+        for call in ("largest cor over every partition into 2 groups", "stats::optim BFGS from 30 starts",
+                     "every labelling enumerated in R", "the likelihood maximized by Newton's method"):
+            self.assertTrue(any("search of our own" in p for p in self.review(call)), call)
+        self.assertEqual(self.review("sna::betweenness(m)"), [])
+        self.assertEqual(self.review("list(nx.enumerate_all_cliques(G))"), [])
+        listed = [{"oracle": "sna", "entries": ["m"], "why": "the script searches"}]
+        self.assertEqual(self.review("cor over every partition", in_house=listed), [])
+        self.assertEqual(self.review("exact by enumeration", spec={"exact_on": ["g"]}), [])
+
+    def test_a_general_library_names_the_function_that_returns_the_value(self):
+        self.assertTrue(any("general library" in p for p in self.review("a sum of cor()", "stats")))
+        line = {"oracle": "stats", "entries": ["m"], "function": "stats::cmdscale", "why": "the points it returns"}
+        self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", computes=[line]), [])
+        self.assertTrue(any("does not name it" in p for p in self.review("our own loop", "stats", computes=[line])))
+        self.assertTrue(any("listed twice" in p for p in self.review(
+            "stats::cmdscale", "stats", computes=[line], in_house=[{k: v for k, v in line.items() if k != "function"}])))
+
+    def test_lineage_of_in_house_values(self):
+        lin = {**self.LIN, "in_house": [{"oracle": "stats", "entries": ["m"], "why": "w"}]}
+        self.assertEqual(co.lineage_of(lin, "stats", "m", "area"), "definition")
+        self.assertEqual(co.lineage_of(lin, "stats", "other", "area"), "r-stats")
+        spec = {"exact_on": ["g"]}
+        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "g", spec), "definition")
+        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "h", spec), "sna")
+
+
 class Pin(unittest.TestCase):
     def test_gate(self):
         h = Harness()

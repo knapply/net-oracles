@@ -109,7 +109,11 @@ def dsatur(fx):
     return [c[v] for v in range(fx.n)]
 
 
-def order_for(fx, strategy):
+def order_for(fx, strategy, tie=lambda v: v):
+    """The node order of a greedy colouring. Smallest-last (Matula and Beck 1983) and the independent-set
+    strategy take a node of least degree and leave open which; this script takes the one of least
+    `tie`, the lowest node number unless told otherwise. Where another choice changes the colours the
+    manifest declares the row not uniquely defined (scripts/tests/test_tie_choices.py tries others)."""
     n = fx.n
     if strategy == "largest_first":
         return sorted(range(n), key=lambda v: -nx_degree(fx, v))
@@ -118,7 +122,7 @@ def order_for(fx, strategy):
         alive = set(range(n))
         out = []
         while alive:
-            v = min(alive, key=lambda x: (len(adj[x] & alive), x))
+            v = min(alive, key=lambda x: (len(adj[x] & alive), tie(x)))
             out.append(v)
             alive.remove(v)
         return out[::-1]
@@ -128,7 +132,7 @@ def order_for(fx, strategy):
         while left:
             alive = set(left)
             while alive:
-                v = min(alive, key=lambda x: (len(adj[x] & alive), x))
+                v = min(alive, key=lambda x: (len(adj[x] & alive), tie(x)))
                 out.append(v)
                 left.discard(v)
                 alive -= adj[v] | {v}

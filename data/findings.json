@@ -1802,5 +1802,33 @@
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
   "references": []
+ },
+ {
+  "id": "F129",
+  "tool": "ergm",
+  "version": "4.12.0",
+  "measure": null,
+  "kind": "defect",
+  "status": "observed",
+  "title": "The terms transitive, intransitive and nodecovrange of a directed network are not what their help pages describe",
+  "reproduction": "library(ergm)\nm <- matrix(1, 5, 5); diag(m) <- 0\nnw <- network(m, directed = TRUE)\nnw %v% \"x\" <- (7 * (0:4)) %% 11   # 0 7 3 10 6\nsummary(nw ~ transitive)          # 60; ttriple is 60 too, and the network has 10 triads, all of type 300\nsummary(nw ~ nodecovrange(\"x\"))   # 88",
+  "observed": "On the complete directed network of five nodes, transitive 60 (the ttriple statistic) and nodecovrange 88. On a directed 7-cycle, whose seven connected triads are of type 021C, intransitive is 7 and agrees with the page, and nodecovrange is 0 because every node has one in-neighbour and one out-neighbour. Where a triad holds several open two-paths, intransitive counts each of them.",
+  "expected": "transitive 10 and nodecovrange 44. The help page of transitive: the number of triads of type 120D, 030T, 120U or 300, with \"Note the distinction from the ttriple term\"; of intransitive: the number of triads of type 111D, 201, 111U, 021C or 030C; of nodecovrange: the sum over the nodes of the range of their neighbours' values. On the complete network each of the C(5, 3) = 10 triads is of type 300, and the ranges over the other four nodes are 7 + 10 + 10 + 7 + 10 = 44.",
+  "evidence": "Oracle outputs harness/golden/ergm/*/ergm_terms_stats_directed_contested.csv and ergm_terms_change_sums_directed_contested.csv, against the definition's count of triads by type and known answers worked by hand (answers/families/ergm_directed_terms_contested.toml). The values fit other statistics: transitive the number of transitive triples, intransitive the number of open two-paths i -> j -> k without i -> k, nodecovrange the range over the in-neighbours plus the range over the out-neighbours. The help pages were read in the installed package; the code was not.",
+  "references": []
+ },
+ {
+  "id": "F130",
+  "tool": "jgrapht",
+  "version": "1.5.2",
+  "measure": "io_tsplib",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "TSPLIBImporter rounds the degrees of GEO coordinates, so its distances are not the library's",
+  "reproduction": "NAME: ulysses2\nTYPE: TSP\nDIMENSION: 2\nEDGE_WEIGHT_TYPE: GEO\nNODE_COORD_SECTION\n1 38.24 20.42\n2 39.57 26.15\nEOF\n// new TSPLIBImporter<Integer, DefaultWeightedEdge>().importGraph(graph, new StringReader(text)): the edge weighs 492",
+  "observed": "492 for the first two cities of ulysses16; 466, 416 and 473 for the pairs (1, 3), (2, 4) and (3, 4) of its first four cities.",
+  "expected": "509, 501, 474 and 541. A GEO coordinate is DDD.MM, so 39.57 is 39 degrees 57 minutes; the importer takes the nearest integer, 40, as the degrees and -43 as hundredths of minutes.",
+  "evidence": "The TSPLIB 95 document writes deg = nint(x) and says that its nint is \"the C truncation function\". With the integer part the published optimal tours of the library's five GEO instances have their published lengths (ulysses16 6859, ulysses22 7013, gr96 55209, gr202 40160, gr666 294358); with the nearest integer they are 6917, 7117, 55500, 41620 and 296748. scripts/tests/test_definition_domains.py checks ulysses16; oracle output harness/golden/jgrapht/pair/io_tsplib_geo.csv. Coordinates whose minutes are below 50 are not affected.",
+  "references": []
  }
 ]

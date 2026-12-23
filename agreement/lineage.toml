@@ -21,6 +21,16 @@
 #    independent of every tool. A second script written here would not be
 #    (owner rule of 10 December 2026): it would be `definition` again.
 #
+# 6. The script of a tool's oracle is also written here. When it computes the
+#    value itself (a search over every partition, a maximization, a loop over
+#    every relabeling) and the tool supplies a formula at most, the side is
+#    lineage `definition`: [[in_house]] names the entry, and the fixtures of a
+#    side's `exact_on` in the manifest are so by themselves. A general library
+#    ([[source]] with `general = true`) has no network measure of its own, so
+#    each of its entries is under [[in_house]] or under [[computes]], which
+#    names the function that returns the value. A side whose `call` describes
+#    a search and has neither line fails `scripts/corroboration.py check`.
+#
 # Corroborated means two or more lineages agree. The definition oracle with one
 # published tool is corroborated; the definition alone, or one tool alone, or
 # two tools of one lineage, are not.
@@ -33,12 +43,14 @@ why = "values printed in the literature (the manifest's call names the table); i
 [[source]]
 id = "scipy"
 lineage = "scipy"
+general = true
 why = "SciPy (scipy.io, scipy.spatial): not a network library, its own code"
 
 [[source]]
 id = "stats"
 lineage = "r-stats"
-why = "R's stats package (glm): the model fit, with statistics computed by the R script"
+general = true
+why = "R's stats package where one of its functions returns the value (cmdscale, glm.fit)"
 
 [[source]]
 id = "powerlaw"
@@ -78,3 +90,61 @@ lineage = "networkx"
 imports = ["networkx"]
 entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
+
+[[in_house]]
+oracle = "stats"
+entries = ["factions_errors_k2", "factions_errors_k3", "factions_correlation_k2", "core_periphery",
+    "core_periphery_ones", "core_periphery_zeros", "core_periphery_weighted"]
+why = "r_groups.R goes through every partition (every core) and keeps the best: the same exhaustive search as the definition's, written here a second time; R supplies cor() at most"
+
+[[in_house]]
+oracle = "stats"
+entries = ["core_periphery_correlation"]
+why = "r_groups.R writes the objective, its gradient, the starts and the choice of the best run; stats::optim only climbs from each start"
+
+[[in_house]]
+oracle = "stats"
+entries = ["lr_qap_exact", "lr_qap_y_exact"]
+why = "r_inference.R writes the relabelings, the residual step and the counting of the tails; glm.fit supplies the z value of one relabeling"
+
+[[computes]]
+oracle = "stats"
+entries = ["lr_qap_null"]
+function = "stats::glm.fit"
+why = "the deviance of one fit, returned by glm.fit"
+
+[[computes]]
+oracle = "stats"
+entries = ["classical_mds_*"]
+function = "stats::cmdscale"
+why = "the configuration, eigenvalues and goodness of fit that cmdscale returns (the stress is a sum over its configuration)"
+
+[[computes]]
+oracle = "scipy"
+entries = ["io_mtx", "io_mtx_coordinate"]
+function = "scipy.io.mmread"
+why = "the matrix mmread returns"
+
+[[computes]]
+oracle = "scipy"
+entries = ["spatial_*"]
+function = "scipy.spatial"
+why = "the pairs, neighbours and distances of scipy.spatial's trees and distance functions"
+
+[[computes]]
+oracle = "graphtool"
+entries = ["sbm_posterior*"]
+function = "BlockState(g, b, deg_corr).entropy"
+why = "the description length of every partition is graph-tool's; the script only normalizes the exponentials"
+
+[[computes]]
+oracle = "graphtool"
+entries = ["sbm_fit_optimum", "sbm_fit_dc_optimum"]
+function = "minimize_blockmodel_dl"
+why = "graph-tool's own search and its own description length; `exhaustive` in the call is what the definition does"
+
+[[computes]]
+oracle = "sna"
+entries = ["network_autocorrelation_moran_exact", "network_autocorrelation_geary_exact"]
+function = "sna::nacf"
+why = "the statistic of every relabeling is nacf's; the script only counts how many are as large or as small"

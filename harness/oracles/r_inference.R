@@ -223,8 +223,16 @@ compute <- function(variant, spec, fx) {
     network_autocorrelation = {
       y <- num7(n)
       lag_max <- as.integer(e$lag_max)
-      ac <- function(v) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = e$kind,
-                                             neighborhood.type = e$neighborhood, mode = mode))
+      nacf <- function(v, type) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = type,
+                                                     neighborhood.type = e$neighborhood, mode = mode))
+      # The autocorrelation is sigma_i / sigma_0 of nacf's own autocovariances (help(nacf)). Its type
+      # 'correlation' divides by var(y), whose divisor is n - 1, and writes 1 at lag 0, so
+      # its lags do not share one denominator.
+      ac <- function(v) {
+        if (e$kind != "correlation") return(nacf(v, e$kind))
+        s <- nacf(v, "covariance")
+        s / s[1L]
+      }
       if (!isTRUE(e$exhaustive)) {
         out <- limited(ac(y))
         # A lag with no pairs at that distance (S0 = 0) has no value; nacf reports 0 there,

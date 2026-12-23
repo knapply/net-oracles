@@ -270,7 +270,8 @@ def autocorrelation(dist, y, kind, lag):
     if zz == 0:
         return None
     if kind == "correlation":
-        return Fraction(1) if lag == 0 else (cross / s0) / (zz / (n - 1))
+        # the autocovariance at the lag over the autocovariance at lag 0, zz / n: 1 at lag 0 by itself
+        return (cross / s0) / (zz / n)
     return Fraction(n, s0) * cross / zz
 
 

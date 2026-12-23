@@ -95,6 +95,25 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(stale), 1)
         self.assertIn("remove the line", stale[0])
 
+    def test_a_value_outside_the_range_of_its_measure_is_refused(self):
+        """The plant: a normalized diversity of 3.8 from a negative weight, committed and read by nobody
+        until a reader noticed."""
+        entries = {"diversity": {"oracles": {"definition": {}, "igraph": {"differs_on": ["path5"]}}}}
+        ranges = {"diversity": (0.0, 1.0, "a normalized entropy")}
+        for o in ("definition", "igraph"):
+            for f in self.METAS:
+                self.put(o, f, "diversity.csv")
+        bad = self.root / "harness/golden/definition/karate/diversity.csv"
+        bad.write_text("value\n0.5\nnan\n1\n")
+        self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
+        bad.write_text("value\n0.5\n3.8\n-2\n")
+        out = ga.range_problems(self.root, entries, self.METAS, ranges)
+        self.assertEqual(len(out), 1)
+        self.assertIn("definition/karate/diversity.csv: 2 of 3 values outside [0, 1]", out[0])
+        entries["diversity"]["oracles"]["definition"] = {"undefined_on": ["karate"]}
+        self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
+        self.assertIn("no measure gone", ga.range_problems(self.root, entries, self.METAS, {"gone": (0, 1, "r")})[0])
+
     def test_a_real_small_network_over_an_oracle_size_limit_is_not_planned(self):
         """size_limit keeps an oracle off a real small network over it (harness/common.py
         size_skip); a network under it, and an older fixture of any size, stay planned."""

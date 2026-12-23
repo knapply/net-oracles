@@ -35,13 +35,8 @@ def edgelist(text, directed, _delimiter=None):
     def node(name):
         return positions.setdefault(name, len(positions))
     for line in text.splitlines():
-        line = line.split("#")[0]
-        if line.strip().startswith("%"):
-            continue
-        fields = [f for f in re.split(r"[\s,]+", line) if f]
-        if len(fields) == 1:
-            node(fields[0])
-        elif len(fields) >= 2:
+        fields = [f for f in re.split(r"[\s,]+", line.split("#")[0]) if f]
+        if fields:
             a, b = node(fields[0]), node(fields[1])
             edges.append((a, b, float(fields[2]) if len(fields) > 2 else None))
     return D.pack(bool(directed), len(positions), edges)
