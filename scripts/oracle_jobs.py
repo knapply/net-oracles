@@ -178,9 +178,16 @@ TOL = 1e-9
 # evaluate a candidate implementation's own partitions (communities and
 # subgroups quality checks). Those scripts stay with the candidates, so a run
 # of this repository never writes these files; they are expected here, and an
-# update keeps the committed values (carry_over).
-KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups"),
-                        ("networkx", "subgroups")}
+# update keeps the committed values (carry_over). NetworkX's subgroups values
+# (cores, cliques, the modularity of a fixed partition, the mean modularity of
+# its own Louvain partitions) depend on no candidate: oracles/subgroups_networkx_oracle.py
+# writes them, byte for byte the files that were kept here before. Likewise the definition's
+# Walktrap, Voronoi, map equation of a fixed partition, exact maximum modularity, fluid group
+# count and partition comparison (oracles/partitions_exact.py, through
+# communities_definition_oracle.py), and the label propagation fixed-point value 1 (the property
+# the runner checks on a candidate's own labels); only the rows that evaluate a candidate's own
+# Infomap, Leiden and spinglass partitions stay with the candidates.
+KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups")}
 # Sized values a hosted runner cannot finish within the tier's time limit
 # (measured: the run of 9 December 2026 timed both out at 180 s); the reference
 # value was computed with a longer limit and is kept, also by an update.

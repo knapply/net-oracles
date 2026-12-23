@@ -594,3 +594,13 @@ class = "convention"
 group = "C27"
 when = ["zero_weights"]
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): a loop of length 0 makes its node its own predecessor in the Brandes count, so on the 6-node path 4-3-2-1-0-5 (lengths 2, 1, 2, 1, 1) with loops of weight 0 at 4 and 5 NetworkX gives 2.75, 4.75, 4.75, 2.75, 2.5, 2.5 where every pair has one path and the betweenness is 4, 6, 6, 4, 0, 0 (python-igraph, which merges the loops away, and NetworkX itself with the loops removed or of weight 1)"
+
+# Triaged from the push fuzz of real-data-13c (run 51148934472), when NetworkX became an oracle of
+# modularity_weighted (fuzz.md C33).
+[[key]]
+entry = "modularity_weighted"
+tool = "networkx"
+class = "convention"
+group = "C33"
+when = ["zero_weights", "negative_weights"]
+what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"

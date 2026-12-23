@@ -24,11 +24,18 @@ partition at resolution 1 (Newman and Girvan 2004), sum over groups of W_c / m -
 exact rational arithmetic, and the number of groups. Written only on simple graphs with positive
 weights and an edge (the lane's inputs, as the manifest declares).
 
+The deterministic measures of the area (Walktrap, Voronoi communities, the map equation of a fixed
+partition, exact maximum modularity, the number of fluid communities, partition comparison) are
+computed from their definitions in partitions_exact.py. The label propagation fixed-point entries
+get the value every stopped label propagation has, 1 (the runner computes the fraction from the
+candidate's own labels).
+
     python3 oracles/communities_definition_oracle.py
 """
 
 from __future__ import annotations
 
+import math
 import random
 import sys
 from collections import deque
@@ -38,6 +45,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
 import unit  # noqa: E402
+import partitions_exact  # noqa: E402  (Walktrap, Voronoi, exact modularity, comparison)
 
 ORACLE = "definition"
 AREA = "communities"
@@ -151,13 +159,28 @@ def version() -> str:
 def cell(variant, v, fx):
     e = v["params"]
     ospec = v["oracles"].get(ORACLE)
-    if ospec is None or e.get("fn") != "label_propagation" or e.get("output") != "seed_sample":
+    if ospec is None:
         return None
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     if not applies(v, fx) or fx.name in ospec.get("undefined_on", []) \
             or tags & set(ospec.get("undefined_when", [])):
         return None
-    return seed_sample(e, fx)
+    if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
+        return seed_sample(e, fx)
+    if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":
+        # The fixed-point property, not a value of any partition: label propagation stops only
+        # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;
+        # the fast variant's empty queue, Traag and Subelj 2023, and the semi-synchronous rule's
+        # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
+        # computes that fraction from the candidate's own labels (the entry's `object`); this is
+        # the value it must equal (harness/constant_references.tsv), on a graph with a node.
+        return [1.0] if fx.n else None
+    values = partitions_exact.compute(e, fx)
+    if values is None:
+        return None
+    # a value that is not defined: the entry's non-number where it declares one, else -1
+    undefined = math.nan if "nan" in v.get("non_numbers", []) else -1.0
+    return [undefined if x is None else x for x in values]
 
 
 if __name__ == "__main__":

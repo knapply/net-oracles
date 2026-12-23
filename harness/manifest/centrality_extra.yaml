@@ -1190,12 +1190,15 @@ cx_laplacian_weighted:
         weights sum to 0 and it reads that as a network without edges. No value is unique.
     networkit:
       call: "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)"
-      undefined_on: [les_miserables, real_weights_und, twomode_weighted, uniform_weights, weighted_und]
+      undefined_on: [les_miserables, real_weights_und, twomode_weighted, uniform_weights, weighted_und,
+        real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: the script runs NetworKit's LaplacianCentrality unweighted only, as on
+        the other weighted fixtures listed.
 
 cx_trophic_levels:
   non_numbers: [nan]
@@ -1422,6 +1425,17 @@ cx_load_weighted_definition:
         stopped by a shutdown signal within two minutes, run 48990503927). The tag negative_weights
         declares the same on every input with a negative weight (both small networks that have one
         are listed), so the real networks of the sized tier are covered too.
+      size_limit: {nodes: 2950}
+      size_reason: >-
+        sna's valued shortest paths, not this script, set the cost: loadcent counts every shortest
+        path with sna::geodist(ignore.eval = FALSE), which on mid_plc_und_real_3000 (3,000 nodes)
+        took 7.4 min alone on a loaded 4-core machine where the script's own reachability step took
+        20 s, and its time grows with the node count rather than with n * m (the cost class of
+        cx_load): on hosted runners the 3,000-node fixture took 149 s (update run 50424064536) and
+        then more than the mid tier's 180 s (run 50671120371, and the scheduled verify run
+        50643147449), which stopped the 2,500-node fixtures behind it as "not run here" and lost
+        three committed values. The fixtures up to 2,919 nodes (clics3) finish within 103 s
+        (mid_gnm_und_int_2500, the slowest of them), so the row is planned up to 2,950 nodes.
 
 cx_cfb_subset:
   non_numbers: [nan]
