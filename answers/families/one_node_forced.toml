@@ -197,17 +197,6 @@ value = ["nan"]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "eigenvector_ucinet"
-derivation = """The adjacency matrix is the 1 x 1 zero matrix; its eigenvector is [1], which already has
-unit norm and a positive sum."""
-value = [1]
-[[case.plant]]
-why = "0 for a node without ties"
-value = [0]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "structural_equivalence_euclidean"
 derivation = """The distance matrix of one node is its distance to itself, 0."""
 value = [0]

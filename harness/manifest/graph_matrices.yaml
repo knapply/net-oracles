@@ -88,18 +88,22 @@ gm_normalized_laplacian_weighted:
         non-negative.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
-        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
-        entries instead.
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
     graspologic:
       call: "graspologic.utils.to_laplacian(W, form = 'I-DAD')"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
-        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
-        entries instead.
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
       differs_when: [directed]
       reason: >-
         For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)

@@ -108,6 +108,13 @@ gmx_normalized_laplacian_weighted:
         non-negative.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        in 1,825 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
 
 gmx_incidence:
   params: {fn: matrix_operators, kind: incidence}
