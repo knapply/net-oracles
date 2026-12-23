@@ -5,7 +5,7 @@
   "commit": "86e9e1b97cda5f7022b6a31b0c57c36786b3c92c",
   "refpack_sha256": "b8cb405c574c82fee22eac05936d454499fcd043a97a13b92d7774e831a3745a"
  },
- "known_keys_sha256": "608d2922ff5013cbe97a2278af937aac7eeec69337760b8ac38c3cc572acebfc",
+ "known_keys_sha256": "dc5a190671abca57846c06d4c6b081b1422f68074cd72947ee87059e13e492fe",
  "pairs": {
   "agree": 49979,
   "bound": 85,
@@ -63,6 +63,20 @@
   {
    "canary": "ulp",
    "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "declared",
+   "row": "complete5_dir/ap_node_connectivity_any/definition~networkx",
+   "expect": "documented",
+   "outcome": "documented",
+   "ok": true
+  },
+  {
+   "canary": "undeclared",
+   "row": "complete5_dir/ap_node_connectivity_any/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true

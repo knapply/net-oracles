@@ -97,8 +97,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, between_of, compare, conditioned_of, documented, power_step_of, power_tol_of,  # noqa: E402
-                     read_edges, read_values, subspace_of, subspace_valid, tolerance, undefined)
+from compare import (BOUNDS, between_of, canonical, compare, conditioned_of, documented, power_step_of,  # noqa: E402
+                     power_tol_of, read_edges, read_values, subspace_of, subspace_valid, tolerance, undefined, uniform)
+from runner import declared as dmod  # noqa: E402
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -132,9 +133,22 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
             if w is not None and not (isinstance(w, dict) and set(w) <= {"rel", "abs"} and w
                                       and all(isinstance(x, (int, float)) and x >= 0 for x in w.values())):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` is not {{rel, abs}}")
+            why = scope_problem(r)
+            if why:
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: {why}")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
+
+
+def scope_problem(r: dict) -> str:
+    """Why a key says too little about what it excuses, or '' (scripts/known_bugs.py holds the
+    same rule): none of `when`, `against`, `within`, or a key for every side with `against` alone."""
+    if not any(r.get(s) for s in ("when", "against", "within")):
+        return "no when, against or within: it would excuse every disagreement of the tool on the measure"
+    if r.get("tool") == ANY and not (r.get("when") or r.get("within")):
+        return "a key for every side needs when or within (against names sides other than the tool)"
+    return ""
 
 
 def applies(spec: dict, meta: dict) -> bool:
@@ -150,14 +164,15 @@ def tags_of(meta: dict) -> set[str]:
     return set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
 
 
-def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None) -> tuple[str, str]:
+def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None) -> tuple[str, str]:
     """`between`: the graph's components and rounding bound (compare.between_of) for an entry
     that declares `between_components`: an element of two nodes in different components, exactly
     0, is judged against 0 on each side within that bound (fuzz/compare.py). `cond`: for an entry
     that declares `conditioned`, a function of the two oracles' specs giving the graph's
     per-element pair bounds (compare.conditioned_of, None where the graph leaves none); a pair that differs under the
     tolerance agrees when every element lies within it or within its bound (detail
-    "conditioned")."""
+    "conditioned"). `named(name)`: the values of another oracle on the graph, for a documenting
+    side whose `expect` names one (as_declared)."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
     if ma in BOUNDS or mb in BOUNDS:
@@ -175,8 +190,65 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
         if ok:
             return "agree", "conditioned"
     if documented(oa, graph, tags) or documented(ob, graph, tags):
-        return "documented", detail
+        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named)
+        if ok:
+            return "documented", detail
+        return "differs", (detail + "; not the declared difference: " + why)[:400]
     return "differs", detail
+
+
+def flat_values(values, mode: str):
+    """The values of a side as one list of numbers in the entry's mode, with the row lengths
+    (a row of several values is a tuple), or None where they are no numbers."""
+    try:
+        rows = canonical(uniform(values, mode), mode)
+    except (TypeError, ValueError):
+        return None
+    out, shape = [], []
+    for v in rows:
+        vs = v if isinstance(v, tuple) else (v,)
+        if not all(isinstance(x, float) or isinstance(x, int) for x in vs):
+            return None
+        out.extend(float(x) for x in vs)
+        shape.append(len(vs) if isinstance(v, tuple) else -1)
+    return out, shape
+
+
+def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tuple[bool, str]:
+    """Whether a pair that differs, with a side whose block documents a difference on the graph,
+    differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
+    documenting side without an `expect` is taken at its word, as before (the blocks without one
+    are listed in harness/declared_unchecked.tsv). Where every documenting side has one, the pair
+    is documented only when the values fit: the other side's value in a declared form, or the
+    output of the oracle `same_as` names (`named(name)`: its values on the graph, None when it
+    did not run there, which leaves the pair documented, undecided). (ok, why not)."""
+    mode = spec.get("compare", "values")
+    base_mode = "values" if mode in BOUNDS else mode
+    docs = {n: o for n, o, _v in (side_a, side_b) if documented(o, graph, tags)}
+    if any("expect" not in o or graph in o.get("pending_on", []) for o in docs.values()):
+        return True, ""
+    flats = {n: flat_values(v, base_mode) for n, _o, v in (side_a, side_b)}
+    if any(f is None for f in flats.values()) or side_a[1].get("partial") or side_b[1].get("partial"):
+        return True, ""
+    (na, oa, _va), (nb, ob, _vb) = side_a, side_b
+    (fa, sa), (fb, sb) = flats[na], flats[nb]
+    if sa != sb:                       # rows of another shape: no element form can hold
+        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
+
+    def look(o):
+        out = {}
+        for nm in dmod.same_as(o["expect"]):
+            v = named(nm) if named is not None else None
+            f = flat_values(v, base_mode) if isinstance(v, list) else None
+            out[nm] = f[0] if f is not None else None
+        return out
+
+    ok, why = dmod.holds_pair(docs[na]["expect"] if na in docs else None, fa,
+                              docs[nb]["expect"] if nb in docs else None, fb,
+                              {"abs": abs_, "rel": rel},
+                              look(docs[na]) if na in docs else None, look(docs[nb]) if nb in docs else None,
+                              base_mode)
+    return ok is not False, why
 
 
 def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp) -> tuple[str, str]:
@@ -210,6 +282,18 @@ def side_states(spec, graph, tags, vdir: Path, entry: str):
         v = read_values(vdir / o / graph / f"{entry}.csv")
         out[o] = "notrun" if v is None else v
     return out
+
+
+def named_fn(vdir: Path, graph: str, entry: str, st: dict):
+    """named(name) for as_declared: the values on `graph` of the oracle a `same_as` names, an
+    oracle of the entry (its side) or `oracle/entry` (that oracle's file for another entry)."""
+    def named(name: str):
+        if "/" not in name:
+            v = st.get(name)
+            return v if isinstance(v, list) else None
+        src, var = name.split("/", 1)
+        return read_values(vdir / src / graph / f"{var}.csv")
+    return named
 
 
 def triage(root: Path, manifest: dict, known: dict) -> dict:
@@ -258,7 +342,8 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                         outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub)
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
-                                                        cond_of(gdir / g, meta, spec, blocks))
+                                                        cond_of(gdir / g, meta, spec, blocks),
+                                                        named_fn(vdir, g, entry, st))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
                 if oc == "subspace":
@@ -296,7 +381,8 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
         k["key_status"] = "changed" if st.get("changed") else ("unknown" if st.get("unknown") else "known")
     return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
-            "rows": rows, "cases": check_cases(graphs, per_graph, known, states, subspace)}
+            "rows": rows, "cases": check_cases(graphs, per_graph, known, states, subspace)
+            + check_witnesses(graphs, per_graph, manifest, states)}
 
 
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
@@ -399,6 +485,41 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None) -> list[di
                         "group": case.get("group", "-"), "result": res,
                         "against": sorted({f"{r['a']}/{r['b']}" if anyside else r["b"] if r["a"] == case["tool"]
                                            else r["a"] for r in hit})})
+    return out
+
+
+def witnesses(manifest: dict) -> dict[str, list[tuple[str, str]]]:
+    """{case name: [(entry, oracle)]}: the `witness` of each oracle block, a graph of fuzz/cases/
+    on which the block's `differs_when` must show (scripts/declared.py: its tags differ on no
+    fixture of the corpus)."""
+    out: dict = defaultdict(list)
+    for entry, spec in manifest.items():
+        for o, block in (spec.get("oracles") or {}).items():
+            for w in (block or {}).get("witness") or []:
+                out[w].append((entry, o))
+    return out
+
+
+def check_witnesses(graphs, per_graph, manifest: dict, states=None) -> list[dict]:
+    """One case line per witness of the manifest whose graph is in the run: reproduced when the
+    oracle differs there from another side, documented by its own block (and as its `expect`
+    declares, where it has one: pair_outcome)."""
+    out = []
+    wit = witnesses(manifest)
+    for g in graphs:
+        for entry, o in wit.get(g[len("case-"):], []) if g.startswith("case-") else []:
+            rows = [r for r in per_graph.get(g, []) if r["entry"] == entry and o in (r["a"], r["b"])]
+            hit = [r for r in rows if r["outcome"] == "documented" and o in r.get("documented_by", [])]
+            sides = (states or {}).get((g, entry), {})
+            if hit:
+                res = "reproduced"
+            else:
+                res = ("not reproduced: the witness of a declared difference shows none: " + ("; ".join(sorted({
+                    f"{r['a']}/{r['b']} {r['outcome']} {r['status']}" for r in rows})) or "the tool agrees, or did not run"))
+                if sides:
+                    res += " [sides: " + ", ".join(f"{k} {s}" for k, s in sorted(sides.items())) + "]"
+            out.append({"case": g, "entry": entry, "tool": o, "class": "witness", "group": "-", "result": res,
+                        "against": sorted({r["b"] if r["a"] == o else r["a"] for r in hit})})
     return out
 
 

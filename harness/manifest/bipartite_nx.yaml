@@ -155,6 +155,7 @@ birank:
         Every node lies in `top`, so the other side is empty and there is no
         biadjacency to rank (both scripts wrote -1 here as a value until 22 December
         2026; they now report no answer).
+      witness: [betweenness_weighted_strength--networkx--a9fc0937]
       differs_when: [isolates]
       reason: >-
         A node without ties to other nodes has degree 0, by which the
@@ -252,6 +253,7 @@ nx_hk_mates:
   oracles:
     definition:
       call: "no closed form (which maximum matching is found depends on NetworkX's search order)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
     networkx:
@@ -264,6 +266,7 @@ nx_eppstein:
   oracles:
     definition:
       call: "no closed form (which maximum matching is found depends on NetworkX's search order)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
     networkx:

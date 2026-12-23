@@ -65,6 +65,70 @@ class Within(unittest.TestCase):
                 triage.load_known(Path(tmp))
 
 
+class Scope(unittest.TestCase):
+    """A key that says nothing of what it excuses is refused where the keys are read."""
+
+    def load(self, more: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "k.toml").write_text(
+                '[[key]]\nentry = "e"\ntool = "x"\nclass = "convention"\ngroup = "C0"\n' + more)
+            return triage.load_known(Path(tmp))
+
+    def test_planted_unscoped_key_is_refused(self):
+        with self.assertRaises(ValueError) as c:
+            self.load("")
+        self.assertIn("no when, against or within", str(c.exception))
+
+    def test_scoped_keys_load(self):
+        for more in ('when = ["loops"]\n', 'against = ["definition"]\n', 'within = {abs = 1e-9}\n'):
+            self.assertEqual(len(self.load(more)), 1)
+
+    def test_every_committed_key_loads(self):
+        self.assertGreater(len(triage.load_known(ROOT / "fuzz" / "known")), 100)
+
+
+class AsDeclared(unittest.TestCase):
+    """A disagreement on a tagged graph is documented only as the block's `expect` declares."""
+
+    def status(self, x, expect=None, extra=None):
+        block = {"call": "-", "differs_when": ["weighted"]}
+        if expect is not None:
+            block["expect"] = expect
+        manifest = {"e": {"tolerance": {"rel": 1e-12, "abs": 0.0},
+                          "oracles": dict({"definition": {"call": "-"}, "x": block}, **(extra or {}))}}
+        values = {"definition": [1.0, 2.0], "x": x}
+        if extra:
+            values["y"] = [9.0, 2.0]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "graphs" / "g").mkdir(parents=True)
+            (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+                {"n": 2, "directed": False, "weighted": True, "tags": ["weighted"]}))
+            for o, v in values.items():
+                d = root / "values" / o / "g"
+                d.mkdir(parents=True)
+                (d / "e.csv").write_text("value\n" + "".join(f"{v_!r}\n" for v_ in v))
+            res = triage.triage(root, manifest, {})
+        return {(r["a"], r["b"]): (r["outcome"], r["status"], r["detail"]) for r in res["rows"]}
+
+    def test_without_an_expect_any_difference_is_documented(self):
+        self.assertEqual(self.status([5.0, 2.0])[("definition", "x")][0], "documented")
+
+    def test_the_declared_difference_is_documented(self):
+        self.assertEqual(self.status([2.0, 4.0], [{"scale": 2}])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}])[("definition", "x")][0], "documented")
+
+    def test_planted_wrong_value_under_the_tag_is_not_documented(self):
+        oc, st, detail = self.status([2.0, 4.5], [{"scale": 2}])[("definition", "x")]
+        self.assertEqual((oc, st), ("differs", "unknown"))
+        self.assertIn("not the declared difference", detail)
+
+    def test_same_as_reads_the_named_oracle_on_the_graph(self):
+        y = {"y": {"call": "-", "differs_when": ["weighted"]}}
+        self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([8.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "differs")
+
+
 class WhenAgainstChanged(unittest.TestCase):
     def test_when(self):
         key = dict(KEY, when=["zero_weights"])
@@ -128,6 +192,17 @@ class CaseOfADeclaredKey(unittest.TestCase):
         res = self.case({"definition": [1.0], "x": [1.0]},
                         {"definition": {}, "x": {"differs_when": ["zero_weights"]}})
         self.assertTrue(res[0].startswith("not reproduced"), res)
+
+    def test_a_witness_must_differ_on_its_case(self):
+        """A block that names the case graph as the witness of its tag declaration: the case's own
+        line, and one line of class `witness`, which fails when the tool agrees there."""
+        res = self.case({"definition": [1.0], "x": [2.0]},
+                        {"definition": {}, "x": {"differs_when": ["zero_weights"], "witness": ["c"]}})
+        self.assertEqual(res, ["reproduced", "reproduced"])
+        res = self.case({"definition": [1.0], "x": [1.0]},
+                        {"definition": {}, "x": {"differs_when": ["zero_weights"], "witness": ["c"]}})
+        self.assertEqual(len(res), 2)
+        self.assertTrue(res[1].startswith("not reproduced"), res)
 
 
 class ListingCutShort(unittest.TestCase):

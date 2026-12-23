@@ -61,7 +61,7 @@ Counts: fixed 22, partly 10, open 2.
 1. B6: generated fixtures are bound by name.
 2. B27: 7 measures with a constant reference have neither an object check nor a written reason (listed as open; the list may only shrink).
 3. B15 (rest): reruns of one-sided files are checked for shape only.
-4. B30: 8 known oracle bugs are not declared in the manifest and 6 are unscoped, all for want of a tag that marks where they apply (listed; the list may only shrink).
+4. B30: 13 known oracle bugs are not declared in the manifest, for want of a tag that marks where they apply (listed; the list may only shrink). No key is unscoped: every key of `fuzz/known/` carries `when`, `against` or `within`, and one without is refused (`scripts/known_bugs.py check`, the loaders of the keys).
 5. B11 (sized versions), B9 (output bytes), B10 (R writers, update job), B17 (default).
 6. Hygiene: B21 (partly), B33 (partly), B34.
 

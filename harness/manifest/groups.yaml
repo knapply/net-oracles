@@ -280,6 +280,7 @@ girvan_newman:
         90 s in a measured run on this network, so it is not computed here.
     igraph:
       call: "max(modularity(cluster_edge_betweenness(simplify(g), weights = NULL)))"
+      witness: [girvan_newman--igraph--38a39ec6]
       differs_when: [symmetric_nodes]
       reason: >-
         Edges of exactly equal betweenness (symmetric positions) are removed
@@ -338,7 +339,6 @@ leading_eigen:
         ARPACK-based routine is not run on multigraphs, networks with
         self-loops, or trivial networks, where its conventions for loops and
         its convergence are not those documented here
-      differs_when: [disconnected]
       differs_on: [mid_plc_und_5000, mid_plc_und_real_3000]
       reason: >-
         On a disconnected network the leading eigenvector of a division's
@@ -462,6 +462,8 @@ fast_greedy:
         0.79062; igraph 2.3.4 compares the gains in floating point, so the
         rounding of the build picks among them (0.78447 on Linux and Windows,
         0.77968 on macOS arm64, platforms run 49483039874).
+      witness: [bb_disparity--backbone--5a15f805]
+      everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       reason: >-
         Exactly tied mergers on the greedy path are common (modularity gains
@@ -484,6 +486,7 @@ fast_greedy_membership:
 
     networkx:
       call: "membership of nx.community.greedy_modularity_communities(multigraph)"
+      everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       reason: >-
         Exactly tied mergers: NetworkX's greedy_modularity_communities breaks
@@ -527,6 +530,8 @@ fast_greedy_weighted:
         negative edges) are withdrawn with it.
     igraph:
       call: "modularity of igraph::cluster_fast_greedy(g, weights = E(g)$weight)"
+      witness: [cx_cfb--networkx--079b68b6]
+      everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       reason: >-
         Tied mergers as for fast_greedy; and self-loops, which igraph drops

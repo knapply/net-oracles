@@ -64,6 +64,8 @@ entry = "blockmodel_criterion_generalized"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
+against = ["definition"]
+when = ["weighted"]
 what = "blockmodeling reads a negative tie as present"
 
 [[key]]
@@ -71,6 +73,8 @@ entry = "blockmodel_criterion_regular"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
+against = ["definition"]
+when = ["weighted"]
 what = "blockmodeling reads a negative tie as present"
 
 [[key]]
@@ -78,6 +82,8 @@ entry = "blockmodel_criterion_structural"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
+against = ["definition"]
+when = ["weighted"]
 what = "blockmodeling reads a negative tie as present"
 
 [[key]]
@@ -85,6 +91,7 @@ entry = "compare_adjusted_rand"
 tool = "igraph"
 class = "convention"
 group = "C5"
+against = ["cdlib"]
 what = "igraph's adjusted Rand index is NaN for two trivial partitions"
 
 [[key]]
@@ -92,6 +99,8 @@ entry = "cx_cfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
+against = ["definition"]
+when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -99,6 +108,8 @@ entry = "cx_cfb_approx"
 tool = "networkx"
 class = "convention"
 group = "C6"
+against = ["definition"]
+when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -106,6 +117,7 @@ entry = "cx_cfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
+against = ["definition", "netrankr"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -113,6 +125,8 @@ entry = "cx_cfb_weighted"
 tool = "networkx"
 class = "convention"
 group = "C6"
+against = ["definition"]
+when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -120,6 +134,8 @@ entry = "cx_ecfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
+against = ["definition"]
+when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -127,6 +143,8 @@ entry = "cx_ecfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
+against = ["definition"]
+when = ["loops"]
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -134,6 +152,7 @@ entry = "cx_cfb_raw"
 tool = "netrankr"
 class = "convention"
 group = "C7"
+against = ["definition", "networkx"]
 what = "Parallel edges: collapsed or merged by the tool"
 
 [[key]]
@@ -141,6 +160,7 @@ entry = "betweenness_weighted_strength"
 tool = "networkx"
 class = "convention"
 group = "C9"
+against = ["definition", "igraph", "pyigraph", "tnet"]
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -148,6 +168,7 @@ entry = "edge_betweenness_weighted_strength"
 tool = "networkx"
 class = "convention"
 group = "C9"
+against = ["definition", "igraph"]
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -155,6 +176,7 @@ entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
 group = "C9"
+against = ["definition"]
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -162,6 +184,7 @@ entry = "dichotomize_density"
 tool = "sna"
 class = "convention"
 group = "C10"
+against = ["definition"]
 what = "sna dichotomizes by a quantile of all matrix cells"
 
 [[key]]
@@ -169,6 +192,8 @@ entry = "eigenvector_sna"
 tool = "sna"
 class = "convention"
 group = "C11"
+against = ["definition"]
+when = ["not_strongly_connected"]
 what = "Eigenvector centrality of a digraph that is not strongly connected"
 
 [[key]]
@@ -176,6 +201,7 @@ entry = "ged_labels"
 tool = "networkx"
 class = "convention"
 group = "C12"
+against = ["definition"]
 what = "A self-loop in graph edit distance with labels"
 
 [[key]]
@@ -183,6 +209,8 @@ entry = "twomode_eigenvector"
 tool = "igraph"
 class = "convention"
 group = "C13"
+against = ["definition"]
+when = ["disconnected"]
 what = "The leading eigenvalue is repeated (two components of equal spectral radius), so the eigenvector is not unique"
 
 [[key]]
@@ -190,6 +218,7 @@ entry = "kpp_distance_fragmentation_single_weighted"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+against = ["definition", "pyigraph"]
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -197,6 +226,8 @@ entry = "kpp_distance_reach_single"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+against = ["definition", "pyigraph"]
+when = ["isolates"]
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -204,6 +235,8 @@ entry = "kpp_distance_reach_single_in"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+against = ["definition", "pyigraph"]
+when = ["isolates"]
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -211,6 +244,7 @@ entry = "kpp_distance_reach_single_weighted"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+against = ["definition", "pyigraph"]
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -218,6 +252,8 @@ entry = "lr_qap"
 tool = "sna"
 class = "convention"
 group = "C16"
+against = ["definition"]
+when = ["edgeless", "one_node"]
 what = "sna on edgeless or one-node networks"
 
 [[key]]
@@ -225,6 +261,8 @@ entry = "motif_census_3"
 tool = "sna"
 class = "convention"
 group = "C16"
+against = ["definition", "igraph", "networkx"]
+when = ["no_two_paths"]
 what = "sna on edgeless or one-node networks"
 
 [[key]]
@@ -232,6 +270,8 @@ entry = "motif_census_3_directed"
 tool = "sna"
 class = "convention"
 group = "C16"
+against = ["definition", "igraph", "networkx"]
+when = ["no_two_paths"]
 what = "sna on edgeless or one-node networks"
 
 [[key]]
@@ -239,6 +279,7 @@ entry = "network_error_model"
 tool = "sna"
 class = "convention"
 group = "C17"
+against = ["definition"]
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
@@ -246,6 +287,7 @@ entry = "network_lag_model"
 tool = "sna"
 class = "convention"
 group = "C17"
+against = ["definition"]
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
@@ -253,6 +295,7 @@ entry = "network_lag_model_weighted"
 tool = "sna"
 class = "convention"
 group = "C17"
+against = ["definition"]
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
@@ -260,6 +303,7 @@ entry = "network_error_model"
 tool = "definition"
 class = "convention"
 group = "C20"
+against = ["sna"]
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
@@ -267,6 +311,7 @@ entry = "network_lag_model"
 tool = "definition"
 class = "convention"
 group = "C20"
+against = ["sna"]
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
@@ -274,6 +319,7 @@ entry = "network_lag_model_weighted"
 tool = "definition"
 class = "convention"
 group = "C20"
+against = ["sna"]
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
@@ -369,6 +415,7 @@ entry = "girvan_newman"
 tool = "networkx"
 class = "convention"
 group = "C24"
+against = ["definition", "igraph"]
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
 
 [[key]]
@@ -425,6 +472,7 @@ entry = "cx_voterank"
 tool = "networkx"
 class = "convention"
 group = "C9"
+against = ["definition"]
 what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way"
 
 [[key]]
@@ -432,6 +480,7 @@ entry = "steiner_mehlhorn_weighted"
 tool = "rustworkx"
 class = "convention"
 group = "C9"
+against = ["networkx"]
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
@@ -473,6 +522,8 @@ entry = "girvan_newman_cut3"
 tool = "networkx"
 class = "convention"
 group = "C24"
+against = ["igraph"]
+when = ["symmetric_nodes"]
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
 
 [[key]]
@@ -480,6 +531,7 @@ entry = "steiner_mehlhorn"
 tool = "rustworkx"
 class = "convention"
 group = "C9"
+against = ["networkx"]
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
@@ -487,6 +539,7 @@ entry = "grpcl_greedy"
 tool = "networkit"
 class = "convention"
 group = "C9"
+against = ["definition"]
 what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step)"
 
 [[key]]
@@ -562,6 +615,7 @@ entry = "tree_minimal_branching"
 tool = "*"
 class = "convention"
 group = "C32"
+when = ["integer_weights"]
 what = "NetworkX's minimal branching is the heaviest branching under the weights 2 max - min + 1 - w, and branchings of different arc counts can tie there with different weights in the network's own weights, so the weight reported is not unique: on a 12-node digraph (seed 20261216101, s065_mutual) an 11-arc branching of weight 15 and a 10-arc one of weight 11 both score 29 (enumeration over all 201 170 branchings); the definition oracle reports the first in its order of enumeration, NetworkX the one its Edmonds pass ends on"
 
 [[key]]

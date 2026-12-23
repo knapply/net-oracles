@@ -27,6 +27,7 @@ nx_edge_betweenness_partition:
   oracles:
     definition:
       call: "remove edges of largest exact betweenness (first in edge order on ties) until 3 components"
+      witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [unsorted_edges]
       reason: >-
         Ties in edge betweenness go to the first edge: in NetworkX's adjacency
@@ -63,6 +64,7 @@ nx_kernighan_lin:
   oracles:
     definition:
       call: "no closed form (a heuristic)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
@@ -76,6 +78,7 @@ nx_label_propagation:
   oracles:
     definition:
       call: "no closed form (a heuristic)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
@@ -89,6 +92,7 @@ nx_greedy_modularity:
   oracles:
     definition:
       call: "no closed form (a heuristic)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
@@ -102,6 +106,7 @@ nx_greedy_modularity_res:
   oracles:
     definition:
       call: "no closed form (a heuristic)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
@@ -145,6 +150,7 @@ nx_naive_greedy_modularity:
   oracles:
     definition:
       call: "no closed form (a heuristic)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
@@ -157,6 +163,7 @@ nx_naive_greedy_modularity:
         go_slim, the next largest.
       reason: >-
         Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the candidate compares gains and takes the first pair.
+      everywhere: exactly tied merges occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
 
 nx_lukes_partitioning:
@@ -179,6 +186,7 @@ nx_edge_current_flow_partition:
   oracles:
     definition:
       call: "see nx_edge_betweenness_partition; current-flow ties have no exact rational reference here"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the definition oracle has no exact current-flow betweenness; NetworkX is the reference
     networkx:
@@ -209,6 +217,7 @@ nx_seeded_labels:
   oracles:
     definition:
       call: "no closed form (the labels are defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the labels are defined by the draws of NetworkX's Python generator; nx_seeded_labels_valid checks their defining properties
     networkx:
@@ -231,6 +240,7 @@ nx_louvain_seeded:
   oracles:
     definition:
       call: "no closed form (the partition is defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_louvain_seeded_valid checks its defining properties
     networkx:
@@ -253,6 +263,7 @@ nx_leiden_seeded:
   oracles:
     definition:
       call: "no closed form (the partition is defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_leiden_seeded_valid checks its defining properties
     networkx:
@@ -275,6 +286,7 @@ nx_naive_greedy_exact:
   oracles:
     definition:
       call: "no closed form (a heuristic; its ties follow NetworkX's sums)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which tied merge NetworkX makes follows its whole-partition modularity sums in Python set order; nx_naive_greedy_modularity checks the candidate's own greedy merging
     networkx:

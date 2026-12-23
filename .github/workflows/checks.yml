@@ -5,7 +5,8 @@ name: checks
 # on sized packs, the sized hold, the manifest checker, the packs, the artifact rule, agreement and
 # corroboration), the catalogue's tests, schema and generated views, the self-test of the sized
 # summaries, the tags of every small fixture recomputed from its edges, every planned row against
-# its reference output or declaration, and the fuzz lane's known oracle bugs against the manifest. A planted fault proves
+# its reference output or declaration, the fuzz lane's known oracle bugs against the manifest and the scope of
+# every known key, and every documented difference against what its block declares (harness/declared.md). A planted fault proves
 # an alarm only where it runs: scripts/tests/test_ci_coverage.py fails when a test file exists that
 # no workflow runs.
 on:
@@ -21,6 +22,9 @@ on:
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
       - "harness/one_sided_open.tsv"
+      - "harness/declared_unchecked.tsv"
+      - "harness/declared_pin.toml"
+      - "fuzz/cases/**"
       - "harness/constant_references.tsv"
       - "harness/inband_markers.tsv"
       - "harness/golden/**"
@@ -62,6 +66,8 @@ jobs:
         run: python harness/tools/conda_lock.py check
       - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
         run: python scripts/known_bugs.py check
+      - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
+        run: python scripts/declared.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
         run: python scripts/golden_audit.py constant
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)

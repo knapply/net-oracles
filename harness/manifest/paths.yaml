@@ -417,6 +417,7 @@ paths_goldberg_radzik_shift:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       differs_when: [loops]
       reason: >-
         NetworkX raises NetworkXUnbounded for any negative self-loop,

@@ -27,6 +27,7 @@ constraint:
         concerns ties to others; this candidate and igraph ignore loops.
     igraph:
       call: "igraph::constraint(g) on a copy without the weight attribute"
+      witness: [eigenvector_ucinet--sna--f9a8759c]
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
@@ -34,6 +35,7 @@ constraint:
         igraph reports 0.
     pyigraph:
       call: "python-igraph: gu.constraint()"
+      witness: [eigenvector_ucinet--sna--f9a8759c]
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
@@ -41,6 +43,7 @@ constraint:
         python-igraph reports 0.
     manynet:
       call: "manynet::node_constraint(g) (node_by_constraint in newer versions)"
+      witness: [eigenvector_ucinet--sna--f9a8759c]
       differs_when: [isolates]
       reason: >-
         A node without ties to other nodes (one whose only tie is a self-loop)

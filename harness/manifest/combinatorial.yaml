@@ -57,6 +57,7 @@ nx_cliques_order:
   oracles:
     definition:
       call: "no closed form (the order of the cliques and of their members follows NetworkX's sets)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the order is defined by NetworkX's iteration over Python sets; the cliques themselves are checked by the other clique measures
     networkx:

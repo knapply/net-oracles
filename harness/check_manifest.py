@@ -43,12 +43,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (COMPARE_MODES, TAGS, fixture_names, golden_source,  # noqa: E402
                     load_manifest_by_area, manifest_files)
 
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
+from runner import declared  # noqa: E402
+
 APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
-               "rerun", "rerun_reason", "convention", "power_tol", "power_step"}
+               "rerun", "rerun_reason", "convention", "power_tol", "power_step",
+               "expect", "witness", "everywhere"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -426,6 +430,28 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     problems.append(f"{q}: differs_when/differs_on needs a reason")
                 if "reason" in ospec and "differs_when" not in ospec and "differs_on" not in ospec:
                     problems.append(f"{q}: reason without differs_when or differs_on")
+                # expect: what the tool returns under its convention, in a form the judges test
+                # (runner/declared.py, harness/declared.md); held to the reference outputs by
+                # scripts/declared.py check
+                if "expect" in ospec:
+                    if "differs_when" not in ospec and "differs_on" not in ospec:
+                        problems.append(f"{q}: expect without differs_when or differs_on")
+                    for why in declared.problems(ospec["expect"], set(spec["oracles"]),
+                                                 spec.get("compare", "values")):
+                        problems.append(f"{q}: {why}")
+                    for nm in declared.same_as(ospec["expect"]) if isinstance(ospec["expect"], list) else []:
+                        if not isinstance(nm, str):
+                            continue
+                        src, var = golden_source(nm, key)
+                        if nm == oracle or src not in every.get(var, {}).get("oracles", {}):
+                            problems.append(f"{q}: expect same_as {nm!r}: no other oracle {src!r} of entry {var!r}")
+                if "witness" in ospec and not (
+                        isinstance(ospec["witness"], list) and ospec["witness"]
+                        and all(isinstance(w, str) and w for w in ospec["witness"])):
+                    problems.append(f"{q}: witness is a non-empty list of fuzz/cases/ names")
+                if "everywhere" in ospec and not (isinstance(ospec["everywhere"], str)
+                                                  and len(ospec["everywhere"].split()) >= 4):
+                    problems.append(f"{q}: everywhere is a sentence saying why every fixture is covered")
                 if (("undefined_on" in ospec or "undefined_when" in ospec)
                         and not ospec.get("undefined_reason")):
                     problems.append(f"{q}: undefined_on/undefined_when needs an undefined_reason")

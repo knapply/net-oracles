@@ -54,6 +54,7 @@ degree_all_noloops:
       call: "igraph::degree(g, mode = 'all', loops = FALSE)"
     sna:
       call: "sna::degree(m, gmode, diag = FALSE)"
+      expect: [{same_as: bct}]
       differs_when: [multi_edges]
       reason: sna works on adjacency matrices, so parallel edges collapse to one.
     pyigraph:
@@ -69,6 +70,7 @@ degree_all_noloops:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in +
         out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: sna}]
       differs_on:
       - multi_loops_dir
       - multi_loops_und
@@ -94,6 +96,7 @@ degree_out:
       call: "igraph::degree(g, mode = 'out', loops = TRUE)"
     sna:
       call: "sna::degree(m, cmode = 'outdegree')"
+      expect: [{same_as: bct}]
       differs_when: [loops, multi_edges]
       reason: sna collapses parallel edges and ignores the diagonal by default.
     pyigraph:
@@ -103,6 +106,7 @@ degree_out:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: sna}]
       differs_on:
       - multi_loops_dir
       - real_small_bea_use71
@@ -129,6 +133,7 @@ degree_in:
       call: "igraph::degree(g, mode = 'in', loops = TRUE)"
     sna:
       call: "sna::degree(m, cmode = 'indegree')"
+      expect: [{same_as: bct}]
       differs_when: [loops, multi_edges]
       reason: sna collapses parallel edges and ignores the diagonal by default.
     pyigraph:
@@ -138,6 +143,7 @@ degree_in:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: sna}]
       differs_on:
       - multi_loops_dir
       - real_small_bea_use71
@@ -186,6 +192,7 @@ betweenness:
       call: "direct evaluation of the definition (core_definition_oracle.py)"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: sna}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX traverses neighbor sets, so parallel edges count as a single
@@ -195,6 +202,7 @@ betweenness:
       call: "igraph::betweenness(g, weights = NA, normalized = FALSE)"
     sna:
       call: "sna::betweenness(m, gmode, cmode = 'directed' | 'undirected')"
+      expect: [{same_as: networkx}]
       differs_when: [multi_edges]
       reason: sna works on adjacency matrices, so parallel edges collapse to one.
     pyigraph:
@@ -207,6 +215,7 @@ betweenness:
         netrankr reads the network as undirected, unweighted and simple (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
+      expect: [{same_as: networkx}]
       differs_when: [multi_edges, loops]
       reason: >-
         netrankr reads the simple undirected graph (parallel edges collapsed,
@@ -224,6 +233,7 @@ betweenness:
       call: "rx.betweenness_centrality(G, normalized = False) on a multigraph"
     bctpy:
       call: "bct.betweenness_bin(A binary, no diagonal)"
+      expect: [{same_as: networkx}]
       differs_when: [multi_edges]
       reason: >-
         BCT works on a connection matrix, so parallel edges collapse to one tie
@@ -254,6 +264,7 @@ betweenness_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)"
+      expect: [{values: [nan]}]
       differs_when: [edge_case]
       reason: "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); this candidate, like NetworkX, returns 0, since no node can lie between two others."
     definition:
@@ -264,6 +275,7 @@ betweenness_normalized:
       reason: NetworkX counts parallel edges as a single shortest path.
     igraph:
       call: "igraph::betweenness(g, weights = NA, normalized = TRUE)"
+      expect: [{values: [nan]}]
       differs_when: [edge_case]
       reason: >-
         With fewer than three nodes the normalizing constant (n-1)(n-2) is
@@ -290,6 +302,7 @@ betweenness_normalized:
       undefined_reason: the literature tables cover only the classic networks
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{scale: 0.5}]
       differs_when:
       - undirected
       reason: 'JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2:
@@ -298,6 +311,7 @@ betweenness_normalized:
     boost:
       call: Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality
         (oracles/system/boost/oracle.cpp)
+      expect: [{scale: 2}, {values: [nan]}]
       differs_on:
       - cycle7_dir
       - gnp_dir_dense
@@ -473,6 +487,7 @@ betweenness_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
+      expect: [{scale: 2}]
       differs_when:
       - undirected
       reason: BCT's betweenness_wei counts ordered pairs, so an undirected network's value is
@@ -579,6 +594,7 @@ triad_census:
       undefined_reason: >-
         sna's undirected triad census has four classes, not sixteen, so no
         golden values are written for undirected fixtures.
+      expect: [{values: [nan]}]
       differs_when: [undirected, edge_case]
       reason: >-
         sna returns NaN for networks with fewer than three nodes, which have

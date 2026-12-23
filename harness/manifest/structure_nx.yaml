@@ -181,6 +181,7 @@ st_embedding:
   oracles:
     definition:
       call: "no closed form (NetworkX's construction picks one of the embeddings)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:
@@ -226,6 +227,7 @@ st_mwm_pairs:
   oracles:
     definition:
       call: "no closed form (NetworkX's procedure picks among optimal matchings and orients each pair)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which optimal matching is returned, and each pair's orientation, are defined by NetworkX's procedure
     networkx:
@@ -277,6 +279,7 @@ st_kfactor_edges:
   oracles:
     definition:
       call: "no closed form (NetworkX's matching picks the factor)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which k-factor is returned, and its edge order, are defined by NetworkX's procedure
     networkx:
@@ -310,6 +313,7 @@ st_coloring:
   oracles:
     definition:
       call: "no closed form (each colouring is defined by NetworkX's procedure)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which proper colouring is returned is defined by NetworkX's procedure
     networkx:
@@ -373,6 +377,7 @@ st_tsp:
   oracles:
     definition:
       call: "no closed form (each walk is defined by NetworkX's procedure)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which walk is returned is defined by NetworkX's heuristics and tie order
     networkx:
@@ -412,6 +417,7 @@ st_asteroidal:
   oracles:
     definition:
       call: "no closed form (which triple is returned is defined by NetworkX's set order; st_asteroidal_valid checks it)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which asteroidal triple is found first follows NetworkX's iteration over Python sets
     networkx:
@@ -446,6 +452,7 @@ st_hampath:
   oracles:
     definition:
       call: "no closed form (the order is defined by NetworkX's insertions over its subgraph views)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order
     networkx:
@@ -473,6 +480,7 @@ st_chordal_order:
   oracles:
     definition:
       call: "no closed form (the order follows NetworkX's iteration over Python sets; st_chordal checks the cliques)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the order of the cliques follows NetworkX's maximum cardinality search over Python sets
     networkx:
@@ -499,6 +507,7 @@ st_junction:
   oracles:
     definition:
       call: "no closed form (which clique tree is returned follows NetworkX's clique order and tie order; st_junction_valid checks it)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: among the maximum-weight spanning trees of the clique graph NetworkX returns the one its order picks
     networkx:

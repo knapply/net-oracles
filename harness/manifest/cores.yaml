@@ -110,6 +110,7 @@ core_corona_k2:
       call: "2-shell nodes with exactly 2 distinct neighbours (successors if directed) in the 2-core, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_corona(G, k = 2) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      witness: [betweenness_networkx_weighted--networkx--2e57bd00]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle

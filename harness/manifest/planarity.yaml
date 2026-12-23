@@ -36,6 +36,7 @@ pl_embedding:
   oracles:
     definition:
       call: "no closed form (NetworkX's construction picks one of the embeddings)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction, which is the candidate's default convention
     networkx:
@@ -48,6 +49,7 @@ pl_embedding_smallest:
   oracles:
     definition:
       call: "no closed form (the rotation is NetworkX's, started at each node's smallest neighbour)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:

@@ -519,6 +519,7 @@ centralization_eigenvector:
         the next 0; the two triangles are identical components, gap 0), so the principal
         eigenvector, and the centralization built from it, is not unique and depends on the
         starting vector.
+      witness: [eigenvector_ucinet--sna--f9a8759c]
       differs_when: [disconnected, two_nodes]
       reason: >-
         On a disconnected graph the leading eigenvalue need not be simple, so
@@ -703,6 +704,7 @@ classical_mds_points:
         undirected, 0.5 fifty-one times), so the two-dimensional configuration is
         unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
         its version.
+      witness: [eig_adjacency_largest--networkit--8d00cb8c]
       differs_when: [symmetric_nodes, disconnected]
       reason: >-
         The configuration is unique only up to a rotation within an eigenspace
@@ -759,10 +761,14 @@ classical_mds_stress:
         48779367813).
         cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
         0.4096980661), where the stress is unique and stays checked.
-      differs_when: [symmetric_nodes, disconnected]
+      differs_on: [cycle7_dir]
       reason: >-
-        as for classical_mds_points: with tied eigenvalues the two dimensions
-        kept are not unique, nor is the stress.
+        Not compared on cycle7_dir: the definition oracle gives no stress where two eigenvalues
+        are equal, so this value has no second source there (the stress itself is unique on it,
+        see above). It had been declared for every graph tagged symmetric_nodes or disconnected
+        (as for classical_mds_points: with tied eigenvalues the two dimensions kept are not
+        unique, nor is the stress); on every other such fixture this side agrees with the
+        definition or is undefined, and the declaration is narrowed to this one.
 
 # ---- Geospatial ----------------------------------------------------------------------
 

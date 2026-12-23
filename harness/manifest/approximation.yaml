@@ -131,6 +131,7 @@ ap_clique_removal:
   oracles:
     definition:
       call: "no closed form (a heuristic)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
@@ -143,6 +144,7 @@ ap_clique_removal:
         checks the candidate's sets, and the convention check
         ap_clique_removal__networkx reproduces NetworkX through the candidate's
         set-order kernel.
+      everywhere: a graph with a choice of first node can differ, and no fixture tag marks one
       differs_when: [directed, undirected]
 
 ap_clique_removal_valid:
@@ -183,6 +185,7 @@ ap_large_clique_size:
         NetworkX picks the candidate of largest degree from a Python set, so
         ties go to a different node than the candidate's first in node order, on
         any graph with tied degrees.
+      everywhere: degrees tie on any kind of graph, and no fixture tag marks a tie
       differs_when: [directed, undirected]
 
 # The Ramsey-based procedures as NetworkX runs them (Boppana and Halldórsson
@@ -196,6 +199,7 @@ ap_nx_ramsey:
   oracles:
     definition:
       call: "no closed form (the sets are defined by NetworkX's recursion order)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which clique and independent sets are found follows NetworkX's iteration over Python sets; ap_nx_ramsey_valid checks them
     networkx:
@@ -245,6 +249,7 @@ ap_nx_random:
   oracles:
     definition:
       call: "no closed form (each result is defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the results are defined by the draws of NetworkX's generator; ap_nx_random_valid checks them
     networkx:
@@ -271,6 +276,7 @@ ap_nx_anneal:
   oracles:
     definition:
       call: "no closed form (the tours are defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the tours are defined by the draws of NetworkX's generator; ap_nx_anneal_valid checks them
     networkx:
@@ -293,6 +299,7 @@ ap_tw_min_degree:
   oracles:
     definition:
       call: "no closed form (which decomposition follows NetworkX's set order; ap_tw_min_degree_valid checks it)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the elimination order breaks degree ties by NetworkX's Python set order
     networkx:

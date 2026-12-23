@@ -1,0 +1,132 @@
+# Documented differences, held to what they declare
+
+A manifest oracle block may say that the tool's value differs from the established one, by a
+convention of the tool or a defect in it: `differs_when` (fixture tags), `differs_on` (fixtures),
+with a `reason` in words. A row such a block covers is `documented`, and every lane used to stop
+there: the agreement lane called any differing pair with a documented side `documented`, the verify
+lane passed any candidate value on a waived row once it was pinned, and the fuzz triage called any
+disagreement on a tagged graph `documented`. The reason said which difference was meant; nothing
+tested that the difference found was that one. A wrong value under a documented tag was a
+convention.
+
+This file is the design that closes that. It has four parts: a declaration states what the tool
+returns in a form a judge can test (`expect`); a declaration by tag must be seen to differ
+(`witness`); a declaration that covers every fixture says why (`everywhere`); and what cannot be
+tested yet is counted in a list that may only shrink.
+
+## 1. `expect`: what the tool returns under its convention
+
+`expect` is a list of forms beside `differs_when` / `differs_on` (runner/declared.py, the one
+implementation all lanes read). Write t for the block's own value and x for the established value
+(the definition oracle's, or another side that has one).
+
+| form | meaning | use |
+|---|---|---|
+| `scale: k` | t[i] = k x[i] | another normalization (ordered pairs counted twice: `scale: 2`) |
+| `within: {rel, abs}` | t[i] within that distance of x[i] | a tool's own rounding or stopping error, with its measured size |
+| `values: [c, ...]` | t[i] is one of the constants | a degenerate case the tool fills in (0, nan, inf for a node that reaches nobody) |
+| `ge: true`, `le: true` | t[i] never below, never above x[i] | a search that stops early |
+| `permutation: true` | t is x in another order | the same values, listed in the tool's order |
+| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`) |
+
+The first five are element forms: the vectors have the same length, and each element must equal
+x[i] within the comparison's tolerance or fit one of the element forms listed. The last two are
+vector forms. A value passes when it equals x, fits a vector form, or fits element by element;
+otherwise it "fits neither the established value nor the declared convention" and is refused.
+
+The three ways the task of making a difference checkable can be met map onto the forms: a
+transform of the established value (`scale`, `within`, `ge`, `le`, `permutation`), a named
+alternative oracle (`same_as`), and the tool's own committed value with the relation it must
+satisfy (`values`, and every form: the tool's value is its reference output in harness/golden/,
+pinned by the pack, and the form is the relation).
+
+An `expect` narrows a waiver without moving its tags: `differs_when: [loops]` with `expect:
+[{values: [0]}]` no longer excuses any difference on a graph with a loop, only a 0 where the
+definition has another value.
+
+`same_as` between two tools is weaker than a transform: it shows that two independent
+implementations return the same convention value, not what that value is. It is still a test a
+wrong value fails, and it is the only one available where the convention is another reading of the
+input (parallel edges collapsed, loops dropped) until the definition oracles are run on that
+reading (section 5).
+
+## 2. Where each lane applies it
+
+- **Reference outputs (scripts/declared.py check, in the `checks` workflow).** For every
+  declaration and every fixture it covers, the block's committed output is compared with the
+  established value there (the definition's when it has one, else every other value side of
+  another library). Where they differ and the block has an `expect`, it must hold. This is the
+  check that the tools do what the declarations say.
+- **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
+  is `documented` only if that side's `expect` holds against the other side (both sides
+  documented: either's, or element by element one of the two). Refused, the pair is `differs`
+  (or `known`, if a known key explains it), and the unit is not a `convention`. The blocks of a
+  pack cut before `expect` existed have none and are judged as before; the reference outputs of
+  the tree are held by scripts/declared.py meanwhile.
+- **Verify lane (runner/verify.py, settle).** The reference of a waived row is the tool's value t.
+  A candidate that follows the tool matches it. A candidate that carries the established value x
+  stands in the declared relation to t, so the judge evaluates the `expect` with the candidate's
+  vector as x. A candidate value that fits neither is `mismatch.value`, whether or not it is
+  pinned. `same_as` cannot be decided from a candidate's row (the named output is another
+  reference, not the candidate's), so such a row stays held by its pin.
+- **Fuzz triage (fuzz/triage.py, as_declared).** On a generated graph that carries a tag of
+  `differs_when`, a disagreement is `documented` only if the `expect` holds there; otherwise it is
+  `differs` and goes to the known keys, and an unexplained one fails the run. `same_as` reads the
+  named oracle's value on the same graph (undecided, and documented, where it did not run).
+
+Blocks without an `expect`, `pending_on` cells, partial tables and seed distributions are taken at
+their word in every lane, as before.
+
+## 3. Tags that must be seen to differ: `witness`, `everywhere`
+
+A `differs_when` declaration covers every graph with the tag, in the corpus and in the fuzz lane.
+scripts/declared.py fails on one whose output agrees with the established value on every tagged
+fixture that has one: such a waiver is wider than any difference shown. The ways out:
+
+- narrow the tags, or list the fixtures in `differs_on`;
+- drop the declaration (the text stays as a `note`);
+- name a `witness`: a graph of fuzz/cases/ that carries one of the tags and on which the
+  difference shows. The fuzz lane runs every case graph for the entries that name it
+  (fuzz/run.py case_entries) and fails when the oracle does not differ there, documented by its
+  own block (fuzz/triage.py check_witnesses), so the witness is proved again on every run.
+
+A block whose `differs_when` or `undefined_when` names both `directed` and `undirected` covers
+every fixture there is. It needs `everywhere`: a sentence saying why no narrower set exists (ties
+that no tag marks; a heuristic with no definition to evaluate).
+
+## 4. What is not checkable yet
+
+A declaration without an `expect` is listed in harness/declared_unchecked.tsv (entry, oracle,
+scope), and harness/declared_pin.toml holds the number of lines. `check` fails on a declaration
+that is neither checkable nor listed, on a listed one that is checkable by now, and on a count
+above the pin; a count below it asks for the pin to be lowered. A new declaration therefore comes
+with an `expect`.
+
+## 5. What the unchecked declarations wait for
+
+Most of them are of three kinds.
+
+- **Another reading of the input.** The tool collapses parallel edges, drops loops, ignores
+  weights or reads the graph as undirected. Its value is the definition's on the transformed
+  graph. The form is `same_as: definition/<entry on that reading>`; it needs the definition oracle
+  run on the transformed fixture as an entry of its own (as density_simple is for density).
+  Where two tools of different libraries share the reading, `same_as` between them is used now.
+- **A value that is not unique.** Ties broken by the tool's own order, a randomized procedure, a
+  repeated eigenvalue. The check is of the object, not the number: the tool's answer must be one
+  of the valid ones (the `*_valid` entries and runner/objects.py do this for a candidate; the
+  same checks on a tool's output are the form to add).
+- **A defect of the tool.** The value is wrong by the definition, with a finding. The form is the
+  defect reproduced: the definition evaluated with the defect, as an entry of its own.
+
+## 6. Plants
+
+- scripts/declared.py check moves one element of every checkable block's output away from both
+  the established value and every declared form, and each must be refused; it hands a tagged
+  block the established value and expects "agrees on every tagged fixture"; it unlists an
+  unchecked block and expects "no expect". It prints `plants N, flagged N`.
+- scripts/agreement.py: canaries `declared` (a real documented pair, given an `expect` its values
+  meet, stays documented) and `undeclared` (one wrong value under that `expect`: differs).
+- python3 -m runner selftest: `VE2` (a waived row whose pinned candidate value fits neither the
+  reference nor the declared form: mismatch.value) and `VEH` (the declared relation: documented).
+- fuzz/tests/test_triage.py: a tagged graph with a wrong value under an `expect` is `differs`;
+  a witness that does not differ fails its case.

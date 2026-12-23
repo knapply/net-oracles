@@ -35,6 +35,7 @@ vf2pp_iso:
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G)))), 5000)"
+      expect: [{values: [0]}]
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
@@ -81,6 +82,7 @@ vf2pp_iso_labels:
         which reports none for graphs without nodes.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
+      expect: [{values: [0]}]
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its

@@ -44,7 +44,10 @@ entry's alpha). Outcomes:
     vacuous     both vectors empty, or nothing published: no evidence
     bound       either side is a one-sided bound (compare ge or le): not a value
     documented  differ, and either side's row is documented (differs_when,
-                differs_on, pending_on)
+                differs_on, pending_on), as its block declares where the block
+                has an `expect` (harness/declared.md): a value that fits neither
+                the other side nor the declared form is no documented
+                difference, and falls to the next two lines
     known       differ, explained by a known disagreement key (--known, the
                 fuzz lane's fuzz/known/*.toml when present: entry, tool or *,
                 against, when) with its class and group
@@ -138,7 +141,9 @@ Canaries. Before the outputs are written, faults are planted in real pairs
 and must come out at the exact outcome they were planted for: a value moved
 to twice the pair's tolerance (differs) and to half of it (agree), a zero
 tolerance value moved by one ulp (differs), a dropped value (differs), a
-NaN against a number (differs). A canary at any other outcome fails the run.
+NaN against a number (differs); and a documented pair whose documenting side is
+given an `expect` its values meet (documented), then one wrong value under that
+expect (differs: declared_canaries). A canary at any other outcome fails the run.
 
 Needs PyYAML and zstandard (packs/requirements.txt).
 """
@@ -160,6 +165,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from runner import declared as dmod  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
@@ -232,6 +238,10 @@ def load_known(kdir: Path) -> tuple[dict, str]:
         for r in tomllib.loads(b.decode()).get("key", []):
             if r.get("class") not in KNOWN_CLASSES:
                 raise SystemExit(f"{p}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
+            if not any(r.get(s) for s in ("when", "against", "within")) or (
+                    r.get("tool") == ANY and not (r.get("when") or r.get("within"))):
+                raise SystemExit(f"{p}: {r.get('entry')}/{r.get('tool')}: a known key without a scope (when, "
+                                 "against or within; scripts/known_bugs.py) excuses every disagreement")
             out[(r["entry"], r["tool"])].append(dict(r, file=p.name))
     return out, (h.hexdigest() if files else "")
 
@@ -400,9 +410,53 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None) -
     return recs
 
 
-def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, plant=None):
-    """[pair rows], {(fixture, entry): {oracle: side}}. `plant(pair, va, vb)` may return changed vectors."""
+UNDECLARED = "; not the declared difference: "
+
+
+def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_dir: str) -> tuple[bool, str]:
+    """Whether a differing pair with a documented side differs as that side's block declares
+    (`expect`, runner/declared.py; harness/declared.md). A documented side whose block has no
+    `expect` (every block of a pack cut before the key existed; later the blocks of
+    harness/declared_unchecked.tsv), a pending_on cell, a partial side or a distribution is taken
+    at its word, as before. Else the pair is documented only when the values fit: a declared form
+    of the other side's value, or the output of the oracle `same_as` names on the fixture (no
+    such output: undecided, documented). (ok, why not)."""
+    mode = spec.get("compare", "values")
+    docs = {}
+    for name, S, _v in (side_a, side_b):
+        if S["row"]["class"] == "documented":
+            block = (spec.get("oracles") or {}).get(name) or {}
+            if "expect" not in block or g in block.get("pending_on", []) or S["partial"]:
+                return True, ""
+            docs[name] = block["expect"]
+    if mode == "distribution" or side_a[1]["partial"] or side_b[1]["partial"]:
+        return True, ""
+
+    def named(expect):
+        out = {}
+        for nm in dmod.same_as(expect):
+            if "/" not in nm:
+                out[nm] = sd[nm]["values"] if nm in sd else None
+            else:
+                src, var = refs.golden_source(nm, "")
+                path = os.path.join(refs_dir, "golden", src, g, f"{var}.csv")
+                raw = refs.parse_golden(path) if os.path.exists(path) else None
+                out[nm] = None if raw is None else refs.mode_values(raw, mode)
+        return out
+
+    (a, _A, va), (b, _B, vb) = side_a, side_b
+    ok, why = dmod.holds_pair(docs.get(a), va, docs.get(b), vb, tol,
+                              named(docs[a]) if a in docs else None, named(docs[b]) if b in docs else None,
+                              "values" if mode in BOUNDS else mode)
+    return ok is not False, why
+
+
+def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, plant=None, expects=None):
+    """[pair rows], {(fixture, entry): {oracle: side}}. `plant(pair, va, vb)` may return changed vectors;
+    `expects` ({(entry, oracle): expect}) gives oracle blocks an `expect` for the run (the canaries)."""
     manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
+    for (e, o), x in (expects or {}).items():
+        manifest[e] = dict(manifest[e], oracles=dict(manifest[e]["oracles"], **{o: dict(manifest[e]["oracles"][o] or {}, expect=x)}))
     fixtures = {}
     for g in sorted({r["fixture"] for r in rows}):
         with open(os.path.join(refs_dir, "fixtures", g, "meta.json")) as f:
@@ -455,7 +509,14 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         oc = "constant"
                     if oc == "differs":
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]))
+                        ok, why = True, ""
                         if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
+                            ok, why = as_declared(spec, g, (a, A, va), (b, B, vb), tol, sd, refs_dir)
+                        if not ok:
+                            # the difference is not the one the documenting side declares (its
+                            # expect): no waiver, a known key may still explain it
+                            p["detail"] = (detail + UNDECLARED + why)[:500]
+                        if ok and (A["row"]["class"] == "documented" or B["row"]["class"] == "documented"):
                             oc = "documented"
                         elif recs:
                             oc = "known"
@@ -505,7 +566,11 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     classes = set()
     for p in vals:
         classes |= blamed(p, s)
-    if S["row"]["class"] == "documented" or "convention" in classes:
+    # a documented side whose difference from the side it is settled against is not the one its
+    # block declares (as_declared) is not a convention: it is judged as any other difference
+    refused = S["row"]["class"] == "documented" and any(
+        p["outcome"] in ("differs", "known") and UNDECLARED in p["detail"] for p in vals)
+    if (S["row"]["class"] == "documented" and not refused) or "convention" in classes:
         return "convention", against
     if "oracle_bug" in classes:
         return "known_bug", against
@@ -606,7 +671,56 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
             oc = "not_planted"
         out.append({"canary": name, "row": "/".join(key[:2]) + "/" + key[2] + "~" + key[3], "expect": expect,
                     "outcome": oc, "ok": oc == expect})
-    return out
+    return out + declared_canaries(refs_dir, rows, known, library, pairs)
+
+
+def declared_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pairs: list[dict]) -> list[dict]:
+    """A documented difference is held to its `expect` (as_declared): on a real documented pair
+    of a value side and a documented side, the documented side's block is given an expect that
+    its own values meet (`values`: the constants it holds), and the pair must stay `documented`
+    (canary `declared`); then one of its values is moved to a number that is neither the other
+    side's nor one of those constants, and the pair must be `differs` (canary `undeclared`): a
+    wrong value under a documented tag is no documented difference."""
+    manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
+    keyed = {e for e, _t in known}
+    by = collections.defaultdict(dict)
+    for r in rows:
+        by[(r["fixture"], r["entry"])][r["oracle"]] = r
+    cache: dict = {}
+    for p in pairs:
+        spec = manifest[p["entry"]]
+        if p["outcome"] != "documented" or p["entry"] in keyed or spec.get("compare", "values") != "values":
+            continue
+        ra, rb = by[(p["fixture"], p["entry"])][p["a"]], by[(p["fixture"], p["entry"])][p["b"]]
+        if {ra["class"], rb["class"]} != {"documented", "value"} or "partial" in ra["flags"] + rb["flags"]:
+            continue
+        doc, other = (p["a"], p["b"]) if ra["class"] == "documented" else (p["b"], p["a"])
+        block = spec["oracles"][doc] or {}
+        if p["fixture"] in block.get("pending_on", []) or "expect" in block:
+            continue
+        rd, ro = (ra, rb) if doc == p["a"] else (rb, ra)
+        t, x = side_values(refs_dir, rd, spec, cache), side_values(refs_dir, ro, spec, cache)
+        consts = sorted({v for v in t if math.isfinite(v)})
+        if len(t) != len(x) or not consts or len(consts) > 8 or not all(math.isfinite(v) for v in t + x):
+            continue
+        wrong = max(abs(v) for v in t + x) * 3.0 + 7.5
+        key = (p["fixture"], p["entry"], p["a"], p["b"])
+        sub = [r for r in rows if (r["fixture"], r["entry"]) == key[:2]]
+        out = []
+        for name, expect in (("declared", "documented"), ("undeclared", "differs")):
+            def plant(q, va, vb, name=name):
+                if name == "declared" or (q["fixture"], q["entry"], q["a"], q["b"]) != key:
+                    return va, vb
+                va, vb = list(va), list(vb)
+                (va if doc == q["a"] else vb)[0] = wrong
+                return va, vb
+            got, _ = judge_pairs(refs_dir, sub, known, library, plant=plant,
+                                 expects={(p["entry"], doc): [{"values": consts}]})
+            oc = next((q["outcome"] for q in got if (q["a"], q["b"]) == key[2:]), "missing")
+            out.append({"canary": name, "row": "/".join(key[:2]) + "/" + key[2] + "~" + key[3], "expect": expect,
+                        "outcome": oc, "ok": oc == expect})
+        return out
+    return [{"canary": "declared", "row": "-", "expect": "documented", "outcome": "not_planted", "ok": False}]
 
 
 # ---------------------------------------------------------------- measures

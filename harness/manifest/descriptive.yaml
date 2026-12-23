@@ -101,6 +101,7 @@ reciprocity_correlation:
         Every tie between distinct nodes is absent (or present), so the
         correlation is 0 / 0. This candidate reports NaN; sna defines it as 1.
         Not compared.
+      expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: >-
         On a two-node network with one arc the two ordered pairs give the
@@ -257,8 +258,9 @@ clustering_zero:
       call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False)"
     graphblas:
       call: "nx.clustering(G simple without loops, backend = 'graphblas')"
-      differs_when: [multi_edges]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
     bctpy:
@@ -858,6 +860,7 @@ diameter:
       undefined_reason: the literature value is printed for these classic networks only
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getDiameter() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{values: [inf]}]
       differs_on:
       - empty
       - gnp_dir_sparse
@@ -880,6 +883,7 @@ diameter:
         gives the tool's values exactly.
     boost:
       call: Boost Graph Library radius_and_diameter().second (oracles/system/boost/oracle.cpp)
+      expect: [{values: [inf]}]
       differs_on:
       - empty
       - gnp_dir_sparse
@@ -903,6 +907,7 @@ diameter:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath(distance_bin(A), 0, 0)
         diameter, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{values: [nan]}]
       differs_on:
       - empty
       - single_node
@@ -1045,6 +1050,7 @@ eccentricity:
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
+      expect: [{same_as: boost}]
       differs_on:
       - cycle7_dir
       - empty
@@ -1071,6 +1077,7 @@ eccentricity:
         exactly.
     boost:
       call: Boost Graph Library all_eccentricities (oracles/system/boost/oracle.cpp)
+      expect: [{same_as: jgrapht}]
       differs_on:
       - cycle7_dir
       - empty
@@ -1142,6 +1149,7 @@ eccentricity_out:
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
+      expect: [{values: [inf]}]
       differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
@@ -1154,6 +1162,7 @@ eccentricity_out:
     boost:
       call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths
         (oracles/system/boost/oracle.cpp)
+      expect: [{values: [inf]}]
       differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
@@ -1216,6 +1225,7 @@ radius:
         Directed fixtures are not passed (mode 'all').
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getRadius() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{same_as: boost}]
       differs_on:
       - cycle7_dir
       - empty
@@ -1240,6 +1250,7 @@ radius:
         exactly.
     boost:
       call: Boost Graph Library radius_and_diameter().first (oracles/system/boost/oracle.cpp)
+      expect: [{same_as: jgrapht}]
       differs_on:
       - cycle7_dir
       - empty
@@ -1380,6 +1391,7 @@ bridges:
       undefined_when: [directed]
       undefined_reason: >-
         rx.bridges() accepts only an undirected PyGraph.
+      witness: [eigenvector_networkx--any--410db386]
       differs_when: [multi_edges]
       reason: >-
         Two parallel edges between the same nodes are never a bridge for the
