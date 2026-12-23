@@ -59,7 +59,8 @@ def mean_quality(e, fx):
 
 
 def seed_sample(e, fx):
-    """[(quality, groups)] of leidenalg's partition for each seed 0..seeds-1."""
+    """[(quality, groups)] of leidenalg's partition for each seed 0..seeds-1 (unit.sample_params: the reference
+    sample, then the screen blocks)."""
     if e.get("fn") != "leiden" or e.get("output") != "seed_sample":
         return None
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
@@ -96,7 +97,7 @@ def cell(variant, v, fx):
     e = v["params"]
     if e.get("fn") == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "modularity":
         return mean_quality(e, fx)
-    return seed_sample(e, fx)
+    return seed_sample(unit.sample_params(v, fx), fx)
 
 
 if __name__ == "__main__":

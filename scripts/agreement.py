@@ -303,6 +303,8 @@ def side_values(refs_dir: str, row: dict, spec: dict, cache: dict):
         return None
     o = (spec.get("oracles") or {}).get(row["oracle"]) or {}
     vals = refs.lines_of(raw, o["lines"]) if "lines" in o else raw
+    if spec.get("compare") == "distribution":
+        vals = refs.reference_block(vals, spec)
     return refs.mode_values(vals, spec.get("compare", "values"))
 
 

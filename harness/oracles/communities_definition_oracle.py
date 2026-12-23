@@ -166,7 +166,7 @@ def cell(variant, v, fx):
             or tags & set(ospec.get("undefined_when", [])):
         return None
     if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
-        return seed_sample(e, fx)
+        return seed_sample(unit.sample_params(v, fx), fx)
     if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":
         # The fixed-point property, not a value of any partition: label propagation stops only
         # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;

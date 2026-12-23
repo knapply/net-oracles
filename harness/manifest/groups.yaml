@@ -735,13 +735,19 @@ core_periphery_weighted:
 
 
 core_periphery_minres:
-  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: residual}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
+  note: >-
+    One source, the definition script: no other tool computes the least residual, so beyond the
+    six hand-proved cases (answers/families/core_periphery_minres_small_graphs.toml) its values
+    are not established answers. A flat pattern (every pair tied, or none, or no pair at all) has
+    the least residual 0, as the formula gives it: the sum of squares is 0 at c = 1 or c = 0.
+    Earlier references held nan there ("no pattern to fit"), a convention of the script that the
+    formula does not state.
   oracles:
     definition:
-      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; the residual"
+      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; the residual (exactly 0 when every pair has one value v >= 0, without a search)"
       differs_when: [symmetric_nodes]
       reason: >-
         When structurally alike nodes share no ties (a star's leaves, the ends
@@ -768,10 +774,13 @@ core_periphery_minres_coreness:
   note: >-
     The coreness is the minimizer of a smooth objective: both sides stop
     an iterative optimizer (largest difference seen 5.5e-10), so entries
-    agree to 1e-8 rather than to rounding.
+    agree to 1e-8 rather than to rounding. One source, the definition script,
+    beyond the two hand-proved cases (complete6, complete5_dir:
+    answers/families/core_periphery_minres_small_graphs.toml): its other values
+    are not established answers.
   oracles:
     definition:
-      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; unit-norm coreness"
+      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; unit-norm coreness (1 / sqrt(n) for every node when every pair is tied on three or more nodes: the only minimizer is c = 1)"
       differs_when: [symmetric_nodes, two_nodes]
       reason: >-
         Not unique: with no minimizer (see core_periphery_minres) the coreness
@@ -779,12 +788,15 @@ core_periphery_minres_coreness:
         the product c_1 c_2; and a minimizer that is not invariant under the
         graph's symmetry (path10 reversed) has a mirror image with the same
         residual.
-      undefined_on: [star8, pair, path10, real_small_activsg200, real_small_glottolog_chibchan,
-                     real_small_go_slim]
+      undefined_on: [star8, pair, path10, empty, single_node, real_small_activsg200,
+                     real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         star8 has no minimizer (see core_periphery_minres), so the leaves' coreness depends
         on where the iterations stop; pair has one arc, so only the product c_1 c_2 = 1/2 is
-        determined and the coreness direction is not unique; on path10 the minimizer is not
+        determined and the coreness direction is not unique; with no tie at all (empty) the
+        residual is 0 at every c with at most one positive entry, and with one node
+        (single_node) at every c, so the minimizer is not unique there either (the script
+        writes nan for such a network elsewhere); on path10 the minimizer is not
         symmetric, so its mirror image (nodes in reverse order) is a second minimizer with
         the same residual, and which one is found depends on the start (the oracle script
         skips these fixtures; on other graphs the tag declarations apply). activsg200 (200

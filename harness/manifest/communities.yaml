@@ -1156,6 +1156,7 @@ louvain_seeds:
     statistics: [quality, groups]
     seeds: 200
     alpha: 0.001
+    screen_blocks: 2
   oracles:
     pyigraph:
       call: "python-igraph: community_multilevel(weights = None, resolution = 1) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
@@ -1164,14 +1165,19 @@ louvain_seeds:
         The randomized lane runs on simple graphs with positive weights and at least one edge
         (harness/randomized.md): self-loops, parallel edges, zero and negative weights are
         conventions of each tool's own, and modularity is 0 / 0 without an edge.
-      differs_on: &louvain_law [florentine, twomode_random]
+      differs_on: &louvain_law [florentine, twomode_random, twomode_weighted]
       reason: &louvain_law_reason >-
         Not unique: the law of the Louvain method's outcome depends on how ties between equal
         gains are broken and in which order nodes are visited, which neither tool documents. Here
         python-igraph 1.0.0 and NetworkX 3.7 reach the same outcomes with frequencies that differ
         beyond chance (florentine: Kolmogorov-Smirnov D 0.455, p 7e-19, on the modularity of 200
-        seeds each; twomode_random: D 0.320, p 1.5e-9), though their means agree within 0.013;
-        python3 -m runner randomized --references lists every pair.
+        seeds each; twomode_random: D 0.320, p 1.5e-9), though their means agree within 0.013.
+        On twomode_weighted the reference samples (seeds 0..199) pass the pair test (chi-square on
+        the modularity p 3.2e-4 against 0.001 / 4), and the two fresh blocks of the screen do not
+        (seeds 200..399 p 0.0025, seeds 400..599 p 4.7e-9; means 0.2115 and 0.2121 throughout):
+        of 25 more blocks of NetworkX against python-igraph's reference sample, every one had p
+        at most 6.0e-4 and 12 fell under the lane's first Holm threshold (harness/randomized.md,
+        The screen); python3 -m runner randomized --references lists every pair.
     networkx:
       call: "nx.community.louvain_communities(simple graph, weight = None, resolution = 1, seed = s), s = 0..199; nx.community.modularity of the partition and its number of groups"
       undefined_when: *lane_off
@@ -1252,12 +1258,13 @@ leiden_seeds:
     statistics: [quality, groups]
     seeds: 200
     alpha: 0.001
+    screen_blocks: 2
   oracles:
     pyigraph:
       call: "python-igraph: community_leiden(objective_function = 'modularity', weights = None, n_iterations = -1) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
       undefined_when: *lane_off
       undefined_reason: *lane_off_reason
-      differs_on: &leiden_law [real_small_activsg200, real_weights_und, twomode_weighted]
+      differs_on: &leiden_law [davis_twomode, real_small_activsg200, real_weights_und, southern_women, twomode_weighted]
       reason: &leiden_law_reason >-
         Not unique: past what a stable iteration guarantees, which both libraries' answers meet on
         every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends
@@ -1272,7 +1279,12 @@ leiden_seeds:
         real_small_activsg200 p 1.6e-4 (Kolmogorov-Smirnov p 9.7e-5; means 0.79512 and 0.79459),
         real_weights_und p 1.2e-5 (means 0.38960 and 0.38767), twomode_weighted p 3.3e-5 (means
         0.21794 and 0.21711), the best of 200 seeds the same on all three (0.79612, 0.39677,
-        0.22359); python3 -m runner randomized --references lists every pair.
+        0.22359). davis_twomode and southern_women (one network under two names) pass the pair test
+        of the reference samples (smallest p 0.047) and are not admitted by the screen: the
+        smallest p-value of the pair's tests is under 0.01 in both fresh blocks (seeds 200..399:
+        0.0054, chi-square on the number of groups; seeds 400..599: 0.0018, Kolmogorov-Smirnov on
+        the modularity), so the pair is not held as one law there (harness/randomized.md, The
+        screen); python3 -m runner randomized --references lists every pair.
     leidenalg:
       call: "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s), s = 0..199; its quality() (the modularity) and the number of groups"
       undefined_when: *lane_off
@@ -1324,13 +1336,21 @@ leiden_seeds_cpm:
       call: "python-igraph: community_leiden(objective_function = 'CPM', resolution = 0.1, weights = None, n_iterations = -1) after random.seed(s), s = 0..199; the quality igraph reports, (1/2m) sum_ij (A_ij - 0.1) delta, and the number of groups"
       undefined_when: *lane_off
       undefined_reason: *lane_off_reason
-      differs_on: &leiden_c_law [real_small_activsg200]
+      differs_on: &leiden_c_law [gnp_und_sparse, les_miserables, real_small_activsg200, twomode_random]
       reason: &leiden_c_law_reason >-
         Not unique, as for leiden_seeds (the refinement's choice of merge, documented differently by
         the two libraries; every answer of both meets the guarantees): on real_small_activsg200
         python-igraph 1.0.0 and leidenalg 0.12.0 reach partitions with numbers of groups whose
         frequencies differ beyond chance (Kolmogorov-Smirnov p 3.6e-7; means 38.67 and 39.30
         groups), while their CPM qualities are indistinguishable (means 0.48486 and 0.48443).
+        Three more fixtures pass the pair test of the reference samples (seeds 0..199) and are
+        not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in
+        both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen):
+        les_miserables 3.4e-7 and 2.3e-7 (chi-square on the quality; means 0.6070 and 0.6099 in
+        the first fresh block, the reference samples at 0.0063), twomode_random 0.0013 and 4.5e-6
+        (chi-square on the quality; the reference samples at 9.4e-4), gnp_und_sparse 0.0026 and
+        0.0014 (chi-square on the number of groups, means 19.9 and 19.5; the reference samples
+        at 0.26).
     leidenalg:
       call: "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s), s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta (leidenalg leaves the diagonal out of its sum), and the number of groups"
       undefined_when: *lane_off
@@ -1354,6 +1374,7 @@ label_prop_seeds:
     statistics: [quality, groups]
     seeds: 200
     alpha: 0.001
+    screen_blocks: 2
   oracles:
     pyigraph:
       call: "python-igraph: GraphBase.community_label_propagation(weights = None, variant = 'dominance') after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
@@ -1433,6 +1454,7 @@ fluid_seeds:
     statistics: [quality]
     seeds: 200
     alpha: 0.001
+    screen_blocks: 2
     skip_tags: [disconnected]
   oracles:
     pyigraph:

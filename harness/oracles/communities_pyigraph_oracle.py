@@ -162,7 +162,8 @@ def voronoi_weighted(e, fx):
 
 
 def seed_sample(e, fx):
-    """[(quality, groups)] of igraph's partition for each of Python's seeds 0..seeds-1."""
+    """[(quality, groups)] of igraph's partition for each of Python's seeds 0..seeds-1 (unit.sample_params:
+    the reference sample, then the screen blocks)."""
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights) if e.get("weighted") else None
     res = float(e.get("resolution", 1.0))
@@ -253,6 +254,8 @@ def cell(variant, v, fx):
     if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
             or tags & set(ospec.get("undefined_when", []))):
         return None
+    if v["params"].get("output") == "seed_sample":
+        return seed_sample(unit.sample_params(v, fx), fx)
     return compute(v["params"], fx)
 
 

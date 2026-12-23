@@ -610,7 +610,8 @@ class IgraphFastStart(unittest.TestCase):
     def test_index_start_has_igraphs_law(self):
         ps, n = [], 0
         for gid, og, _spec in lane_graphs("label_prop_fast_seeds"):
-            ig = randomized.reference_sample(HARNESS, "pyigraph", gid, "label_prop_fast_seeds")
+            ig = randomized.reference_sample(HARNESS, "pyigraph", gid, "label_prop_fast_seeds",
+                                             randomized.block_size(self.spec))
             if ig is None:
                 continue
             n += 1
@@ -620,7 +621,8 @@ class IgraphFastStart(unittest.TestCase):
 
     def test_random_start_has_not(self):
         og = dict((gid, og) for gid, og, _s in lane_graphs("label_prop_fast_seeds"))["les_miserables"]
-        ig = randomized.reference_sample(HARNESS, "pyigraph", "les_miserables", "label_prop_fast_seeds")
+        ig = randomized.reference_sample(HARNESS, "pyigraph", "les_miserables", "label_prop_fast_seeds",
+                                         randomized.block_size(self.spec))
         self.assertLess(min(self._pvalues(self._sample(og, "random"), ig)), 1e-20)
 
 
@@ -637,7 +639,7 @@ class AgreementByLaw(unittest.TestCase):
 
         def side(oracle, fx):
             path = refs.golden_path(HARNESS, oracle, fx, "louvain_seeds")
-            return refs.mode_values(refs.parse_golden(path), "distribution")
+            return refs.mode_values(refs.reference_block(refs.parse_golden(path), spec), "distribution")
         got = {fx: agreement.compare_sides(spec, side("pyigraph", fx), side("networkx", fx), False, False, {})[0]
                for fx in ("karate", "florentine")}
         self.assertEqual(got, {"karate": "agree", "florentine": "differs"})
@@ -652,7 +654,7 @@ class ManifestSpecs(unittest.TestCase):
                 continue
             for gid in randomized.lane_fixtures(HARNESS, spec):
                 for oracle in spec["oracles"]:
-                    smp = randomized.reference_sample(HARNESS, oracle, gid, key)
+                    smp = randomized.reference_sample(HARNESS, oracle, gid, key, randomized.block_size(spec))
                     if smp is not None:
                         n += 1
                         self.assertEqual(len(smp), spec["randomized"]["seeds"], (key, gid, oracle))
