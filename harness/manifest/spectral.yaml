@@ -56,7 +56,7 @@ pagerank:
         links differently (docs/drafts/convention_atlas.md), so on graphs with
         any of them, and on graphs too small for its conventions, its scores
         differ.
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
@@ -118,7 +118,7 @@ pagerank_networkx:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
     networkit:
       call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
@@ -600,16 +600,24 @@ bonacich_unit:
   oracles:
     definition:
       call: "as bonacich with beta = 1 (the default of igraph and sna), usually beyond 1 / lambda_max"
-      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables]
+      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
+        real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the
         scores are undefined.
+        borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
+        singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
+        elimination in fractions); the scores are undefined.
     igraph:
       call: "igraph::power_centrality(g, exponent = 1)"
-      undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node]
+      undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
+        real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the scores are
         undefined; without ties the scaling constant is 0 / 0.
+        borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
+        singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
+        elimination in fractions); the scores are undefined.
 
 bonacich_sna:
   non_numbers: [nan]
@@ -623,16 +631,24 @@ bonacich_sna:
   oracles:
     definition:
       call: "as bonacich_unit on the binary adjacency matrix without its diagonal"
-      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables]
+      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
+        real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the
         scores are undefined.
+        borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
+        singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
+        elimination in fractions); the scores are undefined.
     sna:
       call: "sna::bonpow(m, gmode, exponent = 1)"
-      undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node]
+      undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
+        real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the scores are
         undefined; without ties the scaling constant is 0 / 0.
+        borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
+        singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
+        elimination in fractions); the scores are undefined.
       tolerance: {rel: 5.0e-12, abs: 1.0e-12}
       note: >-
         sna solves the linear system with a dense LU factorization whose
