@@ -17,8 +17,10 @@ one thread, one thread again, and THREADS threads. Rows:
     ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k, /dense
                                   (b) on every seed's answer
     ENTRY/FIXTURE/dist:ORACLE     (c) the sample of each statistic against the oracle's sample (its
-                                  golden: one line `quality groups` per seed), two tests per
-                                  statistic, Holm over every test of the entry at its `alpha`; an
+                                  golden: one line `quality groups` per seed, the first `seeds`
+                                  lines), two tests per statistic, Holm at the entry's `alpha` over
+                                  the entry's whole family (every lane fixture and oracle, whatever
+                                  --fixtures selects: family_size); an
                                   oracle side the manifest declares different or undefined on the
                                   fixture is `documented`, not tested
     ENTRY/FIXTURE/determinism     (d) the three answers are the same bytes, and the same bytes as the
@@ -717,6 +719,10 @@ def _report(rows, t0):
             print(f"{r.klass} {r.id}: {r.outcome} {r.detail}")
     passed = bool(rows) and all(r.klass == "pass" for r in rows)
     print(f"randomized: {len(rows)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")")
+    part = sum(1 for r in rows if r.info.get("partial_family"))
+    if part:
+        print(f"partial family: {part} distribution rows pass a part of their entry's tests (some fixtures were not "
+              "run); a row that fails here fails in the whole run, a row that passes here may not")
     print(("passed" if passed else "FAILED") + f"  ({time.monotonic() - t0:.0f} s)")
     return 0 if passed else 1
 

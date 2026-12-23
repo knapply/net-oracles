@@ -217,6 +217,10 @@ def compute(variant, spec, fx):
 
 
 def version() -> str:
+    # exploratory: the tool's own documentation of what its sampler draws from (removed with the run)
+    for f in (gt.BlockState.mcmc_sweep, gt.BlockState.multiflip_mcmc_sweep, gt.BlockState.entropy,
+              gt.mcmc_equilibrate, gt.PartitionModeState):
+        print(f"==== documentation: {getattr(f, '__qualname__', f)}\n{f.__doc__}", file=sys.stderr, flush=True)
     return f"graph-tool {gt.__version__}"
 
 
