@@ -810,6 +810,9 @@ REASON_KINDS = {
                   "of its branch-and-bound, not a documented ordering), which another implementation "
                   "reproduces only by copying that search; the value it reports is checked with a second "
                   "source by the entry named in `values_in`, which must be corroborated or partial",
+    "in_house": "the only other side is a second script written here (agreement/lineage.toml, [[in_house]], or the "
+                "side's `exact_on`): no published tool returns the value, so the definition stands alone; the reason "
+                "names the nearest tool and what it returns instead",
     "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness "
                    "(no headless run, no licence to redistribute), so its rows have no runnable second source; "
                    "`documented_in` cites the section of its manual that defines the measure, and the entry must "

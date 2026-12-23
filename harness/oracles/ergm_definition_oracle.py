@@ -1472,8 +1472,8 @@ def catalog_value(e, fx):
     n = fx.n
     if not fx.directed:
         return undirected_catalog(e, fx)
-    if n < 3:
-        return None
+    if n < 3 and any(t.startswith(("sender(", "receiver(", "cycle(")) for t in e["terms"]):
+        return None   # these terms name or need a third node
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
     if e.get("kind") != "change_sums":
