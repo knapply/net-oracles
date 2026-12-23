@@ -237,6 +237,8 @@ def compute(spec, fx):
                 for p, q in zip(d0, d1)]
     if fn == "paths_predecessors":
         d = relax(n, a, [0])
+        if d is None:
+            return None  # a cycle of negative length: no shortest paths, so no predecessors
         preds = on_path_predecessors(n, predecessors(n, a, d), 0)
         return [tuple(v * (n + 1) + u for u in sorted(preds[v])) or (v * (n + 1) + n,)
                 for v in range(n)]
