@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # oracle-env: graph-tool
-# oracle-entries: graphtool in paths
+# oracle-entries: graphtool in paths connectivity cores isomorphism walks matching distance_measures cycles
 """Golden values from graph-tool (Peixoto 2014, `peixoto2014graphtool`) for the measures beyond
 the core ones: shortest paths with every kind of edge length (single source, all pairs,
 Bellman-Ford, Johnson, Floyd-Warshall, negative cycles, predecessor lists, counts and lists of
@@ -24,6 +24,7 @@ leaves at the largest value of its type (no path) is written inf; a negative cyc
 
 from __future__ import annotations
 
+import itertools
 import math
 import sys
 
@@ -31,12 +32,13 @@ import graph_tool.all as gt
 import numpy as np
 
 from tool_common import cell_of, weights  # noqa: I001  (puts the harness on the path)
-from common import NA  # noqa: E402
+from common import NA, load_manifest_by_area  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "graphtool"
-AREA = ("paths",)
+AREA = ("paths", "connectivity", "cores", "isomorphism", "walks", "matching", "distance_measures", "cycles")
 gt.openmp_set_num_threads(1)
+AREA_OF = {k: a for a, entries in load_manifest_by_area().items() for k in entries}
 # Two path lengths are equal (a tie of shortest paths) when they differ by at most this share of
 # the distance: the entries count exact ties, and sums of the fixtures' decimal weights that are
 # equal in exact arithmetic can differ in the last bits of a double (graph-tool's default is 1e-8;
@@ -221,12 +223,343 @@ def paths(e, fx):
     return None
 
 
+# ------------------------------------------------------------------ shared builders
+
+def graph_of(n, pairs, directed, w=None):
+    """A graph-tool graph on n vertices with these edges in order (edge i = pairs[i]), the
+    values w (if given) in g.ep.w."""
+    g = gt.Graph(directed=directed)
+    g.add_vertex(n)
+    if w is None:
+        if pairs:
+            g.add_edge_list(pairs)
+    else:
+        g.ep.w = g.new_ep("double")
+        if pairs:
+            g.add_edge_list([(a, b, x) for (a, b), x in zip(pairs, w)], eprops=[g.ep.w])
+    return g
+
+
+def simple_pairs(fx, directed=None):
+    """The simple graph's edges: parallel edges once (first occurrence), self-loops left out,
+    directions kept for a directed fixture (unless directed is False)."""
+    directed = fx.directed if directed is None else directed
+    seen, out = set(), []
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            continue
+        key = (a, b) if directed else (min(a, b), max(a, b))
+        if key not in seen:
+            seen.add(key)
+            out.append(key)
+    return out
+
+
+# ------------------------------------------------------------------ connectivity
+
+def removed_disconnects(g, n, nodes=(), edges=()):
+    """Whether removing these nodes or edges leaves the graph disconnected (strongly, when
+    directed), or at most one node: the validity of a cut."""
+    keep_v = np.ones(n, dtype=bool)
+    keep_v[list(nodes)] = False
+    keep_e = np.ones(g.num_edges(), dtype=bool)
+    keep_e[list(edges)] = False
+    h = gt.GraphView(g, vfilt=g.new_vp("bool", vals=keep_v), efilt=g.new_ep("bool", vals=keep_e))
+    if h.num_vertices() <= 1:
+        return True
+    _c, hist = gt.label_components(h, directed=g.is_directed())
+    return len(hist) > 1
+
+
+def paths_valid(g, paths, s, t, nodes):
+    """Whether these are paths from s to t along edges of g, pairwise disjoint (internal nodes,
+    or edges)."""
+    used = set()
+    for p in paths:
+        p = [int(v) for v in p]
+        if p[0] != s or p[-1] != t:
+            return False
+        steps = []
+        for a, b in zip(p, p[1:]):
+            if g.edge(a, b) is None:
+                return False
+            steps.append((a, b) if g.is_directed() else (min(a, b), max(a, b)))
+        items = p[1:-1] if nodes else steps
+        if used & set(items) or len(set(items)) < len(items):
+            return False
+        used |= set(items)
+    return True
+
+
+def connectivity(e, fx):
+    fn = e["fn"]
+    n = fx.n
+    g = graph_of(n, simple_pairs(fx), fx.directed)
+    if fn == "local_connectivity":
+        if n < 2:
+            return [NA]
+        if e["kind"] == "node":
+            # the direct edge (if any) counts as one path, as the entry's definition
+            return [float(gt.all_pairs_vertex_connectivity(g, vs=[0, n - 1])[0, 1])]
+        return [float(gt.edge_connectivity(g, 0, n - 1))]
+    if fn == "connectivity":
+        if e["kind"] == "node":
+            return [float(gt.vertex_connectivity(g))]
+        return [float(gt.edge_connectivity(g))]
+    if fn == "all_pairs_node":
+        k = gt.all_pairs_vertex_connectivity(g)
+        return [0.0 if u == v else float(k[u, v]) for u in range(n) for v in range(n)]
+    if fn == "average_node":
+        return [float(gt.average_vertex_connectivity(g))]
+    if fn == "st_node_cut_check":
+        if n < 2 or g.edge(0, n - 1) is not None or (not fx.directed and g.edge(n - 1, 0) is not None):
+            return [NA, NA]
+        k, cut = gt.vertex_connectivity(g, 0, n - 1, cut=True)
+        nodes = [v for v in range(n) if cut[v]]
+        sep = len(nodes) == k and not_reached(g, n, nodes, 0, n - 1)
+        return [float(k), 1.0 if sep else 0.0]
+    if fn == "node_cut_check":
+        k, cut = gt.vertex_connectivity(g, cut=True)
+        nodes = [v for v in range(n) if cut[v]]
+        return [float(k), 1.0 if len(nodes) == k and removed_disconnects(g, n, nodes=nodes) else 0.0]
+    if fn == "edge_cut_check":
+        k, cut = gt.edge_connectivity(g, cut=True)
+        edges = [i for i in range(g.num_edges()) if cut.a[i]]
+        return [float(k), 1.0 if len(edges) == k and removed_disconnects(g, n, edges=edges) else 0.0]
+    if fn == "disjoint_paths_check":
+        if n < 2:
+            return [NA, NA]
+        node = e["kind"] == "node"
+        ps = gt.disjoint_paths(g, 0, n - 1, vertex_disjoint=node)
+        return [float(len(ps)), 1.0 if paths_valid(g, ps, 0, n - 1, node) else 0.0]
+    if fn == "k_components":
+        out = []
+        for k, comps in sorted(gt.k_components(g).items()):
+            for c in comps:
+                out.append(tuple(float(k * 1000 + int(v)) for v in sorted(c)))
+        return out
+    if fn == "k_edge_components":
+        return [float(x) for x in gt.label_k_edge_components(g, int(e["k"]))[0].a[:n]]
+    if fn == "local_bridges":
+        local, span = gt.local_bridges(g)
+        idx = {}
+        for i, (a, b) in enumerate(simple_pairs(fx)):
+            idx[(a, b)] = idx[(b, a)] = i
+        return [float(span.a[idx[(a, b)]]) if a != b and local.a[idx[(a, b)]] else NA
+                for a, b in zip(fx.src, fx.tgt)]
+    if fn == "strong_partition":
+        return [float(x) for x in gt.label_components(g, directed=True)[0].a[:n]]
+    if fn == "attracting_flags":
+        h = graph_of(n, [(a, b) for a, b in dict.fromkeys(zip(fx.src, fx.tgt))], True)  # loops kept
+        comp, _hist, attr = gt.label_components(h, directed=True, attractors=True)
+        return [1.0 if attr[comp[v]] else 0.0 for v in range(n)]
+    if fn == "semiconnected":
+        return [1.0 if gt.is_semiconnected(g) else 0.0]
+    return None
+
+
+def not_reached(g, n, nodes, s, t):
+    """Whether t cannot be reached from s once these nodes are removed."""
+    keep = np.ones(n, dtype=bool)
+    keep[list(nodes)] = False
+    h = gt.GraphView(g, vfilt=g.new_vp("bool", vals=keep))
+    return not bool(gt.label_out_component(h, h.vertex(s))[t])
+
+
+# ------------------------------------------------------------------ cores
+
+def cores(e, fx):
+    fn = e["fn"]
+    n = fx.n
+    if fn == "core_subset":
+        # the multigraph (parallel edges and self-loops counted in the degrees, as the entry)
+        g = graph_of(n, list(zip(fx.src, fx.tgt)), fx.directed)
+        if n == 0:
+            return []
+        core = gt.kcore_decomposition(g)
+        k = e.get("k")
+        if k is None:
+            # the entry's default: the largest core number (one less for the crust)
+            k = int(core.a.max()) - (1 if e["which"] == "crust" else 0)
+        h = gt.kcore_subgraph(g, k=k, kind=e["which"], core=core)
+        return sorted(float(int(v)) for v in h.vertices())
+    if fn in ("truss", "k_truss"):
+        g = graph_of(n, simple_pairs(fx, directed=False), False)
+        t = gt.truss_decomposition(g)
+        num = {}
+        for i, (a, b) in enumerate(simple_pairs(fx, directed=False)):
+            num[(a, b)] = num[(b, a)] = int(t.a[i])
+        if fn == "truss":
+            return [0.0 if a == b else float(num[(a, b)]) for a, b in zip(fx.src, fx.tgt)]
+        k = int(e["k"])
+        if e["part"] == "nodes":
+            return sorted({float(v) for (a, b), x in num.items() if x >= k for v in (a, b)})
+        return [float(i) for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b and num[(a, b)] >= k]
+    if fn == "onion":
+        g = graph_of(n, simple_pairs(fx, directed=False), False)
+        _core, layer = gt.onion_decomposition(g)
+        return [float(x) for x in layer.a[:n]]
+    return None
+
+
+# ------------------------------------------------------------------ isomorphism
+
+CAP = 5000      # mappings counted up to this many, as the entry
+PATTERNS = {
+    "path3": (3, [(0, 1), (1, 2)]),
+    "triangle": (3, [(0, 1), (1, 2), (2, 0)]),
+    "star3": (4, [(0, 1), (0, 2), (0, 3)]),
+    "cycle4": (4, [(0, 1), (1, 2), (2, 3), (3, 0)]),
+    "feedforward": (3, [(0, 1), (1, 2), (0, 2)]),
+}
+
+
+def isomorphism(e, fx):
+    if e["fn"] != "vf2pp":
+        return None
+    n = fx.n
+    g = graph_of(n, list(zip(fx.src, fx.tgt)), fx.directed)
+    if e["problem"] == "iso":
+        h = graph_of(n, [(n - 1 - a, n - 1 - b) for a, b in zip(fx.src, fx.tgt)][::-1], fx.directed)
+        sub, induced, whole = h, False, False
+    else:
+        k, pairs = PATTERNS[e["pattern"]]
+        sub, induced, whole = graph_of(k, pairs, fx.directed), e["problem"] == "induced", True
+    kw = {}
+    if e.get("labels"):
+        kw["vertex_label"] = (sub.new_vp("int", vals=[v % 2 for v in range(sub.num_vertices())]),
+                              g.new_vp("int", vals=[v % 2 for v in range(n)]))
+    maps = gt.subgraph_isomorphism(sub, g, max_n=CAP, induced=induced, subgraph=whole, **kw)
+    count = len({tuple(int(x) for x in m.a) for m in maps})
+    return [(float(count), 1.0 if count else 0.0)]
+
+
+# ------------------------------------------------------------------ walks
+
+def walks(e, fx):
+    n = fx.n
+    if n == 0:
+        return None
+    g = graph_of(n, list(zip(fx.src, fx.tgt)), fx.directed, w=weights(fx))
+    p = np.zeros(n)
+    p[0] += 2.0
+    p[n - 1] += 1.0
+    pers = g.new_vp("double", vals=p / p.sum())
+    r = gt.pagerank(g, damping=1.0 - e.get("alpha", 0.15), pers=pers,
+                    weight=g.ep.w if e.get("weighted") else None, epsilon=1e-15, max_iter=1000000)
+    return [float(x) for x in r.a[:n]]
+
+
+# ------------------------------------------------------------------ matching
+
+def matching(e, fx):
+    fn = e["fn"]
+    if fn not in ("max_weight_matching", "min_weight_matching"):
+        return None
+    n = fx.n
+    weighted = bool(e.get("weighted"))
+    # the simple graph without self-loops, a parallel pair keeping its largest weight (smallest
+    # for the minimum)
+    best = {}
+    for a, b, x in zip(fx.src, fx.tgt, weights(fx)):
+        if a == b:
+            continue
+        key = (min(a, b), max(a, b))
+        x = float(x) if weighted else 1.0
+        if key not in best or (x > best[key] if fn == "max_weight_matching" else x < best[key]):
+            best[key] = x
+    pairs = list(best)
+    g = graph_of(n, pairs, False, w=[best[p] for p in pairs])
+    if not pairs:
+        return [(0.0, 0.0, 1.0)] if fn != "max_weight_matching" or not weighted or e.get("max_cardinality") \
+            else [(-1.0, 0.0, 1.0)]
+    if not weighted:
+        m = gt.maximum_cardinality_matching(g, edges=True)
+    elif fn == "min_weight_matching":
+        m = gt.maximum_weight_matching(g, g.ep.w, minimize=True, edges=True)
+    elif e.get("max_cardinality"):
+        # the heaviest among the matchings of maximum cardinality: weights w + C with C larger
+        # than the total weight make cardinality come first
+        big = 2.0 * float(np.abs(g.ep.w.a).sum()) + 1.0
+        shifted = g.new_ep("double", vals=g.ep.w.a + big)
+        m = gt.maximum_weight_matching(g, shifted, edges=True)
+    else:
+        m = gt.maximum_weight_matching(g, g.ep.w, edges=True)
+    chosen = [i for i in range(len(pairs)) if m.a[i]]
+    ends = [v for i in chosen for v in pairs[i]]
+    valid = 1.0 if len(ends) == len(set(ends)) else 0.0
+    total = float(sum(best[pairs[i]] for i in chosen))
+    size = float(len(chosen))
+    if fn == "max_weight_matching" and weighted and not e.get("max_cardinality"):
+        size = -1.0
+    return [(size, total, valid)]
+
+
+# ------------------------------------------------------------------ distance measures
+
+def distance_measures(e, fx):
+    fn = e["fn"]
+    n = fx.n
+    wt = bool(e.get("weighted"))
+    pairs = list(zip(fx.src, fx.tgt))
+    w = list(weights(fx))
+    if e.get("weights_as") == "strength":
+        keep = [i for i, x in enumerate(w) if x != 0]
+        pairs, w = [pairs[i] for i in keep], [1.0 / w[i] for i in keep]
+    simple_index = fn == "dm_index" and e["index"] in ("schultz", "gutman", "hyper_wiener", "hyper_wiener_networkx")
+    if simple_index:
+        # the simple graph, the last of parallel edges' weights (as a NetworkX Graph built edge by edge)
+        last = {}
+        for (a, b), x in zip(pairs, w):
+            last[(a, b) if fx.directed else (min(a, b), max(a, b))] = x
+        pairs, w = list(last), list(last.values())
+    if wt and any(x < 0 for x in w):
+        # never called with a negative length: wiener_index then exhausts memory (std::bad_alloc
+        # ends the process, finding F127) where the other distance functions raise
+        raise ValueError("negative edge lengths: graph-tool's distance measures not called")
+    g = graph_of(n, pairs, fx.directed, w=w)
+    lw = g.ep.w if wt else None
+    if fn in ("dm_center", "dm_periphery", "dm_barycenter"):
+        f = {"dm_center": gt.center, "dm_periphery": gt.periphery, "dm_barycenter": gt.barycenter}[fn]
+        return sorted(float(int(v)) for v in f(g, weights=lw))
+    if fn == "dm_index":
+        index = e["index"]
+        f = {"wiener": gt.wiener_index, "schultz": gt.schultz_index, "gutman": gt.gutman_index,
+             "hyper_wiener": gt.hyper_wiener_index, "hyper_wiener_networkx": gt.hyper_wiener_index,
+             "harmonic_diameter": gt.harmonic_diameter}.get(index)
+        if index == "global_efficiency":
+            return [float(gt.global_efficiency(g, weight=lw))]
+        x = float(f(g, weights=lw))
+        return [2.0 * x if index == "hyper_wiener_networkx" else x]
+    if fn == "dm_local_efficiency":
+        # the mean over the nodes of graph-tool's local efficiency of every node
+        return [float(np.mean(gt.local_efficiency(g, weight=lw).a[:n]))] if n else None
+    if fn == "dm_closeness_vitality":
+        return [float(x) for x in gt.closeness_vitality(g, weight=lw).a[:n]]
+    return None
+
+
+# ------------------------------------------------------------------ cycles
+
+def cycles(e, fx):
+    fn = e["fn"]
+    if fn == "girth":
+        # the multigraph: a self-loop is a cycle of length 1, parallel edges one of length 2
+        g = graph_of(fx.n, list(zip(fx.src, fx.tgt)), fx.directed)
+        gi = gt.girth(g)
+        return [-2.0 if math.isinf(gi) else float(gi)]
+    return None
+
+
+AREA_FN = {"connectivity": connectivity, "cores": cores, "isomorphism": isomorphism, "walks": walks,
+           "matching": matching, "distance_measures": distance_measures, "cycles": cycles}
+
+
 def compute(variant, spec, fx):
     e = spec["params"]
-    fn = e["fn"]
-    if fn.startswith("paths_"):
+    if e["fn"].startswith("paths_"):
         return paths(e, fx)
-    return None
+    return AREA_FN[AREA_OF[variant]](e, fx)
 
 
 def version() -> str:

@@ -230,6 +230,10 @@ Measure id: `paths_negative`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f125">F125</a></td><td>graph-tool</td><td>defect</td><td>Bellman-Ford search reports an undirected graph with a negative edge as minimized</td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Paths predecessors {#paths_predecessors}

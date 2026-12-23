@@ -35,6 +35,11 @@ matching_max:
       call: "nx.max_weight_matching(G) on unit weights: (size, size, 1 if nx.is_matching)"
     jgrapht:
       call: "JGraphT 1.5.2: SparseEdmondsMaximumCardinalityMatching on the simple graph without loops, parallel edges keeping their largest weight: (size, size, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
+    graphtool:
+      call: >-
+        gt.maximum_cardinality_matching(g, edges = True) on the simple graph without loops, a
+        parallel pair keeping its largest weight; [size, total weight, whether a matching]
+        (graphtool_more_oracle.py)
 
 matching_max_weight:
   params: {fn: max_weight_matching, weighted: true}
@@ -56,6 +61,11 @@ matching_max_weight:
       call: "nx.max_weight_matching(G, weight = 'weight')"
     jgrapht:
       call: "JGraphT 1.5.2: KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, parallel edges keeping their largest weight: (-1, weight, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
+    graphtool:
+      call: >-
+        gt.maximum_weight_matching(g, w, edges = True) on the simple graph without loops, a parallel
+        pair keeping its largest weight; [size, total weight, whether a matching] (size -1, as the
+        entry) (graphtool_more_oracle.py)
 
 matching_max_weight_card:
   params: {fn: max_weight_matching, weighted: true, max_cardinality: true}
@@ -77,6 +87,11 @@ matching_max_weight_card:
       call: "nx.max_weight_matching(G, maxcardinality = True, weight = 'weight')"
     jgrapht:
       call: "JGraphT 1.5.2: KolmogorovWeightedMatching(h, MAXIMIZE) on h = the simple graph without loops, parallel edges keeping their largest weight, each weight w read as W + 1 + w with W the total weight (so a heaviest matching of h is a largest matching, heaviest among the largest): (size, weight under w, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
+    graphtool:
+      call: >-
+        gt.maximum_weight_matching(g, w + C, edges = True) with C larger than twice the total weight
+        (cardinality first) on the simple graph without loops, a parallel pair keeping its largest
+        weight; [size, total weight, whether a matching] (graphtool_more_oracle.py)
 
 matching_min_weight:
   params: {fn: min_weight_matching, weighted: true}
@@ -98,6 +113,11 @@ matching_min_weight:
       call: "nx.min_weight_matching(G, weight = 'weight')"
     jgrapht:
       call: "JGraphT 1.5.2: KolmogorovWeightedMatching(h, MAXIMIZE) on the simple graph without loops, parallel edges keeping their smallest weight, each weight w read as W + 1 - w with W the total weight (a largest matching, lightest among the largest): (size, weight under w, 1 if no two edges share an end) (oracles/system/jgrapht/Oracle.java)"
+    graphtool:
+      call: >-
+        gt.maximum_weight_matching(g, w, minimize = True, edges = True) on the simple graph without
+        loops, a parallel pair keeping its smallest weight; [size, total weight, whether a matching]
+        (graphtool_more_oracle.py)
 
 matching_maximal:
   params: {fn: maximal_matching}

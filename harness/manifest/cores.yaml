@@ -25,6 +25,10 @@ core_k2:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = 2, kind = 'core') on the multigraph (loops and parallel edges
+        counted, as the entry) (graphtool_more_oracle.py)
 
 core_shell:
   params: {fn: core_subset, which: shell}
@@ -40,6 +44,10 @@ core_shell:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = max core number, kind = 'shell') on the multigraph
+        (graphtool_more_oracle.py)
 
 core_shell_k1:
   params: {fn: core_subset, which: shell, k: 1}
@@ -55,6 +63,9 @@ core_shell_k1:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = 1, kind = 'shell') on the multigraph (graphtool_more_oracle.py)
 
 core_crust:
   params: {fn: core_subset, which: crust}
@@ -70,6 +81,10 @@ core_crust:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = max core number - 1, kind = 'crust') on the multigraph
+        (graphtool_more_oracle.py)
 
 core_crust_k1:
   params: {fn: core_subset, which: crust, k: 1}
@@ -85,6 +100,9 @@ core_crust_k1:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = 1, kind = 'crust') on the multigraph (graphtool_more_oracle.py)
 
 core_corona_k1:
   params: {fn: core_subset, which: corona, k: 1}
@@ -100,6 +118,14 @@ core_corona_k1:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = 1, kind = 'corona') on the multigraph (graphtool_more_oracle.py)
+      differs_when: [directed]
+      reason: >-
+        graph-tool counts all neighbours of a node in the k-shell (in and out) when it selects the
+        corona; the entry, like NetworkX, counts the successors only. The rows agree on every
+        undirected input.
 
 core_corona_k2:
   params: {fn: core_subset, which: corona, k: 2}
@@ -115,6 +141,12 @@ core_corona_k2:
         nx.core_number rejects self-loops and multigraphs, so the oracle
         runs on the simple graph without loops; this candidate counts each
         parallel edge and a loop in a node's degree, as igraph does.
+    graphtool:
+      call: >-
+        gt.kcore_subgraph(g, k = 2, kind = 'corona') on the multigraph (graphtool_more_oracle.py)
+      differs_when: [directed]
+      reason: >-
+        as for core_corona_k1
 
 truss_numbers:
   params: {fn: truss}
@@ -125,6 +157,10 @@ truss_numbers:
       call: "for k = 2, 3, ...: repeatedly delete edges in fewer than k - 2 triangles; an edge's number is the last k it survives (0 for loops)"
     networkx:
       call: "the largest k with the edge in nx.k_truss(G, k), G the simple undirected graph without loops (0 for loops)"
+    graphtool:
+      call: >-
+        gt.truss_decomposition(g) on the simple undirected graph without loops; 0 for a loop
+        (graphtool_more_oracle.py)
 
 k_truss_3_edges:
   params: {fn: k_truss, k: 3, part: edges}
@@ -135,6 +171,10 @@ k_truss_3_edges:
       call: "repeated deletion of edges in fewer than 1 triangles; the edges that remain"
     networkx:
       call: "nx.k_truss(G, 3), G the simple undirected graph without loops: the fixture edges whose pair it keeps"
+    graphtool:
+      call: >-
+        edges with gt.truss_decomposition(g) at least 3, on the simple undirected graph without
+        loops (graphtool_more_oracle.py)
 
 k_truss_3_nodes:
   params: {fn: k_truss, k: 3, part: nodes}
@@ -145,6 +185,9 @@ k_truss_3_nodes:
       call: "repeated deletion of edges in fewer than 1 triangles; the nodes that remain"
     networkx:
       call: "nx.k_truss(G, 3), G the simple undirected graph without loops: its nodes"
+    graphtool:
+      call: >-
+        ends of the edges with gt.truss_decomposition(g) at least 3 (graphtool_more_oracle.py)
 
 k_truss_4_edges:
   params: {fn: k_truss, k: 4, part: edges}
@@ -155,6 +198,10 @@ k_truss_4_edges:
       call: "repeated deletion of edges in fewer than 2 triangles; the edges that remain"
     networkx:
       call: "nx.k_truss(G, 4), G the simple undirected graph without loops: the fixture edges whose pair it keeps"
+    graphtool:
+      call: >-
+        edges with gt.truss_decomposition(g) at least 4, on the simple undirected graph without
+        loops (graphtool_more_oracle.py)
 
 k_truss_4_nodes:
   params: {fn: k_truss, k: 4, part: nodes}
@@ -165,6 +212,9 @@ k_truss_4_nodes:
       call: "repeated deletion of edges in fewer than 2 triangles; the nodes that remain"
     networkx:
       call: "nx.k_truss(G, 4), G the simple undirected graph without loops: its nodes"
+    graphtool:
+      call: >-
+        ends of the edges with gt.truss_decomposition(g) at least 4 (graphtool_more_oracle.py)
 
 onion_layers:
   params: {fn: onion}
@@ -175,3 +225,7 @@ onion_layers:
       call: "layer-by-layer removal written from Hebert-Dufresne et al. (2016)"
     networkx:
       call: "nx.onion_layers(G), G the simple undirected graph without loops"
+    graphtool:
+      call: >-
+        the layers of gt.onion_decomposition(g) on the simple undirected graph without loops
+        (graphtool_more_oracle.py)

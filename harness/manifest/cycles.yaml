@@ -277,6 +277,10 @@ cyc_girth:
         documentation says), so it is the length of a shortest cycle of at
         least three nodes; the candidate and NetworkX count a self-loop as a
         cycle of length 1.
+    graphtool:
+      call: >-
+        gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for
+        infinity (graphtool_more_oracle.py)
 
 cyc_find_cycle:
   params: {fn: find_cycle, orientation: original}
