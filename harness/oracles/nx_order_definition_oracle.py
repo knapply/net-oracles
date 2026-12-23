@@ -5,7 +5,8 @@ simple undirected graph, and flow hierarchy from strongly connected
 components found by mutual reachability; the prominent group's value
 by exhaustive search over the groups (unweighted: breadth-first path counts;
 weighted, with endpoints and not normalized: exact integer path lengths and
-inclusion-exclusion over the group's members); the greedy prominent group by
+inclusion-exclusion over the group's members), and the group itself where one group alone
+reaches it, its members by decreasing betweenness; the greedy prominent group by
 adding, k times, the node of largest exact group betweenness with endpoints,
 declining where two nodes tie. The ordered results (Kosaraju,
 biconnected component edges, label spreading) are compared with NetworkX
@@ -150,59 +151,55 @@ def node_reciprocity(fx):
     return out
 
 
+_BEST = {"key": None, "value": None}
+
+
+def _best_groups(fx, k):
+    """(the largest group betweenness without endpoints over all k-node groups, the groups
+    that reach it), in exact fractions; kept for the fixture just computed, so that the value
+    and the group entries search once."""
+    key = (fx.name, fx.n, fx.directed, tuple(fx.src), tuple(fx.tgt), k)
+    if _BEST["key"] != key:
+        adj, searches = _path_counts(fx)
+        best, arg = None, []
+        for group in itertools.combinations(range(fx.n), k):
+            through, _ = _group_betweenness(adj, searches, set(group))
+            if best is None or through > best:
+                best, arg = through, [group]
+            elif through == best:
+                arg.append(group)
+        _BEST["key"], _BEST["value"] = key, (best, arg, adj, searches)
+    return _BEST["value"]
+
+
 def prominent_value(fx, k):
     """Largest normalized group betweenness over all k-node groups, from
     shortest-path counts (breadth-first; parallel arcs and loops do not
     change them) with exact fractions."""
     if prominent_undefined(fx, k):
         return [NA]
+    best, _, _, _ = _best_groups(fx, k)
     n = fx.n
-    adj = [[] for _ in range(n)]
-    for a, b in zip(fx.src, fx.tgt):
-        if a == b:
-            continue
-        adj[a].append(b)
-        if not fx.directed:
-            adj[b].append(a)
-    adj = [sorted(set(r)) for r in adj]
-    searches = []
-    for s in range(n):
-        dist = {s: 0}
-        order = [s]
-        for v in order:
-            for w in adj[v]:
-                if w not in dist:
-                    dist[w] = dist[v] + 1
-                    order.append(w)
-        sigma = dict.fromkeys(order, 0)
-        sigma[s] = 1
-        for v in order:
-            for w in adj[v]:
-                if dist[w] == dist[v] + 1:
-                    sigma[w] += sigma[v]
-        searches.append((dist, order, sigma))
-    best = Fraction(0)
-    for group in itertools.combinations(range(n), k):
-        inside = set(group)
-        total = Fraction(0)
-        for s in range(n):
-            if s in inside:
-                continue
-            dist, order, sigma = searches[s]
-            avoid = dict.fromkeys(order, 0)
-            avoid[s] = 1
-            for v in order:
-                if v in inside:
-                    continue
-                for w in adj[v]:
-                    if dist[w] == dist[v] + 1:
-                        avoid[w] += avoid[v]
-            for t in order:
-                if t != s and t not in inside:
-                    total += Fraction(sigma[t] - avoid[t], sigma[t])
-        best = max(best, total)
-    value = best / ((n - k) * (n - k - 1))
-    return [two_decimals(value)]
+    return [two_decimals(best / ((n - k) * (n - k - 1)))]
+
+
+def prominent_group(fx, k):
+    """The value of prominent_value, then the one group that reaches it, its members by
+    decreasing betweenness (each node's own group betweenness with endpoints: the member
+    more shortest paths pass through or end at comes first). None where the group or the
+    order is not uniquely defined: two groups reach the largest value, or two members have
+    the same betweenness, in exact arithmetic."""
+    if prominent_undefined(fx, k):
+        return [NA]
+    best, arg, adj, searches = _best_groups(fx, k)
+    if len(arg) != 1:
+        return None
+    own = {v: sum(_group_betweenness(adj, searches, {v})) for v in arg[0]}
+    if len(set(own.values())) != len(own):
+        return None
+    n = fx.n
+    members = sorted(arg[0], key=lambda v: -own[v])
+    return [two_decimals(best / ((n - k) * (n - k - 1))), tuple(members)]
 
 
 def _path_counts(fx):
@@ -634,8 +631,10 @@ def cell(variant, v, fx):
         vals = prominent_weighted_value(fx, e.get("k", 2))
     elif e["fn"] == "nxo_prominent" and e.get("greedy"):
         vals = prominent_greedy(fx, e.get("k", 2))
-    elif e["fn"] == "nxo_prominent":
+    elif e["fn"] == "nxo_prominent" and e.get("value_only"):
         vals = prominent_value(fx, e.get("k", 2))
+    elif e["fn"] == "nxo_prominent":
+        vals = prominent_group(fx, e.get("k", 2))
     else:
         return None
     return vals

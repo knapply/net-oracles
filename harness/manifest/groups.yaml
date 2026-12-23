@@ -312,6 +312,21 @@ girvan_newman_membership:
         Without edges: the candidate returns no membership level for the null
         graph and the singletons otherwise, the NetworkX oracle no value (NA) for
         the empty level.
+    igraph:
+      call: "membership(cluster_edge_betweenness(simplify(g), weights = NA, directed = FALSE)): igraph's level of highest modularity"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges there is no edge to remove and no level to choose; the
+        oracle script does not call igraph there.
+      differs_when: [symmetric_nodes]
+      reason: >-
+        Edges of exactly equal betweenness (symmetric positions) are removed
+        in a different order, igraph by its own rule, the candidate by edge
+        index, so the dendrograms and their best levels can differ (as for
+        girvan_newman). On the fixtures igraph's partition is NetworkX's
+        wherever both answer, the five networks the definition does not reach
+        included (gnp_und_dense, gnp_und_sparse, les_miserables,
+        real_small_activsg200, weighted_und).
 
 
 leading_eigen:
