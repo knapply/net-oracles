@@ -97,8 +97,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, between_of, compare, conditioned_of, documented, power_tol_of, read_edges,  # noqa: E402
-                     read_values, subspace_of, subspace_valid, tolerance, undefined)
+from compare import (BOUNDS, between_of, compare, conditioned_of, documented, power_step_of, power_tol_of,  # noqa: E402
+                     read_edges, read_values, subspace_of, subspace_valid, tolerance, undefined)
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -301,13 +301,13 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
 
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
     """None for an entry without `conditioned`, else a function giving compare.conditioned_of of the
-    graph, computed once per graph, kind, parameters and the sides' power_tol (only when a pair
+    graph, computed once per graph, kind, parameters and the sides' power_tol and power_step (only when a pair
     differs under the tolerance)."""
     if not spec.get("conditioned"):
         return None
 
     def cond(oa=None, ob=None):
-        tols = (power_tol_of(oa), power_tol_of(ob))
+        tols = (power_tol_of(oa), power_tol_of(ob), power_step_of(oa), power_step_of(ob))
         k = ("conditioned", spec["conditioned"], json.dumps(spec.get("params") or {}, sort_keys=True), tols)
         if k not in cache:
             cache[k] = conditioned_of(spec, meta["n"], (gpath / "edges.csv").read_text(), meta["directed"],
