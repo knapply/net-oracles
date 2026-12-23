@@ -1,0 +1,512 @@
+"""Reference values for Walktrap, Voronoi communities, exact maximum modularity, the number of
+fluid communities, and partition comparison, computed from the definitions. Used by
+communities_definition_oracle.py; imports no network library.
+
+- Walktrap (Pons and Latapy 2006): the walk distributions P^t_i. are computed in exact rational
+  arithmetic, r^2 = sum_k (P_ik - P_jk)^2 / d_k (which needs no square roots), and at every step
+  every adjacent pair of groups is scored by Ward's delta sigma exactly. Exact ties go to the pair
+  with the smallest group names (the fixtures with ties are reported). Modularity of each level is
+  exact.
+- Voronoi communities (Deritei et al. 2014; Molnar et al. 2024): edge clustering coefficients by
+  counting common neighbours, local relative densities by counting edges, all-pairs distances by
+  Floyd-Warshall in exact arithmetic, and every candidate radius evaluated with exact comparisons
+  (generators by decreasing density, then by index; a node goes to the nearest generator, the
+  earlier one on a tie; the radius of largest modularity over every distinct distance between two
+  nodes and infinity, the smallest on a tie).
+- Exact maximum modularity: every partition (restricted growth strings) for n <= 10; otherwise
+  the integer linear program of Brandes et al. (2008), solved by SciPy's MILP interface (HiGHS)
+  with a zero optimality gap, up to 36 nodes, and the modularity of the partition it returns
+  evaluated exactly. The fixtures the entry lists in `skip` are answered -1 (not computed), as
+  the entry's parameters tell every tool.
+- Partition comparison (Meila 2007; Danon et al. 2005; van Dongen 2000; Rand 1971; Hubert and
+  Arabie 1985; Vinh, Epps, and Bailey 2010): from the contingency table, with the expected mutual
+  information summed term by term with log-gamma functions.
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+from fractions import Fraction
+
+import numpy as np
+
+from map_equation import map_equation
+
+# Partitions enumerated exhaustively up to this many nodes; the integer
+# program beyond, up to MILP_MAX_NODES.
+ENUM_MAX_NODES = 10
+MILP_MAX_NODES = 36
+
+
+# Fixtures on which Walktrap meets exact ties (smallest group names first), reported at the end.
+TIED: set[str] = set()
+
+
+def blocks(n):
+    return [3 * v // n for v in range(n)]
+
+
+def stripes(n):
+    return [(7 * v) % 4 for v in range(n)]
+
+
+def first_appearance(labels):
+    seen = {}
+    return [seen.setdefault(c, len(seen)) for c in labels]
+
+
+def weight_of(fx, i, weighted):
+    return Fraction(fx.weights[i]) if weighted else Fraction(1)
+
+
+# ---- Modularity ------------------------------------------------------------
+
+def modularity(fx, membership, weighted, gamma=Fraction(1)):
+    """Exact modularity (Newman and Girvan 2004; directed form of Leicht
+    and Newman 2008): a loop adds 2w to A_ii in an undirected network and
+    w in a directed one. None without edges."""
+    n = fx.n
+    a = {}
+    k_out = [Fraction(0)] * n
+    k_in = [Fraction(0)] * n
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        w = weight_of(fx, i, weighted)
+        if fx.directed:
+            a[(s, t)] = a.get((s, t), 0) + w
+            k_out[s] += w
+            k_in[t] += w
+        else:
+            if s == t:
+                a[(s, s)] = a.get((s, s), 0) + 2 * w
+            else:
+                a[(s, t)] = a.get((s, t), 0) + w
+                a[(t, s)] = a.get((t, s), 0) + w
+            k_out[s] += w
+            k_out[t] += w
+    if not fx.directed:
+        k_in = k_out
+    total = sum(k_out)
+    if total == 0:
+        return None
+    q = sum(w for (i, j), w in a.items() if membership[i] == membership[j])
+    groups = {}
+    for v in range(n):
+        o, i_ = groups.get(membership[v], (Fraction(0), Fraction(0)))
+        groups[membership[v]] = (o + k_out[v], i_ + k_in[v])
+    q -= gamma * sum(o * i_ for o, i_ in groups.values()) / total
+    return q / total
+
+
+def flt(q):
+    return None if q is None else float(q)
+
+
+# ---- Walktrap ----------------------------------------------------------------
+
+def walktrap(fx, steps, weighted):
+    """Returns (merges, path of exact modularities). Raises Tie."""
+    n = fx.n
+    rows = [dict() for _ in range(n)]
+    other = [[Fraction(0), 0] for _ in range(n)]
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        w = weight_of(fx, i, weighted)
+        rows[s][t] = rows[s].get(t, 0) + w
+        if s != t:
+            rows[t][s] = rows[t].get(s, 0) + w
+            for v in (s, t):
+                other[v][0] += w
+                other[v][1] += 1
+    for v in range(n):
+        total, count = other[v]
+        rows[v][v] = rows[v].get(v, 0) + (total / count if count else Fraction(1))
+    deg = [sum(r.values()) for r in rows]
+
+    def walk(i):
+        x = {i: Fraction(1)}
+        for _ in range(steps):
+            y = {}
+            for j, xj in x.items():
+                for k, a in rows[j].items():
+                    y[k] = y.get(k, 0) + xj * a / deg[j]
+            x = y
+        return x
+
+    vec = {i: walk(i) for i in range(n)}
+    size = {i: 1 for i in range(n)}
+    nbrs = {i: {j for j in rows[i] if j != i} for i in range(n)}
+
+    def delta(a, b):
+        va, vb = vec[a], vec[b]
+        r2 = sum((va.get(k, 0) - vb.get(k, 0)) ** 2 / deg[k] for k in set(va) | set(vb))
+        return Fraction(size[a] * size[b], size[a] + size[b]) * r2 / n
+
+    cache = {}
+    for a in range(n):
+        for b in nbrs[a]:
+            if a < b:
+                cache[(a, b)] = delta(a, b)
+    merges = []
+    while cache:
+        best = min(cache.values())
+        pairs = sorted(p for p, d in cache.items() if d == best)
+        if len(pairs) > 1:
+            TIED.add(fx.name)
+        a, b = pairs[0]
+        new = n + len(merges)
+        merges.append((a, b))
+        sa, sb = size[a], size[b]
+        keys = set(vec[a]) | set(vec[b])
+        vec[new] = {k: (sa * vec[a].get(k, 0) + sb * vec[b].get(k, 0)) / (sa + sb) for k in keys}
+        size[new] = sa + sb
+        around = (nbrs[a] | nbrs[b]) - {a, b}
+        for p in [p for p in cache if a in p or b in p]:
+            del cache[p]
+        for x in around:
+            nbrs[x] = (nbrs[x] - {a, b}) | {new}
+            cache[(x, new)] = delta(x, new)
+        nbrs[new] = around
+        del vec[a], vec[b]
+    return merges
+
+
+def cut(n, merges, k):
+    """Membership after the first k merges, labelled by first appearance."""
+    members = {i: [i] for i in range(n)}
+    for i, (a, b) in enumerate(merges[:k]):
+        members[n + i] = members.pop(a) + members.pop(b)
+    lab = [0] * n
+    for ms in members.values():
+        for v in ms:
+            lab[v] = min(ms)
+    return first_appearance(lab)
+
+
+def walktrap_values(fx, e):
+    merges = walktrap(fx, e.get("steps", 4), e.get("weighted", False))
+    output = e.get("output", "modularity")
+    if output == "merges":
+        return [tuple(m) for m in merges]
+    if output == "cut":
+        k = e["groups"]
+        if not 1 <= k <= fx.n or fx.n - k > len(merges):
+            return [-1.0] * fx.n
+        return cut(fx.n, merges, fx.n - k)
+    path = [modularity(fx, cut(fx.n, merges, s), e.get("weighted", False))
+            for s in range(len(merges) + 1)]
+    if path[0] is None:
+        best = 0
+    else:
+        best = max(range(len(path)), key=lambda s: (path[s], -s))
+    if output == "membership":
+        return cut(fx.n, merges, best)
+    return [flt(path[best])]
+
+
+# ---- Voronoi -----------------------------------------------------------------
+
+def simple_neighbors(fx):
+    nb = [set() for _ in range(fx.n)]
+    for s, t in zip(fx.src, fx.tgt):
+        if s != t:
+            nb[s].add(t)
+            nb[t].add(s)
+    return nb
+
+
+def voronoi(fx, e):
+    n = fx.n
+    weighted = e.get("weighted", False)
+    mode = e.get("mode", "out")
+    nb = simple_neighbors(fx)
+    deg = [len(x) for x in nb]
+    strength = [Fraction(0)] * n
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        if s != t:
+            w = weight_of(fx, i, weighted)
+            strength[s] += w
+            strength[t] += w
+    density = []
+    for v in range(n):
+        closed = nb[v] | {v}
+        inside = sum(1 for a in closed for b in nb[a] if b in closed and a < b)
+        boundary = sum(1 for a in closed for b in nb[a] if b not in closed)
+        density.append(Fraction(0) if inside + boundary == 0
+                       else strength[v] * Fraction(inside, inside + boundary))
+    order = sorted(range(n), key=lambda v: (-density[v], v))
+    inf = None
+    d = [[inf] * n for _ in range(n)]
+    for v in range(n):
+        d[v][v] = Fraction(0)
+
+    def relax(a, b, ln):
+        if d[a][b] is None or ln < d[a][b]:
+            d[a][b] = ln
+
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        if s == t:
+            continue
+        base = Fraction(1.0 / fx.weights[i]) if e.get("lengths") == "inverse" else Fraction(1)
+        lo = min(deg[s], deg[t])
+        ln = Fraction(0) if lo <= 1 else base * Fraction(lo - 1, len(nb[s] & nb[t]) + 1)
+        if not fx.directed or mode == "all":
+            relax(s, t, ln)
+            relax(t, s, ln)
+        elif mode == "out":
+            relax(s, t, ln)
+        else:
+            relax(t, s, ln)
+    for k in range(n):
+        dk = d[k]
+        for i in range(n):
+            dik = d[i][k]
+            if dik is None:
+                continue
+            di = d[i]
+            for j in range(n):
+                if dk[j] is not None and (di[j] is None or dik + dk[j] < di[j]):
+                    di[j] = dik + dk[j]
+
+    # Every distance is replaced by its rank among all the finite distances (the diagonal's 0
+    # included), so each comparison below is the exact comparison of the rationals, done on
+    # integers; an unreachable pair ranks above every finite distance.
+    universe = sorted({x for row in d for x in row if x is not None})
+    rank_of = {x: i for i, x in enumerate(universe)}
+    unreachable = len(universe) + 1
+    rk = np.array([[unreachable if x is None else rank_of[x] for x in row] for row in d],
+                  dtype=np.int64).reshape(n, n)
+
+    def evaluate(radius):
+        # a node is excluded from the generator search when it is at a distance below the radius
+        # of a generator (any finite distance when the radius is infinite, None)
+        limit = len(universe) if radius is None else bisect.bisect_left(universe, radius)
+        excluded = np.zeros(n, dtype=bool)
+        gens = []
+        for v in order:
+            if excluded[v]:
+                continue
+            gens.append(v)
+            excluded[v] = True
+            excluded |= rk[v] < limit
+        # each node joins its nearest generator, the earlier generator on a tie (argmin returns
+        # the first of equal ranks); every node is a generator or within reach of one
+        cells = np.argmin(rk[gens, :], axis=0).tolist() if n else []
+        memb = first_appearance(cells)
+        key = tuple(memb)
+        if key not in seen:
+            seen[key] = modularity(fx, memb, weighted)
+        return memb, seen[key]
+
+    seen = {}
+    if e.get("radius", -1.0) >= 0:
+        radius = Fraction(e["radius"])
+        memb, q = evaluate(radius)
+        return memb, q, radius
+    # every distinct distance between two nodes is a candidate radius, then infinity; the radius
+    # of highest modularity is kept, the smallest on a tie
+    values = sorted({d[i][j] for i in range(n) for j in range(n)
+                     if i != j and d[i][j] is not None})
+    values.append(None)  # infinity
+    best = None
+    for r in values:
+        memb, q = evaluate(r)
+        if best is None or (q is not None and best[1] is not None and q > best[1]):
+            best = (memb, q, r)
+    return best
+
+
+def voronoi_values(fx, e):
+    memb, q, r = voronoi(fx, e)
+    if e.get("output", "membership") == "modularity":
+        return [flt(q)]
+    return memb
+
+
+# ---- Exact maximum modularity ------------------------------------------------
+
+
+def restricted_growth(n):
+    a = [0] * n
+
+    def rec(i, top):
+        if i == n:
+            yield a
+            return
+        for c in range(top + 2):
+            a[i] = c
+            yield from rec(i + 1, max(top, c))
+
+    if n == 0:
+        yield []
+    else:
+        yield from rec(1, 0)
+
+
+def optimal_modularity(fx, weighted, gamma):
+    if fx.n <= ENUM_MAX_NODES:
+        best = None
+        for p in restricted_growth(fx.n):
+            q = modularity(fx, p, weighted, gamma)
+            if q is None:
+                return None
+            if best is None or q > best:
+                best = q
+        return best
+    if fx.n > MILP_MAX_NODES:
+        return "skip"
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import lil_matrix
+    n = fx.n
+    a = np.zeros((n, n))
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        w = fx.weights[i] if weighted else 1.0
+        if fx.directed:
+            a[s, t] += w
+        elif s == t:
+            a[s, s] += 2 * w
+        else:
+            a[s, t] += w
+            a[t, s] += w
+    kout, kin = a.sum(axis=1), a.sum(axis=0)
+    total = kout.sum()
+    if total == 0:
+        return None
+    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    index = {p: x for x, p in enumerate(pairs)}
+    c = np.array([-(a[i, j] + a[j, i] - float(gamma) * (kout[i] * kin[j] + kout[j] * kin[i])
+                    / total) for i, j in pairs])
+    rows = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            for k in range(j + 1, n):
+                ij, jk, ik = index[(i, j)], index[(j, k)], index[(i, k)]
+                rows += [((ij, 1), (jk, 1), (ik, -1)), ((ij, 1), (jk, -1), (ik, 1)),
+                         ((ij, -1), (jk, 1), (ik, 1))]
+    mat = lil_matrix((len(rows), len(pairs)))
+    for r, terms in enumerate(rows):
+        for col, v in terms:
+            mat[r, col] = v
+    res = milp(c, integrality=np.ones(len(pairs)), bounds=Bounds(0, 1),
+               constraints=LinearConstraint(mat.tocsr(), -np.inf, 1),
+               options={"mip_rel_gap": 0.0, "time_limit": 600})
+    if not res.success:
+        return "skip"
+    x = np.round(res.x)
+    label = list(range(n))
+
+    def find(v):
+        while label[v] != v:
+            label[v] = label[label[v]]
+            v = label[v]
+        return v
+
+    for (i, j), xv in zip(pairs, x):
+        if xv > 0.5:
+            label[find(i)] = find(j)
+    return modularity(fx, [find(v) for v in range(n)], weighted, gamma)
+
+
+# ---- Partition comparison ------------------------------------------------------
+
+def compare(x, y, method):
+    n = len(x)
+    if n == 0:
+        return None
+    cells, a, b = {}, {}, {}
+    for u, v in zip(x, y):
+        cells[(u, v)] = cells.get((u, v), 0) + 1
+        a[u] = a.get(u, 0) + 1
+        b[v] = b.get(v, 0) + 1
+
+    def h(sizes):
+        return -sum(s / n * math.log(s / n) for s in sizes.values())
+
+    mi = sum(c / n * math.log(n * c / (a[u] * b[v])) for (u, v), c in cells.items())
+    if method == "vi":
+        return max(h(a) + h(b) - 2 * mi, 0.0)
+    if method == "nmi":
+        return 1.0 if h(a) + h(b) == 0 else 2 * mi / (h(a) + h(b))
+    if method == "split_join":
+        rows, cols = {}, {}
+        for (u, v), c in cells.items():
+            rows[u] = max(rows.get(u, 0), c)
+            cols[v] = max(cols.get(v, 0), c)
+        return 2 * n - sum(rows.values()) - sum(cols.values())
+
+    def c2(k):
+        return k * (k - 1) // 2
+
+    if method in ("rand", "adjusted_rand"):
+        if n < 2:
+            return None
+        s = sum(c2(c) for c in cells.values())
+        sa, sb, total = sum(c2(k) for k in a.values()), sum(c2(k) for k in b.values()), c2(n)
+        if method == "rand":
+            return (total + 2 * s - sa - sb) / total
+        expected = Fraction(sa * sb, total)
+        denom = Fraction(sa + sb, 2) - expected
+        return 1.0 if denom == 0 else float((s - expected) / denom)
+    if method == "ami":
+        lg = math.lgamma
+        emi = 0.0
+        for ai in a.values():
+            for bj in b.values():
+                for nij in range(max(1, ai + bj - n), min(ai, bj) + 1):
+                    logp = (lg(ai + 1) + lg(bj + 1) + lg(n - ai + 1) + lg(n - bj + 1)
+                            - lg(n + 1) - lg(nij + 1) - lg(ai - nij + 1) - lg(bj - nij + 1)
+                            - lg(n - ai - bj + nij + 1))
+                    emi += nij / n * math.log(n * nij / (ai * bj)) * math.exp(logp)
+        mean_h = (h(a) + h(b)) / 2
+        both_trivial = (len(a) == 1 and len(b) == 1) or (len(a) == n and len(b) == n)
+        if both_trivial:
+            return 1.0
+        denom = mean_h - emi
+        if denom == 0:
+            return None
+        return (mi - emi) / denom
+    raise ValueError(method)
+
+
+# ---- Dispatch ----------------------------------------------------------------
+
+def connected(fx):
+    nb = simple_neighbors(fx)
+    if fx.n == 0:
+        return False
+    seen = {0}
+    stack = [0]
+    while stack:
+        v = stack.pop()
+        for u in nb[v] - seen:
+            seen.add(u)
+            stack.append(u)
+    return len(seen) == fx.n
+
+
+def compute(e, fx):
+    """The entry's values on fx, None for a measure this module does not compute. A value that is
+    not defined comes back as None inside the list (the caller writes it as the entry's
+    non-number, or -1)."""
+    fn = e["fn"]
+    weighted = e.get("weighted", False)
+    if fn == "walktrap":
+        return walktrap_values(fx, e)
+    if fn == "voronoi":
+        return voronoi_values(fx, e)
+    if fn == "map_equation":
+        v = map_equation(fx, blocks(fx.n), weighted)
+        return [None if v is None else v]
+    if fn == "compare_partitions":
+        v = compare(blocks(fx.n), stripes(fx.n), e["method"])
+        return [None if v is None else float(v)]
+    if fn == "optimal_modularity":
+        if fx.name in e.get("skip", []):
+            return [-1.0]
+        v = optimal_modularity(fx, weighted, Fraction(e.get("resolution", 1.0)))
+        if v == "skip":
+            return None
+        return [None if v is None else float(v)]
+    if fn == "fluid_communities" and e.get("output") == "groups":
+        ok = connected(fx) and fx.n >= 2 and e["k"] <= fx.n
+        return [e["k"] if ok else -1.0]
+    return None

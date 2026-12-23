@@ -30,4 +30,13 @@
 # louvain_modularity_weighted are retired; replay run 50671101016 counted 413.
 # Both merged (hits-uniqueness and randomized-layers-3, with conditioned-tolerances): replay run 50864621677
 # on f77a8ab22 counted 402.
-unanswerable_rows = 402
+# 402 to 9 (real-data-13c): every planned row of the nine real small networks without a reference
+# output is now written or declared (harness/golden_missing.tsv, 393 rows, is empty): NetworkX's
+# subgroups script, NetworKit's guards narrowed, the definition's deterministic community rows,
+# lifted caps and measured declarations (update runs 50982113592, 50989216498, 51012297727); the
+# Voronoi definition searches every radius, which made it equal python-igraph's weighted partition
+# on activsg200, and igraph's other Voronoi differences are declared. The 9 left are HITS rows:
+# eight on glottolog_chibchan (a value that is not unique and no golden to answer with) and
+# rustworkx's hits_authorities_networkx on go_slim (2.6e-13 against 0). Counted by
+# python3 -m runner.replay ceiling on the merged head.
+unanswerable_rows = 9

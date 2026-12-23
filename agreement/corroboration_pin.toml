@@ -171,6 +171,11 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
+# 2387 to 2384 (real-data-13c): the definition's community rows on the real small networks give 39
+# listed rows their second source and add 36 audited in corroboration_raise.tsv.
+# 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
+# undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
+# parameter's answer and no value; those 26 single-source rows are gone.
 # 2404 to 2080 (corroborate-6): the same declaration for the remaining NetworkX procedures whose
 # definition block says that no closed form exists, where renaming the nodes changes NetworkX's
 # own answer (scripts/order_dependence.py; answers compared as partitions, sets and undirected
@@ -195,6 +200,7 @@ no_reference_entries = 37
 # the three largest streams stay single: the stratified design does not fit the hosted memory.
 # 1585 to 1568: the two changes above together (2404 less 17 of leiden-second-source and 819 of
 # corroborate-6), recounted on the merge of the two branches.
-uncorroborated_rows = 1568
+# 1568 to 1539: recounted on the merge with real-data-13c (its 3 and 26 rows above).
+uncorroborated_rows = 1539
 unexplained_entries = 0
 constant_entries = 52

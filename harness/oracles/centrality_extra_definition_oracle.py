@@ -73,7 +73,10 @@ MAX_NODES = 80
 UNCAPPED = {"cx_edge_load", "cx_betweenness_subset", "cx_current_flow", "cx_current_flow_approx",
             "cx_current_flow_subset", "cx_current_flow_closeness", "cx_dispersion",
             "cx_effective_resistance", "cx_kemeny", "cx_laplacian", "cx_load", "cx_percolation",
-            "cx_reaching", "cx_resistance", "cx_second_order", "cx_voterank", "cx_trophic"}
+            "cx_reaching", "cx_resistance", "cx_second_order", "cx_voterank", "cx_trophic",
+            # one matrix exponential, and n + 1 of them (measured on one core of a loaded
+            # machine: 3 s and 62 s on activsg200, 1 s and 33 s on senate_month)
+            "cx_communicability", "cx_communicability_betweenness"}
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 
